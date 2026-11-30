@@ -42,7 +42,7 @@ export function _$deleteSend(
       edgeMachineName: edgeMachineName,
       diskName: diskName,
       privilegedJobName: privilegedJobName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -87,7 +87,7 @@ export function $delete(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2027-01-01",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -108,7 +108,7 @@ export function _createOrUpdateSend(
       edgeMachineName: edgeMachineName,
       diskName: diskName,
       privilegedJobName: privilegedJobName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -162,7 +162,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2027-01-01",
   }) as PollerLike<OperationState<EdgeMachineDiskPrivilegedJob>, EdgeMachineDiskPrivilegedJob>;
 }
 
@@ -180,7 +180,7 @@ export function _listSend(
       resourceGroupName: resourceGroupName,
       edgeMachineName: edgeMachineName,
       diskName: diskName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -221,7 +221,7 @@ export function list(
     () => _listSend(context, resourceGroupName, edgeMachineName, diskName, options),
     _listDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-10-01" },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2027-01-01" },
   );
 }
 
@@ -241,7 +241,7 @@ export function _getSend(
       edgeMachineName: edgeMachineName,
       diskName: diskName,
       privilegedJobName: privilegedJobName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

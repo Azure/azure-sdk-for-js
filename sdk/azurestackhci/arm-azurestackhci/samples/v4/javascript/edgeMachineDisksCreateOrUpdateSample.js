@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create or update a disk on an Edge Machine.
  *
  * @summary create or update a disk on an Edge Machine.
- * x-ms-original-file: 2026-10-01/EdgeMachineDisks_CreateOrUpdate.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineDisks_CreateOrUpdate.json
  */
 async function edgeMachineDisksCreateOrUpdate() {
   const credential = new DefaultAzureCredential();

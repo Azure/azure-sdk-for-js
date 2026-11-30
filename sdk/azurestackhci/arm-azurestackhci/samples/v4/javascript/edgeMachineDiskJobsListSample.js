@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list all jobs for a disk.
  *
  * @summary list all jobs for a disk.
- * x-ms-original-file: 2026-10-01/EdgeMachineDiskJobs_List.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineDiskJobs_List.json
  */
 async function edgeMachineDiskJobsList() {
   const credential = new DefaultAzureCredential();
