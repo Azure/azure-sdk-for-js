@@ -1,0 +1,29 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+import { GuestConfigurationClient } from "@azure/arm-guestconfigurationinventory";
+import { DefaultAzureCredential } from "@azure/identity";
+
+/**
+ * This sample demonstrates how to get a specific group inventory item for an Arc machine.
+ *
+ * @summary get a specific group inventory item for an Arc machine.
+ * x-ms-original-file: 2026-03-19-preview/getArcGroup.json
+ */
+async function getAGroupInventoryItemForAnArcMachine(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new GuestConfigurationClient(credential, subscriptionId);
+  const result = await client.arcGroups.get(
+    "myResourceGroupName",
+    "myMachineName",
+    "Administrators",
+  );
+  console.log(result);
+}
+
+async function main(): Promise<void> {
+  await getAGroupInventoryItemForAnArcMachine();
+}
+
+main().catch(console.error);

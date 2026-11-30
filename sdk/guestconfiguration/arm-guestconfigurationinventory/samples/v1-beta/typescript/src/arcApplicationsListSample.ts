@@ -1,0 +1,29 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+import { GuestConfigurationClient } from "@azure/arm-guestconfigurationinventory";
+import { DefaultAzureCredential } from "@azure/identity";
+
+/**
+ * This sample demonstrates how to list all application inventory items for an Arc machine.
+ *
+ * @summary list all application inventory items for an Arc machine.
+ * x-ms-original-file: 2026-03-19-preview/listArcApplications.json
+ */
+async function listAllApplicationInventoryItemsForAnArcMachine(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new GuestConfigurationClient(credential, subscriptionId);
+  const resArray = new Array();
+  for await (const item of client.arcApplications.list("myResourceGroupName", "myMachineName")) {
+    resArray.push(item);
+  }
+
+  console.log(resArray);
+}
+
+async function main(): Promise<void> {
+  await listAllApplicationInventoryItemsForAnArcMachine();
+}
+
+main().catch(console.error);
