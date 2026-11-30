@@ -266,17 +266,24 @@ async function resolveAutoPrLockfiles({
       ]);
       runStream("git", ["push", "origin", `HEAD:refs/heads/${prBranch}`]);
 
-      await github.rest.issues.createComment({
-        ...context.repo,
-        issue_number: prNumber,
-        body: "✅ Automatically merged `main` and resolved the `pnpm-lock.yaml` merge conflict.",
-      });
+      let details = "Merged `main` and regenerated `pnpm-lock.yaml`";
+      try {
+        await github.rest.issues.createComment({
+          ...context.repo,
+          issue_number: prNumber,
+          body: "✅ Automatically merged `main` and resolved the `pnpm-lock.yaml` merge conflict.",
+        });
+      } catch (commentErr) {
+        const commentMsg = commentErr instanceof Error ? commentErr.message : String(commentErr);
+        core.warning(`Resolved PR #${prNumber}, but failed to post confirmation comment: ${commentMsg}`);
+        details = "Merged `main` and regenerated `pnpm-lock.yaml` (comment failed)";
+      }
 
       results.push({
         prNumber,
         prBranch,
         status: "✅ Resolved",
-        details: "Merged `main` and regenerated `pnpm-lock.yaml`",
+        details,
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

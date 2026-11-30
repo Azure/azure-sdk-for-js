@@ -279,3 +279,46 @@ test("resolveAutoPrLockfiles fails job when conflict markers remain in pnpm-lock
   assert.match(results[0].details, /Conflict markers remain/);
   assert.match(core.failed, /1 of 1 AutoPR\(s\) failed/);
 });
+
+test("resolveAutoPrLockfiles treats post-push comment error as non-fatal warning", async () => {
+  const github = {
+    rest: {
+      pulls: {
+        get: async () => ({ data: makePr({ number: 21 }) }),
+      },
+      issues: {
+        createComment: async () => {
+          throw new Error("other side closed");
+        },
+      },
+    },
+  };
+
+  const execFileSync = (cmd, args) => {
+    if (cmd === "git" && args[0] === "rev-parse") return `${HEAD_SHA}\n`;
+    if (cmd === "git" && args[0] === "merge" && args[1] === "--no-commit") {
+      throw new Error("CONFLICT");
+    }
+    if (cmd === "git" && args[0] === "diff" && args.includes("--diff-filter=U")) {
+      return "pnpm-lock.yaml\n";
+    }
+    if (cmd === "git" && args[0] === "ls-files") return "";
+    if (cmd === "git" && args[0] === "diff" && args[1] === "--name-only") return "pnpm-lock.yaml\n";
+    return "";
+  };
+
+  const core = makeCore();
+  const results = await resolveAutoPrLockfiles({
+    github,
+    context: makeContext("workflow_dispatch"),
+    core,
+    prNumbers: [21],
+    execFileSync,
+    readFileSync: () => "lockfileVersion: '9.0'\n",
+  });
+
+  assert.equal(core.failed, null);
+  assert.equal(results[0].status, "✅ Resolved");
+  assert.match(results[0].details, /comment failed/);
+  assert.ok(core.warnings.some((w) => w.includes("other side closed")));
+});

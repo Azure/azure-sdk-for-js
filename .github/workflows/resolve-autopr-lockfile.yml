@@ -44,6 +44,7 @@ jobs:
         env:
           INPUT_PR_NUMBER: ${{ github.event.inputs.pr_number }}
         with:
+          retries: 3
           script: |
             const { discoverConflictingAutoPrs } = require('./eng/tools/autopr-lockfile/resolve-lockfile.cjs');
             await discoverConflictingAutoPrs({ github, context, core });
@@ -85,6 +86,7 @@ jobs:
         env:
           PRS_JSON: ${{ needs.discover.outputs.prs }}
         with:
+          retries: 3
           script: |
             const { resolveAutoPrLockfiles } = require('./eng/tools/autopr-lockfile/resolve-lockfile.cjs');
             await resolveAutoPrLockfiles({ github, context, core });
