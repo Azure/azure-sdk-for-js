@@ -314,8 +314,8 @@ export interface AgentContext {
   /** The lifecycle point being evaluated. */
   /** The discriminator possible values: agent_startup, input, pre_model_call, post_model_call, pre_tool_call, post_tool_call, output, agent_shutdown */
   interceptionPoint: AgentInterceptionPoint;
-  /** UTC instant when the host constructed the context. */
-  timestamp: Date;
+  /** UTC instant when the host constructed this context, not when the agent or session was created. */
+  createdAt: Date;
   /** Strictly increasing, non-negative emission sequence within the session. */
   sequence: number;
   /** Agent definition metadata. */
@@ -325,7 +325,7 @@ export interface AgentContext {
   /** The native JSON value under evaluation. It must equal the corresponding point payload and is the root addressed by a transform. */
   target: any;
   /** Initialization payload when available; required at agent_startup. */
-  agentInit?: AgentInitialization;
+  initialization?: AgentInitialization;
   /** Input payload when available; required at input. */
   input?: AgentInput;
   /** Model metadata when available; required at both model-call points. */
@@ -364,14 +364,14 @@ export function agentContextSerializer(item: AgentContext): any {
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
-    timestamp: item["timestamp"].toISOString(),
+    timestamp: item["createdAt"].toISOString(),
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
     target: item["target"],
-    agent_init: !item["agentInit"]
-      ? item["agentInit"]
-      : agentInitializationSerializer(item["agentInit"]),
+    agent_init: !item["initialization"]
+      ? item["initialization"]
+      : agentInitializationSerializer(item["initialization"]),
     input: !item["input"] ? item["input"] : agentInputSerializer(item["input"]),
     model: !item["model"] ? item["model"] : agentModelSerializer(item["model"]),
     messages: !item["messages"] ? item["messages"] : agentMessageArraySerializer(item["messages"]),
@@ -437,7 +437,7 @@ export function agentContextUnionSerializer(item: AgentContextUnion): any {
   }
 }
 
-/** The closed set of Agent Hooks 0.1 interception points. The service never infers the point from the agent identifier. */
+/** The eight interception points in Agent Hooks 0.1. The caller supplies the point explicitly. */
 export type AgentInterceptionPoint =
   | "agent_startup"
   | "input"
@@ -687,7 +687,7 @@ export function agentOutputSerializer(item: AgentOutput): any {
   return { content: item["content"] };
 }
 
-/** Caller-reported execution-session summary. The evaluation service does not initiate shutdown or undo previous actions. */
+/** Caller-reported execution-session summary. Reporting shutdown does not undo actions already taken. */
 export interface AgentSummary {
   /** Why the session ended. */
   reason: AgentShutdownReason;
@@ -752,9 +752,9 @@ export type AgentActorKind = "human" | "service" | "agent";
 
 /** Optional caller-reported budget counters. */
 export interface AgentBudgets {
-  /** Reported tool-call count. */
+  /** Host-reported tool-call budget counter. Agent Hooks 0.1 represents budget counters as JSON numbers, unlike the integer tool_calls in the shutdown summary. */
   toolCallCount?: number;
-  /** Reported token count. */
+  /** Host-reported token budget counter. Agent Hooks 0.1 represents budget counters as JSON numbers, unlike the integer token counts in model usage. */
   tokenCount?: number;
   /** Reported elapsed seconds. */
   elapsedSeconds?: number;
@@ -773,7 +773,7 @@ export function agentBudgetsSerializer(item: AgentBudgets): any {
 
 /** Canonical namespaced extensions, including the optional Azure AI Content Safety (AACS) classifier-role bridge. */
 export interface AgentContextExtensions {
-  /** Optional Azure AI Content Safety (AACS) metadata; do not copy the legacy Unified Moderate body here. */
+  /** Optional Content Safety classifier metadata. */
   aacs?: AacsContextExtension;
   /** Additional properties */
   additionalProperties?: Record<string, any>;
@@ -786,7 +786,7 @@ export function agentContextExtensionsSerializer(item: AgentContextExtensions): 
   };
 }
 
-/** Minimal Azure AI Content Safety (AACS) request metadata for existing non-Hooks classification paths. */
+/** Content Safety classifier metadata for inputs that need a subject role not represented by the canonical payload. */
 export interface AacsContextExtension {
   /** Optional original classifier subject role for existing Azure AI Content Safety (AACS) prompt, completion and tool paths when the canonical payload cannot represent it. Canonical payload roles take precedence; contradictory claims, unsupported roles, and use at model/startup/shutdown points are rejected. Point-derived roles are defaults only. This does not authorize a caller or change the interception point. */
   role?: AacsSubjectRole;
@@ -802,19 +802,19 @@ export type AacsSubjectRole = "user" | "system" | "assistant" | "tool" | "functi
 /** Startup context. target equals agent_init; a host must reject startup transforms. */
 export interface AgentStartupContext extends AgentContext {
   interceptionPoint: "agent_startup";
-  agentInit: AgentInitialization;
+  initialization: AgentInitialization;
 }
 
 export function agentStartupContextSerializer(item: AgentStartupContext): any {
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
-    timestamp: item["timestamp"].toISOString(),
+    timestamp: item["createdAt"].toISOString(),
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
     target: agentInitializationSerializer(item["target"] as AgentInitialization),
-    agent_init: agentInitializationSerializer(item["agentInit"]),
+    agent_init: agentInitializationSerializer(item["initialization"]),
     input: !item["input"] ? item["input"] : agentInputSerializer(item["input"]),
     model: !item["model"] ? item["model"] : agentModelSerializer(item["model"]),
     messages: !item["messages"] ? item["messages"] : agentMessageArraySerializer(item["messages"]),
@@ -848,14 +848,14 @@ export function agentInputContextSerializer(item: AgentInputContext): any {
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
-    timestamp: item["timestamp"].toISOString(),
+    timestamp: item["createdAt"].toISOString(),
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
     target: agentInputSerializer(item["target"] as AgentInput),
-    agent_init: !item["agentInit"]
-      ? item["agentInit"]
-      : agentInitializationSerializer(item["agentInit"]),
+    agent_init: !item["initialization"]
+      ? item["initialization"]
+      : agentInitializationSerializer(item["initialization"]),
     input: agentInputSerializer(item["input"]),
     model: !item["model"] ? item["model"] : agentModelSerializer(item["model"]),
     messages: !item["messages"] ? item["messages"] : agentMessageArraySerializer(item["messages"]),
@@ -890,14 +890,14 @@ export function agentPreModelCallContextSerializer(item: AgentPreModelCallContex
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
-    timestamp: item["timestamp"].toISOString(),
+    timestamp: item["createdAt"].toISOString(),
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
     target: agentMessageArraySerializer(item["target"] as AgentMessage[]),
-    agent_init: !item["agentInit"]
-      ? item["agentInit"]
-      : agentInitializationSerializer(item["agentInit"]),
+    agent_init: !item["initialization"]
+      ? item["initialization"]
+      : agentInitializationSerializer(item["initialization"]),
     input: !item["input"] ? item["input"] : agentInputSerializer(item["input"]),
     model: agentModelSerializer(item["model"]),
     messages: agentMessageArraySerializer(item["messages"]),
@@ -932,14 +932,14 @@ export function agentPostModelCallContextSerializer(item: AgentPostModelCallCont
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
-    timestamp: item["timestamp"].toISOString(),
+    timestamp: item["createdAt"].toISOString(),
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
     target: agentModelResultSerializer(item["target"] as AgentModelResult),
-    agent_init: !item["agentInit"]
-      ? item["agentInit"]
-      : agentInitializationSerializer(item["agentInit"]),
+    agent_init: !item["initialization"]
+      ? item["initialization"]
+      : agentInitializationSerializer(item["initialization"]),
     input: !item["input"] ? item["input"] : agentInputSerializer(item["input"]),
     model: agentModelSerializer(item["model"]),
     messages: !item["messages"] ? item["messages"] : agentMessageArraySerializer(item["messages"]),
@@ -973,14 +973,14 @@ export function agentPreToolCallContextSerializer(item: AgentPreToolCallContext)
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
-    timestamp: item["timestamp"].toISOString(),
+    timestamp: item["createdAt"].toISOString(),
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
     target: agentJsonObjectSerializer(item["toolCall"].args),
-    agent_init: !item["agentInit"]
-      ? item["agentInit"]
-      : agentInitializationSerializer(item["agentInit"]),
+    agent_init: !item["initialization"]
+      ? item["initialization"]
+      : agentInitializationSerializer(item["initialization"]),
     input: !item["input"] ? item["input"] : agentInputSerializer(item["input"]),
     model: !item["model"] ? item["model"] : agentModelSerializer(item["model"]),
     messages: !item["messages"] ? item["messages"] : agentMessageArraySerializer(item["messages"]),
@@ -1015,14 +1015,14 @@ export function agentPostToolCallContextSerializer(item: AgentPostToolCallContex
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
-    timestamp: item["timestamp"].toISOString(),
+    timestamp: item["createdAt"].toISOString(),
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
     target: item["toolResult"].value,
-    agent_init: !item["agentInit"]
-      ? item["agentInit"]
-      : agentInitializationSerializer(item["agentInit"]),
+    agent_init: !item["initialization"]
+      ? item["initialization"]
+      : agentInitializationSerializer(item["initialization"]),
     input: !item["input"] ? item["input"] : agentInputSerializer(item["input"]),
     model: !item["model"] ? item["model"] : agentModelSerializer(item["model"]),
     messages: !item["messages"] ? item["messages"] : agentMessageArraySerializer(item["messages"]),
@@ -1054,14 +1054,14 @@ export function agentOutputContextSerializer(item: AgentOutputContext): any {
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
-    timestamp: item["timestamp"].toISOString(),
+    timestamp: item["createdAt"].toISOString(),
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
     target: agentOutputSerializer(item["target"] as AgentOutput),
-    agent_init: !item["agentInit"]
-      ? item["agentInit"]
-      : agentInitializationSerializer(item["agentInit"]),
+    agent_init: !item["initialization"]
+      ? item["initialization"]
+      : agentInitializationSerializer(item["initialization"]),
     input: !item["input"] ? item["input"] : agentInputSerializer(item["input"]),
     model: !item["model"] ? item["model"] : agentModelSerializer(item["model"]),
     messages: !item["messages"] ? item["messages"] : agentMessageArraySerializer(item["messages"]),
@@ -1095,14 +1095,14 @@ export function agentShutdownContextSerializer(item: AgentShutdownContext): any 
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
-    timestamp: item["timestamp"].toISOString(),
+    timestamp: item["createdAt"].toISOString(),
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
     target: agentSummarySerializer(item["target"] as AgentSummary),
-    agent_init: !item["agentInit"]
-      ? item["agentInit"]
-      : agentInitializationSerializer(item["agentInit"]),
+    agent_init: !item["initialization"]
+      ? item["initialization"]
+      : agentInitializationSerializer(item["initialization"]),
     input: !item["input"] ? item["input"] : agentInputSerializer(item["input"]),
     model: !item["model"] ? item["model"] : agentModelSerializer(item["model"]),
     messages: !item["messages"] ? item["messages"] : agentMessageArraySerializer(item["messages"]),
@@ -1126,18 +1126,18 @@ export function agentShutdownContextSerializer(item: AgentShutdownContext): any 
   };
 }
 
-/** October Unified Moderate transport response. Verdict is the canonical closed Agent Hooks object. Receipt is separate transport metadata used by the host to fence enforcement and join later host-action evidence. */
+/** Agent Hooks 0.1 interceptor response envelope. Only verdict and extensions are allowed at the root. Validate the whole envelope before acting on its verdict. This operation always includes the Content Safety receipt under extensions.aacs.receipt. */
 export interface AgentEvaluationResult {
   /** Canonical aggregate Agent Hooks Verdict. */
   verdict: AgentVerdictUnion;
-  /** Policy-evaluation receipt for this attempt. */
-  receipt: AgentPolicyEvaluationReceiptUnion;
+  /** Namespaced transport metadata, separate from the decision the host enforces. */
+  extensions: AgentEvaluationExtensions;
 }
 
 export function agentEvaluationResultDeserializer(item: any): AgentEvaluationResult {
   return {
     verdict: agentVerdictUnionDeserializer(item["verdict"]),
-    receipt: agentPolicyEvaluationReceiptUnionDeserializer(item["receipt"]),
+    extensions: agentEvaluationExtensionsDeserializer(item["extensions"]),
   };
 }
 
@@ -1220,15 +1220,15 @@ export function agentWarningDeserializer(item: any): AgentWarning {
 
 /** An opaque offline-verifiable evidence pointer. The host must not automatically dereference verification pointers. Its canonical JSON representation is limited to 10,240 UTF-8 bytes. */
 export interface AgentEvidence {
-  /** Optional content address or URI of an evidence artefact. */
-  artefact?: string | null;
+  /** Optional content address or URI of the evidence artifact. The Agent Hooks wire name is artefact. */
+  artifact?: string | null;
   /** Optional named verification pointers. */
   verificationPointers?: Record<string, string>;
 }
 
 export function agentEvidenceDeserializer(item: any): AgentEvidence {
   return {
-    artefact: item["artefact"],
+    artifact: item["artefact"],
     verificationPointers: !item["verification_pointers"]
       ? item["verification_pointers"]
       : Object.fromEntries(
@@ -1324,16 +1324,40 @@ export function agentTransformDeserializer(item: any): AgentTransform {
   };
 }
 
-/** Common versioned receipt fields for one AACS evaluation attempt. The receipt proves what was evaluated; it does not replace the Verdict or prove that the calling host enforced it. */
+/** Agent Hooks response extensions keyed by provider namespace. Content Safety always includes the aacs namespace. The RFC 8785 canonical JSON representation of the entire extensions object must not exceed 65,536 UTF-8 bytes. */
+export interface AgentEvaluationExtensions {
+  /** Content Safety evaluation metadata. */
+  aacs: AacsEvaluationExtension;
+}
+
+export function agentEvaluationExtensionsDeserializer(item: any): AgentEvaluationExtensions {
+  return {
+    aacs: aacsEvaluationExtensionDeserializer(item["aacs"]),
+  };
+}
+
+/** Content Safety data in the aacs response extension. This metadata does not change the verdict. */
+export interface AacsEvaluationExtension {
+  /** Receipt binding this evaluation to the request and policies. */
+  receipt: AgentPolicyEvaluationReceiptUnion;
+}
+
+export function aacsEvaluationExtensionDeserializer(item: any): AacsEvaluationExtension {
+  return {
+    receipt: agentPolicyEvaluationReceiptUnionDeserializer(item["receipt"]),
+  };
+}
+
+/** Policy evidence reported by Content Safety for one evaluation attempt. The receipt does not replace the verdict or attest that the calling host enforced it. */
 export interface AgentPolicyEvaluationReceipt {
   /** Receipt schema version. This version is tied to the October transport contract rather than customer-controlled feature activation. */
   receiptVersion: "2026-10-15-preview";
   /** Hosted evaluation profile. */
   /** The discriminator possible values: foundryProject, namedPolicy */
   profile: AgentEvaluationProfile;
-  /** Stable evaluation identifier used to join AACS evaluation evidence to a separate host action or release attestation. */
+  /** Service-generated identifier for correlating this evaluation with the caller's records. */
   evaluationId: string;
-  /** One-based attempt number for evaluation retries sharing the same evaluation identifier. */
+  /** One-based attempt number for this evaluation. A new request need not reuse the previous evaluation identifier. */
   attempt: number;
   /** Binding to the exact API version, AgentContext and admitted selector values evaluated in this attempt. */
   requestBinding: AgentEvaluationRequestBinding;
@@ -1341,11 +1365,11 @@ export interface AgentPolicyEvaluationReceipt {
   evaluatedPolicyLayers: AgentEvaluatedPolicyLayer[];
   /** The single intervention point evaluated by this receipt. */
   evaluatedInterventionPoint: AgentInterceptionPoint;
-  /** Intervention points required by every applicable policy layer. This states policy requirements, not host support and not points executed in this evaluation. */
+  /** Union of the intervention points required by the applicable policy layers. This is not a list of points supported by the host or executed by this request. */
   requiredInterventionPoints: AgentInterceptionPoint[];
-  /** AACS host-profile version included in executable artifact identity. */
+  /** Version of the evaluation host profile used to identify the executable policy artifact. */
   hostProfileVersion: string;
-  /** Authenticated producer resource ID established by the service transport. This value is service-derived and never accepted from the request body or a customer-settable identity header. */
+  /** Resource ID established by the service: the serving account for a named-policy request, or the authorized producer for a project request. It is not taken from the AgentContext. */
   authenticatedProducerResourceId: string;
   /** Optional public classifier summaries keyed by harm category. numericSeverity preserves the existing ordinal 0–7 result; raw model scores and internal diagnostics are not exposed. */
   harmResults?: Record<string, AgentHarmResult>;
@@ -1392,10 +1416,10 @@ export function agentPolicyEvaluationReceiptUnionDeserializer(
   }
 }
 
-/** Hosted Unified Moderate evaluation profile. Local Copilot and WorkIQ integrations use in-process Agent Hooks/ACS and are not represented by this hosted HTTP profile. */
+/** How the request selected the policies to evaluate. */
 export type AgentEvaluationProfile = "foundryProject" | "namedPolicy";
 
-/** Cryptographic binding between this receipt and the exact Unified Moderate request. The host recomputes the digest before trusting receipt metadata. */
+/** Digest binding the receipt to the exact Unified Moderate request. It is not a signature over the verdict or receipt. */
 export interface AgentEvaluationRequestBinding {
   /** Digest algorithm. SHA-256 is required for this receipt version. */
   algorithm: "sha256";
@@ -1429,7 +1453,7 @@ export interface AgentEvaluatedPolicyLayer {
   kind: AgentPolicyLayerKind;
   /** Full policy resource ID. Service-owned built-ins use their stable service identifier. */
   policyResourceId: string;
-  /** Exact opaque policy revision. For current RP/PMS resources this is the RP-assigned ETag, preserved verbatim. */
+  /** Opaque revision of the evaluated policy. Compare the returned value verbatim, including quoting when the revision is an ETag. */
   policyRevision: string;
   /** SHA-256 digest of the admitted semantic policy closure. This prevents a mutable policy name from resolving to different content during an admitted or resumed operation. */
   policySemanticDigest: string;
@@ -1452,7 +1476,14 @@ export function agentEvaluatedPolicyLayerDeserializer(item: any): AgentEvaluated
 
 /** The policy layer evaluated by Azure AI Content Safety. Unknown future layer kinds are preserved for forward compatibility and do not change the aggregate Verdict semantics. */
 export type AgentPolicyLayerKind =
-  "project" | "selected" | "namedPolicy" | "subscription" | "hierarchy" | "builtIn" | (string & {});
+  | "project"
+  | "selected"
+  | "namedPolicy"
+  | "requiredPolicy"
+  | "subscription"
+  | "hierarchy"
+  | "builtIn"
+  | (string & {});
 
 export function agentHarmResultRecordDeserializer(
   item: Record<string, any>,
@@ -1511,12 +1542,12 @@ export function agentHarmDetailDeserializer(item: any): AgentHarmDetail {
   };
 }
 
-/** Receipt for a governed Foundry project. The selected Guardrail and every explicit administrator hierarchy policy are identified independently in evaluatedPolicyLayers. The project fields identify the exact RP project incarnation used for this attempt; they do not describe a generated project policy or assert host readiness. */
+/** Receipt for a project evaluation. The selected Guardrail and any additional policies are listed separately in evaluatedPolicyLayers. */
 export interface AgentFoundryProjectReceipt extends AgentPolicyEvaluationReceipt {
   profile: "foundryProject";
   /** Governed project selected by targetResourceId. */
   targetResourceId: string;
-  /** RP-owned project incarnation that changes when the target is deleted, recreated or moved. The runtime obtains it from an authenticated current-project projection; it is not caller metadata. */
+  /** Identifier of the project incarnation evaluated for this request, not just its reusable resource ID. */
   targetIncarnation: string;
 }
 
@@ -1571,7 +1602,7 @@ export function agentNamedPolicyReceiptDeserializer(item: any): AgentNamedPolicy
   };
 }
 
-/** A validation, authorization, conflict, throttling or operational failure. This is an HTTP error, never a successful allow verdict. Known codes include InvalidRequest, SelectedPolicyRevisionRequired, SelectedPolicyRevisionMismatch, SelectedPolicyRevisionUnavailable, PolicyFenceChanged, UnsupportedCapability, PolicyLayerUnavailable and NativeRouteDisabled. */
+/** An unsuccessful evaluation returns an Azure error, not a verdict. Responses include 400 for invalid input, 401 or 403 for authentication or authorization, 404 for a disabled route, 409 for conflicting project or policy state, 429 for throttling, and 5xx for service failures. Check error.code for the specific failure. */
 export interface AgentEvaluationError {
   /** The error object. */
   error: AgentEvaluationErrorDetail;
@@ -1626,7 +1657,7 @@ export function agentEvaluationErrorDetailArrayDeserializer(
   });
 }
 
-/** Input describing the media to inspect using Content Provenance Detection. */
+/** Input describing the content to inspect using Content Provenance Detection. */
 export interface DetectOptions {
   /** Source content to inspect. */
   content: ProvenanceContent;
@@ -1638,7 +1669,7 @@ export function detectOptionsSerializer(item: DetectOptions): any {
 
 /** Source content descriptor for a Content Provenance Detection operation. */
 export interface ProvenanceContent {
-  /** Blob URI of the media to inspect. Media up to 100 MB is supported. Supported formats: image (JPEG, PNG, GIF, WebP), audio (MP3, WAV), and video (MP4). */
+  /** Blob URI of the content to inspect. Supported content: image, audio, video, and text. */
   uri: string;
 }
 
@@ -1675,7 +1706,7 @@ export function detectedProvenanceArrayDeserializer(result: Array<DetectedProven
   });
 }
 
-/** A Microsoft-issued provenance signal indicating the media was created or modified using AI. */
+/** A provenance signal indicating the content was created or modified using AI. */
 export interface DetectedProvenance {
   /** Detected provenance record type. */
   type?: DetectedProvenanceType;
@@ -1697,7 +1728,7 @@ export function detectedProvenanceDeserializer(item: any): DetectedProvenance {
 }
 
 /** Detected provenance record type. */
-export type DetectedProvenanceType = "C2PA" | "Watermark";
+export type DetectedProvenanceType = "C2PA" | "Watermark" | "Metadata";
 
 /** Status and result of an asynchronous Content Provenance Detection operation. */
 export interface ProvenanceDetectOperation {

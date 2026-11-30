@@ -75,47 +75,23 @@ export async function _unifiedModerateDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    const statusCode = Number.parseInt(result.status);
-    if (statusCode === 400) {
-      if (result.body) {
-        error.details = agentEvaluationErrorDeserializer(result.body);
-      }
-    } else if (statusCode === 401) {
-      if (result.body) {
-        error.details = agentEvaluationErrorDeserializer(result.body);
-      }
-    } else if (statusCode === 403) {
-      if (result.body) {
-        error.details = agentEvaluationErrorDeserializer(result.body);
-      }
-    } else if (statusCode === 404) {
-      if (result.body) {
-        error.details = agentEvaluationErrorDeserializer(result.body);
-      }
-    } else if (statusCode === 409) {
-      if (result.body) {
-        error.details = agentEvaluationErrorDeserializer(result.body);
-      }
-    } else if (statusCode === 429) {
-      if (result.body) {
-        error.details = agentEvaluationErrorDeserializer(result.body);
-      }
-    } else if (statusCode === 500) {
-      if (result.body) {
-        error.details = agentEvaluationErrorDeserializer(result.body);
-      }
-    } else if (statusCode === 503) {
-      if (result.body) {
-        error.details = agentEvaluationErrorDeserializer(result.body);
-      }
+    if (result.body) {
+      error.details = agentEvaluationErrorDeserializer(result.body);
     }
+
     throw error;
   }
 
   return agentEvaluationResultDeserializer(result.body);
 }
 
-/** Synchronously evaluate a canonical Agent Hooks 0.1 context and return a closed canonical Verdict plus a separate evaluation receipt. The hosted API supports two selector profiles. The Foundry-project profile requires targetResourceId plus one exact selected Guardrail through the all-or-none selectedPolicyId/revision/digest tuple. AACS may additionally resolve zero or more explicit administrator policies bound to the target or its ancestors; no binding is required for the selected-Guardrail-only case. The named-policy profile uses policyId without requiring a Foundry project. Exactly one profile is selected; targetResourceId and policyId cannot be combined. Local Copilot and WorkIQ integrations use in-process Agent Hooks/ACS rather than this hosted protocol. The receipt binds its policy metadata to the exact API version, AgentContext and admitted selectors through an RFC 8785 SHA-256 request digest. The calling host recomputes that binding and owns transform application, final enforcement, approvals, timeouts, audit and any separate host-action attestation. The receipt proves evaluation evidence, not host enforcement or feature activation. Body identity metadata and customer-settable headers are not authorization. Request and response limits are 1,048,576 decoded UTF-8 JSON bytes and container depth 64 including the root. Duplicate members, ambiguous selectors and over-limit requests are errors, not truncated successful responses. */
+/**
+ * Evaluate one Agent Hooks 0.1 context. Supply either policyId or a project target and the exact selected Guardrail tuple, never both.
+ * Project evaluation includes any administrator policies bound to the target or its ancestors; an administrator binding is not required.
+ * HTTP 200 means evaluation completed, not that the action is allowed. The host validates the envelope and the request binding in extensions.aacs.receipt before enforcing verdict.
+ * Only the host can apply a transform, obtain approval, or release an action. Identity fields in the context do not grant access.
+ * Each request and response is limited to 1,048,576 bytes of decoded UTF-8 JSON and a container depth of 64 including the root. Duplicate object members and over-limit messages are invalid.
+ */
 export async function unifiedModerate(
   context: Client,
   body: AgentContextUnion,

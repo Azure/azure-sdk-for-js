@@ -17,7 +17,7 @@ describe("closed Agent Hooks unions", () => {
   it("rejects incomplete known discriminator variants at compile time", () => {
     const commonContext = {
       spec: "agent-hooks/0.1" as const,
-      timestamp: new Date(),
+      createdAt: new Date(),
       sequence: 1,
       agent: { id: "agent-1", framework: "test" },
       session: { id: "session-1" },

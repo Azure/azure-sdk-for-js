@@ -74,6 +74,8 @@ export type {
   AgentDenyVerdict,
   AgentTransformVerdict,
   AgentTransform,
+  AgentEvaluationExtensions,
+  AacsEvaluationExtension,
   AgentPolicyEvaluationReceipt,
   AgentPolicyEvaluationReceiptUnion,
   AgentEvaluationProfile,

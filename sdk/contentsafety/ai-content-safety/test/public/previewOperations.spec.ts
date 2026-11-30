@@ -38,9 +38,13 @@ interface CurrentTypeSpecExample {
   responses: {
     "200": {
       body: Record<string, unknown> & {
-        receipt: {
-          evaluatedPolicyLayers: Array<{ activatedArtifactDigest: string }>;
-          authenticatedProducerResourceId: string;
+        extensions: {
+          aacs: {
+            receipt: {
+              evaluatedPolicyLayers: Array<{ activatedArtifactDigest: string }>;
+              authenticatedProducerResourceId: string;
+            };
+          };
         };
       };
     };
@@ -86,7 +90,7 @@ function parseRequestBody(request: PipelineRequest): Record<string, unknown> {
 function loadCurrentTypeSpecExample(name: string): CurrentTypeSpecExample {
   return JSON.parse(
     readFileSync(
-      new URL(`./fixtures/current-typespec-63e247a9/${name}.json`, import.meta.url),
+      new URL(`./fixtures/current-typespec-4651bba1/${name}.json`, import.meta.url),
       "utf8",
     ),
   ) as CurrentTypeSpecExample;
@@ -96,7 +100,7 @@ function createInputContext(): AgentInputContext {
   return {
     spec: "agent-hooks/0.1",
     interceptionPoint: "input",
-    timestamp: new Date("2026-10-08T04:00:01Z"),
+    createdAt: new Date("2026-10-08T04:00:01Z"),
     sequence: 1,
     agent: { id: "agent-1", framework: "test" },
     session: { id: "session-1" },
@@ -222,7 +226,7 @@ describe("preview operations", () => {
             },
             result_labels: ["classified"],
           },
-          receipt: createFoundryProjectReceipt("post_tool_call"),
+          extensions: { aacs: { receipt: createFoundryProjectReceipt("post_tool_call") } },
         });
       },
     };
@@ -235,7 +239,7 @@ describe("preview operations", () => {
       {
         spec: "agent-hooks/0.1",
         interceptionPoint: "post_tool_call",
-        timestamp: new Date("2026-10-08T04:00:01Z"),
+        createdAt: new Date("2026-10-08T04:00:01Z"),
         sequence: 2,
         agent: { id: "agent-1", framework: "test" },
         session: { id: "session-1" },
@@ -289,12 +293,12 @@ describe("preview operations", () => {
       warnings: [{ reason: "review", message: "Review the submitted content." }],
       approval: { additionalProperties: { owner: "policy-1", details: { steps: [1, null] } } },
       evidence: {
-        artefact: "sha256:proof",
+        artifact: "sha256:proof",
         verificationPointers: { registry: "https://example.com/proof" },
       },
       resultLabels: ["classified"],
     });
-    const receipt = result.receipt;
+    const receipt = result.extensions.aacs.receipt;
     assert.equal(receipt.profile, "foundryProject");
     assert.equal(receipt.evaluatedInterventionPoint, "post_tool_call");
     assert.isTrue("targetIncarnation" in receipt);
@@ -326,7 +330,7 @@ describe("preview operations", () => {
         requestUrl = new URL(request.url);
         return createJsonResponse(request, 200, {
           verdict: { decision: "allow" },
-          receipt: createNamedPolicyReceipt(),
+          extensions: { aacs: { receipt: createNamedPolicyReceipt() } },
         });
       },
     };
@@ -337,10 +341,10 @@ describe("preview operations", () => {
     assert.equal(requestUrl?.searchParams.get("policyId"), "policy-1");
     assert.isNull(requestUrl?.searchParams.get("targetResourceId"));
     assert.equal(result.verdict.decision, "allow");
-    assert.equal(result.receipt.profile, "namedPolicy");
-    assert.equal(result.receipt.evaluatedInterventionPoint, "input");
+    assert.equal(result.extensions.aacs.receipt.profile, "namedPolicy");
+    assert.equal(result.extensions.aacs.receipt.evaluatedInterventionPoint, "input");
     assert.equal(
-      result.receipt.evaluatedPolicyLayers[0].activatedArtifactDigest,
+      result.extensions.aacs.receipt.evaluatedPolicyLayers[0].activatedArtifactDigest,
       sha256Fixture("b"),
     );
   });
@@ -362,29 +366,31 @@ describe("preview operations", () => {
       selectedPolicyRevision: foundryExample.parameters.selectedPolicyRevision,
       selectedPolicySemanticDigest: foundryExample.parameters.selectedPolicySemanticDigest,
     });
-    assert.equal(foundry.receipt.profile, "foundryProject");
+    assert.equal(foundry.extensions.aacs.receipt.profile, "foundryProject");
     assert.equal(
-      foundry.receipt.evaluatedPolicyLayers[0].activatedArtifactDigest,
-      foundryExample.responses["200"].body.receipt.evaluatedPolicyLayers[0].activatedArtifactDigest,
+      foundry.extensions.aacs.receipt.evaluatedPolicyLayers[0].activatedArtifactDigest,
+      foundryExample.responses["200"].body.extensions.aacs.receipt.evaluatedPolicyLayers[0]
+        .activatedArtifactDigest,
     );
-    assert.notProperty(foundry.receipt, "supportedInterventionPoints");
-    assert.notProperty(foundry.receipt, "capabilityVersion");
-    assert.notProperty(foundry.receipt, "bindingEpoch");
-    assert.notProperty(foundry.receipt, "readinessEpoch");
-    assert.notProperty(foundry.receipt, "appliedGeneration");
+    assert.notProperty(foundry.extensions.aacs.receipt, "supportedInterventionPoints");
+    assert.notProperty(foundry.extensions.aacs.receipt, "capabilityVersion");
+    assert.notProperty(foundry.extensions.aacs.receipt, "bindingEpoch");
+    assert.notProperty(foundry.extensions.aacs.receipt, "readinessEpoch");
+    assert.notProperty(foundry.extensions.aacs.receipt, "appliedGeneration");
 
     responseBody = namedExample.responses["200"].body as Record<string, unknown>;
     const named = await client.unifiedModerate(createInputContext(), {
       policyId: namedExample.parameters.policyId,
     });
-    assert.equal(named.receipt.profile, "namedPolicy");
+    assert.equal(named.extensions.aacs.receipt.profile, "namedPolicy");
     assert.equal(
-      named.receipt.evaluatedPolicyLayers[0].activatedArtifactDigest,
-      namedExample.responses["200"].body.receipt.evaluatedPolicyLayers[0].activatedArtifactDigest,
+      named.extensions.aacs.receipt.evaluatedPolicyLayers[0].activatedArtifactDigest,
+      namedExample.responses["200"].body.extensions.aacs.receipt.evaluatedPolicyLayers[0]
+        .activatedArtifactDigest,
     );
     assert.equal(
-      named.receipt.authenticatedProducerResourceId,
-      namedExample.responses["200"].body.receipt.authenticatedProducerResourceId,
+      named.extensions.aacs.receipt.authenticatedProducerResourceId,
+      namedExample.responses["200"].body.extensions.aacs.receipt.authenticatedProducerResourceId,
     );
   });
 
@@ -414,9 +420,13 @@ describe("preview operations", () => {
       async sendRequest(request) {
         return createJsonResponse(request, 200, {
           verdict: { decision: "allow" },
-          receipt: {
-            ...createNamedPolicyReceipt(),
-            evaluatedPolicyLayers: [customLayer],
+          extensions: {
+            aacs: {
+              receipt: {
+                ...createNamedPolicyReceipt(),
+                evaluatedPolicyLayers: [customLayer],
+              },
+            },
           },
         });
       },
@@ -425,7 +435,7 @@ describe("preview operations", () => {
 
     const result = await client.unifiedModerate(createInputContext(), { policyId: "policy-1" });
 
-    assert.equal(result.receipt.evaluatedPolicyLayers[0].kind, "tenantOverlay");
+    assert.equal(result.extensions.aacs.receipt.evaluatedPolicyLayers[0].kind, "tenantOverlay");
   });
 
   it("surfaces standard authorization codes through the extensible error type", async () => {
@@ -516,14 +526,14 @@ describe("preview operations", () => {
         const point = parseRequestBody(request).interception_point as string;
         return createJsonResponse(request, 200, {
           verdict: { decision: "allow" },
-          receipt: createNamedPolicyReceipt(point),
+          extensions: { aacs: { receipt: createNamedPolicyReceipt(point) } },
         });
       },
     };
     const client = new ContentSafetyClient(endpoint, credential, { httpClient });
     const common = {
       spec: "agent-hooks/0.1" as const,
-      timestamp: new Date("2026-10-08T04:00:01Z"),
+      createdAt: new Date("2026-10-08T04:00:01Z"),
       sequence: 1,
       agent: { id: "agent-1", framework: "test" },
       session: { id: "session-1" },
@@ -539,7 +549,12 @@ describe("preview operations", () => {
     const output = { content: "done" };
     const summary = { reason: "completed" as const, toolCalls: 1, durationSeconds: 2 };
     const contexts: AgentContextUnion[] = [
-      { ...common, interceptionPoint: "agent_startup", agentInit, target: agentInit },
+      {
+        ...common,
+        interceptionPoint: "agent_startup",
+        initialization: agentInit,
+        target: agentInit,
+      },
       { ...common, interceptionPoint: "input", input, target: input },
       { ...common, interceptionPoint: "pre_model_call", model, messages, target: messages },
       { ...common, interceptionPoint: "post_model_call", model, response, target: response },
@@ -590,14 +605,14 @@ describe("preview operations", () => {
       async sendRequest(request) {
         return createJsonResponse(request, 200, {
           verdict: { decision: "allow" },
-          receipt: createNamedPolicyReceipt("input", harmResults),
+          extensions: { aacs: { receipt: createNamedPolicyReceipt("input", harmResults) } },
         });
       },
     };
     const client = new ContentSafetyClient(endpoint, credential, { httpClient });
 
     const result = await client.unifiedModerate(createInputContext(), { policyId: "policy-1" });
-    const decoded = result.receipt.harmResults!;
+    const decoded = result.extensions.aacs.receipt.harmResults!;
 
     assert.deepEqual(Object.keys(decoded), ["__proto__", "violence"]);
     assert.isTrue(Object.prototype.hasOwnProperty.call(decoded, "__proto__"));
@@ -632,7 +647,7 @@ describe("preview operations", () => {
         wire = parseRequestBody(request);
         return createJsonResponse(request, 200, {
           verdict: { decision: "deny", approval: opaque },
-          receipt: createNamedPolicyReceipt("pre_tool_call"),
+          extensions: { aacs: { receipt: createNamedPolicyReceipt("pre_tool_call") } },
         });
       },
     };
@@ -656,8 +671,8 @@ describe("preview operations", () => {
       decision: "deny",
       approval: { additionalProperties: opaque },
     });
-    assert.equal(result.receipt.profile, "namedPolicy");
-    assert.equal(result.receipt.evaluatedInterventionPoint, "pre_tool_call");
+    assert.equal(result.extensions.aacs.receipt.profile, "namedPolicy");
+    assert.equal(result.extensions.aacs.receipt.evaluatedInterventionPoint, "pre_tool_call");
   });
 
   it("accepts nullable Verdict fields in both the public types and decoded responses", async () => {
@@ -667,7 +682,7 @@ describe("preview operations", () => {
         reason: null,
         message: null,
         warnings,
-        evidence: { artefact: null, verificationPointers: undefined },
+        evidence: { artifact: null, verificationPointers: undefined },
         resultLabels: null,
       };
       const httpClient: HttpClient = {
@@ -681,7 +696,7 @@ describe("preview operations", () => {
               evidence: { artefact: null },
               result_labels: null,
             },
-            receipt: createNamedPolicyReceipt(),
+            extensions: { aacs: { receipt: createNamedPolicyReceipt() } },
           });
         },
       };
@@ -702,7 +717,7 @@ describe("preview operations", () => {
         async sendRequest(request) {
           return createJsonResponse(request, 200, {
             verdict: { decision: "transform", transform },
-            receipt: createNamedPolicyReceipt(),
+            extensions: { aacs: { receipt: createNamedPolicyReceipt() } },
           });
         },
       };

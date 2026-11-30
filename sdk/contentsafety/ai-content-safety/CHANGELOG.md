@@ -9,9 +9,10 @@
 
 ### Breaking Changes
 
-- `unifiedModerate` now accepts an `AgentContextUnion` and returns an `AgentEvaluationResult` envelope containing the native `verdict` and policy-evaluation `receipt`. Policy and resource selectors move to the operation options and are sent as query parameters. ([#40276](https://github.com/Azure/azure-sdk-for-js/pull/40276))
+- `unifiedModerate` now accepts an `AgentContextUnion` and returns an `AgentEvaluationResult` envelope containing the native `verdict` and a policy-evaluation receipt at `extensions.aacs.receipt`. Policy and resource selectors move to the operation options and are sent as query parameters. ([#40276](https://github.com/Azure/azure-sdk-for-js/pull/40276))
 - Replaced the rejected developer-policy selectors with `selectedPolicyId`, `selectedPolicyRevision`, and `selectedPolicySemanticDigest`; removed `appliedGeneration`; renamed the selected policy layer and policy-selection errors to match the corrected service contract. ([#40276](https://github.com/Azure/azure-sdk-for-js/pull/40276))
 - Renamed policy-layer `manifestRegoDigest` to `activatedArtifactDigest` and removed `supportedInterventionPoints`, `capabilityVersion`, `bindingEpoch`, and `readinessEpoch` from the public Foundry receipt. Authenticated producer identity, target identity, and project incarnation remain available. ([#40276](https://github.com/Azure/azure-sdk-for-js/pull/40276))
+- Agent Hooks SDK properties use `createdAt`, `initialization`, and `artifact`; the wire names remain `timestamp`, `agent_init`, and `artefact`.
 - The default API version is now `2026-10-15-preview`. The September Unified Moderate request and response format requires the earlier SDK contract. ([#40276](https://github.com/Azure/azure-sdk-for-js/pull/40276))
 
 ### Bugs Fixed

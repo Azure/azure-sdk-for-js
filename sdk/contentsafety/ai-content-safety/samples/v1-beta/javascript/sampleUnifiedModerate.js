@@ -19,7 +19,7 @@ async function main() {
     {
       spec: "agent-hooks/0.1",
       interceptionPoint: "input",
-      timestamp: new Date(),
+      createdAt: new Date(),
       sequence: 1,
       agent: { id: "<agent-id>", framework: "custom" },
       session: { id: "<session-id>" },
@@ -30,7 +30,7 @@ async function main() {
   );
 
   console.log("Decision:", result.verdict.decision);
-  console.log("Receipt profile:", result.receipt.profile);
+  console.log("Receipt profile:", result.extensions.aacs.receipt.profile);
 }
 
 main().catch((err) => {

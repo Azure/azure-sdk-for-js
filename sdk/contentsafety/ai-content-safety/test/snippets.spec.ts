@@ -36,7 +36,7 @@ describe("snippets", () => {
         {
           spec: "agent-hooks/0.1",
           interceptionPoint: "input",
-          timestamp: new Date(),
+          createdAt: new Date(),
           sequence: 1,
           agent: { id: "<agent-id>", framework: "custom" },
           session: { id: "<session-id>" },
@@ -45,7 +45,7 @@ describe("snippets", () => {
         },
         { policyId: "<policy-id>" },
       );
-      console.log(result.verdict.decision, result.receipt.profile);
+      console.log(result.verdict.decision, result.extensions.aacs.receipt.profile);
     }
 
     void moderateInput;

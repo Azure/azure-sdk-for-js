@@ -62,6 +62,8 @@
       "@azure/ai-content-safety!AgentDenyVerdict:interface": "ContentSafety.AgentDenyVerdict",
       "@azure/ai-content-safety!AgentTransformVerdict:interface": "ContentSafety.AgentTransformVerdict",
       "@azure/ai-content-safety!AgentTransform:interface": "ContentSafety.AgentTransform",
+      "@azure/ai-content-safety!AgentEvaluationExtensions:interface": "ContentSafety.AgentEvaluationExtensions",
+      "@azure/ai-content-safety!AacsEvaluationExtension:interface": "ContentSafety.AacsEvaluationExtension",
       "@azure/ai-content-safety!AgentPolicyEvaluationReceipt:interface": "ContentSafety.AgentPolicyEvaluationReceipt",
       "@azure/ai-content-safety!AgentEvaluationRequestBinding:interface": "ContentSafety.AgentEvaluationRequestBinding",
       "@azure/ai-content-safety!AgentEvaluatedPolicyLayer:interface": "ContentSafety.AgentEvaluatedPolicyLayer",

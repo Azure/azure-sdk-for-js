@@ -23,6 +23,11 @@ export interface AacsContextExtension {
 }
 
 // @public
+export interface AacsEvaluationExtension {
+    receipt: AgentPolicyEvaluationReceiptUnion;
+}
+
+// @public
 export type AacsSubjectRole = "user" | "system" | "assistant" | "tool" | "function" | (string & {});
 
 // @public
@@ -66,9 +71,10 @@ export interface AgentBudgets {
 export interface AgentContext {
     actor?: AgentActor;
     agent: AgentDefinition;
-    agentInit?: AgentInitialization;
     budgets?: AgentBudgets;
+    createdAt: Date;
     extensions?: AgentContextExtensions;
+    initialization?: AgentInitialization;
     input?: AgentInput;
     interceptionPoint: AgentInterceptionPoint;
     messages?: AgentMessage[];
@@ -82,7 +88,6 @@ export interface AgentContext {
     summary?: AgentSummary;
     target: any;
     tenant?: AgentTenant;
-    timestamp: Date;
     toolCall?: AgentToolCall;
     toolResult?: AgentToolResult;
     tools?: AgentToolDeclaration[];
@@ -144,6 +149,11 @@ export interface AgentEvaluationErrorDetail {
 }
 
 // @public
+export interface AgentEvaluationExtensions {
+    aacs: AacsEvaluationExtension;
+}
+
+// @public
 export type AgentEvaluationProfile = "foundryProject" | "namedPolicy";
 
 // @public
@@ -155,13 +165,13 @@ export interface AgentEvaluationRequestBinding {
 
 // @public
 export interface AgentEvaluationResult {
-    receipt: AgentPolicyEvaluationReceiptUnion;
+    extensions: AgentEvaluationExtensions;
     verdict: AgentVerdictUnion;
 }
 
 // @public
 export interface AgentEvidence {
-    artefact?: string | null;
+    artifact?: string | null;
     verificationPointers?: Record<string, string>;
 }
 
@@ -291,7 +301,7 @@ export interface AgentPolicyEvaluationReceipt {
 export type AgentPolicyEvaluationReceiptUnion = AgentFoundryProjectReceipt | AgentNamedPolicyReceipt;
 
 // @public
-export type AgentPolicyLayerKind = "project" | "selected" | "namedPolicy" | "subscription" | "hierarchy" | "builtIn" | (string & {});
+export type AgentPolicyLayerKind = "project" | "selected" | "namedPolicy" | "requiredPolicy" | "subscription" | "hierarchy" | "builtIn" | (string & {});
 
 // @public
 export interface AgentPostModelCallContext extends AgentContext {
@@ -352,7 +362,7 @@ export type AgentShutdownReason = "completed" | "error" | "cancelled";
 // @public
 export interface AgentStartupContext extends AgentContext {
     // (undocumented)
-    agentInit: AgentInitialization;
+    initialization: AgentInitialization;
     // (undocumented)
     interceptionPoint: "agent_startup";
 }
@@ -547,7 +557,7 @@ export interface DetectedProvenance {
 }
 
 // @public
-export type DetectedProvenanceType = "C2PA" | "Watermark";
+export type DetectedProvenanceType = "C2PA" | "Watermark" | "Metadata";
 
 // @public
 export interface DetectOptionalParams extends OperationOptions {
