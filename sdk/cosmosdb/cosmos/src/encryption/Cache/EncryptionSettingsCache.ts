@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import type { ClientEncryptionPolicy } from "../ClientEncryptionPolicy.js";
+import { usesAuthenticatedTypes } from "../ClientEncryptionPolicy.js";
 import { EncryptionSettings } from "../EncryptionSettings.js";
 import { EncryptionSettingForProperty } from "../EncryptionSettingForProperty.js";
 /**
@@ -26,8 +27,12 @@ export class EncryptionSettingsCache {
     const encryptionSettings = new EncryptionSettings(id, containerRid, partitionKeyPaths);
     if (!clientEncryptionPolicy) return;
 
+    const authenticateType = usesAuthenticatedTypes(clientEncryptionPolicy.policyFormatVersion);
     for (const includedPath of clientEncryptionPolicy.includedPaths) {
-      const encryptionSettingForProperty = new EncryptionSettingForProperty(includedPath);
+      const encryptionSettingForProperty = new EncryptionSettingForProperty(
+        includedPath,
+        authenticateType,
+      );
       encryptionSettings.pathsToEncrypt.push(includedPath.path);
       encryptionSettings.setEncryptionSettingForProperty(
         includedPath.path,
