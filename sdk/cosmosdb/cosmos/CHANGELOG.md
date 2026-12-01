@@ -4,7 +4,7 @@
 
 ### Features Added
 
-- Added SDK handling for proposed client encryption policy version 3, including authenticated value types and matching deterministic query parameters. Requires service support; policy versions 1 and 2 keep their existing format.
+- Added SDK handling for proposed client encryption policy version 3, including authenticated value types and matching deterministic query parameters. Requires service support; policy versions 1 and 2 keep their existing format. See [PR 40955](https://github.com/Azure/azure-sdk-for-js/pull/40955).
 
 ### Breaking Changes
 
