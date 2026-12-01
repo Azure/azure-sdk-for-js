@@ -96,10 +96,12 @@ function handleNullableResponseAndWrappableBody(
     responseObject.shouldWrapBody &&
     responseObject.body !== undefined &&
     responseObject.body !== null;
-  const combinedHeadersAndBody = {
-    ...responseObject.headers,
-    ...responseObject.body,
-  };
+  const combinedHeadersAndBody = responseObject.shouldWrapBody
+    ? { ...responseObject.headers }
+    : {
+        ...responseObject.headers,
+        ...responseObject.body,
+      };
   if (
     responseObject.hasNullableType &&
     !hasWrappedBody &&
