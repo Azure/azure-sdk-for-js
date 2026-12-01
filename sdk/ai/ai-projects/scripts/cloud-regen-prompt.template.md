@@ -14,21 +14,25 @@ Inputs (substituted by `start-cloud-regen.ps1` before dispatch):
 ## Setup
 
 From the repo root, install the pinned `tsp-client` tool from its separate npm
-project, install dependencies, build the package, and confirm that the public
-spec repository is reachable:
+project, then install dependencies and build the package:
 
 ```bash
 npm --prefix eng/common/tsp-client ci
 pnpm install --filter "@azure/ai-projects..."
 pnpm turbo build --filter="@azure/ai-projects..." --token 1
-git ls-remote --exit-code https://github.com/Azure/azure-rest-api-specs.git HEAD
 ```
 
-Regeneration clones `Azure/azure-rest-api-specs` anonymously from github.com,
-for commit descriptions and in `tsp-client sync`, and the cloud agent can do
-that. If any command fails because of network sandboxing, **STOP** and surface
+If any command fails because of network sandboxing, **STOP** and surface
 the error — do not invent workarounds. The launcher has a documented caveat
-about this. Never stop because you expect a command to fail: run it first.
+about this.
+
+Never clone, fetch, or download `Azure/azure-rest-api-specs` or any other
+repository. Before this session starts, the repository's Copilot setup steps
+stage the TypeSpec input for `{{TSP_COMMIT}}` in `ai-projects-regen-input/`,
+next to the repository root: `input.json`, `typespec-commit-descriptions.md`,
+and the sources in `spec/`. If `error.txt` exists there, or `input.json` is
+missing or names a different commit, **STOP** and report it; start the
+regeneration from an issue instead, as the package README describes.
 
 Then `cd sdk/ai/ai-projects/`. All subsequent commands run from this directory
 unless a SKILL.md says otherwise. Confirm the package working tree is clean:
@@ -53,11 +57,14 @@ runtime — you must read them explicitly. Pass the inputs listed below.
 
 Read: `sdk/ai/ai-projects/.github/skills/regenerate-from-typespec/SKILL.md`
 
-Pass the resolved commit SHA explicitly:
+Pass the resolved commit SHA explicitly, and follow the skill's cloud-agent
+instructions: Step 1 copies the staged commit descriptions, and the emitter
+reads the staged sources:
 
 ```powershell
+$specInput = Join-Path (git rev-parse --show-toplevel) '../ai-projects-regen-input'
 ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -Commit {{TSP_COMMIT_PS_LITERAL}}
-./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1
+./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1 -SpecInput $specInput
 ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -RestoreOnly
 ```
 
@@ -200,8 +207,6 @@ These are **not** STOP conditions: `Customization rejected N unresolved or
 unsafe change(s)`, `missing resolved operation ...`, the `RECOVERY MODE`
 banner, and compiler errors that trace to worklist entries. Resolve them with
 your best judgement (step 2) and record each call in the PR description.
-Neither is a network restriction you expect but have not observed: run the
-command, and stop only if it actually fails.
 
 In every "STOP" case, do **not** push or open a PR yourself, and report the
 failing command + error in your final message and in the PR description. The
