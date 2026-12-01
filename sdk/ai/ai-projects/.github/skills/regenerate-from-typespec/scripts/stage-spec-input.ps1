@@ -91,7 +91,7 @@ function Find-RegenerationCommit {
     }
     $commits = @(Get-TypeSpecCommits $(if ($issues.Count) { $issueText -join "`n" } else { $pr.body }))
     # The issue link can trail a new pull request by a few seconds when the session starts.
-    $fresh = ([datetime]::UtcNow - ([datetime]$pr.createdAt).ToUniversalTime()).TotalMinutes -lt 10
+    $fresh = ([datetime]::UtcNow - ([datetime]$pr.createdAt).ToUniversalTime()).TotalMinutes -lt 5
     if ($commits.Count -or $issues.Count -or -not $fresh -or $attempt -ge $Attempts) {
       return [pscustomobject]@{ PullRequest = $pr; Issues = @($issues | ForEach-Object number); Commits = $commits }
     }
