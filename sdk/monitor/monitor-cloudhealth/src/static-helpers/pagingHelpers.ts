@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { Client, PathUncheckedResponse } from "@azure-rest/core-client";
+import type { Client, PathUncheckedResponse, RequestParameters } from "@azure-rest/core-client";
 import { createRestError } from "@azure-rest/core-client";
 import { RestError } from "@azure/core-rest-pipeline";
 
@@ -82,6 +82,7 @@ export interface BuildPagedAsyncIteratorOptions {
   nextLinkName?: string;
   nextLinkMethod?: "GET" | "POST";
   apiVersion?: string;
+  requestOptions?: RequestParameters;
 }
 
 /**
@@ -103,6 +104,10 @@ export function buildPagedAsyncIterator<
   const nextLinkName = options.nextLinkName ?? "nextLink";
   const nextLinkMethod = options.nextLinkMethod ?? "GET";
   const apiVersion = options.apiVersion;
+  const requestOptions: RequestParameters = {
+    ...options.requestOptions,
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  };
   const pagedResult: PagedResult<TElement, TPage, TPageSettings> = {
     getPage: async (pageLink?: string) => {
       let result;
@@ -112,8 +117,8 @@ export function buildPagedAsyncIterator<
         const resolvedPageLink = apiVersion ? addApiVersionToUrl(pageLink, apiVersion) : pageLink;
         result =
           nextLinkMethod === "POST"
-            ? await client.pathUnchecked(resolvedPageLink).post()
-            : await client.pathUnchecked(resolvedPageLink).get();
+            ? await client.pathUnchecked(resolvedPageLink).post(requestOptions)
+            : await client.pathUnchecked(resolvedPageLink).get(requestOptions);
       }
       checkPagingRequest(result, expectedStatuses);
       const results = await processResponseBody(result as TResponse);

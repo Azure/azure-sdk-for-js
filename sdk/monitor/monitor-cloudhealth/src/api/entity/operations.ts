@@ -74,6 +74,7 @@ export function listDiagnosis(
       itemName: "value",
       nextLinkName: "nextLink",
       apiVersion: context.apiVersion ?? "2026-10-01-preview",
+      requestOptions: operationOptionsToRequestParameters(options),
     },
   );
 }

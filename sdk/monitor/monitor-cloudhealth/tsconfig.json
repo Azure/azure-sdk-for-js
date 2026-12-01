@@ -17,6 +17,9 @@
     },
     {
       "path": "./config/tsconfig.snippets.json"
+    },
+    {
+      "path": "./config/tsconfig.samples.json"
     }
   ],
   "files": []

@@ -227,18 +227,31 @@
     "clean": "rimraf --glob dist dist-browser dist-esm test-dist temp types *.tgz *.log",
     "extract-api": "rimraf review && dev-tool run extract-api",
     "pack": "pnpm pack 2>&1",
-    "lint": "eslint package.json src test",
-    "lint:fix": "eslint package.json src test --fix --fix-type [problem,suggestion]",
-    "build:samples": "echo skipped",
-    "check-format": "prettier --list-different --config ../../../.prettierrc.json --ignore-path ../../../.prettierignore \"src/**/*.{ts,cts,mts}\" \"test/**/*.{ts,cts,mts}\" \"*.{js,cjs,mjs,json}\" ",
-    "customize": "echo skipped",
+    "lint": "eslint package.json src test samples-dev",
+    "lint:fix": "eslint package.json src test samples-dev --fix --fix-type [problem,suggestion]",
+    "build:samples": "tsc -p ./config/tsconfig.samples.json",
+    "check-format": "prettier --list-different --config ../../../.prettierrc.json --ignore-path ../../../.prettierignore \"src/**/*.{ts,cts,mts}\" \"test/**/*.{ts,cts,mts}\" \"samples-dev/**/*.{ts,cts,mts}\" \"*.{js,cjs,mjs,json}\" ",
+    "customize": "dev-tool customization apply -s ./generated -t ./src && npm run format",
     "execute:samples": "echo skipped",
-    "format": "prettier --write --config ../../../.prettierrc.json --ignore-path ../../../.prettierignore \"src/**/*.{ts,cts,mts}\" \"test/**/*.{ts,cts,mts}\" \"*.{js,cjs,mjs,json}\" ",
+    "format": "prettier --write --config ../../../.prettierrc.json --ignore-path ../../../.prettierignore \"src/**/*.{ts,cts,mts}\" \"test/**/*.{ts,cts,mts}\" \"samples-dev/**/*.{ts,cts,mts}\" \"*.{js,cjs,mjs,json}\" ",
     "generate:client": "echo skipped",
     "test:browser": "dev-tool run test:vitest --browser",
     "build": "npm run clean && dev-tool run build-package && dev-tool run extract-api",
     "test:node": "dev-tool run test:vitest",
     "test": "tsc -b --noEmit && npm run test:node && npm run test:browser",
     "update-snippets": "dev-tool run update-snippets"
+  },
+  "//sampleConfiguration": {
+    "productName": "Cloud Health Monitor",
+    "productSlugs": [
+      "azure",
+      "azure-monitor"
+    ],
+    "apiRefLink": "https://learn.microsoft.com/javascript/api/@azure/monitor-cloudhealth?view=azure-node-preview",
+    "customSnippets": {
+      "header": "samples-dev/_header.md",
+      "prerequisites": "samples-dev/_prerequisites.md",
+      "footer": "samples-dev/_footer.md"
+    }
   }
 }
