@@ -83,6 +83,7 @@ export enum DiffReasons {
   OptionalToRequired = 16,
   ReadonlyToMutable = 32,
   MutableToReadonly = 64,
+  ParameterOrderChanged = 128,
 
   // new features
   Added = 1024,
@@ -130,7 +131,8 @@ export type CallSignatureLikeDeclaration = CallSignatureDeclaration | Constructo
 export type FindMappingCallSignatureLikeDeclaration<T extends CallSignatureLikeDeclaration> = (
   target: T,
   declarations: T[],
-) => { declaration: T; id: string } | undefined;
+  targetDeclarations: T[],
+) => { declaration: T; id: string; compareParameterOrder: boolean } | undefined;
 
 export interface DeclarationDifferenceDetectorOptions {
   RequiredToOptionalAsBreakingChange: boolean;

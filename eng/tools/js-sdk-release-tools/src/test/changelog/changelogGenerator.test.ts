@@ -78,6 +78,162 @@ describe("Change log for first release package", () => {
 });
 
 describe("Breaking change detection", () => {
+  test.each([
+    [SDKType.ModularClient, SDKType.ModularClient, "AlertsOperations", "AlertsOperations", true],
+    [SDKType.HighLevelClient, SDKType.HighLevelClient, "Alerts", "Alerts", false],
+    [SDKType.HighLevelClient, SDKType.ModularClient, "Alerts", "AlertsOperations", false],
+  ])(
+    "reports reordered operation parameters for %s to %s",
+    async (baselineType, currentType, baselineName, currentName, baselineArrow) => {
+      const signature = (first: string, second: string, arrow: boolean) =>
+        arrow
+          ? `listResourceGroupLevelByRegion: (${first}: string, ${second}: string, options?: Options) => void;`
+          : `listResourceGroupLevelByRegion(${first}: string, ${second}: string, options?: Options): void;`;
+      const view = (name: string, member: string) =>
+        `\`\`\`ts
+export interface Options {}
+export interface ${name} { ${member} }
+\`\`\``;
+      const detector = new DifferenceDetector(
+        {
+          apiView: view(baselineName, signature("resourceGroupName", "ascLocation", baselineArrow)),
+          sdkType: baselineType,
+        },
+        {
+          apiView: view(
+            currentName,
+            signature("ascLocation", "resourceGroupName", currentType === SDKType.ModularClient),
+          ),
+          sdkType: currentType,
+        },
+      );
+      const diff = await detector.detect();
+      const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+      const message = `Operation ${baselineName}.listResourceGroupLevelByRegion has a new signature`;
+      expect(changelog.hasBreakingChange).toBe(true);
+      expect(changelog.content).toContain(`### Breaking Changes\n  - ${message}`);
+      expect(
+        getItemsByCategory(
+          changelog.changelogItems,
+          ChangelogItemCategory.OperationSignatureChanged,
+        ),
+      ).toEqual([message]);
+    },
+  );
+
+  test("does not report renames or shifts without a change in relative parameter order", async () => {
+    const view = (parameters: string) => `\`\`\`ts
+export interface AlertsOperations { list: (${parameters}) => void; }
+\`\`\``;
+    for (const parameters of [
+      "first: string, renamed: string, third: string",
+      "renamed: string, first: string, third: string",
+    ]) {
+      const items = await generateChangelogItems(
+        {
+          apiView: view("first: string, second: string, third: string"),
+          sdkType: SDKType.ModularClient,
+        },
+        { apiView: view(parameters), sdkType: SDKType.ModularClient },
+      );
+      expect(items.breakingChanges.size).toBe(0);
+    }
+  });
+
+  test("reports reordering even when another parameter is renamed", async () => {
+    const view = (parameters: string) => `\`\`\`ts
+export interface AlertsOperations { list: (${parameters}) => void; }
+\`\`\``;
+    const items = await generateChangelogItems(
+      {
+        apiView: view("first: string, second: string, third: string"),
+        sdkType: SDKType.ModularClient,
+      },
+      {
+        apiView: view("third: string, renamed: string, first: string"),
+        sdkType: SDKType.ModularClient,
+      },
+    );
+    expect(getItemsByCategory(items, ChangelogItemCategory.OperationSignatureChanged)).toEqual([
+      "Operation AlertsOperations.list has a new signature",
+    ]);
+  });
+
+  test("reports reordered parameters in functions, classes and callable interfaces", async () => {
+    const view = (first: string, second: string, options = "") => `\`\`\`ts
+export function run(${first}: string, ${second}: string): void;
+export class Client {
+  constructor(${first}: string, ${second}: string);
+  run(${first}: string, ${second}: string${options}): void;
+}
+export interface Callable { (${first}: string, ${second}: string): void; }
+export interface Mixed<T> { value: T; run(${first}: string, ${second}: string): void; }
+\`\`\``;
+    const items = await generateChangelogItems(
+      { apiView: view("first", "second"), sdkType: SDKType.HighLevelClient },
+      {
+        apiView: view("second", "first", ", options?: object"),
+        sdkType: SDKType.HighLevelClient,
+      },
+    );
+    expect(getItemsByCategory(items, ChangelogItemCategory.FunctionSignatureChanged)).toEqual([
+      "Function run has a new signature",
+    ]);
+    expect(getItemsByCategory(items, ChangelogItemCategory.ClassChanged)).toEqual([
+      "Class Client has a new signature",
+    ]);
+    expect(getItemsByCategory(items, ChangelogItemCategory.OperationSignatureChanged)).toEqual(
+      expect.arrayContaining([
+        "Operation Client.run has a new signature",
+        "Interface Callable has a new signature",
+        "Operation Mixed.run has a new signature",
+      ]),
+    );
+  });
+
+  test("reports reordered route parameters", async () => {
+    const view = (first: string, second: string) => `\`\`\`ts
+export interface Routes {
+  (path: "/alerts", ${first}: string, ${second}: string): void;
+  (path: "/status"): void;
+}
+\`\`\``;
+    const items = await generateChangelogItems(
+      { apiView: view("resourceGroup", "location"), sdkType: SDKType.RestLevelClient },
+      { apiView: view("location", "resourceGroup"), sdkType: SDKType.RestLevelClient },
+    );
+    expect(getItemsByCategory(items, ChangelogItemCategory.OperationSignatureChanged)).toEqual([
+      'Operation in "Routes" has a new signature for path: "/alerts"',
+    ]);
+  });
+
+  test("does not infer parameter reordering from a change in overload declaration order", async () => {
+    const view = (first: string, second: string) => `\`\`\`ts
+export interface Callable { ${first}; ${second}; }
+export interface Client { run${first}; run${second}; }
+\`\`\``;
+    const first = "(first: string, second: string): void";
+    const second = "(second: string, first: string): void";
+    const items = await generateChangelogItems(
+      { apiView: view(first, second), sdkType: SDKType.HighLevelClient },
+      { apiView: view(second, first), sdkType: SDKType.HighLevelClient },
+    );
+    expect(items.breakingChanges.size).toBe(0);
+  });
+
+  test("keeps existing function overload compatibility for same-type parameters", async () => {
+    const view = (first: string, second: string) => `\`\`\`ts
+export function run(${first}: string, ${second}: string): void;
+export function run(value: number): void;
+\`\`\``;
+    const items = await generateChangelogItems(
+      { apiView: view("first", "second"), sdkType: SDKType.HighLevelClient },
+      { apiView: view("second", "first"), sdkType: SDKType.HighLevelClient },
+    );
+    expect(items.breakingChanges.size).toBe(0);
+    expect(items.features.size).toBe(0);
+  });
+
   test("HLC -> Modular: Rename", async () => {
     const oldViewPath = path.join(__dirname, "testCases/operationGroups.1.old.hlc.api.md");
     const newViewPath = path.join(__dirname, "testCases/operationGroups.1.new.modular.api.md");
