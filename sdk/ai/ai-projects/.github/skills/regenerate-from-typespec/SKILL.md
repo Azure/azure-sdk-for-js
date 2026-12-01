@@ -24,6 +24,7 @@ description: "Regenerate the @azure/ai-projects client from the latest TypeSpec 
 - `git` on PATH.
 - `npm` on PATH.
 - The pinned `@azure-tools/typespec-client-generator-cli` (provides `tsp-client`) must be installed from its separate npm project. From the repository root, run `npm --prefix eng/common/tsp-client ci` if it is not already installed. The generation script invokes it with `npm --prefix ... exec`, so it does not need to be on `PATH`.
+- Anonymous HTTPS access to `github.com`. Step 1 clones the public `Azure/azure-rest-api-specs` repository to read commit descriptions, and `tsp-client sync` in Step 3 sparse-clones it at the target commit. Both work in the Copilot cloud agent. Run them rather than predicting a failure; if one fails, report the command and its error output.
 - **Clean working tree under `sdk/ai/ai-projects/`.** `dev-tool customization apply` does a 3-way merge against the committed `generated/` baseline; running it on a tree with uncommitted changes from a prior failed regen produces silently-incorrect output (e.g. new model types from upstream do not get propagated into `src/`). Verify with `git status -- sdk/ai/ai-projects/` and revert any leftover changes before proceeding. After a package build, run `scripts/assert-clean-tree.ps1` from `sdk/ai/ai-projects/` instead: it restores tracked browser and react-native API diff reports under `review/`, removes only untracked copies, and fails on anything else. Keep the tracked reports when publishing regenerated API changes.
 
 ## Procedure
