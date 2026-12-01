@@ -5,9 +5,14 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const {
   ALLOWED_AUTHOR,
+  computeGitBlobSha,
   discoverConflictingAutoPrs,
   escapeHtml,
+  findStaleCatalogPins,
   getIneligibilityReason,
+  getLockfileCatalogAdditions,
+  parseLockfileCatalogs,
+  parseLockfilePackageVersions,
   resolveAutoPrLockfiles,
 } = require("./resolve-lockfile.cjs");
 
@@ -205,6 +210,7 @@ test("resolveAutoPrLockfiles resolves pnpm-lock.yaml-only PR, skips multi-file c
       return "";
     }
     if (cmd === "git" && args[0] === "rev-parse") return `${HEAD_SHA}\n`;
+    if (cmd === "git" && args[0] === "merge-base") throw new Error("not ancestor");
     if (cmd === "git" && args[0] === "merge" && args[1] === "--no-commit") {
       throw new Error("CONFLICT");
     }
@@ -261,6 +267,7 @@ test("resolveAutoPrLockfiles fails job when conflict markers remain in pnpm-lock
 
   const execFileSync = (cmd, args) => {
     if (cmd === "git" && args[0] === "rev-parse") return `${HEAD_SHA}\n`;
+    if (cmd === "git" && args[0] === "merge-base") throw new Error("not ancestor");
     if (cmd === "git" && args[0] === "merge" && args[1] === "--no-commit") {
       throw new Error("CONFLICT");
     }
@@ -303,6 +310,7 @@ test("resolveAutoPrLockfiles treats post-push comment error as non-fatal warning
 
   const execFileSync = (cmd, args) => {
     if (cmd === "git" && args[0] === "rev-parse") return `${HEAD_SHA}\n`;
+    if (cmd === "git" && args[0] === "merge-base") throw new Error("not ancestor");
     if (cmd === "git" && args[0] === "merge" && args[1] === "--no-commit") {
       throw new Error("CONFLICT");
     }
@@ -328,4 +336,208 @@ test("resolveAutoPrLockfiles treats post-push comment error as non-fatal warning
   assert.equal(results[0].status, "✅ Resolved");
   assert.match(results[0].details, /comment failed/);
   assert.ok(core.warnings.some((w) => w.includes("other side closed")));
+});
+
+test("findStaleCatalogPins detects stale catalog versions and missing peer packages while ignoring links", () => {
+  const baseText = "importers:\n  existing: {}\n";
+  const cases = [
+    { name: "workspace link", pr: "link:../../core/provisioning-core", main: "1.0.0-beta.2", stale: false },
+    { name: "workspace protocol", pr: "workspace:*", main: "1.0.0", stale: false },
+    { name: "file protocol", pr: "file:../local", main: "1.0.0", stale: false },
+    { name: "matching registry", pr: "1.0.0-beta.2", main: "1.0.0-beta.2", stale: false },
+    { name: "stale registry", pr: "1.0.0-beta.1", main: "1.0.0-beta.2", stale: true },
+    { name: "peer suffix", pr: "1.0.0(peer@2.0.0)", main: "2.0.0", stale: true },
+    { name: "upstream workspace", pr: "1.0.0", main: "link:../local", stale: false },
+  ];
+
+  for (const catalog of ["default", "testing"]) {
+    const specifier = catalog === "default" ? "'catalog:'" : "catalog:testing";
+    for (const c of cases) {
+      const headText = `importers:\n  existing: {}\n  sdk/test:\n    dependencies:\n      '@azure/provisioning-core':\n        specifier: ${specifier}\n        version: ${c.pr}\n`;
+      const mainText = `catalogs:\n  ${catalog}:\n    '@azure/provisioning-core':\n      specifier: ^1.0.0\n      version: ${c.main}\nimporters:\n  existing: {}\npackages:\n  peer@2.0.0:\n    resolution: {integrity: test}\n`;
+      const additions = getLockfileCatalogAdditions(baseText, headText);
+      const pins = findStaleCatalogPins(
+        additions,
+        parseLockfileCatalogs(mainText),
+        parseLockfilePackageVersions(mainText),
+      );
+      assert.equal(pins.length, c.stale ? 1 : 0, `${catalog}/${c.name}`);
+      if (c.stale) {
+        assert.equal(pins[0].name, "@azure/provisioning-core");
+        assert.equal(pins[0].catalog, catalog);
+        assert.equal(pins[0].mainVersion, c.main);
+      }
+    }
+  }
+
+  // Stale peer reference & multi-doc repeated packages sections
+  const headPeerText = `importers:\n  sdk/test:\n    devDependencies:\n      vitest:\n        specifier: catalog:testing\n        version: 5.1.0(vite@8.3.7(@types/node@22.20.5))\n`;
+  const mainPeerText = `packages:\n  '@types/node@22.20.5':\n    resolution: {integrity: test}\n---\ncatalogs:\n  testing:\n    vitest:\n      specifier: ^5.1.0\n      version: 5.1.0\nimporters: {}\npackages:\n  vite@8.3.8:\n    resolution: {integrity: test}\n`;
+  const peerPins = findStaleCatalogPins(
+    getLockfileCatalogAdditions(baseText, headPeerText),
+    parseLockfileCatalogs(mainPeerText),
+    parseLockfilePackageVersions(mainPeerText),
+  );
+  assert.equal(peerPins.length, 1);
+  assert.deepEqual(peerPins[0], {
+    name: "vite",
+    catalog: "testing",
+    prVersion: "8.3.7",
+    mainVersion: "8.3.8",
+  });
+
+  // Up-to-date peer reference produces 0 stale pins
+  const currentPeerPins = findStaleCatalogPins(
+    getLockfileCatalogAdditions(baseText, headPeerText.replace("vite@8.3.7", "vite@8.3.8")),
+    parseLockfileCatalogs(mainPeerText),
+    parseLockfilePackageVersions(mainPeerText),
+  );
+  assert.equal(currentPeerPins.length, 0);
+});
+
+test("discoverConflictingAutoPrs detects non-conflicting stale lockfile PRs and reuses cache across runs", async () => {
+  const baseLock = "importers:\n  existing: {}\n";
+  const headLock = `importers:\n  existing: {}\n  sdk/new-pkg:\n    devDependencies:\n      vitest:\n        specifier: catalog:testing\n        version: 4.1.11\n`;
+  const mainLockV1 = `catalogs:\n  testing:\n    vitest:\n      specifier: ^5.0.1\n      version: 5.0.1\nimporters:\n  existing: {}\npackages:\n  vitest@5.0.1:\n    resolution: {integrity: test}\n`;
+  const mainLockV2 = mainLockV1.replaceAll("5.0.1", "5.0.2");
+
+  const baseBlob = computeGitBlobSha(baseLock);
+  const headBlob = computeGitBlobSha(headLock);
+  const blobs = { [baseBlob]: baseLock, [headBlob]: headLock };
+  const refToBlob = { mergebase1: baseBlob, [HEAD_SHA]: headBlob };
+
+  const pr = makePr({ number: 201, mergeable: true, mergeable_state: "clean" });
+  let compareCalls = 0;
+  let blobCalls = 0;
+
+  const github = {
+    paginate: async () => [pr],
+    rest: {
+      pulls: { get: async () => ({ data: pr }) },
+      repos: {
+        getCommit: async () => ({ data: { sha: "mainsha1" } }),
+        compareCommitsWithBasehead: async () => {
+          compareCalls++;
+          return { data: { merge_base_commit: { sha: "mergebase1" } } };
+        },
+        getContent: async ({ ref }) => ({ data: { sha: refToBlob[ref] } }),
+      },
+      git: {
+        getBlob: async ({ file_sha }) => {
+          blobCalls++;
+          return { data: { content: Buffer.from(blobs[file_sha], "utf8").toString("base64") } };
+        },
+      },
+    },
+  };
+
+  let savedCache = "";
+  const core1 = makeCore();
+  const res1 = await discoverConflictingAutoPrs({
+    github,
+    context: makeContext("workflow_dispatch"),
+    core: core1,
+    inputPrNumber: "",
+    sleep: async () => {},
+    lockfilePath: "pnpm-lock.yaml",
+    cachePath: ".autopr-lockfile-cache.json",
+    readFileSync: (p) => {
+      if (p === "pnpm-lock.yaml") return mainLockV1;
+      throw new Error("ENOENT");
+    },
+    writeFileSync: (_p, data) => {
+      savedCache = data;
+    },
+    nowMs: 1_000_000,
+  });
+
+  assert.deepEqual(res1, [201]);
+  assert.equal(core1.outputs.cache_dirty, "true");
+  assert.equal(compareCalls, 1);
+  assert.equal(blobCalls, 2);
+
+  // Second run with a NEW main lockfile should reuse cached PR additions with 0 compare/blob calls
+  const core2 = makeCore();
+  const res2 = await discoverConflictingAutoPrs({
+    github,
+    context: makeContext("workflow_dispatch"),
+    core: core2,
+    inputPrNumber: "",
+    sleep: async () => {},
+    lockfilePath: "pnpm-lock.yaml",
+    cachePath: ".autopr-lockfile-cache.json",
+    readFileSync: (p) => (p === "pnpm-lock.yaml" ? mainLockV2 : savedCache),
+    writeFileSync: () => {
+      throw new Error("should not rewrite clean cache");
+    },
+    nowMs: 1_005_000,
+  });
+
+  assert.deepEqual(res2, [201]);
+  assert.equal(core2.outputs.cache_dirty, "false");
+  assert.equal(compareCalls, 1);
+  assert.equal(blobCalls, 2);
+});
+
+test("resolveAutoPrLockfiles refreshes clean-merge stale lockfile and skips when pnpm makes no changes", async () => {
+  const prs = {
+    30: makePr({
+      number: 30,
+      mergeable: true,
+      mergeable_state: "clean",
+      head: { ref: "sdkauto/stale", sha: HEAD_SHA, repo: { full_name: BASE_REPO } },
+    }),
+    31: makePr({
+      number: 31,
+      mergeable: true,
+      mergeable_state: "clean",
+      head: { ref: "sdkauto/nochange", sha: HEAD_SHA, repo: { full_name: BASE_REPO } },
+    }),
+  };
+
+  const comments = [];
+  const github = {
+    rest: {
+      pulls: { get: async ({ pull_number }) => ({ data: prs[pull_number] }) },
+      issues: { createComment: async (params) => comments.push(params) },
+    },
+  };
+
+  let activeBranch = "";
+  const commands = [];
+  const execFileSync = (cmd, args) => {
+    commands.push([cmd, ...args]);
+    if (cmd === "git" && args[0] === "checkout" && args[1] === "-B") {
+      activeBranch = args[2];
+      return "";
+    }
+    if (cmd === "git" && args[0] === "rev-parse") return `${HEAD_SHA}\n`;
+    if (cmd === "git" && args[0] === "merge-base") throw new Error("not ancestor");
+    if (cmd === "git" && args[0] === "ls-files") return "";
+    if (cmd === "git" && args[0] === "diff" && args[1] === "--name-only") {
+      return activeBranch === "sdkauto/stale" ? "pnpm-lock.yaml\n" : "";
+    }
+    return "";
+  };
+
+  const core = makeCore();
+  const results = await resolveAutoPrLockfiles({
+    github,
+    context: makeContext("workflow_dispatch"),
+    core,
+    prNumbers: [30, 31],
+    execFileSync,
+    readFileSync: () => "lockfileVersion: '9.0'\n",
+  });
+
+  assert.equal(core.failed, null);
+  assert.equal(results[0].status, "✅ Resolved");
+  assert.match(results[0].details, /refreshed stale/);
+  assert.equal(results[1].status, "⏭️ Skipped");
+  assert.match(results[1].details, /No pnpm-lock\.yaml changes/);
+  assert.equal(comments.length, 1);
+  assert.equal(comments[0].issue_number, 30);
+  assert.match(comments[0].body, /refreshed stale/);
+  assert.ok(commands.some((c) => c[0] === "git" && c[1] === "push" && c[3] === "HEAD:refs/heads/sdkauto/stale"));
+  assert.ok(!commands.some((c) => c[0] === "git" && c[1] === "push" && c[3] === "HEAD:refs/heads/sdkauto/nochange"));
 });

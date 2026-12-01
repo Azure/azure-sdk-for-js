@@ -61,18 +61,34 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+          # Cone mode (default) automatically includes root-level files such as pnpm-lock.yaml.
           sparse-checkout: eng/tools/autopr-lockfile
 
-      - name: Find eligible conflicting AutoPRs
+      - name: Restore PR catalog additions cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .autopr-lockfile-cache.json
+          key: autopr-lockfile-additions-v1-${{ github.run_id }}
+          restore-keys: autopr-lockfile-additions-v1-
+
+      - name: Find eligible conflicting or stale-lockfile AutoPRs
         id: find-prs
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           INPUT_PR_NUMBER: ${{ github.event.inputs.pr_number }}
+          AUTOPR_LOCKFILE_CACHE_PATH: .autopr-lockfile-cache.json
         with:
           retries: 3
           script: |
             const { discoverConflictingAutoPrs } = require('./eng/tools/autopr-lockfile/resolve-lockfile.cjs');
             await discoverConflictingAutoPrs({ github, context, core });
+
+      - name: Save PR catalog additions cache
+        if: steps.find-prs.outputs.cache_dirty == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .autopr-lockfile-cache.json
+          key: autopr-lockfile-additions-v1-${{ github.run_id }}
 
   resolve:
     name: Resolve lockfile conflicts
