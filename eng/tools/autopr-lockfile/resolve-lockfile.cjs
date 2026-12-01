@@ -15,6 +15,8 @@ const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function getIneligibilityReason(pr, baseRepo) {
   if (pr.state !== "open") return "PR is not open";
+  if (pr.draft) return "PR is a draft";
+  if ((pr.title || "").startsWith("Failed-")) return "PR title starts with Failed-";
   if (pr.head?.repo?.full_name !== baseRepo) {
     return `PR is from fork ${pr.head?.repo?.full_name || "unknown"}`;
   }
@@ -106,11 +108,7 @@ async function discoverConflictingAutoPrs({
     per_page: 100,
   });
 
-  const candidates = openPrs.filter((pr) => {
-    if (pr.draft) return false;
-    if ((pr.title || "").startsWith("Failed-")) return false;
-    return getIneligibilityReason(pr, baseRepo) === null;
-  });
+  const candidates = openPrs.filter((pr) => getIneligibilityReason(pr, baseRepo) === null);
 
   core.info(`Found ${candidates.length} open eligible AutoPR(s); checking merge state`);
 
@@ -120,6 +118,8 @@ async function discoverConflictingAutoPrs({
     if (pr.mergeable_state === "dirty") {
       core.info(`Queueing conflicting AutoPR #${pr.number} (${pr.head.ref})`);
       dirtyPrs.push(pr.number);
+    } else if (pr.mergeable === null || pr.mergeable_state === "unknown") {
+      core.info(`PR #${pr.number} mergeable_state is still unknown after retries — skipping`);
     }
   }
 
@@ -182,7 +182,6 @@ async function resolveAutoPrLockfiles({
         "fetch",
         "--no-tags",
         "origin",
-        ALLOWED_BASE_BRANCH,
         `refs/heads/${prBranch}:refs/remotes/origin/${prBranch}`,
       ]);
       runStream("git", ["checkout", "-B", prBranch, `refs/remotes/origin/${prBranch}`]);

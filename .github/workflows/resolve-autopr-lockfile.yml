@@ -1,6 +1,10 @@
 name: Resolve AutoPR pnpm-lock Conflicts
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/resolve-autopr-lockfile.yml'
+      - 'eng/tools/autopr-lockfile/**'
   push:
     branches:
       - main
@@ -17,13 +21,34 @@ on:
 permissions: {}
 
 concurrency:
-  group: resolve-autopr-lockfile-${{ github.event.inputs.pr_number || 'sweep' }}
+  group: resolve-autopr-lockfile-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event.inputs.pr_number || 'sweep' }}
   cancel-in-progress: false
 
 jobs:
+  test:
+    name: Run lockfile tooling unit tests
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: eng/tools/autopr-lockfile
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 'lts/*'
+
+      - name: Run unit tests
+        run: node --test eng/tools/autopr-lockfile/resolve-lockfile.test.cjs
+
   discover:
     name: Discover conflicting AutoPRs
-    if: github.repository == 'Azure/azure-sdk-for-js' || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'push' && github.repository == 'Azure/azure-sdk-for-js') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -96,6 +96,11 @@ function makeContext(eventName = "workflow_dispatch") {
 test("getIneligibilityReason accepts valid same-repo AutoPR and rejects ineligible ones", () => {
   assert.equal(getIneligibilityReason(makePr(), BASE_REPO), null);
   assert.match(getIneligibilityReason(makePr({ state: "closed" }), BASE_REPO), /not open/);
+  assert.match(getIneligibilityReason(makePr({ draft: true }), BASE_REPO), /draft/);
+  assert.match(
+    getIneligibilityReason(makePr({ title: "Failed-SDK Generation" }), BASE_REPO),
+    /Failed-/,
+  );
   assert.match(
     getIneligibilityReason(
       makePr({ head: { ref: "sdkauto/foo", repo: { full_name: "evil/fork" } } }),
@@ -131,6 +136,7 @@ test("discoverConflictingAutoPrs filters drafts, Failed- PRs, non-dirty PRs, and
     103: makePr({ number: 103, draft: true }),
     104: makePr({ number: 104, title: "Failed-SDK Generation" }),
     105: makePr({ number: 105, user: { login: "human" } }),
+    106: makePr({ number: 106, mergeable: null, mergeable_state: "unknown" }),
   };
 
   const github = {
@@ -154,7 +160,8 @@ test("discoverConflictingAutoPrs filters drafts, Failed- PRs, non-dirty PRs, and
 
   assert.deepEqual(result, [101]);
   assert.equal(core.outputs.prs, "[101]");
-  assert.deepEqual(sleepCalls, [30_000]);
+  assert.equal(sleepCalls[0], 30_000);
+  assert.ok(core.infos.some((msg) => msg.includes("PR #106") && msg.includes("still unknown")));
 });
 
 test("discoverConflictingAutoPrs rejects non-numeric pr_number input", async () => {
