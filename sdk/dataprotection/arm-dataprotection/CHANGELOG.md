@@ -1,18 +1,18 @@
 # Release History
 
-## 5.1.0 (2026-11-25)
+## 5.1.0 (2026-12-01)
 
 ### Features Added
-  - Added Interface ImmutabilityConfiguration [Azure/azure-rest-api-specs#43625](https://github.com/Azure/azure-rest-api-specs/pull/43625)
-  - Added Interface PostgreSqlFlexibleServerBackupDatasourceParameters [Azure/azure-rest-api-specs#43625](https://github.com/Azure/azure-rest-api-specs/pull/43625)
-  - Added Interface RecoveryPointImmutabilityProperties [Azure/azure-rest-api-specs#43625](https://github.com/Azure/azure-rest-api-specs/pull/43625)
-  - Interface AzureBackupDiscreteRecoveryPoint has a new optional parameter immutabilityProperties [Azure/azure-rest-api-specs#43625](https://github.com/Azure/azure-rest-api-specs/pull/43625)
-  - Interface ImmutabilitySettings has a new optional parameter configuration [Azure/azure-rest-api-specs#43625](https://github.com/Azure/azure-rest-api-specs/pull/43625)
-  - Added Type Alias BackupSolutionType [Azure/azure-rest-api-specs#43625](https://github.com/Azure/azure-rest-api-specs/pull/43625)
-  - Added Type Alias ImmutabilityType [Azure/azure-rest-api-specs#43625](https://github.com/Azure/azure-rest-api-specs/pull/43625)
-  - Added Enum KnownBackupSolutionType [Azure/azure-rest-api-specs#43625](https://github.com/Azure/azure-rest-api-specs/pull/43625)
-  - Added Enum KnownImmutabilityType [Azure/azure-rest-api-specs#43625](https://github.com/Azure/azure-rest-api-specs/pull/43625)
-  - Enum KnownVersions has a new value V20260701 [Azure/azure-rest-api-specs#43625](https://github.com/Azure/azure-rest-api-specs/pull/43625)
+  - Added Interface ImmutabilityConfiguration
+  - Added Interface PostgreSqlFlexibleServerBackupDatasourceParameters
+  - Added Interface RecoveryPointImmutabilityProperties
+  - Interface AzureBackupDiscreteRecoveryPoint has a new optional parameter immutabilityProperties
+  - Interface ImmutabilitySettings has a new optional parameter configuration
+  - Added Type Alias BackupSolutionType
+  - Added Type Alias ImmutabilityType
+  - Added Enum KnownBackupSolutionType
+  - Added Enum KnownImmutabilityType
+  - Enum KnownVersions has a new value V20260701
 
 ## 5.1.0-beta.1 (2026-09-28)
 Compared with version 5.0.0
