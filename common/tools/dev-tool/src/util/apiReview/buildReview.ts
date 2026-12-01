@@ -47,7 +47,7 @@ const dependencyFields: [field: string, type: DependencyType][] = [
 /**
  * Resolves `catalog:` and `workspace:^` specifiers to what `pnpm pack` publishes.
  */
-async function resolveSpecifier(
+export async function resolveSpecifier(
   packageRoot: string,
   name: string,
   specifier: string,

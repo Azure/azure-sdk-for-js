@@ -5,11 +5,14 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import ts from "typescript";
+import { create as createTar, Header as TarHeader } from "tar";
 import { parse } from "yaml";
 import generateApiReviewCommand from "../src/commands/run/generate-api-review.ts";
 import { generateApiReview } from "../src/util/apiReview.ts";
+import { generateReleaseApiReview } from "../src/util/apiReview/release.ts";
 import { resolveProject } from "../src/util/resolveProject.ts";
 import type * as ResolveProjectModule from "../src/util/resolveProject.ts";
 
@@ -1783,6 +1786,310 @@ export declare function isRestError(error: unknown): error is RestError;`,
       );
     });
   });
+});
+
+describe("release API review", () => {
+  async function releaseFixture(
+    candidateType: string,
+    candidateVersion = "1.2.3",
+  ): Promise<{
+    root: string;
+    archive: string;
+    infoFile: string;
+  }> {
+    const root = fixture(
+      {
+        "dist/esm/index.d.ts": "export declare const value: string;",
+        "node_modules/@example/dependency/package.json": JSON.stringify({
+          name: "@example/dependency",
+          version: "2.1.0",
+        }),
+      },
+      { version: "1.2.3", dependencies: { "@example/dependency": "workspace:^" } },
+    );
+    const candidateDirectory = path.join(root, "candidate");
+    const candidatePackage = path.join(candidateDirectory, "package");
+    mkdirSync(path.join(candidatePackage, "dist", "esm"), { recursive: true });
+    writeFileSync(
+      path.join(candidatePackage, "package.json"),
+      JSON.stringify({
+        name: "@example/review",
+        version: candidateVersion,
+        type: "module",
+        exports: { ".": { import: { types: "./dist/esm/index.d.ts" } } },
+        dependencies: { "@example/dependency": "^2.1.0" },
+      }),
+    );
+    writeFileSync(
+      path.join(candidatePackage, "dist", "esm", "index.d.ts"),
+      `export declare const value: ${candidateType};`,
+    );
+    const archive = path.join(root, "candidate.tgz");
+    await createTar({ cwd: candidateDirectory, file: archive, gzip: true }, ["package"]);
+    const infoFile = path.join(root, "package-info.json");
+    writeFileSync(
+      infoFile,
+      JSON.stringify({
+        Name: "@example/review",
+        Version: "1.2.3",
+        DirectoryPath: "sdk/example/review",
+        ReleaseStatus: "2026-11-18",
+      }),
+    );
+    return { root, archive, infoFile };
+  }
+
+  it("writes the source review hash only when the packed candidate matches", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+
+    const review = await generateReleaseApiReview(root, archive, infoFile);
+    const info = JSON.parse(readFileSync(infoFile, "utf8"));
+
+    expect(info.ApiHash).toBe(review.metadata.apiHash);
+    expect(info.Version).toBe("1.2.3");
+    expect(review.metadata.apiHash).toBe((await generateApiReview(root)).metadata.apiHash);
+  });
+
+  it("does not write a hash when the packed API or version differs", async () => {
+    const changedApi = await releaseFixture("number");
+    const changedVersion = await releaseFixture("string", "1.2.4");
+
+    await expect(
+      generateReleaseApiReview(changedApi.root, changedApi.archive, changedApi.infoFile),
+    ).rejects.toThrow("package API hash does not match");
+    await expect(
+      generateReleaseApiReview(
+        changedVersion.root,
+        changedVersion.archive,
+        changedVersion.infoFile,
+      ),
+    ).rejects.toThrow("archive name or version does not match");
+    expect(JSON.parse(readFileSync(changedApi.infoFile, "utf8")).ApiHash).toBeUndefined();
+  });
+
+  it("rejects a packed subpath alias retargeted to another root export", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    for (const dir of [root, path.join(root, "candidate", "package")]) {
+      const manifestPath = path.join(dir, "package.json");
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+      manifest.exports["./sub"] = { import: { types: "./dist/esm/sub.d.ts" } };
+      writeFileSync(manifestPath, JSON.stringify(manifest));
+      writeFileSync(
+        path.join(dir, "dist", "esm", "index.d.ts"),
+        "export interface A { a: string; } export interface B { b: number; }",
+      );
+      writeFileSync(
+        path.join(dir, "dist", "esm", "sub.d.ts"),
+        `export { ${dir === root ? "A" : "B"} as C } from "./index.js";`,
+      );
+    }
+    await createTar({ cwd: path.join(root, "candidate"), file: archive, gzip: true }, ["package"]);
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      "package API hash does not match",
+    );
+  });
+
+  it("rejects nested node_modules in an archive", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    const nested = path.join(
+      root,
+      "candidate",
+      "package",
+      "dist",
+      "esm",
+      "node_modules",
+      "dependency",
+    );
+    mkdirSync(nested, { recursive: true });
+    writeFileSync(path.join(nested, "index.d.ts"), "export interface Value {}");
+    await createTar({ cwd: path.join(root, "candidate"), file: archive, gzip: true }, ["package"]);
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      "containing node_modules",
+    );
+  });
+
+  it("rejects a packed dependency range that differs within the same major version", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    const manifestPath = path.join(root, "candidate", "package", "package.json");
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    manifest.dependencies["@example/dependency"] = "^2.0.0";
+    writeFileSync(manifestPath, JSON.stringify(manifest));
+    await createTar({ cwd: path.join(root, "candidate"), file: archive, gzip: true }, ["package"]);
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      "dependencies does not match",
+    );
+  });
+
+  it.each(["type", "exports"])("rejects changed runtime %s metadata", async (field) => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    const manifestPath = path.join(root, "candidate", "package", "package.json");
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    if (field === "type") {
+      manifest.type = "commonjs";
+    } else {
+      manifest.exports["."].import.default = "./dist/esm/other.js";
+    }
+    writeFileSync(manifestPath, JSON.stringify(manifest));
+    await createTar({ cwd: path.join(root, "candidate"), file: archive, gzip: true }, ["package"]);
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      `${field} does not match`,
+    );
+  });
+
+  it.each(["react-native", "imports"])(
+    "rejects changed %s metadata in the archive",
+    async (field) => {
+      const { root, archive, infoFile } = await releaseFixture("string");
+      const manifestPath = path.join(root, "candidate", "package", "package.json");
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+      manifest[field] = field === "imports" ? { "#internal": "./other.js" } : "./other.js";
+      writeFileSync(manifestPath, JSON.stringify(manifest));
+      await createTar({ cwd: path.join(root, "candidate"), file: archive, gzip: true }, [
+        "package",
+      ]);
+      await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+        `${field} does not match`,
+      );
+    },
+  );
+
+  it("rejects reordered package import conditions", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    const sourcePath = path.join(root, "package.json");
+    const candidatePath = path.join(root, "candidate", "package", "package.json");
+    const source = JSON.parse(readFileSync(sourcePath, "utf8"));
+    const candidate = JSON.parse(readFileSync(candidatePath, "utf8"));
+    source.imports = { "#internal": { node: "./node.js", default: "./default.js" } };
+    candidate.imports = { "#internal": { default: "./default.js", node: "./node.js" } };
+    writeFileSync(sourcePath, JSON.stringify(source));
+    writeFileSync(candidatePath, JSON.stringify(candidate));
+    await createTar({ cwd: path.join(root, "candidate"), file: archive, gzip: true }, ["package"]);
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      "imports does not match",
+    );
+  });
+
+  it("rejects a missing runtime entry point", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    for (const manifestPath of [
+      path.join(root, "package.json"),
+      path.join(root, "candidate", "package", "package.json"),
+    ]) {
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+      manifest.exports["."].import.default = "./dist/esm/index.js";
+      writeFileSync(manifestPath, JSON.stringify(manifest));
+    }
+    await createTar({ cwd: path.join(root, "candidate"), file: archive, gzip: true }, ["package"]);
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      "runtime entry point is missing",
+    );
+  });
+
+  it("rejects a changed nested runtime module type", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    for (const dir of [root, path.join(root, "candidate", "package")]) {
+      const manifestPath = path.join(dir, "package.json");
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+      manifest.exports["."].import.default = "./dist/esm/index.js";
+      writeFileSync(manifestPath, JSON.stringify(manifest));
+      writeFileSync(path.join(dir, "dist", "esm", "index.js"), "");
+    }
+    writeFileSync(
+      path.join(root, "candidate", "package", "dist", "esm", "package.json"),
+      JSON.stringify({ type: "commonjs" }),
+    );
+    await createTar({ cwd: path.join(root, "candidate"), file: archive, gzip: true }, ["package"]);
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      "runtime module type",
+    );
+  });
+
+  it("rejects an unreleased package before checking approval", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    const info = JSON.parse(readFileSync(infoFile, "utf8"));
+    writeFileSync(infoFile, JSON.stringify({ ...info, ReleaseStatus: "Unreleased" }));
+
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      "marked Unreleased",
+    );
+  });
+
+  it("rejects malformed release status metadata", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    const info = JSON.parse(readFileSync(infoFile, "utf8"));
+    writeFileSync(infoFile, JSON.stringify({ ...info, ReleaseStatus: ["Unreleased"] }));
+
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      "ReleaseStatus must be a string",
+    );
+  });
+
+  it("rejects archives with entries outside the package directory", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    const candidateDirectory = path.join(root, "candidate");
+    writeFileSync(path.join(candidateDirectory, "outside.txt"), "unexpected");
+    await createTar({ cwd: candidateDirectory, file: archive, gzip: true }, [
+      "package",
+      "outside.txt",
+    ]);
+
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      "Unexpected or duplicate path in package archive",
+    );
+  });
+
+  it("does not produce a release hash for unresolved exported names", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    const declaration = 'export { Missing } from "@example/dependency";';
+    writeFileSync(
+      path.join(root, "node_modules", "@example", "dependency", "index.d.ts"),
+      "export class Present {}",
+    );
+    writeFileSync(path.join(root, "dist", "esm", "index.d.ts"), declaration);
+    writeFileSync(
+      path.join(root, "candidate", "package", "dist", "esm", "index.d.ts"),
+      declaration,
+    );
+    await createTar({ cwd: path.join(root, "candidate"), file: archive, gzip: true }, ["package"]);
+
+    expect((await generateApiReview(root)).apiMd).toContain("## Unresolved references");
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      "Unresolved API reference",
+    );
+    expect(JSON.parse(readFileSync(infoFile, "utf8")).ApiHash).toBeUndefined();
+  });
+
+  it("rejects duplicate archive entries", async () => {
+    const { root, archive, infoFile } = await releaseFixture("string");
+    await createTar({ cwd: path.join(root, "candidate"), file: archive, gzip: true }, [
+      "package",
+      "package/dist/esm/index.d.ts",
+    ]);
+
+    await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+      "Unexpected or duplicate path in package archive",
+    );
+  });
+
+  it.each(["SymbolicLink", "Link"] as const)(
+    "rejects %s entries in package archives",
+    async (type) => {
+      const { root, archive, infoFile } = await releaseFixture("string");
+      const tar = Buffer.alloc(3 * 512);
+      new TarHeader({
+        path: "package/link",
+        type,
+        linkpath: "../outside",
+        mode: 0o644,
+        size: 0,
+      }).encode(tar);
+      writeFileSync(archive, gzipSync(tar));
+
+      await expect(generateReleaseApiReview(root, archive, infoFile)).rejects.toThrow(
+        "Links in package archives are not supported",
+      );
+    },
+  );
 });
 
 describe("generate-api-review command", () => {

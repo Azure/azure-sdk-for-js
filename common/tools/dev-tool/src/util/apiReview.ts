@@ -31,11 +31,18 @@ export interface ApiReviewMetadata {
   typescriptVersion: string;
 }
 
-export async function generateApiReview(packageRoot: string): Promise<{
+export async function generateApiReview(
+  packageRoot: string,
+  options: { rejectUnresolvedReferences?: boolean } = {},
+): Promise<{
   apiMd: string;
   metadata: ApiReviewMetadata;
 }> {
   const review = await buildReview(packageRoot);
+  if (options.rejectUnresolvedReferences && review.unresolvedReferences.length) {
+    const { condition, file, problem } = review.unresolvedReferences[0];
+    throw new Error(`[${condition}] ${file}: Unresolved API reference: ${problem}`);
+  }
   return {
     apiMd: renderMarkdown(layoutReview(review)),
     metadata: {
