@@ -161,7 +161,7 @@ export class InternalTableTransaction {
     allowInsecureConnection: boolean = false,
   ) {
     this.client = client;
-    this.url = url;
+    this.url = new URL(url).toString();
     this.interceptClient = interceptClient;
     this.allowInsecureConnection = allowInsecureConnection;
 
@@ -171,7 +171,7 @@ export class InternalTableTransaction {
     // Depending on the auth method used we need to build the url
     if (!credential) {
       // When the SAS token is provided as part of the URL we need to move it after $batch
-      const urlParts = url.split("?");
+      const urlParts = this.url.split("?");
       this.url = urlParts[0];
       const sas = urlParts.length > 1 ? `?${urlParts[1]}` : "";
       this.url = `${this.getUrlWithSlash()}$batch${sas}`;
@@ -304,7 +304,7 @@ export class InternalTableTransaction {
         }
         const request = createPipelineRequest({
           ...requestOptions,
-          url: new URL(this.url).toString(),
+          url: this.url,
           method: "POST",
           body,
           headers: requestHeaders,

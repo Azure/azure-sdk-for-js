@@ -35,6 +35,28 @@ describe("TableTransaction", () => {
       expect(sendRequest).toHaveBeenCalledTimes(1);
     });
 
+    it("normalizes trailing whitespace after a slash before building the batch URL", async () => {
+      const getToken = vi.fn(async () => ({
+        token: "test-token",
+        expiresOnTimestamp: Date.now() + 60_000,
+      }));
+      const sendRequest = vi.fn<HttpClient["sendRequest"]>(async (request) => {
+        assert.equal(request.url, "https://example.table.core.windows.net/$batch");
+        assert.equal(request.headers.get("authorization"), "Bearer test-token");
+        return { status: 202, headers: createHttpHeaders(), request };
+      });
+      const client = new TableClient(
+        "\r\nhttps://example.table.core.windows.net/\r\n ",
+        "TestTable",
+        { getToken },
+        { httpClient: { sendRequest } },
+      );
+
+      await client.submitTransaction(actions);
+      expect(getToken).toHaveBeenCalled();
+      expect(sendRequest).toHaveBeenCalledTimes(1);
+    });
+
     it("preserves an encoded SAS query when normalizing the batch URL", async () => {
       const sendRequest = vi.fn<HttpClient["sendRequest"]>(async (request) => {
         assert.equal(
