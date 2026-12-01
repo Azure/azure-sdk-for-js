@@ -100,7 +100,9 @@ export function toWebResourceLike(
       throw new Error("Cannot clone a non-proxied WebResourceLike");
     },
     prepare(): WebResourceLike {
-      throw new Error("WebResourceLike.prepare() is not supported by @azure/core-http-compat");
+      throw new Error(
+        "WebResourceLike.prepare() is not supported by @azure/storage-common/compatibility",
+      );
     },
     validateRequestProperties(): void {
       /** do nothing */
