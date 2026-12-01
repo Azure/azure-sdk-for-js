@@ -31,6 +31,13 @@
   ],
   "browser": "./dist/browser/index.js",
   "types": "./dist/commonjs/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "compatibility": [
+        "dist/commonjs/compatibility/index.d.ts"
+      ]
+    }
+  },
   "engines": {
     "node": ">=22.0.0"
   },
