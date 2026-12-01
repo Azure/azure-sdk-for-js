@@ -859,7 +859,7 @@ try {
 Currently the features below are **not supported**. For alternatives options, check the **Workarounds** section below.
 
 - Client-side encryption is currently not supported in browser environment.
-- To authenticate encrypted value types, set `policyFormatVersion` to `3` when creating the container. Reads, writes, and deterministic queries automatically use the container's policy. Versions 1 and 2 retain their existing format.
+- New containers created with a client encryption policy default to `policyFormatVersion` 3, which authenticates encrypted value types. Set the version explicitly to `1` or `2` to use the legacy format. Existing containers keep their policy.
 
 ### Data Plane Limitations:
 

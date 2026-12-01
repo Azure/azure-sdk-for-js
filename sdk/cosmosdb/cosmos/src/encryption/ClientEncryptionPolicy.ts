@@ -11,7 +11,7 @@ export interface ClientEncryptionPolicy {
   includedPaths: ClientEncryptionIncludedPath[];
   /**
    * Version of the client encryption policy definition.
-   * Defaults to 1. Version 2 adds encrypted id and partition key paths.
+   * Defaults to 3 when creating a container. Version 2 adds encrypted id and partition key paths.
    * Version 3 also authenticates encrypted value types.
    */
   policyFormatVersion?: number;
