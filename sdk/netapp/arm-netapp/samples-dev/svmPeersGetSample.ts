@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get the SVM Peer
  *
  * @summary get the SVM Peer
- * x-ms-original-file: 2026-08-15-preview/SvmPeers_Get.json
+ * x-ms-original-file: 2026-09-15-preview/SvmPeers_Get.json
  */
 async function svmPeersGet(): Promise<void> {
   const credential = new DefaultAzureCredential();

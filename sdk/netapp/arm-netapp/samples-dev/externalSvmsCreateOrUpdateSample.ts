@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create or update the specified External SVM
  *
  * @summary create or update the specified External SVM
- * x-ms-original-file: 2026-08-15-preview/ExternalSvms_CreateOrUpdate.json
+ * x-ms-original-file: 2026-09-15-preview/ExternalSvms_CreateOrUpdate.json
  */
 async function externalSvmsCreateOrUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();

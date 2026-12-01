@@ -30,7 +30,7 @@ export function _listByParentSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       externalClusterName: externalClusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-15-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-15-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -73,7 +73,7 @@ export function listByParent(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-15-preview",
+      apiVersion: context.apiVersion ?? "2026-09-15-preview",
     },
   );
 }
@@ -92,7 +92,7 @@ export function _getSend(
       resourceGroupName: resourceGroupName,
       externalClusterName: externalClusterName,
       peerId: peerId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-15-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-15-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

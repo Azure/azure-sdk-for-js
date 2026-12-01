@@ -186,6 +186,21 @@ const serviceBusClient = new ServiceBusClient(fullyQualifiedNamespace, credentia
 
 More information about this constructor is available in the [API documentation][sbclient_tokencred_overload]
 
+### Configure retries
+
+Service Bus clients use exponential backoff when `retryOptions.mode` is omitted. The default base delay is 800 milliseconds, and the default maximum delay is 60000 milliseconds. Explicit retry values are preserved.
+
+```ts snippet:ReadmeSampleConfigureRetries
+import { type RetryOptions, ServiceBusClient } from "@azure/service-bus";
+
+const retryOptions: RetryOptions = {
+  maxRetries: 5,
+  retryDelayInMs: 1000,
+  maxRetryDelayInMs: 60000,
+};
+const serviceBusClient = new ServiceBusClient("<connectionString>", { retryOptions });
+```
+
 ## Key concepts
 
 Once you've initialized a `ServiceBusClient`, you can interact with these resources within a
@@ -272,6 +287,48 @@ for (let i = 0; i < messages.length; i++) {
 }
 // Send the batch
 await sender.sendMessages(batch);
+```
+
+### Preserve AMQP application property types
+
+Use explicit AMQP scalar wrappers when an application property must use a
+specific wire type. Received messages expose `applicationPropertiesWithAmqpTypes`
+for inspection and preserve unchanged types when you forward the received
+message. Use `applicationProperties` for outgoing keys and changes, not the
+read-only typed view.
+
+```ts snippet:ReadmeSampleAmqpApplicationPropertyTypes
+import { DefaultAzureCredential } from "@azure/identity";
+import { ServiceBusClient, type ServiceBusMessage } from "@azure/service-bus";
+
+const fullyQualifiedNamespace = "<name-of-service-bus-namespace>.servicebus.windows.net";
+const credential = new DefaultAzureCredential();
+const serviceBusClient = new ServiceBusClient(fullyQualifiedNamespace, credential);
+
+const inputSender = serviceBusClient.createSender("input-queue");
+const outputSender = serviceBusClient.createSender("output-queue");
+const receiver = serviceBusClient.createReceiver("input-queue");
+
+const message: ServiceBusMessage = {
+  body: "Order received",
+  applicationProperties: {
+    priority: { type: "ubyte", value: 1 },
+    category: { type: "symbol", value: "orders" },
+  },
+};
+await inputSender.sendMessages(message);
+
+const [receivedMessage] = await receiver.receiveMessages(1);
+if (receivedMessage) {
+  // Inspect the AMQP types without changing the outgoing property set.
+  console.log(receivedMessage.applicationPropertiesWithAmqpTypes);
+
+  // Add, edit, or remove outgoing properties through applicationProperties.
+  receivedMessage.applicationProperties!.priority = 2;
+
+  // Unchanged properties retain their AMQP types when forwarding the received message.
+  await outputSender.sendMessages(receivedMessage);
+}
 ```
 
 ### Receive messages

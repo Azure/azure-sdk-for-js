@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all External Clusters in the subscription
  *
  * @summary list all External Clusters in the subscription
- * x-ms-original-file: 2026-08-15-preview/ExternalClusters_ListBySubscription.json
+ * x-ms-original-file: 2026-09-15-preview/ExternalClusters_ListBySubscription.json
  */
 async function externalClustersListBySubscription(): Promise<void> {
   const credential = new DefaultAzureCredential();
