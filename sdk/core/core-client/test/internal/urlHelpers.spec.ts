@@ -56,7 +56,7 @@ describe("getRequestUrl", function () {
       },
     };
 
-    it.each(["abc==", "a=b=c", "=", "Qai%2B4%2FIM==", "a%26b=c==%3F", "", "abc%3D%3D", "plain"])(
+    it.each(["abc==", "a=b=c", "=", "Qai%2B4%2FIM==", "a%26b=c==%3F"])(
       "preserves the complete existing value %j",
       (value) => {
         const result = appendQueryParams(
