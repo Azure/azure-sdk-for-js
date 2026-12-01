@@ -6,13 +6,13 @@ This guide describes an **offline migration**. It assumes you can pause writers 
 
 ## 1. Prepare the source and destination
 
-- Use a Node.js version of `@azure/cosmos` that supports policy v3. Configure `clientEncryptionOptions.keyEncryptionKeyResolver` with access to the keys required by both policies. The migration identity needs read access to the source and write access to the destination. See the [client-side encryption sample](./samples-dev/ClientSideEncryption.ts) for client and key setup.
+- Use a Node.js version of `@azure/cosmos` that supports policy v3. Configure `clientEncryptionOptions.keyEncryptionKeyResolver` with access to the keys required by both policies. The migration identity needs read access to the source and write access to the destination. See the [client-side encryption sample](https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/cosmosdb/cosmos/samples/v4/typescript/src/ClientSideEncryption.ts) for client and key setup.
 - Inventory the source's partition key paths, unique keys, indexes, TTL, and throughput. Preserve the settings your application depends on. If items expire, plan separately for TTL: writing an item gives it a new `_ts`, so copying its `ttl` unchanged can extend its lifetime.
 - Take a recoverable backup, pause source writers (including background jobs), and drain in-flight writes. Do not allow application writes to the destination during the copy. If the source must remain writable, use a separately designed process that reconciles updates **and deletes**; a single paged scan is not a snapshot.
 
 Create a new, empty destination with a distinct ID. Use `containers.create`, not `createIfNotExists`, so a name collision stops the migration rather than reusing a container with an unexpected policy. For example, for orders partitioned by `/tenantId`:
 
-```js
+```js snippet:ignore
 import { EncryptionAlgorithm, EncryptionType } from "@azure/cosmos";
 
 // database comes from your encryption-enabled client; "orders-key" already exists in it.
@@ -42,7 +42,7 @@ Replace the example paths and key ID with your intended policy. Include **every*
 
 The following loop uses `toVerifiedOrder` as an **application-provided** step, not an SDK method. Implement it for your schema: validate against your trusted data, preserve the logical `id` and partition key, and return a **new object containing all application fields**. Omit service-managed fields such as `_rid`, `_self`, `_etag`, `_attachments`, and `_ts`. Do not log plaintext items.
 
-```js
+```js snippet:ignore
 const pages = source.items.readAll({ maxItemCount: 100 });
 while (pages.hasMoreResults()) {
   const { resources } = await pages.fetchNext();
