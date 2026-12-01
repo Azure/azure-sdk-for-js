@@ -2,6 +2,7 @@
 #
 # Usage (from sdk/ai/ai-projects/, after update-tsp-commit.ps1 created tsp-location.yaml):
 #   ./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1
+#   ./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1 -SpecInput <dir>   # Copilot cloud agent
 #
 # Behavior:
 #   Equivalent to `npm run generate:client` (`tsp-client update -d && npm run customize`),
@@ -20,10 +21,16 @@
 #   emitter-edits skill dispositions each worklist entry. Recovery never runs over uncommitted src/
 #   changes, because it rewrites src/ from the committed baseline. If recovery itself fails, src/ is
 #   restored to the committed state so the unresolved output of the generic merge is not left behind.
+#
+#   -SpecInput takes the directory that stage-spec-input.ps1 writes. The Copilot cloud agent must not
+#   clone other repositories, so there `tsp-client sync` copies the staged TypeSpec sources
+#   (--local-spec-repo) instead of cloning Azure/azure-rest-api-specs. The script first checks that
+#   the staged commit and directory match tsp-location.yaml.
 
 [CmdletBinding()]
 param(
   [string]$PublicRegistry = 'https://registry.npmjs.org/',
+  [string]$SpecInput,
   [switch]$Strict
 )
 
@@ -49,7 +56,34 @@ function Invoke-Checked {
   }
 }
 
-Invoke-Checked 'tsp-client sync' { npm --prefix $tspClientPrefix exec -- tsp-client sync -d }
+$localSpecProject = $null
+if ($SpecInput) {
+  $stagingError = Join-Path $SpecInput 'error.txt'
+  if (Test-Path $stagingError) {
+    throw "Staging the TypeSpec input failed before this session: $((Get-Content $stagingError -Raw).Trim())"
+  }
+  $stagedInputPath = Join-Path $SpecInput 'input.json'
+  if (-not (Test-Path $stagedInputPath)) {
+    throw "No staged TypeSpec input at $stagedInputPath. The repository's Copilot setup steps stage it with stage-spec-input.ps1; do not clone the spec repository instead."
+  }
+  $staged = Get-Content $stagedInputPath -Raw | ConvertFrom-Json
+  $tspLocation = Get-Content 'tsp-location.yaml' -Raw
+  $pinnedCommit = [regex]::Match($tspLocation, '(?m)^commit:\s*(\S+)').Groups[1].Value
+  $specDirectory = [regex]::Match($tspLocation, '(?m)^directory:\s*(\S+)').Groups[1].Value
+  if ($staged.commit -cne $pinnedCommit -or $staged.directory -cne $specDirectory) {
+    throw "The staged TypeSpec input is $($staged.directory) at $($staged.commit), but tsp-location.yaml pins $specDirectory at $pinnedCommit."
+  }
+  $localSpecProject = Join-Path (Join-Path $SpecInput 'spec') $specDirectory
+  if (-not (Test-Path (Join-Path $localSpecProject 'tspconfig.yaml'))) {
+    throw "The staged TypeSpec input has no tspconfig.yaml in $localSpecProject."
+  }
+}
+
+if ($localSpecProject) {
+  Invoke-Checked 'tsp-client sync' { npm --prefix $tspClientPrefix exec -- tsp-client sync -d --local-spec-repo $localSpecProject }
+} else {
+  Invoke-Checked 'tsp-client sync' { npm --prefix $tspClientPrefix exec -- tsp-client sync -d }
+}
 
 $lockPath = Join-Path 'TempTypeSpecFiles' 'package-lock.json'
 if (Test-Path $lockPath) {

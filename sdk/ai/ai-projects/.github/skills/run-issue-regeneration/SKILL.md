@@ -26,22 +26,29 @@ From the repository root:
 npm --prefix eng/common/tsp-client ci
 pnpm install --filter @azure/ai-projects...
 pnpm turbo build --filter=@azure/ai-projects... --token 1
-git ls-remote --exit-code https://github.com/Azure/azure-rest-api-specs.git HEAD
 ```
 
 The pinned `tsp-client` CLI is installed in the separate npm project and the
 generation script invokes it through `npm --prefix ... exec`; it does not need
 to be added to `PATH`.
 
-The `git ls-remote` command confirms that the public `Azure/azure-rest-api-specs`
-repository is reachable. Regeneration clones it anonymously over HTTPS twice:
-`regenerate-from-typespec` Step 1 clones it to read the upstream commit
-descriptions, and `tsp-client sync` in `generate-client.ps1` sparse-clones it at
-the pinned commit. Both work in the cloud agent, as they did in earlier
-issue-assigned regenerations. Do not decide in advance that a clone, fetch, or
-install is blocked, whether from reading tool source code or from assumptions
-about the sandbox. Run the documented command, and stop for network sandboxing
-only when a command you ran fails; report that command and its error output.
+The cloud agent must not clone or fetch any other repository, including
+`Azure/azure-rest-api-specs`, and this workflow never asks it to. Before the
+session starts, the repository's Copilot setup steps run
+`regenerate-from-typespec/scripts/stage-spec-input.ps1`. That script reads the
+`TypeSpec commit` from this issue and stages the upstream input in
+`ai-projects-regen-input/`, next to the repository root:
+
+- `input.json`: the staged `commit`, the `baseCommit` that the base branch pins,
+  and the TypeSpec directories.
+- `typespec-commit-descriptions.md`: upstream commit subjects and bodies for
+  `baseCommit..commit`.
+- `spec/`: the TypeSpec sources at `commit`.
+
+Before running any skill, confirm that `input.json` names the validated TypeSpec
+commit. If `error.txt` exists, if the directory or `input.json` is missing, or if
+the commit differs, STOP and report it, including the contents of `error.txt`.
+Never clone, fetch, or download the spec yourself.
 
 Then change to `sdk/ai/ai-projects/` and run the clean-tree preflight:
 
@@ -62,10 +69,10 @@ The package skills are intentionally nested and are not automatically loaded by 
 5. `.github/skills/update-changelog/SKILL.md`
 6. `.github/skills/open-regeneration-pr/SKILL.md`
 
-Pass the validated 40-character commit explicitly to `regenerate-from-typespec`. Run the emitter with that skill's `scripts/generate-client.ps1`, not `npm run generate:client`. The committed emitter lockfile can pin internal Azure Artifacts feeds that the cloud agent firewall cannot resolve, and the script rewrites them to the public npm registry in the temporary copy only. For example:
+Pass the validated 40-character commit explicitly to `regenerate-from-typespec`, and follow that skill's cloud-agent instructions: Step 1 copies the staged commit descriptions, and Step 3 passes the staged input with `-SpecInput`. Run the emitter with that skill's `scripts/generate-client.ps1`, not `npm run generate:client`. The committed emitter lockfile can pin internal Azure Artifacts feeds that the cloud agent firewall cannot resolve, and the script rewrites them to the public npm registry in the temporary copy only. For example:
 
 ```bash
-pwsh -NoProfile -Command '$ErrorActionPreference = "Stop"; try { & ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -Commit <validated-commit>; & ./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1 } finally { & ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -RestoreOnly }'
+pwsh -NoProfile -Command '$ErrorActionPreference = "Stop"; $specInput = Join-Path (git rev-parse --show-toplevel) "../ai-projects-regen-input"; try { & ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -Commit <validated-commit>; & ./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1 -SpecInput $specInput } finally { & ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -RestoreOnly }'
 ```
 
 Always restore `tsp-location.saved.yaml` in a `finally` path if generation fails. Do not proceed to the next skill until the current skill's success criteria pass.
@@ -113,6 +120,6 @@ The result may contain three to five non-empty regeneration commits, always in t
 
 Keep the pull request in draft and use the title `[ai-projects] Regenerate from azure-rest-api-specs@<7-character-commit>`. Its description must link the full upstream commit, summarize public API changes, explain any sample/test no-ops, and report each validation command honestly. When recovery mode ran, it must also include the judgement-call table from `apply-post-emitter-edits` Step 0a (one row per worklist entry with its disposition and reason, and **needs review** flagged where you were unsure) so a reviewer can see and overrule every call you made.
 
-Apply every STOP condition from the six skills, with two clarifications. Customization diagnostics are not STOP conditions (see above), and neither are build or type errors that trace to a worklist entry or to a described upstream change: fix those under the Step 0a rubric and continue. STOP when input validation fails, when a setup or emitter command you ran fails (including with a network-sandbox error), or when an error is unexplained or survives one focused remediation. A failure you expect but have not observed is not a STOP condition. On STOP, do not publish partial manual branches or pull requests, and report the failing command and its output in your final message and in the pull request description. The session's runtime commits whatever remains in the working tree when the session ends (it did, as `Apply remaining changes`, on the halted regeneration that prompted this guidance), so a working tree "left for diagnosis" is published rather than preserved. Before stopping, restore `src/` if it holds unresolved merge output (conflict markers, duplicated declarations) with `git restore -- src; git clean -fd -- src`, and delete a stray `metadata.json`. State in the description exactly what the branch contains, and never call leftover changes uncommitted or unpublished.
+Apply every STOP condition from the six skills, with two clarifications. Customization diagnostics are not STOP conditions (see above), and neither are build or type errors that trace to a worklist entry or to a described upstream change: fix those under the Step 0a rubric and continue. STOP when input validation fails, when the staged TypeSpec input is missing, failed, or does not match the validated commit, when a setup or emitter command fails, or when an error is unexplained or survives one focused remediation. On STOP, do not publish partial manual branches or pull requests, and report the failing command and its output in your final message and in the pull request description. The session's runtime commits whatever remains in the working tree when the session ends (it did, as `Apply remaining changes`, on the halted regeneration that prompted this guidance), so a working tree "left for diagnosis" is published rather than preserved. Before stopping, restore `src/` if it holds unresolved merge output (conflict markers, duplicated declarations) with `git restore -- src; git clean -fd -- src`, and delete a stray `metadata.json`. State in the description exactly what the branch contains, and never call leftover changes uncommitted or unpublished.
 
 Before finishing a managed session, verify that no conflict markers remain under `src/`, `src/restorePollerHelpers.ts` and `metadata.json` do not exist, and the changelog group is non-empty. Never report progress or commit emitter output as the completed regeneration while any required downstream skill is pending or failed.

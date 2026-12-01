@@ -2004,7 +2004,7 @@ Prerequisites:
 - Membership in an organization with the GitHub Copilot coding agent enabled for the target repo.
 - Push access to the target repo (the cloud agent uses its own GitHub App identity to push and open the draft PR).
 
-Caveat: the dispatched prompt runs `pnpm install --filter "@azure/ai-projects..."` and `pnpm turbo build --filter="@azure/ai-projects..." --token 1` inline at the start of the task. If the cloud agent's sandbox blocks those network calls, the task will fail at setup; in that case run the skills locally, or coordinate with the SDK build team to add a centrally-managed `copilot-setup-steps.yml` workflow at the repo root.
+Caveat: the Copilot cloud agent must not clone other repositories, so it cannot fetch the TypeSpec sources itself. Before each session, the repository's `copilot-setup-steps.yml` workflow runs the `regenerate-from-typespec` skill's `stage-spec-input.ps1`, which stages the sources for the `TypeSpec commit` named in the linked issue (or in the task's pull request description). If a session reports that the staged input is missing, start the regeneration from an issue as described above, or run the skills locally.
 
 ## Contributing
 
