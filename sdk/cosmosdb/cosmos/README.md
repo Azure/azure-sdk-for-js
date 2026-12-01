@@ -859,7 +859,7 @@ try {
 Currently the features below are **not supported**. For alternatives options, check the **Workarounds** section below.
 
 - Client-side encryption is currently not supported in browser environment.
-- Container encryption policy versions 1 and 2 retain the legacy value format. Proposed policy version 3 requires service support and binds each encrypted value's type to its authentication tag. An encryption-enabled client uses the target container's policy for writes, reads, and deterministic query parameters; there is no per-query switch or legacy fallback. Changing formats requires a new container. Verify legacy data against a trusted schema or source before copying it, and restrict the destination to compatible writers.
+- To authenticate encrypted value types, set `policyFormatVersion` to `3` when creating the container. Reads, writes, and deterministic queries automatically use the container's policy. Versions 1 and 2 retain their existing format.
 
 ### Data Plane Limitations:
 

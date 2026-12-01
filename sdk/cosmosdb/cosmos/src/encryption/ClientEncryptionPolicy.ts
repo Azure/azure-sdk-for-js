@@ -12,7 +12,7 @@ export interface ClientEncryptionPolicy {
   /**
    * Version of the client encryption policy definition.
    * Defaults to 1. Version 2 adds encrypted id and partition key paths.
-   * Proposed version 3 also authenticates encrypted value types and requires service support.
+   * Version 3 also authenticates encrypted value types.
    */
   policyFormatVersion?: number;
 }
