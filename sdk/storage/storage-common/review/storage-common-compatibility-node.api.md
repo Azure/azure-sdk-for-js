@@ -5,16 +5,12 @@
 ```ts
 
 import type { AbortSignalLike } from '@azure/abort-controller';
-import type { CommonClientOptions } from '@azure/core-client';
 import type { FullOperationResponse } from '@azure/core-client';
 import type { HttpClient } from '@azure/core-rest-pipeline';
 import type { HttpHeaders } from '@azure/core-rest-pipeline';
 import type { HttpMethods } from '@azure/core-rest-pipeline';
-import type { OperationArguments } from '@azure/core-client';
-import type { OperationSpec } from '@azure/core-client';
 import type { PipelinePolicy } from '@azure/core-rest-pipeline';
 import type { ProxySettings } from '@azure/core-rest-pipeline';
-import { ServiceClient } from '@azure/core-client';
 import type { ServiceClientOptions } from '@azure/core-client';
 
 // @public
@@ -38,26 +34,11 @@ export function convertHttpClient(requestPolicyClient: RequestPolicy): HttpClien
 // @public
 export function createRequestPolicyFactoryPolicy(factories: RequestPolicyFactory[]): PipelinePolicy;
 
-// @public (undocumented)
-export const disableKeepAlivePolicyName = "DisableKeepAlivePolicy";
-
 // @public
-export interface ExtendedClientOptions {
+export type ExtendedServiceClientOptions = ServiceClientOptions & {
     keepAliveOptions?: KeepAliveOptions;
     redirectOptions?: RedirectOptions;
-}
-
-// @public
-export type ExtendedCommonClientOptions = CommonClientOptions & ExtendedClientOptions;
-
-// @public
-export class ExtendedServiceClient extends ServiceClient {
-    constructor(options: ExtendedServiceClientOptions);
-    sendOperationRequest<T>(operationArguments: OperationArguments, operationSpec: OperationSpec): Promise<T>;
-}
-
-// @public
-export type ExtendedServiceClientOptions = ServiceClientOptions & ExtendedClientOptions;
+};
 
 // @public
 export interface HttpHeader {
