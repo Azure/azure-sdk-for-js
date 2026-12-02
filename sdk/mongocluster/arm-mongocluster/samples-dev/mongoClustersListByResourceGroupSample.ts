@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all the DocumentDB clusters in a given resource group.
  *
  * @summary list all the DocumentDB clusters in a given resource group.
- * x-ms-original-file: 2026-09-01/MongoClusters_ListByResourceGroup.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_ListByResourceGroup.json
  */
 async function listsTheDocumentDBClusterResourcesInAResourceGroup(): Promise<void> {
   const credential = new DefaultAzureCredential();
