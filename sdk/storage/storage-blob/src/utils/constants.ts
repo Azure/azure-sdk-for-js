@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-export const SDK_VERSION: string = "12.35.0-beta.1";
+export const SDK_VERSION: string = "12.35.0-beta.2";
 export const SERVICE_VERSION: string = "2026-10-06";
 
 export const BLOCK_BLOB_MAX_UPLOAD_BLOB_BYTES: number = 256 * 1024 * 1024; // 256MB
@@ -36,6 +36,7 @@ export const URLConstants = {
 
 export const HTTPURLConnection = {
   HTTP_ACCEPTED: 202,
+  HTTP_UNAUTHORIZED: 401,
   HTTP_CONFLICT: 409,
   HTTP_NOT_FOUND: 404,
   HTTP_PRECON_FAILED: 412,
@@ -54,6 +55,7 @@ export const HeaderConstants = {
   CONTENT_TYPE: "Content-Type",
   COOKIE: "Cookie",
   DATE: "date",
+  EXPECT: "Expect",
   IF_MATCH: "if-match",
   IF_MODIFIED_SINCE: "if-modified-since",
   IF_NONE_MATCH: "if-none-match",

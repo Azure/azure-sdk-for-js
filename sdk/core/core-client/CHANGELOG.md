@@ -1,6 +1,6 @@
 # Release History
 
-## 1.11.2 (Unreleased)
+## 1.11.3 (Unreleased)
 
 ### Features Added
 
@@ -8,9 +8,17 @@
 
 ### Bugs Fixed
 
-- Preserve dictionary entries such as `__proto__` as own data properties during serialization and deserialization. [#40495](https://github.com/Azure/azure-sdk-for-js/issues/40495)
+- Preserve present nullable scalar response bodies, including booleans, numbers, empty strings, dates, and empty byte arrays, when no response headers are mapped. [#40927](https://github.com/Azure/azure-sdk-for-js/issues/40927)
 
 ### Other Changes
+
+- Re-export `authorizeRequestOnTenantChallenge` from `@azure/core-rest-pipeline` while preserving the existing public API. Update the pipeline dependency to `^1.26.0`. [#40649](https://github.com/Azure/azure-sdk-for-js/pull/40649)
+
+## 1.11.2 (2026-11-06)
+
+### Bugs Fixed
+
+- Preserve dictionary entries such as `__proto__` as own data properties during serialization and deserialization. [#40495](https://github.com/Azure/azure-sdk-for-js/issues/40495)
 
 ## 1.11.1 (2026-09-03)
 

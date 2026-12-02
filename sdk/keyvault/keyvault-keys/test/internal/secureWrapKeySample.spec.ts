@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   credential: vi.fn(),
   client: vi.fn(),
   createRsaKey: vi.fn(),
+  getCryptographyClient: vi.fn(),
   secureWrapKey: vi.fn(),
   secureUnwrapKey: vi.fn(),
 }));
@@ -25,8 +26,7 @@ vi.mock("@azure/keyvault-keys", () => ({
       mocks.client(...args);
     }
     createRsaKey = mocks.createRsaKey;
-    secureWrapKey = mocks.secureWrapKey;
-    secureUnwrapKey = mocks.secureUnwrapKey;
+    getCryptographyClient = mocks.getCryptographyClient;
   },
 }));
 
@@ -42,6 +42,10 @@ describe("secure wrap/unwrap sample", () => {
 
   function mockOperations(): void {
     mocks.createRsaKey.mockResolvedValue({});
+    mocks.getCryptographyClient.mockReturnValue({
+      secureWrapKey: mocks.secureWrapKey,
+      secureUnwrapKey: mocks.secureUnwrapKey,
+    });
     mocks.secureWrapKey.mockResolvedValue(wrapped);
     mocks.secureUnwrapKey.mockResolvedValue(wrapped);
     fetchMock.mockResolvedValue({
@@ -86,6 +90,7 @@ describe("secure wrap/unwrap sample", () => {
     expect(mocks.credential).not.toHaveBeenCalled();
     expect(mocks.client).not.toHaveBeenCalled();
     expect(mocks.createRsaKey).not.toHaveBeenCalled();
+    expect(mocks.getCryptographyClient).not.toHaveBeenCalled();
     expect(mocks.secureWrapKey).not.toHaveBeenCalled();
     expect(mocks.secureUnwrapKey).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -144,10 +149,10 @@ describe("secure wrap/unwrap sample", () => {
       expect.any(String),
       expect.objectContaining({ hsm: true, keyOps: ["secureWrapKey", "secureUnwrapKey"] }),
     );
-    expect(mocks.secureWrapKey).toHaveBeenCalledWith(expect.any(String), "RSA-OAEP-256");
+    expect(mocks.getCryptographyClient).toHaveBeenCalledWith(mocks.createRsaKey.mock.calls[0][0]);
+    expect(mocks.secureWrapKey).toHaveBeenCalledWith("RSA-OAEP-256");
     expect(fetchMock).toHaveBeenCalledWith("https://attestation.example/generate-test-token");
     expect(mocks.secureUnwrapKey).toHaveBeenCalledWith(
-      expect.any(String),
       wrapped.algorithm,
       wrapped.result,
       "attestation-token",
