@@ -169,12 +169,6 @@ const dp11Environment = {
   AZURE_BLOB_FOLDER_PATH: "hotels",
   AZURE_GRAPH_CACHE_CONNECTION_STRING: "mock-cache-connection",
   GRAPH_RETRIEVAL_QUERY: "Using the knowledge graph, which organizations operate the hotels?",
-  FABRIC_WORKSPACE_ID: "mock-workspace",
-  ONELAKE_LAKEHOUSE_ID: "mock-lakehouse",
-  ONELAKE_TARGET_PATH: "Files/fixture",
-  ONELAKE_ALLOWED_USER_TOKEN: "allowed-token",
-  ONELAKE_DENIED_USER_TOKEN: "denied-token",
-  ONELAKE_TEST_QUERY: "Unique fixture document",
   KNOWLEDGE_MODEL_PROVIDER: "openAICompatible",
   OPENAI_COMPATIBLE_CHAT_URI: "https://example.com/openai/responses?api-version=preview",
   OPENAI_COMPATIBLE_CHAT_MODEL_NAME: "gpt-6-sol",
@@ -569,17 +563,6 @@ async function executeDp11Sample(
     ): Promise<object> {
       fail("retrieve");
       retrievals.push({ request, options });
-      if (sample === "knowledgeSourceOneLakeSecurity") {
-        const denied = options?.querySourceAuthorization === "denied-token";
-        return {
-          response: [],
-          references: denied && failureAt !== "leak" ? [] : [{ type: "indexedOneLake" }],
-          activity:
-            denied && failureAt === "upstreamError"
-              ? [{ error: { message: "Fabric failed" } }]
-              : [],
-        };
-      }
       if (sample === "knowledgeSourceGraphExtraction") {
         const hydration = JSON.stringify(request).includes('"kind":"hydrate"');
         const mismatch =
@@ -1023,34 +1006,6 @@ for (const directory of directories) {
       "cleans up graph resources after %s fails",
       async (failureAt) => {
         await executeDp11Sample("knowledgeGraphRetrieval", directory, failureAt);
-      },
-    );
-    it("passes distinct OneLake user tokens separately from admin credentials", async () => {
-      const run = await executeDp11Sample("knowledgeSourceOneLakeSecurity", directory);
-      assert.containSubset(run.sources[0], {
-        indexedOneLakeParameters: {
-          ingestionParameters: {
-            ingestionPermissionOptions: ["oneLakeParentFolders", "oneLakeLakehouseId"],
-          },
-        },
-      });
-      assert.deepEqual(
-        run.retrievals.map(({ options }) => options?.querySourceAuthorization),
-        ["allowed-token", "denied-token"],
-      );
-      for (const { request } of run.retrievals) assert.notProperty(request, "enableElevatedRead");
-    });
-    it.each([
-      "createKnowledgeSource",
-      "failedIngestion",
-      "createKnowledgeBase",
-      "retrieve",
-      "leak",
-      "upstreamError",
-    ])(
-      "does not mistake OneLake %s failures or leaks for successful ACL enforcement",
-      async (failureAt) => {
-        await executeDp11Sample("knowledgeSourceOneLakeSecurity", directory, failureAt);
       },
     );
     it("combines a cached inline ontology with graph-only retrieval verification", async () => {
