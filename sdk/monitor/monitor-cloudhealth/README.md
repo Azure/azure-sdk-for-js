@@ -93,7 +93,7 @@ This example reports a measured response latency of 250 milliseconds as healthy,
 ```ts snippet:ReadmeSampleSubmitHealthReport
 import {
   DataPlaneClient,
-  HealthReportPayload,
+  type HealthReportPayload,
   KnownHealthState,
   KnownSignalOperator,
 } from "@azure/monitor-cloudhealth";
