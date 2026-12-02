@@ -484,8 +484,8 @@ read the reply.
 ```ts snippet:ReadmeSampleVoiceAgentLive
 import {
   AIProjectClient,
-  LiveServerEventLiveInstructionsAppended,
-  LiveServerEventLiveErrorEvent,
+  type LiveServerEventLiveInstructionsAppended,
+  type LiveServerEventLiveErrorEvent,
 } from "@azure/ai-projects";
 import { DefaultAzureCredential } from "@azure/identity";
 
@@ -1339,7 +1339,7 @@ See the full sample code in [agentEvaluation.ts](https://github.com/Azure/azure-
 The code below shows some Deployments operations, which allow you to enumerate the AI models deployed to your Microsoft Foundry Projects. These models can be seen in the "Models + endpoints" tab in your Microsoft Foundry Project. Full samples can be found under the "deployment" folder in the [package samples][samples].
 
 ```ts snippet:deployments
-import { ModelDeployment } from "@azure/ai-projects";
+import { type ModelDeployment } from "@azure/ai-projects";
 
 const modelPublisher = process.env["MODEL_PUBLISHER"] || "<model publisher>";
 console.log("List all deployments:");
@@ -1398,7 +1398,7 @@ if (deployments.length > 0) {
 The code below shows some Connection operations, which allow you to enumerate the Azure Resources connected to your Microsoft Foundry Projects. These connections can be seen in the "Management Center", in the "Connected resources" tab in your Microsoft Foundry Project. Full samples can be found under the "connections" folder in the [package samples][samples].
 
 ```ts snippet:connections
-import { Connection } from "@azure/ai-projects";
+import { type Connection } from "@azure/ai-projects";
 
 // List the details of all the connections
 const connections: Connection[] = [];
@@ -1447,7 +1447,7 @@ can import `AIProjectClient` and `VoiceAgentRealtimeClient` from `@azure/ai-proj
 dataset and model REST operations without Node.js filesystem polyfills.
 
 ```ts snippet:datasets
-import { DatasetVersionUnion } from "@azure/ai-projects";
+import { type DatasetVersionUnion } from "@azure/ai-projects";
 
 const VERSION1 = "1.0";
 const VERSION2 = "2.0";
@@ -1554,7 +1554,7 @@ The code below shows some Indexes operations. Full samples can be found under th
 folder in the [package samples][samples].
 
 ```ts snippet:indexes
-import { AzureAISearchIndex } from "@azure/ai-projects";
+import { type AzureAISearchIndex } from "@azure/ai-projects";
 
 const indexName = "sample-index";
 const version = "1";
@@ -1591,7 +1591,7 @@ await project.indexes.delete(indexName, version);
 The code below shows how to create fine-tuning jobs using the OpenAI client. These operations support various fine-tuning techniques like Supervised Fine-Tuning (SFT), Reinforcement Fine-Tuning (RFT), and Direct Performance Optimization (DPO). Full samples can be found under the "finetuning" folder in the [package samples][samples].
 
 ```ts snippet:finetuning
-import { JobCreateParams } from "openai/resources/fine-tuning/jobs";
+import { type JobCreateParams } from "openai/resources/fine-tuning/jobs";
 
 const trainingFilePath = "training_data_path.jsonl";
 const validationFilePath = "validation_data_path.jsonl";
@@ -1640,7 +1640,7 @@ Sessions provide isolated sandbox environments for agent interactions. This
 example requires a hosted agent deployment that supports session operations.
 
 ```ts snippet:agent-sessions
-import { VersionRefIndicator } from "@azure/ai-projects";
+import { type VersionRefIndicator } from "@azure/ai-projects";
 
 const agentName = "MySessionAgent";
 // Create a session for the agent
@@ -1692,7 +1692,7 @@ See the full sample code in [skillBasic.ts](https://github.com/Azure/azure-sdk-f
 The `.toolboxes` operations let you create and manage toolboxes — reusable collections of tools that can be shared across agents.
 
 ```ts snippet:toolboxes
-import { ToolUnion, MCPTool } from "@azure/ai-projects";
+import { type ToolUnion, type MCPTool } from "@azure/ai-projects";
 
 const toolboxName = "mcp";
 // Define tools for the toolbox
