@@ -6,34 +6,12 @@ import path from "node:path";
 import { InternalConfig } from "../../../../src/shared/index.js";
 import { JsonConfig } from "../../../../src/shared/jsonConfig.js";
 import { resourceFromAttributes } from "@opentelemetry/resources";
-import {
-  CloudPlatformValues,
-  SemanticResourceAttributes,
-} from "@opentelemetry/semantic-conventions";
+import { SemanticResourceAttributes } from "@opentelemetry/semantic-conventions";
+import * as exporterConfiguration from "@azure/monitor-opentelemetry-exporter/_configuration";
 import type { AzureMonitorOpenTelemetryOptions } from "../../../../src/types.js";
 import type { MockInstance } from "vitest";
 import { assert, expect, afterEach, describe, it, vi, beforeEach } from "vitest";
 import { azureVmDetector } from "@opentelemetry/resource-detector-azure";
-
-const testAttributes: Record<string, string> = {
-  "azure.vm.scaleset.name": "crpteste9vflji9",
-  "azure.vm.sku": "2019-Datacenter",
-  "cloud.platform": "azure_vm",
-  "cloud.provider": "azure",
-  "cloud.region": "westus",
-  "cloud.resource_id":
-    "/subscriptions/xxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxx/resourceGroups/macikgo-test-may-23/providers/Microsoft.Compute/virtualMachines/examplevmname",
-  "host.id": "02aab8a4-74ef-476e-8182-f6d2ba4166a6",
-  "host.name": "examplevmname",
-  "host.type": "Standard_A3",
-  "os.type": "Windows",
-  "os.version": "20.04.202307240",
-  "service.instance.id": "02aab8a4-74ef-476e-8182-f6d2ba4166a6",
-  "service.name": `unknown_service:${process.argv0}`, // Match OTel's default
-  "telemetry.sdk.language": "nodejs",
-  "telemetry.sdk.name": "opentelemetry",
-  "telemetry.sdk.version": "2.0.0",
-};
 
 describe("Library/Config", () => {
   afterEach(() => {
@@ -454,35 +432,7 @@ describe("OpenTelemetry Resource", () => {
     );
   });
 
-  it("Azure VM resource attributes", () => {
-    vi.spyOn(azureVmDetector, "detect").mockResolvedValue(resourceFromAttributes(testAttributes));
-    const config = new InternalConfig();
-    assert.isDefined(config);
-
-    // Wait for the async VM resource detector to finish (ensure detect is called)
-    setTimeout(() => {
-      for (let i = 0; i < Object.keys(config.resource.attributes).length; i++) {
-        const key = Object.keys(config.resource.attributes)[i];
-        assert.strictEqual(config.resource.attributes[key], testAttributes[key]);
-      }
-      assert.strictEqual(
-        config.resource.attributes[SemanticResourceAttributes.CLOUD_PROVIDER],
-        "azure",
-      );
-      assert.strictEqual(
-        config.resource.attributes[SemanticResourceAttributes.CLOUD_REGION],
-        "westus",
-      );
-      assert.strictEqual(
-        config.resource.attributes[SemanticResourceAttributes.CLOUD_PLATFORM],
-        CloudPlatformValues.AZURE_VM,
-      );
-    }, 1000);
-  });
-
   describe("VM resource detection", () => {
-    // The spy in the VM test above is never restored, so clear its call history before each
-    // case here, and restore afterwards so these mocks do not leak into later tests.
     beforeEach(() => {
       vi.clearAllMocks();
     });
@@ -502,6 +452,33 @@ describe("OpenTelemetry Resource", () => {
         process.env = originalEnv;
       }
     }
+
+    it("shares only detector attributes with the exporter while VM detection is pending", async () => {
+      const share = vi.spyOn(exporterConfiguration, "_setDetectedAzureResource");
+      vi.spyOn(azureVmDetector, "detect").mockReturnValue({
+        attributes: {
+          "cloud.platform": Promise.resolve("azure.vm"),
+          "cloud.provider": Promise.resolve("azure"),
+          "cloud.region": Promise.resolve("westus"),
+        },
+      });
+      const config = createConfigWithEnv({
+        OTEL_RESOURCE_ATTRIBUTES: "custom.attribute=customer-value",
+      });
+      const [options, detected] = share.mock.calls[0];
+      expect(options).toBe(config.azureMonitorExporterOptions);
+      expect(detected.asyncAttributesPending).toBe(true);
+      await detected.waitForAsyncAttributes?.();
+      expect(detected.attributes).toEqual({
+        "cloud.platform": "azure.vm",
+        "cloud.provider": "azure",
+        "cloud.region": "westus",
+      });
+      expect(config.resource.attributes).toMatchObject({
+        ...detected.attributes,
+        "custom.attribute": "customer-value",
+      });
+    });
 
     it("skips the IMDS probe on App Service", () => {
       const detect = vi.spyOn(azureVmDetector, "detect").mockReturnValue({ attributes: {} });

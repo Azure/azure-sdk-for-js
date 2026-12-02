@@ -18,6 +18,7 @@
 
 ### Other Changes
 
+- Share Azure resource detection with exporter so SDK Stats does not repeat the VM metadata request.
 - Updated to exporter version 1.0.0-beta.48 and compatible bundled instrumentations, Azure resource detector, and Winston transport. [#40752](https://github.com/Azure/azure-sdk-for-js/pull/40752)
 - Preserved `OTEL_BSP_*` and `OTEL_BLRP_*` batch processor configuration with the new SDK APIs. [#40752](https://github.com/Azure/azure-sdk-for-js/pull/40752)
 

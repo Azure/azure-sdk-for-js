@@ -1,101 +1,86 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { HttpMethods } from "@azure/core-rest-pipeline";
-import { createDefaultHttpClient, createPipelineRequest } from "@azure/core-rest-pipeline";
-import { diag } from "@opentelemetry/api";
-import type { VirtualMachineInfo } from "./types.js";
+import os from "node:os";
 import {
-  AIMS_API_VERSION,
-  AIMS_FORMAT,
-  AIMS_URI,
+  azureAksDetector,
+  azureAppServiceDetector,
+  azureContainerAppsDetector,
+  azureFunctionsDetector,
+  azureVmDetector,
+} from "@opentelemetry/resource-detector-azure";
+import { detectResources, type Resource } from "@opentelemetry/resources";
+import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
+import {
   EU_CONNECTION_STRING,
   EU_ENDPOINTS,
   NON_EU_CONNECTION_STRING,
   StatsbeatResourceProvider,
 } from "./types.js";
-import os from "node:os";
+
+export function detectStatsbeatResource(): Resource {
+  const aks = detectResources({ detectors: [azureAksDetector] });
+  if (
+    aks.attributes["cloud.platform"] ||
+    process.env.AKS_ARM_NAMESPACE_ID ||
+    process.env.KUBERNETES_SERVICE_HOST
+  ) {
+    return aks;
+  }
+  const service = detectResources({
+    detectors: [azureAppServiceDetector, azureContainerAppsDetector, azureFunctionsDetector],
+  });
+  if (
+    service.attributes["cloud.platform"] ||
+    process.env.FUNCTIONS_WORKER_RUNTIME ||
+    process.env.WEBSITE_SITE_NAME
+  ) {
+    return service;
+  }
+  return detectResources({ detectors: [azureVmDetector] });
+}
 
 export class StatsbeatMetrics {
   protected resourceProvider: string = StatsbeatResourceProvider.unknown;
-  protected vmInfo: VirtualMachineInfo = {};
   protected os: string = os.type();
   protected resourceIdentifier = "";
 
-  protected async getResourceProvider(): Promise<void> {
-    // Check resource provider
-    this.resourceProvider = StatsbeatResourceProvider.unknown;
-    if (process.env.AKS_ARM_NAMESPACE_ID || process.env.KUBERNETES_SERVICE_HOST) {
-      // AKS
-      this.resourceProvider = StatsbeatResourceProvider.aks;
-      this.resourceIdentifier =
-        process.env.AKS_ARM_NAMESPACE_ID || process.env.KUBERNETES_SERVICE_HOST || "";
-    } else if (process.env.WEBSITE_SITE_NAME && !process.env.FUNCTIONS_WORKER_RUNTIME) {
-      // Web apps
-      this.resourceProvider = StatsbeatResourceProvider.appsvc;
-      this.resourceIdentifier = process.env.WEBSITE_SITE_NAME;
-      if (process.env.WEBSITE_HOME_STAMPNAME) {
-        this.resourceIdentifier += "/" + process.env.WEBSITE_HOME_STAMPNAME;
-      }
-    } else if (process.env.FUNCTIONS_WORKER_RUNTIME) {
-      // Function apps
-      this.resourceProvider = StatsbeatResourceProvider.functions;
-      if (process.env.WEBSITE_HOSTNAME) {
-        this.resourceIdentifier = process.env.WEBSITE_HOSTNAME;
-      }
-    } else if (await this.getAzureComputeMetadata()) {
-      this.resourceProvider = StatsbeatResourceProvider.vm;
-      this.resourceIdentifier = this.vmInfo.id + "/" + this.vmInfo.subscriptionId;
-      // Overrride OS as VM info have higher precedence
-      if (this.vmInfo.osType) {
-        this.os = this.vmInfo.osType;
-      }
-    } else {
-      this.resourceProvider = StatsbeatResourceProvider.unknown;
+  protected async getResourceProvider(resource = detectStatsbeatResource()): Promise<void> {
+    if (resource.asyncAttributesPending) {
+      await resource.waitForAsyncAttributes?.();
     }
-  }
-
-  public async getAzureComputeMetadata(): Promise<boolean> {
-    const httpClient = createDefaultHttpClient();
-    const method: HttpMethods = "GET";
-
-    const options = {
-      url: `${AIMS_URI}?${AIMS_API_VERSION}&${AIMS_FORMAT}`,
-      timeout: 5000, // 5 seconds
-      method: method,
-      allowInsecureConnection: true,
-    };
-    const request = createPipelineRequest(options);
-
-    await httpClient
-      .sendRequest(request)
-      .then((res: any) => {
-        if (res.status === 200) {
-          // Success; VM
-          this.vmInfo.isVM = true;
-          let virtualMachineData = "";
-          res.on("data", (data: any) => {
-            virtualMachineData += data;
-          });
-          res.on("end", () => {
-            try {
-              const data = JSON.parse(virtualMachineData);
-              this.vmInfo.id = data["vmId"] || "";
-              this.vmInfo.subscriptionId = data["subscriptionId"] || "";
-              this.vmInfo.osType = data["osType"] || "";
-            } catch (error) {
-              diag.debug("Failed to parse JSON: ", error);
-            }
-          });
-          return true;
-        } else {
-          return false;
-        }
-      })
-      .catch(() => {
-        return false;
-      });
-    return false;
+    const attributes = resource.attributes;
+    const platform = attributes["cloud.platform"];
+    const resourceId = attributes["cloud.resource_id"];
+    const aksId = process.env.AKS_ARM_NAMESPACE_ID || process.env.KUBERNETES_SERVICE_HOST;
+    this.resourceProvider = StatsbeatResourceProvider.unknown;
+    this.resourceIdentifier = "";
+    if (aksId || platform === "azure.aks") {
+      this.resourceProvider = StatsbeatResourceProvider.aks;
+      this.resourceIdentifier = aksId || (typeof resourceId === "string" ? resourceId : "");
+    } else if (process.env.FUNCTIONS_WORKER_RUNTIME || platform === "azure.functions") {
+      this.resourceProvider = StatsbeatResourceProvider.functions;
+      this.resourceIdentifier = process.env.WEBSITE_HOSTNAME || "";
+    } else if (platform === "azure.app_service" || process.env.WEBSITE_SITE_NAME) {
+      this.resourceProvider = StatsbeatResourceProvider.appsvc;
+      const site = process.env.WEBSITE_SITE_NAME || attributes[ATTR_SERVICE_NAME];
+      const stamp = attributes["azure.app.service.stamp"] ?? process.env.WEBSITE_HOME_STAMPNAME;
+      if (typeof site === "string") {
+        this.resourceIdentifier = stamp ? `${site}/${stamp}` : site;
+      }
+    } else if (platform === "azure.vm") {
+      this.resourceProvider = StatsbeatResourceProvider.vm;
+      const osType = attributes["os.type"];
+      if (typeof osType === "string" && osType) {
+        this.os = osType;
+      }
+      const vmId = attributes["host.id"];
+      const subscription =
+        typeof resourceId === "string" && /^\/subscriptions\/([^/]+)\//i.exec(resourceId)?.[1];
+      if (typeof vmId === "string" && vmId && subscription) {
+        this.resourceIdentifier = `${vmId}/${subscription}`;
+      }
+    }
   }
 
   protected getConnectionString(endpointUrl: string): string {

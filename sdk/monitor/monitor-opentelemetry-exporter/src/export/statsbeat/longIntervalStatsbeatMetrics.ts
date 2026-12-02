@@ -38,9 +38,6 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
   private version: string;
   private attach: string = getAttachType();
 
-  private commonProperties: CommonStatsbeatProperties;
-  private attachProperties: AttachStatsbeatProperties;
-
   private feature: number = 0;
   private instrumentation: number = 0;
 
@@ -101,9 +98,11 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
       StatsbeatCounter.ATTACH,
     );
     this.isInitialized = true;
-    this.initialize();
+    void this.initialize(options.azureResource);
+  }
 
-    this.commonProperties = {
+  private get commonProperties(): CommonStatsbeatProperties {
+    return {
       os: this.os,
       rp: this.resourceProvider,
       cikey: this.cikey,
@@ -112,15 +111,17 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
       version: this.version,
       attach: this.attach,
     };
+  }
 
-    this.attachProperties = {
+  private get attachProperties(): AttachStatsbeatProperties {
+    return {
       rpId: this.resourceIdentifier,
     };
   }
 
-  private async initialize(): Promise<void> {
+  private async initialize(resource?: StatsbeatOptions["azureResource"]): Promise<void> {
     try {
-      await this.getResourceProvider();
+      await this.getResourceProvider(resource);
       if (!this.isInitialized) {
         return;
       }

@@ -15,6 +15,7 @@ import type {
 } from "../types.js";
 import type { Sampler } from "@opentelemetry/sdk-trace";
 import type { AzureMonitorExporterOptions } from "@azure/monitor-opentelemetry-exporter";
+import * as exporterConfiguration from "@azure/monitor-opentelemetry-exporter/_configuration";
 import { EnvConfig } from "./envConfig.js";
 import { JsonConfig } from "./jsonConfig.js";
 import { Logger } from "./logging/index.js";
@@ -222,11 +223,18 @@ export class InternalConfig implements AzureMonitorOpenTelemetryOptions {
 
     // The IMDS probe fails on App Service, Functions, and Container Apps, and on AKS
     // it describes the node VM rather than the cluster.
-    const platformDetected =
-      aksResource.attributes[SEMRESATTRS_CLOUD_PLATFORM] ??
-      azureResource.attributes[SEMRESATTRS_CLOUD_PLATFORM];
-    if (!platformDetected) {
-      this._initializeVmResourceAsync();
+    const platformResource = aksResource.attributes[SEMRESATTRS_CLOUD_PLATFORM]
+      ? aksResource
+      : azureResource;
+    const detectedResource = platformResource.attributes[SEMRESATTRS_CLOUD_PLATFORM]
+      ? platformResource
+      : this._initializeVmResourceAsync();
+    // The published beta.48 exporter does not yet accept a shared resource.
+    if ("_setDetectedAzureResource" in exporterConfiguration) {
+      const { _setDetectedAzureResource: shareResource } = exporterConfiguration;
+      if (typeof shareResource === "function") {
+        shareResource(this.azureMonitorExporterOptions, detectedResource);
+      }
     }
   }
 
@@ -234,7 +242,7 @@ export class InternalConfig implements AzureMonitorOpenTelemetryOptions {
    * Initialize VM resource detection asynchronously to avoid warnings
    * about accessing resource attributes before async attributes settle
    */
-  private _initializeVmResourceAsync(): void {
+  private _initializeVmResourceAsync(): Resource {
     const vmResource = detectResources({
       detectors: [azureVmDetector],
     });
@@ -256,6 +264,7 @@ export class InternalConfig implements AzureMonitorOpenTelemetryOptions {
       // If VM detection completed synchronously, merge immediately
       this._resource = this._resource.merge(vmResource);
     }
+    return vmResource;
   }
 
   public calculateMetricExportInterval(options?: { collectionInterval: number }): number {

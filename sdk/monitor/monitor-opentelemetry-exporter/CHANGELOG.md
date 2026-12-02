@@ -1,5 +1,11 @@
 # Release History
 
+## Unreleased
+
+### Bugs Fixed
+
+- Fixed Azure VM detection in Statsbeat. Network and attach metrics now use the same OpenTelemetry Azure resource detection result, including when the Azure Monitor distro has already started detection.
+
 ## 1.0.0-beta.48 (2026-12-01)
 
 ### Features Added

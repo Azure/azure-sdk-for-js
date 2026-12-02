@@ -23546,6 +23546,9 @@ importers:
       '@opentelemetry/core':
         specifier: ^3.0.0
         version: 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resource-detector-azure':
+        specifier: ^0.32.0
+        version: 0.32.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/resources':
         specifier: ^3.0.0
         version: 3.1.1(@opentelemetry/api@1.10.0)

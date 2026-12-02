@@ -86,11 +86,6 @@ export class CustomerSDKStatsMetrics extends StatsbeatMetrics {
       CustomSDKStatsCounter.ITEM_RETRY_COUNT,
     );
 
-    if (!this.isInitialized) {
-      this.initialize();
-    }
-    this.isInitialized = true;
-
     // Initialize the single customer SDK Stats counter
     this.customerSDKStatsCounter = new CustomerSDKStats();
 
@@ -99,6 +94,10 @@ export class CustomerSDKStatsMetrics extends StatsbeatMetrics {
       version: this.version,
       computeType: this.attach,
     };
+    if (!this.isInitialized) {
+      this.initialize();
+    }
+    this.isInitialized = true;
   }
 
   /**
@@ -141,14 +140,9 @@ export class CustomerSDKStatsMetrics extends StatsbeatMetrics {
     }
   }
 
-  /**
-   * Initializes the customer SDK Stats metrics
-   * Sets up the resource provider and adds observable callbacks for each metric
-   * @returns Promise<void>
-   */
-  private async initialize(): Promise<void> {
+  /** Registers the observable callbacks for customer SDK Stats. */
+  private initialize(): void {
     try {
-      await super.getResourceProvider();
       this.customerSDKStatsMeter.addBatchObservableCallback(this.itemSuccessCallback.bind(this), [
         this.itemSuccessCountGauge,
       ]);
@@ -159,7 +153,7 @@ export class CustomerSDKStatsMetrics extends StatsbeatMetrics {
         this.itemRetryCountGauge,
       ]);
     } catch (error) {
-      diag.debug("Call to get the resource provider failed for customer SDK Stats metrics.");
+      diag.debug("Failed to register customer SDK Stats callbacks.", error);
     }
   }
 

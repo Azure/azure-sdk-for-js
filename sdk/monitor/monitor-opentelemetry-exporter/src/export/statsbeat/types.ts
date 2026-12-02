@@ -1,6 +1,8 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import type { Resource } from "@opentelemetry/resources";
+
 /**
  * Statsbeat class for network telemetry.
  * @internal
@@ -132,9 +134,6 @@ export enum CustomSDKStatsCounter {
 // Legacy alias for backward compatibility
 export const CustomStatsbeatCounter = CustomSDKStatsCounter;
 
-export const AIMS_URI = "http://169.254.169.254/metadata/instance/compute";
-export const AIMS_API_VERSION = "api-version=2017-12-01";
-export const AIMS_FORMAT = "format=json";
 export const NON_EU_CONNECTION_STRING =
   "InstrumentationKey=c4a29126-a7cb-47e5-b348-11414998b11e;IngestionEndpoint=https://westus-0.in.applicationinsights.azure.com";
 export const EU_CONNECTION_STRING =
@@ -211,18 +210,12 @@ export interface NetworkStatsbeatProperties {
 }
 
 export interface StatsbeatOptions {
+  azureResource?: Resource;
   instrumentationKey: string;
   endpointUrl: string;
   networkCollectionInterval?: number;
   longCollectionInterval?: number;
   disableOfflineStorage?: boolean;
-}
-
-export interface VirtualMachineInfo {
-  isVM?: boolean;
-  id?: string;
-  subscriptionId?: string;
-  osType?: string;
 }
 
 export enum StatsbeatFeatureType {
