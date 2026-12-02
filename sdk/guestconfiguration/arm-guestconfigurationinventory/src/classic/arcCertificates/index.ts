@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { GuestConfigurationContext } from "../../api/guestConfigurationContext.js";
+import type { GuestConfigurationInventoryManagementContext } from "../../api/guestConfigurationInventoryManagementContext.js";
 import { list, get } from "../../api/arcCertificates/operations.js";
 import type {
   ArcCertificatesListOptionalParams,
@@ -27,7 +27,7 @@ export interface ArcCertificatesOperations {
   ) => Promise<Certificate>;
 }
 
-function _getArcCertificates(context: GuestConfigurationContext) {
+function _getArcCertificates(context: GuestConfigurationInventoryManagementContext) {
   return {
     list: (
       resourceGroupName: string,
@@ -44,7 +44,7 @@ function _getArcCertificates(context: GuestConfigurationContext) {
 }
 
 export function _getArcCertificatesOperations(
-  context: GuestConfigurationContext,
+  context: GuestConfigurationInventoryManagementContext,
 ): ArcCertificatesOperations {
   return {
     ..._getArcCertificates(context),

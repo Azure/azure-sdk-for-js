@@ -10,7 +10,7 @@ import type { Client, ClientOptions } from "@azure-rest/core-client";
 import { getClient } from "@azure-rest/core-client";
 import type { TokenCredential } from "@azure/core-auth";
 
-export interface GuestConfigurationContext extends Client {
+export interface GuestConfigurationInventoryManagementContext extends Client {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The API version to use for this operation. */
@@ -19,7 +19,7 @@ export interface GuestConfigurationContext extends Client {
 }
 
 /** Optional parameters for the client. */
-export interface GuestConfigurationClientOptionalParams extends ClientOptions {
+export interface GuestConfigurationInventoryManagementClientOptionalParams extends ClientOptions {
   /** The API version to use for this operation. */
   /** Known values of {@link KnownVersions} that the service accepts. */
   apiVersion?: string;
@@ -27,11 +27,11 @@ export interface GuestConfigurationClientOptionalParams extends ClientOptions {
   cloudSetting?: AzureSupportedClouds;
 }
 
-export function createGuestConfiguration(
+export function createGuestConfigurationInventoryManagement(
   credential: TokenCredential,
   subscriptionId: string,
-  options: GuestConfigurationClientOptionalParams = {},
-): GuestConfigurationContext {
+  options: GuestConfigurationInventoryManagementClientOptionalParams = {},
+): GuestConfigurationInventoryManagementContext {
   const endpointUrl =
     options.endpoint ?? getArmEndpoint(options.cloudSetting) ?? "https://management.azure.com";
   const prefixFromOptions = options?.userAgentOptions?.userAgentPrefix;
@@ -52,5 +52,9 @@ export function createGuestConfiguration(
   };
   const clientContext = getClient(endpointUrl, credential, updatedOptions);
   const apiVersion = options.apiVersion;
-  return { ...clientContext, apiVersion, subscriptionId } as GuestConfigurationContext;
+  return {
+    ...clientContext,
+    apiVersion,
+    subscriptionId,
+  } as GuestConfigurationInventoryManagementContext;
 }

@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { GuestConfigurationContext } from "../../api/guestConfigurationContext.js";
+import type { GuestConfigurationInventoryManagementContext } from "../../api/guestConfigurationInventoryManagementContext.js";
 import { list, get } from "../../api/arcFirmwareResources/operations.js";
 import type {
   ArcFirmwareResourcesListOptionalParams,
@@ -27,7 +27,7 @@ export interface ArcFirmwareResourcesOperations {
   ) => Promise<FirmwareResource>;
 }
 
-function _getArcFirmwareResources(context: GuestConfigurationContext) {
+function _getArcFirmwareResources(context: GuestConfigurationInventoryManagementContext) {
   return {
     list: (
       resourceGroupName: string,
@@ -44,7 +44,7 @@ function _getArcFirmwareResources(context: GuestConfigurationContext) {
 }
 
 export function _getArcFirmwareResourcesOperations(
-  context: GuestConfigurationContext,
+  context: GuestConfigurationInventoryManagementContext,
 ): ArcFirmwareResourcesOperations {
   return {
     ..._getArcFirmwareResources(context),

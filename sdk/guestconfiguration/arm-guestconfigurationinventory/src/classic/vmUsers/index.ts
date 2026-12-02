@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { GuestConfigurationContext } from "../../api/guestConfigurationContext.js";
+import type { GuestConfigurationInventoryManagementContext } from "../../api/guestConfigurationInventoryManagementContext.js";
 import { list, get } from "../../api/vmUsers/operations.js";
 import type {
   VmUsersListOptionalParams,
@@ -27,7 +27,7 @@ export interface VmUsersOperations {
   ) => Promise<User>;
 }
 
-function _getVmUsers(context: GuestConfigurationContext) {
+function _getVmUsers(context: GuestConfigurationInventoryManagementContext) {
   return {
     list: (resourceGroupName: string, vmName: string, options?: VmUsersListOptionalParams) =>
       list(context, resourceGroupName, vmName, options),
@@ -40,7 +40,9 @@ function _getVmUsers(context: GuestConfigurationContext) {
   };
 }
 
-export function _getVmUsersOperations(context: GuestConfigurationContext): VmUsersOperations {
+export function _getVmUsersOperations(
+  context: GuestConfigurationInventoryManagementContext,
+): VmUsersOperations {
   return {
     ..._getVmUsers(context),
   };

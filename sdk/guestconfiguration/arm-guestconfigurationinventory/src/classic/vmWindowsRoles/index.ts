@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { GuestConfigurationContext } from "../../api/guestConfigurationContext.js";
+import type { GuestConfigurationInventoryManagementContext } from "../../api/guestConfigurationInventoryManagementContext.js";
 import { list, get } from "../../api/vmWindowsRoles/operations.js";
 import type {
   VmWindowsRolesListOptionalParams,
@@ -27,7 +27,7 @@ export interface VmWindowsRolesOperations {
   ) => Promise<WindowsRole>;
 }
 
-function _getVmWindowsRoles(context: GuestConfigurationContext) {
+function _getVmWindowsRoles(context: GuestConfigurationInventoryManagementContext) {
   return {
     list: (resourceGroupName: string, vmName: string, options?: VmWindowsRolesListOptionalParams) =>
       list(context, resourceGroupName, vmName, options),
@@ -41,7 +41,7 @@ function _getVmWindowsRoles(context: GuestConfigurationContext) {
 }
 
 export function _getVmWindowsRolesOperations(
-  context: GuestConfigurationContext,
+  context: GuestConfigurationInventoryManagementContext,
 ): VmWindowsRolesOperations {
   return {
     ..._getVmWindowsRoles(context),

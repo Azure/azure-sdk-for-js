@@ -2,7 +2,7 @@
 // Licensed under the MIT License.
 
 export type {
-  GuestConfigurationContext,
-  GuestConfigurationClientOptionalParams,
-} from "./guestConfigurationContext.js";
-export { createGuestConfiguration } from "./guestConfigurationContext.js";
+  GuestConfigurationInventoryManagementContext,
+  GuestConfigurationInventoryManagementClientOptionalParams,
+} from "./guestConfigurationInventoryManagementContext.js";
+export { createGuestConfigurationInventoryManagement } from "./guestConfigurationInventoryManagementContext.js";

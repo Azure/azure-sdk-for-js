@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { GuestConfigurationContext } from "../../api/guestConfigurationContext.js";
+import type { GuestConfigurationInventoryManagementContext } from "../../api/guestConfigurationInventoryManagementContext.js";
 import { list, get } from "../../api/vmDeviceInfos/operations.js";
 import type {
   VmDeviceInfosListOptionalParams,
@@ -27,7 +27,7 @@ export interface VmDeviceInfosOperations {
   ) => Promise<DeviceInfo>;
 }
 
-function _getVmDeviceInfos(context: GuestConfigurationContext) {
+function _getVmDeviceInfos(context: GuestConfigurationInventoryManagementContext) {
   return {
     list: (resourceGroupName: string, vmName: string, options?: VmDeviceInfosListOptionalParams) =>
       list(context, resourceGroupName, vmName, options),
@@ -41,7 +41,7 @@ function _getVmDeviceInfos(context: GuestConfigurationContext) {
 }
 
 export function _getVmDeviceInfosOperations(
-  context: GuestConfigurationContext,
+  context: GuestConfigurationInventoryManagementContext,
 ): VmDeviceInfosOperations {
   return {
     ..._getVmDeviceInfos(context),

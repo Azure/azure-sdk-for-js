@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { GuestConfigurationClient } from "@azure/arm-guestconfigurationinventory";
+import { GuestConfigurationInventoryManagementClient } from "@azure/arm-guestconfigurationinventory";
 import { DefaultAzureCredential } from "@azure/identity";
 
 /**
@@ -13,7 +13,7 @@ import { DefaultAzureCredential } from "@azure/identity";
 async function getACertificateInventoryItemForAVirtualMachine(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
-  const client = new GuestConfigurationClient(credential, subscriptionId);
+  const client = new GuestConfigurationInventoryManagementClient(credential, subscriptionId);
   const result = await client.vmCertificates.get(
     "myResourceGroupName",
     "myVmName",

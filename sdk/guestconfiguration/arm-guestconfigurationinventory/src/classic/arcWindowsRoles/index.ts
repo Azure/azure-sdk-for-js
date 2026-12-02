@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { GuestConfigurationContext } from "../../api/guestConfigurationContext.js";
+import type { GuestConfigurationInventoryManagementContext } from "../../api/guestConfigurationInventoryManagementContext.js";
 import { list, get } from "../../api/arcWindowsRoles/operations.js";
 import type {
   ArcWindowsRolesListOptionalParams,
@@ -27,7 +27,7 @@ export interface ArcWindowsRolesOperations {
   ) => Promise<WindowsRole>;
 }
 
-function _getArcWindowsRoles(context: GuestConfigurationContext) {
+function _getArcWindowsRoles(context: GuestConfigurationInventoryManagementContext) {
   return {
     list: (
       resourceGroupName: string,
@@ -44,7 +44,7 @@ function _getArcWindowsRoles(context: GuestConfigurationContext) {
 }
 
 export function _getArcWindowsRolesOperations(
-  context: GuestConfigurationContext,
+  context: GuestConfigurationInventoryManagementContext,
 ): ArcWindowsRolesOperations {
   return {
     ..._getArcWindowsRoles(context),

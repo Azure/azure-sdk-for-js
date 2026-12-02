@@ -1,7 +1,9 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-const { GuestConfigurationClient } = require("@azure/arm-guestconfigurationinventory");
+const {
+  GuestConfigurationInventoryManagementClient,
+} = require("@azure/arm-guestconfigurationinventory");
 const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
@@ -13,7 +15,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
 async function listAllWindowsRoleInventoryItemsForAnArcMachine() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
-  const client = new GuestConfigurationClient(credential, subscriptionId);
+  const client = new GuestConfigurationInventoryManagementClient(credential, subscriptionId);
   const resArray = new Array();
   for await (const item of client.arcWindowsRoles.list("myResourceGroupName", "myMachineName")) {
     resArray.push(item);

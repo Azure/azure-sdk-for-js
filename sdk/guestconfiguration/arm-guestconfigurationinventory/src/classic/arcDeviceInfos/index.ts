@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { GuestConfigurationContext } from "../../api/guestConfigurationContext.js";
+import type { GuestConfigurationInventoryManagementContext } from "../../api/guestConfigurationInventoryManagementContext.js";
 import { list, get } from "../../api/arcDeviceInfos/operations.js";
 import type {
   ArcDeviceInfosListOptionalParams,
@@ -27,7 +27,7 @@ export interface ArcDeviceInfosOperations {
   ) => Promise<DeviceInfo>;
 }
 
-function _getArcDeviceInfos(context: GuestConfigurationContext) {
+function _getArcDeviceInfos(context: GuestConfigurationInventoryManagementContext) {
   return {
     list: (
       resourceGroupName: string,
@@ -44,7 +44,7 @@ function _getArcDeviceInfos(context: GuestConfigurationContext) {
 }
 
 export function _getArcDeviceInfosOperations(
-  context: GuestConfigurationContext,
+  context: GuestConfigurationInventoryManagementContext,
 ): ArcDeviceInfosOperations {
   return {
     ..._getArcDeviceInfos(context),

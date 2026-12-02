@@ -254,8 +254,8 @@ export interface GroupProperties {
 }
 
 // @public (undocumented)
-export class GuestConfigurationClient {
-    constructor(credential: TokenCredential, subscriptionId: string, options?: GuestConfigurationClientOptionalParams);
+export class GuestConfigurationInventoryManagementClient {
+    constructor(credential: TokenCredential, subscriptionId: string, options?: GuestConfigurationInventoryManagementClientOptionalParams);
     readonly arcApplications: ArcApplicationsOperations;
     readonly arcCertificates: ArcCertificatesOperations;
     readonly arcDeviceInfos: ArcDeviceInfosOperations;
@@ -277,7 +277,7 @@ export class GuestConfigurationClient {
 }
 
 // @public
-export interface GuestConfigurationClientOptionalParams extends ClientOptions {
+export interface GuestConfigurationInventoryManagementClientOptionalParams extends ClientOptions {
     apiVersion?: string;
     cloudSetting?: AzureSupportedClouds;
 }

@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { GuestConfigurationContext } from "../../api/guestConfigurationContext.js";
+import type { GuestConfigurationInventoryManagementContext } from "../../api/guestConfigurationInventoryManagementContext.js";
 import { list, get } from "../../api/vmCertificates/operations.js";
 import type {
   VmCertificatesListOptionalParams,
@@ -27,7 +27,7 @@ export interface VmCertificatesOperations {
   ) => Promise<Certificate>;
 }
 
-function _getVmCertificates(context: GuestConfigurationContext) {
+function _getVmCertificates(context: GuestConfigurationInventoryManagementContext) {
   return {
     list: (resourceGroupName: string, vmName: string, options?: VmCertificatesListOptionalParams) =>
       list(context, resourceGroupName, vmName, options),
@@ -41,7 +41,7 @@ function _getVmCertificates(context: GuestConfigurationContext) {
 }
 
 export function _getVmCertificatesOperations(
-  context: GuestConfigurationContext,
+  context: GuestConfigurationInventoryManagementContext,
 ): VmCertificatesOperations {
   return {
     ..._getVmCertificates(context),

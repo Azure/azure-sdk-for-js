@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { GuestConfigurationContext } from "../../api/guestConfigurationContext.js";
+import type { GuestConfigurationInventoryManagementContext } from "../../api/guestConfigurationInventoryManagementContext.js";
 import { list, get } from "../../api/arcGroups/operations.js";
 import type {
   ArcGroupsListOptionalParams,
@@ -27,7 +27,7 @@ export interface ArcGroupsOperations {
   ) => Promise<Group>;
 }
 
-function _getArcGroups(context: GuestConfigurationContext) {
+function _getArcGroups(context: GuestConfigurationInventoryManagementContext) {
   return {
     list: (resourceGroupName: string, machineName: string, options?: ArcGroupsListOptionalParams) =>
       list(context, resourceGroupName, machineName, options),
@@ -40,7 +40,9 @@ function _getArcGroups(context: GuestConfigurationContext) {
   };
 }
 
-export function _getArcGroupsOperations(context: GuestConfigurationContext): ArcGroupsOperations {
+export function _getArcGroupsOperations(
+  context: GuestConfigurationInventoryManagementContext,
+): ArcGroupsOperations {
   return {
     ..._getArcGroups(context),
   };

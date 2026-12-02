@@ -2,10 +2,10 @@
 // Licensed under the MIT License.
 
 import type {
-  GuestConfigurationContext,
-  GuestConfigurationClientOptionalParams,
+  GuestConfigurationInventoryManagementContext,
+  GuestConfigurationInventoryManagementClientOptionalParams,
 } from "./api/index.js";
-import { createGuestConfiguration } from "./api/index.js";
+import { createGuestConfigurationInventoryManagement } from "./api/index.js";
 import type { ArcApplicationsOperations } from "./classic/arcApplications/index.js";
 import { _getArcApplicationsOperations } from "./classic/arcApplications/index.js";
 import type { ArcCertificatesOperations } from "./classic/arcCertificates/index.js";
@@ -43,19 +43,19 @@ import { _getVmWindowsRolesOperations } from "./classic/vmWindowsRoles/index.js"
 import type { TokenCredential } from "@azure/core-auth";
 import type { Pipeline } from "@azure/core-rest-pipeline";
 
-export type { GuestConfigurationClientOptionalParams } from "./api/guestConfigurationContext.js";
+export type { GuestConfigurationInventoryManagementClientOptionalParams } from "./api/guestConfigurationInventoryManagementContext.js";
 
-export class GuestConfigurationClient {
-  private _client: GuestConfigurationContext;
+export class GuestConfigurationInventoryManagementClient {
+  private _client: GuestConfigurationInventoryManagementContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
   constructor(
     credential: TokenCredential,
     subscriptionId: string,
-    options: GuestConfigurationClientOptionalParams = {},
+    options: GuestConfigurationInventoryManagementClientOptionalParams = {},
   ) {
-    this._client = createGuestConfiguration(credential, subscriptionId, options);
+    this._client = createGuestConfigurationInventoryManagement(credential, subscriptionId, options);
     this.pipeline = this._client.pipeline;
     this.arcFirmwareResources = _getArcFirmwareResourcesOperations(this._client);
     this.arcDeviceInfos = _getArcDeviceInfosOperations(this._client);

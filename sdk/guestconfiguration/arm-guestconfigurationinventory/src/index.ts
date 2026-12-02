@@ -9,7 +9,7 @@ import type {
   PagedAsyncIterableIterator,
 } from "./static-helpers/pagingHelpers.js";
 
-export { GuestConfigurationClient } from "./guestConfigurationClient.js";
+export { GuestConfigurationInventoryManagementClient } from "./guestConfigurationInventoryManagementClient.js";
 export type {
   Operation,
   OperationDisplay,
@@ -40,7 +40,7 @@ export type {
   FirmwareResourceProperties,
 } from "./models/index.js";
 export { KnownOrigin, KnownActionType, KnownCreatedByType, KnownVersions } from "./models/index.js";
-export type { GuestConfigurationClientOptionalParams } from "./api/index.js";
+export type { GuestConfigurationInventoryManagementClientOptionalParams } from "./api/index.js";
 export type {
   ArcApplicationsListOptionalParams,
   ArcApplicationsGetOptionalParams,
