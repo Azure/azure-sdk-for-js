@@ -7370,7 +7370,6 @@ export interface ResponsesProtocolConfiguration {
 // @public
 export interface ResponseUsageInputTokensDetails {
     cache_write_tokens?: number;
-    // (undocumented)
     cache_write_tokens_details?: CacheWriteTokensDetails;
     cached_tokens: number;
 }
@@ -7821,9 +7820,7 @@ export interface SupervisedFineTuningDataGenerationJobOutputConfiguration {
 
 // @public
 export interface SvgParam {
-    // (undocumented)
     model?: string;
-    // (undocumented)
     reasoning?: SvgReasoningParam;
 }
 

@@ -12031,6 +12031,7 @@ export interface ResponseUsageInputTokensDetails {
   cached_tokens: number;
   /** The number of cache-write input tokens used. */
   cache_write_tokens?: number;
+  /** The number of input tokens written to the cache, broken down by retention period. */
   cache_write_tokens_details?: CacheWriteTokensDetails;
 }
 
@@ -41417,9 +41418,11 @@ export function _patchAgentObjectRequestFoundryFeaturesSerializer(
   return item;
 }
 
-/** model interface SvgParam */
+/** Settings for the model that produces SVG output. */
 export interface SvgParam {
+  /** Overrides the SVG author model when model selection is enabled. */
   model?: string;
+  /** Controls the SVG author's reasoning independently of reference image generation. */
   reasoning?: SvgReasoningParam;
 }
 
@@ -41457,10 +41460,10 @@ export function svgReasoningParamDeserializer(item: any): SvgReasoningParam {
   };
 }
 
-/** Type of ReasoningEffortEnum */
+/** Supported reasoning effort levels for the SVG author model. */
 export type ReasoningEffortEnum = "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 
-/** model interface CacheWriteTokensDetails */
+/** Counts of input tokens written to the cache for each retention period. */
 export interface CacheWriteTokensDetails {
   /** The number of input tokens written with 30-minute retention. */
   ttl_30m_tokens: number;
