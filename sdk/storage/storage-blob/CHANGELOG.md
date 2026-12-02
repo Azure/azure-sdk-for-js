@@ -4,6 +4,8 @@
 
 ### Features Added
 
+- When `sessionOptions.mode` is `"enabled"`, downloads that validate content with CRC64 are now signed with a session token too. Before, they always used a bearer token.
+
 ### Breaking Changes
 
 ### Bugs Fixed

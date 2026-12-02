@@ -41,7 +41,10 @@ context management and propagation automatically.
 > _Important:_ `useAzureMonitor` must be called _before_ you import anything else. There may be resulting telemetry loss if other libraries are imported first.
 
 ```ts snippet:ReadmeSampleUseAzureMonitor
-import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
+import {
+  type AzureMonitorOpenTelemetryOptions,
+  useAzureMonitor,
+} from "@azure/monitor-opentelemetry";
 
 const options: AzureMonitorOpenTelemetryOptions = {
   azureMonitorExporterOptions: {
@@ -99,7 +102,10 @@ For CommonJS applications, no additional flags are needed - the loader is automa
 
 ```ts snippet:ReadmeSampleConfiguration
 import { resourceFromAttributes } from "@opentelemetry/resources";
-import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
+import {
+  type AzureMonitorOpenTelemetryOptions,
+  useAzureMonitor,
+} from "@azure/monitor-opentelemetry";
 import { SeverityNumber } from "@opentelemetry/api";
 
 const resource = resourceFromAttributes({ testAttribute: "testValue" });
@@ -343,7 +349,10 @@ import {
   SEMRESATTRS_SERVICE_NAMESPACE,
   SEMRESATTRS_SERVICE_INSTANCE_ID,
 } from "@opentelemetry/semantic-conventions";
-import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
+import {
+  type AzureMonitorOpenTelemetryOptions,
+  useAzureMonitor,
+} from "@azure/monitor-opentelemetry";
 
 // ----------------------------------------
 // Setting role name and role instance
@@ -381,10 +390,13 @@ Any [attributes](#add-span-attributes) you add to spans are exported as custom p
 Use a custom processor:
 
 ```ts snippet:ReadmeSampleAddCustomProperty
-import { SpanProcessor, ReadableSpan } from "@opentelemetry/sdk-trace";
-import { Span } from "@opentelemetry/api";
+import { type SpanProcessor, type ReadableSpan } from "@opentelemetry/sdk-trace";
+import { type Span } from "@opentelemetry/api";
 import { SEMATTRS_HTTP_CLIENT_IP } from "@opentelemetry/semantic-conventions";
-import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
+import {
+  type AzureMonitorOpenTelemetryOptions,
+  useAzureMonitor,
+} from "@azure/monitor-opentelemetry";
 
 class SpanEnrichingProcessor implements SpanProcessor {
   async forceFlush(): Promise<void> {
@@ -415,11 +427,14 @@ useAzureMonitor(options);
 Use a custom span processor and log record processor in order to attach and correlate operation name from requests to dependencies and logs.
 
 ```ts snippet:ReadmeSampleAddOperationName
-import { SpanProcessor, ReadableSpan } from "@opentelemetry/sdk-trace";
-import { Span, Context, trace } from "@opentelemetry/api";
+import { type SpanProcessor, type ReadableSpan } from "@opentelemetry/sdk-trace";
+import { type Span, type Context, trace } from "@opentelemetry/api";
 import { AI_OPERATION_NAME } from "@azure/monitor-opentelemetry-exporter";
-import { LogRecordProcessor, ReadWriteLogRecord } from "@opentelemetry/sdk-logs";
-import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
+import { type LogRecordProcessor, type ReadWriteLogRecord } from "@opentelemetry/sdk-logs";
+import {
+  type AzureMonitorOpenTelemetryOptions,
+  useAzureMonitor,
+} from "@azure/monitor-opentelemetry";
 
 class SpanEnrichingProcessor implements SpanProcessor {
   async forceFlush(): Promise<void> {
@@ -473,9 +488,12 @@ You might use the following ways to filter out telemetry before it leaves your a
     The following example shows how to exclude a certain URL from being tracked by using the [HTTP/HTTPS instrumentation library](https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation-http):
 
     ```ts snippet:ReadmeSampleExcludeUrl
-    import { HttpInstrumentationConfig } from "@opentelemetry/instrumentation-http";
-    import { IncomingMessage, RequestOptions } from "node:http";
-    import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
+    import { type HttpInstrumentationConfig } from "@opentelemetry/instrumentation-http";
+    import { type IncomingMessage, type RequestOptions } from "node:http";
+    import {
+      type AzureMonitorOpenTelemetryOptions,
+      useAzureMonitor,
+    } from "@azure/monitor-opentelemetry";
 
     const httpInstrumentationConfig: HttpInstrumentationConfig = {
       enabled: true,
@@ -508,8 +526,8 @@ You might use the following ways to filter out telemetry before it leaves your a
     Use the add [custom property example](#add-a-custom-property-to-a-trace), but replace the following lines of code:
 
       ```ts snippet:ReadmeSampleCustomProcessor
-      import { SpanProcessor, ReadableSpan } from "@opentelemetry/sdk-trace";
-      import { Span, Context, SpanKind, TraceFlags } from "@opentelemetry/api";
+      import { type SpanProcessor, type ReadableSpan } from "@opentelemetry/sdk-trace";
+      import { type Span, type Context, SpanKind, TraceFlags } from "@opentelemetry/api";
 
       class SpanEnrichingProcessor implements SpanProcessor {
         async forceFlush(): Promise<void> {
@@ -557,7 +575,7 @@ describes the instruments and provides examples of when you might use each one.
 
 ```ts snippet:ReadmeSampleCustomMetrics
 import { useAzureMonitor } from "@azure/monitor-opentelemetry";
-import { metrics, ObservableResult } from "@opentelemetry/api";
+import { metrics, type ObservableResult } from "@opentelemetry/api";
 
 useAzureMonitor();
 const meter = metrics.getMeter("testMeter");
@@ -588,7 +606,7 @@ and thus draw attention to them in relevant experiences including the failures b
 
 ```ts snippet:ReadmeSampleCustomExceptions
 import { useAzureMonitor } from "@azure/monitor-opentelemetry";
-import { trace, Exception } from "@opentelemetry/api";
+import { trace, type Exception } from "@opentelemetry/api";
 
 useAzureMonitor();
 const tracer = trace.getTracer("testMeter");

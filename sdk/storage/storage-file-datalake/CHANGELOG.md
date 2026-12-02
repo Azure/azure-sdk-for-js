@@ -4,6 +4,8 @@
 
 ### Features Added
 
+- When `sessionOptions.mode` is `"enabled"`, file reads that validate content with CRC64 are now signed with a session token too, as in `@azure/storage-blob`. Before, they always used a bearer token.
+
 ### Breaking Changes
 
 ### Bugs Fixed

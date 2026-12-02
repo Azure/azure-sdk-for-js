@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to gets information about a DocumentDB cluster firewall rule.
  *
  * @summary gets information about a DocumentDB cluster firewall rule.
- * x-ms-original-file: 2026-09-01/MongoClusters_FirewallRuleGet.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_FirewallRuleGet.json
  */
 async function getsAFirewallRuleOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
