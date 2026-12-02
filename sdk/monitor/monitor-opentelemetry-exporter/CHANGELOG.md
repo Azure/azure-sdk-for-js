@@ -1,10 +1,10 @@
 # Release History
 
-## Unreleased
+## 1.0.0-beta.49 (Unreleased)
 
 ### Bugs Fixed
 
-- Fixed Statsbeat reporting Azure VMs as `unknown` when VM metadata is available.
+- Fixed Statsbeat reporting Azure VMs as `unknown` when VM metadata is available. [#40992](https://github.com/Azure/azure-sdk-for-js/pull/40992)
 
 ## 1.0.0-beta.48 (2026-12-01)
 
