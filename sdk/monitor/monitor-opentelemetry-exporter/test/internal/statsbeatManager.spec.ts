@@ -2,7 +2,6 @@
 // Licensed under the MIT License.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { emptyResource } from "@opentelemetry/resources";
 
 const providerMocks = vi.hoisted(() => {
   const network = {
@@ -63,7 +62,6 @@ function getConfigurationCallback(): ConfigurationChangeCallback {
 
 describe("StatsbeatManager", () => {
   const options = {
-    azureResource: emptyResource(),
     instrumentationKey: "1aa11111-bbbb-1ccc-8ddd-eeeeffff3333",
     endpointUrl: "https://westeurope-5.in.applicationinsights.azure.com",
     disableOfflineStorage: true,

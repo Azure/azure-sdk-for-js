@@ -31,6 +31,7 @@ import { getAttachType } from "../../utils/metricUtils.js";
 export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
   private static instance: NetworkStatsbeatMetrics | null = null;
   private disableNonEssentialStatsbeat: boolean = !!process.env[ENV_DISABLE_STATSBEAT];
+  private commonProperties: CommonStatsbeatProperties;
   private networkProperties: NetworkStatsbeatProperties;
   private isInitialized: boolean = false;
   private statsCollectionShortInterval: number = 900000; // 15 minutes
@@ -120,16 +121,9 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     }
 
     this.isInitialized = true;
-    void this.initialize(options.azureResource);
+    this.initialize();
 
-    this.networkProperties = {
-      endpoint: NETWORK_STATSBEAT_ENDPOINT,
-      host: this.host,
-    };
-  }
-
-  private get commonProperties(): CommonStatsbeatProperties {
-    return {
+    this.commonProperties = {
       os: this.os,
       rp: this.resourceProvider,
       cikey: this.cikey,
@@ -137,6 +131,11 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
       language: this.language,
       version: this.version,
       attach: this.attach,
+    };
+
+    this.networkProperties = {
+      endpoint: NETWORK_STATSBEAT_ENDPOINT,
+      host: this.host,
     };
   }
 
@@ -179,12 +178,14 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     });
   }
 
-  private async initialize(resource: StatsbeatOptions["azureResource"]): Promise<void> {
+  private async initialize(): Promise<void> {
     try {
-      await super.getResourceProvider(resource);
+      await super.getResourceProvider();
       if (!this.isInitialized) {
         return;
       }
+      this.commonProperties.rp = this.resourceProvider;
+      this.commonProperties.os = this.os;
 
       // Add network observable callbacks
       this.successCountGauge.addCallback(this.successCallback.bind(this));

@@ -1,8 +1,6 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { Resource } from "@opentelemetry/resources";
-
 /**
  * Statsbeat class for network telemetry.
  * @internal
@@ -210,7 +208,6 @@ export interface NetworkStatsbeatProperties {
 }
 
 export interface StatsbeatOptions {
-  azureResource?: Resource;
   instrumentationKey: string;
   endpointUrl: string;
   networkCollectionInterval?: number;

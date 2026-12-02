@@ -3,7 +3,6 @@
 
 import { LongIntervalStatsbeatMetrics } from "./longIntervalStatsbeatMetrics.js";
 import { NetworkStatsbeatMetrics } from "./networkStatsbeatMetrics.js";
-import { detectStatsbeatResource } from "./statsbeatMetrics.js";
 import type { StatsbeatOptions } from "./types.js";
 import { ONE_SETTINGS_FEATURE_SDK_STATS } from "../../Declarations/Constants.js";
 import type { ConfigurationChangeCallback } from "../../_configuration/configurationManager.js";
@@ -144,7 +143,6 @@ export class StatsbeatManager {
     if (!this.options) {
       return;
     }
-    this.options.azureResource ??= detectStatsbeatResource();
     this.networkMetrics = NetworkStatsbeatMetrics.getInstance(this.options);
     this.longIntervalMetrics = LongIntervalStatsbeatMetrics.getInstance(this.options);
   }

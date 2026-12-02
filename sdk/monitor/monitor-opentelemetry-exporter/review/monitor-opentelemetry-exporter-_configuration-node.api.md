@@ -4,16 +4,8 @@
 
 ```ts
 
-import type { ClientOptions } from '@azure-rest/core-client';
-import type { Resource } from '@opentelemetry/resources';
-import type { ServiceClientOptions } from '@azure/core-client';
-import type { TokenCredential } from '@azure/core-auth';
-
 // @internal
 export function _registerFeatureCallback(featureKey: string, callback: (enabled: boolean) => void | Promise<void>): () => void;
-
-// @internal
-export function _setDetectedAzureResource(options: AzureMonitorExporterOptions, resource: Resource): void;
 
 // (No @packageDocumentation comment for this package)
 

@@ -38,6 +38,9 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
   private version: string;
   private attach: string = getAttachType();
 
+  private commonProperties: CommonStatsbeatProperties;
+  private attachProperties: AttachStatsbeatProperties;
+
   private feature: number = 0;
   private instrumentation: number = 0;
 
@@ -98,11 +101,9 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
       StatsbeatCounter.ATTACH,
     );
     this.isInitialized = true;
-    void this.initialize(options.azureResource);
-  }
+    this.initialize();
 
-  private get commonProperties(): CommonStatsbeatProperties {
-    return {
+    this.commonProperties = {
       os: this.os,
       rp: this.resourceProvider,
       cikey: this.cikey,
@@ -111,20 +112,21 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
       version: this.version,
       attach: this.attach,
     };
-  }
 
-  private get attachProperties(): AttachStatsbeatProperties {
-    return {
+    this.attachProperties = {
       rpId: this.resourceIdentifier,
     };
   }
 
-  private async initialize(resource?: StatsbeatOptions["azureResource"]): Promise<void> {
+  private async initialize(): Promise<void> {
     try {
-      await this.getResourceProvider(resource);
+      await this.getResourceProvider();
       if (!this.isInitialized) {
         return;
       }
+      this.commonProperties.rp = this.resourceProvider;
+      this.commonProperties.os = this.os;
+      this.attachProperties.rpId = this.resourceIdentifier;
 
       // Add long interval observable callbacks
       this.attachStatsbeatGauge.addCallback(this.attachCallback.bind(this));

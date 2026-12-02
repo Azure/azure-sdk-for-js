@@ -3,8 +3,6 @@
 
 import { ExportResultCode } from "@opentelemetry/core";
 import { azureVmDetector } from "@opentelemetry/resource-detector-azure";
-import { detectResources, resourceFromAttributes } from "@opentelemetry/resources";
-import { _setDetectedAzureResource } from "../../src/_configuration/index.js";
 import { failedBreezeResponse, successfulBreezeResponse } from "../utils/breezeTestUtils.js";
 import {
   DEFAULT_BREEZE_ENDPOINT,
@@ -340,17 +338,14 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         }
       });
 
-      it("should add correct long interval properties to the custom metric", async () => {
+      it("should add correct long interval properties to the custom metric", () => {
         const longIntervalStatsbeatMetrics = LongIntervalStatsbeatMetrics.getInstance(options);
-        try {
-          // Represents the bitwise OR of NONE and AADHANDLING features
-          assert.strictEqual(longIntervalStatsbeatMetrics["feature"], 3);
-          // Represents the bitwise OR of MONGODB and REDIS instrumentations
-          assert.strictEqual(longIntervalStatsbeatMetrics["instrumentation"], 10);
-          assert.strictEqual(longIntervalStatsbeatMetrics["attachProperties"].rpId, "");
-        } finally {
-          await longIntervalStatsbeatMetrics.shutdown();
-        }
+        assert.isDefined(longIntervalStatsbeatMetrics);
+        // Represents the bitwise OR of NONE and AADHANDLING features
+        assert.strictEqual(longIntervalStatsbeatMetrics["feature"], 3);
+        // Represents the bitwise OR of MONGODB and REDIS instrumentations
+        assert.strictEqual(longIntervalStatsbeatMetrics["instrumentation"], 10);
+        assert.strictEqual(longIntervalStatsbeatMetrics["attachProperties"].rpId, "");
       });
 
       it("should turn off statsbeat after max failures", async () => {
@@ -428,50 +423,32 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         assert.strictEqual(statsbeat["resourceIdentifier"], "testhost");
       });
 
-      it.each(["standalone", "distro"])(
-        "shares one pending VM probe for %s Statsbeat",
-        async (mode) => {
-          const manager = StatsbeatManager.getInstance();
-          await manager.shutdown();
-          await statsbeat.shutdown();
-          const detect = vi.spyOn(azureVmDetector, "detect").mockReturnValue({
-            attributes: {
-              "cloud.platform": Promise.resolve("azure.vm"),
-              "host.id": Promise.resolve("vm-123"),
-              "cloud.resource_id": Promise.resolve(
-                "/subscriptions/sub-123/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/my-vm",
-              ),
-            },
+      it("reports the detected VM in network and attach metrics", async () => {
+        const detector = vi.spyOn(azureVmDetector, "detect").mockReturnValue({
+          attributes: {
+            "cloud.platform": Promise.resolve("azure.vm"),
+            "host.id": Promise.resolve("vm-123"),
+            "cloud.resource_id": Promise.resolve(
+              "/subscriptions/sub-123/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/my-vm",
+            ),
+          },
+        });
+        const originalEnv = process.env;
+        process.env = {};
+        const network = new NetworkStatsbeatMetrics(options);
+        const attach = new LongIntervalStatsbeatMetrics(options);
+        try {
+          await vi.waitFor(() => {
+            expect(network["commonProperties"].rp).toBe("vm");
+            expect(attach["commonProperties"].rp).toBe("vm");
+            expect(attach["attachProperties"].rpId).toBe("vm-123/sub-123");
           });
-          const originalEnv = process.env;
-          process.env = {};
-          try {
-            const exporterOptions = { ...disableOfflineStorageOptions };
-            if (mode === "distro") {
-              _setDetectedAzureResource(
-                exporterOptions,
-                detectResources({ detectors: [azureVmDetector] }),
-              );
-            }
-            const exporter = new AzureMonitorTraceExporter(exporterOptions);
-            try {
-              await vi.waitFor(() => {
-                expect(manager.networkStatsbeatMetrics?.["commonProperties"].rp).toBe("vm");
-                expect(manager.longIntervalStatsbeatMetrics?.["attachProperties"].rpId).toBe(
-                  "vm-123/sub-123",
-                );
-              });
-              expect(detect).toHaveBeenCalledTimes(1);
-            } finally {
-              await exporter.shutdown();
-            }
-          } finally {
-            process.env = originalEnv;
-            detect.mockRestore();
-            await manager.shutdown();
-          }
-        },
-      );
+        } finally {
+          detector.mockRestore();
+          process.env = originalEnv;
+          await Promise.all([network.shutdown(), attach.shutdown()]);
+        }
+      });
 
       it("should determine if the rp is AKS with AKS_ARM_NAMESPACE_ID", async () => {
         const newEnv = <{ [id: string]: string }>{};
@@ -484,42 +461,6 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         assert.strictEqual(statsbeat["resourceProvider"], "aks");
         assert.strictEqual(statsbeat["resourceIdentifier"], "testaks");
       });
-
-      it.each([
-        {
-          env: {
-            CLUSTER_RESOURCE_ID:
-              "/subscriptions/sub/resourceGroups/rg/providers/Microsoft.ContainerService/managedClusters/cluster",
-          },
-          rp: "aks",
-          rpId: "/subscriptions/sub/resourceGroups/rg/providers/Microsoft.ContainerService/managedClusters/cluster",
-        },
-        {
-          env: {
-            WEBSITE_SITE_NAME: "flex",
-            WEBSITE_SKU: "FlexConsumption",
-            WEBSITE_HOSTNAME: "flex.azurewebsites.net",
-          },
-          rp: "functions",
-          rpId: "flex.azurewebsites.net",
-        },
-      ])(
-        "uses the upstream $rp detector without probing VM metadata",
-        async ({ env, rp, rpId }) => {
-          const originalEnv = process.env;
-          const detect = vi.spyOn(azureVmDetector, "detect");
-          try {
-            process.env = { ...env };
-            await statsbeat["getResourceProvider"]();
-            expect(statsbeat["resourceProvider"]).toBe(rp);
-            expect(statsbeat["resourceIdentifier"]).toBe(rpId);
-            expect(detect).not.toHaveBeenCalled();
-          } finally {
-            process.env = originalEnv;
-            detect.mockRestore();
-          }
-        },
-      );
 
       it("should determine if the rp is AKS with KUBERNETES_SERVICE_HOST", async () => {
         const newEnv = <{ [id: string]: string }>{};
@@ -546,12 +487,20 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         assert.strictEqual(statsbeat["resourceIdentifier"], "testaks");
       });
 
-      it("does not invent a VM identifier when the detector omits the subscription", async () => {
-        await statsbeat["getResourceProvider"](
-          resourceFromAttributes({ "cloud.platform": "azure.vm", "host.id": "vm-123" }),
-        );
-        assert.strictEqual(statsbeat["resourceProvider"], "vm");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "");
+      it("leaves the VM identifier empty if IMDS omits the subscription", async () => {
+        const detector = vi.spyOn(azureVmDetector, "detect").mockReturnValue({
+          attributes: { "cloud.platform": "azure.vm", "host.id": "vm-123" },
+        });
+        const originalEnv = process.env;
+        process.env = {};
+        try {
+          await statsbeat["getResourceProvider"]();
+          expect(statsbeat["resourceProvider"]).toBe("vm");
+          expect(statsbeat["resourceIdentifier"]).toBe("");
+        } finally {
+          detector.mockRestore();
+          process.env = originalEnv;
+        }
       });
     });
 

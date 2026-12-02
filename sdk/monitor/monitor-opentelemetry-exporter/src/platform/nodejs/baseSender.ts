@@ -10,7 +10,6 @@ import { ExportResultCode } from "@opentelemetry/core";
 import { StatsbeatManager } from "../../export/statsbeat/statsbeatManager.js";
 import { CustomerSDKStatsManager } from "../../export/statsbeat/customerSDKStatsManager.js";
 import { ConfigurationManager } from "../../_configuration/configurationManager.js";
-import { detectedAzureResources } from "../../_configuration/azureResource.js";
 import type { ConfigurationChangeCallback } from "../../_configuration/configurationManager.js";
 import { evaluateFeature } from "../../_configuration/featureEvaluation.js";
 import { isRestError } from "@azure/core-rest-pipeline";
@@ -145,7 +144,6 @@ export abstract class BaseSender {
         instrumentationKey: options.instrumentationKey,
         endpointUrl: options.endpointUrl,
         disableOfflineStorage,
-        azureResource: detectedAzureResources.get(options.exporterOptions),
       });
       if (!options.isStatsbeatSender && !process.env[ENV_DISABLE_SDKSTATS]) {
         let exportInterval: number | undefined;

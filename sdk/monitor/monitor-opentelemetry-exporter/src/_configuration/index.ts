@@ -3,7 +3,6 @@
 
 import { ConfigurationManager } from "./configurationManager.js";
 import { evaluateFeature } from "./featureEvaluation.js";
-export { _setDetectedAzureResource } from "./azureResource.js";
 
 /**
  * Subscribe to a boolean feature using the exporter's existing OneSettings worker.

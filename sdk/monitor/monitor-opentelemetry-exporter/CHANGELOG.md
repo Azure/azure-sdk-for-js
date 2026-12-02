@@ -4,7 +4,7 @@
 
 ### Bugs Fixed
 
-- Fixed Azure VM detection in Statsbeat. Network and attach metrics now use the same OpenTelemetry Azure resource detection result, including when the Azure Monitor distro has already started detection.
+- Fixed Statsbeat reporting Azure VMs as `unknown` when VM metadata is available.
 
 ## 1.0.0-beta.48 (2026-12-01)
 
