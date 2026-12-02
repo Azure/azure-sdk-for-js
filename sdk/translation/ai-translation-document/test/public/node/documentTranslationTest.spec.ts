@@ -27,6 +27,7 @@ import { getBlobEndpoint, getContainers, isLiveMode } from "../../utils/injectab
 import { documents3 } from "../../utils/documents.js";
 import { BlobServiceClient } from "@azure/storage-blob";
 import { createTestCredential } from "@azure-tools/test-credential";
+import { createHttpHeaders } from "@azure/core-rest-pipeline";
 
 export const testPollingOptions = {
   updateIntervalInMs: isLiveMode() ? undefined : 1,
@@ -49,11 +50,28 @@ describe("DocumentTranslation tests", () => {
   });
 
   it("Client Cannot Authenticate With FakeApiKey", async () => {
-    const testEndpoint = "https://t7d8641d8f25ec940-doctranslation.cognitiveservices.azure.com";
+    const testEndpoint = "https://endpoint.cognitiveservices.azure.com";
     const testApiKey = "fakeApiKey";
     const testClient = await createDocumentTranslationClientWithEndpointAndCredentials({
       endpointParam: testEndpoint,
       credentials: { key: testApiKey },
+      clientOptions: {
+        httpClient: {
+          async sendRequest(request) {
+            return {
+              status: 401,
+              request,
+              headers: createHttpHeaders(),
+              bodyAsText: JSON.stringify({
+                error: {
+                  code: "401",
+                  message: "Access denied due to invalid subscription key",
+                },
+              }),
+            };
+          },
+        },
+      },
     });
 
     await expect(testClient.getSupportedFormats("Document")).rejects.toMatchObject({
