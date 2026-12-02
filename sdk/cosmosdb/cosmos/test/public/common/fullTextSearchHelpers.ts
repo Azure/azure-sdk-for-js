@@ -14,12 +14,10 @@ export interface RankingExpectation {
   limit?: number;
 }
 
-// The probe query orders its vector components ascending and full-text components descending.
-const componentDirections = [1, -1, 1, 1, -1];
-
 export function expectedFullTextSearchOrder(
   inputs: RankingInput[],
   { components, indexes, offset = 0, limit }: RankingExpectation,
+  componentDirections: readonly (1 | -1)[],
 ): number[] {
   const candidates = inputs.filter(({ index }) => indexes === undefined || indexes.includes(index));
   const documentIds = new Map(

@@ -9,12 +9,14 @@ import {
   type RankingInput,
 } from "../common/fullTextSearchHelpers.js";
 import { HybridSearchQueryResult } from "../../../src/request/hybridSearchQueryResult.js";
+import { HybridQueryExecutionContext } from "../../../src/queryExecutionContext/hybridQueryExecutionContext.js";
 import { describe, it, assert, beforeAll, afterAll, vi } from "vitest";
 
 describe("FTSQuery", { timeout: 20000 }, () => {
   const partitionKey = "index";
   let container: Container;
   let rankingInputs: RankingInput[];
+  let componentDirections: (1 | -1)[];
   const johnOrUnitedStatesIndexes = [2, 22, 24, 49, 51, 54, 57, 61, 75, 76, 77, 80, 85];
   const containerDefinition: ContainerDefinition = {
     id: "sample container",
@@ -389,6 +391,19 @@ describe("FTSQuery", { timeout: 20000 }, () => {
       });
       return result;
     });
+    // The service can normalize vector distances into descending scores.
+    // Use the query plan, not the original expression, to determine rank direction.
+    const fetchMore = HybridQueryExecutionContext.prototype.fetchMore;
+    const capturePlan = vi
+      .spyOn(HybridQueryExecutionContext.prototype, "fetchMore")
+      .mockImplementation(function (this: HybridQueryExecutionContext, diagnosticNode) {
+        componentDirections = this[
+          "partitionedQueryExecutionInfo"
+        ].hybridSearchQueryInfo.componentQueryInfos.map((info) =>
+          info.orderBy?.[0]?.includes("Ascending") ? 1 : -1,
+        );
+        return fetchMore.call(this, diagnosticNode);
+      });
     try {
       await container.items
         .query(
@@ -410,6 +425,7 @@ describe("FTSQuery", { timeout: 20000 }, () => {
         )
         .fetchAll();
     } finally {
+      capturePlan.mockRestore();
       capture.mockRestore();
     }
     rankingInputs = [...inputs.values()];
@@ -422,6 +438,7 @@ describe("FTSQuery", { timeout: 20000 }, () => {
       rankingInputs.every(({ scores }) => scores.length === 5),
       "The ranking probe must capture all five component scores",
     );
+    assert.lengthOf(componentDirections, 5, "The ranking probe must capture all five directions");
   });
 
   afterAll(async () => {
@@ -435,7 +452,7 @@ describe("FTSQuery", { timeout: 20000 }, () => {
   ): void {
     const expectedOrders = Array.isArray(expectation)
       ? expectation
-      : [expectedFullTextSearchOrder(rankingInputs, expectation)];
+      : [expectedFullTextSearchOrder(rankingInputs, expectation, componentDirections)];
     assert.ok(
       expectedOrders.some((expected) => JSON.stringify(indexes) === JSON.stringify(expected)),
       `Query failed.\nActual: ${JSON.stringify(indexes)}\nExpected: ${JSON.stringify(expectedOrders)}\nQuery:\n${typeof query === "string" ? query : query.query}`,
