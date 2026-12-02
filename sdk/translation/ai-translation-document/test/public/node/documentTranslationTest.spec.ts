@@ -22,7 +22,7 @@ import {
   getTranslationIdFromPoller,
   sleep,
 } from "../utils/testHelper.js";
-import { describe, it, assert, beforeEach, afterEach } from "vitest";
+import { describe, it, assert, expect, beforeEach, afterEach } from "vitest";
 import { getBlobEndpoint, getContainers, isLiveMode } from "../../utils/injectables.js";
 import { documents3 } from "../../utils/documents.js";
 import { BlobServiceClient } from "@azure/storage-blob";
@@ -56,14 +56,9 @@ describe("DocumentTranslation tests", () => {
       credentials: { key: testApiKey },
     });
 
-    // The modular client throws for unexpected responses; a fake key yields a 401.
-    let statusCode: number | undefined;
-    try {
-      await testClient.getSupportedFormats("Document");
-    } catch (error: any) {
-      statusCode = error.statusCode;
-    }
-    assert.equal(statusCode, 401);
+    await expect(testClient.getSupportedFormats("Document")).rejects.toMatchObject({
+      statusCode: 401,
+    });
   });
 
   it("Single Source Single Target", async () => {
