@@ -9,6 +9,7 @@
 ### Bugs Fixed
 
 - Preserve literal equals signs in existing query parameter values when appending operation parameters, including in absolute next-link URLs. [#40920](https://github.com/Azure/azure-sdk-for-js/issues/40920)
+- Preserve present nullable scalar response bodies, including booleans, numbers, empty strings, dates, and empty byte arrays, when no response headers are mapped. [#40927](https://github.com/Azure/azure-sdk-for-js/issues/40927)
 
 ### Other Changes
 

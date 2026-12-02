@@ -1,19 +1,15 @@
 # Release History
 
-## 1.1.1 (Unreleased)
+## 1.2.0 (2026-12-01)
 
 ### Features Added
 
 - Added group state APIs to set or clear the current connection's group state, subscribe to group state changes, and read cached group state records.
 - Added `recovering` and `recovered` lifecycle events with `OnRecoveringArgs` and `OnRecoveredArgs` to observe reliable recovery of the same logical connection.
 
-### Breaking Changes
-
 ### Bugs Fixed
 
 - Fixed `invokeEvent` hanging when a successful response contains a JSON `null` payload.
-
-### Other Changes
 
 ## 1.1.0 (2026-06-22)
 
