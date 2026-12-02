@@ -1,5 +1,19 @@
 # Release History
 
+## 12.35.0-beta.2 (Unreleased)
+
+### Features Added
+
+- When `sessionOptions.mode` is `"enabled"`, downloads that validate content with CRC64 are now signed with a session token too. Before, they always used a bearer token.
+
+### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
+- Replaced the dependency on `@azure/core-http-compat` with the `@azure/storage-common/compatibility` subpath export. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+
 ## 12.35.0-beta.1 (2026-11-11)
 
 ### Features Added
