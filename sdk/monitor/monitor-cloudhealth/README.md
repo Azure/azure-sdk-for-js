@@ -6,7 +6,8 @@ Key links:
 
 - [Source code](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/monitor/monitor-cloudhealth)
 - [Package (NPM)](https://www.npmjs.com/package/@azure/monitor-cloudhealth)
-- [API reference documentation](https://learn.microsoft.com/javascript/api/@azure/monitor-cloudhealth?view=azure-node-preview)
+- JavaScript API reference documentation: not yet published for this unreleased preview.
+- [REST API reference documentation](https://learn.microsoft.com/rest/api/health-models/data-plane/operation-groups?view=rest-health-models-data-plane-2026-10-01-preview)
 - [Runnable samples](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/monitor/monitor-cloudhealth/samples/v1-beta)
 
 ## Getting started
