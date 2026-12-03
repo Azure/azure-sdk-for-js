@@ -1,6 +1,8 @@
-# Azure Cloud Health Monitor client library for JavaScript
+# Azure Cloud Health Monitor data-plane client library for JavaScript
 
-Use this library to submit health reports to Azure Cloud Health Monitor and query entity diagnostics, health analysis, history, and data annotations. The library runs in Node.js and browsers and targets service API version `2026-10-01-preview`.
+Use this data-plane library to query health model status, submit health reports to Azure Cloud Health Monitor, and query entity diagnostics, health analysis, history, and data annotations. The library runs in Node.js and browsers and targets data-plane service API version `2026-10-01-preview`.
+
+Use the management (control) plane to create and manage health model resources and configure their entities. This package provides data-plane operations only.
 
 Key links:
 
@@ -22,8 +24,9 @@ See our [support policy](https://github.com/Azure/azure-sdk-for-js/blob/main/SUP
 ### Prerequisites
 
 - An [Azure subscription][azure_sub].
-- A provisioned Azure Cloud Health Monitor resource, its data-plane endpoint, and an existing entity in its health model. The examples do not provision resources or configure the model.
-- A Microsoft Entra identity with permission to submit health reports and read diagnostics and history for that resource.
+- A provisioned Azure Cloud Health Monitor health model and an existing entity configured through the management plane. The examples do not provision resources or configure the model.
+- The data-plane URL for your health model. Retrieve it as described in [Get the data-plane endpoint](#get-the-data-plane-endpoint).
+- A Microsoft Entra identity with permission to submit health reports and read model status, diagnostics, health analysis, history, and annotations for that resource.
 
 ### Install the `@azure/monitor-cloudhealth` package
 
@@ -33,9 +36,21 @@ Install the Azure Cloud Health Monitor client library for JavaScript with `npm`:
 npm install @azure/monitor-cloudhealth@beta
 ```
 
+### Get the data-plane endpoint
+
+Before using this SDK, call the Azure Monitor Health Models control-plane [Health Models - Get](https://learn.microsoft.com/rest/api/health-models/health-models/get?view=rest-health-models-2026-11-01) operation to retrieve your health model resource:
+
+```http
+GET https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CloudHealth/healthmodels/{healthModelName}?api-version=2026-11-01
+```
+
+Use the data-plane URL returned in the health model response as the endpoint when constructing `DataPlaneClient`. Set `CLOUD_HEALTH_ENDPOINT` to this same URL when running the samples. The `management.azure.com` URL above is the control-plane URL, not the endpoint to pass to this SDK.
+
+`client.model.status()` is a data-plane status query; it does not discover the data-plane URL. The management GET request's API version, `2026-11-01`, is independent of this SDK's data-plane API version, `2026-10-01-preview`.
+
 ### Create and authenticate a `DataPlaneClient`
 
-To create a client, use the data-plane endpoint supplied for your provisioned Azure Cloud Health Monitor resource and a Microsoft Entra credential. Use the complete endpoint supplied by your resource administrator; do not substitute an Azure Resource Manager resource ID.
+To create a client, use the data-plane URL returned by the [Health Models - Get operation](#get-the-data-plane-endpoint) and a Microsoft Entra credential. Do not substitute an Azure Resource Manager resource ID or a `management.azure.com` URL.
 
 You can authenticate with Microsoft Entra ID using a credential from the [@azure/identity][azure_identity] library or [an existing Microsoft Entra token](https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/identity/identity/samples/AzureIdentityExamples.md#authenticating-with-a-pre-fetched-access-token).
 
@@ -53,7 +68,10 @@ Using Node.js and Node-like environments, you can use the `DefaultAzureCredentia
 import { DataPlaneClient } from "@azure/monitor-cloudhealth";
 import { DefaultAzureCredential } from "@azure/identity";
 
-const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+const client = new DataPlaneClient(
+  "<data-plane-url-returned-by-health-model-get>",
+  new DefaultAzureCredential(),
+);
 ```
 
 For browser environments, use the `InteractiveBrowserCredential` from the `@azure/identity` package to authenticate.
@@ -66,7 +84,7 @@ const credential = new InteractiveBrowserCredential({
   tenantId: "<YOUR_TENANT_ID>",
   clientId: "<YOUR_CLIENT_ID>",
 });
-const client = new DataPlaneClient("<endpoint>", credential);
+const client = new DataPlaneClient("<data-plane-url-returned-by-health-model-get>", credential);
 ```
 
 ### JavaScript Bundle
@@ -77,7 +95,7 @@ To use this client library in the browser, first you need to use a bundler. For 
 
 ### DataPlaneClient
 
-`DataPlaneClient` is the entry point for Azure Cloud Health Monitor data-plane operations. Use `healthReportIngestion` to submit observations, `entity` for diagnostics, `entityHealthAnalysis` for health analysis, and the history and annotation operation groups to investigate changes over time.
+`DataPlaneClient` is the entry point for Azure Cloud Health Monitor data-plane operations. Use `model` for health model status, `healthReportIngestion` to submit observations, `entity` for diagnostics, `entityHealthAnalysis` for health analysis, and the history and annotation operation groups to investigate changes over time. Health models and their entities must already be configured through the management plane before calling these operations.
 
 ### Health reports
 
@@ -85,7 +103,39 @@ A health report describes a signal on an existing entity. The submitted `healthS
 
 ## Examples
 
-Replace `<endpoint>`, `<entity-name>`, and `<signal-name>` with values from your provisioned resource and health model. Use a dedicated test entity and external signal when trying ingestion: a later report for the same signal replaces its current observation. The [runnable samples](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/monitor/monitor-cloudhealth/samples/v1-beta) include environment setup, validation, and a latency-reporting workflow.
+Replace `<endpoint>` with the data-plane URL from [Get the data-plane endpoint](#get-the-data-plane-endpoint), and replace `<entity-name>` and `<signal-name>` with values from your configured health model. Use a dedicated test entity and external signal when trying ingestion: a later report for the same signal replaces its current observation. The [runnable samples](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/monitor/monitor-cloudhealth/samples/v1-beta) include environment setup, validation, and a latency-reporting workflow.
+
+Each example is independent and creates a client using the Node.js authentication shown above. Reuse an authenticated client in your application; for browser applications, use the browser authentication example instead. The examples use top-level `await` in an ES module.
+
+| Example                                                               | Service operations                         |
+| --------------------------------------------------------------------- | ------------------------------------------ |
+| [Check model status](#check-model-status)                             | `model.status`                             |
+| [Submit a health report](#submit-a-health-report)                     | `healthReportIngestion.ingestHealthReport` |
+| [Query entity diagnostics](#query-entity-diagnostics)                 | `entity.get`, `entity.listDiagnosis`       |
+| [Analyze entity health](#analyze-entity-health)                       | `entityHealthAnalysis.getHealthAnalysis`   |
+| [Read entity health-state history](#read-entity-health-state-history) | `entityHealthStateHistory.list`            |
+| [Read entity transition history](#read-entity-transition-history)     | `entityTransitionHistory.list`             |
+| [Read signal history by page](#read-signal-history-by-page)           | `signalHistory.list`                       |
+| [List data annotations](#list-data-annotations)                       | `dataAnnotations.list`                     |
+
+Paged operations return a `PagedAsyncIterableIterator`: `for await...of` yields individual items across service pages, while `byPage()` yields arrays of items. See [Resume a paged query](#resume-a-paged-query) to continue from a saved page token.
+
+### Check model status
+
+Read whether the health model associated with the client's endpoint exists and, when present, its current health state. No entity name is required. Use the returned `rootEntityName` directly rather than deriving it from a model identifier.
+
+```ts snippet:ReadmeSampleGetModelStatus
+import { DataPlaneClient } from "@azure/monitor-cloudhealth";
+import { DefaultAzureCredential } from "@azure/identity";
+
+const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+const status = await client.model.status();
+console.log("Health model exists:", status.healthModelExists);
+if (status.healthModelExists) {
+  console.log("Root entity:", status.rootEntityName);
+  console.log("Health model state:", status.healthModelState);
+}
+```
 
 ### Submit a health report
 
@@ -120,6 +170,8 @@ console.log("Report accepted for asynchronous processing:", result.accepted);
 
 Read the current diagnostic snapshot and inspect bounded diagnosis evidence for the entity and its immediate dependencies. Run this independently of submission: diagnostics might not yet reflect a newly accepted report.
 
+`entity.get` returns a snapshot, while `entity.listDiagnosis` returns paged diagnosis fragments. `maxDepth: 1` bounds the entire diagnosis to the root and its immediate dependencies across all pages; it is not a per-page limit. Both methods accept an optional `timestamp` to query an earlier point in time.
+
 ```ts snippet:ReadmeSampleGetEntityDiagnostics
 import { DataPlaneClient } from "@azure/monitor-cloudhealth";
 import { DefaultAzureCredential } from "@azure/identity";
@@ -133,6 +185,81 @@ for (const signal of snapshot.signalInputs) {
 }
 for await (const fragment of client.entity.listDiagnosis(entityName, { maxDepth: 1 })) {
   console.log("Diagnosis:", fragment.entityName, fragment.evidence.outcome);
+}
+```
+
+### Analyze entity health
+
+Calculate health-state durations and evaluate the entity's configured Health Objective for the last hour (`PT1H`) and day (`P1D`). Pass lookbacks as ISO 8601 duration strings. The response's `value` array contains one result per requested lookback, in the same order; it is not paged.
+
+`endAt` selects the end of the analysis windows and must be no more than 30 days in the past; it defaults to now. The optional `timestamp` selects the entity configuration used for the Health Objective, not the history window. `objective.isMet` can be absent when the evaluation is not conclusive, so check it before interpreting the result.
+
+```ts snippet:ReadmeSampleGetEntityHealthAnalysis
+import { DataPlaneClient } from "@azure/monitor-cloudhealth";
+import { DefaultAzureCredential } from "@azure/identity";
+
+const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+const analysis = await client.entityHealthAnalysis.getHealthAnalysis(
+  "<entity-name>",
+  ["PT1H", "P1D"],
+  { endAt: new Date() },
+);
+for (const result of analysis.value) {
+  console.log("Window:", result.lookback, result.startAt.toISOString(), result.endAt.toISOString());
+  console.log("Time in each health state:", result.stateDurations);
+  console.log("Objective evaluation:", result.objective.evaluationStatus);
+  if (result.objective.isMet !== undefined) {
+    console.log("Health objective met:", result.objective.isMet);
+  }
+}
+```
+
+### Read entity health-state history
+
+Iterate over contiguous health-state periods overlapping the last 24 hours, newest first. `startAt` and `endAt` in the request are UTC window bounds. A returned period's `startAt` can be absent when its true start is outside the observable history, and `endAt` is absent when that state is still active.
+
+```ts snippet:ReadmeSampleListEntityHealthStateHistory
+import { DataPlaneClient } from "@azure/monitor-cloudhealth";
+import { DefaultAzureCredential } from "@azure/identity";
+
+const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+const endAt = new Date();
+const startAt = new Date(endAt.getTime() - 24 * 60 * 60 * 1000);
+for await (const period of client.entityHealthStateHistory.list("<entity-name>", {
+  startAt,
+  endAt,
+  maxPageSize: 100,
+})) {
+  console.log({
+    healthState: period.healthState,
+    startAt: period.startAt?.toISOString(),
+    endAt: period.endAt?.toISOString(),
+  });
+}
+```
+
+### Read entity transition history
+
+List the health-state changes recorded in a UTC time window, newest first. Unlike health-state periods, each transition has an occurrence time, a previous state, and a new state. Its optional `reason` is descriptive historical text, not the typed current-state reason on a diagnostic snapshot.
+
+```ts snippet:ReadmeSampleListEntityTransitionHistory
+import { DataPlaneClient } from "@azure/monitor-cloudhealth";
+import { DefaultAzureCredential } from "@azure/identity";
+
+const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+const endAt = new Date();
+const startAt = new Date(endAt.getTime() - 24 * 60 * 60 * 1000);
+for await (const transition of client.entityTransitionHistory.list("<entity-name>", {
+  startAt,
+  endAt,
+  maxPageSize: 100,
+})) {
+  console.log(
+    transition.occurredAt.toISOString(),
+    transition.previousState,
+    transition.newState,
+    transition.reason,
+  );
 }
 ```
 
@@ -157,6 +284,65 @@ for await (const page of history.byPage()) {
   for (const point of page) {
     console.log(point.occurredAt.toISOString(), point.healthState, point.value);
   }
+}
+```
+
+### Resume a paged query
+
+Read one page of signal history, then resume at the next page without repeating the first. Keep the original endpoint, entity and signal names, and time window when resuming later. `page.continuationToken` is opaque: pass it unchanged to `byPage({ continuationToken })`, not to the list operation's `nextMarker` option. An absent token means there are no more pages; calling `byPage` without a token would start over.
+
+Set `maxPageSize` on the list operation, not on `byPage`. This limits each service page, not the total number of items.
+
+```ts snippet:ReadmeSampleResumeSignalHistory
+import { DataPlaneClient } from "@azure/monitor-cloudhealth";
+import { DefaultAzureCredential } from "@azure/identity";
+
+const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+const entityName = "<entity-name>";
+const signalName = "<signal-name>";
+const endAt = new Date();
+const options = {
+  startAt: new Date(endAt.getTime() - 24 * 60 * 60 * 1000),
+  endAt,
+  maxPageSize: 100,
+};
+const firstPage = await client.signalHistory.list(entityName, signalName, options).byPage().next();
+if (!firstPage.done) {
+  console.log("First page:", firstPage.value);
+  const continuationToken = firstPage.value.continuationToken;
+  if (continuationToken) {
+    const remainingPages = client.signalHistory
+      .list(entityName, signalName, options)
+      .byPage({ continuationToken });
+    for await (const page of remainingPages) {
+      console.log("Next page:", page);
+    }
+  }
+}
+```
+
+### List data annotations
+
+Retrieve annotations already recorded for an entity during the last 24 hours, newest first. Descriptions and additional details are optional. This operation reads annotations; this client does not expose annotation create, update, or delete operations.
+
+```ts snippet:ReadmeSampleListDataAnnotations
+import { DataPlaneClient } from "@azure/monitor-cloudhealth";
+import { DefaultAzureCredential } from "@azure/identity";
+
+const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+const endAt = new Date();
+const startAt = new Date(endAt.getTime() - 24 * 60 * 60 * 1000);
+for await (const annotation of client.dataAnnotations.list("<entity-name>", {
+  startAt,
+  endAt,
+  maxPageSize: 100,
+})) {
+  console.log({
+    annotationId: annotation.annotationId,
+    createdAt: annotation.createdAt.toISOString(),
+    description: annotation.description,
+    annotationDetails: annotation.annotationDetails,
+  });
 }
 ```
 

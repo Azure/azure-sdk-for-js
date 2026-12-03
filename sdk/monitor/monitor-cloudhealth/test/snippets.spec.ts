@@ -13,7 +13,10 @@ import { describe, it } from "vitest";
 
 describe("snippets", () => {
   it("ReadmeSampleCreateClient_Node", async () => {
-    const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+    const client = new DataPlaneClient(
+      "<data-plane-url-returned-by-health-model-get>",
+      new DefaultAzureCredential(),
+    );
   });
 
   it("ReadmeSampleCreateClient_Browser", async () => {
@@ -21,7 +24,17 @@ describe("snippets", () => {
       tenantId: "<YOUR_TENANT_ID>",
       clientId: "<YOUR_CLIENT_ID>",
     });
-    const client = new DataPlaneClient("<endpoint>", credential);
+    const client = new DataPlaneClient("<data-plane-url-returned-by-health-model-get>", credential);
+  });
+
+  it("ReadmeSampleGetModelStatus", async () => {
+    const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+    const status = await client.model.status();
+    console.log("Health model exists:", status.healthModelExists);
+    if (status.healthModelExists) {
+      console.log("Root entity:", status.rootEntityName);
+      console.log("Health model state:", status.healthModelState);
+    }
   });
 
   it("ReadmeSampleSubmitHealthReport", async () => {
@@ -56,6 +69,64 @@ describe("snippets", () => {
     }
   });
 
+  it("ReadmeSampleGetEntityHealthAnalysis", async () => {
+    const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+    const analysis = await client.entityHealthAnalysis.getHealthAnalysis(
+      "<entity-name>",
+      ["PT1H", "P1D"],
+      { endAt: new Date() },
+    );
+
+    for (const result of analysis.value) {
+      console.log(
+        "Window:",
+        result.lookback,
+        result.startAt.toISOString(),
+        result.endAt.toISOString(),
+      );
+      console.log("Time in each health state:", result.stateDurations);
+      console.log("Objective evaluation:", result.objective.evaluationStatus);
+      if (result.objective.isMet !== undefined) {
+        console.log("Health objective met:", result.objective.isMet);
+      }
+    }
+  });
+
+  it("ReadmeSampleListEntityHealthStateHistory", async () => {
+    const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+    const endAt = new Date();
+    const startAt = new Date(endAt.getTime() - 24 * 60 * 60 * 1000);
+    for await (const period of client.entityHealthStateHistory.list("<entity-name>", {
+      startAt,
+      endAt,
+      maxPageSize: 100,
+    })) {
+      console.log({
+        healthState: period.healthState,
+        startAt: period.startAt?.toISOString(),
+        endAt: period.endAt?.toISOString(),
+      });
+    }
+  });
+
+  it("ReadmeSampleListEntityTransitionHistory", async () => {
+    const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+    const endAt = new Date();
+    const startAt = new Date(endAt.getTime() - 24 * 60 * 60 * 1000);
+    for await (const transition of client.entityTransitionHistory.list("<entity-name>", {
+      startAt,
+      endAt,
+      maxPageSize: 100,
+    })) {
+      console.log(
+        transition.occurredAt.toISOString(),
+        transition.previousState,
+        transition.newState,
+        transition.reason,
+      );
+    }
+  });
+
   it("ReadmeSampleListSignalHistoryByPage", async () => {
     const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
     const endAt = new Date();
@@ -71,6 +142,52 @@ describe("snippets", () => {
       for (const point of page) {
         console.log(point.occurredAt.toISOString(), point.healthState, point.value);
       }
+    }
+  });
+
+  it("ReadmeSampleResumeSignalHistory", async () => {
+    const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+    const entityName = "<entity-name>";
+    const signalName = "<signal-name>";
+    const endAt = new Date();
+    const options = {
+      startAt: new Date(endAt.getTime() - 24 * 60 * 60 * 1000),
+      endAt,
+      maxPageSize: 100,
+    };
+    const firstPage = await client.signalHistory
+      .list(entityName, signalName, options)
+      .byPage()
+      .next();
+    if (!firstPage.done) {
+      console.log("First page:", firstPage.value);
+      const continuationToken = firstPage.value.continuationToken;
+      if (continuationToken) {
+        const remainingPages = client.signalHistory
+          .list(entityName, signalName, options)
+          .byPage({ continuationToken });
+        for await (const page of remainingPages) {
+          console.log("Next page:", page);
+        }
+      }
+    }
+  });
+
+  it("ReadmeSampleListDataAnnotations", async () => {
+    const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+    const endAt = new Date();
+    const startAt = new Date(endAt.getTime() - 24 * 60 * 60 * 1000);
+    for await (const annotation of client.dataAnnotations.list("<entity-name>", {
+      startAt,
+      endAt,
+      maxPageSize: 100,
+    })) {
+      console.log({
+        annotationId: annotation.annotationId,
+        createdAt: annotation.createdAt.toISOString(),
+        description: annotation.description,
+        annotationDetails: annotation.annotationDetails,
+      });
     }
   });
 
