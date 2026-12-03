@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all External Caches under an External SVM
  *
  * @summary list all External Caches under an External SVM
- * x-ms-original-file: 2026-08-15-preview/ExternalCaches_ListByParent.json
+ * x-ms-original-file: 2026-09-15-preview/ExternalCaches_ListByParent.json
  */
 async function externalCachesListByParent(): Promise<void> {
   const credential = new DefaultAzureCredential();

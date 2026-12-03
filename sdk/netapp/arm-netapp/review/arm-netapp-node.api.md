@@ -1628,9 +1628,6 @@ export interface ElasticVolumeUpdateProperties {
 }
 
 // @public
-export type EnableSubvolumes = string;
-
-// @public
 export type EnableWriteBackState = string;
 
 // @public
@@ -2082,6 +2079,7 @@ export enum KnownActualRansomwareProtectionState {
 
 // @public
 export enum KnownApplicationType {
+    Custom = "CUSTOM",
     Oracle = "ORACLE",
     SAPHana = "SAP-HANA"
 }
@@ -2339,12 +2337,6 @@ export enum KnownElasticVolumeRestorationState {
 }
 
 // @public
-export enum KnownEnableSubvolumes {
-    Disabled = "Disabled",
-    Enabled = "Enabled"
-}
-
-// @public
 export enum KnownEnableWriteBackState {
     Disabled = "Disabled",
     Enabled = "Enabled"
@@ -2463,7 +2455,7 @@ export enum KnownLargeVolumeType {
 // @public
 export enum KnownLdapServerType {
     ActiveDirectory = "ActiveDirectory",
-    OpenLdap = "OpenLDAP"
+    OpenLdap = "OpenLdap"
 }
 
 // @public
@@ -2708,7 +2700,9 @@ export enum KnownVersions {
     V20260701 = "2026-07-01",
     V20260715Preview = "2026-07-15-preview",
     V20260801 = "2026-08-01",
-    V20260815Preview = "2026-08-15-preview"
+    V20260815Preview = "2026-08-15-preview",
+    V20260901 = "2026-09-01",
+    V20260915Preview = "2026-09-15-preview"
 }
 
 // @public
@@ -2818,6 +2812,23 @@ export enum KnownVolumeStorageToNetworkProximity {
     Default = "Default",
     T1 = "T1",
     T2 = "T2"
+}
+
+// @public
+export enum KnownWorkloadApplicationType {
+    AvdfsLogix = "AVDFSLogix",
+    AVDOther = "AVDOther",
+    AzureKubernetesService = "AzureKubernetesService",
+    AzureRedHatOpenShift = "AzureRedHatOpenShift",
+    AzureVMwareSolutionDatastore = "AzureVMwareSolutionDatastore",
+    AzureVMwareSolutionGuestMount = "AzureVMwareSolutionGuestMount",
+    CitrixFSLogix = "CitrixFSLogix",
+    CitrixOther = "CitrixOther",
+    DatabaseDB2 = "DatabaseDB2",
+    DatabaseOracle = "DatabaseOracle",
+    DatabaseOther = "DatabaseOther",
+    DatabaseSaphana = "DatabaseSAPHANA",
+    Other = "Other"
 }
 
 // @public
@@ -3000,7 +3011,6 @@ export class NetAppManagementClient {
     readonly ransomwareReports: RansomwareReportsOperations;
     readonly snapshotPolicies: SnapshotPoliciesOperations;
     readonly snapshots: SnapshotsOperations;
-    readonly subvolumes: SubvolumesOperations;
     readonly svmPeers: SvmPeersOperations;
     readonly volumeGroups: VolumeGroupsOperations;
     readonly volumeQuotaRules: VolumeQuotaRulesOperations;
@@ -3712,90 +3722,6 @@ export interface SnapshotsUpdateOptionalParams extends OperationOptions {
 export type SnapshotUsage = string;
 
 // @public
-export interface SubvolumeInfo extends ProxyResource {
-    properties?: SubvolumeProperties;
-}
-
-// @public
-export interface SubvolumeModel {
-    readonly id?: string;
-    readonly name?: string;
-    properties?: SubvolumeModelProperties;
-    readonly type?: string;
-}
-
-// @public
-export interface SubvolumeModelProperties {
-    accessedTimeStamp?: Date;
-    bytesUsed?: number;
-    changedTimeStamp?: Date;
-    creationTimeStamp?: Date;
-    modifiedTimeStamp?: Date;
-    parentPath?: string;
-    path?: string;
-    permissions?: string;
-    provisioningState?: string;
-    size?: number;
-}
-
-// @public
-export interface SubvolumePatchParams {
-    path?: string;
-    size?: number | null;
-}
-
-// @public
-export interface SubvolumePatchRequest {
-    properties?: SubvolumePatchParams;
-}
-
-// @public
-export interface SubvolumeProperties {
-    parentPath?: string | null;
-    path?: string;
-    readonly provisioningState?: string;
-    size?: number | null;
-}
-
-// @public
-export interface SubvolumesCreateOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface SubvolumesDeleteOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface SubvolumesGetMetadataOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface SubvolumesGetOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface SubvolumesListByVolumeOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface SubvolumesOperations {
-    create: (resourceGroupName: string, accountName: string, poolName: string, volumeName: string, subvolumeName: string, body: SubvolumeInfo, options?: SubvolumesCreateOptionalParams) => PollerLike<OperationState<SubvolumeInfo>, SubvolumeInfo>;
-    delete: (resourceGroupName: string, accountName: string, poolName: string, volumeName: string, subvolumeName: string, options?: SubvolumesDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
-    get: (resourceGroupName: string, accountName: string, poolName: string, volumeName: string, subvolumeName: string, options?: SubvolumesGetOptionalParams) => Promise<SubvolumeInfo>;
-    getMetadata: (resourceGroupName: string, accountName: string, poolName: string, volumeName: string, subvolumeName: string, options?: SubvolumesGetMetadataOptionalParams) => PollerLike<OperationState<SubvolumeModel>, SubvolumeModel>;
-    listByVolume: (resourceGroupName: string, accountName: string, poolName: string, volumeName: string, options?: SubvolumesListByVolumeOptionalParams) => PagedAsyncIterableIterator<SubvolumeInfo>;
-    update: (resourceGroupName: string, accountName: string, poolName: string, volumeName: string, subvolumeName: string, body: SubvolumePatchRequest, options?: SubvolumesUpdateOptionalParams) => PollerLike<OperationState<SubvolumeInfo>, SubvolumeInfo>;
-}
-
-// @public
-export interface SubvolumesUpdateOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
 export interface SuspectFile {
     readonly fileTimestamp?: Date;
     readonly suspectFileName?: string;
@@ -4077,7 +4003,6 @@ export interface VolumeProperties {
     defaultUserQuotaInKiBs?: number;
     deleteBaseSnapshot?: boolean;
     readonly effectiveNetworkFeatures?: NetworkFeatures;
-    enableSubvolumes?: EnableSubvolumes;
     readonly encrypted?: boolean;
     encryptionKeySource?: EncryptionKeySource;
     exportPolicy?: VolumePropertiesExportPolicy;
@@ -4122,6 +4047,7 @@ export interface VolumeProperties {
     readonly volumeGroupName?: string;
     volumeSpecName?: string;
     volumeType?: string;
+    workloadApplicationType?: WorkloadApplicationType;
 }
 
 // @public
@@ -4399,6 +4325,9 @@ export interface WeeklySchedule {
     snapshotsToKeep?: number;
     usedBytes?: number;
 }
+
+// @public
+export type WorkloadApplicationType = string;
 
 // (No @packageDocumentation comment for this package)
 

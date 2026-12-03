@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all External Clusters in the resource group
  *
  * @summary list all External Clusters in the resource group
- * x-ms-original-file: 2026-08-15-preview/ExternalClusters_ListByResourceGroup.json
+ * x-ms-original-file: 2026-09-15-preview/ExternalClusters_ListByResourceGroup.json
  */
 async function externalClustersListByResourceGroup(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to delete the specified External Cluster
  *
  * @summary delete the specified External Cluster
- * x-ms-original-file: 2026-08-15-preview/ExternalClusters_Delete.json
+ * x-ms-original-file: 2026-09-15-preview/ExternalClusters_Delete.json
  */
 async function externalClustersDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();

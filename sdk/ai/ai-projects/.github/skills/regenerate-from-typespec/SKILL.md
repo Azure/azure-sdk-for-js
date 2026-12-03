@@ -1,6 +1,6 @@
 ---
 name: regenerate-from-typespec
-description: 'Regenerate the @azure/ai-projects client from the latest TypeSpec commit on Azure/azure-rest-api-specs. Use when refreshing emitted code, bumping the pinned tsp-location commit, running tsp-client update, or pulling in upstream Foundry spec changes. Handles the rename dance between tsp-location.saved.yaml and tsp-location.yaml, and captures upstream commit descriptions for post-merge validation.'
+description: "Regenerate the @azure/ai-projects client from the latest TypeSpec commit on Azure/azure-rest-api-specs. Use when refreshing emitted code, bumping the pinned tsp-location commit, running tsp-client update, or pulling in upstream Foundry spec changes. Handles the rename dance between tsp-location.saved.yaml and tsp-location.yaml, and captures upstream commit descriptions for post-merge validation."
 ---
 
 # Regenerate ai-projects from TypeSpec
@@ -13,10 +13,10 @@ description: 'Regenerate the @azure/ai-projects client from the latest TypeSpec 
 
 ## Inputs
 
-| Name | Default | Description |
-|------|---------|-------------|
-| `branch` | `feature/foundry-release` | Branch on `Azure/azure-rest-api-specs` to read the latest commit from. |
-| `commit` | _(none)_ | Optional explicit commit SHA. If provided, skip the `git ls-remote` lookup. |
+| Name                     | Default                                | Description                                                                                           |
+| ------------------------ | -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `branch`                 | `feature/foundry-release`              | Branch on `Azure/azure-rest-api-specs` to read the latest commit from.                                |
+| `commit`                 | _(none)_                               | Optional explicit commit SHA. If provided, skip the `git ls-remote` lookup.                           |
 | `commitDescriptionsPath` | `temp/typespec-commit-descriptions.md` | File to write upstream commit subjects and bodies for the old-exclusive/new-inclusive TypeSpec range. |
 
 ## Prerequisites
@@ -24,7 +24,7 @@ description: 'Regenerate the @azure/ai-projects client from the latest TypeSpec 
 - `git` on PATH.
 - `npm` on PATH.
 - The pinned `@azure-tools/typespec-client-generator-cli` (provides `tsp-client`) must be installed from its separate npm project. From the repository root, run `npm --prefix eng/common/tsp-client ci` if it is not already installed. The generation script invokes it with `npm --prefix ... exec`, so it does not need to be on `PATH`.
-- **Clean working tree under `sdk/ai/ai-projects/`.** `dev-tool customization apply` does a 3-way merge against the committed `generated/` baseline; running it on a tree with uncommitted changes from a prior failed regen produces silently-incorrect output (e.g. new model types from upstream do not get propagated into `src/`). Verify with `git status -- sdk/ai/ai-projects/` and revert any leftover changes before proceeding. After a package build, run `scripts/assert-clean-tree.ps1` from `sdk/ai/ai-projects/` instead: it removes the browser and react-native API diff reports that API extraction writes under `review/`, which are build output rather than leftover changes, and fails on anything else.
+- **Clean working tree under `sdk/ai/ai-projects/`.** `dev-tool customization apply` does a 3-way merge against the committed `generated/` baseline; running it on a tree with uncommitted changes from a prior failed regen produces silently-incorrect output (e.g. new model types from upstream do not get propagated into `src/`). Verify with `git status -- sdk/ai/ai-projects/` and revert any leftover changes before proceeding. After a package build, run `scripts/assert-clean-tree.ps1` from `sdk/ai/ai-projects/` instead: it restores tracked browser and react-native API diff reports under `review/`, removes only untracked copies, and fails on anything else. Keep the tracked reports when publishing regenerated API changes.
 
 ## Procedure
 
@@ -72,13 +72,20 @@ See [scripts/update-tsp-commit.ps1](./scripts/update-tsp-commit.ps1).
 ./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1
 ```
 
-See [scripts/generate-client.ps1](./scripts/generate-client.ps1). It is equivalent to `npm run generate:client` (`tsp-client update -d && npm run customize`), but invokes the separately pinned CLI with `npm --prefix eng/common/tsp-client exec` and runs `tsp-client sync` and `tsp-client generate` separately. Between them, it rewrites Azure Artifacts tarball URLs (`https://<host>/.../_packaging/<feed>/npm/registry/`) in the temporary `TempTypeSpecFiles/package-lock.json` to `https://registry.npmjs.org/`. The committed `eng/emitter-package-lock.json` can pin internal feeds such as `ms-feed-25.pkgs.visualstudio.com`, which the Copilot cloud agent firewall cannot resolve (`npm ci` fails with `ENOTFOUND`). Integrity hashes are unchanged, so npm still verifies every tarball, and the repository lockfile is never modified. Always use this script rather than `npm run generate:client` in the cloud agent. If it reports a remaining non-public host, stop and report it.
+See [scripts/generate-client.ps1](./scripts/generate-client.ps1). It is equivalent to `npm run generate:client` (`tsp-client update -d` followed by the customization steps), but invokes the separately pinned CLI with `npm --prefix eng/common/tsp-client exec` and runs `tsp-client sync` and `tsp-client generate` separately. Between them, it rewrites Azure Artifacts tarball URLs (`https://<host>/.../_packaging/<feed>/npm/registry/`) in the temporary `TempTypeSpecFiles/package-lock.json` to `https://registry.npmjs.org/`. The committed `eng/emitter-package-lock.json` can pin internal feeds such as `ms-feed-25.pkgs.visualstudio.com`, which the Copilot cloud agent firewall cannot resolve (`npm ci` fails with `ENOTFOUND`). Integrity hashes are unchanged, so npm still verifies every tarball, and the repository lockfile is never modified. Always use this script rather than `npm run generate:client` in the cloud agent. If it reports a remaining non-public host, stop and report it.
 
-The `customize` hook applies the generic customization merge, runs the guarded package resolver before formatting, and validates the formatted result. It does not run `npm run post-emitter`. The next skill (`apply-post-emitter-edits`) audits the resulting working-tree diff and handles unresolved per-rule fixes. There is no `incoming/` snapshot.
+After emission, the script runs the strict customization steps in the same order as `npm run generate:client`: the generic customization merge (`dev-tool customization apply -s ./generated -t ./src`), the guarded package resolver (`scripts/customize.mjs`) before formatting, and validation of the formatted result (`scripts/customize.mjs --check`). Customization runs only locally: the package intentionally defines no `customize` script, so the SDK Generation and SDK Validation pipelines, which run `npm run --if-present customize`, skip it. Customization does not run `npm run post-emitter`. The next skill (`apply-post-emitter-edits`) audits the resulting working-tree diff and handles unresolved per-rule fixes. There is no `incoming/` snapshot.
 
-**A customization rejection is not a stop condition.** The resolver is strict by default: it exits nonzero and writes nothing when it cannot merge an emitted change with a customization. `generate-client.ps1` handles that itself. After the strict run fails, it reruns customization in recovery mode, formats, validates the result, prints a `RECOVERY MODE` banner, and exits 0. Recovery keeps the customized code for every change it could not merge and records each one in `temp/customization-worklist.md`. The earlier `Customization rejected N unresolved or unsafe change(s)` output, the banner, and the worklist are the expected path, not a failure. Continue with Step 4, then hand off to `apply-post-emitter-edits` and follow its "Step 0a" worklist procedure. Verify later with `node scripts/customize.mjs --recover --check` (strict without `--recover`, because it re-plans from the committed baseline), and never rerun `npm run customize` or a non-check `customize.mjs` over edited `src/`.
+**A customization rejection is not a stop condition.** The resolver is strict by default: it exits nonzero and writes nothing when it cannot merge an emitted change with a customization. `generate-client.ps1` handles that itself. After the strict run fails, it reruns customization in recovery mode, formats, validates the result, prints a `RECOVERY MODE` banner, and exits 0. Recovery keeps the customized code for every change it could not merge and records each one in `temp/customization-worklist.md`. The earlier `Customization rejected N unresolved or unsafe change(s)` output, the banner, and the worklist are the expected path, not a failure. Continue with Step 4, then hand off to `apply-post-emitter-edits` and follow its "Step 0a" worklist procedure. Verify later with `node scripts/customize.mjs --recover --check` (strict without `--recover`, because it re-plans from the committed baseline), and never rerun the customization steps or a non-check `customize.mjs` over edited `src/`.
 
 The script does not attempt recovery when `src/` already had uncommitted changes (recovery rewrites `src/` from the committed baseline), and `-Strict` disables recovery for a maintainer who wants the hard stop. Both exit nonzero. For dirty `src/`, restore it as the message says and rerun. If recovery itself fails, the diagnostics name a plan or guard failure rather than a merge conflict. The script then restores `src/` to the committed state, so the unresolved output of the generic merge that ran first is not left behind (a managed session publishes whatever remains in its working tree). Follow the guidance in `apply-post-emitter-edits` Step 0a and stop only as that skill and the calling workflow allow. See the [resolver workflow](../../../scripts/customization/README.md#recovery-mode) for what recovery does and does not hold.
+
+In particular, a removed module containing custom-only declarations can reject
+recovery before any worklist is written. Successful emission does not mean the move
+was mirrored into `src/`. Preserve the emitted tree and use the clean pre-regeneration
+baseline to follow
+[`apply-post-emitter-edits` Step 0b](../apply-post-emitter-edits/SKILL.md#step-0b-mirror-verified-operation-group-relocations);
+do not rerun the emitter or discard the custom helper to bypass the diagnostic.
 
 ### Step 4: Restore the saved-yaml filename
 
@@ -108,3 +115,4 @@ Once this skill completes, hand off to the `apply-post-emitter-edits` skill to m
 - This skill never commits. It only edits `tsp-location.saved.yaml`, writes `temp/typespec-commit-descriptions.md`, and runs the emitter.
 - The branch default is `feature/foundry-release`. Override only when explicitly asked.
 - The emitter writes directly into `generated/` and `src/`. Leave those changes in the working tree (do **not** stash, revert, or stage them) so `apply-post-emitter-edits` can inspect them via `git diff`.
+- After editing `scripts/generate-client.ps1`, run `node --test .github/skills/regenerate-from-typespec/scripts/generate-client.test.mjs`. It stubs the emitter, `npm`, `npx`, and `node` to check the strict customization steps and the recovery fallback.

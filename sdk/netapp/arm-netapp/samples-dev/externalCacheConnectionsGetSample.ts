@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get the External Cache Connection
  *
  * @summary get the External Cache Connection
- * x-ms-original-file: 2026-08-15-preview/ExternalCacheConnections_Get.json
+ * x-ms-original-file: 2026-09-15-preview/ExternalCacheConnections_Get.json
  */
 async function externalCacheConnectionsGet(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -560,6 +560,8 @@ export enum KnownApplicationType {
   SAPHana = "SAP-HANA",
   /** ORACLE */
   Oracle = "ORACLE",
+  /** Custom application type allows min 2 and max 12 data volumes in a volume group. */
+  Custom = "CUSTOM",
 }
 
 /**
@@ -568,7 +570,8 @@ export enum KnownApplicationType {
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **SAP-HANA** \
- * **ORACLE**
+ * **ORACLE** \
+ * **CUSTOM**: Custom application type allows min 2 and max 12 data volumes in a volume group.
  */
 export type ApplicationType = string;
 
@@ -795,11 +798,6 @@ export interface VolumeProperties {
   readonly encrypted?: boolean;
   /** Application specific placement rules for the particular volume */
   placementRules?: PlacementKeyValuePairs[];
-  /**
-   * Flag indicating whether subvolume operations are enabled on the volume
-   * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-   */
-  enableSubvolumes?: EnableSubvolumes;
   /** The availability zone where the volume is provisioned. This refers to the logical availability zone where the volume resides. */
   readonly provisionedAvailabilityZone?: string | null;
   /** Specifies whether volume is a Large Volume or Regular Volume. */
@@ -820,6 +818,8 @@ export interface VolumeProperties {
   breakthroughMode?: BreakthroughMode;
   /** Geographic namespace properties for this volume. */
   geoNamespaceProperties?: VolumeNamespaceProperties;
+  /** Specifies the workload application type. */
+  workloadApplicationType?: WorkloadApplicationType;
 }
 
 export function volumePropertiesSerializer(item: VolumeProperties): any {
@@ -877,7 +877,6 @@ export function volumePropertiesSerializer(item: VolumeProperties): any {
     placementRules: !item["placementRules"]
       ? item["placementRules"]
       : placementKeyValuePairsArraySerializer(item["placementRules"]),
-    enableSubvolumes: item["enableSubvolumes"],
     isLargeVolume: item["isLargeVolume"],
     largeVolumeType: item["largeVolumeType"],
     language: item["language"],
@@ -885,6 +884,7 @@ export function volumePropertiesSerializer(item: VolumeProperties): any {
     geoNamespaceProperties: !item["geoNamespaceProperties"]
       ? item["geoNamespaceProperties"]
       : volumeNamespacePropertiesSerializer(item["geoNamespaceProperties"]),
+    workloadApplicationType: item["workloadApplicationType"],
   };
 }
 
@@ -965,7 +965,6 @@ export function volumePropertiesDeserializer(item: any): VolumeProperties {
     placementRules: !item["placementRules"]
       ? item["placementRules"]
       : placementKeyValuePairsArrayDeserializer(item["placementRules"]),
-    enableSubvolumes: item["enableSubvolumes"],
     provisionedAvailabilityZone: item["provisionedAvailabilityZone"],
     isLargeVolume: item["isLargeVolume"],
     largeVolumeType: item["largeVolumeType"],
@@ -976,6 +975,7 @@ export function volumePropertiesDeserializer(item: any): VolumeProperties {
     geoNamespaceProperties: !item["geoNamespaceProperties"]
       ? item["geoNamespaceProperties"]
       : volumeNamespacePropertiesDeserializer(item["geoNamespaceProperties"]),
+    workloadApplicationType: item["workloadApplicationType"],
   };
 }
 
@@ -1724,8 +1724,8 @@ export type EncryptionKeySource = string;
 export enum KnownLdapServerType {
   /** The volume should use Active Directory for LDAP connections. */
   ActiveDirectory = "ActiveDirectory",
-  /** The volume should use OpenLDAP for LDAP connections. */
-  OpenLdap = "OpenLDAP",
+  /** The volume should use OpenLdap for LDAP connections. */
+  OpenLdap = "OpenLdap",
 }
 
 /**
@@ -1734,7 +1734,7 @@ export enum KnownLdapServerType {
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **ActiveDirectory**: The volume should use Active Directory for LDAP connections. \
- * **OpenLDAP**: The volume should use OpenLDAP for LDAP connections.
+ * **OpenLdap**: The volume should use OpenLdap for LDAP connections.
  */
 export type LdapServerType = string;
 
@@ -1857,28 +1857,6 @@ export enum KnownAsyncDirectoryDeleteStatus {
  * **Disabled**: Async Directory Delete is disabled
  */
 export type AsyncDirectoryDeleteStatus = string;
-
-/**
- * Flag indicating whether subvolume operations are enabled on the volume
- * Deprecated. This type will be removed in a future API version.
- */
-export enum KnownEnableSubvolumes {
-  /** subvolumes are enabled */
-  Enabled = "Enabled",
-  /** subvolumes are not enabled */
-  Disabled = "Disabled",
-}
-
-/**
- * Flag indicating whether subvolume operations are enabled on the volume
- * Deprecated. This type will be removed in a future API version. \
- * {@link KnownEnableSubvolumes} can be used interchangeably with EnableSubvolumes,
- *  this enum contains the known values that the service supports.
- * ### Known values supported by the service
- * **Enabled**: subvolumes are enabled \
- * **Disabled**: subvolumes are not enabled
- */
-export type EnableSubvolumes = string;
 
 /**
  * Specifies the type of the Large Volume. When set to 'LargeVolume', the large volume is created with standard configuration.
@@ -2180,6 +2158,57 @@ export enum KnownOriginVolume {
  * **Enabled**: This volume is designated as an origin for one or more cache volumes.
  */
 export type OriginVolume = string;
+
+/** The type of workload application for the volume. */
+export enum KnownWorkloadApplicationType {
+  /** Database - SAP HANA */
+  DatabaseSaphana = "DatabaseSAPHANA",
+  /** Database - DB2 */
+  DatabaseDB2 = "DatabaseDB2",
+  /** Database - Oracle */
+  DatabaseOracle = "DatabaseOracle",
+  /** Database - Other */
+  DatabaseOther = "DatabaseOther",
+  /** AVD - FSLogix */
+  AvdfsLogix = "AVDFSLogix",
+  /** AVD - Other */
+  AVDOther = "AVDOther",
+  /** Citrix - FSLogix */
+  CitrixFSLogix = "CitrixFSLogix",
+  /** Citrix - Other */
+  CitrixOther = "CitrixOther",
+  /** Azure VMware Solution - Datastore */
+  AzureVMwareSolutionDatastore = "AzureVMwareSolutionDatastore",
+  /** Azure VMware Solution - Guest mount */
+  AzureVMwareSolutionGuestMount = "AzureVMwareSolutionGuestMount",
+  /** Azure Red Hat OpenShift */
+  AzureRedHatOpenShift = "AzureRedHatOpenShift",
+  /** Azure Kubernetes Service */
+  AzureKubernetesService = "AzureKubernetesService",
+  /** Other workload application */
+  Other = "Other",
+}
+
+/**
+ * The type of workload application for the volume. \
+ * {@link KnownWorkloadApplicationType} can be used interchangeably with WorkloadApplicationType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **DatabaseSAPHANA**: Database - SAP HANA \
+ * **DatabaseDB2**: Database - DB2 \
+ * **DatabaseOracle**: Database - Oracle \
+ * **DatabaseOther**: Database - Other \
+ * **AVDFSLogix**: AVD - FSLogix \
+ * **AVDOther**: AVD - Other \
+ * **CitrixFSLogix**: Citrix - FSLogix \
+ * **CitrixOther**: Citrix - Other \
+ * **AzureVMwareSolutionDatastore**: Azure VMware Solution - Datastore \
+ * **AzureVMwareSolutionGuestMount**: Azure VMware Solution - Guest mount \
+ * **AzureRedHatOpenShift**: Azure Red Hat OpenShift \
+ * **AzureKubernetesService**: Azure Kubernetes Service \
+ * **Other**: Other workload application
+ */
+export type WorkloadApplicationType = string;
 
 /** List of volume group resources */
 export interface _VolumeGroupList {
@@ -10086,185 +10115,6 @@ export function backupRestoreFilesSerializer(item: BackupRestoreFiles): any {
   };
 }
 
-/**
- * Subvolume Information properties
- * Deprecated. This resource type will be removed in a future API version.
- */
-export interface SubvolumeInfo extends ProxyResource {
-  /** Subvolume Properties */
-  properties?: SubvolumeProperties;
-}
-
-export function subvolumeInfoSerializer(item: SubvolumeInfo): any {
-  return {
-    properties: !item["properties"]
-      ? item["properties"]
-      : subvolumePropertiesSerializer(item["properties"]),
-  };
-}
-
-export function subvolumeInfoDeserializer(item: any): SubvolumeInfo {
-  return {
-    id: item["id"],
-    name: item["name"],
-    type: item["type"],
-    systemData: !item["systemData"]
-      ? item["systemData"]
-      : systemDataDeserializer(item["systemData"]),
-    properties: !item["properties"]
-      ? item["properties"]
-      : subvolumePropertiesDeserializer(item["properties"]),
-  };
-}
-
-/** This represents path associated with the subvolume */
-export interface SubvolumeProperties {
-  /** Path to the subvolume */
-  path?: string;
-  /** Truncate subvolume to the provided size in bytes */
-  size?: number | null;
-  /** parent path to the subvolume */
-  parentPath?: string | null;
-  /** Azure lifecycle management */
-  readonly provisioningState?: string;
-}
-
-export function subvolumePropertiesSerializer(item: SubvolumeProperties): any {
-  return { path: item["path"], size: item["size"], parentPath: item["parentPath"] };
-}
-
-export function subvolumePropertiesDeserializer(item: any): SubvolumeProperties {
-  return {
-    path: item["path"],
-    size: item["size"],
-    parentPath: item["parentPath"],
-    provisioningState: item["provisioningState"],
-  };
-}
-
-/** Subvolume Patch Request properties */
-export interface SubvolumePatchRequest {
-  /** Subvolume Properties */
-  properties?: SubvolumePatchParams;
-}
-
-export function subvolumePatchRequestSerializer(item: SubvolumePatchRequest): any {
-  return {
-    properties: !item["properties"]
-      ? item["properties"]
-      : subvolumePatchParamsSerializer(item["properties"]),
-  };
-}
-
-/** Parameters with which a subvolume can be updated */
-export interface SubvolumePatchParams {
-  /** Truncate subvolume to the provided size in bytes */
-  size?: number | null;
-  /** path to the subvolume */
-  path?: string;
-}
-
-export function subvolumePatchParamsSerializer(item: SubvolumePatchParams): any {
-  return { size: item["size"], path: item["path"] };
-}
-
-/** List of Subvolumes */
-export interface _SubvolumesList {
-  /** The SubvolumeInfo items on this page */
-  value: SubvolumeInfo[];
-  /** The link to the next page of items */
-  nextLink?: string;
-}
-
-export function _subvolumesListDeserializer(item: any): _SubvolumesList {
-  return {
-    value: subvolumeInfoArrayDeserializer(item["value"]),
-    nextLink: item["nextLink"],
-  };
-}
-
-export function subvolumeInfoArraySerializer(result: Array<SubvolumeInfo>): any[] {
-  return result.map((item) => {
-    return subvolumeInfoSerializer(item);
-  });
-}
-
-export function subvolumeInfoArrayDeserializer(result: Array<SubvolumeInfo>): any[] {
-  return result.map((item) => {
-    return subvolumeInfoDeserializer(item);
-  });
-}
-
-/** Result of the post subvolume and action is to get metadata of the subvolume. */
-export interface SubvolumeModel {
-  /** Resource Id */
-  readonly id?: string;
-  /** Resource name */
-  readonly name?: string;
-  /** Resource type */
-  readonly type?: string;
-  /** It represents the minimal properties of the subvolume. */
-  properties?: SubvolumeModelProperties;
-}
-
-export function subvolumeModelDeserializer(item: any): SubvolumeModel {
-  return {
-    id: item["id"],
-    name: item["name"],
-    type: item["type"],
-    properties: !item["properties"]
-      ? item["properties"]
-      : subvolumeModelPropertiesDeserializer(item["properties"]),
-  };
-}
-
-/** Properties which represents actual subvolume model which is stored as a file in the system. */
-export interface SubvolumeModelProperties {
-  /** Path to the subvolume */
-  path?: string;
-  /** Path to the parent subvolume */
-  parentPath?: string;
-  /** Size of subvolume */
-  size?: number;
-  /** Bytes used */
-  bytesUsed?: number;
-  /** Permissions of the subvolume */
-  permissions?: string;
-  /** Creation time and date */
-  creationTimeStamp?: Date;
-  /** Most recent access time and date */
-  accessedTimeStamp?: Date;
-  /** Most recent modification time and date */
-  modifiedTimeStamp?: Date;
-  /** Most recent change time and date */
-  changedTimeStamp?: Date;
-  /** Azure lifecycle management */
-  provisioningState?: string;
-}
-
-export function subvolumeModelPropertiesDeserializer(item: any): SubvolumeModelProperties {
-  return {
-    path: item["path"],
-    parentPath: item["parentPath"],
-    size: item["size"],
-    bytesUsed: item["bytesUsed"],
-    permissions: item["permissions"],
-    creationTimeStamp: !item["creationTimeStamp"]
-      ? item["creationTimeStamp"]
-      : new Date(item["creationTimeStamp"]),
-    accessedTimeStamp: !item["accessedTimeStamp"]
-      ? item["accessedTimeStamp"]
-      : new Date(item["accessedTimeStamp"]),
-    modifiedTimeStamp: !item["modifiedTimeStamp"]
-      ? item["modifiedTimeStamp"]
-      : new Date(item["modifiedTimeStamp"]),
-    changedTimeStamp: !item["changedTimeStamp"]
-      ? item["changedTimeStamp"]
-      : new Date(item["changedTimeStamp"]),
-    provisioningState: item["provisioningState"],
-  };
-}
-
 /** Resource name availability request content. */
 export interface ResourceNameAvailabilityRequest {
   /** Resource name to verify. */
@@ -10636,4 +10486,8 @@ export enum KnownVersions {
   V20260801 = "2026-08-01",
   /** The 2026-08-15-preview API version. */
   V20260815Preview = "2026-08-15-preview",
+  /** The 2026-09-01 API version. */
+  V20260901 = "2026-09-01",
+  /** The 2026-09-15-preview API version. */
+  V20260915Preview = "2026-09-15-preview",
 }

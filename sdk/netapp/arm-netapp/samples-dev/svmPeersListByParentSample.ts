@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list and describe all SVM Peers under a Cluster Peer
  *
  * @summary list and describe all SVM Peers under a Cluster Peer
- * x-ms-original-file: 2026-08-15-preview/SvmPeers_ListByParent.json
+ * x-ms-original-file: 2026-09-15-preview/SvmPeers_ListByParent.json
  */
 async function svmPeersListByParent(): Promise<void> {
   const credential = new DefaultAzureCredential();

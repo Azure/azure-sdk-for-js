@@ -11,6 +11,9 @@ jobs:
     permissions:
       # If you want to clone the repository as part of your setup steps, for example to install dependencies, you'll need the `contents: read` permission. If you don't clone the repository in your setup steps, Copilot will do this for you automatically after the steps complete.
       contents: read
+      # Read the session's pull request and the issue it closes to find an ai-projects regeneration's TypeSpec commit.
+      issues: read
+      pull-requests: read
 
     # You can define any steps you want, and they will run before the agent starts.
     # If you do not check out your code, Copilot will do this for you.
@@ -31,7 +34,10 @@ jobs:
           node-version: "24"
 
       - name: Install Pnpm
-        run: npm install -g pnpm
+        run: |
+          PNPM_VERSION=$(node -p "require('./package.json').packageManager.split('@')[1]")
+          PNPM_REGISTRY=$(npm config get registry)
+          npm install -g --allow-scripts=pnpm --registry="$PNPM_REGISTRY" "pnpm@${PNPM_VERSION}"
 
       - name: Install library dependencies
         run: pnpm install
@@ -40,3 +46,14 @@ jobs:
         shell: pwsh
         run: |
           ./eng/common/mcp/azure-sdk-mcp.ps1 -InstallDirectory $HOME/bin
+
+      # The agent must not clone other repositories, so an @azure/ai-projects regeneration gets its
+      # TypeSpec sources here. Other sessions exit without changes. Keep this step last: a failed
+      # setup step skips the steps after it.
+      - name: Stage TypeSpec input for ai-projects regeneration
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $script = './sdk/ai/ai-projects/.github/skills/regenerate-from-typespec/scripts/stage-spec-input.ps1'
+          if (Test-Path $script) { & $script } else { Write-Host "$script is not on this branch; skipping." }
