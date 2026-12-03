@@ -49,9 +49,13 @@ export async function _listDeserialize(
     const error = createRestError(result);
     const statusCode = Number.parseInt(result.status);
     if (statusCode === 202) {
-      error.details = errorObjectResponseDeserializer(result.body);
+      if (result.body) {
+        error.details = errorObjectResponseDeserializer(result.body);
+      }
     } else {
-      error.details = errorObjectResponseDeserializer(result.body);
+      if (result.body) {
+        error.details = errorObjectResponseDeserializer(result.body);
+      }
     }
     throw error;
   }

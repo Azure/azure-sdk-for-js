@@ -22,18 +22,7 @@ export class UsageManagementClient {
     subscriptionId: string,
     options: UsageManagementClientOptionalParams = {},
   ) {
-    const prefixFromOptions = options?.userAgentOptions?.userAgentPrefix;
-    const userAgentPrefix = prefixFromOptions
-      ? `${prefixFromOptions} azsdk-js-client`
-      : `azsdk-js-client`;
-    this._client = createUsageManagement(credential, subscriptionId, {
-      ...options,
-      userAgentOptions: { userAgentPrefix },
-      redirectOptions: {
-        allowCrossOriginRedirects: true,
-        ...options?.redirectOptions,
-      },
-    });
+    this._client = createUsageManagement(credential, subscriptionId, options);
     this.pipeline = this._client.pipeline;
     this.rateCard = _getRateCardOperations(this._client);
     this.usageAggregates = _getUsageAggregatesOperations(this._client);

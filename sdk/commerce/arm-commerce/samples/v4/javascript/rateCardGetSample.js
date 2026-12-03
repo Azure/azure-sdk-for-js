@@ -1,16 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { UsageManagementClient } from "@azure/arm-commerce";
-import { DefaultAzureCredential } from "@azure/identity";
+const { UsageManagementClient } = require("@azure/arm-commerce");
+const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
  * This sample demonstrates how to enables you to query for the resource/meter metadata and related prices used in a given subscription by Offer ID, Currency, Locale and Region. The metadata associated with the billing meters, including but not limited to service names, types, resources, units of measure, and regions, is subject to change at any time and without notice. If you intend to use this billing data in an automated fashion, please use the billing meter GUID to uniquely identify each billable item. If the billing meter GUID is scheduled to change due to a new billing model, you will be notified in advance of the change.
  *
  * @summary enables you to query for the resource/meter metadata and related prices used in a given subscription by Offer ID, Currency, Locale and Region. The metadata associated with the billing meters, including but not limited to service names, types, resources, units of measure, and regions, is subject to change at any time and without notice. If you intend to use this billing data in an automated fashion, please use the billing meter GUID to uniquely identify each billable item. If the billing meter GUID is scheduled to change due to a new billing model, you will be notified in advance of the change.
- * x-ms-original-file: 2015-06-01-preview/GetRateCard.json
+ * x-ms-original-file: examples/RateCard.yaml#GetRateCard
  */
-async function getRateCard(): Promise<void> {
+async function getRateCard() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "6d61cc05-8f8f-4916-b1b9-f1d9c25aae27";
   const client = new UsageManagementClient(credential, subscriptionId);
@@ -20,7 +20,7 @@ async function getRateCard(): Promise<void> {
   console.log(result);
 }
 
-async function main(): Promise<void> {
+async function main() {
   await getRateCard();
 }
 
