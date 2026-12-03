@@ -356,7 +356,7 @@ export class BlobBatchClient {
     deleteBlobs(blobClients: BlobClient[], options?: BlobDeleteOptions): Promise<BlobBatchDeleteBlobsResponse>;
     setBlobsAccessTier(urls: string[], credential: StorageSharedKeyCredential | AnonymousCredential | TokenCredential, tier: AccessTier, options?: BlobSetTierOptions): Promise<BlobBatchSetBlobsAccessTierResponse>;
     setBlobsAccessTier(blobClients: BlobClient[], tier: AccessTier, options?: BlobSetTierOptions): Promise<BlobBatchSetBlobsAccessTierResponse>;
-    submitBatch(batchRequest: BlobBatch, options?: BlobBatchSubmitBatchOptionalParams): Promise<BlobBatchSubmitBatchResponse>;
+    submitBatch(batchRequest: BlobBatch, options?: BlobBatchSubmitBatchOptions): Promise<BlobBatchSubmitBatchResponse>;
 }
 
 // @public
@@ -366,7 +366,9 @@ export type BlobBatchDeleteBlobsResponse = BlobBatchSubmitBatchResponse;
 export type BlobBatchSetBlobsAccessTierResponse = BlobBatchSubmitBatchResponse;
 
 // @public
-export interface BlobBatchSubmitBatchOptionalParams extends ServiceSubmitBatchOptionalParamsModel {
+export interface BlobBatchSubmitBatchOptions extends OperationOptions {
+    clientRequestId?: string;
+    timeout?: number;
 }
 
 // @public
@@ -604,21 +606,6 @@ export interface BlobDownloadHeaders {
     structuredContentLength?: number;
     tagCount?: number;
     version?: string;
-    versionId?: string;
-}
-
-// @public
-export interface BlobDownloadOptionalParams extends OperationOptions {
-    cpkInfo?: CpkInfo;
-    leaseAccessConditions?: LeaseAccessConditions;
-    modifiedAccessConditions?: ModifiedAccessConditionsModel;
-    range?: string;
-    rangeGetContentCRC64?: boolean;
-    rangeGetContentMD5?: boolean;
-    requestId?: string;
-    snapshot?: string;
-    structuredBodyType?: string;
-    timeoutInSeconds?: number;
     versionId?: string;
 }
 
@@ -1752,14 +1739,6 @@ export interface CommonOptions {
 export interface ContainerAcquireLeaseOptions extends CommonOptions {
     abortSignal?: AbortSignalLike;
     conditions?: ModifiedAccessConditions;
-}
-
-// @public
-export interface ContainerBreakLeaseOptionalParams extends OperationOptions {
-    breakPeriod?: number;
-    modifiedAccessConditions?: ModifiedAccessConditionsModel;
-    requestId?: string;
-    timeoutInSeconds?: number;
 }
 
 // @public
@@ -3228,12 +3207,6 @@ export interface ServiceSubmitBatchHeaders {
     errorCode?: string;
     requestId?: string;
     version?: string;
-}
-
-// @public
-export interface ServiceSubmitBatchOptionalParamsModel extends OperationOptions {
-    requestId?: string;
-    timeoutInSeconds?: number;
 }
 
 // @public

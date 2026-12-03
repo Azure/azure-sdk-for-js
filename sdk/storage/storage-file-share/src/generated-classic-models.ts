@@ -6,9 +6,6 @@
  * Changes may cause incorrect behavior and will be lost if the code is regenerated.
  */
 
-import type { RequestBodyType } from "@azure/core-rest-pipeline";
-import type { OperationOptions } from "@azure/core-client";
-
 /** Storage service properties. */
 export interface FileServiceProperties {
   /** A summary of request statistics grouped by API in hourly aggregates for files. */
@@ -2265,20 +2262,6 @@ export type ShareSetAccessPolicyResponse = ShareSetAccessPolicyHeaders;
 /** Contains response data for the getStatistics operation. */
 export type ShareGetStatisticsResponse = ShareGetStatisticsHeaders & ShareStats;
 
-/** Optional parameters. */
-export interface ShareRestoreOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Specifies the name of the previously-deleted share. */
-  deletedShareName?: string;
-  /** Specifies the version of the previously-deleted share. */
-  deletedShareVersion?: string;
-}
-
 /** Contains response data for the restore operation. */
 export type ShareRestoreResponse = ShareRestoreHeaders;
 
@@ -2309,56 +2292,6 @@ export type DirectoryForceCloseHandlesResponse = DirectoryForceCloseHandlesHeade
 
 /** Contains response data for the rename operation. */
 export type DirectoryRenameResponse = DirectoryRenameHeaders;
-
-/** Optional parameters. */
-export interface FileCreateOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  fileHttpHeaders?: FileHttpHeaders;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A name-value pair to associate with a file storage object. */
-  metadata?: { [propertyName: string]: string };
-  /** Optional. Available for version 2023-06-01 and later. Specifies the format in which the permission is returned. Acceptable values are SDDL or binary. If x-ms-file-permission-format is unspecified or explicitly set to SDDL, the permission is returned in SDDL format. If x-ms-file-permission-format is explicitly set to binary, the permission is returned as a base64 string representing the binary encoding of the permission */
-  filePermissionFormat?: FilePermissionFormat;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** If specified the permission (security descriptor) shall be set for the directory/file. This header can be used if Permission size is <= 8KB, else x-ms-file-permission-key header shall be used. Default value: Inherit. If SDDL is specified as input, it must have owner, group and dacl. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermission?: string;
-  /** Key of the permission to be set for the directory/file. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermissionKey?: string;
-  /** If specified, the provided file attributes shall be set. Default value: ‘Archive’ for file and ‘Directory’ for directory. ‘None’ can also be specified as default. */
-  fileAttributes?: string;
-  /** Creation time for the file/directory. Default value: Now. */
-  fileCreatedOn?: string;
-  /** Last write time for the file/directory. Default value: Now. */
-  fileLastWriteOn?: string;
-  /** Change time for the file/directory. Default value: Now. */
-  fileChangeOn?: string;
-  /** Optional, NFS only. The owner of the file or directory. */
-  owner?: string;
-  /** Optional, NFS only. The owning group of the file or directory. */
-  group?: string;
-  /** Optional, NFS only. The file mode of the file or directory */
-  fileMode?: string;
-  /** SMB only, default value is New.  New will forcefully add the ARCHIVE attribute flag and alter the permissions specified in x-ms-file-permission to inherit missing permissions from the parent.  Restore will apply changes without further modification. */
-  filePropertySemantics?: FilePropertySemantics;
-  /** Initial data. */
-  body?: RequestBodyType;
-  /** Optional, NFS only. Type of the file or directory. */
-  nfsFileType?: NfsFileType;
-  /** An MD5 hash of the content. This hash is used to verify the integrity of the data during transport. When the Content-MD5 header is specified, the File service compares the hash of the content that has arrived with the header value that was sent. If the two hashes do not match, the operation will fail with error code 400 (Bad Request). */
-  contentMD5?: Uint8Array;
-  /** Specifies the number of bytes being transmitted in the request body. When the x-ms-write header is set to clear, the value of this header must be set to zero. */
-  contentLength?: number;
-  /** Required if the request body is a structured message. Specifies the message schema version and properties. */
-  structuredBodyType?: string;
-  /** Required if the request body is a structured message. Specifies the length of the blob/file content inside the message body. Will always be smaller than Content-Length. */
-  structuredContentLength?: number;
-}
 
 /** Contains response data for the create operation. */
 export type FileCreateResponse = FileCreateHeaders;
@@ -2404,28 +2337,6 @@ export type FileChangeLeaseResponse = FileChangeLeaseHeaders;
 
 /** Contains response data for the breakLease operation. */
 export type FileBreakLeaseResponse = FileBreakLeaseHeaders;
-
-/** Optional parameters. */
-export interface FileUploadRangeOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** Initial data. */
-  body?: RequestBodyType;
-  /** An MD5 hash of the content. This hash is used to verify the integrity of the data during transport. When the Content-MD5 header is specified, the File service compares the hash of the content that has arrived with the header value that was sent. If the two hashes do not match, the operation will fail with error code 400 (Bad Request). */
-  contentMD5?: Uint8Array;
-  /** Required if the request body is a structured message. Specifies the message schema version and properties. */
-  structuredBodyType?: string;
-  /** Required if the request body is a structured message. Specifies the length of the blob/file content inside the message body. Will always be smaller than Content-Length. */
-  structuredContentLength?: number;
-  /** If the file last write time should be preserved or overwritten */
-  fileLastWrittenMode?: FileLastWrittenMode;
-}
 
 /** Contains response data for the uploadRange operation. */
 export type FileUploadRangeResponse = FileUploadRangeHeaders;

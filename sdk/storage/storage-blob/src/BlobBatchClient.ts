@@ -4,7 +4,6 @@
 import type {
   AccessTier,
   ServiceSubmitBatchHeaders,
-  ServiceSubmitBatchOptionalParamsModel,
   ServiceSubmitBatchResponseModel,
   ServiceSubmitBatchResponseInternal,
 } from "./generatedModels.js";
@@ -32,6 +31,7 @@ import {
 } from "./generated/api/service/operations.js";
 import {
   createRestError,
+  type OperationOptions,
   type FullOperationResponse,
   type HttpResponse,
 } from "@azure-rest/core-client";
@@ -42,8 +42,12 @@ import { errorXmlDeserializer } from "./generated/models/models.js";
 /**
  * Options to configure the Service - Submit Batch Optional Params.
  */
-export interface BlobBatchSubmitBatchOptionalParams extends ServiceSubmitBatchOptionalParamsModel {}
-
+export interface BlobBatchSubmitBatchOptions extends OperationOptions {
+  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://docs.microsoft.com/en-us/rest/api/storageservices/fileservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
+  timeout?: number;
+  /** An opaque, globally-unique, client-generated string identifier for the request. */
+  clientRequestId?: string;
+}
 /**
  * Contains response data for blob batch operations.
  */
@@ -332,7 +336,7 @@ export class BlobBatchClient {
   public async submitBatch(
     // eslint-disable-next-line @azure/azure-sdk/ts-use-interface-parameters
     batchRequest: BlobBatch,
-    options: BlobBatchSubmitBatchOptionalParams = {},
+    options: BlobBatchSubmitBatchOptions = {},
   ): Promise<BlobBatchSubmitBatchResponse> {
     if (!batchRequest || batchRequest.getSubRequests().size === 0) {
       throw new RangeError("Batch request should contain one or more sub requests.");
