@@ -6,7 +6,9 @@
  *
  * Set ENDPOINT, AZURE_BLOB_CONNECTION_STRING, AZURE_BLOB_CONTAINER_NAME,
  * AZURE_BLOB_FOLDER_PATH, BLOB_SOURCE_APPROVED=true, SEARCH_SKILL_CHAT_URI and
- * SEARCH_SKILL_CHAT_API_KEY. Upload exactly one copy of fixtures/hotelGraph.txt
+ * SEARCH_SKILL_CHAT_API_KEY and AZURE_SEARCH_API_KEY.
+ * This walkthrough uses the API-key setup validated for this skill.
+ * Upload exactly one copy of fixtures/hotelGraph.txt
  * (text/plain) to a dedicated nonempty folder. Source blobs are read-only.
  *
  * Use a supported deployed Azure OpenAI/Foundry Chat Completions HTTPS URI, not a
@@ -18,7 +20,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { delay } from "@azure/core-util";
-import { DefaultAzureCredential } from "@azure/identity";
 import {
   AzureKeyCredential,
   SearchIndexClient,
@@ -33,9 +34,10 @@ export async function main(): Promise<void> {
   const folderPath = process.env.AZURE_BLOB_FOLDER_PATH;
   const uri = process.env.SEARCH_SKILL_CHAT_URI;
   const apiKey = process.env.SEARCH_SKILL_CHAT_API_KEY;
+  const searchApiKey = process.env.AZURE_SEARCH_API_KEY;
   assert(
-    endpoint && connectionString && containerName && folderPath && uri && apiKey,
-    "Set the approved Blob fixture and ChatCompletionSkill settings.",
+    endpoint && connectionString && containerName && folderPath && uri && apiKey && searchApiKey,
+    "Set the approved Blob fixture, ChatCompletionSkill settings, and Search API key.",
   );
   assert.equal(process.env.BLOB_SOURCE_APPROVED, "true", "Approve the dedicated fixture folder.");
   assert(
@@ -47,9 +49,7 @@ export async function main(): Promise<void> {
     url.protocol === "https:" && url.pathname.endsWith("/chat/completions"),
     "Use a supported HTTPS Chat Completions endpoint.",
   );
-  const credential = process.env.AZURE_SEARCH_API_KEY
-    ? new AzureKeyCredential(process.env.AZURE_SEARCH_API_KEY)
-    : new DefaultAzureCredential();
+  const credential = new AzureKeyCredential(searchApiKey);
   const options = { serviceVersion: "2026-11-01-preview" };
   const indexes = new SearchIndexClient(endpoint, credential, options);
   const indexers = new SearchIndexerClient(endpoint, credential, options);

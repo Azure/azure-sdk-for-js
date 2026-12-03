@@ -228,8 +228,10 @@ export async function runRecordedSample(
     "@azure/identity": {
       ...identity,
       DefaultAzureCredential: new Proxy(identity.DefaultAzureCredential, {
-        construct(_target, args) {
-          return createTestCredential(args[0] as Parameters<typeof createTestCredential>[0]);
+        construct(target, args) {
+          return isPlaybackMode()
+            ? createTestCredential(args[0] as Parameters<typeof createTestCredential>[0])
+            : Reflect.construct(target, args);
         },
       }),
     },
@@ -321,7 +323,17 @@ export async function runRecordedSample(
     },
   }).outputText;
   assert.include(compiled, "main().catch(");
+  for (const [name, value] of Object.entries(environment)) {
+    if (!value) delete context.process.env[name];
+  }
   const failures: unknown[] = [];
+  const previousEnvironment = new Map(
+    Object.keys(environment).map((name) => [name, process.env[name]]),
+  );
+  for (const [name, value] of Object.entries(environment)) {
+    if (value) process.env[name] = value;
+    else delete process.env[name];
+  }
   try {
     runInNewContext(
       compiled.replace("main().catch(", "globalThis.completion = main().catch("),
@@ -336,6 +348,11 @@ export async function runRecordedSample(
     assert.isUndefined(context.process.exitCode);
   } catch (error) {
     failures.push(error);
+  } finally {
+    for (const [name, value] of previousEnvironment) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
   }
   for (const source of owned.filter((resource) => resource.kind === "KnowledgeSource")) {
     try {

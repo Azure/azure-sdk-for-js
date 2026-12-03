@@ -3,8 +3,8 @@
 
 /**
  * @summary Retrieve from an owned search-index knowledge source using native Azure
- * OpenAI GPT-6 or OpenAI-compatible/APIM models. Compatible mode also indexes real
- * embeddings and exercises the gateway-backed query vectorizer.
+ * OpenAI GPT-6 or OpenAI-compatible models. Compatible mode also indexes real
+ * embeddings and exercises the endpoint-backed query vectorizer.
  *
  * Set ENDPOINT and KNOWLEDGE_MODEL_PROVIDER to "azureOpenAI" or "openAICompatible".
  * Native mode requires AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_CHAT_DEPLOYMENT_NAME and
@@ -14,11 +14,13 @@
  * Compatible mode requires OPENAI_COMPATIBLE_CHAT_URI, OPENAI_COMPATIBLE_CHAT_MODEL_NAME,
  * OPENAI_COMPATIBLE_EMBEDDINGS_URI, OPENAI_COMPATIBLE_EMBEDDING_MODEL_NAME,
  * OPENAI_COMPATIBLE_EMBEDDING_DIMENSIONS, and OPENAI_COMPATIBLE_API_KEY.
- * OPENAI_COMPATIBLE_AUTH_HEADER defaults to api-key; for APIM it can be
- * Ocp-Apim-Subscription-Key. URIs are complete HTTPS POST URLs, including paths and
- * query strings. The gateway must select deployments: Search's KB/vectorization requests
- * omit model. GPT-6 chat profiles use Responses (including stateless tool continuation);
- * older chat profiles use Chat Completions. Embeddings require an embeddings endpoint.
+ * OPENAI_COMPATIBLE_AUTH_HEADER is api-key (the default) or Authorization. Supply
+ * the account key or complete Bearer token as OPENAI_COMPATIBLE_API_KEY, respectively.
+ * URIs are complete HTTPS POST URLs, including paths and query strings.
+ * The endpoint must select deployments: Search's KB/vectorization requests
+ * omit model. Compatible mode demonstrates Chat Completions (tested with gpt-5-mini),
+ * not GPT-6/Responses or continuation. Use native mode for GPT-6.
+ * Embeddings require an embeddings endpoint.
  *
  * This incurs model usage. Creates/removes only its own Search index, source, and KB.
  */
@@ -69,7 +71,17 @@ async function main() {
       "Set the compatible chat/embedding settings.",
     );
     for (const uri of [chatUri, embeddingUri]) assert.equal(new URL(uri).protocol, "https:");
-    const headers = { [process.env.OPENAI_COMPATIBLE_AUTH_HEADER || "api-key"]: apiKey };
+    assert(
+      new URL(chatUri).pathname.endsWith("/chat/completions") &&
+        !/^gpt-6(?:[.-]|$)/.test(modelName),
+      "Compatible mode requires Chat Completions, not GPT-6/Responses; use native mode for GPT-6.",
+    );
+    const authHeader = process.env.OPENAI_COMPATIBLE_AUTH_HEADER || "api-key";
+    assert(
+      authHeader === "api-key" || authHeader === "Authorization",
+      "Use api-key or Authorization for the compatible endpoint.",
+    );
+    const headers = { [authHeader]: apiKey };
     chat = {
       kind: "openAICompatible",
       openAICompatibleParameters: { uri: chatUri, modelName, headers },

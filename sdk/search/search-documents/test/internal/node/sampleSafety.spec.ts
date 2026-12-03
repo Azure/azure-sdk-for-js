@@ -170,12 +170,12 @@ const dp11Environment = {
   AZURE_GRAPH_CACHE_CONNECTION_STRING: "mock-cache-connection",
   GRAPH_RETRIEVAL_QUERY: "Using the knowledge graph, which organizations operate the hotels?",
   KNOWLEDGE_MODEL_PROVIDER: "openAICompatible",
-  OPENAI_COMPATIBLE_CHAT_URI: "https://example.com/openai/responses?api-version=preview",
-  OPENAI_COMPATIBLE_CHAT_MODEL_NAME: "gpt-6-sol",
+  OPENAI_COMPATIBLE_CHAT_URI: "https://example.com/openai/chat/completions?api-version=preview",
+  OPENAI_COMPATIBLE_CHAT_MODEL_NAME: "gpt-5-mini",
   OPENAI_COMPATIBLE_EMBEDDINGS_URI: "https://example.com/openai/embeddings",
   OPENAI_COMPATIBLE_EMBEDDING_MODEL_NAME: "text-embedding-3-small",
   OPENAI_COMPATIBLE_EMBEDDING_DIMENSIONS: "1536",
-  OPENAI_COMPATIBLE_AUTH_HEADER: "Ocp-Apim-Subscription-Key",
+  OPENAI_COMPATIBLE_AUTH_HEADER: "api-key",
   OPENAI_COMPATIBLE_API_KEY: "mock-provider-key",
 };
 
@@ -387,6 +387,7 @@ describe("Managed ingestion sample safety", () => {
             SEARCH_SKILL_CHAT_URI:
               "https://example.openai.azure.com/openai/deployments/chat/chat/completions",
             SEARCH_SKILL_CHAT_API_KEY: "mock-skill-key",
+            ...(sample === "genAiPromptSkill" ? { AZURE_SEARCH_API_KEY: "mock-search-key" } : {}),
             ...environment,
           },
         );
@@ -440,6 +441,26 @@ describe("Managed ingestion sample safety", () => {
           run.skills[0].skills[0].odatatype,
           "#Microsoft.Skills.Custom.ChatCompletionSkill",
         );
+      });
+
+      it("requires the validated Search-key setup for ChatCompletionSkill", async () => {
+        const run = await execute("genAiPromptSkill", { AZURE_SEARCH_API_KEY: "" });
+        assert.isNotEmpty(run.errors);
+        assert.isEmpty(run.sources);
+        assert.isEmpty(run.skills);
+      });
+
+      it.each([
+        ["OPENAI_COMPATIBLE_CHAT_MODEL_NAME", "gpt-6-sol"],
+        ["OPENAI_COMPATIBLE_CHAT_URI", "https://example.com/openai/responses"],
+        ["OPENAI_COMPATIBLE_AUTH_HEADER", "Ocp-Apim-Subscription-Key"],
+      ])("rejects uncovered Blob %s configuration before ingestion", async (name, value) => {
+        const run = await execute("knowledgeSourceCompatibleBlob", {
+          COMPATIBLE_BLOB_IMAGE_VERBALIZATION: "true",
+          [name]: value,
+        });
+        assert.isNotEmpty(run.errors);
+        assert.isEmpty(run.sources);
       });
 
       it("rejects absent generated hotel facts", async () => {
@@ -496,7 +517,6 @@ async function executeDp11Sample(
   directory: string,
   failureAt?: string,
   environment: Record<string, string> = {},
-  responseOptions: { omitReasoningUsage?: boolean } = {},
 ): Promise<{
   sources: sdk.KnowledgeSourceInput[];
   indexes: sdk.SearchIndexInput[];
@@ -636,7 +656,7 @@ async function executeDp11Sample(
             {
               id: 1,
               type: "agenticReasoning",
-              ...(responseOptions.omitReasoningUsage ? {} : { reasoningTokens: 3 }),
+              reasoningTokens: 3,
             },
           ],
         };
@@ -1086,7 +1106,7 @@ for (const directory of directories) {
         assert.isEmpty(run.sources);
       },
     );
-    it("uses complete compatible model URLs and APIM authentication for vector search and KB retrieval", async () => {
+    it("uses complete compatible model URLs and API-key authentication for vector search and KB retrieval", async () => {
       const run = await executeDp11Sample("knowledgeBaseModelProviders", directory);
       assert.nestedPropertyVal(
         run.bases[0],
@@ -1095,7 +1115,7 @@ for (const directory of directories) {
       );
       assert.nestedPropertyVal(
         run.bases[0],
-        "models[0].openAICompatibleParameters.headers.Ocp-Apim-Subscription-Key",
+        "models[0].openAICompatibleParameters.headers.api-key",
         "mock-provider-key",
       );
       assert.nestedPropertyVal(
@@ -1122,15 +1142,24 @@ for (const directory of directories) {
         "gpt-6-sol",
       );
     });
-    it("accepts compatible GPT-6 retrieval without optional reasoning-token telemetry", async () => {
-      await executeDp11Sample(
-        "knowledgeBaseModelProviders",
-        directory,
-        undefined,
-        {},
-        { omitReasoningUsage: true },
-      );
-    });
+    it.each([
+      ["OPENAI_COMPATIBLE_CHAT_MODEL_NAME", "gpt-6-sol"],
+      ["OPENAI_COMPATIBLE_CHAT_URI", "https://example.com/openai/responses"],
+      ["OPENAI_COMPATIBLE_AUTH_HEADER", "Ocp-Apim-Subscription-Key"],
+    ])(
+      "rejects uncovered compatible %s configuration before resource creation",
+      async (name, value) => {
+        const run = await executeDp11Sample(
+          "knowledgeBaseModelProviders",
+          directory,
+          "uncoveredConfiguration",
+          { [name]: value },
+        );
+        assert.isEmpty(run.indexes);
+        assert.isEmpty(run.sources);
+        assert.isEmpty(run.bases);
+      },
+    );
     it.each([
       "embeddingFetch",
       "badEmbedding",

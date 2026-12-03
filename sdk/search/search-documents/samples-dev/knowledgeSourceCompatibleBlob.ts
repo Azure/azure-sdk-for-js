@@ -8,14 +8,17 @@
  * Set ENDPOINT, AZURE_BLOB_CONNECTION_STRING, AZURE_BLOB_CONTAINER_NAME,
  * AZURE_BLOB_FOLDER_PATH, BLOB_SOURCE_APPROVED=true, OPENAI_COMPATIBLE_EMBEDDINGS_URI,
  * OPENAI_COMPATIBLE_EMBEDDING_MODEL_NAME, OPENAI_COMPATIBLE_EMBEDDING_DIMENSIONS,
- * and OPENAI_COMPATIBLE_API_KEY. OPENAI_COMPATIBLE_AUTH_HEADER defaults to api-key.
+ * and OPENAI_COMPATIBLE_API_KEY. OPENAI_COMPATIBLE_AUTH_HEADER is api-key (the
+ * default) or Authorization; supply the account key or complete Bearer token,
+ * respectively. A supplied token must remain valid throughout ingestion.
  * The complete HTTPS embeddings URI must select the deployed model.
  *
  * For image ingestion also set COMPATIBLE_BLOB_IMAGE_VERBALIZATION=true,
  * OPENAI_COMPATIBLE_CHAT_URI, OPENAI_COMPATIBLE_CHAT_MODEL_NAME, and
  * BLOB_EXPECTED_CONTENT to a distinctive visible fact in the approved image fixture
  * (for fixtures/hotel.png, use "Alpine").
- * The chat endpoint must support image input. Text mode defaults BLOB_EXPECTED_CONTENT
+ * The chat endpoint must support Chat Completions with image input (tested with
+ * gpt-5-mini), not GPT-6/Responses. Text mode defaults BLOB_EXPECTED_CONTENT
  * to "Alpine", matching fixtures/hotelGraph.txt. Use a dedicated, nonempty folder;
  * source blobs are never modified. Search needs storage/model access.
  * This incurs ingestion/model usage. Only this run's Search resources are removed.
@@ -64,13 +67,23 @@ export async function main(): Promise<void> {
     "Use a nonempty Blob folder prefix, not the container root.",
   );
   assert.equal(new URL(uri).protocol, "https:");
-  const headers = { [process.env.OPENAI_COMPATIBLE_AUTH_HEADER || "api-key"]: apiKey };
+  const authHeader = process.env.OPENAI_COMPATIBLE_AUTH_HEADER || "api-key";
+  assert(
+    authHeader === "api-key" || authHeader === "Authorization",
+    "Use api-key or Authorization for the compatible endpoint.",
+  );
+  const headers = { [authHeader]: apiKey };
   let chatCompletionModel: KnowledgeBaseModelInput | undefined;
   if (images) {
     const chatUri = process.env.OPENAI_COMPATIBLE_CHAT_URI;
     const chatModel = process.env.OPENAI_COMPATIBLE_CHAT_MODEL_NAME;
     assert(chatUri && chatModel, "Set a compatible image-capable chat endpoint and model.");
     assert.equal(new URL(chatUri).protocol, "https:");
+    assert(
+      new URL(chatUri).pathname.endsWith("/chat/completions") &&
+        !/^gpt-6(?:[.-]|$)/.test(chatModel),
+      "Use an image-capable Chat Completions endpoint, not GPT-6/Responses.",
+    );
     chatCompletionModel = {
       kind: "openAICompatible",
       openAICompatibleParameters: { uri: chatUri, modelName: chatModel, headers },

@@ -57,7 +57,10 @@ function createRecorderStartOptions(): RecorderStartOptions {
   };
 }
 
-export function createSampleRecorderStartOptions(chatModel = "gpt-5-mini"): RecorderStartOptions {
+export function createSampleRecorderStartOptions(
+  chatModel = "gpt-5-mini",
+  compatibleAuthHeader = "api-key",
+): RecorderStartOptions {
   const options = createRecorderStartOptions();
   const storage =
     "ResourceId=/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/sample/providers/Microsoft.Storage/storageAccounts/samplestorage/;";
@@ -85,7 +88,7 @@ export function createSampleRecorderStartOptions(chatModel = "gpt-5-mini"): Reco
       OPENAI_COMPATIBLE_EMBEDDING_MODEL_NAME: "text-embedding-3-small",
       OPENAI_COMPATIBLE_EMBEDDING_DIMENSIONS: "1536",
       OPENAI_COMPATIBLE_API_KEY: "sanitized-provider-key",
-      OPENAI_COMPATIBLE_AUTH_HEADER: "api-key",
+      OPENAI_COMPATIBLE_AUTH_HEADER: compatibleAuthHeader,
       SEARCH_SKILL_CHAT_URI:
         "https://subdomain.openai.azure.com/openai/deployments/deployment-name/chat/completions?api-version=2025-04-01-preview",
       SEARCH_SKILL_CHAT_API_KEY: "sanitized-provider-key",
