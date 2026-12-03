@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../eng/tsconfigs/test.node.json",
+  "compilerOptions": {
+    "paths": {
+      "@azure/arm-windows365serviceconnector": ["../src/index.ts"],
+      "@azure/arm-windows365serviceconnector/*": ["../src/*"],
+      "$internal/*": ["../src/*"]
+    }
+  }
+}
