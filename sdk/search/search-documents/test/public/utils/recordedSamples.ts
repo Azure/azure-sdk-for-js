@@ -51,6 +51,7 @@ export async function runRecordedSample(
     excludedHeaders: [
       "x-stainless-os",
       "x-stainless-arch",
+      "x-stainless-package-version",
       "x-stainless-runtime-version",
       "x-stainless-retry-count",
     ],
