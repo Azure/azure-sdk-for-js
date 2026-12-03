@@ -31,6 +31,7 @@ import {
   decompressResponsePolicyName,
 } from "@azure/core-rest-pipeline";
 import { authorizeRequestOnTenantChallenge } from "@azure/core-client";
+import type { AdditionalPolicyConfig } from "@azure-rest/core-client";
 import type { TokenCredential } from "@azure/core-auth";
 import { isTokenCredential } from "@azure/core-auth";
 
@@ -268,7 +269,13 @@ function processDownlevelPipeline(
 }
 
 export function getCoreClientOptions(pipeline: PipelineLike): ExtendedServiceClientOptions {
-  const { httpClient: v1Client, ...restOptions } = pipeline.options as StoragePipelineOptions;
+  const {
+    httpClient: v1Client,
+    additionalPolicies,
+    ...restOptions
+  } = pipeline.options as StoragePipelineOptions & {
+    additionalPolicies?: AdditionalPolicyConfig[];
+  };
 
   let httpClient: HttpClient = (pipeline as any)._coreHttpClient;
   if (!httpClient) {
@@ -326,6 +333,13 @@ export function getCoreClientOptions(pipeline: PipelineLike): ExtendedServiceCli
         }),
         { phase: "Sign" },
       );
+    }
+    // Added once here: the generated client would otherwise add them again for every client
+    // sharing this pipeline.
+    for (const { policy, position } of additionalPolicies ?? []) {
+      corePipeline.addPolicy(policy, {
+        afterPhase: position === "perRetry" ? "Sign" : undefined,
+      });
     }
     (pipeline as any)._corePipeline = corePipeline;
   }
