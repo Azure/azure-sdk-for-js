@@ -80,7 +80,7 @@ Walk every step in order. Pay particular attention to:
 - Step 0a (recovery worklist) — if `temp/customization-worklist.md` exists,
   give every entry a disposition using your best judgement and the rubric in
   the skill, fix the compiler errors those kept changes cause, and verify with
-  `node scripts/customize.mjs --recover --check` (never rerun customize over
+  `node scripts/customize.mjs --recover --check` (never rerun customization over
   your `src/` edits). Keep a table of your calls for the PR description. Never
   edit `generated/`.
 - Step 1 (protected files) — revert any emitter edits to the listed paths.

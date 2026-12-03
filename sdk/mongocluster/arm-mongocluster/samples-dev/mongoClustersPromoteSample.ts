@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to promotes a replica DocumentDB cluster to a primary role.
  *
  * @summary promotes a replica DocumentDB cluster to a primary role.
- * x-ms-original-file: 2026-09-01/MongoClusters_ForcePromoteReplica.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_ForcePromoteReplica.json
  */
 async function promotesAReplicaDocumentDBClusterResourceToAPrimaryRole(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -24,7 +24,7 @@ async function promotesAReplicaDocumentDBClusterResourceToAPrimaryRole(): Promis
  * This sample demonstrates how to promotes a replica DocumentDB cluster to a primary role.
  *
  * @summary promotes a replica DocumentDB cluster to a primary role.
- * x-ms-original-file: 2026-09-01/MongoClusters_PlannedPromoteReplica.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PlannedPromoteReplica.json
  */
 async function promotesAReplicaDocumentDBClusterResourceToAPrimaryRoleWaitingForTheReplicaToCatchUpBeforePromoting(): Promise<void> {
   const credential = new DefaultAzureCredential();
