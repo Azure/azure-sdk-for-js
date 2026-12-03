@@ -118,7 +118,7 @@ You may change it into a promise based
 const callback = function handle(...args) {
   // callback function body
 };
-getInstanceView(resourceGroupName, cloudServiceName).then((...args) => handle(...args));
+getInstanceView(resourceGroupName, cloudServiceName).then((...args) => callback(...args));
 ```
 
 ## List Operations
