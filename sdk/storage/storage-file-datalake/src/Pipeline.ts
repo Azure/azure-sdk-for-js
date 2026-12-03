@@ -27,9 +27,10 @@ import type {
 } from "@azure/core-rest-pipeline";
 import {
   bearerTokenAuthenticationPolicy,
+  createPipelineFromOptions,
   decompressResponsePolicyName,
 } from "@azure/core-rest-pipeline";
-import { authorizeRequestOnTenantChallenge, createClientPipeline } from "@azure/core-client";
+import { authorizeRequestOnTenantChallenge } from "@azure/core-client";
 import type { TokenCredential } from "@azure/core-auth";
 import { isTokenCredential } from "@azure/core-auth";
 
@@ -200,7 +201,7 @@ export function getCoreClientOptions(pipeline: PipelineLike): ExtendedServiceCli
       restOptions.userAgentOptions && restOptions.userAgentOptions.userAgentPrefix
         ? `${restOptions.userAgentOptions.userAgentPrefix} ${packageDetails}`
         : `${packageDetails}`;
-    corePipeline = createClientPipeline({
+    corePipeline = createPipelineFromOptions({
       ...restOptions,
       loggingOptions: {
         additionalAllowedHeaderNames: StorageDataLakeLoggingAllowedHeaderNames,
