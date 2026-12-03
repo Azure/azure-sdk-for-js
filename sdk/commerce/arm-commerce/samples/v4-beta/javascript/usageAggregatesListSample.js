@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to query aggregated Azure subscription consumption data for a date range.
  *
  * @summary query aggregated Azure subscription consumption data for a date range.
- * x-ms-original-file: 2015-06-01-preview/GetUsageAggregatesList.json
+ * x-ms-original-file: examples/UsageAggregates.yaml#GetUsageAggregatesList
  */
 async function getUsageAggregatesList() {
   const credential = new DefaultAzureCredential();
