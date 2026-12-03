@@ -4,6 +4,8 @@
 
 ### Features Added
 
+- When `sessionOptions.mode` is `"enabled"`, file reads that validate content with CRC64 are now signed with a session token too, as in `@azure/storage-blob`. Before, they always used a bearer token.
+
 ### Breaking Changes
 
 ### Bugs Fixed
@@ -12,6 +14,8 @@
 - Fixed an uncaught exception when a read with CRC64 content validation is aborted and its body stream is destroyed. [#40863](https://github.com/Azure/azure-sdk-for-js/pull/40863)
 
 ### Other Changes
+
+- Replaced the dependency on `@azure/core-http-compat` with the `@azure/storage-common/compatibility` subpath export. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
 
 ## 12.32.0-beta.1 (2026-11-11)
 

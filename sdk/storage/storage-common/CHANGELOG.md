@@ -4,6 +4,8 @@
 
 ### Features Added
 
+- Added a `./compatibility` subpath export containing the compatibility layer previously provided by `@azure/core-http-compat`, for use by other Azure Storage client libraries. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+
 ### Breaking Changes
 
 ### Bugs Fixed
@@ -12,6 +14,8 @@
 - Fixed CRC64 content validation adding process-wide `uncaughtException` and `unhandledRejection` handlers that re-throw, which stopped applications from handling their own errors. [#40863](https://github.com/Azure/azure-sdk-for-js/pull/40863)
 
 ### Other Changes
+
+- Removed the dependency on `@azure/core-http-compat`. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
 
 ## 12.6.0-beta.1 (2026-11-11)
 
