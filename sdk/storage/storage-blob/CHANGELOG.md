@@ -4,6 +4,8 @@
 
 ### Features Added
 
+- When `sessionOptions.mode` is `"enabled"`, downloads that validate content with CRC64 are now signed with a session token too. Before, they always used a bearer token.
+
 ### Breaking Changes
 
 ### Bugs Fixed
@@ -13,6 +15,8 @@
 - `BlockBlobClient.uploadStream` now rejects with an `AbortError` as soon as its `abortSignal` is aborted, also while it waits for data from the source stream, and cancels the blocks it's staging. Before, it kept staging blocks and failed only at the commit. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
 
 ### Other Changes
+
+- Replaced the dependency on `@azure/core-http-compat` with the `@azure/storage-common/compatibility` subpath export. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
 
 ## 12.35.0-beta.1 (2026-11-11)
 

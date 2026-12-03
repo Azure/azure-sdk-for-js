@@ -4,7 +4,7 @@
 import { describe, it, assert, expect, vi } from "vitest";
 import { getEventListeners } from "node:events";
 import { PassThrough, Readable } from "node:stream";
-import { toHttpHeadersLike } from "@azure/core-http-compat";
+import { toHttpHeadersLike } from "@azure/storage-common/compatibility";
 import { createHttpHeaders } from "@azure/core-rest-pipeline";
 import type { HttpOperationResponse, IHttpClient, WebResource } from "../../src/index.js";
 import { AnonymousCredential, ShareFileClient } from "../../src/index.js";

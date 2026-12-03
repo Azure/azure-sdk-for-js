@@ -4,7 +4,7 @@
 import { describe, it, assert, expect, vi } from "vitest";
 import { PassThrough, Readable } from "node:stream";
 import { AbortError } from "@azure/abort-controller";
-import { toHttpHeadersLike } from "@azure/core-http-compat";
+import { toHttpHeadersLike } from "@azure/storage-common/compatibility";
 import { createHttpHeaders } from "@azure/core-rest-pipeline";
 import type { HttpOperationResponse, IHttpClient, WebResource } from "../../src/index.js";
 import { AnonymousCredential, BlockBlobClient } from "../../src/index.js";
