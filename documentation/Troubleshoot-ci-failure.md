@@ -9,7 +9,8 @@ reported as pipeline errors with the results file's package path, test name, and
 failure message or stack trace. These errors are also forwarded to the GitHub
 check, alongside the shell's exit-code error. Full test results remain available
 in the Azure DevOps build's Tests tab. If a test process fails before writing its
-results file, inspect the failing test step's log for details.
+results file, inspect the failing test step's log for details. Empty or malformed
+results files produce warnings without preventing reports from other files.
 
 # Broken links
 

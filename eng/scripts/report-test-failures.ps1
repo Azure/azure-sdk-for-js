@@ -17,14 +17,28 @@ $resultsFileName = if ($TestType -eq 'browser') { 'test-results.browser.xml' } e
 $resultsFiles = Get-ChildItem -LiteralPath $SearchFolder -Filter $resultsFileName -File -Recurse
 
 foreach ($resultsFile in $resultsFiles) {
-  [xml] $results = Get-Content -LiteralPath $resultsFile.FullName -Raw
   $relativePath = [System.IO.Path]::GetRelativePath($SearchFolder, $resultsFile.FullName).Replace('\', '/')
+  $results = [System.Xml.XmlDocument]::new()
+  try {
+    $results.Load($resultsFile.FullName)
+  } catch [System.Xml.XmlException] {
+    Write-Warning "Unable to parse test results '${relativePath}': $($_.Exception.Message)"
+    continue
+  }
 
   foreach ($testCase in $results.SelectNodes('//testcase[failure or error]')) {
     $details = foreach ($failure in $testCase.SelectNodes('failure | error')) {
-      @($failure.GetAttribute('message'), $failure.InnerText) |
-        Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
-        Select-Object -Unique
+      $failureMessage = $failure.GetAttribute('message').Trim()
+      $failureText = $failure.InnerText.Trim()
+      $normalizedMessage = $failureMessage -replace '\s+', ' '
+      $normalizedText = $failureText -replace '\s+', ' '
+
+      if ($failureMessage -and (-not $failureText -or -not $normalizedText.Contains($normalizedMessage))) {
+        $failureMessage
+      }
+      if ($failureText) {
+        $failureText
+      }
     }
 
     $message = "${relativePath}: $($testCase.GetAttribute('classname')) > $($testCase.GetAttribute('name'))"
