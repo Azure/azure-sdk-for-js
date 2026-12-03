@@ -4,8 +4,8 @@
 #   ./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1
 #
 # Behavior:
-#   Equivalent to `npm run generate:client` (`tsp-client update -d && npm run customize`),
-#   split into `tsp-client sync` and `tsp-client generate` so that the temporary copy of
+#   Equivalent to `npm run generate:client` (`tsp-client update -d` followed by the strict customization
+#   steps), split into `tsp-client sync` and `tsp-client generate` so that the temporary copy of
 #   eng/emitter-package-lock.json can be normalized in between. The committed lockfile may pin
 #   tarballs to Azure Artifacts upstream feeds (for example
 #   https://ms-feed-25.pkgs.visualstudio.com/.../_packaging/npm-public/npm/registry/), which are
@@ -13,8 +13,10 @@
 #   https://registry.npmjs.org/ in TempTypeSpecFiles/package-lock.json only. Integrity hashes are
 #   unchanged, so npm still verifies every tarball. The repository lockfile is never modified.
 #
-#   Customization is a three-way merge of the emitted output with the committed customizations. When
-#   the strict merge rejects a change, that is recoverable rather than a reason to stop: unless
+#   Customization is a three-way merge of the emitted output with the committed customizations. It runs
+#   only locally: the package deliberately defines no `customize` script, so the SDK generation and
+#   validation pipelines, which run `npm run --if-present customize`, skip it. When the strict merge
+#   rejects a change, that is recoverable rather than a reason to stop: unless
 #   -Strict is passed, the script reruns customization in recovery mode, which keeps the customized
 #   code for every change it cannot merge and writes temp/customization-worklist.md. The apply-post-
 #   emitter-edits skill dispositions each worklist entry. Recovery never runs over uncommitted src/
@@ -80,24 +82,38 @@ Invoke-Checked 'tsp-client generate' { npm --prefix $tspClientPrefix exec -- tsp
 # A worklist left by an earlier run describes a different emission.
 Remove-Item -Path 'temp/customization-worklist.md' -Force -ErrorAction SilentlyContinue
 
+# The strict customization steps, in the same order as `npm run generate:client`. `--no` keeps npx from
+# installing the unrelated public `dev-tool` package when the workspace tool is not installed.
+$strictCustomization = [ordered]@{
+  'dev-tool customization apply' = { npx --no dev-tool customization apply -s ./generated -t ./src }
+  'customize.mjs'                = { node scripts/customize.mjs }
+  'npm run format'               = { npm run format }
+  'customize.mjs --check'        = { node scripts/customize.mjs --check }
+}
+$customizeFailure = $null
 $previousRecover = $env:CUSTOMIZE_RECOVER
 try {
   $env:CUSTOMIZE_RECOVER = '0'
-  npm run customize
-  $customizeExitCode = $LASTEXITCODE
+  foreach ($step in $strictCustomization.GetEnumerator()) {
+    & $step.Value
+    if ($LASTEXITCODE -ne 0) {
+      $customizeFailure = "$($step.Key) failed with exit code $LASTEXITCODE"
+      break
+    }
+  }
 } finally {
   $env:CUSTOMIZE_RECOVER = $previousRecover
 }
-if ($customizeExitCode -eq 0) { return }
+if (-not $customizeFailure) { return }
 
 if ($Strict) {
-  throw "npm run customize failed with exit code $customizeExitCode"
+  throw "Strict customization stopped: $customizeFailure"
 }
 if (-not $sourceWasClean) {
-  throw "npm run customize failed with exit code $customizeExitCode, and src/ had uncommitted changes before this run. Recovery would overwrite them, so it was not attempted. Commit or restore src/ (git restore -- src; git clean -fd -- src), then rerun this script."
+  throw "Strict customization stopped ($customizeFailure), and src/ had uncommitted changes before this run. Recovery would overwrite them, so it was not attempted. Commit or restore src/ (git restore -- src; git clean -fd -- src), then rerun this script."
 }
 
-Write-Warning 'Strict customization rejected the emitted changes. Continuing in recovery mode instead of stopping.'
+Write-Warning "Strict customization rejected the emitted changes ($customizeFailure). Continuing in recovery mode instead of stopping."
 node scripts/customize.mjs --recover
 if ($LASTEXITCODE -ne 0) {
   $recoverExitCode = $LASTEXITCODE
@@ -114,4 +130,4 @@ Write-Host ''
 Write-Host 'RECOVERY MODE: the customized code was kept for each change the resolver could not merge.'
 Write-Host 'This is expected and not a reason to stop. Next, read temp/customization-worklist.md and follow'
 Write-Host '"Step 0a" in the apply-post-emitter-edits skill. Verify later with "node scripts/customize.mjs --recover --check";'
-Write-Host 'never rerun customize over your edits to src/.'
+Write-Host 'never rerun customization over your edits to src/.'

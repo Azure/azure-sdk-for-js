@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list existing private connections
  *
  * @summary list existing private connections
- * x-ms-original-file: 2026-09-01/MongoClusters_PrivateEndpointConnectionList.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PrivateEndpointConnectionList.json
  */
 async function listsThePrivateEndpointConnectionResourcesOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
