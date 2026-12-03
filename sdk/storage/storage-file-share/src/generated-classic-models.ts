@@ -8,7 +8,6 @@
 
 import type { RequestBodyType } from "@azure/core-rest-pipeline";
 import type { OperationOptions } from "@azure/core-client";
-import type { ExtendedServiceClientOptions } from "@azure/storage-common/compatibility";
 
 /** Storage service properties. */
 export interface FileServiceProperties {
@@ -2205,327 +2204,63 @@ export type ModeCopyMode = "source" | "override";
 /** Defines values for OwnerCopyMode. */
 export type OwnerCopyMode = "source" | "override";
 
-/** Optional parameters. */
-export interface ServiceSetPropertiesOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-}
-
 /** Contains response data for the setProperties operation. */
 export type ServiceSetPropertiesResponse = ServiceSetPropertiesHeaders;
-
-/** Optional parameters. */
-export interface ServiceGetPropertiesOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-}
 
 /** Contains response data for the getProperties operation. */
 export type ServiceGetPropertiesResponse = ServiceGetPropertiesHeaders & FileServiceProperties;
 
-/** Optional parameters. */
-export interface ServiceListSharesSegmentOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Filters the results to return only entries whose name begins with the specified prefix. */
-  prefix?: string;
-  /** A string value that identifies the portion of the list to be returned with the next list operation. The operation returns a marker value within the response body if the list returned was not complete. The marker value may then be used in a subsequent call to request the next set of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of entries to return. If the request does not specify maxresults, or specifies a value greater than 5,000, the server will return up to 5,000 items. */
-  maxResults?: number;
-  /** Include this parameter to specify one or more datasets to include in the response. */
-  include?: ListSharesIncludeType[];
-}
-
 /** Contains response data for the listSharesSegment operation. */
 export type ServiceListSharesSegmentResponse = ServiceListSharesSegmentHeaders & ListSharesResponse;
-
-/** Optional parameters. */
-export interface ServiceGetUserDelegationKeyOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
 
 /** Contains response data for the getUserDelegationKey operation. */
 export type ServiceGetUserDelegationKeyResponse = ServiceGetUserDelegationKeyHeaders &
   UserDelegationKey;
 
-/** Optional parameters. */
-export interface ShareCreateOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A name-value pair to associate with a file storage object. */
-  metadata?: { [propertyName: string]: string };
-  /** Specifies the maximum size of the share, in gigabytes. */
-  quota?: number;
-  /** Specifies the access tier of the share. */
-  accessTier?: ShareAccessTier;
-  /** Protocols to enable on the share. */
-  enabledProtocols?: string;
-  /** Root squash to set on the share.  Only valid for NFS shares. */
-  rootSquash?: ShareRootSquash;
-  enableSnapshotVirtualDirectoryAccess?: boolean;
-  /** Optional. Boolean. Default if not specified is false. This property enables paid bursting. */
-  paidBurstingEnabled?: boolean;
-  /** Optional. Integer. Default if not specified is the maximum throughput the file share can support. Current maximum for a file share is 10,340  MiB/sec. */
-  paidBurstingMaxBandwidthMibps?: number;
-  /** Optional. Integer. Default if not specified is the maximum IOPS the file share can support. Current maximum for a file share is 102,400 IOPS. */
-  paidBurstingMaxIops?: number;
-  /** Optional. Supported in version 2025-01-05 and later. Only allowed for provisioned v2 file shares. Specifies the provisioned number of input/output operations per second (IOPS) of the share. If this is not specified, the provisioned IOPS is set to value calculated based on recommendation formula. */
-  shareProvisionedIops?: number;
-  /** Optional. Supported in version 2025-01-05 and later. Only allowed for provisioned v2 file shares. Specifies the provisioned bandwidth of the share, in mebibytes per second (MiBps). If this is not specified, the provisioned bandwidth is set to value calculated based on recommendation formula. */
-  shareProvisionedBandwidthMibps?: number;
-}
-
 /** Contains response data for the create operation. */
 export type ShareCreateResponse = ShareCreateHeaders;
-
-/** Optional parameters. */
-export interface ShareGetPropertiesOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-}
 
 /** Contains response data for the getProperties operation. */
 export type ShareGetPropertiesResponse = ShareGetPropertiesHeaders;
 
-/** Optional parameters. */
-export interface ShareDeleteOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** Specifies the option include to delete the base share and all of its snapshots. */
-  deleteSnapshots?: DeleteSnapshotsOptionType;
-}
-
 /** Contains response data for the delete operation. */
 export type ShareDeleteResponse = ShareDeleteHeaders;
-
-/** Optional parameters. */
-export interface ShareAcquireLeaseOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** Specifies the duration of the lease, in seconds, or negative one (-1) for a lease that never expires. A non-infinite lease can be between 15 and 60 seconds. A lease duration cannot be changed using renew or change. */
-  duration?: number;
-  /** Proposed lease ID, in a GUID string format. The File service returns 400 (Invalid request) if the proposed lease ID is not in the correct format. See Guid Constructor (String) for a list of valid GUID string formats. */
-  proposedLeaseId?: string;
-}
 
 /** Contains response data for the acquireLease operation. */
 export type ShareAcquireLeaseResponse = ShareAcquireLeaseHeaders;
 
-/** Optional parameters. */
-export interface ShareReleaseLeaseOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-}
-
 /** Contains response data for the releaseLease operation. */
 export type ShareReleaseLeaseResponse = ShareReleaseLeaseHeaders;
-
-/** Optional parameters. */
-export interface ShareChangeLeaseOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** Proposed lease ID, in a GUID string format. The File service returns 400 (Invalid request) if the proposed lease ID is not in the correct format. See Guid Constructor (String) for a list of valid GUID string formats. */
-  proposedLeaseId?: string;
-}
 
 /** Contains response data for the changeLease operation. */
 export type ShareChangeLeaseResponse = ShareChangeLeaseHeaders;
 
-/** Optional parameters. */
-export interface ShareRenewLeaseOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-}
-
 /** Contains response data for the renewLease operation. */
 export type ShareRenewLeaseResponse = ShareRenewLeaseHeaders;
-
-/** Optional parameters. */
-export interface ShareBreakLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** For a break operation, proposed duration the lease should continue before it is broken, in seconds, between 0 and 60. This break period is only used if it is shorter than the time remaining on the lease. If longer, the time remaining on the lease is used. A new lease will not be available before the break period has expired, but the lease may be held for longer than the break period. If this header does not appear with a break operation, a fixed-duration lease breaks after the remaining lease period elapses, and an infinite lease breaks immediately. */
-  breakPeriod?: number;
-}
 
 /** Contains response data for the breakLease operation. */
 export type ShareBreakLeaseResponse = ShareBreakLeaseHeaders;
 
-/** Optional parameters. */
-export interface ShareCreateSnapshotOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A name-value pair to associate with a file storage object. */
-  metadata?: { [propertyName: string]: string };
-}
-
 /** Contains response data for the createSnapshot operation. */
 export type ShareCreateSnapshotResponse = ShareCreateSnapshotHeaders;
-
-/** Optional parameters. */
-export interface ShareCreatePermissionOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-}
 
 /** Contains response data for the createPermission operation. */
 export type ShareCreatePermissionResponse = ShareCreatePermissionHeaders;
 
-/** Optional parameters. */
-export interface ShareGetPermissionOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Optional. Available for version 2023-06-01 and later. Specifies the format in which the permission is returned. Acceptable values are SDDL or binary. If x-ms-file-permission-format is unspecified or explicitly set to SDDL, the permission is returned in SDDL format. If x-ms-file-permission-format is explicitly set to binary, the permission is returned as a base64 string representing the binary encoding of the permission */
-  filePermissionFormat?: FilePermissionFormat;
-}
-
 /** Contains response data for the getPermission operation. */
 export type ShareGetPermissionResponse = ShareGetPermissionHeaders & SharePermission;
-
-/** Optional parameters. */
-export interface ShareSetPropertiesOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Specifies the maximum size of the share, in gigabytes. */
-  quota?: number;
-  /** Specifies the access tier of the share. */
-  accessTier?: ShareAccessTier;
-  /** Root squash to set on the share.  Only valid for NFS shares. */
-  rootSquash?: ShareRootSquash;
-  enableSnapshotVirtualDirectoryAccess?: boolean;
-  /** Optional. Boolean. Default if not specified is false. This property enables paid bursting. */
-  paidBurstingEnabled?: boolean;
-  /** Optional. Integer. Default if not specified is the maximum throughput the file share can support. Current maximum for a file share is 10,340  MiB/sec. */
-  paidBurstingMaxBandwidthMibps?: number;
-  /** Optional. Integer. Default if not specified is the maximum IOPS the file share can support. Current maximum for a file share is 102,400 IOPS. */
-  paidBurstingMaxIops?: number;
-  /** Optional. Supported in version 2025-01-05 and later. Only allowed for provisioned v2 file shares. Specifies the provisioned number of input/output operations per second (IOPS) of the share. If this is not specified, the provisioned IOPS is set to value calculated based on recommendation formula. */
-  shareProvisionedIops?: number;
-  /** Optional. Supported in version 2025-01-05 and later. Only allowed for provisioned v2 file shares. Specifies the provisioned bandwidth of the share, in mebibytes per second (MiBps). If this is not specified, the provisioned bandwidth is set to value calculated based on recommendation formula. */
-  shareProvisionedBandwidthMibps?: number;
-}
 
 /** Contains response data for the setProperties operation. */
 export type ShareSetPropertiesResponse = ShareSetPropertiesHeaders;
 
-/** Optional parameters. */
-export interface ShareSetMetadataOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A name-value pair to associate with a file storage object. */
-  metadata?: { [propertyName: string]: string };
-}
-
 /** Contains response data for the setMetadata operation. */
 export type ShareSetMetadataResponse = ShareSetMetadataHeaders;
-
-/** Optional parameters. */
-export interface ShareGetAccessPolicyOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-}
 
 /** Contains response data for the getAccessPolicy operation. */
 export type ShareGetAccessPolicyResponse = ShareGetAccessPolicyHeaders & SignedIdentifier[];
 
-/** Optional parameters. */
-export interface ShareSetAccessPolicyOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** The ACL for the share. */
-  shareAcl?: SignedIdentifier[];
-}
-
 /** Contains response data for the setAccessPolicy operation. */
 export type ShareSetAccessPolicyResponse = ShareSetAccessPolicyHeaders;
-
-/** Optional parameters. */
-export interface ShareGetStatisticsOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-}
 
 /** Contains response data for the getStatistics operation. */
 export type ShareGetStatisticsResponse = ShareGetStatisticsHeaders & ShareStats;
@@ -2547,214 +2282,30 @@ export interface ShareRestoreOptionalParams extends OperationOptions {
 /** Contains response data for the restore operation. */
 export type ShareRestoreResponse = ShareRestoreHeaders;
 
-/** Optional parameters. */
-export interface DirectoryCreateOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A name-value pair to associate with a file storage object. */
-  metadata?: { [propertyName: string]: string };
-  /** Optional. Available for version 2023-06-01 and later. Specifies the format in which the permission is returned. Acceptable values are SDDL or binary. If x-ms-file-permission-format is unspecified or explicitly set to SDDL, the permission is returned in SDDL format. If x-ms-file-permission-format is explicitly set to binary, the permission is returned as a base64 string representing the binary encoding of the permission */
-  filePermissionFormat?: FilePermissionFormat;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** If specified the permission (security descriptor) shall be set for the directory/file. This header can be used if Permission size is <= 8KB, else x-ms-file-permission-key header shall be used. Default value: Inherit. If SDDL is specified as input, it must have owner, group and dacl. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermission?: string;
-  /** Key of the permission to be set for the directory/file. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermissionKey?: string;
-  /** If specified, the provided file attributes shall be set. Default value: ‘Archive’ for file and ‘Directory’ for directory. ‘None’ can also be specified as default. */
-  fileAttributes?: string;
-  /** Creation time for the file/directory. Default value: Now. */
-  fileCreatedOn?: string;
-  /** Last write time for the file/directory. Default value: Now. */
-  fileLastWriteOn?: string;
-  /** Change time for the file/directory. Default value: Now. */
-  fileChangeOn?: string;
-  /** Optional, NFS only. The owner of the file or directory. */
-  owner?: string;
-  /** Optional, NFS only. The owning group of the file or directory. */
-  group?: string;
-  /** Optional, NFS only. The file mode of the file or directory */
-  fileMode?: string;
-  /** SMB only, default value is New.  New will forcefully add the ARCHIVE attribute flag and alter the permissions specified in x-ms-file-permission to inherit missing permissions from the parent.  Restore will apply changes without further modification. */
-  filePropertySemantics?: FilePropertySemantics;
-}
-
 /** Contains response data for the create operation. */
 export type DirectoryCreateResponse = DirectoryCreateHeaders;
-
-/** Optional parameters. */
-export interface DirectoryGetPropertiesOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
 
 /** Contains response data for the getProperties operation. */
 export type DirectoryGetPropertiesResponse = DirectoryGetPropertiesHeaders;
 
-/** Optional parameters. */
-export interface DirectoryDeleteOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
-
 /** Contains response data for the delete operation. */
 export type DirectoryDeleteResponse = DirectoryDeleteHeaders;
-
-/** Optional parameters. */
-export interface DirectorySetPropertiesOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Optional. Available for version 2023-06-01 and later. Specifies the format in which the permission is returned. Acceptable values are SDDL or binary. If x-ms-file-permission-format is unspecified or explicitly set to SDDL, the permission is returned in SDDL format. If x-ms-file-permission-format is explicitly set to binary, the permission is returned as a base64 string representing the binary encoding of the permission */
-  filePermissionFormat?: FilePermissionFormat;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** If specified the permission (security descriptor) shall be set for the directory/file. This header can be used if Permission size is <= 8KB, else x-ms-file-permission-key header shall be used. Default value: Inherit. If SDDL is specified as input, it must have owner, group and dacl. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermission?: string;
-  /** Key of the permission to be set for the directory/file. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermissionKey?: string;
-  /** If specified, the provided file attributes shall be set. Default value: ‘Archive’ for file and ‘Directory’ for directory. ‘None’ can also be specified as default. */
-  fileAttributes?: string;
-  /** Creation time for the file/directory. Default value: Now. */
-  fileCreatedOn?: string;
-  /** Last write time for the file/directory. Default value: Now. */
-  fileLastWriteOn?: string;
-  /** Change time for the file/directory. Default value: Now. */
-  fileChangeOn?: string;
-  /** Optional, NFS only. The owner of the file or directory. */
-  owner?: string;
-  /** Optional, NFS only. The owning group of the file or directory. */
-  group?: string;
-  /** Optional, NFS only. The file mode of the file or directory */
-  fileMode?: string;
-}
 
 /** Contains response data for the setProperties operation. */
 export type DirectorySetPropertiesResponse = DirectorySetPropertiesHeaders;
 
-/** Optional parameters. */
-export interface DirectorySetMetadataOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A name-value pair to associate with a file storage object. */
-  metadata?: { [propertyName: string]: string };
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
-
 /** Contains response data for the setMetadata operation. */
 export type DirectorySetMetadataResponse = DirectorySetMetadataHeaders;
-
-/** Optional parameters. */
-export interface DirectoryListFilesAndDirectoriesSegmentOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Filters the results to return only entries whose name begins with the specified prefix. */
-  prefix?: string;
-  /** A string value that identifies the portion of the list to be returned with the next list operation. The operation returns a marker value within the response body if the list returned was not complete. The marker value may then be used in a subsequent call to request the next set of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of entries to return. If the request does not specify maxresults, or specifies a value greater than 5,000, the server will return up to 5,000 items. */
-  maxResults?: number;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** Include this parameter to specify one or more datasets to include in the response. */
-  include?: ListFilesIncludeType[];
-  /** Include extended information. */
-  includeExtendedInfo?: boolean;
-}
 
 /** Contains response data for the listFilesAndDirectoriesSegment operation. */
 export type DirectoryListFilesAndDirectoriesSegmentResponse =
   DirectoryListFilesAndDirectoriesSegmentHeaders & ListFilesAndDirectoriesSegmentResponse;
 
-/** Optional parameters. */
-export interface DirectoryListHandlesOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A string value that identifies the portion of the list to be returned with the next list operation. The operation returns a marker value within the response body if the list returned was not complete. The marker value may then be used in a subsequent call to request the next set of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of entries to return. If the request does not specify maxresults, or specifies a value greater than 5,000, the server will return up to 5,000 items. */
-  maxResults?: number;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** Specifies operation should apply to the directory specified in the URI, its files, its subdirectories and their files. */
-  recursive?: boolean;
-}
-
 /** Contains response data for the listHandles operation. */
 export type DirectoryListHandlesResponse = DirectoryListHandlesHeaders & ListHandlesResponse;
 
-/** Optional parameters. */
-export interface DirectoryForceCloseHandlesOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A string value that identifies the portion of the list to be returned with the next list operation. The operation returns a marker value within the response body if the list returned was not complete. The marker value may then be used in a subsequent call to request the next set of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** Specifies operation should apply to the directory specified in the URI, its files, its subdirectories and their files. */
-  recursive?: boolean;
-}
-
 /** Contains response data for the forceCloseHandles operation. */
 export type DirectoryForceCloseHandlesResponse = DirectoryForceCloseHandlesHeaders;
-
-/** Optional parameters. */
-export interface DirectoryRenameOptionalParams extends OperationOptions {
-  /** Parameter group */
-  sourceLeaseAccessConditions?: SourceLeaseAccessConditions;
-  /** Parameter group */
-  destinationLeaseAccessConditions?: DestinationLeaseAccessConditions;
-  /** Parameter group */
-  copyFileSmbInfo?: CopyFileSmbInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A name-value pair to associate with a file storage object. */
-  metadata?: { [propertyName: string]: string };
-  /** Optional. Available for version 2023-06-01 and later. Specifies the format in which the permission is returned. Acceptable values are SDDL or binary. If x-ms-file-permission-format is unspecified or explicitly set to SDDL, the permission is returned in SDDL format. If x-ms-file-permission-format is explicitly set to binary, the permission is returned as a base64 string representing the binary encoding of the permission */
-  filePermissionFormat?: FilePermissionFormat;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** If specified the permission (security descriptor) shall be set for the directory/file. This header can be used if Permission size is <= 8KB, else x-ms-file-permission-key header shall be used. Default value: Inherit. If SDDL is specified as input, it must have owner, group and dacl. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermission?: string;
-  /** Key of the permission to be set for the directory/file. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermissionKey?: string;
-  /** Optional. A boolean value for if the destination file already exists, whether this request will overwrite the file or not. If true, the rename will succeed and will overwrite the destination file. If not provided or if false and the destination file does exist, the request will not overwrite the destination file. If provided and the destination file doesn’t exist, the rename will succeed. Note: This value does not override the x-ms-file-copy-ignore-read-only header value. */
-  replaceIfExists?: boolean;
-  /** Optional. A boolean value that specifies whether the ReadOnly attribute on a preexisting destination file should be respected. If true, the rename will succeed, otherwise, a previous file at the destination with the ReadOnly attribute set will cause the rename to fail. */
-  ignoreReadOnly?: boolean;
-  /** If true, the trailing dot will not be trimmed from the source URI. */
-  allowSourceTrailingDot?: boolean;
-}
 
 /** Contains response data for the rename operation. */
 export type DirectoryRenameResponse = DirectoryRenameHeaders;
@@ -2812,24 +2363,6 @@ export interface FileCreateOptionalParams extends OperationOptions {
 /** Contains response data for the create operation. */
 export type FileCreateResponse = FileCreateHeaders;
 
-/** Optional parameters. */
-export interface FileDownloadOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** Specifies the response content should be returned as a structured message and specifies the message schema version and properties. */
-  structuredBodyType?: string;
-  /** Return file data only from the specified byte range. */
-  range?: string;
-  /** When this header is set to true and specified together with the Range header, the service returns the MD5 hash for the range, as long as the range is less than or equal to 4 MB in size. */
-  rangeGetContentMD5?: boolean;
-}
-
 /** Contains response data for the download operation. */
 export type FileDownloadResponse = FileDownloadHeaders & {
   /**
@@ -2848,158 +2381,26 @@ export type FileDownloadResponse = FileDownloadHeaders & {
   readableStreamBody?: NodeJS.ReadableStream;
 };
 
-/** Optional parameters. */
-export interface FileGetPropertiesOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
-
 /** Contains response data for the getProperties operation. */
 export type FileGetPropertiesResponse = FileGetPropertiesHeaders;
-
-/** Optional parameters. */
-export interface FileDeleteOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
 
 /** Contains response data for the delete operation. */
 export type FileDeleteResponse = FileDeleteHeaders;
 
-/** Optional parameters. */
-export interface FileSetHttpHeadersOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  fileHttpHeaders?: FileHttpHeaders;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Optional. Available for version 2023-06-01 and later. Specifies the format in which the permission is returned. Acceptable values are SDDL or binary. If x-ms-file-permission-format is unspecified or explicitly set to SDDL, the permission is returned in SDDL format. If x-ms-file-permission-format is explicitly set to binary, the permission is returned as a base64 string representing the binary encoding of the permission */
-  filePermissionFormat?: FilePermissionFormat;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** If specified the permission (security descriptor) shall be set for the directory/file. This header can be used if Permission size is <= 8KB, else x-ms-file-permission-key header shall be used. Default value: Inherit. If SDDL is specified as input, it must have owner, group and dacl. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermission?: string;
-  /** Key of the permission to be set for the directory/file. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermissionKey?: string;
-  /** If specified, the provided file attributes shall be set. Default value: ‘Archive’ for file and ‘Directory’ for directory. ‘None’ can also be specified as default. */
-  fileAttributes?: string;
-  /** Creation time for the file/directory. Default value: Now. */
-  fileCreatedOn?: string;
-  /** Last write time for the file/directory. Default value: Now. */
-  fileLastWriteOn?: string;
-  /** Change time for the file/directory. Default value: Now. */
-  fileChangeOn?: string;
-  /** Optional, NFS only. The owner of the file or directory. */
-  owner?: string;
-  /** Optional, NFS only. The owning group of the file or directory. */
-  group?: string;
-  /** Optional, NFS only. The file mode of the file or directory */
-  fileMode?: string;
-  /** Resizes a file to the specified size. If the specified byte value is less than the current size of the file, then all ranges above the specified byte value are cleared. */
-  fileContentLength?: number;
-}
-
 /** Contains response data for the setHttpHeaders operation. */
 export type FileSetHttpHeadersResponse = FileSetHttpHeadersHeaders;
-
-/** Optional parameters. */
-export interface FileSetMetadataOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A name-value pair to associate with a file storage object. */
-  metadata?: { [propertyName: string]: string };
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
 
 /** Contains response data for the setMetadata operation. */
 export type FileSetMetadataResponse = FileSetMetadataHeaders;
 
-/** Optional parameters. */
-export interface FileAcquireLeaseOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Specifies the duration of the lease, in seconds, or negative one (-1) for a lease that never expires. A non-infinite lease can be between 15 and 60 seconds. A lease duration cannot be changed using renew or change. */
-  duration?: number;
-  /** Proposed lease ID, in a GUID string format. The File service returns 400 (Invalid request) if the proposed lease ID is not in the correct format. See Guid Constructor (String) for a list of valid GUID string formats. */
-  proposedLeaseId?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
-
 /** Contains response data for the acquireLease operation. */
 export type FileAcquireLeaseResponse = FileAcquireLeaseHeaders;
-
-/** Optional parameters. */
-export interface FileReleaseLeaseOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
 
 /** Contains response data for the releaseLease operation. */
 export type FileReleaseLeaseResponse = FileReleaseLeaseHeaders;
 
-/** Optional parameters. */
-export interface FileChangeLeaseOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Proposed lease ID, in a GUID string format. The File service returns 400 (Invalid request) if the proposed lease ID is not in the correct format. See Guid Constructor (String) for a list of valid GUID string formats. */
-  proposedLeaseId?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
-
 /** Contains response data for the changeLease operation. */
 export type FileChangeLeaseResponse = FileChangeLeaseHeaders;
-
-/** Optional parameters. */
-export interface FileBreakLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
 
 /** Contains response data for the breakLease operation. */
 export type FileBreakLeaseResponse = FileBreakLeaseHeaders;
@@ -3029,240 +2430,32 @@ export interface FileUploadRangeOptionalParams extends OperationOptions {
 /** Contains response data for the uploadRange operation. */
 export type FileUploadRangeResponse = FileUploadRangeHeaders;
 
-/** Optional parameters. */
-export interface FileUploadRangeFromURLOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  sourceModifiedAccessConditions?: SourceModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** If true, the trailing dot will not be trimmed from the source URI. */
-  allowSourceTrailingDot?: boolean;
-  /** If the file last write time should be preserved or overwritten */
-  fileLastWrittenMode?: FileLastWrittenMode;
-  /** Bytes of source data in the specified range. */
-  sourceRange?: string;
-  /** Specify the crc64 calculated for the range of bytes that must be read from the copy source. */
-  sourceContentCrc64?: Uint8Array;
-  /** Only Bearer type is supported. Credentials should be a valid OAuth access token to copy source. */
-  copySourceAuthorization?: string;
-}
-
 /** Contains response data for the uploadRangeFromURL operation. */
 export type FileUploadRangeFromURLResponse = FileUploadRangeFromURLHeaders;
-
-/** Optional parameters. */
-export interface FileGetRangeListOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** Specifies the range of bytes over which to list ranges, inclusively. */
-  range?: string;
-  /** The previous snapshot parameter is an opaque DateTime value that, when present, specifies the previous snapshot. */
-  prevsharesnapshot?: string;
-  /** This header is allowed only when PrevShareSnapshot query parameter is set. Determines whether the changed ranges for a file that has been renamed or moved between the target snapshot (or the live file) and the previous snapshot should be listed. If the value is true, the valid changed ranges for the file will be returned. If the value is false, the operation will result in a failure with 409 (Conflict) response. The default value is false. */
-  supportRename?: boolean;
-}
 
 /** Contains response data for the getRangeList operation. */
 export type FileGetRangeListResponse = FileGetRangeListHeaders & ShareFileRangeList;
 
-/** Optional parameters. */
-export interface FileStartCopyOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  copyFileSmbInfo?: CopyFileSmbInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A name-value pair to associate with a file storage object. */
-  metadata?: { [propertyName: string]: string };
-  /** Optional. Available for version 2023-06-01 and later. Specifies the format in which the permission is returned. Acceptable values are SDDL or binary. If x-ms-file-permission-format is unspecified or explicitly set to SDDL, the permission is returned in SDDL format. If x-ms-file-permission-format is explicitly set to binary, the permission is returned as a base64 string representing the binary encoding of the permission */
-  filePermissionFormat?: FilePermissionFormat;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** If specified the permission (security descriptor) shall be set for the directory/file. This header can be used if Permission size is <= 8KB, else x-ms-file-permission-key header shall be used. Default value: Inherit. If SDDL is specified as input, it must have owner, group and dacl. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermission?: string;
-  /** Key of the permission to be set for the directory/file. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermissionKey?: string;
-  /** Optional, NFS only. The owner of the file or directory. */
-  owner?: string;
-  /** Optional, NFS only. The owning group of the file or directory. */
-  group?: string;
-  /** Optional, NFS only. The file mode of the file or directory */
-  fileMode?: string;
-  /** If true, the trailing dot will not be trimmed from the source URI. */
-  allowSourceTrailingDot?: boolean;
-  /** NFS only. Applicable only when the copy source is a File. Determines the copy behavior of the mode bits of the file. source: The mode on the destination file is copied from the source file. override: The mode on the destination file is determined via the x-ms-mode header. */
-  fileModeCopyMode?: ModeCopyMode;
-  /** NFS only. Determines the copy behavior of the owner user identifier (UID) and group identifier (GID) of the file. source: The owner user identifier (UID) and group identifier (GID) on the destination file is copied from the source file. override: The owner user identifier (UID) and group identifier (GID) on the destination file is determined via the x-ms-owner and x-ms-group  headers. */
-  fileOwnerCopyMode?: OwnerCopyMode;
-}
-
 /** Contains response data for the startCopy operation. */
 export type FileStartCopyResponse = FileStartCopyHeaders;
-
-/** Optional parameters. */
-export interface FileAbortCopyOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
 
 /** Contains response data for the abortCopy operation. */
 export type FileAbortCopyResponse = FileAbortCopyHeaders;
 
-/** Optional parameters. */
-export interface FileListHandlesOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A string value that identifies the portion of the list to be returned with the next list operation. The operation returns a marker value within the response body if the list returned was not complete. The marker value may then be used in a subsequent call to request the next set of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of entries to return. If the request does not specify maxresults, or specifies a value greater than 5,000, the server will return up to 5,000 items. */
-  maxResults?: number;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
-
 /** Contains response data for the listHandles operation. */
 export type FileListHandlesResponse = FileListHandlesHeaders & ListHandlesResponse;
-
-/** Optional parameters. */
-export interface FileForceCloseHandlesOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A string value that identifies the portion of the list to be returned with the next list operation. The operation returns a marker value within the response body if the list returned was not complete. The marker value may then be used in a subsequent call to request the next set of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-}
 
 /** Contains response data for the forceCloseHandles operation. */
 export type FileForceCloseHandlesResponse = FileForceCloseHandlesHeaders;
 
-/** Optional parameters. */
-export interface FileRenameOptionalParams extends OperationOptions {
-  /** Parameter group */
-  sourceLeaseAccessConditions?: SourceLeaseAccessConditions;
-  /** Parameter group */
-  destinationLeaseAccessConditions?: DestinationLeaseAccessConditions;
-  /** Parameter group */
-  copyFileSmbInfo?: CopyFileSmbInfo;
-  /** Parameter group */
-  fileHttpHeaders?: FileHttpHeaders;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** A name-value pair to associate with a file storage object. */
-  metadata?: { [propertyName: string]: string };
-  /** Optional. Available for version 2023-06-01 and later. Specifies the format in which the permission is returned. Acceptable values are SDDL or binary. If x-ms-file-permission-format is unspecified or explicitly set to SDDL, the permission is returned in SDDL format. If x-ms-file-permission-format is explicitly set to binary, the permission is returned as a base64 string representing the binary encoding of the permission */
-  filePermissionFormat?: FilePermissionFormat;
-  /** If true, the trailing dot will not be trimmed from the target URI. */
-  allowTrailingDot?: boolean;
-  /** If specified the permission (security descriptor) shall be set for the directory/file. This header can be used if Permission size is <= 8KB, else x-ms-file-permission-key header shall be used. Default value: Inherit. If SDDL is specified as input, it must have owner, group and dacl. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermission?: string;
-  /** Key of the permission to be set for the directory/file. Note: Only one of the x-ms-file-permission or x-ms-file-permission-key should be specified. */
-  filePermissionKey?: string;
-  /** Optional. A boolean value for if the destination file already exists, whether this request will overwrite the file or not. If true, the rename will succeed and will overwrite the destination file. If not provided or if false and the destination file does exist, the request will not overwrite the destination file. If provided and the destination file doesn’t exist, the rename will succeed. Note: This value does not override the x-ms-file-copy-ignore-read-only header value. */
-  replaceIfExists?: boolean;
-  /** Optional. A boolean value that specifies whether the ReadOnly attribute on a preexisting destination file should be respected. If true, the rename will succeed, otherwise, a previous file at the destination with the ReadOnly attribute set will cause the rename to fail. */
-  ignoreReadOnly?: boolean;
-  /** If true, the trailing dot will not be trimmed from the source URI. */
-  allowSourceTrailingDot?: boolean;
-}
-
 /** Contains response data for the rename operation. */
 export type FileRenameResponse = FileRenameHeaders;
-
-/** Optional parameters. */
-export interface FileCreateSymbolicLinkOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** A name-value pair to associate with a file storage object. */
-  metadata?: { [propertyName: string]: string };
-  /** Creation time for the file/directory. Default value: Now. */
-  fileCreatedOn?: string;
-  /** Last write time for the file/directory. Default value: Now. */
-  fileLastWriteOn?: string;
-  /** Optional, NFS only. The owner of the file or directory. */
-  owner?: string;
-  /** Optional, NFS only. The owning group of the file or directory. */
-  group?: string;
-}
 
 /** Contains response data for the createSymbolicLink operation. */
 export type FileCreateSymbolicLinkResponse = FileCreateSymbolicLinkHeaders;
 
-/** Optional parameters. */
-export interface FileGetSymbolicLinkOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the share snapshot to query. */
-  shareSnapshot?: string;
-}
-
 /** Contains response data for the getSymbolicLink operation. */
 export type FileGetSymbolicLinkResponse = FileGetSymbolicLinkHeaders;
 
-/** Optional parameters. */
-export interface FileCreateHardLinkOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations">Setting Timeouts for File Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Valid value is backup */
-  fileRequestIntent?: ShareTokenIntent;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the createHardLink operation. */
 export type FileCreateHardLinkResponse = FileCreateHardLinkHeaders;
-
-/** Optional parameters. */
-export interface StorageClientOptionalParams extends ExtendedServiceClientOptions {
-  /** Specifies the version of the operation to use for this request. */
-  version?: string;
-  /** Only update is supported: - Update: Writes the bytes downloaded from the source url into the specified range. */
-  fileRangeWriteFromUrl?: string;
-  /** Overrides client endpoint. */
-  endpoint?: string;
-}
