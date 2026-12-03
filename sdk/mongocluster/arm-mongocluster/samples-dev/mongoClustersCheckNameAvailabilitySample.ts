@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to check if DocumentDB cluster name is available for use.
  *
  * @summary check if DocumentDB cluster name is available for use.
- * x-ms-original-file: 2026-09-01/MongoClusters_NameAvailability.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_NameAvailability.json
  */
 async function checksAndConfirmsTheDocumentDBClusterNameIsAvailableForUse(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -25,7 +25,7 @@ async function checksAndConfirmsTheDocumentDBClusterNameIsAvailableForUse(): Pro
  * This sample demonstrates how to check if DocumentDB cluster name is available for use.
  *
  * @summary check if DocumentDB cluster name is available for use.
- * x-ms-original-file: 2026-09-01/MongoClusters_NameAvailability_AlreadyExists.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_NameAvailability_AlreadyExists.json
  */
 async function checksAndReturnsThatTheDocumentDBClusterNameIsAlreadyInUse(): Promise<void> {
   const credential = new DefaultAzureCredential();
