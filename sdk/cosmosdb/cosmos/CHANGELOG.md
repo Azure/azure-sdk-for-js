@@ -8,6 +8,7 @@
 
 ### Bugs Fixed
 
+- Fixed cross-partition queries omitting results when an inclusive query range ends at a partition boundary, including `IN` queries where a partition key's effective partition key equals the boundary. [#40983](https://github.com/Azure/azure-sdk-for-js/pull/40983)
 - Fixed hybrid search reciprocal rank fusion (RRF) results being ranked incorrectly when component scores are tied. Each result now receives a unique ordinal rank, with deterministic tie-breaking based on the decoded document ID portion of `_rid`. [#40450](https://github.com/Azure/azure-sdk-for-js/pull/40450)
 
 ### Other Changes
