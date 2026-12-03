@@ -94,6 +94,7 @@ describe("November preview sample workflows", { timeout: 720_000 }, () => {
   it("runs automatic country hints and retrieves a newly indexed facet after its TTL", async () => {
     await runRecordedSample("queryHintsAutoConfiguration", recorder, {
       QUERY_HINT_REFRESH: "true",
+      AZURE_OPENAI_API_KEY: "",
     });
   });
 
