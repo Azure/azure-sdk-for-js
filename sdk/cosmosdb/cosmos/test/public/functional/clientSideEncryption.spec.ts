@@ -181,6 +181,15 @@ describe("ClientSideEncryption", () => {
     let policy: ClientEncryptionPolicy = {
       includedPaths: [path],
     };
+    const created = await database.containers.createIfNotExists({
+      id: randomUUID(),
+      clientEncryptionPolicy: policy,
+    });
+    assert.strictEqual(
+      (await created.container.read()).resource.clientEncryptionPolicy.policyFormatVersion,
+      3,
+    );
+    policy = { includedPaths: [path], policyFormatVersion: 1 };
     try {
       await database.containers.createIfNotExists({
         id: randomUUID(),

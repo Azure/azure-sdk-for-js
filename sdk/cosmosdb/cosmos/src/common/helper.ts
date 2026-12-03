@@ -3,6 +3,7 @@
 import type { CosmosClientOptions } from "../CosmosClientOptions.js";
 import type { PartitionKeyDefinition } from "../documents/index.js";
 import type { ClientEncryptionPolicy } from "../encryption/ClientEncryptionPolicy.js";
+import { usesAuthenticatedTypes } from "../encryption/ClientEncryptionPolicy.js";
 import type { Serializer } from "../encryption/Serializers/index.js";
 import {
   NumberSerializer,
@@ -466,10 +467,7 @@ export function validateClientEncryptionPolicy(
   clientEncryptionPolicy: ClientEncryptionPolicy,
   partitionKey: PartitionKeyDefinition,
 ) {
-  const policyFormatVersion = clientEncryptionPolicy.policyFormatVersion;
-  if (policyFormatVersion < 1 || policyFormatVersion > 2) {
-    throw new ErrorResponse("Supported versions of client encryption policy are 1 and 2.");
-  }
+  usesAuthenticatedTypes(clientEncryptionPolicy.policyFormatVersion);
   const paths = new Set<string>();
   // checks for duplicate paths and validates the path format and clientEncryptionKeyId
   for (const includedPath of clientEncryptionPolicy.includedPaths) {
@@ -529,13 +527,12 @@ export function validateClientEncryptionPolicy(
       }
     }
   }
-  // Ensures that the policy format version is 2 if id or partition key paths are encrypted.
   if (
     (isPartitionKeyEncrypted || isIdEncrypted) &&
     clientEncryptionPolicy.policyFormatVersion === 1
   ) {
     throw new ErrorResponse(
-      "Encryption of partition key or id is only supported with policy format version 2.",
+      "Encryption of partition key or id is only supported with policy format version 2 or 3.",
     );
   }
 }

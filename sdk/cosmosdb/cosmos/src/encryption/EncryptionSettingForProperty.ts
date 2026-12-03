@@ -20,7 +20,10 @@ export class EncryptionSettingForProperty {
   // encryption algorithm - AEAD_AES_256_CBC_HMAC_SHA256
   encryptionAlgorithm: EncryptionAlgorithm;
 
-  constructor(clientEncryptionIncludedPath: ClientEncryptionIncludedPath) {
+  constructor(
+    clientEncryptionIncludedPath: ClientEncryptionIncludedPath,
+    readonly authenticateType: boolean,
+  ) {
     this.encryptionKeyId = clientEncryptionIncludedPath.clientEncryptionKeyId;
     this.encryptionType = clientEncryptionIncludedPath.encryptionType;
     this.encryptionAlgorithm = clientEncryptionIncludedPath.encryptionAlgorithm;

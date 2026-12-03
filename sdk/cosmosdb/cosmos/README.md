@@ -859,6 +859,8 @@ try {
 Currently the features below are **not supported**. For alternatives options, check the **Workarounds** section below.
 
 - Client-side encryption is currently not supported in browser environment.
+- New containers created with a client encryption policy default to `policyFormatVersion` 3, which authenticates encrypted value types. Set the version explicitly to `1` or `2` to use the legacy format. Existing containers keep their policy.
+- To change the policy for existing data, follow [Migrate an encrypted container](https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/cosmosdb/cosmos/encryption-policy-migration.md).
 
 ### Data Plane Limitations:
 

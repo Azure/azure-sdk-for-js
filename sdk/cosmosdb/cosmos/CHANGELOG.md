@@ -4,6 +4,8 @@
 
 ### Features Added
 
+- Added client encryption policy version 3 as the default for new encrypted containers. [PR 40955](https://github.com/Azure/azure-sdk-for-js/pull/40955)
+
 ### Breaking Changes
 
 ### Bugs Fixed

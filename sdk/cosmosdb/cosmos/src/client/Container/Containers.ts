@@ -216,10 +216,11 @@ export class Containers {
       };
     }
 
-    if (this.clientContext.enableEncryption && body.clientEncryptionPolicy) {
-      body.clientEncryptionPolicy.policyFormatVersion =
-        body.clientEncryptionPolicy.policyFormatVersion ?? 1;
-      validateClientEncryptionPolicy(body.clientEncryptionPolicy, body.partitionKey);
+    if (body.clientEncryptionPolicy) {
+      body.clientEncryptionPolicy.policyFormatVersion ??= 3;
+      if (this.clientContext.enableEncryption) {
+        validateClientEncryptionPolicy(body.clientEncryptionPolicy, body.partitionKey);
+      }
     }
     const response = await this.clientContext.create<ContainerRequest, ContainerDefinition>({
       body,

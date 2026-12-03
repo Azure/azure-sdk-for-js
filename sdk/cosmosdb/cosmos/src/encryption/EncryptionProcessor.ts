@@ -193,7 +193,10 @@ export class EncryptionProcessor {
     const [typeMarker, serializer] = createSerializer(valueToEncrypt, type);
     const plainText = serializer.serialize(valueToEncrypt);
     const encryptionAlgorithm = await this.buildEncryptionAlgorithm(propertySetting);
-    const cipherText = encryptionAlgorithm.encrypt(plainText);
+    const cipherText = encryptionAlgorithm.encrypt(
+      plainText,
+      propertySetting.authenticateType ? typeMarker : undefined,
+    );
     if (isValueId) {
       if (typeof valueToEncrypt !== "string") {
         throw new ErrorResponse("The id should be of string type.");
@@ -286,12 +289,16 @@ export class EncryptionProcessor {
     const cipherText = Buffer.from(cipherTextWithTypeMarker.slice(1));
 
     const encryptionAlgorithm = await this.buildEncryptionAlgorithm(propertySetting);
-    const plainText = encryptionAlgorithm.decrypt(cipherText);
+    const typeMarker = cipherTextWithTypeMarker[0] as TypeMarker;
+    const plainText = encryptionAlgorithm.decrypt(
+      cipherText,
+      propertySetting.authenticateType ? typeMarker : undefined,
+    );
     if (plainText === null) {
       throw new ErrorResponse("returned null plain text");
     }
 
-    const serializer = createDeserializer(cipherTextWithTypeMarker[0] as TypeMarker);
+    const serializer = createDeserializer(typeMarker);
     return serializer.deserialize(plainText);
   }
 
@@ -316,7 +323,7 @@ export class EncryptionProcessor {
         const partitionKeyPaths = response.result.partitionKey.paths;
         const updatedEncryptionSetting =
           await this.encryptionManager.encryptionSettingsCache.create(
-            key,
+            `${this.database._rid}/${containerRid}`,
             containerRid,
             partitionKeyPaths,
             clientEncryptionPolicy,

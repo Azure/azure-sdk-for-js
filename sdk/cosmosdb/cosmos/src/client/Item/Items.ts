@@ -232,16 +232,18 @@ export class Items {
     queryBuilder: EncryptionQueryBuilder,
     options: FeedOptions = {},
   ): Promise<QueryIterator<ItemDefinition>> {
+    if (this.clientContext.enableEncryption) {
+      await this.container.checkAndInitializeEncryption();
+    }
     const encryptionSqlQuerySpec = queryBuilder.toEncryptionSqlQuerySpec();
     const sqlQuerySpec = await this.buildSqlQuerySpec(encryptionSqlQuerySpec);
-    if (this.clientContext.enableEncryption && options.partitionKey) {
-      await this.container.checkAndInitializeEncryption();
+    if (this.clientContext.enableEncryption && options.partitionKey !== undefined) {
       const { partitionKeyList, encryptedCount } =
         await this.container.encryptionProcessor.getEncryptedPartitionKeyValue([
           options.partitionKey,
         ] as PartitionKeyInternal);
       if (encryptedCount > 0) {
-        options.partitionKey = partitionKeyList[0];
+        options = { ...options, partitionKey: partitionKeyList[0] };
       }
     }
     const iterator = this.query<ItemDefinition>(sqlQuerySpec, options);
