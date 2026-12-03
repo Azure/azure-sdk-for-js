@@ -18252,7 +18252,7 @@ importers:
         specifier: ^1.0.0
         version: link:../../core/logger
       '@opentelemetry/api':
-        specifier: '>=1.10.0 <1.11.0'
+        specifier: ^1.10.0
         version: 1.10.0
       '@opentelemetry/core':
         specifier: ^3.0.0

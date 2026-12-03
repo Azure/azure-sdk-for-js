@@ -141,7 +141,7 @@ describe("OpenTelemetryInstrumenter", () => {
       it("passes attributes to started span", () => {
         const spanAttributes = {
           attr1: "val1",
-          attr2: "val2",
+          attr2: { nested: "val2" },
         };
         const { span } = instrumenter.startSpan("test", {
           spanAttributes,
@@ -187,7 +187,7 @@ describe("OpenTelemetryInstrumenter", () => {
             {
               tracingContext: linkedSpanContext,
               attributes: {
-                attr1: "value1",
+                attr1: { nested: "value1" },
               },
             },
           ],
@@ -195,7 +195,7 @@ describe("OpenTelemetryInstrumenter", () => {
 
         const links = unwrap(span).links;
         assert.equal(links.length, 1);
-        assert.deepEqual(links[0].attributes, { attr1: "value1" });
+        assert.deepEqual(links[0].attributes, { attr1: { nested: "value1" } });
         assert.deepEqual(links[0].context, trace.getSpan(linkedSpanContext)?.spanContext());
       });
 

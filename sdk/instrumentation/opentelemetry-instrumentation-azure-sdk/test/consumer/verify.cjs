@@ -50,6 +50,7 @@ try {
       2,
     ),
   );
+  copyFileSync(resolve(packageRoot, "../../../.npmrc"), join(directory, ".npmrc"));
   const diagnostic = process.argv.includes("--diagnostic-nonstrict");
   if (diagnostic) {
     console.warn("Diagnostic only: peer validation disabled to isolate baseline runtime behavior");
@@ -60,7 +61,6 @@ try {
       "install",
       diagnostic ? "--strict-peer-dependencies=false" : "--strict-peer-dependencies",
       "--ignore-scripts",
-      "--registry=https://registry.npmjs.org",
     ],
     {
       cwd: directory,
