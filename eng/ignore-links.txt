@@ -186,3 +186,5 @@ https://learn.microsoft.com/javascript/api/@azure/provisioning-servicebus?view=a
 https://www.npmjs.com/package/@azure/provisioning-servicebus
 https://learn.microsoft.com/javascript/api/@azure/arm-saas?view=azure-node-preview
 https://www.npmjs.com/package/@azure/arm-saas
+https://learn.microsoft.com/javascript/api/@azure/arm-marketplacesaas?view=azure-node-preview
+https://www.npmjs.com/package/@azure/arm-marketplacesaas
