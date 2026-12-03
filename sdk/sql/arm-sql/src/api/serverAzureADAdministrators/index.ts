@@ -1,8 +1,10 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-export { listByServer, $delete, createOrUpdate, get } from "./operations.js";
+export { disable, enable, listByServer, $delete, createOrUpdate, get } from "./operations.js";
 export type {
+  ServerAzureADAdministratorsDisableOptionalParams,
+  ServerAzureADAdministratorsEnableOptionalParams,
   ServerAzureADAdministratorsListByServerOptionalParams,
   ServerAzureADAdministratorsDeleteOptionalParams,
   ServerAzureADAdministratorsCreateOrUpdateOptionalParams,

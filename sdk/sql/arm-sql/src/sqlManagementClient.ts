@@ -63,6 +63,8 @@ import type { DeletedServersOperations } from "./classic/deletedServers/index.js
 import { _getDeletedServersOperations } from "./classic/deletedServers/index.js";
 import type { DistributedAvailabilityGroupsOperations } from "./classic/distributedAvailabilityGroups/index.js";
 import { _getDistributedAvailabilityGroupsOperations } from "./classic/distributedAvailabilityGroups/index.js";
+import type { DistributedAvailabilityGroupsDatabaseOperationsOperations } from "./classic/distributedAvailabilityGroupsDatabaseOperations/index.js";
+import { _getDistributedAvailabilityGroupsDatabaseOperationsOperations } from "./classic/distributedAvailabilityGroupsDatabaseOperations/index.js";
 import type { ElasticPoolOperationsOperations } from "./classic/elasticPoolOperations/index.js";
 import { _getElasticPoolOperationsOperations } from "./classic/elasticPoolOperations/index.js";
 import type { ElasticPoolsOperations } from "./classic/elasticPools/index.js";
@@ -127,6 +129,8 @@ import type { ManagedDatabaseAdvancedThreatProtectionSettingsOperations } from "
 import { _getManagedDatabaseAdvancedThreatProtectionSettingsOperations } from "./classic/managedDatabaseAdvancedThreatProtectionSettings/index.js";
 import type { ManagedDatabaseColumnsOperations } from "./classic/managedDatabaseColumns/index.js";
 import { _getManagedDatabaseColumnsOperations } from "./classic/managedDatabaseColumns/index.js";
+import type { ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesOperations } from "./classic/managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies/index.js";
+import { _getManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesOperations } from "./classic/managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies/index.js";
 import type { ManagedDatabaseMoveOperationsOperations } from "./classic/managedDatabaseMoveOperations/index.js";
 import { _getManagedDatabaseMoveOperationsOperations } from "./classic/managedDatabaseMoveOperations/index.js";
 import type { ManagedDatabaseQueriesOperations } from "./classic/managedDatabaseQueries/index.js";
@@ -167,6 +171,8 @@ import type { ManagedInstanceEncryptionProtectorsOperations } from "./classic/ma
 import { _getManagedInstanceEncryptionProtectorsOperations } from "./classic/managedInstanceEncryptionProtectors/index.js";
 import type { ManagedInstanceKeysOperations } from "./classic/managedInstanceKeys/index.js";
 import { _getManagedInstanceKeysOperations } from "./classic/managedInstanceKeys/index.js";
+import type { ManagedInstanceLongTermRetentionBackupsOperations } from "./classic/managedInstanceLongTermRetentionBackups/index.js";
+import { _getManagedInstanceLongTermRetentionBackupsOperations } from "./classic/managedInstanceLongTermRetentionBackups/index.js";
 import type { ManagedInstanceLongTermRetentionPoliciesOperations } from "./classic/managedInstanceLongTermRetentionPolicies/index.js";
 import { _getManagedInstanceLongTermRetentionPoliciesOperations } from "./classic/managedInstanceLongTermRetentionPolicies/index.js";
 import type { ManagedInstanceOperationsOperations } from "./classic/managedInstanceOperations/index.js";
@@ -175,6 +181,8 @@ import type { ManagedInstancePrivateEndpointConnectionsOperations } from "./clas
 import { _getManagedInstancePrivateEndpointConnectionsOperations } from "./classic/managedInstancePrivateEndpointConnections/index.js";
 import type { ManagedInstancePrivateLinkResourcesOperations } from "./classic/managedInstancePrivateLinkResources/index.js";
 import { _getManagedInstancePrivateLinkResourcesOperations } from "./classic/managedInstancePrivateLinkResources/index.js";
+import type { ManagedInstanceServerProtectionSettingsOperations } from "./classic/managedInstanceServerProtectionSettings/index.js";
+import { _getManagedInstanceServerProtectionSettingsOperations } from "./classic/managedInstanceServerProtectionSettings/index.js";
 import type { ManagedInstanceTdeCertificatesOperations } from "./classic/managedInstanceTdeCertificates/index.js";
 import { _getManagedInstanceTdeCertificatesOperations } from "./classic/managedInstanceTdeCertificates/index.js";
 import type { ManagedInstanceVulnerabilityAssessmentsOperations } from "./classic/managedInstanceVulnerabilityAssessments/index.js";
@@ -199,6 +207,10 @@ import type { PrivateEndpointConnectionsOperations } from "./classic/privateEndp
 import { _getPrivateEndpointConnectionsOperations } from "./classic/privateEndpointConnections/index.js";
 import type { PrivateLinkResourcesOperations } from "./classic/privateLinkResources/index.js";
 import { _getPrivateLinkResourcesOperations } from "./classic/privateLinkResources/index.js";
+import type { ReaderEndpointsOperations } from "./classic/readerEndpoints/index.js";
+import { _getReaderEndpointsOperations } from "./classic/readerEndpoints/index.js";
+import type { ReaderEndpointsListOperations } from "./classic/readerEndpointsList/index.js";
+import { _getReaderEndpointsListOperations } from "./classic/readerEndpointsList/index.js";
 import type { RecommendedSensitivityLabelsOperations } from "./classic/recommendedSensitivityLabels/index.js";
 import { _getRecommendedSensitivityLabelsOperations } from "./classic/recommendedSensitivityLabels/index.js";
 import type { RecoverableDatabasesOperations } from "./classic/recoverableDatabases/index.js";
@@ -211,6 +223,10 @@ import type { RestorableDroppedDatabasesOperations } from "./classic/restorableD
 import { _getRestorableDroppedDatabasesOperations } from "./classic/restorableDroppedDatabases/index.js";
 import type { RestorableDroppedManagedDatabasesOperations } from "./classic/restorableDroppedManagedDatabases/index.js";
 import { _getRestorableDroppedManagedDatabasesOperations } from "./classic/restorableDroppedManagedDatabases/index.js";
+import type { RestorableDroppedManagedDatabasesFromDroppedManagedInstanceOperations } from "./classic/restorableDroppedManagedDatabasesFromDroppedManagedInstance/index.js";
+import { _getRestorableDroppedManagedDatabasesFromDroppedManagedInstanceOperations } from "./classic/restorableDroppedManagedDatabasesFromDroppedManagedInstance/index.js";
+import type { RestorableDroppedManagedInstancesByLocationOperations } from "./classic/restorableDroppedManagedInstancesByLocation/index.js";
+import { _getRestorableDroppedManagedInstancesByLocationOperations } from "./classic/restorableDroppedManagedInstancesByLocation/index.js";
 import type { RestorePointsOperations } from "./classic/restorePoints/index.js";
 import { _getRestorePointsOperations } from "./classic/restorePoints/index.js";
 import type { SensitivityLabelsOperations } from "./classic/sensitivityLabels/index.js";
@@ -239,6 +255,8 @@ import type { ServerKeysOperations } from "./classic/serverKeys/index.js";
 import { _getServerKeysOperations } from "./classic/serverKeys/index.js";
 import type { ServerOperationsOperations } from "./classic/serverOperations/index.js";
 import { _getServerOperationsOperations } from "./classic/serverOperations/index.js";
+import type { ServerProtectionSettingsOperations } from "./classic/serverProtectionSettings/index.js";
+import { _getServerProtectionSettingsOperations } from "./classic/serverProtectionSettings/index.js";
 import type { ServerSecurityAlertPoliciesOperations } from "./classic/serverSecurityAlertPolicies/index.js";
 import { _getServerSecurityAlertPoliciesOperations } from "./classic/serverSecurityAlertPolicies/index.js";
 import type { ServerTrustCertificatesOperations } from "./classic/serverTrustCertificates/index.js";
@@ -287,6 +305,12 @@ import type { TdeCertificatesOperations } from "./classic/tdeCertificates/index.
 import { _getTdeCertificatesOperations } from "./classic/tdeCertificates/index.js";
 import type { TimeZonesOperations } from "./classic/timeZones/index.js";
 import { _getTimeZonesOperations } from "./classic/timeZones/index.js";
+import type { TopQueriesOperations } from "./classic/topQueries/index.js";
+import { _getTopQueriesOperations } from "./classic/topQueries/index.js";
+import type { TopQueriesQueryTextOperations } from "./classic/topQueriesQueryText/index.js";
+import { _getTopQueriesQueryTextOperations } from "./classic/topQueriesQueryText/index.js";
+import type { TopQueryStatisticsOperations } from "./classic/topQueryStatistics/index.js";
+import { _getTopQueryStatisticsOperations } from "./classic/topQueryStatistics/index.js";
 import type { TransparentDataEncryptionsOperations } from "./classic/transparentDataEncryptions/index.js";
 import { _getTransparentDataEncryptionsOperations } from "./classic/transparentDataEncryptions/index.js";
 import type { UsagesOperations } from "./classic/usages/index.js";
@@ -400,6 +424,7 @@ export class SqlManagementClient {
     this.tdeCertificates = _getTdeCertificatesOperations(this._client);
     this.serverUsages = _getServerUsagesOperations(this._client);
     this.serverOperations = _getServerOperationsOperations(this._client);
+    this.topQueries = _getTopQueriesOperations(this._client);
     this.synapseLinkWorkspaces = _getSynapseLinkWorkspacesOperations(this._client);
     this.recommendedSensitivityLabels = _getRecommendedSensitivityLabelsOperations(this._client);
     this.databaseUsages = _getDatabaseUsagesOperations(this._client);
@@ -425,6 +450,7 @@ export class SqlManagementClient {
     );
     this.serverTrustCertificates = _getServerTrustCertificatesOperations(this._client);
     this.serverSecurityAlertPolicies = _getServerSecurityAlertPoliciesOperations(this._client);
+    this.serverProtectionSettings = _getServerProtectionSettingsOperations(this._client);
     this.serverKeys = _getServerKeysOperations(this._client);
     this.serverDnsAliases = _getServerDnsAliasesOperations(this._client);
     this.serverDevOpsAuditSettings = _getServerDevOpsAuditSettingsOperations(this._client);
@@ -434,9 +460,6 @@ export class SqlManagementClient {
       this._client,
     );
     this.serverAzureADAdministrators = _getServerAzureADAdministratorsOperations(this._client);
-    this.restorableDroppedManagedDatabases = _getRestorableDroppedManagedDatabasesOperations(
-      this._client,
-    );
     this.restorableDroppedDatabases = _getRestorableDroppedDatabasesOperations(this._client);
     this.recoverableManagedDatabases = _getRecoverableManagedDatabasesOperations(this._client);
     this.recoverableDatabases = _getRecoverableDatabasesOperations(this._client);
@@ -451,6 +474,8 @@ export class SqlManagementClient {
     this.managedServerDnsAliases = _getManagedServerDnsAliasesOperations(this._client);
     this.managedInstanceVulnerabilityAssessments =
       _getManagedInstanceVulnerabilityAssessmentsOperations(this._client);
+    this.managedInstanceServerProtectionSettings =
+      _getManagedInstanceServerProtectionSettingsOperations(this._client);
     this.managedInstancePrivateEndpointConnections =
       _getManagedInstancePrivateEndpointConnectionsOperations(this._client);
     this.managedInstanceOperations = _getManagedInstanceOperationsOperations(this._client);
@@ -467,11 +492,24 @@ export class SqlManagementClient {
     this.managedDatabaseSecurityAlertPolicies = _getManagedDatabaseSecurityAlertPoliciesOperations(
       this._client,
     );
+    this.restorableDroppedManagedInstancesByLocation =
+      _getRestorableDroppedManagedInstancesByLocationOperations(this._client);
+    this.restorableDroppedManagedDatabases = _getRestorableDroppedManagedDatabasesOperations(
+      this._client,
+    );
+    this.restorableDroppedManagedDatabasesFromDroppedManagedInstance =
+      _getRestorableDroppedManagedDatabasesFromDroppedManagedInstanceOperations(this._client);
+    this.managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies =
+      _getManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesOperations(
+        this._client,
+      );
     this.managedRestorableDroppedDatabaseBackupShortTermRetentionPolicies =
       _getManagedRestorableDroppedDatabaseBackupShortTermRetentionPoliciesOperations(this._client);
     this.managedBackupShortTermRetentionPolicies =
       _getManagedBackupShortTermRetentionPoliciesOperations(this._client);
     this.longTermRetentionPolicies = _getLongTermRetentionPoliciesOperations(this._client);
+    this.managedInstanceLongTermRetentionBackups =
+      _getManagedInstanceLongTermRetentionBackupsOperations(this._client);
     this.longTermRetentionManagedInstanceBackups =
       _getLongTermRetentionManagedInstanceBackupsOperations(this._client);
     this.longTermRetentionBackups = _getLongTermRetentionBackupsOperations(this._client);
@@ -490,10 +528,14 @@ export class SqlManagementClient {
     this.instancePoolOperations = _getInstancePoolOperationsOperations(this._client);
     this.instanceFailoverGroups = _getInstanceFailoverGroupsOperations(this._client);
     this.geoBackupPolicies = _getGeoBackupPoliciesOperations(this._client);
+    this.readerEndpointsList = _getReaderEndpointsListOperations(this._client);
+    this.readerEndpoints = _getReaderEndpointsOperations(this._client);
     this.failoverGroups = _getFailoverGroupsOperations(this._client);
     this.endpointCertificates = _getEndpointCertificatesOperations(this._client);
     this.encryptionProtectors = _getEncryptionProtectorsOperations(this._client);
     this.elasticPools = _getElasticPoolsOperations(this._client);
+    this.distributedAvailabilityGroupsDatabaseOperations =
+      _getDistributedAvailabilityGroupsDatabaseOperationsOperations(this._client);
     this.managedInstances = _getManagedInstancesOperations(this._client);
     this.serverTrustGroups = _getServerTrustGroupsOperations(this._client);
     this.managedDatabases = _getManagedDatabasesOperations(this._client);
@@ -548,6 +590,8 @@ export class SqlManagementClient {
     this.servers = _getServersOperations(this._client);
     this.replicationLinks = _getReplicationLinksOperations(this._client);
     this.firewallRules = _getFirewallRulesOperations(this._client);
+    this.topQueriesQueryText = _getTopQueriesQueryTextOperations(this._client);
+    this.topQueryStatistics = _getTopQueryStatisticsOperations(this._client);
     this.databases = _getDatabasesOperations(this._client);
     this.sensitivityLabels = _getSensitivityLabelsOperations(this._client);
     this.restorePoints = _getRestorePointsOperations(this._client);
@@ -636,6 +680,8 @@ export class SqlManagementClient {
   public readonly serverUsages: ServerUsagesOperations;
   /** The operation groups for serverOperations */
   public readonly serverOperations: ServerOperationsOperations;
+  /** The operation groups for topQueries */
+  public readonly topQueries: TopQueriesOperations;
   /** The operation groups for synapseLinkWorkspaces */
   public readonly synapseLinkWorkspaces: SynapseLinkWorkspacesOperations;
   /** The operation groups for recommendedSensitivityLabels */
@@ -674,6 +720,8 @@ export class SqlManagementClient {
   public readonly serverTrustCertificates: ServerTrustCertificatesOperations;
   /** The operation groups for serverSecurityAlertPolicies */
   public readonly serverSecurityAlertPolicies: ServerSecurityAlertPoliciesOperations;
+  /** The operation groups for serverProtectionSettings */
+  public readonly serverProtectionSettings: ServerProtectionSettingsOperations;
   /** The operation groups for serverKeys */
   public readonly serverKeys: ServerKeysOperations;
   /** The operation groups for serverDnsAliases */
@@ -688,8 +736,6 @@ export class SqlManagementClient {
   public readonly serverAzureADOnlyAuthentications: ServerAzureADOnlyAuthenticationsOperations;
   /** The operation groups for serverAzureADAdministrators */
   public readonly serverAzureADAdministrators: ServerAzureADAdministratorsOperations;
-  /** The operation groups for restorableDroppedManagedDatabases */
-  public readonly restorableDroppedManagedDatabases: RestorableDroppedManagedDatabasesOperations;
   /** The operation groups for restorableDroppedDatabases */
   public readonly restorableDroppedDatabases: RestorableDroppedDatabasesOperations;
   /** The operation groups for recoverableManagedDatabases */
@@ -710,6 +756,8 @@ export class SqlManagementClient {
   public readonly managedServerDnsAliases: ManagedServerDnsAliasesOperations;
   /** The operation groups for managedInstanceVulnerabilityAssessments */
   public readonly managedInstanceVulnerabilityAssessments: ManagedInstanceVulnerabilityAssessmentsOperations;
+  /** The operation groups for managedInstanceServerProtectionSettings */
+  public readonly managedInstanceServerProtectionSettings: ManagedInstanceServerProtectionSettingsOperations;
   /** The operation groups for managedInstancePrivateEndpointConnections */
   public readonly managedInstancePrivateEndpointConnections: ManagedInstancePrivateEndpointConnectionsOperations;
   /** The operation groups for managedInstanceOperations */
@@ -728,12 +776,22 @@ export class SqlManagementClient {
   public readonly managedInstanceAdministrators: ManagedInstanceAdministratorsOperations;
   /** The operation groups for managedDatabaseSecurityAlertPolicies */
   public readonly managedDatabaseSecurityAlertPolicies: ManagedDatabaseSecurityAlertPoliciesOperations;
+  /** The operation groups for restorableDroppedManagedInstancesByLocation */
+  public readonly restorableDroppedManagedInstancesByLocation: RestorableDroppedManagedInstancesByLocationOperations;
+  /** The operation groups for restorableDroppedManagedDatabases */
+  public readonly restorableDroppedManagedDatabases: RestorableDroppedManagedDatabasesOperations;
+  /** The operation groups for restorableDroppedManagedDatabasesFromDroppedManagedInstance */
+  public readonly restorableDroppedManagedDatabasesFromDroppedManagedInstance: RestorableDroppedManagedDatabasesFromDroppedManagedInstanceOperations;
+  /** The operation groups for managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies */
+  public readonly managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies: ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesOperations;
   /** The operation groups for managedRestorableDroppedDatabaseBackupShortTermRetentionPolicies */
   public readonly managedRestorableDroppedDatabaseBackupShortTermRetentionPolicies: ManagedRestorableDroppedDatabaseBackupShortTermRetentionPoliciesOperations;
   /** The operation groups for managedBackupShortTermRetentionPolicies */
   public readonly managedBackupShortTermRetentionPolicies: ManagedBackupShortTermRetentionPoliciesOperations;
   /** The operation groups for longTermRetentionPolicies */
   public readonly longTermRetentionPolicies: LongTermRetentionPoliciesOperations;
+  /** The operation groups for managedInstanceLongTermRetentionBackups */
+  public readonly managedInstanceLongTermRetentionBackups: ManagedInstanceLongTermRetentionBackupsOperations;
   /** The operation groups for longTermRetentionManagedInstanceBackups */
   public readonly longTermRetentionManagedInstanceBackups: LongTermRetentionManagedInstanceBackupsOperations;
   /** The operation groups for longTermRetentionBackups */
@@ -768,6 +826,10 @@ export class SqlManagementClient {
   public readonly instanceFailoverGroups: InstanceFailoverGroupsOperations;
   /** The operation groups for geoBackupPolicies */
   public readonly geoBackupPolicies: GeoBackupPoliciesOperations;
+  /** The operation groups for readerEndpointsList */
+  public readonly readerEndpointsList: ReaderEndpointsListOperations;
+  /** The operation groups for readerEndpoints */
+  public readonly readerEndpoints: ReaderEndpointsOperations;
   /** The operation groups for failoverGroups */
   public readonly failoverGroups: FailoverGroupsOperations;
   /** The operation groups for endpointCertificates */
@@ -776,6 +838,8 @@ export class SqlManagementClient {
   public readonly encryptionProtectors: EncryptionProtectorsOperations;
   /** The operation groups for elasticPools */
   public readonly elasticPools: ElasticPoolsOperations;
+  /** The operation groups for distributedAvailabilityGroupsDatabaseOperations */
+  public readonly distributedAvailabilityGroupsDatabaseOperations: DistributedAvailabilityGroupsDatabaseOperationsOperations;
   /** The operation groups for managedInstances */
   public readonly managedInstances: ManagedInstancesOperations;
   /** The operation groups for serverTrustGroups */
@@ -842,6 +906,10 @@ export class SqlManagementClient {
   public readonly replicationLinks: ReplicationLinksOperations;
   /** The operation groups for firewallRules */
   public readonly firewallRules: FirewallRulesOperations;
+  /** The operation groups for topQueriesQueryText */
+  public readonly topQueriesQueryText: TopQueriesQueryTextOperations;
+  /** The operation groups for topQueryStatistics */
+  public readonly topQueryStatistics: TopQueryStatisticsOperations;
   /** The operation groups for databases */
   public readonly databases: DatabasesOperations;
   /** The operation groups for sensitivityLabels */
