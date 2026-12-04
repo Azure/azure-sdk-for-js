@@ -14,10 +14,11 @@ import {
 import { get, pendingCreateVersion, pendingUpload } from "./operations.js";
 
 /**
- * Uploads the regular files of `source` and registers a model version. Symbolic links and
- * junctions inside the folder are skipped, and `source` itself must not be one. Local validation
- * and enumeration happen before the pending upload is started; if a file or directory changes
- * between enumeration and upload, the whole operation is aborted.
+ * Uploads the regular files of `source` and registers a model version. `source` must contain only
+ * regular files and directories: a symbolic link or junction anywhere in it (or as `source`
+ * itself) is rejected. Local validation and enumeration happen before the pending upload is
+ * started; if a file or directory changes between enumeration and upload, the whole operation is
+ * aborted.
  */
 export async function createFromSource(
   context: Client,
@@ -31,7 +32,10 @@ export async function createFromSource(
 
   // Validate and enumerate local files before contacting the service
   const root = await resolveUploadRoot(source);
-  const files = await collectUploadFiles(root, "[models.create]");
+  const { files } = await collectUploadFiles(root, "[models.create]", { rejectLinks: true });
+  if (files.length === 0) {
+    throw new Error("The provided folder contains no files to upload.");
+  }
 
   // Step 1: Get a pending upload SAS URL
   const uploadResponse = await pendingUpload(context, name, version, {

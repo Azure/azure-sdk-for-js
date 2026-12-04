@@ -52,12 +52,14 @@ export interface BetaModelsOperations {
   ) => Promise<ModelPendingUploadResponse>;
   /**
    * Upload local model files and register a model version. Only supported in Node.js. Wraps pendingUpload, file upload, async creation, and polling into a single call.
-   * Symbolic links and junctions inside `source` are skipped, and `source` itself must not be a
-   * symbolic link or junction. If a file or directory is modified concurrently between
-   * enumeration and upload, the whole operation is aborted and no model version is created.
+   * `source` must contain only regular files and directories: if it is, or contains, a symbolic
+   * link or junction, or contains no files, an error is thrown before anything is uploaded. Copy
+   * files from caches that use links (for example the Hugging Face Hub cache) into a regular
+   * folder first. If a file or directory changes between enumeration and upload, the whole
+   * operation is aborted and no model version is created.
    * Ancestor directories of `source` are not validated and must be trusted by the caller.
-   * On Windows and macOS, the post-open checks are path-based, so the folder must not be
-   * writable by untrusted users while it is being uploaded.
+   * The folder must not be writable by untrusted parties while it is being uploaded; on Windows
+   * and macOS the checks performed after opening each file are path-based.
    */
   create: (
     name: string,

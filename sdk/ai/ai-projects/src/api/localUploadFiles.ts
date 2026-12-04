@@ -28,7 +28,7 @@ type DirectoryIdentity = { path: string; stat: BigIntStats };
  * - `native`: the root was resolved with the native realpath, and entries are additionally
  *   checked to resolve inside it.
  * - `structural`: the native realpath is unavailable for the root, so containment relies on
- *   enumerating without following links and on identity checks only.
+ *   enumerating without following links and on identity checks only. Never used on Windows.
  */
 export type UploadRootMode = "native" | "structural";
 
@@ -209,8 +209,8 @@ export async function resolveUploadRoot(
   if (!rootStat.isDirectory()) {
     throw new Error(`The provided path is not a folder: ${folderPath}`);
   }
-  // On Windows, lstat reports some junctions (such as those targeting \\?\Volume{GUID}\ paths) as
-  // plain directories, while the parent's directory entry still reports them as links.
+  // On Windows, lstat reports some junctions as plain directories, while the parent's directory
+  // entry still reports them as links.
   const linkInParent = await isLinkInParent(rootPath);
 
   const identity: DirectoryIdentity = { path: rootPath, stat: rootStat };
@@ -221,10 +221,18 @@ export async function resolveUploadRoot(
   } catch (error) {
     const code = errorCode(error);
     if (code === "ENOENT" || code === "ENOTDIR") {
-      throw new Error(`Folder does not exist at path: ${folderPath}`);
+      throw new Error(`Folder does not exist at path: ${folderPath}`, { cause: error });
     }
     if (linkInParent) {
-      throw new Error(symlinkMessage);
+      throw new Error(symlinkMessage, { cause: error });
+    }
+    if (process.platform === "win32") {
+      // lstat reports some junctions as plain directories on Windows, so the contents of the
+      // folder cannot be verified without its real path.
+      throw new Error(
+        `Unable to resolve the real path of the folder (${code ?? "unknown error"}), so its contents cannot be safely uploaded: ${folderPath}. Copy the files to a local folder and upload that folder instead.`,
+        { cause: error },
+      );
     }
     logger.warning(
       `[upload] Unable to resolve the real path of the folder (${code ?? "unknown error"}); relying on structural checks`,
@@ -249,18 +257,49 @@ async function tryRealpath(path: string): Promise<{ path: string } | { code: str
   }
 }
 
+export interface CollectUploadFilesOptions {
+  /**
+   * When true, encountering a symbolic link or junction (including entries that resolve outside
+   * the folder) throws instead of skipping the entry.
+   */
+  rejectLinks?: boolean;
+}
+
+export interface SkippedUploadEntry {
+  /** Path relative to the root folder, using `/` as separator. */
+  relativePath: string;
+  reason: string;
+}
+
+export interface CollectedUploadFiles {
+  files: UploadEntry[];
+  skipped: SkippedUploadEntry[];
+}
+
 /**
  * Recursively collects the regular files of an upload root. Symbolic links, junctions and special
- * files (FIFOs, sockets, devices) are skipped with a warning and never followed.
+ * files (FIFOs, sockets, devices) are skipped with a warning and never followed. With
+ * `rejectLinks`, symbolic links and junctions throw instead of being skipped.
  */
 export async function collectUploadFiles(
   root: UploadRoot,
   logPrefix: string,
-): Promise<UploadEntry[]> {
+  options: CollectUploadFilesOptions = {},
+): Promise<CollectedUploadFiles> {
   const files: UploadEntry[] = [];
+  const skipped: SkippedUploadEntry[] = [];
   const visited = new Set<string>([`${root.identity.stat.dev}:${root.identity.stat.ino}`]);
   const skip = (relativePath: string, reason: string): void => {
+    skipped.push({ relativePath, reason });
     logger.warning(`${logPrefix} Skipping '${relativePath}' because ${reason}`);
+  };
+  const skipLink = (relativePath: string, reason: string): void => {
+    if (options.rejectLinks) {
+      throw new Error(
+        `'${relativePath}' is a symbolic link or junction, which is not supported. Model sources must contain only regular files. If the files come from a cache that uses links (for example the Hugging Face Hub cache), download or copy them into a regular folder first.`,
+      );
+    }
+    skip(relativePath, reason);
   };
 
   async function walk(chain: DirectoryIdentity[], relativeParts: string[]): Promise<void> {
@@ -280,7 +319,7 @@ export async function collectUploadFiles(
         throw error;
       }
       if (stat.isSymbolicLink()) {
-        skip(relativePath, "it is a symbolic link");
+        skipLink(relativePath, "it is a symbolic link");
         continue;
       }
       if (!stat.isFile() && !stat.isDirectory()) {
@@ -294,7 +333,7 @@ export async function collectUploadFiles(
         // some junctions. Allow such entries only when they provably resolve to themselves
         // (for example cloud-file placeholders), never when they redirect elsewhere.
         if (process.platform !== "win32" || root.mode !== "native") {
-          skip(relativePath, "it is a symbolic link or junction");
+          skipLink(relativePath, "it is a symbolic link or junction");
           continue;
         }
         const resolved = await tryRealpath(absolutePath);
@@ -306,7 +345,7 @@ export async function collectUploadFiles(
             nodePath.join(...relativeParts, dirent.name),
           )
         ) {
-          skip(relativePath, "it is a symbolic link or junction");
+          skipLink(relativePath, "it is a symbolic link or junction");
           continue;
         }
         containmentChecked = true;
@@ -316,7 +355,7 @@ export async function collectUploadFiles(
         const resolved = await tryRealpath(absolutePath);
         if ("path" in resolved) {
           if (!isStrictlyWithinRoot(root.realRoot, resolved.path)) {
-            skip(relativePath, "it resolves outside the folder");
+            skipLink(relativePath, "it resolves outside the folder");
             continue;
           }
         } else if (resolved.code === "ENOENT") {
@@ -341,7 +380,7 @@ export async function collectUploadFiles(
   }
 
   await walk([root.identity], []);
-  return files;
+  return { files, skipped };
 }
 
 async function verifyChain(entry: UploadEntry): Promise<void> {
@@ -374,6 +413,35 @@ async function verifyProcFd(
   if (!isStrictlyWithinRoot(root.realRoot, resolved)) {
     throw new UploadIntegrityError(
       `The opened file '${entry.relativePath}' resolves outside the folder`,
+    );
+  }
+}
+
+/**
+ * Verifies that the path of an opened entry still resolves to its expected location in the folder
+ * and to the opened file, since lstat on Windows follows some junctions.
+ */
+async function verifyWindowsFinalPath(
+  handle: FileHandle,
+  root: UploadRoot,
+  entry: UploadEntry,
+): Promise<void> {
+  const expected = nodePath.join(root.realRoot, ...entry.relativePath.split("/"));
+  const resolved = await tryRealpath(entry.absolutePath);
+  const [opened, current] = await Promise.all([
+    handle.stat({ bigint: true }),
+    "path" in resolved ? lstatOrUndefined(resolved.path) : Promise.resolve(undefined),
+  ]);
+  if (
+    !("path" in resolved) ||
+    !samePath(resolved.path, expected) ||
+    current === undefined ||
+    current.isSymbolicLink() ||
+    !current.isFile() ||
+    !isSameFile(opened, current)
+  ) {
+    throw new UploadIntegrityError(
+      `The opened file '${entry.relativePath}' does not resolve to its expected location in the folder`,
     );
   }
 }
@@ -414,6 +482,9 @@ export async function openUploadEntry(root: UploadRoot, entry: UploadEntry): Pro
       throw new UploadIntegrityError(`File '${entry.relativePath}' changed while preparing upload`);
     }
     await verifyChain(entry);
+    if (process.platform === "win32") {
+      await verifyWindowsFinalPath(handle, root, entry);
+    }
     return handle;
   } catch (error) {
     await handle.close();

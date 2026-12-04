@@ -146,7 +146,7 @@ export async function uploadFolder(
   const root = await resolveUploadRoot(folderPath, {
     fileMessage: "The provided path is actually a file. Use method uploadFile instead",
   });
-  const allFiles = await collectUploadFiles(root, "[uploadFolder]");
+  const { files: allFiles } = await collectUploadFiles(root, "[uploadFolder]");
 
   let filteredFiles = allFiles;
   if (options?.filePattern) {
