@@ -281,6 +281,45 @@ describe("Smart Routing Map Provider OverlappingRanges", () => {
     await validateOverlappingRanges(ranges, partitionKeyRanges.slice(1, 2));
   });
 
+  it("Includes the next partition for a point at the previous partition's exclusive maximum", async () => {
+    // IN (pk0, pk1) produces inclusive point ranges for the two EPKs.
+    const pk0Epk = "05C1C9CD673400";
+    const pk1Epk = partitionKeyRanges[1].maxExclusive;
+    const pk0Range = new QueryRange(pk0Epk, pk0Epk, true, true);
+    const pk1Range = new QueryRange(pk1Epk, pk1Epk, true, true);
+
+    await validateProviderOverlappingRanges(
+      smartRoutingMapProvider,
+      [pk0Range],
+      [partitionKeyRanges[1]],
+    );
+    await validateProviderOverlappingRanges(
+      smartRoutingMapProvider,
+      [pk1Range],
+      [partitionKeyRanges[2]],
+    );
+    await validateProviderOverlappingRanges(
+      smartRoutingMapProvider,
+      [pk0Range, pk1Range],
+      [partitionKeyRanges[1], partitionKeyRanges[2]],
+    );
+  });
+
+  it.each([true, false])(
+    "Handles a range ending at a partition boundary with isMaxInclusive=%s",
+    async (isMaxInclusive) => {
+      const ranges = [
+        new QueryRange("05C1C9CD673400", "05C1C9CD673400", true, true),
+        new QueryRange("05C1D9CD673397", partitionKeyRanges[1].maxExclusive, true, isMaxInclusive),
+      ];
+      const expectedRanges = isMaxInclusive
+        ? [partitionKeyRanges[1], partitionKeyRanges[2]]
+        : [partitionKeyRanges[1]];
+
+      await validateOverlappingRanges(ranges, expectedRanges);
+    },
+  );
+
   it("Two Adjacent Boundary Case Query Ranges", async () => {
     const ranges = [
       // partitionKeyRanges[1]
