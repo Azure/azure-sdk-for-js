@@ -4743,7 +4743,7 @@ export class BlockBlobClient extends BlobClient {
       blockSize > BLOCK_BLOB_MAX_STAGE_BLOCK_BYTES
     ) {
       throw new RangeError(
-        `blockSize option must be an integer >= 0 and <= ${BLOCK_BLOB_MAX_STAGE_BLOCK_BYTES}`,
+        `blockSize option must be an integer >= 0 and <= ${BLOCK_BLOB_MAX_STAGE_BLOCK_BYTES}, current is ${typeof blockSize === "string" ? JSON.stringify(blockSize) : blockSize}`,
       );
     }
 

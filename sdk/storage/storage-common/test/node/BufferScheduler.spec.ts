@@ -11,17 +11,39 @@ describe("BufferScheduler", () => {
     const stream = new PassThrough();
     const handler = async (): Promise<void> => {};
 
-    for (const bufferSize of [{} as number, NaN, 1.5]) {
+    for (const bufferSize of [{} as number, NaN, 1.5, 0, -1]) {
       expect(() => new BufferScheduler(stream, bufferSize, 2, handler, 1)).toThrow(
         new RangeError(`bufferSize must be an integer larger than 0, current is ${bufferSize}`),
       );
     }
-    expect(() => new BufferScheduler(stream, 8, NaN, handler, 1)).toThrow(
-      new RangeError("maxBuffers must be larger than 0, current is NaN"),
-    );
-    // Values that worked before keep working: a fractional count and a numeric string.
-    assert.doesNotThrow(() => new BufferScheduler(stream, 8, 2.5, handler, 1));
+    for (const maxBuffers of [{} as number, NaN, 0, -1]) {
+      expect(() => new BufferScheduler(stream, 8, maxBuffers, handler, 1)).toThrow(
+        new RangeError(`maxBuffers must be larger than 0, current is ${maxBuffers}`),
+      );
+    }
+    // A numeric string size worked before and still does.
     assert.doesNotThrow(() => new BufferScheduler(stream, "8" as unknown as number, 2, handler, 1));
+  });
+
+  it("treats a fractional buffer count like the next whole number", async () => {
+    const stream = new PassThrough();
+    const startedOffsets: number[] = [];
+    const scheduler = new BufferScheduler(
+      stream,
+      4,
+      2.1,
+      async (_body, _length, offset) => {
+        startedOffsets.push(offset!);
+        await new Promise<void>(() => {});
+      },
+      10,
+    );
+    void scheduler.do();
+
+    // Four buffers' worth: every handler keeps its buffer, so only the buffer count limits them.
+    stream.write(Buffer.from("1234567890123456"));
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(startedOffsets, [0, 4, 8], "2.1 buffers should act like 3");
   });
 
   it("rejects with an AbortError when aborted while the stream waits for data", async () => {
@@ -59,53 +81,73 @@ describe("BufferScheduler", () => {
     assert.doesNotThrow(() => stream.emit("error", new Error("ENOENT: no such file or directory")));
   });
 
-  it("starts no queued buffer and leaves the stream alone when running handlers end after an abort", async () => {
+  it("starts no queued buffer when a running handler finishes after an abort", async () => {
     const stream = new PassThrough();
     const startedOffsets: number[] = [];
     let finish!: () => void;
-    let fail!: (err: Error) => void;
     const finished = new Promise<void>((resolve) => {
       finish = resolve;
-    });
-    const failed = new Promise<void>((_resolve, reject) => {
-      fail = reject;
     });
     const scheduler = new BufferScheduler(
       stream,
       4,
-      4,
+      2,
       async (_body, _length, offset) => {
         startedOffsets.push(offset!);
-        await (offset === 0 ? finished : failed);
+        await finished;
+      },
+      1,
+    );
+    const abortController = new AbortController();
+    const schedulerPromise = scheduler.do({ abortSignal: abortController.signal });
+
+    // Three buffers' worth with two buffers and one handler at a time: offset 0 is handed out,
+    // offset 4 waits in the queue, and the last 4 bytes wait for a free buffer.
+    stream.write(Buffer.from("123456789012"));
+    await new Promise((resolve) => setImmediate(resolve));
+    abortController.abort();
+    await expect(schedulerPromise).rejects.toMatchObject({ name: "AbortError" });
+
+    // The running handler finishes, which frees a buffer and a handler slot.
+    finish();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(startedOffsets, [0], "nothing should be handed out after the abort");
+  });
+
+  it("stops reading the stream at the abort, then leaves it to the caller", async () => {
+    const stream = new PassThrough();
+    let calls = 0;
+    let fail!: (err: Error) => void;
+    const failed = new Promise<void>((_resolve, reject) => {
+      fail = reject;
+    });
+    // One buffer and one handler slot stay free, so data sent after the abort could be handed out.
+    const scheduler = new BufferScheduler(
+      stream,
+      4,
+      2,
+      async () => {
+        calls++;
+        await failed;
       },
       2,
     );
     const abortController = new AbortController();
     const schedulerPromise = scheduler.do({ abortSignal: abortController.signal });
 
-    // Five buffers' worth: two handlers run, two buffers wait in the queue and one buffer's worth
-    // waits for a free buffer.
-    stream.write(Buffer.from("12345678901234567890"));
+    stream.write(Buffer.from("1234"));
     await new Promise((resolve) => setImmediate(resolve));
     abortController.abort();
+    await expect(schedulerPromise).rejects.toMatchObject({ name: "AbortError" });
+    assert.isTrue(stream.isPaused(), "the abort should pause the stream");
 
-    let error: unknown;
-    try {
-      await schedulerPromise;
-    } catch (e) {
-      error = e;
-    }
-    assert.equal((error as Error)?.name, "AbortError", "do() should reject with an AbortError");
-
-    // The caller drains the stream while the running handlers end, one way or the other.
+    // The caller takes the stream back and sends more data, then the running handler fails.
     stream.resume();
-    finish();
+    stream.write(Buffer.from("5678"));
     fail(new Error("The operation was aborted."));
-    stream.write(Buffer.from("abcdefgh"));
     await new Promise((resolve) => setImmediate(resolve));
-
-    assert.deepEqual(startedOffsets, [0, 4], "queued buffers should not be handed out");
-    assert.isFalse(stream.isPaused(), "the stream should keep flowing");
+    assert.equal(calls, 1, "data sent after the abort should not reach the handler");
+    assert.isFalse(stream.isPaused(), "the scheduler should not pause the stream again");
   });
 
   it("hands out no more buffers, and leaves the stream to the caller, once a handler aborts before its first await", async () => {

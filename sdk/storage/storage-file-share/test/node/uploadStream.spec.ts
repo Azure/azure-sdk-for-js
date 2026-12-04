@@ -42,17 +42,24 @@ describe("ShareFileClient.uploadStream", () => {
   it("throws a RangeError before it creates the file when bufferSize or maxBuffers isn't valid, and still takes a fractional bufferSize", async () => {
     const { client, sent } = createClient();
 
-    for (const bufferSize of [{} as number, "1024" as unknown as number, NaN, 0.5]) {
+    for (const [bufferSize, shown] of [
+      [{} as number, "[object Object]"],
+      ["1024" as unknown as number, '"1024"'],
+      [NaN, "NaN"],
+      [0.5, "0.5"],
+    ] as const) {
       await expect(
         client.uploadStream(Readable.from([Buffer.alloc(1024, 1)]), 1024, bufferSize, 2),
       ).rejects.toThrow(
-        new RangeError(`bufferSize must be a number >= 1 and <= ${4 * 1024 * 1024}`),
+        new RangeError(
+          `bufferSize must be a number >= 1 and <= ${4 * 1024 * 1024}, current is ${shown}`,
+        ),
       );
     }
     for (const maxBuffers of [0, {} as number]) {
       await expect(
         client.uploadStream(Readable.from([Buffer.alloc(1024, 1)]), 1024, 1024, maxBuffers),
-      ).rejects.toThrow(new RangeError("maxBuffers must be > 0."));
+      ).rejects.toThrow(new RangeError(`maxBuffers must be > 0, current is ${maxBuffers}`));
     }
     assert.isEmpty(sent);
 

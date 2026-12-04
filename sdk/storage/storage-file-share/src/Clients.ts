@@ -6116,12 +6116,12 @@ export class ShareFileClient extends StorageClient {
           bufferSize > FILE_RANGE_MAX_SIZE_BYTES
         ) {
           throw new RangeError(
-            `bufferSize must be a number >= 1 and <= ${FILE_RANGE_MAX_SIZE_BYTES}`,
+            `bufferSize must be a number >= 1 and <= ${FILE_RANGE_MAX_SIZE_BYTES}, current is ${typeof bufferSize === "string" ? JSON.stringify(bufferSize) : bufferSize}`,
           );
         }
 
         if (!(maxBuffers > 0)) {
-          throw new RangeError(`maxBuffers must be > 0.`);
+          throw new RangeError(`maxBuffers must be > 0, current is ${maxBuffers}`);
         }
 
         // Create the file

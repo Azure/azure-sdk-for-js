@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { describe, it, assert } from "vitest";
+import { describe, it, assert, expect } from "vitest";
 import { PassThrough } from "node:stream";
 import { BufferScheduler } from "../../src/utils/BufferScheduler.js";
 
@@ -24,57 +24,73 @@ describe("BufferScheduler", () => {
     assert.doesNotThrow(() => stream.emit("error", new Error("ENOENT: no such file or directory")));
   });
 
-  it("starts no queued upload and leaves the stream alone when running uploads end after an abort", async () => {
+  it("starts no queued upload when a running upload finishes after an abort", async () => {
     const stream = new PassThrough();
     const startedOffsets: number[] = [];
     let finish!: () => void;
-    let fail!: (err: Error) => void;
     const finished = new Promise<void>((resolve) => {
       finish = resolve;
-    });
-    const failed = new Promise<void>((_resolve, reject) => {
-      fail = reject;
     });
     const scheduler = new BufferScheduler(
       stream,
       4,
-      4,
+      2,
       async (_buffer, offset) => {
         startedOffsets.push(offset!);
-        await (offset === 0 ? finished : failed);
+        await finished;
+      },
+      1,
+    );
+    const abortController = new AbortController();
+    const schedulerPromise = scheduler.do({ abortSignal: abortController.signal });
+
+    // Three buffers' worth with two buffers and one upload at a time: offset 0 uploads, offset 4
+    // waits in the queue, and the last 4 bytes wait for a free buffer.
+    stream.write(Buffer.from("123456789012"));
+    await new Promise((resolve) => setImmediate(resolve));
+    abortController.abort();
+    await expect(schedulerPromise).rejects.toMatchObject({ name: "AbortError" });
+
+    // The running upload finishes, which frees a buffer and an upload slot.
+    finish();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(startedOffsets, [0], "nothing should be uploaded after the abort");
+  });
+
+  it("stops reading the stream at the abort, then leaves it to the caller", async () => {
+    const stream = new PassThrough();
+    let calls = 0;
+    let fail!: (err: Error) => void;
+    const failed = new Promise<void>((_resolve, reject) => {
+      fail = reject;
+    });
+    // One buffer and one upload slot stay free, so data sent after the abort could be uploaded.
+    const scheduler = new BufferScheduler(
+      stream,
+      4,
+      2,
+      async () => {
+        calls++;
+        await failed;
       },
       2,
     );
     const abortController = new AbortController();
     const schedulerPromise = scheduler.do({ abortSignal: abortController.signal });
 
-    // Five buffers' worth: two uploads run, two buffers wait in the queue and one buffer's worth
-    // waits for a free buffer.
-    stream.write(Buffer.from("12345678901234567890"));
+    stream.write(Buffer.from("1234"));
     await new Promise((resolve) => setImmediate(resolve));
     abortController.abort();
+    await expect(schedulerPromise).rejects.toMatchObject({ name: "AbortError" });
+    assert.isTrue(stream.isPaused(), "the abort should pause the stream");
 
-    let error: unknown;
-    try {
-      await schedulerPromise;
-    } catch (e) {
-      error = e;
-    }
-    assert.equal((error as Error)?.name, "AbortError", "do() should reject with an AbortError");
-
-    // The caller drains the stream while the running uploads end, one way or the other.
+    // The caller takes the stream back and sends more data, then the running upload fails.
     stream.resume();
-    finish();
+    stream.write(Buffer.from("5678"));
     fail(new Error("The operation was aborted."));
-    stream.write(Buffer.from("abcdefgh"));
     await new Promise((resolve) => setImmediate(resolve));
-
-    assert.deepEqual(
-      startedOffsets,
-      [0, 4],
-      "queued buffers should not be uploaded after the abort",
-    );
-    assert.isFalse(stream.isPaused(), "the stream should keep flowing");
+    assert.equal(calls, 1, "data sent after the abort should not be uploaded");
+    assert.isFalse(stream.isPaused(), "the scheduler should not pause the stream again");
     // A later error from the stream must not end the process.
     assert.doesNotThrow(() => stream.emit("error", new Error("ENOENT: no such file or directory")));
   });

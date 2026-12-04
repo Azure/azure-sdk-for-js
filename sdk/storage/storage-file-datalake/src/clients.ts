@@ -1824,14 +1824,14 @@ export class DataLakeFileClient extends DataLakePathClient {
           options.chunkSize > FILE_UPLOAD_MAX_CHUNK_SIZE
         ) {
           throw new RangeError(
-            `chunkSize option must be an integer >= 1 and <= ${FILE_UPLOAD_MAX_CHUNK_SIZE}`,
+            `chunkSize option must be an integer >= 1 and <= ${FILE_UPLOAD_MAX_CHUNK_SIZE}, current is ${options.chunkSize}`,
           );
         }
         if (!options.maxConcurrency) {
           options.maxConcurrency = DEFAULT_HIGH_LEVEL_CONCURRENCY;
         }
         if (!(options.maxConcurrency > 0)) {
-          throw new RangeError(`maxConcurrency must be > 0.`);
+          throw new RangeError(`maxConcurrency must be > 0, current is ${options.maxConcurrency}`);
         }
 
         // Create the file

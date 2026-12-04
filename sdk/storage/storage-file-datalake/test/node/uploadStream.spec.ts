@@ -54,14 +54,16 @@ describe("DataLakeFileClient.uploadStream", () => {
       await expect(
         client.uploadStream(Readable.from([Buffer.alloc(1024, 1)]), { chunkSize }),
       ).rejects.toThrow(
-        new RangeError(`chunkSize option must be an integer >= 1 and <= ${4000 * 1024 * 1024}`),
+        new RangeError(
+          `chunkSize option must be an integer >= 1 and <= ${4000 * 1024 * 1024}, current is ${chunkSize}`,
+        ),
       );
     }
     await expect(
       client.uploadStream(Readable.from([Buffer.alloc(1024, 1)]), {
         maxConcurrency: {} as number,
       }),
-    ).rejects.toThrow(new RangeError("maxConcurrency must be > 0."));
+    ).rejects.toThrow(new RangeError("maxConcurrency must be > 0, current is [object Object]"));
     assert.isEmpty(sent);
 
     // A numeric string worked before and still does.
