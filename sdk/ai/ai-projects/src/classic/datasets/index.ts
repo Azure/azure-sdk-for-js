@@ -115,7 +115,11 @@ export interface DatasetsOperations {
     filePath: string,
     options?: DatasetUploadOptions,
   ) => Promise<DatasetVersionUnion>;
-  /** Upload a folder to the DatasetVersion. Only supported in Node.js. */
+  /**
+   * Upload a folder to the DatasetVersion. Only supported in Node.js.
+   * Symbolic links inside the folder are skipped and `folderPath` itself must not be a symbolic link.
+   * Ancestor directories of `folderPath` are not validated and must be trusted by the caller.
+   */
   uploadFolder: (
     name: string,
     version: string,
