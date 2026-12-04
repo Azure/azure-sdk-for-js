@@ -186,7 +186,7 @@ export interface Client {
    * strong types. When used by the codegen this type gets overridden with the generated
    * types. For example:
    * ```typescript snippet:ReadmeSamplePathExample
-   * import { Client } from "@typespec/ts-http-runtime";
+   * import { type Client } from "@typespec/ts-http-runtime";
    *
    * type MyClient = Client & {
    *   path: Routes;
