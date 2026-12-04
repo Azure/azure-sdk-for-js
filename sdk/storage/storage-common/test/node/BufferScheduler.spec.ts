@@ -67,17 +67,11 @@ describe("BufferScheduler", () => {
     stream.pause();
     abortController.abort();
 
-    let error: unknown;
-    try {
-      await schedulerPromise;
-    } catch (e) {
-      error = e;
-    }
-
-    assert.equal((error as Error)?.name, "AbortError", "do() should reject with an AbortError");
+    await expect(schedulerPromise).rejects.toMatchObject({ name: "AbortError" });
     assert.equal(handled, 0, "no buffer should be handed to the outgoing handler");
+    // Cleanup: do() removes its abort listener but still listens for stream errors, so a later
+    // error from the stream doesn't end the process.
     assert.lengthOf(getEventListeners(abortController.signal, "abort"), 0);
-    // A later error from the stream must not end the process.
     assert.doesNotThrow(() => stream.emit("error", new Error("ENOENT: no such file or directory")));
   });
 
