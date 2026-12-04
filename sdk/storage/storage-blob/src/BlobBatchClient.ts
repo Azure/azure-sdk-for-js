@@ -20,6 +20,7 @@ import type { PipelineLike, StoragePipelineOptions } from "./Pipeline.js";
 import { newPipeline, isPipelineLike, getCoreClientOptions } from "./Pipeline.js";
 import type { WithResponse } from "./utils/utils.common.js";
 import { assertResponse, getURLPath } from "./utils/utils.common.js";
+import type { CommonOptions } from "./StorageClient.js";
 import { StorageClientContext } from "./StorageClient.js";
 import {
   _submitBatchSend as _submitBatchContainer,
@@ -31,18 +32,23 @@ import {
 } from "./generated/api/service/operations.js";
 import {
   createRestError,
-  type OperationOptions,
   type FullOperationResponse,
   type HttpResponse,
 } from "@azure-rest/core-client";
 import { isNodeLike } from "@azure/core-util";
 import { toCompatResponse } from "@azure/storage-common/compatibility";
 import { errorXmlDeserializer } from "./generated/models/models.js";
+import type { AbortSignalLike } from "@azure/abort-controller";
 
 /**
  * Options to configure the Service - Submit Batch Optional Params.
  */
-export interface BlobBatchSubmitBatchOptions extends OperationOptions {
+export interface BlobBatchSubmitBatchOptions extends CommonOptions {
+  /**
+   * An implementation of the `AbortSignalLike` interface to signal the request to cancel the operation.
+   * For example, use the &commat;azure/abort-controller to create an `AbortSignal`.
+   */
+  abortSignal?: AbortSignalLike;
   /** The timeout parameter is expressed in seconds. For more information, see <a href="https://docs.microsoft.com/en-us/rest/api/storageservices/fileservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
   timeout?: number;
   /** An opaque, globally-unique, client-generated string identifier for the request. */

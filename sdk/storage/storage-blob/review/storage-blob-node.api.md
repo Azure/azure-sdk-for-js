@@ -366,7 +366,8 @@ export type BlobBatchDeleteBlobsResponse = BlobBatchSubmitBatchResponse;
 export type BlobBatchSetBlobsAccessTierResponse = BlobBatchSubmitBatchResponse;
 
 // @public
-export interface BlobBatchSubmitBatchOptions extends OperationOptions {
+export interface BlobBatchSubmitBatchOptions extends CommonOptions {
+    abortSignal?: AbortSignalLike;
     clientRequestId?: string;
     timeout?: number;
 }
