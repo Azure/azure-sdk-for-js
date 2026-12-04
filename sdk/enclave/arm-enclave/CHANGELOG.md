@@ -1,6 +1,6 @@
 # Release History
 
-## 2.0.0-beta.1 (2026-11-20)
+## 2.0.0-beta.1 (2026-12-04)
 Compared with version 1.0.0
 
 ### Features Added
