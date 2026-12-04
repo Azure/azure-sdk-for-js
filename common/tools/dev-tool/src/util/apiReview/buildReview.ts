@@ -379,7 +379,7 @@ function buildExportSections(
   const unresolvedReferences = checkResolution(program, condition, packageRoot);
   const checker = program.getTypeChecker();
   const printer = ts.createPrinter();
-  const shownUnder = new Map<ts.Symbol, string>();
+  const shownUnder = new Map<ts.Symbol, { path: string; name: string }>();
   const rootNames = new Set<string>();
   const references = new Map<string, Map<string, string>>();
 
@@ -560,12 +560,18 @@ function buildExportSections(
       if (isRoot) {
         rootNames.add(exportedSymbol.name);
       }
-      const earlierPath = shownUnder.get(symbol);
-      if (earlierPath !== undefined) {
-        alsoExported.push({ path: earlierPath, name: exportedSymbol.name });
+      const earlier = shownUnder.get(symbol);
+      if (earlier !== undefined) {
+        alsoExported.push({
+          path: earlier.path,
+          name:
+            earlier.name === exportedSymbol.name
+              ? exportedSymbol.name
+              : `${earlier.name} as ${exportedSymbol.name}`,
+        });
         continue;
       }
-      shownUnder.set(symbol, exportPath);
+      shownUnder.set(symbol, { path: exportPath, name: exportedSymbol.name });
       const typeOnly = isTypeOnlyExport(exportedSymbol);
       const reExport = externalImport(program, exportedSymbol);
       if (reExport) {
