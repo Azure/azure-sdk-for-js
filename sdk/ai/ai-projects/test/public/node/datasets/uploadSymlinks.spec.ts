@@ -179,13 +179,35 @@ describe("dataset uploads do not follow symbolic links", () => {
     expect(uploaded.size).toBe(0);
   });
 
-  it("uploads a clean tree when the native realpath fails", async () => {
-    vi.spyOn(fs.promises, "realpath").mockRejectedValue(
-      Object.assign(new Error("operation not permitted"), { code: "EPERM" }),
-    );
-    await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-    expect(Object.fromEntries(uploaded)).toEqual({ "top.txt": "top", "nested/inner.txt": "inner" });
-  });
+  it.skipIf(process.platform === "win32")(
+    "uploads a clean tree when the native realpath fails",
+    async () => {
+      vi.spyOn(fs.promises, "realpath").mockRejectedValue(
+        Object.assign(new Error("operation not permitted"), { code: "EPERM" }),
+      );
+      await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
+      expect(Object.fromEntries(uploaded)).toEqual({
+        "top.txt": "top",
+        "nested/inner.txt": "inner",
+      });
+    },
+  );
+
+  it.runIf(process.platform === "win32")(
+    "rejects the folder on Windows when its real path cannot be resolved",
+    async () => {
+      vi.spyOn(fs.promises, "realpath").mockRejectedValue(
+        Object.assign(new Error("operation not permitted"), { code: "EPERM" }),
+      );
+      await expect(
+        createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir),
+      ).rejects.toThrow(
+        /Unable to resolve the real path of the folder \(EPERM\), so its contents cannot be safely uploaded: .*Copy the files to a local folder and upload that folder instead\./,
+      );
+      expect(requestCount).toBe(0);
+      expect(uploaded.size).toBe(0);
+    },
+  );
 
   it("uploads a clean tree when realpath fails only for entries", async () => {
     const originalRealpath = fs.promises.realpath.bind(fs.promises);
@@ -196,21 +218,34 @@ describe("dataset uploads do not follow symbolic links", () => {
       }
       throw Object.assign(new Error("unknown error"), { code: "EUNKNOWN" });
     }) as typeof fs.promises.realpath);
-    await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-    expect(Object.fromEntries(uploaded)).toEqual({ "top.txt": "top", "nested/inner.txt": "inner" });
+    const upload = createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
+    if (process.platform === "win32") {
+      // On Windows the resolved path of each opened file must be verified.
+      await expect(upload).rejects.toMatchObject({ name: "UploadIntegrityError" });
+      expect(datasetCreated).toBe(false);
+    } else {
+      await upload;
+      expect(Object.fromEntries(uploaded)).toEqual({
+        "top.txt": "top",
+        "nested/inner.txt": "inner",
+      });
+    }
   });
 
-  it("skips links to directories when the native realpath fails", async (ctx) => {
-    if (!trySymlink(outsideDir, nodePath.join(uploadDir, "linkdir"), "dir")) {
-      ctx.skip();
-    }
-    vi.spyOn(fs.promises, "realpath").mockRejectedValue(
-      Object.assign(new Error("illegal operation on a directory"), { code: "EISDIR" }),
-    );
-    await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-    expect([...uploaded.keys()].sort()).toEqual(["nested/inner.txt", "top.txt"]);
-    expect([...uploaded.values()]).not.toContain(secret);
-  });
+  it.skipIf(process.platform === "win32")(
+    "skips links to directories when the native realpath fails",
+    async (ctx) => {
+      if (!trySymlink(outsideDir, nodePath.join(uploadDir, "linkdir"), "dir")) {
+        ctx.skip();
+      }
+      vi.spyOn(fs.promises, "realpath").mockRejectedValue(
+        Object.assign(new Error("illegal operation on a directory"), { code: "EISDIR" }),
+      );
+      await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
+      expect([...uploaded.keys()].sort()).toEqual(["nested/inner.txt", "top.txt"]);
+      expect([...uploaded.values()]).not.toContain(secret);
+    },
+  );
 
   it("accepts entries reported as links on Windows only when they resolve to themselves", async () => {
     // Windows reports every reparse point (e.g. cloud-file placeholders) as a link in readdir.
@@ -259,78 +294,167 @@ describe("dataset uploads do not follow symbolic links", () => {
     expect(uploaded.size).toBe(0);
   });
 
-  describe.runIf(process.platform === "win32")("volume GUID junctions", () => {
-    const junctions: string[] = [];
+  describe.runIf(process.platform === "win32")(
+    "junctions that lstat reports as directories",
+    () => {
+      const junctions: string[] = [];
 
-    afterEach(() => {
-      // Remove the links first: fs.rmSync would follow them like Node's lstat does.
-      for (const junction of junctions.splice(0)) {
-        fs.rmdirSync(junction);
-      }
-    });
+      afterEach(() => {
+        // Remove the links first: fs.rmSync would follow them like Node's lstat does.
+        for (const junction of junctions.splice(0)) {
+          fs.rmdirSync(junction);
+        }
+      });
 
-    /** Creates a junction whose target is a \\?\Volume{GUID}\ path, which lstat reports as a directory. */
-    async function tryVolumeJunction(target: string, linkPath: string): Promise<boolean> {
-      const { execFileSync } = await import("node:child_process");
-      let volume: string;
-      try {
-        volume = execFileSync("mountvol", [nodePath.parse(target).root, "/L"], {
-          encoding: "utf8",
-        }).trim();
-      } catch {
-        return false;
-      }
-      if (!/^\\\\\?\\Volume\{[0-9a-f-]+\}\\$/i.test(volume)) {
-        return false;
-      }
-      try {
-        fs.symlinkSync(
-          volume + target.slice(nodePath.parse(target).root.length),
-          linkPath,
-          "junction",
+      /** Creates a junction that lstat reports as a directory rather than as a link. */
+      async function tryVolumeJunction(target: string, linkPath: string): Promise<boolean> {
+        const { execFileSync } = await import("node:child_process");
+        let volume: string;
+        try {
+          volume = execFileSync("mountvol", [nodePath.parse(target).root, "/L"], {
+            encoding: "utf8",
+          }).trim();
+        } catch {
+          return false;
+        }
+        if (!/^\\\\\?\\Volume\{[0-9a-f-]+\}\\$/i.test(volume)) {
+          return false;
+        }
+        try {
+          fs.symlinkSync(
+            volume + target.slice(nodePath.parse(target).root.length),
+            linkPath,
+            "junction",
+          );
+        } catch {
+          return false;
+        }
+        junctions.push(linkPath);
+        return (
+          fs.existsSync(nodePath.join(linkPath, "secret.txt")) &&
+          !fs.lstatSync(linkPath).isSymbolicLink()
         );
-      } catch {
-        return false;
       }
-      junctions.push(linkPath);
-      return fs.existsSync(nodePath.join(linkPath, "secret.txt"));
-    }
 
-    it("skips a volume GUID junction inside the folder", async (ctx) => {
-      if (!(await tryVolumeJunction(outsideDir, nodePath.join(uploadDir, "volume-link")))) {
-        ctx.skip();
-      }
-      await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-      expect([...uploaded.keys()].sort()).toEqual(["nested/inner.txt", "top.txt"]);
-      expect([...uploaded.values()]).not.toContain(secret);
-    });
+      it("skips such a junction inside the folder", async (ctx) => {
+        if (!(await tryVolumeJunction(outsideDir, nodePath.join(uploadDir, "volume-link")))) {
+          ctx.skip();
+        }
+        await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
+        expect([...uploaded.keys()].sort()).toEqual(["nested/inner.txt", "top.txt"]);
+        expect([...uploaded.values()]).not.toContain(secret);
+      });
 
-    it("skips a volume GUID junction when the native realpath fails", async (ctx) => {
-      if (!(await tryVolumeJunction(outsideDir, nodePath.join(uploadDir, "volume-link")))) {
-        ctx.skip();
-      }
-      vi.spyOn(fs.promises, "realpath").mockRejectedValue(
-        Object.assign(new Error("operation not permitted"), { code: "EPERM" }),
-      );
-      await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-      expect([...uploaded.keys()].sort()).toEqual(["nested/inner.txt", "top.txt"]);
-      expect([...uploaded.values()]).not.toContain(secret);
-    });
+      it("rejects a folder containing such a junction when the native realpath fails", async (ctx) => {
+        if (!(await tryVolumeJunction(outsideDir, nodePath.join(uploadDir, "volume-link")))) {
+          ctx.skip();
+        }
+        vi.spyOn(fs.promises, "realpath").mockRejectedValue(
+          Object.assign(new Error("operation not permitted"), { code: "EPERM" }),
+        );
+        await expect(
+          createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir),
+        ).rejects.toThrow(/Unable to resolve the real path of the folder/);
+        expect(requestCount).toBe(0);
+        expect(uploaded.size).toBe(0);
+      });
 
-    it("rejects a volume GUID junction as the folder", async (ctx) => {
-      const linkPath = nodePath.join(root, "volume-root");
-      if (!(await tryVolumeJunction(outsideDir, linkPath))) {
-        ctx.skip();
-      }
-      await expect(
-        createClient().datasets.uploadFolder(datasetName, datasetVersion, linkPath),
-      ).rejects.toThrow(/folder is a symbolic link/);
-      expect(requestCount).toBe(0);
-      expect(uploaded.size).toBe(0);
-    });
-  });
+      it("rejects such a junction as the folder", async (ctx) => {
+        const linkPath = nodePath.join(root, "volume-root");
+        if (!(await tryVolumeJunction(outsideDir, linkPath))) {
+          ctx.skip();
+        }
+        await expect(
+          createClient().datasets.uploadFolder(datasetName, datasetVersion, linkPath),
+        ).rejects.toThrow(/folder is a symbolic link/);
+        expect(requestCount).toBe(0);
+        expect(uploaded.size).toBe(0);
+      });
 
-  describe("when a parent directory is swapped for a link during upload", () => {
+      it("aborts when a directory resolves differently on later checks", async (ctx) => {
+        const subDir = nodePath.join(uploadDir, "sub");
+        const subFile = nodePath.join(subDir, "secret.txt");
+        const movedSubDir = nodePath.join(root, "sub-moved");
+        const staging = nodePath.join(root, "staging");
+        fs.mkdirSync(subDir);
+        fs.writeFileSync(subFile, "decoy");
+        if (!(await tryVolumeJunction(outsideDir, staging))) {
+          ctx.skip();
+        }
+        const outsideIno = fs.statSync(outsideFile, { bigint: true }).ino;
+        let replaced = false;
+        const replace = (on: boolean): void => {
+          if (on === replaced) {
+            return;
+          }
+          if (on) {
+            fs.renameSync(subDir, movedSubDir);
+            fs.renameSync(staging, subDir);
+          } else {
+            fs.renameSync(subDir, staging);
+            fs.renameSync(movedSubDir, subDir);
+          }
+          replaced = on;
+        };
+        const key = (path: unknown): string => nodePath.resolve(String(path)).toLowerCase();
+        const targets = new Set([key(subDir), key(subFile)]);
+        const realpathCalls = new Set<string>();
+        let openedOutside = false;
+        const originalLstat = fs.promises.lstat.bind(fs.promises);
+        const originalRealpath = fs.promises.realpath.bind(fs.promises);
+        const originalReaddir = fs.promises.readdir.bind(fs.promises);
+        const originalOpen = fs.promises.open.bind(fs.promises);
+        vi.spyOn(fs.promises, "lstat").mockImplementation((async (
+          path: fs.PathLike,
+          opts?: fs.StatOptions,
+        ) => {
+          if (targets.has(key(path))) {
+            replace(true);
+          }
+          return originalLstat(path, opts);
+        }) as typeof fs.promises.lstat);
+        vi.spyOn(fs.promises, "realpath").mockImplementation((async (path: fs.PathLike) => {
+          const pathKey = key(path);
+          if (targets.has(pathKey)) {
+            // The first resolution of each path sees the original directory, later ones the junction.
+            replace(realpathCalls.has(pathKey));
+            realpathCalls.add(pathKey);
+          }
+          return originalRealpath(path);
+        }) as typeof fs.promises.realpath);
+        vi.spyOn(fs.promises, "readdir").mockImplementation((async (
+          path: fs.PathLike,
+          opts?: unknown,
+        ) => {
+          if (key(path) === key(subDir)) {
+            replace(true);
+          }
+          return originalReaddir(path, opts as never);
+        }) as typeof fs.promises.readdir);
+        vi.spyOn(fs.promises, "open").mockImplementation(async (path, flags, mode) => {
+          if (key(path) !== key(subFile)) {
+            return originalOpen(path, flags, mode);
+          }
+          replace(true);
+          const handle = await originalOpen(path, flags, mode);
+          openedOutside = (await handle.stat({ bigint: true })).ino === outsideIno;
+          return handle;
+        });
+        try {
+          await expect(
+            createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir),
+          ).rejects.toMatchObject({ name: "UploadIntegrityError" });
+        } finally {
+          replace(false);
+        }
+        expect(openedOutside).toBe(true);
+        expect([...uploaded.values()]).not.toContain(secret);
+        expect(datasetCreated).toBe(false);
+      });
+    },
+  );
+
+  describe("when a parent directory changes during upload", () => {
     let subDir: string;
     let subData: string;
     let movedSubDir: string;
@@ -374,8 +498,8 @@ describe("dataset uploads do not follow symbolic links", () => {
     });
 
     /**
-     * Simulates an attacker who points `sub` outside the folder while the file is enumerated with
-     * lstat and opened, but restores it for the realpath containment check.
+     * Replaces `sub` during selected file system calls to verify that changes between enumeration
+     * and upload are detected.
      */
     function installSwapHooks(restoreAfterOpen: boolean): { openedOutside: () => boolean } {
       let openedOutside = false;
