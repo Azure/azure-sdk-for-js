@@ -1,0 +1,427 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+// Node.js-only helpers for uploading local files without following symbolic links or junctions.
+// Only import this module from Node.js-specific files (never from *-browser.mts or *-react-native.mts).
+
+import fs from "node:fs";
+import type { BigIntStats, Dirent, ReadStream } from "node:fs";
+import type { FileHandle } from "node:fs/promises";
+import nodePath from "node:path";
+import { logger } from "../logger.js";
+
+/**
+ * Thrown when a local file or directory changes between enumeration and upload in a way that could
+ * redirect the upload to other content. The whole upload is aborted when this error is raised.
+ */
+export class UploadIntegrityError extends Error {
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = "UploadIntegrityError";
+  }
+}
+
+type DirectoryIdentity = { path: string; stat: BigIntStats };
+
+/**
+ * How containment of entries in the upload root is verified.
+ * - `native`: the root was resolved with the native realpath, and entries are additionally
+ *   checked to resolve inside it.
+ * - `structural`: the native realpath is unavailable for the root, so containment relies on
+ *   enumerating without following links and on identity checks only.
+ */
+export type UploadRootMode = "native" | "structural";
+
+export interface UploadRoot {
+  /** The absolute, resolved path of the root folder. */
+  path: string;
+  /** The real path of the root folder (equal to `path` in structural mode). */
+  realRoot: string;
+  mode: UploadRootMode;
+  identity: DirectoryIdentity;
+}
+
+export interface UploadEntry {
+  /** Path relative to the root folder, using `/` as separator. */
+  relativePath: string;
+  absolutePath: string;
+  stat: BigIntStats;
+  /** Directories from the root (inclusive) down to the entry's parent directory. */
+  chain: DirectoryIdentity[];
+}
+
+export interface ResolveUploadRootOptions {
+  /** Error message to use when the provided path is a regular file. */
+  fileMessage?: string;
+}
+
+// O_NOFOLLOW and O_NONBLOCK are undefined on Windows; openRegularFile's identity check covers it.
+const SAFE_OPEN_FLAGS =
+  fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0);
+
+const caseInsensitivePaths = process.platform === "win32" || process.platform === "darwin";
+
+function errorCode(error: unknown): string | undefined {
+  return typeof error === "object" && error !== null && "code" in error
+    ? String((error as { code: unknown }).code)
+    : undefined;
+}
+
+function isWithinRoot(root: string, candidate: string): boolean {
+  const relative = nodePath.relative(root, candidate);
+  return (
+    relative === "" ||
+    (!nodePath.isAbsolute(relative) &&
+      relative !== ".." &&
+      !relative.startsWith(`..${nodePath.sep}`))
+  );
+}
+
+function isStrictlyWithinRoot(root: string, candidate: string): boolean {
+  return nodePath.relative(root, candidate) !== "" && isWithinRoot(root, candidate);
+}
+
+function samePath(a: string, b: string): boolean {
+  return caseInsensitivePaths ? a.toLowerCase() === b.toLowerCase() : a === b;
+}
+
+function isSameFile(expected: BigIntStats, actual: BigIntStats): boolean {
+  if (actual.ino !== expected.ino) {
+    return false;
+  }
+  // On Windows, path-based and handle-based stats can report different volume serial numbers
+  // for the same file, so compare the creation time instead of the device id.
+  return process.platform === "win32"
+    ? actual.birthtimeNs === expected.birthtimeNs
+    : actual.dev === expected.dev;
+}
+
+async function lstatOrUndefined(path: string): Promise<BigIntStats | undefined> {
+  try {
+    return await fs.promises.lstat(path, { bigint: true });
+  } catch {
+    return undefined;
+  }
+}
+
+async function isSameDirectory(entry: DirectoryIdentity): Promise<boolean> {
+  const current = await lstatOrUndefined(entry.path);
+  return (
+    current !== undefined &&
+    !current.isSymbolicLink() &&
+    current.isDirectory() &&
+    isSameFile(entry.stat, current)
+  );
+}
+
+/**
+ * Opens a regular file without following symbolic links and verifies that the opened handle
+ * refers to the same file that was observed by `lstat`, so the file cannot be swapped between
+ * enumeration and upload.
+ */
+export async function openRegularFile(
+  filePath: string,
+  expected: BigIntStats,
+): Promise<FileHandle> {
+  const handle = await fs.promises.open(filePath, SAFE_OPEN_FLAGS);
+  try {
+    const actual = await handle.stat({ bigint: true });
+    if (!actual.isFile() || !isSameFile(expected, actual)) {
+      throw new UploadIntegrityError(`File changed while preparing upload: ${filePath}`);
+    }
+    return handle;
+  } catch (error) {
+    await handle.close();
+    throw error;
+  }
+}
+
+/** Streams the content of an open file handle to `upload`, closing the handle afterwards. */
+export async function uploadFromHandle(
+  handle: FileHandle,
+  upload: (stream: ReadStream) => Promise<unknown>,
+): Promise<void> {
+  const stream = handle.createReadStream({ start: 0, autoClose: false });
+  try {
+    await upload(stream);
+  } finally {
+    stream.destroy();
+    await handle.close();
+  }
+}
+
+/** Best-effort check that the directory entry for `path` in its parent is not a link. */
+async function isLinkInParent(path: string): Promise<boolean> {
+  const parent = nodePath.dirname(path);
+  if (parent === path) {
+    return false;
+  }
+  const name = nodePath.basename(path);
+  let entries: Dirent[];
+  try {
+    entries = await fs.promises.readdir(parent, { withFileTypes: true });
+  } catch {
+    return false;
+  }
+  const match =
+    entries.find((entry) => entry.name === name) ??
+    entries.find((entry) => samePath(entry.name, name));
+  return match?.isSymbolicLink() ?? false;
+}
+
+/**
+ * Returns true when a Windows reparse point that lstat does not report as a link resolves to its
+ * own location (for example cloud-file placeholders) rather than redirecting elsewhere.
+ */
+async function resolvesToItself(path: string, realPath: string): Promise<boolean> {
+  if (process.platform !== "win32") {
+    return false;
+  }
+  const parent = await tryRealpath(nodePath.dirname(path));
+  return (
+    "path" in parent && samePath(nodePath.join(parent.path, nodePath.basename(path)), realPath)
+  );
+}
+
+/**
+ * Resolves and validates the root folder of an upload. The folder must be a directory and must
+ * not itself be a symbolic link or junction. Ancestor directories are not validated.
+ */
+export async function resolveUploadRoot(
+  folderPath: string,
+  options: ResolveUploadRootOptions = {},
+): Promise<UploadRoot> {
+  // Resolve first so trailing separators do not make lstat follow a link at the root.
+  const rootPath = nodePath.resolve(folderPath);
+  const symlinkMessage = `The provided folder is a symbolic link, which is not supported: ${folderPath}`;
+  let rootStat: BigIntStats;
+  try {
+    rootStat = await fs.promises.lstat(rootPath, { bigint: true });
+  } catch {
+    throw new Error(`Folder does not exist at path: ${folderPath}`);
+  }
+  if (rootStat.isSymbolicLink()) {
+    throw new Error(symlinkMessage);
+  }
+  if (rootStat.isFile()) {
+    throw new Error(options.fileMessage ?? `The provided path is not a folder: ${folderPath}`);
+  }
+  if (!rootStat.isDirectory()) {
+    throw new Error(`The provided path is not a folder: ${folderPath}`);
+  }
+  // On Windows, lstat reports some junctions (such as those targeting \\?\Volume{GUID}\ paths) as
+  // plain directories, while the parent's directory entry still reports them as links.
+  const linkInParent = await isLinkInParent(rootPath);
+
+  const identity: DirectoryIdentity = { path: rootPath, stat: rootStat };
+  let realRoot: string;
+  try {
+    // fs.promises.realpath uses the native implementation.
+    realRoot = await fs.promises.realpath(rootPath);
+  } catch (error) {
+    const code = errorCode(error);
+    if (code === "ENOENT" || code === "ENOTDIR") {
+      throw new Error(`Folder does not exist at path: ${folderPath}`);
+    }
+    if (linkInParent) {
+      throw new Error(symlinkMessage);
+    }
+    logger.warning(
+      `[upload] Unable to resolve the real path of the folder (${code ?? "unknown error"}); relying on structural checks`,
+    );
+    return { path: rootPath, realRoot: rootPath, mode: "structural", identity };
+  }
+  if (linkInParent && !(await resolvesToItself(rootPath, realRoot))) {
+    throw new Error(symlinkMessage);
+  }
+  if (!(await isSameDirectory({ path: realRoot, stat: rootStat }))) {
+    throw new UploadIntegrityError(`Folder changed while preparing upload: ${folderPath}`);
+  }
+  return { path: rootPath, realRoot, mode: "native", identity };
+}
+
+/** Returns the native real path of `path`, or the error code when it cannot be resolved. */
+async function tryRealpath(path: string): Promise<{ path: string } | { code: string | undefined }> {
+  try {
+    return { path: await fs.promises.realpath(path) };
+  } catch (error) {
+    return { code: errorCode(error) };
+  }
+}
+
+/**
+ * Recursively collects the regular files of an upload root. Symbolic links, junctions and special
+ * files (FIFOs, sockets, devices) are skipped with a warning and never followed.
+ */
+export async function collectUploadFiles(
+  root: UploadRoot,
+  logPrefix: string,
+): Promise<UploadEntry[]> {
+  const files: UploadEntry[] = [];
+  const visited = new Set<string>([`${root.identity.stat.dev}:${root.identity.stat.ino}`]);
+  const skip = (relativePath: string, reason: string): void => {
+    logger.warning(`${logPrefix} Skipping '${relativePath}' because ${reason}`);
+  };
+
+  async function walk(chain: DirectoryIdentity[], relativeParts: string[]): Promise<void> {
+    const directory = chain[chain.length - 1].path;
+    const dirents = await fs.promises.readdir(directory, { withFileTypes: true });
+    for (const dirent of dirents) {
+      const relativePath = [...relativeParts, dirent.name].join("/");
+      const absolutePath = nodePath.join(directory, dirent.name);
+      let stat: BigIntStats;
+      try {
+        stat = await fs.promises.lstat(absolutePath, { bigint: true });
+      } catch (error) {
+        if (errorCode(error) === "ENOENT") {
+          skip(relativePath, "it no longer exists");
+          continue;
+        }
+        throw error;
+      }
+      if (stat.isSymbolicLink()) {
+        skip(relativePath, "it is a symbolic link");
+        continue;
+      }
+      if (!stat.isFile() && !stat.isDirectory()) {
+        skip(relativePath, "it is not a regular file");
+        continue;
+      }
+
+      let containmentChecked = false;
+      if (dirent.isSymbolicLink()) {
+        // On Windows, readdir reports every reparse point as a link while lstat only recognizes
+        // some junctions. Allow such entries only when they provably resolve to themselves
+        // (for example cloud-file placeholders), never when they redirect elsewhere.
+        if (process.platform !== "win32" || root.mode !== "native") {
+          skip(relativePath, "it is a symbolic link or junction");
+          continue;
+        }
+        const resolved = await tryRealpath(absolutePath);
+        if (
+          !("path" in resolved) ||
+          !isStrictlyWithinRoot(root.realRoot, resolved.path) ||
+          !samePath(
+            nodePath.relative(root.realRoot, resolved.path),
+            nodePath.join(...relativeParts, dirent.name),
+          )
+        ) {
+          skip(relativePath, "it is a symbolic link or junction");
+          continue;
+        }
+        containmentChecked = true;
+      }
+
+      if (root.mode === "native" && !containmentChecked) {
+        const resolved = await tryRealpath(absolutePath);
+        if ("path" in resolved) {
+          if (!isStrictlyWithinRoot(root.realRoot, resolved.path)) {
+            skip(relativePath, "it resolves outside the folder");
+            continue;
+          }
+        } else if (resolved.code === "ENOENT") {
+          skip(relativePath, "it no longer exists");
+          continue;
+        }
+        // Other realpath failures: the entry is not a link, so accept it structurally.
+      }
+
+      if (stat.isDirectory()) {
+        const key = `${stat.dev}:${stat.ino}`;
+        if (visited.has(key)) {
+          skip(relativePath, "it was already visited");
+          continue;
+        }
+        visited.add(key);
+        await walk([...chain, { path: absolutePath, stat }], [...relativeParts, dirent.name]);
+      } else {
+        files.push({ relativePath, absolutePath, stat, chain });
+      }
+    }
+  }
+
+  await walk([root.identity], []);
+  return files;
+}
+
+async function verifyChain(entry: UploadEntry): Promise<void> {
+  for (const directory of entry.chain) {
+    if (!(await isSameDirectory(directory))) {
+      throw new UploadIntegrityError(
+        `Directory '${directory.path}' changed while preparing upload`,
+      );
+    }
+  }
+}
+
+async function verifyProcFd(
+  handle: FileHandle,
+  root: UploadRoot,
+  entry: UploadEntry,
+): Promise<void> {
+  let resolved: string;
+  try {
+    resolved = await fs.promises.realpath(`/proc/self/fd/${handle.fd}`);
+  } catch (error) {
+    if (errorCode(error) === "ENOENT" && (await lstatOrUndefined("/proc/self/fd")) === undefined) {
+      // /proc is unavailable; rely on the identity checks.
+      return;
+    }
+    throw new UploadIntegrityError(`Unable to verify the opened file '${entry.relativePath}'`, {
+      cause: error,
+    });
+  }
+  if (!isStrictlyWithinRoot(root.realRoot, resolved)) {
+    throw new UploadIntegrityError(
+      `The opened file '${entry.relativePath}' resolves outside the folder`,
+    );
+  }
+}
+
+/**
+ * Opens an enumerated file for upload and verifies that the handle still refers to the enumerated
+ * file inside the upload root. Throws {@link UploadIntegrityError} on any mismatch; callers must
+ * abort the whole upload rather than skip the file.
+ */
+export async function openUploadEntry(root: UploadRoot, entry: UploadEntry): Promise<FileHandle> {
+  let handle: FileHandle;
+  try {
+    handle = await openRegularFile(entry.absolutePath, entry.stat);
+  } catch (error) {
+    if (error instanceof UploadIntegrityError) {
+      throw error;
+    }
+    throw new UploadIntegrityError(`Unable to open '${entry.relativePath}' for upload`, {
+      cause: error,
+    });
+  }
+  try {
+    // In structural mode the real path of the root is unknown, so only identity checks apply.
+    if (process.platform === "linux" && root.mode === "native") {
+      await verifyProcFd(handle, root, entry);
+    }
+    await verifyChain(entry);
+    const [opened, current] = await Promise.all([
+      handle.stat({ bigint: true }),
+      lstatOrUndefined(entry.absolutePath),
+    ]);
+    if (
+      current === undefined ||
+      current.isSymbolicLink() ||
+      !current.isFile() ||
+      !isSameFile(opened, current)
+    ) {
+      throw new UploadIntegrityError(`File '${entry.relativePath}' changed while preparing upload`);
+    }
+    await verifyChain(entry);
+    return handle;
+  } catch (error) {
+    await handle.close();
+    if (error instanceof UploadIntegrityError) {
+      throw error;
+    }
+    throw new UploadIntegrityError(`Unable to verify '${entry.relativePath}' for upload`, {
+      cause: error,
+    });
+  }
+}
