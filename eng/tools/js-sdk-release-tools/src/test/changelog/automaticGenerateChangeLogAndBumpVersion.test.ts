@@ -38,6 +38,11 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
       execSync: vi.fn((cmd) => {
         return "";
       }),
+      execFileSync: vi.fn((_command, args) =>
+        args[0] === "rev-parse"
+          ? tempTestDir
+          : JSON.stringify({ apiVersions: { TestService: "2023-04-01-preview" } }),
+      ),
     }));
 
     vi.doMock("shelljs", () => ({
@@ -248,6 +253,10 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     };
 
     await writeFile(path.join(packageDir, "package.json"), JSON.stringify(packageJson, null, 2));
+    await writeFile(
+      path.join(packageDir, "metadata.json"),
+      JSON.stringify({ apiVersions: { TestService: "2023-05-01-preview" } }),
+    );
 
     // Create basic API file
     await writeFile(
@@ -341,6 +350,10 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     };
 
     await writeFile(path.join(packageDir, "package.json"), JSON.stringify(packageJson, null, 2));
+    await writeFile(
+      path.join(packageDir, "metadata.json"),
+      JSON.stringify({ apiVersions: { TestService: "2023-05-01-preview" } }),
+    );
 
     await writeFile(
       path.join(packageDir, "review", "arm-testservice-node.api.md"),
@@ -393,6 +406,9 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     });
 
     expect(mockMakeChangesForReleasingTrack2).toHaveBeenCalled();
+    expect(mockMakeChangesForReleasingTrack2.mock.calls[0][7]).toEqual(
+      new Map([["TestService", "2023-05-01-preview"]]),
+    );
 
     expect(mockTryReadNpmPackageChangelog).toHaveBeenCalled();
     const calls = mockTryReadNpmPackageChangelog.mock.calls;
@@ -431,6 +447,10 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     };
 
     await writeFile(path.join(packageDir, "package.json"), JSON.stringify(packageJson, null, 2));
+    await writeFile(
+      path.join(packageDir, "metadata.json"),
+      JSON.stringify({ apiVersions: { TestService: "2023-04-01-preview" } }),
+    );
 
     await writeFile(
       path.join(packageDir, "review", "arm-testservice-node.api.md"),
@@ -483,6 +503,7 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     });
 
     expect(mockMakeChangesForReleasingTrack2).toHaveBeenCalled();
+    expect(mockMakeChangesForReleasingTrack2.mock.calls[0][7]).toBeUndefined();
 
     expect(mockTryReadNpmPackageChangelog).toHaveBeenCalled();
     const calls = mockTryReadNpmPackageChangelog.mock.calls;
@@ -519,6 +540,10 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     };
 
     await writeFile(path.join(packageDir, "package.json"), JSON.stringify(packageJson, null, 2));
+    await writeFile(
+      path.join(packageDir, "metadata.json"),
+      JSON.stringify({ apiVersions: { TestService: "2023-05-01-preview" } }),
+    );
 
     await writeFile(
       path.join(packageDir, "review", "arm-testservice-node.api.md"),

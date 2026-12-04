@@ -11,6 +11,14 @@ In order to compute this changelog, we do the following steps:
 5. Changelog Tool parses the typescript blocks in the api.md to ASTs, and extracts useful information from the ASTs.
 6. Changelog Tool compares extracted information and generates the changelog.
 
+For management-plane packages (`sdk-type: mgmt`), the generated release entry
+includes the service API versions from `metadata.json` at the start of its
+Features Added section when they differ from the previous stable release. The
+tool requires a nonempty `apiVersions` service-to-version map, or a legacy
+`apiVersion` with `crossLanguageDefinitions.CrossLanguagePackageId`; missing
+or invalid metadata causes changelog generation to fail. Version-only updates
+and data-plane packages are unaffected.
+
 ## Convert the TypeScript Block in api.md to AST And Extract Useful information from the AST
 
 The data structure of the extracted information:

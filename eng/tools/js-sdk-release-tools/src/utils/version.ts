@@ -1,6 +1,119 @@
+import { execFileSync } from "child_process";
+import fs from "fs";
+import path from "path";
 import { logger } from "./logger.js";
 import { inc as semverInc, prerelease, rcompare, valid } from "semver";
 import { ApiVersionType } from "../common/types.js";
+
+function parsePackageVersionMetadata(
+  metadataContent: string,
+  metadataPath: string,
+): Map<string, string> {
+  let metadata: unknown;
+  try {
+    metadata = JSON.parse(metadataContent);
+  } catch (error) {
+    throw new Error(`Failed to read API versions from ${metadataPath}`, { cause: error });
+  }
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+    throw new Error(`Invalid API versions in ${metadataPath}`);
+  }
+
+  const data = metadata as Record<string, unknown>;
+  let versions: [string, unknown][];
+  if (
+    data.apiVersions &&
+    typeof data.apiVersions === "object" &&
+    !Array.isArray(data.apiVersions)
+  ) {
+    versions = Object.entries(data.apiVersions);
+  } else if (data.apiVersion !== undefined) {
+    const definitions = data.crossLanguageDefinitions;
+    const service =
+      definitions && typeof definitions === "object" && !Array.isArray(definitions)
+        ? (definitions as Record<string, unknown>).CrossLanguagePackageId
+        : undefined;
+    versions =
+      typeof service === "string" && typeof data.apiVersion === "string"
+        ? [[service, data.apiVersion]]
+        : [];
+  } else {
+    versions = [];
+  }
+
+  const apiVersions = new Map<string, string>();
+  for (const [service, version] of versions) {
+    if (!service.trim() || typeof version !== "string" || !version.trim()) {
+      throw new Error(`Missing or invalid service API versions in ${metadataPath}`);
+    }
+    apiVersions.set(service, version);
+  }
+  if (apiVersions.size === 0) {
+    throw new Error(`Missing or invalid service API versions in ${metadataPath}`);
+  }
+
+  return apiVersions;
+}
+
+export function readPackageVersionMetadata(
+  packageFolderPath: string,
+): Map<string, string> | undefined {
+  const packageJson = JSON.parse(
+    fs.readFileSync(path.join(packageFolderPath, "package.json"), "utf8"),
+  );
+  if (packageJson["sdk-type"] !== "mgmt") {
+    return undefined;
+  }
+
+  const metadataPath = path.join(packageFolderPath, "metadata.json");
+  let metadataContent: string;
+  try {
+    metadataContent = fs.readFileSync(metadataPath, "utf8");
+  } catch (error) {
+    throw new Error(`Failed to read API versions from ${metadataPath}`, { cause: error });
+  }
+  return parsePackageVersionMetadata(metadataContent, metadataPath);
+}
+
+export function getMetadataApiVersionsIfChanged(
+  packageFolderPath: string,
+  packageName: string,
+  previousPackageVersion: string,
+  currentVersions: Map<string, string>,
+): Map<string, string> | undefined {
+  const repositoryRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+    cwd: packageFolderPath,
+    encoding: "utf8",
+  }).trim();
+  const metadataPath = path
+    .relative(repositoryRoot, path.join(packageFolderPath, "metadata.json"))
+    .split(path.sep)
+    .join("/");
+  const releaseTag = `${packageName}_${previousPackageVersion}`;
+  let metadataContent: string;
+  try {
+    metadataContent = execFileSync("git", ["show", `${releaseTag}:${metadataPath}`], {
+      cwd: repositoryRoot,
+      encoding: "utf8",
+    });
+  } catch (error) {
+    throw new Error(
+      `Failed to read API versions from ${metadataPath} at release tag ${releaseTag}`,
+      { cause: error },
+    );
+  }
+  const previousVersions = parsePackageVersionMetadata(
+    metadataContent,
+    `${releaseTag}:${metadataPath}`,
+  );
+  if (
+    currentVersions.size !== previousVersions.size ||
+    [...currentVersions].some(([service, version]) => previousVersions.get(service) !== version)
+  ) {
+    return currentVersions;
+  }
+  return undefined;
+}
 
 function getDistTags(npmViewResult: Record<string, unknown>): Record<string, string> | undefined {
   const distTags = npmViewResult["dist-tags"];
