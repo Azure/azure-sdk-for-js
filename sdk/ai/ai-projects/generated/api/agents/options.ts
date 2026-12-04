@@ -346,7 +346,7 @@ export interface AgentsCreateVersionFromCodeOptionalParams extends OperationOpti
 /** Optional parameters. */
 export interface AgentsPatchAgentObjectOptionalParams extends OperationOptions {
   /** A feature flag opt-in required when using preview operations or modifying persisted preview resources. */
-  foundryFeatures?: "A2AAgents=V1Preview";
+  foundryFeatures?: "A2AAgents=V1Preview" | "DigitalWorker=V1Preview";
   /** The endpoint configuration for the agent */
   agentEndpoint?: AgentEndpointConfig;
   /** Optional agent card for the agent */

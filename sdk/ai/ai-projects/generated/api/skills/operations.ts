@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { AIProjectContext as Client } from "../../index.js";
+import { AIProjectContext as Client } from "../index.js";
 import {
   apiErrorResponseDeserializer,
   Skill,
@@ -20,25 +20,25 @@ import {
   DeleteSkillVersionResponse,
   deleteSkillVersionResponseDeserializer,
   DownloadVersionResponse,
-  BetaSkillsDownloadResponse,
-} from "../../../models/models.js";
+  SkillsDownloadResponse,
+} from "../../models/models.js";
 import {
   PagedAsyncIterableIterator,
   buildPagedAsyncIterator,
-} from "../../../static-helpers/pagingHelpers.js";
-import { expandUrlTemplate } from "../../../static-helpers/urlTemplate.js";
+} from "../../static-helpers/pagingHelpers.js";
+import { expandUrlTemplate } from "../../static-helpers/urlTemplate.js";
 import {
   DeleteVersionOptionalParams,
   DownloadVersionOptionalParams,
-  BetaSkillsDownloadOptionalParams,
+  SkillsDownloadOptionalParams,
   GetVersionOptionalParams,
   ListVersionsOptionalParams,
   CreateFromFilesOptionalParams,
-  BetaSkillsCreateOptionalParams,
-  BetaSkillsDeleteOptionalParams,
-  BetaSkillsUpdateOptionalParams,
-  BetaSkillsListOptionalParams,
-  BetaSkillsGetOptionalParams,
+  SkillsCreateOptionalParams,
+  SkillsDeleteOptionalParams,
+  SkillsUpdateOptionalParams,
+  SkillsListOptionalParams,
+  SkillsGetOptionalParams,
 } from "./options.js";
 import {
   StreamableMethod,
@@ -52,7 +52,6 @@ export function _deleteVersionSend(
   context: Client,
   name: string,
   version: string,
-  foundryFeatures: "Skills=V1Preview",
   options: DeleteVersionOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -70,11 +69,7 @@ export function _deleteVersionSend(
     .path(path)
     .delete({
       ...operationOptionsToRequestParameters(options),
-      headers: {
-        "foundry-features": foundryFeatures,
-        accept: "application/json",
-        ...options.requestOptions?.headers,
-      },
+      headers: { accept: "application/json", ...options.requestOptions?.headers },
     });
 }
 
@@ -99,10 +94,9 @@ export async function deleteVersion(
   context: Client,
   name: string,
   version: string,
-  foundryFeatures: "Skills=V1Preview",
   options: DeleteVersionOptionalParams = { requestOptions: {} },
 ): Promise<DeleteSkillVersionResponse> {
-  const result = await _deleteVersionSend(context, name, version, foundryFeatures, options);
+  const result = await _deleteVersionSend(context, name, version, options);
   return _deleteVersionDeserialize(result);
 }
 
@@ -110,7 +104,6 @@ export function _downloadVersionSend(
   context: Client,
   name: string,
   version: string,
-  foundryFeatures: "Skills=V1Preview",
   options: DownloadVersionOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -128,11 +121,7 @@ export function _downloadVersionSend(
     .path(path)
     .get({
       ...operationOptionsToRequestParameters(options),
-      headers: {
-        "foundry-features": foundryFeatures,
-        accept: "application/zip",
-        ...options.requestOptions?.headers,
-      },
+      headers: { accept: "application/zip", ...options.requestOptions?.headers },
     });
 }
 
@@ -157,10 +146,9 @@ export async function downloadVersion(
   context: Client,
   name: string,
   version: string,
-  foundryFeatures: "Skills=V1Preview",
   options: DownloadVersionOptionalParams = { requestOptions: {} },
 ): Promise<DownloadVersionResponse> {
-  const streamableMethod = _downloadVersionSend(context, name, version, foundryFeatures, options);
+  const streamableMethod = _downloadVersionSend(context, name, version, options);
   const result = await getBinaryStreamResponse(streamableMethod);
   return _downloadVersionDeserialize(result);
 }
@@ -168,8 +156,7 @@ export async function downloadVersion(
 export function _downloadSend(
   context: Client,
   name: string,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsDownloadOptionalParams = { requestOptions: {} },
+  options: SkillsDownloadOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
     "/skills/{name}/content{?api%2Dversion}",
@@ -185,17 +172,13 @@ export function _downloadSend(
     .path(path)
     .get({
       ...operationOptionsToRequestParameters(options),
-      headers: {
-        "foundry-features": foundryFeatures,
-        accept: "application/zip",
-        ...options.requestOptions?.headers,
-      },
+      headers: { accept: "application/zip", ...options.requestOptions?.headers },
     });
 }
 
 export async function _downloadDeserialize(
-  result: PathUncheckedResponse & BetaSkillsDownloadResponse,
-): Promise<BetaSkillsDownloadResponse> {
+  result: PathUncheckedResponse & SkillsDownloadResponse,
+): Promise<SkillsDownloadResponse> {
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
@@ -213,10 +196,9 @@ export async function _downloadDeserialize(
 export async function download(
   context: Client,
   name: string,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsDownloadOptionalParams = { requestOptions: {} },
-): Promise<BetaSkillsDownloadResponse> {
-  const streamableMethod = _downloadSend(context, name, foundryFeatures, options);
+  options: SkillsDownloadOptionalParams = { requestOptions: {} },
+): Promise<SkillsDownloadResponse> {
+  const streamableMethod = _downloadSend(context, name, options);
   const result = await getBinaryStreamResponse(streamableMethod);
   return _downloadDeserialize(result);
 }
@@ -225,7 +207,6 @@ export function _getVersionSend(
   context: Client,
   name: string,
   version: string,
-  foundryFeatures: "Skills=V1Preview",
   options: GetVersionOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -243,11 +224,7 @@ export function _getVersionSend(
     .path(path)
     .get({
       ...operationOptionsToRequestParameters(options),
-      headers: {
-        "foundry-features": foundryFeatures,
-        accept: "application/json",
-        ...options.requestOptions?.headers,
-      },
+      headers: { accept: "application/json", ...options.requestOptions?.headers },
     });
 }
 
@@ -270,17 +247,15 @@ export async function getVersion(
   context: Client,
   name: string,
   version: string,
-  foundryFeatures: "Skills=V1Preview",
   options: GetVersionOptionalParams = { requestOptions: {} },
 ): Promise<SkillVersion> {
-  const result = await _getVersionSend(context, name, version, foundryFeatures, options);
+  const result = await _getVersionSend(context, name, version, options);
   return _getVersionDeserialize(result);
 }
 
 export function _listVersionsSend(
   context: Client,
   name: string,
-  foundryFeatures: "Skills=V1Preview",
   options: ListVersionsOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -301,11 +276,7 @@ export function _listVersionsSend(
     .path(path)
     .get({
       ...operationOptionsToRequestParameters(options),
-      headers: {
-        "foundry-features": foundryFeatures,
-        accept: "application/json",
-        ...options.requestOptions?.headers,
-      },
+      headers: { accept: "application/json", ...options.requestOptions?.headers },
     });
 }
 
@@ -329,12 +300,11 @@ export async function _listVersionsDeserialize(
 export function listVersions(
   context: Client,
   name: string,
-  foundryFeatures: "Skills=V1Preview",
   options: ListVersionsOptionalParams = { requestOptions: {} },
 ): PagedAsyncIterableIterator<SkillVersion> {
   return buildPagedAsyncIterator(
     context,
-    () => _listVersionsSend(context, name, foundryFeatures, options),
+    () => _listVersionsSend(context, name, options),
     _listVersionsDeserialize,
     ["200"],
     { itemName: "data", apiVersion: context.apiVersion ?? "v1" },
@@ -345,7 +315,6 @@ export function _createFromFilesSend(
   context: Client,
   name: string,
   content: CreateSkillVersionFromFilesBody,
-  foundryFeatures: "Skills=V1Preview",
   options: CreateFromFilesOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -363,11 +332,7 @@ export function _createFromFilesSend(
     .post({
       ...operationOptionsToRequestParameters(options),
       contentType: "multipart/form-data",
-      headers: {
-        "foundry-features": foundryFeatures,
-        accept: "application/json",
-        ...options.requestOptions?.headers,
-      },
+      headers: { accept: "application/json", ...options.requestOptions?.headers },
       body: createSkillVersionFromFilesBodySerializer(content),
     });
 }
@@ -393,18 +358,16 @@ export async function createFromFiles(
   context: Client,
   name: string,
   content: CreateSkillVersionFromFilesBody,
-  foundryFeatures: "Skills=V1Preview",
   options: CreateFromFilesOptionalParams = { requestOptions: {} },
 ): Promise<SkillVersion> {
-  const result = await _createFromFilesSend(context, name, content, foundryFeatures, options);
+  const result = await _createFromFilesSend(context, name, content, options);
   return _createFromFilesDeserialize(result);
 }
 
 export function _createSend(
   context: Client,
   name: string,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsCreateOptionalParams = { requestOptions: {} },
+  options: SkillsCreateOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
     "/skills/{name}/versions{?api%2Dversion}",
@@ -421,11 +384,7 @@ export function _createSend(
     .post({
       ...operationOptionsToRequestParameters(options),
       contentType: "application/json",
-      headers: {
-        "foundry-features": foundryFeatures,
-        accept: "application/json",
-        ...options.requestOptions?.headers,
-      },
+      headers: { accept: "application/json", ...options.requestOptions?.headers },
       body: {
         inline_content: !options?.inlineContent
           ? options?.inlineContent
@@ -453,18 +412,16 @@ export async function _createDeserialize(result: PathUncheckedResponse): Promise
 export async function create(
   context: Client,
   name: string,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsCreateOptionalParams = { requestOptions: {} },
+  options: SkillsCreateOptionalParams = { requestOptions: {} },
 ): Promise<SkillVersion> {
-  const result = await _createSend(context, name, foundryFeatures, options);
+  const result = await _createSend(context, name, options);
   return _createDeserialize(result);
 }
 
 export function _$deleteSend(
   context: Client,
   name: string,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsDeleteOptionalParams = { requestOptions: {} },
+  options: SkillsDeleteOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
     "/skills/{name}{?api%2Dversion}",
@@ -480,11 +437,7 @@ export function _$deleteSend(
     .path(path)
     .delete({
       ...operationOptionsToRequestParameters(options),
-      headers: {
-        "foundry-features": foundryFeatures,
-        accept: "application/json",
-        ...options.requestOptions?.headers,
-      },
+      headers: { accept: "application/json", ...options.requestOptions?.headers },
     });
 }
 
@@ -508,10 +461,9 @@ export async function _$deleteDeserialize(
 export async function $delete(
   context: Client,
   name: string,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsDeleteOptionalParams = { requestOptions: {} },
+  options: SkillsDeleteOptionalParams = { requestOptions: {} },
 ): Promise<DeleteSkillResponse> {
-  const result = await _$deleteSend(context, name, foundryFeatures, options);
+  const result = await _$deleteSend(context, name, options);
   return _$deleteDeserialize(result);
 }
 
@@ -519,8 +471,7 @@ export function _updateSend(
   context: Client,
   name: string,
   defaultVersion: string,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsUpdateOptionalParams = { requestOptions: {} },
+  options: SkillsUpdateOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
     "/skills/{name}{?api%2Dversion}",
@@ -537,11 +488,7 @@ export function _updateSend(
     .post({
       ...operationOptionsToRequestParameters(options),
       contentType: "application/json",
-      headers: {
-        "foundry-features": foundryFeatures,
-        accept: "application/json",
-        ...options.requestOptions?.headers,
-      },
+      headers: { accept: "application/json", ...options.requestOptions?.headers },
       body: { default_version: defaultVersion },
     });
 }
@@ -565,17 +512,15 @@ export async function update(
   context: Client,
   name: string,
   defaultVersion: string,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsUpdateOptionalParams = { requestOptions: {} },
+  options: SkillsUpdateOptionalParams = { requestOptions: {} },
 ): Promise<Skill> {
-  const result = await _updateSend(context, name, defaultVersion, foundryFeatures, options);
+  const result = await _updateSend(context, name, defaultVersion, options);
   return _updateDeserialize(result);
 }
 
 export function _listSend(
   context: Client,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsListOptionalParams = { requestOptions: {} },
+  options: SkillsListOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
     "/skills{?limit,order,after,before,api%2Dversion}",
@@ -594,11 +539,7 @@ export function _listSend(
     .path(path)
     .get({
       ...operationOptionsToRequestParameters(options),
-      headers: {
-        "foundry-features": foundryFeatures,
-        accept: "application/json",
-        ...options.requestOptions?.headers,
-      },
+      headers: { accept: "application/json", ...options.requestOptions?.headers },
     });
 }
 
@@ -621,12 +562,11 @@ export async function _listDeserialize(
 /** Returns the skills available in the current project. */
 export function list(
   context: Client,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsListOptionalParams = { requestOptions: {} },
+  options: SkillsListOptionalParams = { requestOptions: {} },
 ): PagedAsyncIterableIterator<Skill> {
   return buildPagedAsyncIterator(
     context,
-    () => _listSend(context, foundryFeatures, options),
+    () => _listSend(context, options),
     _listDeserialize,
     ["200"],
     { itemName: "data", apiVersion: context.apiVersion ?? "v1" },
@@ -636,8 +576,7 @@ export function list(
 export function _getSend(
   context: Client,
   name: string,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsGetOptionalParams = { requestOptions: {} },
+  options: SkillsGetOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
     "/skills/{name}{?api%2Dversion}",
@@ -653,11 +592,7 @@ export function _getSend(
     .path(path)
     .get({
       ...operationOptionsToRequestParameters(options),
-      headers: {
-        "foundry-features": foundryFeatures,
-        accept: "application/json",
-        ...options.requestOptions?.headers,
-      },
+      headers: { accept: "application/json", ...options.requestOptions?.headers },
     });
 }
 
@@ -679,9 +614,8 @@ export async function _getDeserialize(result: PathUncheckedResponse): Promise<Sk
 export async function get(
   context: Client,
   name: string,
-  foundryFeatures: "Skills=V1Preview",
-  options: BetaSkillsGetOptionalParams = { requestOptions: {} },
+  options: SkillsGetOptionalParams = { requestOptions: {} },
 ): Promise<Skill> {
-  const result = await _getSend(context, name, foundryFeatures, options);
+  const result = await _getSend(context, name, options);
   return _getDeserialize(result);
 }

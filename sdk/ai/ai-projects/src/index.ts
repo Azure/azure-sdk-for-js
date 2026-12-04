@@ -1472,6 +1472,16 @@ export type {
   TraceSourceEvalRunDataSource,
   TraceSourcePreviewEvalRunDataSource,
   CsvEvalRunDataSource,
+  AccessBoundaryAuthorizationScheme,
+  ReadAccessPolicy,
+  ReadAccessResponder,
+  SvgParam,
+  SvgReasoningParam,
+  ReasoningEffortEnum,
+  CacheWriteTokensDetails,
+  RealtimeServerEventOutputAudioBufferStarted,
+  RealtimeServerEventOutputAudioBufferStopped,
+  SkillsDownloadResponse,
 } from "./models/index.js";
 export type { AIProjectClientOptionalParams } from "./api/index.js";
 export type { AgentInsightMonitorsOperations } from "./classic/agentInsightMonitors/index.js";
@@ -1652,17 +1662,28 @@ export type {
 } from "./api/beta/schedules/index.js";
 export type {
   DeleteVersionOptionalParams as BetaSkillsDeleteVersionOptionalParams,
+  DeleteVersionOptionalParams as SkillsDeleteVersionOptionalParams,
   DownloadVersionOptionalParams as BetaSkillsDownloadVersionOptionalParams,
+  DownloadVersionOptionalParams as SkillsDownloadVersionOptionalParams,
   GetVersionOptionalParams as BetaSkillsGetVersionOptionalParams,
+  GetVersionOptionalParams as SkillsGetVersionOptionalParams,
   ListVersionsOptionalParams as BetaSkillsListVersionsOptionalParams,
+  ListVersionsOptionalParams as SkillsListVersionsOptionalParams,
   CreateFromFilesOptionalParams as BetaSkillsCreateVersionFromFilesOptionalParams,
-  BetaSkillsDownloadOptionalParams,
-  BetaSkillsCreateOptionalParams,
-  BetaSkillsDeleteOptionalParams,
-  BetaSkillsUpdateOptionalParams,
-  BetaSkillsListOptionalParams,
-  BetaSkillsGetOptionalParams,
-} from "./api/beta/skills/options.js";
+  CreateFromFilesOptionalParams as SkillsCreateFromFilesOptionalParams,
+  SkillsDownloadOptionalParams,
+  SkillsDownloadOptionalParams as BetaSkillsDownloadOptionalParams,
+  SkillsCreateOptionalParams,
+  SkillsCreateOptionalParams as BetaSkillsCreateOptionalParams,
+  SkillsDeleteOptionalParams,
+  SkillsDeleteOptionalParams as BetaSkillsDeleteOptionalParams,
+  SkillsUpdateOptionalParams,
+  SkillsUpdateOptionalParams as BetaSkillsUpdateOptionalParams,
+  SkillsListOptionalParams,
+  SkillsListOptionalParams as BetaSkillsListOptionalParams,
+  SkillsGetOptionalParams,
+  SkillsGetOptionalParams as BetaSkillsGetOptionalParams,
+} from "./api/skills/options.js";
 export type {
   DeleteVersionOptionalParams as ToolboxesDeleteVersionOptionalParams,
   ToolboxesDeleteOptionalParams,
@@ -1699,8 +1720,9 @@ export type {
   VoiceAgentsOperations,
   VoiceAgentsConversationsOperations,
   VoiceAgentsTelephonyOperations,
-  BetaSkillsOperations,
   BetaVoiceAgentsTelephonyOperations,
+  SkillsOperations,
+  SkillsOperations as BetaSkillsOperations,
 } from "./classic/index.js";
 export type { PageSettings, ContinuablePage, PagedAsyncIterableIterator, NodeReadableStream };
 export type {

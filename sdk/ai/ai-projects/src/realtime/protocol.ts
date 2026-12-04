@@ -63,6 +63,8 @@ const serverEventDeserializers: {
   "mcp_list_tools.failed": models.realtimeServerEventMCPListToolsFailedDeserializer,
   "mcp_list_tools.in_progress": models.realtimeServerEventMCPListToolsInProgressDeserializer,
   "output_audio_buffer.cleared": models.realtimeServerEventOutputAudioBufferClearedDeserializer,
+  "output_audio_buffer.started": models.realtimeServerEventOutputAudioBufferStartedDeserializer,
+  "output_audio_buffer.stopped": models.realtimeServerEventOutputAudioBufferStoppedDeserializer,
   "rate_limits.updated": models.realtimeServerEventRateLimitsUpdatedDeserializer,
   "response.output_audio.delta": models.realtimeServerEventResponseAudioDeltaDeserializer,
   "response.output_audio.done": models.realtimeServerEventResponseAudioDoneDeserializer,
@@ -218,6 +220,8 @@ export function deserializeVoiceAgentServerEvent(
 const requiredServerEventFields: {
   readonly [K in VoiceAgentServerEvent["type"]]?: RequiredEventFields<K>;
 } = {
+  "output_audio_buffer.started": ["response_id"],
+  "output_audio_buffer.stopped": ["response_id"],
   "response.output_text.delta": ["delta", "item_id", "response_id"],
   "response.output_audio.delta": ["delta", "item_id", "response_id"],
   "response.output_audio_transcript.delta": ["delta", "item_id", "response_id"],

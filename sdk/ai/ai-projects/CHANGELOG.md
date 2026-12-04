@@ -1,17 +1,23 @@
 # Release History
 
-## 2.11.1 (Unreleased)
+## 2.12.0 (Unreleased)
+
+### Breaking Changes
+
+- Move Skills operations from `project.beta.skills` to `project.skills`. These operations no longer send the `Skills=V1Preview` header; attaching skills to agents still requires the preview opt-in. [#41022](https://github.com/Azure/azure-sdk-for-js/issues/41022)
 
 ### Features Added
 
-### Breaking Changes
+- Add `AccessBoundary` authorization for Autopilot agent endpoints and accept the `DigitalWorker=V1Preview` opt-in when patching an agent. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
+- Expose the Realtime `output_audio_buffer.started` and `output_audio_buffer.stopped` events with their response IDs. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
+- Add GIF and SVG output, image complexity controls, and new image models to `ImageGenTool`. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
+- Expose cache-write input token counts by cache lifetime in response usage. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
 
 ### Bugs Fixed
 
 - Report unexpected Realtime WebSocket error closes in browsers instead of silently ending event iteration. [#40832](https://github.com/Azure/azure-sdk-for-js/pull/40832)
 - Allow `sendResponseItem()`, `sendToolOutput()`, and `requestResponse()` on GPT Live sessions with Foundry-managed agent delegation. Foundry handles these commands in managed sessions, so the client no longer rejects function results for the managed agent's local tools or typed user input. Client delegation still rejects them. [#40837](https://github.com/Azure/azure-sdk-for-js/pull/40837)
-
-### Other Changes
+- Fix a security issue in dataset uploads. [#40962](https://github.com/Azure/azure-sdk-for-js/pull/40962)
 
 ## 2.11.0 (2026-11-12)
 

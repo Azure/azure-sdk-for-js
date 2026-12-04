@@ -667,6 +667,17 @@ describe("VoiceAgents handoff and system-tool protocol coverage", () => {
     expect(decoded).toMatchObject(event);
   });
 
+  it.each(["output_audio_buffer.started", "output_audio_buffer.stopped"] as const)(
+    "decodes %s with its response id",
+    (type) => {
+      const event = { type, event_id: "audio-buffer-event", response_id: "response-1" };
+      expect(deserializeVoiceAgentServerEvent(JSON.stringify(event))).toStrictEqual(event);
+      expect(() =>
+        deserializeVoiceAgentServerEvent(JSON.stringify({ type, event_id: event.event_id })),
+      ).toThrow('required "response_id"');
+    },
+  );
+
   it.each(events.filter((event) => event.type.startsWith("session.handoff.")))(
     "delivers $type through a Realtime connection",
     async (event) => {
