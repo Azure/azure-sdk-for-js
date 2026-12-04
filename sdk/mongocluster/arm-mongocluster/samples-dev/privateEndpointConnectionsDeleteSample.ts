@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to delete the private endpoint connection
  *
  * @summary delete the private endpoint connection
- * x-ms-original-file: 2026-09-01/MongoClusters_PrivateEndpointConnectionDelete.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PrivateEndpointConnectionDelete.json
  */
 async function deleteAPrivateEndpointConnectionOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
