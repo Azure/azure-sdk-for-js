@@ -48,10 +48,9 @@ For the complete API surface, see the corresponding -node.api.md file.
 +// @public (undocumented)
  export class BufferScheduler {
 -    constructor(readable: NodeJS.ReadableStream, bufferSize: number, maxBuffers: number, outgoingHandler: OutgoingHandler, concurrency: number, encoding?: BufferEncoding);
--    do(options?: {
 +    constructor(_readable: NodeReadableStream, _bufferSize: number, _maxBuffers: number, _outgoingHandler: OutgoingHandler, _concurrency: number, _encoding?: string);
 +    // (undocumented)
-+    do(_options?: {
+     do(options?: {
          abortSignal?: AbortSignalLike;
      }): Promise<void>;
  }

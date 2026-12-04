@@ -24,7 +24,9 @@ export class BufferScheduler {
     throw new Error("BufferScheduler is not supported in non-Node.js environments.");
   }
 
-  async do(_options?: { abortSignal?: AbortSignalLike }): Promise<void> {
+  // Declared with the Node.js parameter name so the API reports match; the stub never reads it.
+  do(options?: { abortSignal?: AbortSignalLike }): Promise<void>;
+  async do(): Promise<void> {
     throw new Error("BufferScheduler is not supported in non-Node.js environments.");
   }
 }
