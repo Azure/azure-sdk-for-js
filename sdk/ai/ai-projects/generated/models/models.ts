@@ -17679,6 +17679,203 @@ export function toolboxVersionObjectArrayDeserializer(result: Array<ToolboxVersi
   });
 }
 
+/** A skill resource. */
+export interface Skill {
+  /** The unique identifier of the skill. */
+  id: string;
+  /** The unique name of the skill. */
+  name: string;
+  /** A human-readable description of the skill. */
+  description: string;
+  /** The Unix timestamp (seconds) when the skill was created. */
+  created_at: Date;
+  /** The default version for the skill. Can be changed via updateSkill. */
+  default_version: string;
+  /** The latest version for the skill. */
+  latest_version: string;
+}
+
+export function skillDeserializer(item: any): Skill {
+  return {
+    id: item["id"],
+    name: item["name"],
+    description: item["description"],
+    created_at: new Date(item["created_at"] * 1000),
+    default_version: item["default_version"],
+    latest_version: item["latest_version"],
+  };
+}
+
+/** The response data for a requested list of items. */
+export interface _AgentsPagedResultSkill {
+  /** The requested list of items. */
+  data: Skill[];
+  /** The first ID represented in this list. */
+  first_id?: string;
+  /** The last ID represented in this list. */
+  last_id?: string;
+  /** A value indicating whether there are additional values available not captured in this list. */
+  has_more: boolean;
+}
+
+export function _agentsPagedResultSkillDeserializer(item: any): _AgentsPagedResultSkill {
+  return {
+    data: skillArrayDeserializer(item["data"]),
+    first_id: item["first_id"],
+    last_id: item["last_id"],
+    has_more: item["has_more"],
+  };
+}
+
+export function skillArrayDeserializer(result: Array<Skill>): any[] {
+  return result.map((item) => {
+    return skillDeserializer(item);
+  });
+}
+
+/** A deleted skill. */
+export interface DeleteSkillResponse {
+  /** The unique identifier of the deleted skill. */
+  id: string;
+  /** The unique name of the skill. */
+  name: string;
+  /** Whether the skill was successfully deleted. */
+  deleted: boolean;
+}
+
+export function deleteSkillResponseDeserializer(item: any): DeleteSkillResponse {
+  return {
+    id: item["id"],
+    name: item["name"],
+    deleted: item["deleted"],
+  };
+}
+
+/** Inline content for defining a simple skill without uploading files. Follows the agentskills.io SKILL.md specification. */
+export interface SkillInlineContent {
+  /** A human-readable description of what the skill does and when to use it. */
+  description: string;
+  /** The skill instructions in markdown format. This is the body content of the SKILL.md file. */
+  instructions: string;
+  /** License name or reference to a bundled license file. */
+  license?: string;
+  /** Environment requirements or compatibility notes for the skill. */
+  compatibility?: string;
+  /** Arbitrary key-value metadata for additional properties. */
+  metadata?: Record<string, string>;
+  /** List of pre-approved tools the skill may use. Experimental. */
+  allowed_tools?: string[];
+}
+
+export function skillInlineContentSerializer(item: SkillInlineContent): any {
+  return {
+    description: item["description"],
+    instructions: item["instructions"],
+    license: item["license"],
+    compatibility: item["compatibility"],
+    metadata: item["metadata"],
+    allowed_tools: !item["allowed_tools"]
+      ? item["allowed_tools"]
+      : item["allowed_tools"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** A specific version of a skill. */
+export interface SkillVersion {
+  /** The unique identifier of the skill version. */
+  id: string;
+  /** The identifier of the parent skill. */
+  skill_id: string;
+  /** The name of the skill version. */
+  name: string;
+  /** The version identifier. Skill versions are immutable. */
+  version: string;
+  /** A human-readable description of the skill version. */
+  description: string;
+  /** The Unix timestamp (seconds) when the skill version was created. */
+  created_at: Date;
+}
+
+export function skillVersionDeserializer(item: any): SkillVersion {
+  return {
+    id: item["id"],
+    skill_id: item["skill_id"],
+    name: item["name"],
+    version: item["version"],
+    description: item["description"],
+    created_at: new Date(item["created_at"] * 1000),
+  };
+}
+
+/** Multipart request body for creating a skill version from files. Accepts either a single zip file or multiple individual skill files (directory upload). For zip uploads, the server extracts and validates contents. For directory uploads, files are validated as-is. */
+export interface CreateSkillVersionFromFilesBody {
+  /** Skill files to upload. Upload a single zip file or multiple individual files with relative paths. */
+  files: Array<FileContents | { contents: FileContents; contentType?: string; filename?: string }>;
+  /** Whether to set this version as the default. Defaults to false. */
+  default?: boolean;
+}
+
+export function createSkillVersionFromFilesBodySerializer(
+  item: CreateSkillVersionFromFilesBody,
+): any {
+  return [
+    ...item["files"].map((x: unknown) => createFilePartDescriptor("files", x)),
+    ...(item["default"] === undefined ? [] : [{ name: "default", body: item["default"] }]),
+  ];
+}
+
+/** The response data for a requested list of items. */
+export interface _AgentsPagedResultSkillVersion {
+  /** The requested list of items. */
+  data: SkillVersion[];
+  /** The first ID represented in this list. */
+  first_id?: string;
+  /** The last ID represented in this list. */
+  last_id?: string;
+  /** A value indicating whether there are additional values available not captured in this list. */
+  has_more: boolean;
+}
+
+export function _agentsPagedResultSkillVersionDeserializer(
+  item: any,
+): _AgentsPagedResultSkillVersion {
+  return {
+    data: skillVersionArrayDeserializer(item["data"]),
+    first_id: item["first_id"],
+    last_id: item["last_id"],
+    has_more: item["has_more"],
+  };
+}
+
+export function skillVersionArrayDeserializer(result: Array<SkillVersion>): any[] {
+  return result.map((item) => {
+    return skillVersionDeserializer(item);
+  });
+}
+
+/** A deleted skill version. */
+export interface DeleteSkillVersionResponse {
+  /** The unique identifier of the deleted skill version. */
+  id: string;
+  /** The name of the skill. */
+  name: string;
+  /** Whether the skill version was successfully deleted. */
+  deleted: boolean;
+  /** The version that was deleted. */
+  version: string;
+}
+
+export function deleteSkillVersionResponseDeserializer(item: any): DeleteSkillVersionResponse {
+  return {
+    id: item["id"],
+    name: item["name"],
+    deleted: item["deleted"],
+    version: item["version"],
+  };
+}
+
 /** Evaluation Taxonomy Definition */
 export interface EvaluationTaxonomy {
   /** Asset ID, a unique identifier for the asset */
@@ -20885,203 +21082,6 @@ export function scheduleRunArrayDeserializer(result: Array<ScheduleRun>): any[] 
   return result.map((item) => {
     return scheduleRunDeserializer(item);
   });
-}
-
-/** A skill resource. */
-export interface Skill {
-  /** The unique identifier of the skill. */
-  id: string;
-  /** The unique name of the skill. */
-  name: string;
-  /** A human-readable description of the skill. */
-  description: string;
-  /** The Unix timestamp (seconds) when the skill was created. */
-  created_at: Date;
-  /** The default version for the skill. Can be changed via updateSkill. */
-  default_version: string;
-  /** The latest version for the skill. */
-  latest_version: string;
-}
-
-export function skillDeserializer(item: any): Skill {
-  return {
-    id: item["id"],
-    name: item["name"],
-    description: item["description"],
-    created_at: new Date(item["created_at"] * 1000),
-    default_version: item["default_version"],
-    latest_version: item["latest_version"],
-  };
-}
-
-/** The response data for a requested list of items. */
-export interface _AgentsPagedResultSkill {
-  /** The requested list of items. */
-  data: Skill[];
-  /** The first ID represented in this list. */
-  first_id?: string;
-  /** The last ID represented in this list. */
-  last_id?: string;
-  /** A value indicating whether there are additional values available not captured in this list. */
-  has_more: boolean;
-}
-
-export function _agentsPagedResultSkillDeserializer(item: any): _AgentsPagedResultSkill {
-  return {
-    data: skillArrayDeserializer(item["data"]),
-    first_id: item["first_id"],
-    last_id: item["last_id"],
-    has_more: item["has_more"],
-  };
-}
-
-export function skillArrayDeserializer(result: Array<Skill>): any[] {
-  return result.map((item) => {
-    return skillDeserializer(item);
-  });
-}
-
-/** A deleted skill. */
-export interface DeleteSkillResponse {
-  /** The unique identifier of the deleted skill. */
-  id: string;
-  /** The unique name of the skill. */
-  name: string;
-  /** Whether the skill was successfully deleted. */
-  deleted: boolean;
-}
-
-export function deleteSkillResponseDeserializer(item: any): DeleteSkillResponse {
-  return {
-    id: item["id"],
-    name: item["name"],
-    deleted: item["deleted"],
-  };
-}
-
-/** Inline content for defining a simple skill without uploading files. Follows the agentskills.io SKILL.md specification. */
-export interface SkillInlineContent {
-  /** A human-readable description of what the skill does and when to use it. */
-  description: string;
-  /** The skill instructions in markdown format. This is the body content of the SKILL.md file. */
-  instructions: string;
-  /** License name or reference to a bundled license file. */
-  license?: string;
-  /** Environment requirements or compatibility notes for the skill. */
-  compatibility?: string;
-  /** Arbitrary key-value metadata for additional properties. */
-  metadata?: Record<string, string>;
-  /** List of pre-approved tools the skill may use. Experimental. */
-  allowed_tools?: string[];
-}
-
-export function skillInlineContentSerializer(item: SkillInlineContent): any {
-  return {
-    description: item["description"],
-    instructions: item["instructions"],
-    license: item["license"],
-    compatibility: item["compatibility"],
-    metadata: item["metadata"],
-    allowed_tools: !item["allowed_tools"]
-      ? item["allowed_tools"]
-      : item["allowed_tools"].map((p: any) => {
-          return p;
-        }),
-  };
-}
-
-/** A specific version of a skill. */
-export interface SkillVersion {
-  /** The unique identifier of the skill version. */
-  id: string;
-  /** The identifier of the parent skill. */
-  skill_id: string;
-  /** The name of the skill version. */
-  name: string;
-  /** The version identifier. Skill versions are immutable. */
-  version: string;
-  /** A human-readable description of the skill version. */
-  description: string;
-  /** The Unix timestamp (seconds) when the skill version was created. */
-  created_at: Date;
-}
-
-export function skillVersionDeserializer(item: any): SkillVersion {
-  return {
-    id: item["id"],
-    skill_id: item["skill_id"],
-    name: item["name"],
-    version: item["version"],
-    description: item["description"],
-    created_at: new Date(item["created_at"] * 1000),
-  };
-}
-
-/** Multipart request body for creating a skill version from files. Accepts either a single zip file or multiple individual skill files (directory upload). For zip uploads, the server extracts and validates contents. For directory uploads, files are validated as-is. */
-export interface CreateSkillVersionFromFilesBody {
-  /** Skill files to upload. Upload a single zip file or multiple individual files with relative paths. */
-  files: Array<FileContents | { contents: FileContents; contentType?: string; filename?: string }>;
-  /** Whether to set this version as the default. Defaults to false. */
-  default?: boolean;
-}
-
-export function createSkillVersionFromFilesBodySerializer(
-  item: CreateSkillVersionFromFilesBody,
-): any {
-  return [
-    ...item["files"].map((x: unknown) => createFilePartDescriptor("files", x)),
-    ...(item["default"] === undefined ? [] : [{ name: "default", body: item["default"] }]),
-  ];
-}
-
-/** The response data for a requested list of items. */
-export interface _AgentsPagedResultSkillVersion {
-  /** The requested list of items. */
-  data: SkillVersion[];
-  /** The first ID represented in this list. */
-  first_id?: string;
-  /** The last ID represented in this list. */
-  last_id?: string;
-  /** A value indicating whether there are additional values available not captured in this list. */
-  has_more: boolean;
-}
-
-export function _agentsPagedResultSkillVersionDeserializer(
-  item: any,
-): _AgentsPagedResultSkillVersion {
-  return {
-    data: skillVersionArrayDeserializer(item["data"]),
-    first_id: item["first_id"],
-    last_id: item["last_id"],
-    has_more: item["has_more"],
-  };
-}
-
-export function skillVersionArrayDeserializer(result: Array<SkillVersion>): any[] {
-  return result.map((item) => {
-    return skillVersionDeserializer(item);
-  });
-}
-
-/** A deleted skill version. */
-export interface DeleteSkillVersionResponse {
-  /** The unique identifier of the deleted skill version. */
-  id: string;
-  /** The name of the skill. */
-  name: string;
-  /** Whether the skill version was successfully deleted. */
-  deleted: boolean;
-  /** The version that was deleted. */
-  version: string;
-}
-
-export function deleteSkillVersionResponseDeserializer(item: any): DeleteSkillVersionResponse {
-  return {
-    id: item["id"],
-    name: item["name"],
-    deleted: item["deleted"],
-    version: item["version"],
-  };
 }
 
 /** The response data for a requested list of items. */
@@ -26057,6 +26057,40 @@ export enum KnownVersions {
 /** The transport used for a voice-agent connection. */
 export type VoiceAgentTransport = "websocket" | "webrtc";
 
+export type DownloadVersionResponse = {
+  /**
+   * BROWSER ONLY
+   *
+   * The response body as a browser Blob.
+   * Always `undefined` in node.js.
+   */
+  blobBody?: Promise<Blob>;
+  /**
+   * NODEJS ONLY
+   *
+   * The response body as a node.js Readable stream.
+   * Always `undefined` in the browser.
+   */
+  readableStreamBody?: NodeReadableStream;
+};
+
+export type SkillsDownloadResponse = {
+  /**
+   * BROWSER ONLY
+   *
+   * The response body as a browser Blob.
+   * Always `undefined` in node.js.
+   */
+  blobBody?: Promise<Blob>;
+  /**
+   * NODEJS ONLY
+   *
+   * The response body as a node.js Readable stream.
+   * Always `undefined` in the browser.
+   */
+  readableStreamBody?: NodeReadableStream;
+};
+
 export type ToolboxesInvokeLatestToolboxMcpResponse = { body: any };
 
 export type AgentsDownloadSessionFileResponse = {
@@ -26162,40 +26196,6 @@ export type VoiceAgentsConversationsDownloadGeneratedAudioItemResponse = {
 };
 
 export type VoiceAgentsConversationsDownloadAudioItemResponse = {
-  /**
-   * BROWSER ONLY
-   *
-   * The response body as a browser Blob.
-   * Always `undefined` in node.js.
-   */
-  blobBody?: Promise<Blob>;
-  /**
-   * NODEJS ONLY
-   *
-   * The response body as a node.js Readable stream.
-   * Always `undefined` in the browser.
-   */
-  readableStreamBody?: NodeReadableStream;
-};
-
-export type DownloadVersionResponse = {
-  /**
-   * BROWSER ONLY
-   *
-   * The response body as a browser Blob.
-   * Always `undefined` in node.js.
-   */
-  blobBody?: Promise<Blob>;
-  /**
-   * NODEJS ONLY
-   *
-   * The response body as a node.js Readable stream.
-   * Always `undefined` in the browser.
-   */
-  readableStreamBody?: NodeReadableStream;
-};
-
-export type BetaSkillsDownloadResponse = {
   /**
    * BROWSER ONLY
    *

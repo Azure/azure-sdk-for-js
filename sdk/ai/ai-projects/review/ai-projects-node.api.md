@@ -1498,6 +1498,7 @@ export class AIProjectClient {
     readonly evaluators: EvaluatorsOperations;
     getOpenAIClient(optsWithAzureAgent?: OpenAIClientOptionsWithAzureAgent): OpenAI;
     readonly indexes: IndexesOperations;
+    readonly skills: SkillsOperations;
     readonly telemetry: TelemetryOperations;
     readonly toolboxes: ToolboxesOperations;
     readonly voiceAgents: VoiceAgentsOperations;
@@ -1956,7 +1957,6 @@ export interface BetaOperations {
     redTeams: BetaRedTeamsOperations;
     routines: BetaRoutinesOperations;
     schedules: BetaSchedulesOperations;
-    skills: BetaSkillsOperations;
     voiceAgents: BetaVoiceAgentsOperations;
 }
 
@@ -2083,79 +2083,10 @@ export interface BetaSchedulesOperations {
 }
 
 // @public
-export interface BetaSkillsCreateOptionalParams extends OperationOptions {
-    defaultParam?: boolean;
-    inlineContent?: SkillInlineContent;
-}
-
-// @public
-export interface BetaSkillsCreateVersionFromFilesOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface BetaSkillsDeleteOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface BetaSkillsDeleteVersionOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface BetaSkillsDownloadOptionalParams extends OperationOptions {
-}
-
-// @public
 export type BetaSkillsDownloadResponse = {
     blobBody?: Promise<Blob>;
     readableStreamBody?: NodeReadableStream;
 };
-
-// @public
-export interface BetaSkillsDownloadVersionOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface BetaSkillsGetOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface BetaSkillsGetVersionOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface BetaSkillsListOptionalParams extends OperationOptions {
-    after?: string;
-    before?: string;
-    limit?: number;
-    order?: PageOrder;
-}
-
-// @public
-export interface BetaSkillsListVersionsOptionalParams extends OperationOptions {
-    after?: string;
-    before?: string;
-    limit?: number;
-    order?: PageOrder;
-}
-
-// @public
-export interface BetaSkillsOperations {
-    create: (name: string, options?: BetaSkillsCreateOptionalParams) => Promise<SkillVersion>;
-    createFromFiles: (name: string, content: CreateSkillVersionFromFilesBody, options?: BetaSkillsCreateVersionFromFilesOptionalParams) => Promise<SkillVersion>;
-    delete: (name: string, options?: BetaSkillsDeleteOptionalParams) => Promise<DeleteSkillResponse>;
-    deleteVersion: (name: string, version: string, options?: BetaSkillsDeleteVersionOptionalParams) => Promise<DeleteSkillVersionResponse>;
-    download: (name: string, options?: BetaSkillsDownloadOptionalParams) => Promise<BetaSkillsDownloadResponse>;
-    downloadVersion: (name: string, version: string, options?: BetaSkillsDownloadVersionOptionalParams) => Promise<DownloadVersionResponse>;
-    get: (name: string, options?: BetaSkillsGetOptionalParams) => Promise<Skill>;
-    getVersion: (name: string, version: string, options?: BetaSkillsGetVersionOptionalParams) => Promise<SkillVersion>;
-    list: (options?: BetaSkillsListOptionalParams) => PagedAsyncIterableIterator<Skill>;
-    listVersions: (name: string, options?: BetaSkillsListVersionsOptionalParams) => PagedAsyncIterableIterator<SkillVersion>;
-    update: (name: string, defaultVersion: string, options?: BetaSkillsUpdateOptionalParams) => Promise<Skill>;
-}
-
-// @public
-export interface BetaSkillsUpdateOptionalParams extends OperationOptions {
-}
 
 // @public
 export interface BetaVoiceAgentsLiveConversationsDeleteOptionalParams extends OperationOptions {
@@ -2737,6 +2668,12 @@ export interface CreateEvalJsonlRunDataSource {
 }
 
 // @public
+interface CreateFromFilesOptionalParams extends OperationOptions {
+}
+export { CreateFromFilesOptionalParams as BetaSkillsCreateVersionFromFilesOptionalParams }
+export { CreateFromFilesOptionalParams as SkillsCreateFromFilesOptionalParams }
+
+// @public
 export interface CreateSkillVersionFromFilesBody {
     default?: boolean;
     files: Array<FileContents | {
@@ -3129,6 +3066,12 @@ export interface DeleteSkillVersionResponse {
 }
 
 // @public
+interface DeleteVersionOptionalParams extends OperationOptions {
+}
+export { DeleteVersionOptionalParams as BetaSkillsDeleteVersionOptionalParams }
+export { DeleteVersionOptionalParams as SkillsDeleteVersionOptionalParams }
+
+// @public
 export interface Deployment {
     readonly name: string;
     type: DeploymentType;
@@ -3209,6 +3152,12 @@ export interface DispatchRoutineResponse {
     dispatch_id?: string;
     task_id?: string;
 }
+
+// @public
+interface DownloadVersionOptionalParams extends OperationOptions {
+}
+export { DownloadVersionOptionalParams as BetaSkillsDownloadVersionOptionalParams }
+export { DownloadVersionOptionalParams as SkillsDownloadVersionOptionalParams }
 
 // @public
 export type DownloadVersionResponse = {
@@ -4087,6 +4036,12 @@ export interface GetMicrosoft365PublishDefaultsOptionalParams extends OperationO
 }
 
 // @public
+interface GetVersionOptionalParams extends OperationOptions {
+}
+export { GetVersionOptionalParams as BetaSkillsGetVersionOptionalParams }
+export { GetVersionOptionalParams as SkillsGetVersionOptionalParams }
+
+// @public
 export type GitHubCopilotBuiltInTool = "filesystem_read" | "filesystem_write" | "shell" | "web" | "subagents";
 
 // @public
@@ -4526,6 +4481,16 @@ export const KnownVoiceAgentConnectionState: {
     readonly Connected: "connected";
     readonly Closing: "closing";
 };
+
+// @public
+interface ListVersionsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+export { ListVersionsOptionalParams as BetaSkillsListVersionsOptionalParams }
+export { ListVersionsOptionalParams as SkillsListVersionsOptionalParams }
 
 // @public
 export interface LiveAllowedServerEventParam {
@@ -7751,6 +7716,71 @@ export interface SkillReferencesOptimizationContext extends OptimizationContext 
     skill_references: AgentOptimizationSkillReferenceUnion[];
     type: "skill_references";
 }
+
+// @public
+interface SkillsCreateOptionalParams extends OperationOptions {
+    defaultParam?: boolean;
+    inlineContent?: SkillInlineContent;
+}
+export { SkillsCreateOptionalParams as BetaSkillsCreateOptionalParams }
+export { SkillsCreateOptionalParams }
+
+// @public
+interface SkillsDeleteOptionalParams extends OperationOptions {
+}
+export { SkillsDeleteOptionalParams as BetaSkillsDeleteOptionalParams }
+export { SkillsDeleteOptionalParams }
+
+// @public
+interface SkillsDownloadOptionalParams extends OperationOptions {
+}
+export { SkillsDownloadOptionalParams as BetaSkillsDownloadOptionalParams }
+export { SkillsDownloadOptionalParams }
+
+// @public (undocumented)
+export type SkillsDownloadResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+interface SkillsGetOptionalParams extends OperationOptions {
+}
+export { SkillsGetOptionalParams as BetaSkillsGetOptionalParams }
+export { SkillsGetOptionalParams }
+
+// @public
+interface SkillsListOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+export { SkillsListOptionalParams as BetaSkillsListOptionalParams }
+export { SkillsListOptionalParams }
+
+// @public
+interface SkillsOperations {
+    create: (name: string, options?: SkillsCreateOptionalParams) => Promise<SkillVersion>;
+    createFromFiles: (name: string, content: CreateSkillVersionFromFilesBody, options?: CreateFromFilesOptionalParams) => Promise<SkillVersion>;
+    delete: (name: string, options?: SkillsDeleteOptionalParams) => Promise<DeleteSkillResponse>;
+    deleteVersion: (name: string, version: string, options?: DeleteVersionOptionalParams) => Promise<DeleteSkillVersionResponse>;
+    download: (name: string, options?: SkillsDownloadOptionalParams) => Promise<SkillsDownloadResponse>;
+    downloadVersion: (name: string, version: string, options?: DownloadVersionOptionalParams) => Promise<DownloadVersionResponse>;
+    get: (name: string, options?: SkillsGetOptionalParams) => Promise<Skill>;
+    getVersion: (name: string, version: string, options?: GetVersionOptionalParams) => Promise<SkillVersion>;
+    list: (options?: SkillsListOptionalParams) => PagedAsyncIterableIterator<Skill>;
+    listVersions: (name: string, options?: ListVersionsOptionalParams) => PagedAsyncIterableIterator<SkillVersion>;
+    update: (name: string, defaultVersion: string, options?: SkillsUpdateOptionalParams) => Promise<Skill>;
+}
+export { SkillsOperations as BetaSkillsOperations }
+export { SkillsOperations }
+
+// @public
+interface SkillsUpdateOptionalParams extends OperationOptions {
+}
+export { SkillsUpdateOptionalParams as BetaSkillsUpdateOptionalParams }
+export { SkillsUpdateOptionalParams }
 
 // @public
 export interface SkillVersion {

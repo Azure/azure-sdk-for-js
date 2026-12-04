@@ -1428,4 +1428,5 @@ export type {
   CacheWriteTokensDetails,
   RealtimeServerEventOutputAudioBufferStarted,
   RealtimeServerEventOutputAudioBufferStopped,
+  SkillsDownloadResponse,
 } from "./models.js";
