@@ -2,6 +2,10 @@
 
 ## 2.12.0 (Unreleased)
 
+### Breaking Changes
+
+- Move Skills operations from `project.beta.skills` to `project.skills`. These operations no longer send the `Skills=V1Preview` header; attaching skills to agents still requires the preview opt-in. [#41022](https://github.com/Azure/azure-sdk-for-js/issues/41022)
+
 ### Features Added
 
 - Add `AccessBoundary` authorization for Autopilot agent endpoints and accept the `DigitalWorker=V1Preview` opt-in when patching an agent. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)

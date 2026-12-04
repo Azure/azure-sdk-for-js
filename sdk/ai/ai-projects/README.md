@@ -27,7 +27,7 @@ resources in your Microsoft Foundry Project. Use it to:
 - **Get an OpenAI client** using the `.getOpenAIClient.` method to run Responses, Conversations, Evals and FineTuning operations with your Agent.
 
 * **Manage hosted agent sessions and files** using the `.agents` operations on a deployment that supports sessions.
-* **Manage skills (preview)** for reusable agent capabilities, using the `.beta.skills` operations.
+* **Manage skills** for reusable agent capabilities, using the `.skills` operations.
 * **Manage toolboxes** for grouping tools into reusable collections, using the `.toolboxes` operations.
 * **Manage memory stores (preview)** for Agent conversations, using the `.beta.memoryStores` operations.
 * **Manage routines (preview)** for scheduling and dispatching automated workflows, using the `.beta.routines` operations.
@@ -75,7 +75,7 @@ The client library uses version `v1` of the Microsoft Foundry [data plane REST A
   - [Indexes operations](#indexes-operations)
   - [fine-tuning operations](#fine-tuning-operations)
   - [Agent session operations](#agent-session-operations)
-  - [Skills operations (preview)](#skills-operations-preview)
+  - [Skills operations](#skills-operations)
   - [Toolboxes operations (preview)](#toolboxes-operations-preview)
 - [Tracing](#tracing)
   - [Experimental feature gate](#experimental-feature-gate)
@@ -147,7 +147,7 @@ for await (const rule of project.evaluationRules.list()) {
 }
 ```
 
-Preview operation groups include `.beta.voiceAgents`, `.beta.skills`, `.beta.memoryStores`, `.beta.routines`, `.beta.models`, `.beta.evaluationTaxonomies`, `.beta.evaluators`, `.beta.insights`, `.beta.schedules`, and `.beta.redTeams`. Voice Agents have both GA and preview features; see [Voice Agent operations](#voice-agent-operations) for their opt-in requirements.
+Preview operation groups include `.beta.voiceAgents`, `.beta.memoryStores`, `.beta.routines`, `.beta.models`, `.beta.evaluationTaxonomies`, `.beta.evaluators`, `.beta.insights`, `.beta.schedules`, and `.beta.redTeams`. Voice Agents have both GA and preview features; see [Voice Agent operations](#voice-agent-operations) for their opt-in requirements.
 
 Use `.agentInsightMonitors` to list the monitors that analyze your agents:
 
@@ -1665,14 +1665,14 @@ console.log(`Uploaded file: ${uploadResult.path} (${uploadResult.bytes_written} 
 See the full sample code in [agentSessions.ts](https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/ai/ai-projects/samples-dev/agents/agentSessions.ts)
 and the matching [notebook](https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/ai/ai-projects/samples-dev/agents/agentSessions.ipynb).
 
-### Skills operations (preview)
+### Skills operations
 
-The `.beta.skills` operations let you create and manage reusable skills that define agent capabilities.
+The `.skills` operations let you create and manage reusable skills without a preview header. Attaching skills to agents remains in preview.
 
 ```ts snippet:skills
 const skillName = "sample-skill";
 // Create a new skill
-const created = await project.beta.skills.create(skillName, {
+const created = await project.skills.create(skillName, {
   inlineContent: {
     description: "Example skill created by the @azure/ai-projects sample.",
     instructions: "You are a helpful assistant that answers questions concisely.",
@@ -1681,7 +1681,7 @@ const created = await project.beta.skills.create(skillName, {
 });
 console.log(`Skill created: ${created.name} (id: ${created.skill_id})`);
 // Retrieve the skill
-const fetched = await project.beta.skills.get(skillName);
+const fetched = await project.skills.get(skillName);
 console.log(`Retrieved skill: ${fetched.name} (id: ${fetched.id})`);
 ```
 
