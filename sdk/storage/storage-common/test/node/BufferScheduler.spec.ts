@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { describe, it, assert } from "vitest";
+import { describe, it, assert, expect } from "vitest";
 import { getEventListeners } from "node:events";
 import { PassThrough } from "node:stream";
 import { BufferScheduler } from "../../src/BufferScheduler.js";
@@ -12,9 +12,13 @@ describe("BufferScheduler", () => {
     const handler = async (): Promise<void> => {};
 
     for (const bufferSize of [{} as number, NaN, 1.5]) {
-      assert.throws(() => new BufferScheduler(stream, bufferSize, 2, handler, 1), RangeError);
+      expect(() => new BufferScheduler(stream, bufferSize, 2, handler, 1)).toThrow(
+        new RangeError(`bufferSize must be an integer larger than 0, current is ${bufferSize}`),
+      );
     }
-    assert.throws(() => new BufferScheduler(stream, 8, NaN, handler, 1), RangeError);
+    expect(() => new BufferScheduler(stream, 8, NaN, handler, 1)).toThrow(
+      new RangeError("maxBuffers must be larger than 0, current is NaN"),
+    );
     // Values that worked before keep working: a fractional count and a numeric string.
     assert.doesNotThrow(() => new BufferScheduler(stream, 8, 2.5, handler, 1));
     assert.doesNotThrow(() => new BufferScheduler(stream, "8" as unknown as number, 2, handler, 1));

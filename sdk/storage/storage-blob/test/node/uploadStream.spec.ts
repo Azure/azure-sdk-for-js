@@ -66,7 +66,9 @@ describe("BlockBlobClient.uploadStream", () => {
 
     await expect(
       client.uploadStream(Readable.from([Buffer.alloc(1024, 1)]), {} as number),
-    ).rejects.toThrow(RangeError);
+    ).rejects.toThrow(
+      new RangeError("bufferSize must be an integer larger than 0, current is [object Object]"),
+    );
 
     assert.isEmpty(sent);
   });

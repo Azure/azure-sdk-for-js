@@ -151,6 +151,7 @@ export class BufferScheduler {
       throw new RangeError(`bufferSize must be an integer larger than 0, current is ${bufferSize}`);
     }
 
+    // Not "<= 0": "NaN <= 0" is false, so NaN or an options object (it becomes NaN) would pass.
     if (!(maxBuffers > 0)) {
       throw new RangeError(`maxBuffers must be larger than 0, current is ${maxBuffers}`);
     }

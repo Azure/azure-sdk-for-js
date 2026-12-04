@@ -11,7 +11,7 @@
 
 ### Bugs Fixed
 
-- `BufferScheduler` now throws a `RangeError` when `bufferSize` isn't a positive integer or `maxBuffers` isn't a positive number. Before, a `bufferSize` such as an object made `do()` finish without handing any data to the outgoing handler, and once the data filled a buffer, a fractional `bufferSize` failed with an unclear `TypeError` and an invalid `maxBuffers` made `do()` wait forever; these values now throw for smaller data too. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
+- `BufferScheduler` now throws a `RangeError` when `bufferSize` isn't a positive integer or `maxBuffers` isn't a positive number. Before, a `bufferSize` such as an object made `do()` finish without handing any data to the outgoing handler, and once the data filled a buffer, a fractional `bufferSize` failed with an unclear `TypeError` and a non-numeric `maxBuffers` made `do()` wait forever; these values now throw for smaller data too. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
 
 ### Other Changes
 
