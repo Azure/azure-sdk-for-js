@@ -263,7 +263,7 @@ TypeScript emitter can only help you generate SDK code, there is something you n
 
 CHANGELOG can help customers know the change of new version quickly, so you need to update it according to the change of this new version. It is also necessary to update release date like `1.0.0-beta.1 (2022-11-11)` (rough time is fine and no need to be very accurate).
 
-For JavaScript packages, the first stable release is expected to remove previous beta entries from `CHANGELOG.md`. The release tooling recreates the changelog with a new stable `1.0.0` release history section instead of preserving the earlier beta sections.
+When `js-sdk-release-tools` generates a changelog for a management-plane package's first stable release, it replaces previous beta entries in `CHANGELOG.md` with a new stable `1.0.0` release history section. This automatic recreation does not apply to data-plane packages, which the changelog generator skips.
 
 ## Version Number
 
