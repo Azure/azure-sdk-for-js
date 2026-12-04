@@ -109,9 +109,8 @@ export interface DatasetsOperations {
     options?: DatasetsListVersionsOptionalParams,
   ) => PagedAsyncIterableIterator<DatasetVersionUnion>;
   /**
-   * Upload a file to the DatasetVersion. Only supported in Node.js.
-   * `filePath` must not be a symbolic link. Its parent directories are not validated and must be
-   * trusted by the caller.
+   * Upload a file to the DatasetVersion. Only supported in Node.js. `filePath` must refer to a
+   * regular file; symbolic links are rejected.
    */
   uploadFile: (
     name: string,
@@ -120,13 +119,11 @@ export interface DatasetsOperations {
     options?: DatasetUploadOptions,
   ) => Promise<DatasetVersionUnion>;
   /**
-   * Upload a folder to the DatasetVersion. Only supported in Node.js.
-   * Symbolic links and junctions inside the folder are skipped, and `folderPath` itself must not be
-   * a symbolic link or junction. If a file or directory changes between enumeration and upload,
-   * the whole upload is aborted and no dataset version is created.
-   * Ancestor directories of `folderPath` are not validated and must be trusted by the caller.
-   * The folder must not be writable by untrusted parties while it is being uploaded; on Windows
-   * and macOS the checks performed after opening each file are path-based.
+   * Upload a folder to the DatasetVersion. Only supported in Node.js. Only regular files inside the
+   * folder are uploaded; symbolic links, junctions and special files are skipped. `folderPath`
+   * itself must not be a symbolic link or junction. The folder is fully enumerated before the dataset
+   * version is created, and the upload is aborted without creating a dataset version if files in the
+   * folder change while it is in progress.
    */
   uploadFolder: (
     name: string,
