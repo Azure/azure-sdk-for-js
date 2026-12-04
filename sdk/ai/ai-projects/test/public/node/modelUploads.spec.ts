@@ -4,13 +4,15 @@
 import { AIProjectClient } from "@azure/ai-projects";
 import type { HttpClient, PipelineRequest } from "@azure/core-rest-pipeline";
 import { createHttpHeaders } from "@azure/core-rest-pipeline";
-import { readFileSync } from "node:fs";
+import fs, { readFileSync } from "node:fs";
+import nodePath from "node:path";
+import type { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const storage = vi.hoisted(() => ({
   construct: vi.fn<(url: string) => void>(),
-  upload: vi.fn<(name: string, data: Uint8Array, length: number) => Promise<void>>(),
+  upload: vi.fn<(name: string, data: Buffer) => Promise<void>>(),
 }));
 
 vi.mock("@azure/storage-blob", () => ({
@@ -21,12 +23,18 @@ vi.mock("@azure/storage-blob", () => ({
 
     getContainerClient(): {
       getBlockBlobClient: (name: string) => {
-        upload: (data: Uint8Array, length: number) => Promise<void>;
+        uploadStream: (stream: Readable) => Promise<void>;
       };
     } {
       return {
         getBlockBlobClient: (name: string) => ({
-          upload: (data: Uint8Array, length: number) => storage.upload(name, data, length),
+          uploadStream: async (stream: Readable) => {
+            const chunks: Buffer[] = [];
+            for await (const chunk of stream) {
+              chunks.push(Buffer.from(chunk));
+            }
+            return storage.upload(name, Buffer.concat(chunks));
+          },
         }),
       };
     }
@@ -103,8 +111,7 @@ describe("Node.js model uploads", () => {
     expect(storage.construct).toHaveBeenCalledExactlyOnceWith(sasUri);
     expect(storage.upload).toHaveBeenCalledTimes(2);
     for (const name of ["sample_file1.txt", "sample_file2.txt"]) {
-      const data = readFileSync(new URL(name, fixtureFolder));
-      expect(storage.upload).toHaveBeenCalledWith(name, data, data.length);
+      expect(storage.upload).toHaveBeenCalledWith(name, readFileSync(new URL(name, fixtureFolder)));
     }
     expect(requests.map((request) => request.method)).toEqual(["POST", "POST", "GET", "GET"]);
     expect(JSON.parse(String(requests[1].body))).toMatchObject({
@@ -123,5 +130,122 @@ describe("Node.js model uploads", () => {
       client.beta.models.create("model", "1", fileURLToPath(fixtureFolder)),
     ).rejects.toBe(failure);
     expect(requests.map((request) => request.method)).toEqual(["POST"]);
+  });
+});
+
+/** Returns false when the platform does not allow creating the link (e.g. Windows without privileges). */
+function trySymlink(target: string, linkPath: string, type: "file" | "dir"): boolean {
+  try {
+    // Junctions do not require elevated privileges on Windows.
+    fs.symlinkSync(
+      target,
+      linkPath,
+      type === "dir" && process.platform === "win32" ? "junction" : type,
+    );
+    return true;
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "EPERM" || code === "EACCES" || code === "ENOSYS") {
+      return false;
+    }
+    throw error;
+  }
+}
+
+describe("Node.js model uploads do not follow symbolic links", () => {
+  const tempBase = fileURLToPath(new URL("../../../temp/", import.meta.url));
+  const secret = "OUTSIDE_MODEL_SECRET";
+  let root: string;
+  let sourceDir: string;
+  let outsideDir: string;
+  let outsideFile: string;
+
+  function uploadedNames(): string[] {
+    return storage.upload.mock.calls.map(([name]) => name).sort();
+  }
+
+  function uploadedContents(): string[] {
+    return storage.upload.mock.calls.map(([, data]) => data.toString("utf8"));
+  }
+
+  beforeEach(() => {
+    storage.construct.mockClear();
+    storage.upload.mockReset().mockResolvedValue(undefined);
+    fs.mkdirSync(tempBase, { recursive: true });
+    root = fs.mkdtempSync(nodePath.join(tempBase, "model-symlinks-"));
+    sourceDir = nodePath.join(root, "model");
+    outsideDir = nodePath.join(root, "outside");
+    fs.mkdirSync(nodePath.join(sourceDir, "nested"), { recursive: true });
+    fs.mkdirSync(outsideDir);
+    fs.writeFileSync(nodePath.join(sourceDir, "weights.bin"), "weights");
+    fs.writeFileSync(nodePath.join(sourceDir, "nested", "config.json"), "{}");
+    outsideFile = nodePath.join(outsideDir, "secret.txt");
+    fs.writeFileSync(outsideFile, secret);
+  });
+
+  afterEach(() => {
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  async function createModel(source: string): Promise<PipelineRequest[]> {
+    const { client, requests } = createClient();
+    await client.beta.models.create("model", "1", source, { pollingInterval: 0 });
+    return requests;
+  }
+
+  it("skips a symlink to a file outside the folder", async (ctx) => {
+    if (!trySymlink(outsideFile, nodePath.join(sourceDir, "link.txt"), "file")) {
+      ctx.skip();
+    }
+    await createModel(sourceDir);
+    expect(uploadedNames()).toEqual(["nested/config.json", "weights.bin"]);
+    expect(uploadedContents()).not.toContain(secret);
+  });
+
+  it("skips a symlink to a directory outside the folder", async (ctx) => {
+    if (!trySymlink(outsideDir, nodePath.join(sourceDir, "linkdir"), "dir")) {
+      ctx.skip();
+    }
+    await createModel(sourceDir);
+    expect(uploadedNames()).toEqual(["nested/config.json", "weights.bin"]);
+    expect(uploadedContents()).not.toContain(secret);
+  });
+
+  it("does not hang on a symlink loop", async (ctx) => {
+    if (!trySymlink(sourceDir, nodePath.join(sourceDir, "nested", "loop"), "dir")) {
+      ctx.skip();
+    }
+    await createModel(sourceDir);
+    expect(uploadedNames()).toEqual(["nested/config.json", "weights.bin"]);
+  });
+
+  it("rejects a symlinked source folder before any network call", async (ctx) => {
+    const linkPath = nodePath.join(root, "linked-model");
+    if (!trySymlink(outsideDir, linkPath, "dir")) {
+      ctx.skip();
+    }
+    const { client, requests } = createClient();
+    for (const source of [linkPath, `${linkPath}${nodePath.sep}`, `${linkPath}/.`]) {
+      await expect(client.beta.models.create("model", "1", source)).rejects.toThrow(
+        /folder is a symbolic link/,
+      );
+    }
+    expect(requests).toHaveLength(0);
+    expect(storage.upload).not.toHaveBeenCalled();
+  });
+
+  it("rejects a missing source folder before any network call", async () => {
+    const { client, requests } = createClient();
+    await expect(
+      client.beta.models.create("model", "1", nodePath.join(root, "missing")),
+    ).rejects.toThrow(/does not exist/);
+    expect(requests).toHaveLength(0);
+  });
+
+  it.skipIf(process.platform === "win32")("skips FIFOs", async () => {
+    const { execFileSync } = await import("node:child_process");
+    execFileSync("mkfifo", [nodePath.join(sourceDir, "pipe")]);
+    await createModel(sourceDir);
+    expect(uploadedNames()).toEqual(["nested/config.json", "weights.bin"]);
   });
 });

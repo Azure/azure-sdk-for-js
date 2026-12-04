@@ -8,7 +8,7 @@
 
 ### Bugs Fixed
 
-- `datasets.uploadFolder()` and `datasets.uploadFile()` no longer follow symbolic links. Only regular files located within the selected folder are uploaded; symbolic links encountered while enumerating a folder are skipped, and passing a symbolic link to `uploadFile()` or `uploadFolder()` is rejected.
+- `datasets.uploadFolder()`, `datasets.uploadFile()` and `beta.models.create()` no longer follow symbolic links or junctions. Only regular files located within the selected folder are uploaded; links and special files encountered while enumerating a folder are skipped, and passing a symbolic link as the file or folder to upload is rejected. Folders are now fully enumerated before the dataset or model upload is started, and the upload is aborted if files change while it is in progress.
 - Report unexpected Realtime WebSocket error closes in browsers instead of silently ending event iteration. [#40832](https://github.com/Azure/azure-sdk-for-js/pull/40832)
 - Allow `sendResponseItem()`, `sendToolOutput()`, and `requestResponse()` on GPT Live sessions with Foundry-managed agent delegation. Foundry handles these commands in managed sessions, so the client no longer rejects function results for the managed agent's local tools or typed user input. Client delegation still rejects them. [#40837](https://github.com/Azure/azure-sdk-for-js/pull/40837)
 

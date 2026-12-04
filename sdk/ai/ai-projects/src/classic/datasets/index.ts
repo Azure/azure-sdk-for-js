@@ -117,8 +117,12 @@ export interface DatasetsOperations {
   ) => Promise<DatasetVersionUnion>;
   /**
    * Upload a folder to the DatasetVersion. Only supported in Node.js.
-   * Symbolic links inside the folder are skipped and `folderPath` itself must not be a symbolic link.
+   * Symbolic links and junctions inside the folder are skipped, and `folderPath` itself must not be
+   * a symbolic link or junction. If a file or directory is modified concurrently between
+   * enumeration and upload, the whole upload is aborted and no dataset version is created.
    * Ancestor directories of `folderPath` are not validated and must be trusted by the caller.
+   * On Windows and macOS, the post-open checks are path-based, so the folder must not be
+   * writable by untrusted users while it is being uploaded.
    */
   uploadFolder: (
     name: string,

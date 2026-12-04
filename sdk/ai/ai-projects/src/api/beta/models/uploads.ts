@@ -1,27 +1,24 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import fs from "node:fs";
-import nodePath from "node:path";
 import { BlobServiceClient } from "@azure/storage-blob";
 import type { AIProjectContext as Client } from "../../index.js";
 import type { ModelVersion } from "../../../models/models.js";
 import type { BetaModelsCreateFromSourceOptions } from "./options.js";
+import {
+  collectUploadFiles,
+  openUploadEntry,
+  resolveUploadRoot,
+  uploadFromHandle,
+} from "../../localUploadFiles.js";
 import { get, pendingCreateVersion, pendingUpload } from "./operations.js";
 
-function getAllFiles(dir: string): string[] {
-  const results: string[] = [];
-  for (const entry of fs.readdirSync(dir)) {
-    const fullPath = nodePath.join(dir, entry);
-    if (fs.statSync(fullPath).isDirectory()) {
-      results.push(...getAllFiles(fullPath));
-    } else {
-      results.push(fullPath);
-    }
-  }
-  return results;
-}
-
+/**
+ * Uploads the regular files of `source` and registers a model version. Symbolic links and
+ * junctions inside the folder are skipped, and `source` itself must not be one. Local validation
+ * and enumeration happen before the pending upload is started; if a file or directory changes
+ * between enumeration and upload, the whole operation is aborted.
+ */
 export async function createFromSource(
   context: Client,
   name: string,
@@ -32,6 +29,10 @@ export async function createFromSource(
   const pollingTimeout = options.pollingTimeout ?? 300_000;
   const pollingInterval = options.pollingInterval ?? 2_000;
 
+  // Validate and enumerate local files before contacting the service
+  const root = await resolveUploadRoot(source);
+  const files = await collectUploadFiles(root, "[models.create]");
+
   // Step 1: Get a pending upload SAS URL
   const uploadResponse = await pendingUpload(context, name, version, {
     pendingUploadType: "TemporaryBlobReference",
@@ -41,12 +42,11 @@ export async function createFromSource(
   const containerClient = new BlobServiceClient(
     uploadResponse.blobReference.credential.sasUri,
   ).getContainerClient("");
-  const files = getAllFiles(source);
-  for (const filePath of files) {
-    const blobName = nodePath.relative(source, filePath).replace(/\\/g, "/");
-    const data = fs.readFileSync(filePath);
-    const blockBlobClient = containerClient.getBlockBlobClient(blobName);
-    await blockBlobClient.upload(data, data.length);
+  for (const entry of files) {
+    const blockBlobClient = containerClient.getBlockBlobClient(entry.relativePath);
+    // Throws (aborting the whole upload) if the file no longer matches what was enumerated.
+    const handle = await openUploadEntry(root, entry);
+    await uploadFromHandle(handle, (stream) => blockBlobClient.uploadStream(stream));
   }
 
   // Step 3: Trigger async model version creation
