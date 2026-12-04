@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AIProjectClient } from "../../../../src/index.js";
 
 const uploaded = vi.hoisted(() => new Map<string, string>());
+let requestCount = 0;
 
 vi.mock("@azure/storage-blob", async (importOriginal) => {
   const original = await importOriginal<typeof StorageBlob>();
@@ -53,6 +54,7 @@ const secret = "OUTSIDE_SECRET_CONTENT";
 function createClient(): AIProjectClient {
   const httpClient: HttpClient = {
     async sendRequest(request) {
+      requestCount++;
       const body =
         request.method === "POST"
           ? {
@@ -107,6 +109,7 @@ describe("dataset uploads do not follow symbolic links", () => {
 
   beforeEach(() => {
     uploaded.clear();
+    requestCount = 0;
     fs.mkdirSync(tempBase, { recursive: true });
     root = fs.mkdtempSync(nodePath.join(tempBase, "dataset-symlinks-"));
     uploadDir = nodePath.join(root, "upload");
@@ -120,6 +123,7 @@ describe("dataset uploads do not follow symbolic links", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     fs.rmSync(root, { recursive: true, force: true });
   });
 
@@ -155,5 +159,113 @@ describe("dataset uploads do not follow symbolic links", () => {
       createClient().datasets.uploadFile(datasetName, datasetVersion, linkPath),
     ).rejects.toThrow(/symbolic link/);
     expect(uploaded.size).toBe(0);
+  });
+  it("rejects uploadFolder on a symlinked folder before any network call", async (ctx) => {
+    const linkPath = nodePath.join(root, "data");
+    if (!trySymlink(outsideDir, linkPath, "dir")) {
+      ctx.skip();
+    }
+    for (const folderPath of [linkPath, `${linkPath}${nodePath.sep}`, `${linkPath}/.`]) {
+      await expect(
+        createClient().datasets.uploadFolder(datasetName, datasetVersion, folderPath),
+      ).rejects.toThrow(/folder is a symbolic link/);
+    }
+    expect(requestCount).toBe(0);
+    expect(uploaded.size).toBe(0);
+  });
+
+  describe("when a parent directory is swapped for a link during upload", () => {
+    let subDir: string;
+    let subData: string;
+    let movedSubDir: string;
+    let outsideIno: bigint;
+    let swapped = false;
+
+    function swap(): void {
+      fs.renameSync(subDir, movedSubDir);
+      if (!trySymlink(outsideDir, subDir, "dir")) {
+        fs.renameSync(movedSubDir, subDir);
+        throw new Error("symlinks unsupported");
+      }
+      swapped = true;
+    }
+
+    function unswap(): void {
+      if (swapped) {
+        fs.unlinkSync(subDir);
+        fs.renameSync(movedSubDir, subDir);
+        swapped = false;
+      }
+    }
+
+    beforeEach((ctx) => {
+      subDir = nodePath.join(uploadDir, "sub");
+      movedSubDir = nodePath.join(root, "sub-moved");
+      subData = nodePath.join(subDir, "data.txt");
+      fs.mkdirSync(subDir);
+      fs.writeFileSync(subData, "decoy");
+      fs.writeFileSync(nodePath.join(outsideDir, "data.txt"), secret);
+      outsideIno = fs.statSync(nodePath.join(outsideDir, "data.txt"), { bigint: true }).ino;
+      const probe = nodePath.join(root, "probe");
+      if (!trySymlink(outsideDir, probe, "dir")) {
+        ctx.skip();
+      }
+      fs.unlinkSync(probe);
+    });
+
+    afterEach(() => {
+      unswap();
+    });
+
+    /**
+     * Simulates an attacker who points `sub` outside the folder while the file is enumerated with
+     * lstat and opened, but restores it for the realpath containment check.
+     */
+    function installSwapHooks(restoreAfterOpen: boolean): { openedOutside: () => boolean } {
+      let openedOutside = false;
+      const isTarget = (path: unknown): boolean =>
+        nodePath.resolve(String(path)) === nodePath.resolve(subData);
+      const originalLstat = fs.promises.lstat.bind(fs.promises);
+      const originalOpen = fs.promises.open.bind(fs.promises);
+      let enumerated = false;
+      vi.spyOn(fs.promises, "lstat").mockImplementation((async (
+        path: fs.PathLike,
+        opts?: fs.StatOptions,
+      ) => {
+        if (!enumerated && isTarget(path)) {
+          enumerated = true;
+          swap();
+          try {
+            return await originalLstat(path, opts);
+          } finally {
+            unswap();
+          }
+        }
+        return originalLstat(path, opts);
+      }) as typeof fs.promises.lstat);
+      vi.spyOn(fs.promises, "open").mockImplementation(async (path, flags, mode) => {
+        if (!isTarget(path)) {
+          return originalOpen(path, flags, mode);
+        }
+        swap();
+        const handle = await originalOpen(path, flags, mode);
+        openedOutside = (await handle.stat({ bigint: true })).ino === outsideIno;
+        if (restoreAfterOpen) {
+          unswap();
+        }
+        return handle;
+      });
+      return { openedOutside: () => openedOutside };
+    }
+
+    for (const restoreAfterOpen of [false, true]) {
+      it(`never uploads the outside file (restored after open: ${restoreAfterOpen})`, async () => {
+        const hooks = installSwapHooks(restoreAfterOpen);
+        await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
+        expect(hooks.openedOutside()).toBe(true);
+        expect([...uploaded.keys()].sort()).toEqual(["nested/inner.txt", "top.txt"]);
+        expect([...uploaded.values()]).not.toContain(secret);
+      });
+    }
   });
 });
