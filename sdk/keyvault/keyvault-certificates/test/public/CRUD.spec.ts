@@ -16,7 +16,7 @@ import { testPollerProperties } from "./utils/recorderUtils.js";
 import { authenticate } from "./utils/testAuthentication.js";
 import type TestClient from "./utils/testClient.js";
 import { toSupportTracing } from "@azure-tools/test-utils-vitest";
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 expect.extend({ toSupportTracing });
 
 describe("Certificates client - create, read, update and delete", () => {
@@ -500,9 +500,17 @@ describe("Certificates client - create, read, update and delete", () => {
       "crudcertoperation",
       `crudcertoperation-${Math.floor(Math.random() * 10000)}`,
     );
-    await client.beginCreateCertificate(
+    // getCertificateOperation reads the certificate before it reads the pending operation.
+    const issued = await client.beginCreateCertificate(
       certificateName,
       basicCertificatePolicy,
+      testPollerProperties,
+    );
+    await issued.pollUntilDone();
+    // Manual issuance stays pending until a signed certificate is merged.
+    await client.beginCreateCertificate(
+      certificateName,
+      { ...basicCertificatePolicy, issuerName: "Unknown" },
       testPollerProperties,
     );
 
@@ -522,18 +530,25 @@ describe("Certificates client - create, read, update and delete", () => {
     // Delete
     await client.deleteCertificateOperation(certificateName);
 
-    let errorMessage: string;
-    try {
-      await client.getCertificateOperation(certificateName);
-      throw Error("Expecting an error but not catching one.");
-    } catch (e: any) {
-      errorMessage = e.message;
-    }
-    const expectedErrorMessage = new RegExp(
-      `pending certificate not found: ${certificateName}`,
-      /* case insensitive */ "i",
+    // A read may still see the operation immediately after deletion.
+    await vi.waitUntil(
+      async () => {
+        try {
+          await client.getCertificateOperation(certificateName);
+          return false;
+        } catch (error) {
+          expect(error).toMatchObject({
+            statusCode: 404,
+            code: "PendingCertificateNotFound",
+            message: expect.stringMatching(
+              new RegExp(`pending certificate not found: ${certificateName}`, "i"),
+            ),
+          });
+          return true;
+        }
+      },
+      { timeout: 10_000, interval: 500 },
     );
-    expect(errorMessage).toMatch(expectedErrorMessage);
   });
 
   it("can set, read and delete a certificate's contacts", async () => {
