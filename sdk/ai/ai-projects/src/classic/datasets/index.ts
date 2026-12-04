@@ -123,7 +123,8 @@ export interface DatasetsOperations {
    * folder are uploaded; symbolic links, junctions and special files are skipped. `folderPath`
    * itself must not be a symbolic link or junction. The folder is fully enumerated before the dataset
    * version is created, and the upload is aborted without creating a dataset version if files in the
-   * folder change while it is in progress.
+   * folder change while it is in progress. Folders on file systems that do not report file IDs (for
+   * example some network drives) are not supported; copy the files to a local folder first.
    */
   uploadFolder: (
     name: string,

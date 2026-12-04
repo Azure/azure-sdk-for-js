@@ -57,7 +57,9 @@ export interface BetaModelsOperations {
    * uploaded if `source` is, or contains, a symbolic link or junction, or if it contains no files.
    * Special files are skipped. Copy files from caches that use links (for example the Hugging Face
    * Hub cache) into a regular folder first. The upload is aborted without creating a model version if
-   * files in the folder change while it is in progress.
+   * files in the folder change while it is in progress. Folders on file systems that do not report
+   * file IDs (for example some network drives) are not supported; copy the files to a local folder
+   * first.
    */
   create: (
     name: string,
