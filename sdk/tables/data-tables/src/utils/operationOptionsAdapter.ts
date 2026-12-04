@@ -1,10 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type {
-  FullOperationResponse,
-  OperationOptions as CoreClientOperationOptions,
-} from "@azure/core-client";
+import type { FullOperationResponse, TableOperationOptions } from "../models.js";
 import type {
   OperationOptions as RestOperationOptions,
   OperationRequestOptions as RestOperationRequestOptions,
@@ -14,7 +11,7 @@ import type { RawHttpHeadersInput } from "@azure/core-rest-pipeline";
 import { createHttpHeaders } from "@azure/core-rest-pipeline";
 
 /**
- * Converts an {@link CoreClientOperationOptions} from `@azure/core-client` into the
+ * Converts the legacy-compatible {@link TableOperationOptions} into the
  * {@link RestOperationOptions} shape expected by the generated `@azure-rest/core-client`
  * based operations.
  *
@@ -31,29 +28,23 @@ import { createHttpHeaders } from "@azure/core-rest-pipeline";
  *
  * @internal
  */
-export function toRestOperationOptions(
-  options: CoreClientOperationOptions = {},
-): RestOperationOptions {
+export function toRestOperationOptions(options: TableOperationOptions = {}): RestOperationOptions {
   const { onResponse, requestOptions, ...others } = options;
 
   const restOptions: RestOperationOptions = {
     ...others,
-  } as RestOperationOptions;
+  };
 
   if (onResponse !== undefined) {
-    // The user supplied an `@azure/core-client` onResponse callback. The generated rest layer
-    // invokes onResponse with a rest `FullOperationResponse`. Both `FullOperationResponse`
-    // interfaces extend the same `PipelineResponse` from `@azure/core-rest-pipeline`, so the rest
-    // response is structurally assignable to the core-client `FullOperationResponse` and its
-    // `headers` is already an `HttpHeaders` instance. Forward it through a typed bridge rather than
-    // relying on the caller's `as any` cast.
+    // Both response interfaces extend PipelineResponse, so the REST response already has the
+    // HttpHeaders instance expected by the legacy callback.
     restOptions.onResponse = (rawResponse, error, __legacyError) => {
-      onResponse(rawResponse as FullOperationResponse, error, __legacyError);
+      onResponse(rawResponse, error, __legacyError);
     };
   }
 
   if (requestOptions !== undefined) {
-    // The public core-client type only exposes customHeaders, but callers can pass the canonical
+    // The legacy-compatible type only exposes customHeaders, but callers can pass the canonical
     // rest header bag at runtime. Accept it without widening the rest of requestOptions.
     const {
       customHeaders,
@@ -98,8 +89,8 @@ function mergeHeaders(
 
 /**
  * Converts a {@link PathUncheckedResponse} produced by the `@azure-rest/core-client` based
- * operations into a {@link FullOperationResponse} as expected by the `@azure/core-client`
- * {@link CoreClientOperationOptions.onResponse} callback.
+ * operations into a {@link FullOperationResponse} as expected by the legacy-compatible
+ * {@link TableOperationOptions.onResponse} callback.
  *
  * The two response shapes differ in their `headers` representation: the rest response exposes
  * `headers` as a plain `RawHttpHeaders` record, whereas the core-client `FullOperationResponse`
