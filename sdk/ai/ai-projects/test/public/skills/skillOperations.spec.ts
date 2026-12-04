@@ -41,9 +41,8 @@ function createClient(...responses: unknown[]): {
   };
 }
 
-// Skipped because these tests exercise beta Skills preview routes.
-describe("Skills preview requests", () => {
-  it.skip("uses preview routes, API versioning and opt-in headers for all skill operations", async () => {
+describe("Skills requests", () => {
+  it("uses v1 routes without preview headers for all skill operations", async () => {
     const response = {
       id: "skill-id",
       skill_id: "skill-id",
@@ -58,25 +57,24 @@ describe("Skills preview requests", () => {
       has_more: false,
     };
     const { client, requests } = createClient(...Array.from({ length: 11 }, () => response));
-    expect(client).not.toHaveProperty("skills");
-    expect(client.beta.skills.create).toBeTypeOf("function");
+    expect(client.beta).not.toHaveProperty("skills");
 
-    await client.beta.skills.deleteVersion("skill", "v1");
-    await client.beta.skills.downloadVersion("skill", "v1");
-    await client.beta.skills.download("skill");
-    await client.beta.skills.getVersion("skill", "v1");
-    await client.beta.skills
+    await client.skills.deleteVersion("skill", "v1");
+    await client.skills.downloadVersion("skill", "v1");
+    await client.skills.download("skill");
+    await client.skills.getVersion("skill", "v1");
+    await client.skills
       .listVersions("skill", { limit: 3, after: "v0", order: "asc" })
       .byPage()
       .next();
-    await client.beta.skills.createFromFiles("skill", { files: [] });
-    await client.beta.skills.create("skill", {
+    await client.skills.createFromFiles("skill", { files: [] });
+    await client.skills.create("skill", {
       inlineContent: { description: "Test", instructions: "Test instructions" },
     });
-    await client.beta.skills.delete("skill");
-    await client.beta.skills.update("skill", "v1");
-    await client.beta.skills.list({ limit: 3, after: "v0", order: "asc" }).byPage().next();
-    await client.beta.skills.get("skill");
+    await client.skills.delete("skill");
+    await client.skills.update("skill", "v1");
+    await client.skills.list({ limit: 3, after: "v0", order: "asc" }).byPage().next();
+    await client.skills.get("skill");
 
     const root = "/api/projects/test-project/skills";
     expect(requests.map((request) => [request.method, new URL(request.url).pathname])).toEqual([
@@ -94,7 +92,7 @@ describe("Skills preview requests", () => {
     ]);
     for (const request of requests) {
       expect(new URL(request.url).searchParams.get("api-version")).toBe("v1");
-      expect(request.headers.get("foundry-features")).toBe("Skills=V1Preview");
+      expect(request.headers.has("foundry-features")).toBe(false);
     }
     for (const request of [requests[4], requests[9]]) {
       const query = new URL(request.url).searchParams;
@@ -104,8 +102,8 @@ describe("Skills preview requests", () => {
     }
   });
 
-  it.skip.each(["skills", "versions"] as const)(
-    "follows and resumes %s pages with API versioning and preview headers",
+  it.each(["skills", "versions"] as const)(
+    "follows and resumes %s pages without preview headers",
     async (kind) => {
       const { client, requests } = createClient(
         { data: [], last_id: "cursor-1", has_more: true },
@@ -120,8 +118,8 @@ describe("Skills preview requests", () => {
       };
       const iterator =
         kind === "skills"
-          ? client.beta.skills.list(options)
-          : client.beta.skills.listVersions("skill", options);
+          ? client.skills.list(options)
+          : client.skills.listVersions("skill", options);
       const pages = iterator.byPage();
       const firstPage = await pages.next();
 
@@ -135,7 +133,7 @@ describe("Skills preview requests", () => {
       for (const request of requests) {
         const query = new URL(request.url).searchParams;
         expect(query.get("api-version")).toBe("v1");
-        expect(request.headers.get("foundry-features")).toBe("Skills=V1Preview");
+        expect(request.headers.has("foundry-features")).toBe(false);
         expect(query.get("limit")).toBe("1");
         expect(query.get("order")).toBe("asc");
         expect(request.headers.get("x-custom")).toBe("retained");
