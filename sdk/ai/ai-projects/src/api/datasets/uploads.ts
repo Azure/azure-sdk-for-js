@@ -133,8 +133,7 @@ export async function uploadFile(
  * Symbolic links and junctions inside the folder are skipped, and the folder itself must not be a
  * symbolic link or junction. All local validation and enumeration happens before the dataset is
  * created. If a file or directory changes between enumeration and upload, the whole upload is
- * aborted and no dataset version is created. Ancestor directories of `folderPath` are not
- * validated and must be trusted by the caller.
+ * aborted and no dataset version is created.
  */
 export async function uploadFolder(
   context: Client,

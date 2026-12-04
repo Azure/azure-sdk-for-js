@@ -116,8 +116,8 @@ async function isSameDirectory(entry: DirectoryIdentity): Promise<boolean> {
 
 /**
  * Opens a regular file without following symbolic links and verifies that the opened handle
- * refers to the same file that was observed by `lstat`, so the file cannot be swapped between
- * enumeration and upload.
+ * refers to the same file that was observed by `lstat`, so that changes between enumeration and
+ * upload are detected.
  */
 export async function openRegularFile(
   filePath: string,
@@ -259,8 +259,8 @@ async function tryRealpath(path: string): Promise<{ path: string } | { code: str
 
 export interface CollectUploadFilesOptions {
   /**
-   * When true, encountering a symbolic link or junction (including entries that resolve outside
-   * the folder) throws instead of skipping the entry.
+   * When true, encountering a symbolic link or junction (including entries that resolve to a
+   * location that is not within the folder) throws instead of skipping the entry.
    */
   rejectLinks?: boolean;
 }
@@ -355,7 +355,7 @@ export async function collectUploadFiles(
         const resolved = await tryRealpath(absolutePath);
         if ("path" in resolved) {
           if (!isStrictlyWithinRoot(root.realRoot, resolved.path)) {
-            skipLink(relativePath, "it resolves outside the folder");
+            skipLink(relativePath, "it resolves to a location that is not within the folder");
             continue;
           }
         } else if (resolved.code === "ENOENT") {
@@ -412,7 +412,7 @@ async function verifyProcFd(
   }
   if (!isStrictlyWithinRoot(root.realRoot, resolved)) {
     throw new UploadIntegrityError(
-      `The opened file '${entry.relativePath}' resolves outside the folder`,
+      `The opened file '${entry.relativePath}' resolves to a location that is not within the folder`,
     );
   }
 }

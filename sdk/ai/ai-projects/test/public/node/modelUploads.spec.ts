@@ -154,11 +154,11 @@ function trySymlink(target: string, linkPath: string, type: "file" | "dir"): boo
 
 describe("Node.js model uploads do not follow symbolic links", () => {
   const tempBase = fileURLToPath(new URL("../../../temp/", import.meta.url));
-  const secret = "OUTSIDE_MODEL_SECRET";
+  const externalContent = "EXTERNAL_MODEL_CONTENT";
   let root: string;
   let sourceDir: string;
-  let outsideDir: string;
-  let outsideFile: string;
+  let externalDir: string;
+  let externalFile: string;
 
   function uploadedNames(): string[] {
     return storage.upload.mock.calls.map(([name]) => name).sort();
@@ -170,18 +170,18 @@ describe("Node.js model uploads do not follow symbolic links", () => {
     fs.mkdirSync(tempBase, { recursive: true });
     root = fs.mkdtempSync(nodePath.join(tempBase, "model-symlinks-"));
     sourceDir = nodePath.join(root, "model");
-    outsideDir = nodePath.join(root, "outside");
+    externalDir = nodePath.join(root, "external");
     fs.mkdirSync(nodePath.join(sourceDir, "nested"), { recursive: true });
-    fs.mkdirSync(outsideDir);
+    fs.mkdirSync(externalDir);
     fs.writeFileSync(nodePath.join(sourceDir, "weights.bin"), "weights");
     fs.writeFileSync(nodePath.join(sourceDir, "nested", "config.json"), "{}");
-    outsideFile = nodePath.join(outsideDir, "secret.txt");
-    fs.writeFileSync(outsideFile, secret);
+    externalFile = nodePath.join(externalDir, "external.txt");
+    fs.writeFileSync(externalFile, externalContent);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
-    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
 
   async function createModel(source: string): Promise<PipelineRequest[]> {
@@ -206,14 +206,14 @@ describe("Node.js model uploads do not follow symbolic links", () => {
   }
 
   it("rejects a symlink to a file with guidance", async (ctx) => {
-    if (!trySymlink(outsideFile, nodePath.join(sourceDir, "link.txt"), "file")) {
+    if (!trySymlink(externalFile, nodePath.join(sourceDir, "link.txt"), "file")) {
       ctx.skip();
     }
     await expectRejectedBeforeUpload(sourceDir, linkMessage("link.txt"));
   });
 
   it("rejects a link to a directory with guidance", async (ctx) => {
-    if (!trySymlink(outsideDir, nodePath.join(sourceDir, "nested", "linkdir"), "dir")) {
+    if (!trySymlink(externalDir, nodePath.join(sourceDir, "nested", "linkdir"), "dir")) {
       ctx.skip();
     }
     await expectRejectedBeforeUpload(sourceDir, linkMessage("nested/linkdir"));
@@ -246,7 +246,7 @@ describe("Node.js model uploads do not follow symbolic links", () => {
     }) as typeof fs.promises.readdir);
     vi.spyOn(fs.promises, "realpath").mockImplementation((async (path: fs.PathLike) =>
       nodePath.resolve(String(path)) === nested
-        ? originalRealpath(outsideDir)
+        ? originalRealpath(externalDir)
         : originalRealpath(path)) as typeof fs.promises.realpath);
     await expectRejectedBeforeUpload(sourceDir, linkMessage("nested"));
   });
@@ -254,7 +254,7 @@ describe("Node.js model uploads do not follow symbolic links", () => {
   it("rejects a folder that contains only links", async (ctx) => {
     fs.rmSync(nodePath.join(sourceDir, "nested"), { recursive: true });
     fs.rmSync(nodePath.join(sourceDir, "weights.bin"));
-    if (!trySymlink(outsideDir, nodePath.join(sourceDir, "snapshot"), "dir")) {
+    if (!trySymlink(externalDir, nodePath.join(sourceDir, "snapshot"), "dir")) {
       ctx.skip();
     }
     await expectRejectedBeforeUpload(sourceDir, linkMessage("snapshot"));
@@ -271,7 +271,7 @@ describe("Node.js model uploads do not follow symbolic links", () => {
 
   it("rejects a symlinked source folder before any network call", async (ctx) => {
     const linkPath = nodePath.join(root, "linked-model");
-    if (!trySymlink(outsideDir, linkPath, "dir")) {
+    if (!trySymlink(externalDir, linkPath, "dir")) {
       ctx.skip();
     }
     const { client, requests } = createClient();
