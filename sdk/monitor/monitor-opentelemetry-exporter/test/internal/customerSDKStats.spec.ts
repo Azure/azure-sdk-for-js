@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { azureVmDetector } from "@opentelemetry/resource-detector-azure";
 import { CustomerSDKStatsMetrics } from "../../src/export/statsbeat/customerSDKStats.js";
 import { DropCode, RetryCode, TelemetryType } from "../../src/export/statsbeat/types.js";
 import type { TelemetryItem as Envelope } from "../../src/generated/index.js";
@@ -83,6 +84,45 @@ describe("CustomerSDKStatsMetrics", () => {
   afterEach(async () => {
     // Clean up singleton instance
     await CustomerSDKStatsMetrics.shutdown();
+  });
+
+  it("collects customer stats without probing VM metadata", async () => {
+    await customerSDKStatsMetrics.shutdown();
+    const detector = vi.spyOn(azureVmDetector, "detect").mockReturnValue({ attributes: {} });
+    try {
+      for (const key of [
+        "AKS_ARM_NAMESPACE_ID",
+        "KUBERNETES_SERVICE_HOST",
+        "WEBSITE_SITE_NAME",
+        "FUNCTIONS_WORKER_RUNTIME",
+      ]) {
+        vi.stubEnv(key, undefined);
+      }
+      const collector = await CustomerSDKStatsMetrics.getInstance(mockOptions);
+      collector.countSuccessfulItems(createMockEnvelopes(2, TelemetryType.TRACE));
+      const { resourceMetrics } = await collector["customerSDKStatsMetricReader"].collect();
+      const metrics = resourceMetrics.scopeMetrics.flatMap((scope) => scope.metrics);
+      expect(metrics).toContainEqual(
+        expect.objectContaining({
+          descriptor: expect.objectContaining({ name: "Item_Success_Count" }),
+          dataPoints: [
+            expect.objectContaining({
+              value: 2,
+              attributes: {
+                language: "node",
+                version: expect.any(String),
+                computeType: collector["customerProperties"].computeType,
+                telemetryType: TelemetryType.TRACE,
+              },
+            }),
+          ],
+        }),
+      );
+      expect(detector).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+      detector.mockRestore();
+    }
   });
 
   it("creates a fresh collector after instance shutdown", async () => {
