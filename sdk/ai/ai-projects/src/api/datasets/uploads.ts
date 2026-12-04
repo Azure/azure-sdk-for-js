@@ -2,6 +2,8 @@
 // Licensed under the MIT License.
 
 import fs from "node:fs";
+import type { BigIntStats, ReadStream, Stats } from "node:fs";
+import type { FileHandle } from "node:fs/promises";
 import nodePath from "node:path";
 import { ContainerClient } from "@azure/storage-blob";
 import type { DatasetUploadInternalOptions, AIProjectContext as Client } from "../index.js";
@@ -69,6 +71,63 @@ async function createDatasetAndGetItsContainer(
   };
 }
 
+// O_NOFOLLOW and O_NONBLOCK are undefined on Windows; openRegularFile's identity check covers it.
+const SAFE_OPEN_FLAGS =
+  fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0);
+
+function isWithinRoot(root: string, candidate: string): boolean {
+  const relative = nodePath.relative(root, candidate);
+  return (
+    relative === "" ||
+    (!nodePath.isAbsolute(relative) &&
+      relative !== ".." &&
+      !relative.startsWith(`..${nodePath.sep}`))
+  );
+}
+
+function isSameFile(expected: BigIntStats, actual: BigIntStats): boolean {
+  if (actual.ino !== expected.ino) {
+    return false;
+  }
+  // On Windows, path-based and handle-based stats can report different volume serial numbers
+  // for the same file, so compare the creation time instead of the device id.
+  return process.platform === "win32"
+    ? actual.birthtimeNs === expected.birthtimeNs
+    : actual.dev === expected.dev;
+}
+
+/**
+ * Opens a regular file without following symbolic links and verifies that the opened handle
+ * refers to the same file that was observed by `lstat`, so the file cannot be swapped between
+ * enumeration and upload.
+ */
+async function openRegularFile(filePath: string, expected: BigIntStats): Promise<FileHandle> {
+  const handle = await fs.promises.open(filePath, SAFE_OPEN_FLAGS);
+  try {
+    const actual = await handle.stat({ bigint: true });
+    if (!actual.isFile() || !isSameFile(expected, actual)) {
+      throw new Error(`File changed while preparing upload: ${filePath}`);
+    }
+    return handle;
+  } catch (error) {
+    await handle.close();
+    throw error;
+  }
+}
+
+async function uploadFromHandle(
+  handle: FileHandle,
+  upload: (stream: ReadStream) => Promise<unknown>,
+): Promise<void> {
+  const stream = handle.createReadStream({ start: 0, autoClose: false });
+  try {
+    await upload(stream);
+  } finally {
+    stream.destroy();
+    await handle.close();
+  }
+}
+
 export async function uploadFile(
   context: Client,
   name: string,
@@ -76,28 +135,40 @@ export async function uploadFile(
   filePath: string,
   options?: DatasetUploadInternalOptions,
 ): Promise<DatasetVersionUnion> {
-  // if file does not exist
-
-  const fileExists = fs.existsSync(filePath);
-  if (!fileExists) {
+  let stat: BigIntStats;
+  try {
+    stat = await fs.promises.lstat(filePath, { bigint: true });
+  } catch {
     throw new Error(`File does not exist at path: ${filePath}`);
   }
-  // Check if the file is a directory
-  const isDirectory = fs.lstatSync(filePath).isDirectory();
-  if (isDirectory) {
+  if (stat.isDirectory()) {
     throw new Error(`The provided file is actually a folder. Use method uploadFolder instead`);
   }
+  if (stat.isSymbolicLink()) {
+    throw new Error(`The provided file is a symbolic link, which is not supported: ${filePath}`);
+  }
+  if (!stat.isFile()) {
+    throw new Error(`The provided path is not a regular file: ${filePath}`);
+  }
 
-  const { containerClient, version: outputVersion } = await createDatasetAndGetItsContainer(
-    context,
-    name,
-    version,
-    options,
-  );
+  const handle = await openRegularFile(filePath, stat);
+  let containerClient: ContainerClient;
+  let outputVersion: string;
+  try {
+    ({ containerClient, version: outputVersion } = await createDatasetAndGetItsContainer(
+      context,
+      name,
+      version,
+      options,
+    ));
+  } catch (error) {
+    await handle.close();
+    throw error;
+  }
   // file name as blob name
   const blobName = nodePath.basename(filePath);
   const blockBlobClient = containerClient.getBlockBlobClient(blobName);
-  await blockBlobClient.uploadStream(fs.createReadStream(filePath));
+  await uploadFromHandle(handle, (stream) => blockBlobClient.uploadStream(stream));
 
   const datasetVersion = await createOrUpdate(context, name, outputVersion, {
     name: name,
@@ -116,15 +187,20 @@ export async function uploadFolder(
   options?: DatasetUploadInternalOptions,
 ): Promise<DatasetVersionUnion> {
   // Check if the folder exists
-  const folderExists = fs.existsSync(folderPath);
-  if (!folderExists) {
+  let rootStat: Stats;
+  try {
+    rootStat = await fs.promises.stat(folderPath);
+  } catch {
     throw new Error(`Folder does not exist at path: ${folderPath}`);
   }
   // Check if the folder is a file
-  const isFile = fs.lstatSync(folderPath).isFile();
-  if (isFile) {
+  if (rootStat.isFile()) {
     throw new Error(`The provided path is actually a file. Use method uploadFile instead`);
   }
+  if (!rootStat.isDirectory()) {
+    throw new Error(`The provided path is not a folder: ${folderPath}`);
+  }
+  const realRoot = await fs.promises.realpath(folderPath);
 
   const { containerClient, version: outputVersion } = await createDatasetAndGetItsContainer(
     context,
@@ -133,18 +209,35 @@ export async function uploadFolder(
     options,
   );
 
-  // Helper function to recursively get all files in a directory
-  async function getAllFiles(dir: string, fileList: string[] = []): Promise<string[]> {
+  type FolderEntry = { path: string; stat: BigIntStats };
+
+  // Recursively collect regular files, never following symbolic links or leaving the root folder.
+  async function getAllFiles(dir: string, fileList: FolderEntry[] = []): Promise<FolderEntry[]> {
     const files = await fs.promises.readdir(dir);
 
     for (const file of files) {
       const filePath = `${dir}/${file}`;
-      const stat = await fs.promises.lstat(filePath);
+      const stat = await fs.promises.lstat(filePath, { bigint: true });
+
+      if (stat.isSymbolicLink()) {
+        logger.warning(`[uploadFolder] Skipping symbolic link '${filePath}'`);
+        continue;
+      }
+      if (!stat.isDirectory() && !stat.isFile()) {
+        logger.warning(`[uploadFolder] Skipping '${filePath}' because it is not a regular file`);
+        continue;
+      }
+      if (!isWithinRoot(realRoot, await fs.promises.realpath(filePath))) {
+        logger.warning(
+          `[uploadFolder] Skipping '${filePath}' because it resolves outside the folder`,
+        );
+        continue;
+      }
 
       if (stat.isDirectory()) {
         await getAllFiles(filePath, fileList);
       } else {
-        fileList.push(filePath);
+        fileList.push({ path: filePath, stat });
       }
     }
 
@@ -157,7 +250,7 @@ export async function uploadFolder(
   if (options?.filePattern) {
     try {
       const filePattern = new RegExp(options.filePattern);
-      filteredFiles = allFiles.filter((file) => filePattern.test(file));
+      filteredFiles = allFiles.filter((file) => filePattern.test(file.path));
     } catch {
       // If regex pattern is invalid, ignore the pattern and upload all files
     }
@@ -168,7 +261,7 @@ export async function uploadFolder(
   }
 
   // Upload each file to blob storage while maintaining relative paths
-  for (const filePath of filteredFiles) {
+  for (const { path: filePath, stat } of filteredFiles) {
     // Create blob name as relative path from the base folder
     const relativePath = nodePath.relative(folderPath, filePath).split(nodePath.sep).join("/");
 
@@ -179,9 +272,9 @@ export async function uploadFolder(
     // Get a block blob client for the relative path
     const blobClient = containerClient.getBlockBlobClient(relativePath);
 
-    // Upload the file using a readable stream for better performance
-    const fileStream = fs.createReadStream(filePath);
-    await blobClient.uploadStream(fileStream);
+    // Re-open without following links and confirm it is still the enumerated regular file
+    const handle = await openRegularFile(filePath, stat);
+    await uploadFromHandle(handle, (stream) => blobClient.uploadStream(stream));
     logger.verbose(
       `[uploadFolderAndCreate] Done uploading file '${filePath}' as blob '${relativePath}'`,
     );
