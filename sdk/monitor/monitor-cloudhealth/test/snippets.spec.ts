@@ -63,7 +63,11 @@ describe("snippets", () => {
     for (const signal of snapshot.signalInputs) {
       console.log("Signal:", signal.name, "Health:", signal.effectiveHealthState);
     }
+  });
 
+  it("ReadmeSampleListEntityDiagnosis", async () => {
+    const client = new DataPlaneClient("<endpoint>", new DefaultAzureCredential());
+    const entityName = "<entity-name>";
     for await (const fragment of client.entity.listDiagnosis(entityName, { maxDepth: 1 })) {
       console.log("Diagnosis:", fragment.entityName, fragment.evidence.outcome);
     }
