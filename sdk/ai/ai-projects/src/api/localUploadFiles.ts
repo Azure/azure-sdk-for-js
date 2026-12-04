@@ -85,7 +85,21 @@ function samePath(a: string, b: string): boolean {
   return caseInsensitivePaths ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
+function hasFileId(stat: BigIntStats): boolean {
+  return stat.ino !== 0n;
+}
+
+function unverifiableIdentityError(path: string): UploadIntegrityError {
+  return new UploadIntegrityError(
+    `Unable to verify the identity of '${path}' because its file system does not report file IDs (for example network drives, WebDAV, or VirtualBox shared folders). Copy the files to a local folder and upload that folder instead.`,
+  );
+}
+
 function isSameFile(expected: BigIntStats, actual: BigIntStats): boolean {
+  // Creation time alone is not a reliable identity, so entries without file IDs never match.
+  if (!hasFileId(expected) || !hasFileId(actual)) {
+    return false;
+  }
   if (actual.ino !== expected.ino) {
     return false;
   }
@@ -209,6 +223,9 @@ export async function resolveUploadRoot(
   if (!rootStat.isDirectory()) {
     throw new Error(`The provided path is not a folder: ${folderPath}`);
   }
+  if (!hasFileId(rootStat)) {
+    throw unverifiableIdentityError(folderPath);
+  }
   // On Windows, lstat reports some junctions as plain directories, while the parent's directory
   // entry still reports them as links.
   const linkInParent = await isLinkInParent(rootPath);
@@ -326,6 +343,9 @@ export async function collectUploadFiles(
         skip(relativePath, "it is not a regular file");
         continue;
       }
+      if (!hasFileId(stat)) {
+        throw unverifiableIdentityError(relativePath);
+      }
 
       let containmentChecked = false;
       if (dirent.isSymbolicLink()) {
@@ -367,7 +387,7 @@ export async function collectUploadFiles(
 
       if (stat.isDirectory()) {
         const key = `${stat.dev}:${stat.ino}`;
-        if (visited.has(key)) {
+        if (stat.ino !== 0n && visited.has(key)) {
           skip(relativePath, "it was already visited");
           continue;
         }

@@ -10,6 +10,12 @@ import type { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AIProjectClient } from "../../../../src/index.js";
+import {
+  collectUploadFiles,
+  openUploadEntry,
+  resolveUploadRoot,
+} from "../../../../src/api/localUploadFiles.js";
+import { logger } from "../../../../src/logger.js";
 
 const uploaded = vi.hoisted(() => new Map<string, string>());
 let requestCount = 0;
@@ -388,6 +394,107 @@ describe("dataset uploads do not follow symbolic links", () => {
     ).rejects.toThrow(/permission denied/);
     expect(requestCount).toBe(0);
     expect(uploaded.size).toBe(0);
+  });
+
+  describe("on file systems that do not report file IDs", () => {
+    const pathKey = (path: unknown): string => {
+      const resolved = nodePath.resolve(String(path));
+      return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+    };
+
+    /** Reports `ino` as 0 from lstat for the entries selected by `matches`. */
+    function zeroLstatIno(matches: (path: string, stat: fs.BigIntStats) => boolean): void {
+      const originalLstat = fs.promises.lstat.bind(fs.promises);
+      vi.spyOn(fs.promises, "lstat").mockImplementation((async (
+        path: fs.PathLike,
+        opts?: fs.StatOptions,
+      ) => {
+        const stat = await originalLstat(path, opts);
+        if (typeof stat.ino === "bigint" && matches(pathKey(path), stat as fs.BigIntStats)) {
+          (stat as fs.BigIntStats).ino = 0n;
+        }
+        return stat;
+      }) as typeof fs.promises.lstat);
+    }
+
+    function rootKeys(): Set<string> {
+      return new Set([pathKey(uploadDir), pathKey(fs.realpathSync.native(uploadDir))]);
+    }
+
+    it("rejects the folder when its subdirectories do not report file IDs", async () => {
+      fs.mkdirSync(nodePath.join(uploadDir, "other"));
+      fs.writeFileSync(nodePath.join(uploadDir, "other", "more.txt"), "more");
+      const roots = rootKeys();
+      zeroLstatIno((path, stat) => stat.isDirectory() && !roots.has(path));
+      const warning = vi.spyOn(logger, "warning");
+      await expect(
+        createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir),
+      ).rejects.toThrow(/does not report file IDs/);
+      expect(warning.mock.calls.flat().join("\n")).not.toMatch(/already visited/);
+      expect(requestCount).toBe(0);
+      expect(uploaded.size).toBe(0);
+    });
+
+    it("rejects a root folder that does not report file IDs", async () => {
+      const roots = rootKeys();
+      zeroLstatIno((path) => roots.has(path));
+      await expect(
+        createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir),
+      ).rejects.toThrow(/does not report file IDs/);
+      expect(requestCount).toBe(0);
+      expect(uploaded.size).toBe(0);
+    });
+
+    it("rejects opened files that do not report file IDs", async () => {
+      const uploadRoot = await resolveUploadRoot(uploadDir);
+      const { files } = await collectUploadFiles(uploadRoot, "[test]");
+      expect(files).toHaveLength(2);
+      const probe = await fs.promises.open(nodePath.join(uploadDir, "top.txt"), "r");
+      const handlePrototype = Object.getPrototypeOf(probe) as {
+        stat: (opts?: fs.StatOptions) => Promise<fs.Stats | fs.BigIntStats>;
+      };
+      await probe.close();
+      zeroLstatIno((_path, stat) => stat.isFile());
+      for (const entry of files) {
+        entry.stat.ino = 0n;
+      }
+      const originalStat = handlePrototype.stat;
+      vi.spyOn(handlePrototype, "stat").mockImplementation(async function (
+        this: unknown,
+        opts?: fs.StatOptions,
+      ) {
+        const stat = await originalStat.call(this, opts);
+        if (typeof stat.ino === "bigint") {
+          (stat as fs.BigIntStats).ino = 0n;
+        }
+        return stat;
+      });
+      for (const entry of files) {
+        await expect(openUploadEntry(uploadRoot, entry)).rejects.toMatchObject({
+          name: "UploadIntegrityError",
+        });
+      }
+    });
+  });
+
+  it("aborts when a file is renamed and recreated before it is opened", async () => {
+    const target = nodePath.join(uploadDir, "top.txt");
+    const originalOpen = fs.promises.open.bind(fs.promises);
+    let recreated = false;
+    vi.spyOn(fs.promises, "open").mockImplementation(async (path, flags, mode) => {
+      if (!recreated && nodePath.resolve(String(path)) === nodePath.resolve(target)) {
+        recreated = true;
+        retryFs(() => fs.renameSync(target, nodePath.join(root, "top-moved.txt")));
+        fs.writeFileSync(target, externalContent);
+      }
+      return originalOpen(path, flags, mode);
+    });
+    await expect(
+      createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir),
+    ).rejects.toMatchObject({ name: "UploadIntegrityError" });
+    expect(recreated).toBe(true);
+    expect([...uploaded.values()]).not.toContain(externalContent);
+    expect(datasetCreated).toBe(false);
   });
 
   describe.runIf(process.platform === "win32")(
