@@ -3,6 +3,7 @@
 ## 25.3.1 (2026-12-02)
 
 ### Features Added
+  - Update documentation for parameters enableVMAgentPlatformUpdates and zonePlacementPolicy.
 
 ## 25.3.0 (2026-10-15)
 
