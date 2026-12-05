@@ -102,9 +102,7 @@ import type {
   FileGetSymbolicLinkHeaders,
 } from "./generatedModels.js";
 import type {
-  FileCreateOptionalParams,
   FileRenameHeaders,
-  FileUploadRangeOptionalParams,
   ListFilesAndDirectoriesSegmentResponse as GeneratedListFilesAndDirectoriesSegmentResponse,
   ListHandlesResponse as GeneratedListHandlesResponse,
   LeaseDurationType,
@@ -112,6 +110,8 @@ import type {
   LeaseStatusType,
 } from "./generated-classic-models.js";
 import type {
+  FileCreateOptionalParams,
+  FileUploadRangeOptionalParams,
   ShareOperations,
   DirectoryOperations,
   FileOperations,
@@ -4526,7 +4526,7 @@ export class ShareFileClient extends StorageClient {
     return tracingClient.withSpan("ShareFileClient-create", options, async (updatedOptions) => {
       const { metadata, ...restOptions } = updatedOptions;
       const metadataHeaders = metadataToRawHeaders(metadata);
-      const parameters: FileCreateOptionalParams = {
+      const parameters: FileCreateOptionalParams & { body?: any } = {
         ...restOptions,
         ...updatedOptions.leaseAccessConditions,
         ...updatedOptions.fileHttpHeaders,
@@ -4567,7 +4567,7 @@ export class ShareFileClient extends StorageClient {
         await this.context.create(size, {
           ...parameters,
           requestOptions: { headers: metadataHeaders },
-        } as FileCreateOptionalParams & { body: any }),
+        }),
       );
 
       const wrappedRes = {
@@ -5274,7 +5274,7 @@ export class ShareFileClient extends StorageClient {
           throw new RangeError(`offset must be < ${FILE_RANGE_MAX_SIZE_BYTES} bytes`);
         }
 
-        const parameters: FileUploadRangeOptionalParams = {
+        const parameters: FileUploadRangeOptionalParams & { body?: any } = {
           ...updatedOptions,
           ...updatedOptions.leaseAccessConditions,
           requestOptions: {
@@ -5297,7 +5297,7 @@ export class ShareFileClient extends StorageClient {
             rangeToString({ count: contentLength, offset }),
             "update",
             uploadBodyParameters.contentLength,
-            parameters as FileUploadRangeOptionalParams & { body: any },
+            parameters,
           ),
         );
 
