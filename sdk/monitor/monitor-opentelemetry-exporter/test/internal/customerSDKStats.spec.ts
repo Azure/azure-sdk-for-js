@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { ExportResultCode } from "@opentelemetry/core";
 import { azureVmDetector } from "@opentelemetry/resource-detector-azure";
 import { CustomerSDKStatsMetrics } from "../../src/export/statsbeat/customerSDKStats.js";
 import { DropCode, RetryCode, TelemetryType } from "../../src/export/statsbeat/types.js";
@@ -99,6 +100,9 @@ describe("CustomerSDKStatsMetrics", () => {
         vi.stubEnv(key, undefined);
       }
       const collector = await CustomerSDKStatsMetrics.getInstance(mockOptions);
+      vi.spyOn(collector["customerSDKStatsExporter"], "export").mockImplementation(
+        async (_metrics, callback) => callback({ code: ExportResultCode.SUCCESS }),
+      );
       collector.countSuccessfulItems(createMockEnvelopes(2, TelemetryType.TRACE));
       const { resourceMetrics } = await collector["customerSDKStatsMetricReader"].collect();
       const metrics = resourceMetrics.scopeMetrics.flatMap((scope) => scope.metrics);
