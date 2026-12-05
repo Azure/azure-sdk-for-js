@@ -190,6 +190,28 @@ describe("BlockBlobClient.uploadData default single-shot threshold", () => {
 });
 
 describe("BlockBlobClient.uploadData when it stages blocks", () => {
+  it("throws a RangeError without sending anything when blockSize isn't a whole number", async () => {
+    const { client, sent } = createClient();
+    const size = 1637734;
+    const blockSizeError = (shown: number | string): RangeError =>
+      new RangeError(
+        `blockSize option must be an integer >= 0 and <= ${4000 * MB}, current is ${shown}`,
+      );
+
+    await expect(
+      client.uploadData(new Uint8Array(size), { blockSize: size / 20, maxSingleShotSize: MB }),
+    ).rejects.toThrow(blockSizeError(size / 20));
+    // Also when the data fits in one request, which doesn't use blockSize.
+    await expect(client.uploadData(new Uint8Array(1024), { blockSize: 1.5 })).rejects.toThrow(
+      blockSizeError(1.5),
+    );
+    await expect(
+      client.uploadData(new Uint8Array(1024), { blockSize: "1024" as unknown as number }),
+    ).rejects.toThrow(blockSizeError('"1024"'));
+
+    assert.isEmpty(sent);
+  });
+
   it("rejects without committing or staging more blocks when a block fails", async () => {
     let blocks = 0;
     const { client, sent } = createClient((request) =>
