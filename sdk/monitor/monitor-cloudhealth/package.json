@@ -1,0 +1,258 @@
+{
+  "name": "@azure/monitor-cloudhealth",
+  "version": "1.0.0-beta.1",
+  "description": "A generated SDK for DataPlaneClient.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "sideEffects": false,
+  "autoPublish": false,
+  "type": "module",
+  "main": "./dist/commonjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/commonjs/index.d.ts",
+  "browser": "./dist/browser/index.js",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "browser": {
+        "types": "./dist/browser/index.d.ts",
+        "default": "./dist/browser/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/index.d.ts",
+        "default": "./dist/commonjs/index.js"
+      }
+    },
+    "./api": {
+      "browser": {
+        "types": "./dist/browser/api/index.d.ts",
+        "default": "./dist/browser/api/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/index.d.ts",
+        "default": "./dist/esm/api/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/index.d.ts",
+        "default": "./dist/commonjs/api/index.js"
+      }
+    },
+    "./api/healthReportIngestion": {
+      "browser": {
+        "types": "./dist/browser/api/healthReportIngestion/index.d.ts",
+        "default": "./dist/browser/api/healthReportIngestion/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/healthReportIngestion/index.d.ts",
+        "default": "./dist/esm/api/healthReportIngestion/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/healthReportIngestion/index.d.ts",
+        "default": "./dist/commonjs/api/healthReportIngestion/index.js"
+      }
+    },
+    "./api/dataAnnotations": {
+      "browser": {
+        "types": "./dist/browser/api/dataAnnotations/index.d.ts",
+        "default": "./dist/browser/api/dataAnnotations/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/dataAnnotations/index.d.ts",
+        "default": "./dist/esm/api/dataAnnotations/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/dataAnnotations/index.d.ts",
+        "default": "./dist/commonjs/api/dataAnnotations/index.js"
+      }
+    },
+    "./api/signalHistory": {
+      "browser": {
+        "types": "./dist/browser/api/signalHistory/index.d.ts",
+        "default": "./dist/browser/api/signalHistory/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/signalHistory/index.d.ts",
+        "default": "./dist/esm/api/signalHistory/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/signalHistory/index.d.ts",
+        "default": "./dist/commonjs/api/signalHistory/index.js"
+      }
+    },
+    "./api/entityHealthAnalysis": {
+      "browser": {
+        "types": "./dist/browser/api/entityHealthAnalysis/index.d.ts",
+        "default": "./dist/browser/api/entityHealthAnalysis/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/entityHealthAnalysis/index.d.ts",
+        "default": "./dist/esm/api/entityHealthAnalysis/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/entityHealthAnalysis/index.d.ts",
+        "default": "./dist/commonjs/api/entityHealthAnalysis/index.js"
+      }
+    },
+    "./api/entityHealthStateHistory": {
+      "browser": {
+        "types": "./dist/browser/api/entityHealthStateHistory/index.d.ts",
+        "default": "./dist/browser/api/entityHealthStateHistory/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/entityHealthStateHistory/index.d.ts",
+        "default": "./dist/esm/api/entityHealthStateHistory/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/entityHealthStateHistory/index.d.ts",
+        "default": "./dist/commonjs/api/entityHealthStateHistory/index.js"
+      }
+    },
+    "./api/entity": {
+      "browser": {
+        "types": "./dist/browser/api/entity/index.d.ts",
+        "default": "./dist/browser/api/entity/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/entity/index.d.ts",
+        "default": "./dist/esm/api/entity/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/entity/index.d.ts",
+        "default": "./dist/commonjs/api/entity/index.js"
+      }
+    },
+    "./api/entityTransitionHistory": {
+      "browser": {
+        "types": "./dist/browser/api/entityTransitionHistory/index.d.ts",
+        "default": "./dist/browser/api/entityTransitionHistory/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/entityTransitionHistory/index.d.ts",
+        "default": "./dist/esm/api/entityTransitionHistory/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/entityTransitionHistory/index.d.ts",
+        "default": "./dist/commonjs/api/entityTransitionHistory/index.js"
+      }
+    },
+    "./api/model": {
+      "browser": {
+        "types": "./dist/browser/api/model/index.d.ts",
+        "default": "./dist/browser/api/model/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/model/index.d.ts",
+        "default": "./dist/esm/api/model/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/model/index.d.ts",
+        "default": "./dist/commonjs/api/model/index.js"
+      }
+    },
+    "./models": {
+      "browser": {
+        "types": "./dist/browser/models/index.d.ts",
+        "default": "./dist/browser/models/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/models/index.d.ts",
+        "default": "./dist/esm/models/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/models/index.d.ts",
+        "default": "./dist/commonjs/models/index.js"
+      }
+    }
+  },
+  "keywords": [
+    "node",
+    "azure",
+    "cloud",
+    "typescript",
+    "browser",
+    "isomorphic"
+  ],
+  "author": "Microsoft Corporation",
+  "license": "MIT",
+  "files": [
+    "dist/",
+    "!dist/**/*.d.*ts.map",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "sdk-type": "client",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Azure/azure-sdk-for-js",
+    "directory": "sdk/monitor/monitor-cloudhealth"
+  },
+  "bugs": {
+    "url": "https://github.com/Azure/azure-sdk-for-js/issues"
+  },
+  "homepage": "https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/monitor/monitor-cloudhealth/README.md",
+  "prettier": "@azure/eslint-plugin-azure-sdk/prettier.json",
+  "dependencies": {
+    "@azure/core-util": "^1.12.0",
+    "@azure-rest/core-client": "^2.7.0",
+    "@azure/core-auth": "^1.9.0",
+    "@azure/core-rest-pipeline": "^1.24.0",
+    "@azure/logger": "^1.2.0",
+    "tslib": "catalog:"
+  },
+  "devDependencies": {
+    "@azure-tools/test-credential": "workspace:^",
+    "@azure-tools/test-recorder": "workspace:^",
+    "@azure-tools/test-utils-vitest": "workspace:^",
+    "@azure/dev-tool": "workspace:^",
+    "@azure/eslint-plugin-azure-sdk": "workspace:^",
+    "@azure/identity": "catalog:internal",
+    "@types/node": "catalog:",
+    "cross-env": "catalog:",
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "rimraf": "catalog:",
+    "@vitest/browser-playwright": "catalog:testing",
+    "@vitest/coverage-istanbul": "catalog:testing",
+    "dotenv": "catalog:testing",
+    "playwright": "catalog:testing",
+    "typescript": "catalog:",
+    "vitest": "catalog:testing"
+  },
+  "scripts": {
+    "clean": "rimraf --glob dist dist-browser dist-esm test-dist temp types *.tgz *.log",
+    "extract-api": "rimraf review && dev-tool run extract-api",
+    "pack": "pnpm pack 2>&1",
+    "lint": "eslint package.json src test samples-dev",
+    "lint:fix": "eslint package.json src test samples-dev --fix --fix-type [problem,suggestion]",
+    "build:samples": "tsc -p ./config/tsconfig.samples.json",
+    "check-format": "prettier --list-different --config ../../../.prettierrc.json --ignore-path ../../../.prettierignore \"src/**/*.{ts,cts,mts}\" \"test/**/*.{ts,cts,mts}\" \"samples-dev/**/*.{ts,cts,mts}\" \"*.{js,cjs,mjs,json}\" ",
+    "customize": "dev-tool customization apply -s ./generated -t ./src && npm run format",
+    "execute:samples": "echo skipped",
+    "format": "prettier --write --config ../../../.prettierrc.json --ignore-path ../../../.prettierignore \"src/**/*.{ts,cts,mts}\" \"test/**/*.{ts,cts,mts}\" \"samples-dev/**/*.{ts,cts,mts}\" \"*.{js,cjs,mjs,json}\" ",
+    "generate:client": "echo skipped",
+    "test:browser": "dev-tool run test:vitest --browser",
+    "build": "npm run clean && dev-tool run build-package && dev-tool run extract-api",
+    "test:node": "dev-tool run test:vitest",
+    "test": "tsc -b --noEmit && npm run test:node && npm run test:browser",
+    "update-snippets": "dev-tool run update-snippets"
+  },
+  "//sampleConfiguration": {
+    "productName": "Cloud Health Monitor",
+    "productSlugs": [
+      "azure",
+      "azure-monitor"
+    ],
+    "apiRefLink": "https://learn.microsoft.com/javascript/api/@azure/monitor-cloudhealth?view=azure-node-preview",
+    "customSnippets": {
+      "header": "samples-dev/_header.md",
+      "prerequisites": "samples-dev/_prerequisites.md",
+      "footer": "samples-dev/_footer.md"
+    }
+  }
+}
