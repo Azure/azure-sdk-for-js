@@ -40,7 +40,7 @@ export function _listByEdgeMachineSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       edgeMachineName: edgeMachineName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -82,7 +82,7 @@ export function listByEdgeMachine(
     () => _listByEdgeMachineSend(context, resourceGroupName, edgeMachineName, options),
     _listByEdgeMachineDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-10-01" },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2027-01-01" },
   );
 }
 
@@ -100,7 +100,7 @@ export function _$deleteSend(
       resourceGroupName: resourceGroupName,
       edgeMachineName: edgeMachineName,
       securitySettingsName: securitySettingsName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -137,7 +137,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, edgeMachineName, securitySettingsName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2027-01-01",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -158,7 +158,7 @@ export function _createOrUpdateSend(
       resourceGroupName: resourceGroupName,
       edgeMachineName: edgeMachineName,
       securitySettingsName: securitySettingsName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -212,7 +212,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2027-01-01",
   }) as PollerLike<OperationState<EdgeMachineSecuritySettings>, EdgeMachineSecuritySettings>;
 }
 
@@ -230,7 +230,7 @@ export function _getSend(
       resourceGroupName: resourceGroupName,
       edgeMachineName: edgeMachineName,
       securitySettingsName: securitySettingsName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

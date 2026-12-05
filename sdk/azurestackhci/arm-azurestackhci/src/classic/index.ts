@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 export type { ArcSettingsOperations } from "./arcSettings/index.js";
+export type { CapacitySettingsOperations } from "./capacitySettings/index.js";
 export type { ClusterJobsOperations } from "./clusterJobs/index.js";
 export type { ClustersOperations } from "./clusters/index.js";
 export type { DeploymentSettingsOperations } from "./deploymentSettings/index.js";
@@ -11,6 +12,8 @@ export type { EdgeMachineDeploymentSettingsOperations } from "./edgeMachineDeplo
 export type { EdgeMachineDiskJobsOperations } from "./edgeMachineDiskJobs/index.js";
 export type { EdgeMachineDiskPrivilegedJobsOperations } from "./edgeMachineDiskPrivilegedJobs/index.js";
 export type { EdgeMachineDisksOperations } from "./edgeMachineDisks/index.js";
+export type { EdgeMachineGpuJobsOperations } from "./edgeMachineGpuJobs/index.js";
+export type { EdgeMachineGpusOperations } from "./edgeMachineGpus/index.js";
 export type { EdgeMachineJobsOperations } from "./edgeMachineJobs/index.js";
 export type { EdgeMachineNetworkAdapterJobsOperations } from "./edgeMachineNetworkAdapterJobs/index.js";
 export type { EdgeMachineNetworkAdaptersOperations } from "./edgeMachineNetworkAdapters/index.js";

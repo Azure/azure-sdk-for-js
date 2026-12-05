@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all network adapters on an Edge Machine.
  *
  * @summary list all network adapters on an Edge Machine.
- * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapters_List.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapters_List.json
  */
 async function edgeMachineNetworkAdaptersList(): Promise<void> {
   const credential = new DefaultAzureCredential();

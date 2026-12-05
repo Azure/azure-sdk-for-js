@@ -1109,6 +1109,8 @@ export interface Cluster extends TrackedResource {
   secretsLocations?: SecretsLocationDetails[];
   /** Supported Storage Type for HCI Cluster */
   readonly clusterPattern?: ClusterPattern;
+  /** Represents the Confidential Virtual Machine (CVM) support intent and current status for the cluster resource. */
+  readonly confidentialVmProperties?: ConfidentialVmProperties;
   /** Software Defined Networking Properties of the cluster */
   readonly sdnProperties?: ClusterSdnProperties;
   /** Local Availability Zone information for HCI cluster */
@@ -1117,6 +1119,8 @@ export interface Cluster extends TrackedResource {
   readonly identityProvider?: IdentityProvider;
   /** Storage type of the cluster. Indicates whether the cluster uses S2D, SAN, or a combination. */
   readonly storageType?: StorageType;
+  /** Indicates this cluster uses a managed identity (MSI / passwordless) cloud witness rather than a storage account access key. */
+  readonly useManagedIdentityForWitness?: boolean;
   /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
   readonly principalId?: string;
   /** The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity. */
@@ -1227,6 +1231,8 @@ export interface ClusterProperties {
   secretsLocations?: SecretsLocationDetails[];
   /** Supported Storage Type for HCI Cluster */
   readonly clusterPattern?: ClusterPattern;
+  /** Represents the Confidential Virtual Machine (CVM) support intent and current status for the cluster resource. */
+  readonly confidentialVmProperties?: ConfidentialVmProperties;
   /** Software Defined Networking Properties of the cluster */
   readonly sdnProperties?: ClusterSdnProperties;
   /** Local Availability Zone information for HCI cluster */
@@ -1235,6 +1241,8 @@ export interface ClusterProperties {
   readonly identityProvider?: IdentityProvider;
   /** Storage type of the cluster. Indicates whether the cluster uses S2D, SAN, or a combination. */
   readonly storageType?: StorageType;
+  /** Indicates this cluster uses a managed identity (MSI / passwordless) cloud witness rather than a storage account access key. */
+  readonly useManagedIdentityForWitness?: boolean;
 }
 
 export function clusterPropertiesSerializer(item: ClusterProperties): any {
@@ -1315,6 +1323,9 @@ export function clusterPropertiesDeserializer(item: any): ClusterProperties {
       ? item["secretsLocations"]
       : secretsLocationDetailsArrayDeserializer(item["secretsLocations"]),
     clusterPattern: item["clusterPattern"],
+    confidentialVmProperties: !item["confidentialVmProperties"]
+      ? item["confidentialVmProperties"]
+      : confidentialVmPropertiesDeserializer(item["confidentialVmProperties"]),
     sdnProperties: !item["sdnProperties"]
       ? item["sdnProperties"]
       : clusterSdnPropertiesDeserializer(item["sdnProperties"]),
@@ -1323,6 +1334,7 @@ export function clusterPropertiesDeserializer(item: any): ClusterProperties {
       : localAvailabilityZonesArrayDeserializer(item["localAvailabilityZones"]),
     identityProvider: item["identityProvider"],
     storageType: item["storageType"],
+    useManagedIdentityForWitness: item["useManagedIdentityForWitness"],
   };
 }
 
@@ -1751,6 +1763,8 @@ export enum KnownRemoteSupportProvisioningState {
   RevokeInProgress = "RevokeInProgress",
   /** The last operation completed successfully. */
   Succeeded = "Succeeded",
+  /** The last operation succeeded on some nodes but failed on others. */
+  PartiallySucceeded = "PartiallySucceeded",
   /** The last operation failed. */
   Failed = "Failed",
 }
@@ -1764,6 +1778,7 @@ export enum KnownRemoteSupportProvisioningState {
  * **GrantInProgress**: A Grant (Enable) operation is in progress. \
  * **RevokeInProgress**: A Revoke operation is in progress. \
  * **Succeeded**: The last operation completed successfully. \
+ * **PartiallySucceeded**: The last operation succeeded on some nodes but failed on others. \
  * **Failed**: The last operation failed.
  */
 export type RemoteSupportProvisioningState = string;
@@ -1857,6 +1872,8 @@ export interface ClusterReportedProperties {
   readonly oemActivation?: OemActivation;
   /** Hardware class of the cluster. */
   readonly hardwareClass?: HardwareClass;
+  /** Number of local availability zones configured in the cluster. */
+  readonly localAvailabilityZoneCount?: number;
 }
 
 export function clusterReportedPropertiesDeserializer(item: any): ClusterReportedProperties {
@@ -1880,6 +1897,7 @@ export function clusterReportedPropertiesDeserializer(item: any): ClusterReporte
     manufacturer: item["manufacturer"],
     oemActivation: item["oemActivation"],
     hardwareClass: item["hardwareClass"],
+    localAvailabilityZoneCount: item["localAvailabilityZoneCount"],
   };
 }
 
@@ -1921,6 +1939,8 @@ export interface ClusterNode {
   readonly lastLicensingTimestamp?: Date;
   /** OEM activation status of the node. */
   readonly oemActivation?: OemActivation;
+  /** Failover cluster membership state of the node, as most recently reported by the cluster agent. This reflects the last reported state and is not a live health probe. The value is `Unknown` when the cluster agent does not report a state or reports an unrecognized state. */
+  readonly nodeState?: ClusterNodeState;
 }
 
 export function clusterNodeDeserializer(item: any): ClusterNode {
@@ -1942,6 +1962,7 @@ export function clusterNodeDeserializer(item: any): ClusterNode {
       ? item["lastLicensingTimestamp"]
       : new Date(item["lastLicensingTimestamp"]),
     oemActivation: item["oemActivation"],
+    nodeState: item["nodeState"],
   };
 }
 
@@ -1980,6 +2001,33 @@ export enum KnownOemActivation {
  * **Enabled**: OEM activation is enabled for the cluster.
  */
 export type OemActivation = string;
+
+/** Failover cluster membership state of a node, as reported by the cluster agent. Mirrors the Windows failover cluster node state. */
+export enum KnownClusterNodeState {
+  /** The cluster agent did not report a state, or reported a state that is not recognized by the service. */
+  Unknown = "Unknown",
+  /** The node is up and participating in the cluster. */
+  NodeUp = "NodeUp",
+  /** The node is down and not participating in the cluster. */
+  NodeDown = "NodeDown",
+  /** The node is paused and is not hosting workloads. */
+  NodePaused = "NodePaused",
+  /** The node is in the process of joining the cluster. */
+  NodeJoining = "NodeJoining",
+}
+
+/**
+ * Failover cluster membership state of a node, as reported by the cluster agent. Mirrors the Windows failover cluster node state. \
+ * {@link KnownClusterNodeState} can be used interchangeably with ClusterNodeState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Unknown**: The cluster agent did not report a state, or reported a state that is not recognized by the service. \
+ * **NodeUp**: The node is up and participating in the cluster. \
+ * **NodeDown**: The node is down and not participating in the cluster. \
+ * **NodePaused**: The node is paused and is not hosting workloads. \
+ * **NodeJoining**: The node is in the process of joining the cluster.
+ */
+export type ClusterNodeState = string;
 
 /** IMDS attestation status of the cluster. */
 export enum KnownImdsAttestation {
@@ -2143,6 +2191,63 @@ export enum KnownClusterPattern {
  * **RackAware**: RackAware cluster.
  */
 export type ClusterPattern = string;
+
+/** Represents the Confidential Virtual Machine (CVM) support intent and current status for the cluster resource. */
+export interface ConfidentialVmProperties {
+  /** Captures the customer's intent to enable or disable CVM support on the cluster, either during initial deployment (Day-0) or at a later stage (Day-N). */
+  readonly confidentialVmIntent?: ConfidentialVmIntent;
+  /** Captures the current status of CVM support on the cluster. */
+  readonly confidentialVmStatus?: ConfidentialVmStatus;
+  /** Additional context about CVM support on the cluster, such as reasons for partial enablement or hardware constraints. */
+  readonly confidentialVmStatusSummary?: string;
+}
+
+export function confidentialVmPropertiesDeserializer(item: any): ConfidentialVmProperties {
+  return {
+    confidentialVmIntent: item["confidentialVmIntent"],
+    confidentialVmStatus: item["confidentialVmStatus"],
+    confidentialVmStatusSummary: item["confidentialVmStatusSummary"],
+  };
+}
+
+/** Captures the customer's intent to enable or disable Confidential Virtual Machine (CVM) support on the cluster, either during initial deployment (Day-0) or at a later stage (Day-N). */
+export enum KnownConfidentialVmIntent {
+  /** Indicates that the customer intends to enable CVM support on the cluster. */
+  Enable = "Enable",
+  /** Indicates that the customer intends to disable CVM support on the cluster. */
+  Disable = "Disable",
+}
+
+/**
+ * Captures the customer's intent to enable or disable Confidential Virtual Machine (CVM) support on the cluster, either during initial deployment (Day-0) or at a later stage (Day-N). \
+ * {@link KnownConfidentialVmIntent} can be used interchangeably with ConfidentialVmIntent,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Enable**: Indicates that the customer intends to enable CVM support on the cluster. \
+ * **Disable**: Indicates that the customer intends to disable CVM support on the cluster.
+ */
+export type ConfidentialVmIntent = string;
+
+/** Captures the current status of Confidential Virtual Machine (CVM) support on the cluster. */
+export enum KnownConfidentialVmStatus {
+  /** CVM support is fully enabled on the cluster. All nodes are CVM capable. */
+  Enabled = "Enabled",
+  /** CVM support is partially enabled. At least one node in the cluster is CVM capable. */
+  PartiallyEnabled = "PartiallyEnabled",
+  /** CVM support is disabled. None of the nodes in the cluster are CVM capable. */
+  Disabled = "Disabled",
+}
+
+/**
+ * Captures the current status of Confidential Virtual Machine (CVM) support on the cluster. \
+ * {@link KnownConfidentialVmStatus} can be used interchangeably with ConfidentialVmStatus,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Enabled**: CVM support is fully enabled on the cluster. All nodes are CVM capable. \
+ * **PartiallyEnabled**: CVM support is partially enabled. At least one node in the cluster is CVM capable. \
+ * **Disabled**: CVM support is disabled. None of the nodes in the cluster are CVM capable.
+ */
+export type ConfidentialVmStatus = string;
 
 /** Represents the Software Defined Networking (SDN) configuration state of the Azure Stack HCI cluster. */
 export interface ClusterSdnProperties {
@@ -3047,6 +3152,10 @@ export interface DeploymentCluster {
   readonly hardwareClass?: HardwareClass;
   /** Cluster Pattern supported. */
   clusterPattern?: ClusterPattern;
+  /** Witness volume LUN ID (e.g. PURE1234567890ABCDEF). Required when witnessType is ClusterWitnessDisk. Minimum LUN size is 1 GB. */
+  witnessLunId?: string;
+  /** Indicates the cluster's cloud witness authenticates using each node's managed identity (MSI) instead of a storage account access key. Set by the resource provider from the Validated Solution Recipe; read by the device to configure the witness in identity (passwordless) mode. */
+  useManagedIdentityForWitness?: boolean;
 }
 
 export function deploymentClusterSerializer(item: DeploymentCluster): any {
@@ -3057,6 +3166,8 @@ export function deploymentClusterSerializer(item: DeploymentCluster): any {
     cloudAccountName: item["cloudAccountName"],
     azureServiceEndpoint: item["azureServiceEndpoint"],
     clusterPattern: item["clusterPattern"],
+    witnessLunId: item["witnessLunId"],
+    useManagedIdentityForWitness: item["useManagedIdentityForWitness"],
   };
 }
 
@@ -3069,6 +3180,8 @@ export function deploymentClusterDeserializer(item: any): DeploymentCluster {
     azureServiceEndpoint: item["azureServiceEndpoint"],
     hardwareClass: item["hardwareClass"],
     clusterPattern: item["clusterPattern"],
+    witnessLunId: item["witnessLunId"],
+    useManagedIdentityForWitness: item["useManagedIdentityForWitness"],
   };
 }
 
@@ -3932,15 +4045,77 @@ export type EceSecrets = string;
 export interface OptionalServices {
   /** The name of custom location. */
   customLocation?: string;
+  /**
+   * Optional Day Zero capacity policy used to seed the cluster's Capacity Settings
+   * singleton during deployment. When omitted, the service uses its own defaults.
+   */
+  capacityPolicy?: DeploymentCapacityPolicy;
+  /** Captures the customer's intent to enable or disable Confidential VM (CVM) support on the AzureStackHCI Cluster. */
+  confidentialVmIntent?: ConfidentialVmIntent;
 }
 
 export function optionalServicesSerializer(item: OptionalServices): any {
-  return { customLocation: item["customLocation"] };
+  return {
+    customLocation: item["customLocation"],
+    capacityPolicy: !item["capacityPolicy"]
+      ? item["capacityPolicy"]
+      : deploymentCapacityPolicySerializer(item["capacityPolicy"]),
+    confidentialVmIntent: item["confidentialVmIntent"],
+  };
 }
 
 export function optionalServicesDeserializer(item: any): OptionalServices {
   return {
     customLocation: item["customLocation"],
+    capacityPolicy: !item["capacityPolicy"]
+      ? item["capacityPolicy"]
+      : deploymentCapacityPolicyDeserializer(item["capacityPolicy"]),
+    confidentialVmIntent: item["confidentialVmIntent"],
+  };
+}
+
+/**
+ * Day Zero capacity placement policy supplied via Deployment Settings. Mirrors the
+ * patchable shape of AppliedCapacityPolicy so the values can be plumbed into the
+ * Capacity Settings singleton at cluster creation time.
+ */
+export interface DeploymentCapacityPolicy {
+  /** Cluster-wide CPU overcommit ratio used to calculate effective vCPU capacity. */
+  cpuOvercommitRatio?: number;
+  /**
+   * Cluster-wide system reservation ratio that holds back a fraction of effective
+   * capacity for platform and system overhead. Default: 0.05.
+   */
+  systemReservationRatio?: number;
+  /** Number of failure domains to reserve for n+1/n+2 style placement planning. */
+  failureDomainReservationCount?: number;
+  /** Explicit node names held back from placement for upgrade or maintenance. */
+  reservedNodes?: string[];
+}
+
+export function deploymentCapacityPolicySerializer(item: DeploymentCapacityPolicy): any {
+  return {
+    cpuOvercommitRatio: item["cpuOvercommitRatio"],
+    systemReservationRatio: item["systemReservationRatio"],
+    failureDomainReservationCount: item["failureDomainReservationCount"],
+    reservedNodes: !item["reservedNodes"]
+      ? item["reservedNodes"]
+      : item["reservedNodes"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function deploymentCapacityPolicyDeserializer(item: any): DeploymentCapacityPolicy {
+  return {
+    cpuOvercommitRatio: item["cpuOvercommitRatio"],
+    systemReservationRatio: item["systemReservationRatio"],
+    failureDomainReservationCount: item["failureDomainReservationCount"],
+    reservedNodes: !item["reservedNodes"]
+      ? item["reservedNodes"]
+      : item["reservedNodes"].map((p: any) => {
+          return p;
+        }),
   };
 }
 
@@ -4982,6 +5157,9 @@ export function hciReportedPropertiesDeserializer(item: any): HciReportedPropert
     lastSyncTimestamp: !item["lastSyncTimestamp"]
       ? item["lastSyncTimestamp"]
       : new Date(item["lastSyncTimestamp"]),
+    confidentialVmProfile: !item["confidentialVmProfile"]
+      ? item["confidentialVmProfile"]
+      : confidentialVmProfileDeserializer(item["confidentialVmProfile"]),
     networkProfile: !item["networkProfile"]
       ? item["networkProfile"]
       : hciNetworkProfileDeserializer(item["networkProfile"]),
@@ -5480,6 +5658,8 @@ export interface ReportedProperties {
   readonly extensionProfile?: ExtensionProfile;
   /** Most recent edge device sync timestamp in UTC. */
   readonly lastSyncTimestamp?: Date;
+  /** CVM support details for edge device. */
+  readonly confidentialVmProfile?: ConfidentialVmProfile;
 }
 
 export function reportedPropertiesDeserializer(item: any): ReportedProperties {
@@ -5491,6 +5671,9 @@ export function reportedPropertiesDeserializer(item: any): ReportedProperties {
     lastSyncTimestamp: !item["lastSyncTimestamp"]
       ? item["lastSyncTimestamp"]
       : new Date(item["lastSyncTimestamp"]),
+    confidentialVmProfile: !item["confidentialVmProfile"]
+      ? item["confidentialVmProfile"]
+      : confidentialVmProfileDeserializer(item["confidentialVmProfile"]),
   };
 }
 
@@ -5660,6 +5843,65 @@ export enum KnownExtensionManagedBy {
  * **Azure**: The extension is managed by Azure.
  */
 export type ExtensionManagedBy = string;
+
+/** Represents the Confidential Virtual Machine (CVM) configuration status for an edge device. It includes the current IGVM support state and detailed component-level status information. */
+export interface ConfidentialVmProfile {
+  /** Indicates whether Independent Guest Virtual Machine (IGVM) support is available on the device. This will be 'Enabled' if the device supports CVMs, 'Disabled' if not, and 'Unknown' if the status cannot be determined. */
+  readonly igvmStatus?: IgvmStatus;
+  /** Provides detailed status entries for IGVM-related components, including deployment status, compatibility checks, and error diagnostics. */
+  statusDetails?: IgvmStatusDetail[];
+}
+
+export function confidentialVmProfileDeserializer(item: any): ConfidentialVmProfile {
+  return {
+    igvmStatus: item["igvmStatus"],
+    statusDetails: !item["statusDetails"]
+      ? item["statusDetails"]
+      : igvmStatusDetailArrayDeserializer(item["statusDetails"]),
+  };
+}
+
+/** Represents the IGVM support status for the device. */
+export enum KnownIgvmStatus {
+  /** The IGVM status could not be determined due to a query failure or inconsistent system state. */
+  Unknown = "Unknown",
+  /** IGVM support is enabled, indicating that confidential VM features are available on this device. */
+  Enabled = "Enabled",
+  /** IGVM status is disabled, indicating that confidential VM features are not supported on this device. */
+  Disabled = "Disabled",
+}
+
+/**
+ * Represents the IGVM support status for the device. \
+ * {@link KnownIgvmStatus} can be used interchangeably with IgvmStatus,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Unknown**: The IGVM status could not be determined due to a query failure or inconsistent system state. \
+ * **Enabled**: IGVM support is enabled, indicating that confidential VM features are available on this device. \
+ * **Disabled**: IGVM status is disabled, indicating that confidential VM features are not supported on this device.
+ */
+export type IgvmStatus = string;
+
+export function igvmStatusDetailArrayDeserializer(result: Array<IgvmStatusDetail>): any[] {
+  return result.map((item) => {
+    return igvmStatusDetailDeserializer(item);
+  });
+}
+
+/** Provides component-level status information related to IGVM enablement on the device. */
+export interface IgvmStatusDetail {
+  /** A machine-readable status code indicating the result or condition of a specific IGVM-related check or operation. */
+  readonly code?: string;
+  /** A human-readable message providing context or explanation for the associated status code. */
+  readonly message?: string;
+}
+
+export function igvmStatusDetailDeserializer(item: any): IgvmStatusDetail {
+  return {
+    code: item["code"],
+    message: item["message"],
+  };
+}
 
 /** Edge Device properties */
 export interface EdgeDeviceProperties {
@@ -7949,6 +8191,8 @@ export enum KnownLifecycleOperationStatus {
   InProgress = "InProgress",
   /** Operation has completed successfully. */
   Completed = "Completed",
+  /** Operation was skipped. */
+  Skipped = "Skipped",
   /** Operation has failed. */
   Failed = "Failed",
 }
@@ -7961,6 +8205,7 @@ export enum KnownLifecycleOperationStatus {
  * **NotStarted**: Operation has not started. \
  * **InProgress**: Operation is in progress. \
  * **Completed**: Operation has completed successfully. \
+ * **Skipped**: Operation was skipped. \
  * **Failed**: Operation has failed.
  */
 export type LifecycleOperationStatus = string;
@@ -8573,6 +8818,8 @@ export interface EdgeMachineReportedProperties {
   readonly sbeDeploymentPackageInfo?: SbeDeploymentPackageInfo;
   /** Extension details for edge machine. */
   readonly extensionProfile?: ExtensionProfile;
+  /** CVM (Confidential VM) support details for the edge machine. */
+  readonly confidentialVmProfile?: ConfidentialVmProfile;
   /** Read-only Hyper-V VM inventory reported by the device management extension for VMs visible on this node. */
   readonly workloadInventory?: EdgeMachineWorkloadInventoryItem[];
   /** Last time the device management extension refreshed the local Hyper-V workload inventory. */
@@ -8602,6 +8849,9 @@ export function edgeMachineReportedPropertiesDeserializer(
     extensionProfile: !item["extensionProfile"]
       ? item["extensionProfile"]
       : extensionProfileDeserializer(item["extensionProfile"]),
+    confidentialVmProfile: !item["confidentialVmProfile"]
+      ? item["confidentialVmProfile"]
+      : confidentialVmProfileDeserializer(item["confidentialVmProfile"]),
     workloadInventory: !item["workloadInventory"]
       ? item["workloadInventory"]
       : edgeMachineWorkloadInventoryItemArrayDeserializer(item["workloadInventory"]),
@@ -8962,6 +9212,8 @@ export interface HardwareProfile {
   readonly processorType?: string;
   /** CPU architecture of the machine, for example amd64 or arm64. */
   readonly architecture?: Architecture;
+  /** Number of logical (SMT/hyper-threaded) cores in the machine, synchronized from Arc Machine DetectedProperties. */
+  readonly logicalCoreCount?: number;
 }
 
 export function hardwareProfileDeserializer(item: any): HardwareProfile {
@@ -8974,6 +9226,7 @@ export function hardwareProfileDeserializer(item: any): HardwareProfile {
     serialNumber: item["serialNumber"],
     processorType: item["processorType"],
     architecture: item["architecture"],
+    logicalCoreCount: item["logicalCoreCount"],
   };
 }
 
@@ -8981,11 +9234,14 @@ export function hardwareProfileDeserializer(item: any): HardwareProfile {
 export interface StorageProfile {
   /** Number of storage disks in the device with $CanPool as true. */
   readonly poolableDisksCount?: number;
+  /** Local availability zone name assigned to this edge machine after a ConfigureLocalAvailabilityZone job succeeds. */
+  readonly localAvailabilityZoneName?: string;
 }
 
 export function storageProfileDeserializer(item: any): StorageProfile {
   return {
     poolableDisksCount: item["poolableDisksCount"],
+    localAvailabilityZoneName: item["localAvailabilityZoneName"],
   };
 }
 
@@ -9918,7 +10174,7 @@ export function clusterJobDeserializer(item: any): ClusterJob {
 /** Cluster Job properties */
 export interface ClusterJobProperties {
   /** Job Type to support polymorphic resource. */
-  /** The discriminator possible values: ConfigureSdnIntegration, AddServer, RepairServer */
+  /** The discriminator possible values: ConfigureSdnIntegration, ConfigureCVM, AddServer, RepairServer, GpuCreatePartition, ConfigureLocalAvailabilityZone */
   jobType: HciJobType;
   /** Deployment mode to trigger job. */
   deploymentMode?: DeploymentMode;
@@ -9958,8 +10214,11 @@ export function clusterJobPropertiesDeserializer(item: any): ClusterJobPropertie
 /** Alias for ClusterJobPropertiesUnion */
 export type ClusterJobPropertiesUnion =
   | HciConfigureSdnIntegrationJobProperties
+  | HciConfigureCvmJobProperties
   | HciAddServerJobProperties
   | HciRepairServerJobProperties
+  | GpuCreatePartitionJobProperties
+  | HciConfigureLocalAvailabilityZoneJobProperties
   | ClusterJobProperties;
 
 export function clusterJobPropertiesUnionSerializer(item: ClusterJobPropertiesUnion): any {
@@ -9969,11 +10228,22 @@ export function clusterJobPropertiesUnionSerializer(item: ClusterJobPropertiesUn
         item as HciConfigureSdnIntegrationJobProperties,
       );
 
+    case "ConfigureCVM":
+      return hciConfigureCvmJobPropertiesSerializer(item as HciConfigureCvmJobProperties);
+
     case "AddServer":
       return hciAddServerJobPropertiesSerializer(item as HciAddServerJobProperties);
 
     case "RepairServer":
       return hciRepairServerJobPropertiesSerializer(item as HciRepairServerJobProperties);
+
+    case "GpuCreatePartition":
+      return gpuCreatePartitionJobPropertiesSerializer(item as GpuCreatePartitionJobProperties);
+
+    case "ConfigureLocalAvailabilityZone":
+      return hciConfigureLocalAvailabilityZoneJobPropertiesSerializer(
+        item as HciConfigureLocalAvailabilityZoneJobProperties,
+      );
 
     default:
       return clusterJobPropertiesSerializer(item);
@@ -9987,11 +10257,22 @@ export function clusterJobPropertiesUnionDeserializer(item: any): ClusterJobProp
         item as HciConfigureSdnIntegrationJobProperties,
       );
 
+    case "ConfigureCVM":
+      return hciConfigureCvmJobPropertiesDeserializer(item as HciConfigureCvmJobProperties);
+
     case "AddServer":
       return hciAddServerJobPropertiesDeserializer(item as HciAddServerJobProperties);
 
     case "RepairServer":
       return hciRepairServerJobPropertiesDeserializer(item as HciRepairServerJobProperties);
+
+    case "GpuCreatePartition":
+      return gpuCreatePartitionJobPropertiesDeserializer(item as GpuCreatePartitionJobProperties);
+
+    case "ConfigureLocalAvailabilityZone":
+      return hciConfigureLocalAvailabilityZoneJobPropertiesDeserializer(
+        item as HciConfigureLocalAvailabilityZoneJobProperties,
+      );
 
     default:
       return clusterJobPropertiesDeserializer(item);
@@ -10004,8 +10285,14 @@ export enum KnownHciJobType {
   AddServer = "AddServer",
   /** Job to repair a server in the cluster. */
   RepairServer = "RepairServer",
+  /** Job to create GPU partitions for the cluster. */
+  GpuCreatePartition = "GpuCreatePartition",
+  /** Job to CVM  intent for the cluster. */
+  ConfigureCVM = "ConfigureCVM",
   /** Job to configure SDN (Software Defined Networking) integration for the cluster. */
   ConfigureSdnIntegration = "ConfigureSdnIntegration",
+  /** Job to configure local availability zones for the cluster. */
+  ConfigureLocalAvailabilityZone = "ConfigureLocalAvailabilityZone",
 }
 
 /**
@@ -10015,7 +10302,10 @@ export enum KnownHciJobType {
  * ### Known values supported by the service
  * **AddServer**: Job to add a server to the cluster. \
  * **RepairServer**: Job to repair a server in the cluster. \
- * **ConfigureSdnIntegration**: Job to configure SDN (Software Defined Networking) integration for the cluster.
+ * **GpuCreatePartition**: Job to create GPU partitions for the cluster. \
+ * **ConfigureCVM**: Job to CVM  intent for the cluster. \
+ * **ConfigureSdnIntegration**: Job to configure SDN (Software Defined Networking) integration for the cluster. \
+ * **ConfigureLocalAvailabilityZone**: Job to configure local availability zones for the cluster.
  */
 export type HciJobType = string;
 
@@ -10078,6 +10368,38 @@ export function hciConfigureSdnIntegrationJobPropertiesDeserializer(
       : jobReportedPropertiesDeserializer(item["reportedProperties"]),
     sdnIntegrationIntent: item["sdnIntegrationIntent"],
     sdnPrefix: item["sdnPrefix"],
+  };
+}
+
+/** Defines the customer's intent for updating confidential VM properties */
+export interface HciConfigureCvmJobProperties extends ClusterJobProperties {
+  /** ClusterJob Type to support polymorphic resource. */
+  jobType: "ConfigureCVM";
+  /** Defines the customer's intent for updating confidential VM properties */
+  confidentialVmIntent: ConfidentialVmIntent;
+}
+
+export function hciConfigureCvmJobPropertiesSerializer(item: HciConfigureCvmJobProperties): any {
+  return {
+    jobType: item["jobType"],
+    deploymentMode: item["deploymentMode"],
+    confidentialVmIntent: item["confidentialVmIntent"],
+  };
+}
+
+export function hciConfigureCvmJobPropertiesDeserializer(item: any): HciConfigureCvmJobProperties {
+  return {
+    jobType: item["jobType"],
+    deploymentMode: item["deploymentMode"],
+    provisioningState: item["provisioningState"],
+    jobId: item["jobId"],
+    startTimeUtc: !item["startTimeUtc"] ? item["startTimeUtc"] : new Date(item["startTimeUtc"]),
+    endTimeUtc: !item["endTimeUtc"] ? item["endTimeUtc"] : new Date(item["endTimeUtc"]),
+    status: item["status"],
+    reportedProperties: !item["reportedProperties"]
+      ? item["reportedProperties"]
+      : jobReportedPropertiesDeserializer(item["reportedProperties"]),
+    confidentialVmIntent: item["confidentialVmIntent"],
   };
 }
 
@@ -10250,6 +10572,146 @@ export function repairServerJobServerDetailsDeserializer(item: any): RepairServe
   };
 }
 
+/** Properties for creating GPU partitions for virtualization and workload isolation. */
+export interface GpuCreatePartitionJobProperties extends ClusterJobProperties {
+  /** ClusterJob Type to support polymorphic resource. */
+  jobType: "GpuCreatePartition";
+  /** Number of partitions to be created on the GPU. */
+  partitionCount: number;
+}
+
+export function gpuCreatePartitionJobPropertiesSerializer(
+  item: GpuCreatePartitionJobProperties,
+): any {
+  return {
+    jobType: item["jobType"],
+    deploymentMode: item["deploymentMode"],
+    partitionCount: item["partitionCount"],
+  };
+}
+
+export function gpuCreatePartitionJobPropertiesDeserializer(
+  item: any,
+): GpuCreatePartitionJobProperties {
+  return {
+    jobType: item["jobType"],
+    deploymentMode: item["deploymentMode"],
+    provisioningState: item["provisioningState"],
+    jobId: item["jobId"],
+    startTimeUtc: !item["startTimeUtc"] ? item["startTimeUtc"] : new Date(item["startTimeUtc"]),
+    endTimeUtc: !item["endTimeUtc"] ? item["endTimeUtc"] : new Date(item["endTimeUtc"]),
+    status: item["status"],
+    reportedProperties: !item["reportedProperties"]
+      ? item["reportedProperties"]
+      : jobReportedPropertiesDeserializer(item["reportedProperties"]),
+    partitionCount: item["partitionCount"],
+  };
+}
+
+/** Properties for configuring local availability zones in the cluster. */
+export interface HciConfigureLocalAvailabilityZoneJobProperties extends ClusterJobProperties {
+  /** ClusterJob Type to support polymorphic resource. */
+  jobType: "ConfigureLocalAvailabilityZone";
+  /** Configuration for local availability zones including naming prefix and zone-to-node mappings. */
+  localAvailabilityZoneConfiguration: LocalAvailabilityZoneConfiguration;
+}
+
+export function hciConfigureLocalAvailabilityZoneJobPropertiesSerializer(
+  item: HciConfigureLocalAvailabilityZoneJobProperties,
+): any {
+  return {
+    jobType: item["jobType"],
+    deploymentMode: item["deploymentMode"],
+    localAvailabilityZoneConfiguration: localAvailabilityZoneConfigurationSerializer(
+      item["localAvailabilityZoneConfiguration"],
+    ),
+  };
+}
+
+export function hciConfigureLocalAvailabilityZoneJobPropertiesDeserializer(
+  item: any,
+): HciConfigureLocalAvailabilityZoneJobProperties {
+  return {
+    jobType: item["jobType"],
+    deploymentMode: item["deploymentMode"],
+    provisioningState: item["provisioningState"],
+    jobId: item["jobId"],
+    startTimeUtc: !item["startTimeUtc"] ? item["startTimeUtc"] : new Date(item["startTimeUtc"]),
+    endTimeUtc: !item["endTimeUtc"] ? item["endTimeUtc"] : new Date(item["endTimeUtc"]),
+    status: item["status"],
+    reportedProperties: !item["reportedProperties"]
+      ? item["reportedProperties"]
+      : jobReportedPropertiesDeserializer(item["reportedProperties"]),
+    localAvailabilityZoneConfiguration: localAvailabilityZoneConfigurationDeserializer(
+      item["localAvailabilityZoneConfiguration"],
+    ),
+  };
+}
+
+/** Configuration for local availability zones, including the naming prefix and zone-to-node mappings. */
+export interface LocalAvailabilityZoneConfiguration {
+  /** Naming prefix used to generate local availability zone names (Prefix1..PrefixN). */
+  prefix: string;
+  /** Array of zone-to-node mappings. Each entry specifies the nodes belonging to one local availability zone. Maximum 8 zones allowed. Each zone must contain at least one node. Every cluster node must be assigned to exactly one zone. */
+  zones: LocalAvailabilityZoneEntry[];
+}
+
+export function localAvailabilityZoneConfigurationSerializer(
+  item: LocalAvailabilityZoneConfiguration,
+): any {
+  return {
+    prefix: item["prefix"],
+    zones: localAvailabilityZoneEntryArraySerializer(item["zones"]),
+  };
+}
+
+export function localAvailabilityZoneConfigurationDeserializer(
+  item: any,
+): LocalAvailabilityZoneConfiguration {
+  return {
+    prefix: item["prefix"],
+    zones: localAvailabilityZoneEntryArrayDeserializer(item["zones"]),
+  };
+}
+
+export function localAvailabilityZoneEntryArraySerializer(
+  result: Array<LocalAvailabilityZoneEntry>,
+): any[] {
+  return result.map((item) => {
+    return localAvailabilityZoneEntrySerializer(item);
+  });
+}
+
+export function localAvailabilityZoneEntryArrayDeserializer(
+  result: Array<LocalAvailabilityZoneEntry>,
+): any[] {
+  return result.map((item) => {
+    return localAvailabilityZoneEntryDeserializer(item);
+  });
+}
+
+/** A single local availability zone entry containing the list of nodes belonging to it. */
+export interface LocalAvailabilityZoneEntry {
+  /** List of node names assigned to this local availability zone. All cluster nodes must appear exactly once across all zone entries. */
+  nodes: string[];
+}
+
+export function localAvailabilityZoneEntrySerializer(item: LocalAvailabilityZoneEntry): any {
+  return {
+    nodes: item["nodes"].map((p: any) => {
+      return p;
+    }),
+  };
+}
+
+export function localAvailabilityZoneEntryDeserializer(item: any): LocalAvailabilityZoneEntry {
+  return {
+    nodes: item["nodes"].map((p: any) => {
+      return p;
+    }),
+  };
+}
+
 /** List of Cluster Job resources for the HCI cluster. */
 export interface _ClusterJobListResult {
   /** The ClusterJob items on this page */
@@ -10274,6 +10736,1256 @@ export function clusterJobArraySerializer(result: Array<ClusterJob>): any[] {
 export function clusterJobArrayDeserializer(result: Array<ClusterJob>): any[] {
   return result.map((item) => {
     return clusterJobDeserializer(item);
+  });
+}
+
+/**
+ * Capacity Settings singleton child resource of a cluster. Exposes placement-oriented
+ * capacity information for Azure Local clusters, including the applied capacity policy
+ * and the latest reported capacity snapshot collated by the service.
+ *
+ * The resource is hydrated by the service during cluster deployment with the
+ * conventional singleton name `default`. The v1 API supports GET (single), LIST,
+ * PUT (createOrUpdate), PATCH (for Day N policy edits), and DELETE.
+ */
+export interface CapacitySetting extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: CapacitySettingProperties;
+}
+
+export function capacitySettingSerializer(item: CapacitySetting): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : capacitySettingPropertiesSerializer(item["properties"]),
+  };
+}
+
+export function capacitySettingDeserializer(item: any): CapacitySetting {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : capacitySettingPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/**
+ * Properties of the Capacity Settings singleton child resource. Capacity Settings
+ * is hydrated by the service during cluster deployment and surfaces the applied
+ * capacity policy plus the latest reported capacity snapshot collated from cluster
+ * services and edge machines.
+ */
+export interface CapacitySettingProperties {
+  /**
+   * Placement settings currently applied to capacity calculations. Service-hydrated
+   * during cluster deployment and updatable through PATCH for Day N edits.
+   */
+  appliedPolicy?: AppliedCapacityPolicy;
+  /**
+   * The latest aggregate capacity snapshot reported by the cluster, with effective
+   * availability already adjusted by the applied policy. Read-only.
+   */
+  readonly reportedCapacity?: ReportedCapacitySnapshot;
+  /** Provisioning state of the Capacity Settings resource. */
+  readonly provisioningState?: ProvisioningState;
+  /** Last time the top-level Capacity Settings projection was refreshed by the service. */
+  readonly lastUpdated?: Date;
+}
+
+export function capacitySettingPropertiesSerializer(item: CapacitySettingProperties): any {
+  return {
+    appliedPolicy: !item["appliedPolicy"]
+      ? item["appliedPolicy"]
+      : appliedCapacityPolicySerializer(item["appliedPolicy"]),
+  };
+}
+
+export function capacitySettingPropertiesDeserializer(item: any): CapacitySettingProperties {
+  return {
+    appliedPolicy: !item["appliedPolicy"]
+      ? item["appliedPolicy"]
+      : appliedCapacityPolicyDeserializer(item["appliedPolicy"]),
+    reportedCapacity: !item["reportedCapacity"]
+      ? item["reportedCapacity"]
+      : reportedCapacitySnapshotDeserializer(item["reportedCapacity"]),
+    provisioningState: item["provisioningState"],
+    lastUpdated: !item["lastUpdated"] ? item["lastUpdated"] : new Date(item["lastUpdated"]),
+  };
+}
+
+/**
+ * Cluster-wide placement policy used by capacity calculations. Day Zero values are
+ * hydrated from Deployment Settings; missing values are filled in with service defaults.
+ * Day N updates use PATCH on the Capacity Settings singleton.
+ */
+export interface AppliedCapacityPolicy {
+  /** Cluster-wide CPU overcommit ratio used to calculate effective vCPU capacity. Default: 1.0. */
+  cpuOvercommitRatio?: number;
+  /**
+   * Cluster-wide system reservation ratio that holds back a fraction of effective
+   * capacity for platform and system overhead. Default: 0.05.
+   */
+  systemReservationRatio?: number;
+  /** Number of failure domains to reserve for n+1/n+2 style placement planning. Default: 0. */
+  failureDomainReservationCount?: number;
+  /**
+   * Explicit node names or machine references held back from placement for upgrade or
+   * maintenance. Empty by default.
+   */
+  reservedNodes?: string[];
+}
+
+export function appliedCapacityPolicySerializer(item: AppliedCapacityPolicy): any {
+  return {
+    cpuOvercommitRatio: item["cpuOvercommitRatio"],
+    systemReservationRatio: item["systemReservationRatio"],
+    failureDomainReservationCount: item["failureDomainReservationCount"],
+    reservedNodes: !item["reservedNodes"]
+      ? item["reservedNodes"]
+      : item["reservedNodes"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function appliedCapacityPolicyDeserializer(item: any): AppliedCapacityPolicy {
+  return {
+    cpuOvercommitRatio: item["cpuOvercommitRatio"],
+    systemReservationRatio: item["systemReservationRatio"],
+    failureDomainReservationCount: item["failureDomainReservationCount"],
+    reservedNodes: !item["reservedNodes"]
+      ? item["reservedNodes"]
+      : item["reservedNodes"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/**
+ * Aggregate, placement-oriented capacity snapshot reported by the cluster. All
+ * properties are read-only and reflect the latest service-collated view.
+ */
+export interface ReportedCapacitySnapshot {
+  /** Last time the aggregate snapshot was updated. */
+  readonly lastUpdated?: Date;
+  /**
+   * Storage capacity aggregated from eligible user Cluster Volume resources.
+   * Infrastructure volumes are excluded.
+   */
+  readonly storage?: CapacityStorageSnapshot;
+  /** CPU capacity summary including P-core, L-core, policy-adjusted vCPU, and consumption. */
+  readonly cpu?: CapacityCpuSnapshot;
+  /** Memory capacity summary including supply, allocation, and policy reservation. */
+  readonly memory?: CapacityMemorySnapshot;
+  /** GPU capacity summary including device, mode, partition, and assignment data. */
+  readonly gpu?: CapacityGpuSnapshot;
+  /**
+   * Workload networking capacity summary covering workload logical networks and
+   * static IP address pools. Infrastructure logical networks are excluded.
+   */
+  readonly networking?: CapacityNetworkingSnapshot;
+  /**
+   * Per-machine capacity breakdown for cluster nodes. Upper-layer placement systems
+   * should use this list, with workload-specific constraints, to evaluate VM fit.
+   */
+  readonly machines?: CapacityMachineSnapshot[];
+  /**
+   * Placement-relevant workload allocation records collated from EdgeMachine
+   * workload inventory across the cluster.
+   */
+  readonly workloads?: CapacityWorkloadConsumption[];
+}
+
+export function reportedCapacitySnapshotDeserializer(item: any): ReportedCapacitySnapshot {
+  return {
+    lastUpdated: !item["lastUpdated"] ? item["lastUpdated"] : new Date(item["lastUpdated"]),
+    storage: !item["storage"]
+      ? item["storage"]
+      : capacityStorageSnapshotDeserializer(item["storage"]),
+    cpu: !item["cpu"] ? item["cpu"] : capacityCpuSnapshotDeserializer(item["cpu"]),
+    memory: !item["memory"] ? item["memory"] : capacityMemorySnapshotDeserializer(item["memory"]),
+    gpu: !item["gpu"] ? item["gpu"] : capacityGpuSnapshotDeserializer(item["gpu"]),
+    networking: !item["networking"]
+      ? item["networking"]
+      : capacityNetworkingSnapshotDeserializer(item["networking"]),
+    machines: !item["machines"]
+      ? item["machines"]
+      : capacityMachineSnapshotArrayDeserializer(item["machines"]),
+    workloads: !item["workloads"]
+      ? item["workloads"]
+      : capacityWorkloadConsumptionArrayDeserializer(item["workloads"]),
+  };
+}
+
+/**
+ * Cluster-wide storage capacity aggregate derived from eligible user volumes
+ * projected by the Cluster Volume resource.
+ */
+export interface CapacityStorageSnapshot {
+  /** Sum of reportedProperties.sizeInBytes across user volumes. */
+  readonly totalBytes?: number;
+  /** Sum of sizeInBytes minus sizeRemainingInBytes across user volumes. */
+  readonly consumedBytes?: number;
+  /** Sum of reportedProperties.sizeRemainingInBytes across user volumes. */
+  readonly effectiveAvailableBytes?: number;
+  /** Capacity details for volumes reported by the cluster. */
+  readonly volumes?: CapacityVolumeSnapshot[];
+  /** Last storage update time. */
+  readonly lastUpdated?: Date;
+}
+
+export function capacityStorageSnapshotDeserializer(item: any): CapacityStorageSnapshot {
+  return {
+    totalBytes: item["totalBytes"],
+    consumedBytes: item["consumedBytes"],
+    effectiveAvailableBytes: item["effectiveAvailableBytes"],
+    volumes: !item["volumes"]
+      ? item["volumes"]
+      : capacityVolumeSnapshotArrayDeserializer(item["volumes"]),
+    lastUpdated: !item["lastUpdated"] ? item["lastUpdated"] : new Date(item["lastUpdated"]),
+  };
+}
+
+export function capacityVolumeSnapshotArrayDeserializer(
+  result: Array<CapacityVolumeSnapshot>,
+): any[] {
+  return result.map((item) => {
+    return capacityVolumeSnapshotDeserializer(item);
+  });
+}
+
+/** Capacity details for a volume reported by the cluster. */
+export interface CapacityVolumeSnapshot {
+  /** Unique identifier of the volume. */
+  readonly id?: string;
+  /** Path of the volume. */
+  readonly path?: string;
+  /** Total size of the volume in bytes, represented as a decimal string. */
+  readonly sizeInBytes?: string;
+  /** Remaining size of the volume in bytes, represented as a decimal string. */
+  readonly sizeRemainingInBytes?: string;
+  /** Consumed size of the volume in bytes, represented as a decimal string. */
+  readonly sizeConsumedInBytes?: string;
+}
+
+export function capacityVolumeSnapshotDeserializer(item: any): CapacityVolumeSnapshot {
+  return {
+    id: item["id"],
+    path: item["path"],
+    sizeInBytes: item["sizeInBytes"],
+    sizeRemainingInBytes: item["sizeRemainingInBytes"],
+    sizeConsumedInBytes: item["sizeConsumedInBytes"],
+  };
+}
+
+/**
+ * Cluster-wide CPU capacity summary. Useful for fleet reporting and coarse filtering;
+ * not a single-workload fit signal. Final placement must evaluate machines[] with
+ * workload-specific constraints.
+ */
+export interface CapacityCpuSnapshot {
+  /** Physical CPU core count (P-core count) aggregated across cluster machines. */
+  readonly physicalCoreCount?: number;
+  /** Logical CPU core count (L-core count) aggregated across cluster machines. */
+  readonly logicalCoreCount?: number;
+  /** Processor package count aggregated across cluster machines. */
+  readonly processorCount?: number;
+  /** CPU socket count aggregated across cluster machines. */
+  readonly socketCount?: number;
+  /** Effective cluster policy value mirrored from appliedPolicy.cpuOvercommitRatio. */
+  readonly cpuOvercommitRatio?: number;
+  /**
+   * Total cluster vCPU supply after applying cpuOvercommitRatio, before allocation
+   * and reservation. For v1 this is calculated from logicalCoreCount * cpuOvercommitRatio.
+   */
+  readonly totalEffectiveVirtualCpuCapacity?: number;
+  /** vCPU already allocated to workloads. This is not runtime CPU utilization. */
+  readonly workloadAllocatedVirtualCpu?: number;
+  /**
+   * vCPU withheld by reserved nodes, failure-domain reservation policy, upgrade, or
+   * maintenance policy.
+   */
+  readonly policyReservedVirtualCpu?: number;
+  /**
+   * vCPU reserved at the machine level for the host OS and Azure Local platform
+   * services before workload allocation and policy reservation.
+   */
+  readonly systemReservedVirtualCpu?: number;
+  /**
+   * Total remaining vCPU across nodes, derived from node-level availability after
+   * machine-level system reserve, workload allocation, and policy reservation. This
+   * is a summed value and must not be treated as the largest VM that can fit.
+   */
+  readonly aggregateAvailableVirtualCpu?: number;
+  /** Last CPU inventory or consumption update. */
+  readonly lastUpdated?: Date;
+}
+
+export function capacityCpuSnapshotDeserializer(item: any): CapacityCpuSnapshot {
+  return {
+    physicalCoreCount: item["physicalCoreCount"],
+    logicalCoreCount: item["logicalCoreCount"],
+    processorCount: item["processorCount"],
+    socketCount: item["socketCount"],
+    cpuOvercommitRatio: item["cpuOvercommitRatio"],
+    totalEffectiveVirtualCpuCapacity: item["totalEffectiveVirtualCpuCapacity"],
+    workloadAllocatedVirtualCpu: item["workloadAllocatedVirtualCpu"],
+    policyReservedVirtualCpu: item["policyReservedVirtualCpu"],
+    systemReservedVirtualCpu: item["systemReservedVirtualCpu"],
+    aggregateAvailableVirtualCpu: item["aggregateAvailableVirtualCpu"],
+    lastUpdated: !item["lastUpdated"] ? item["lastUpdated"] : new Date(item["lastUpdated"]),
+  };
+}
+
+/**
+ * Cluster-wide memory capacity summary. Useful for reporting and coarse filtering;
+ * not a single-workload fit guarantee.
+ */
+export interface CapacityMemorySnapshot {
+  /** Total memory across cluster machines, in bytes. */
+  readonly totalBytes?: number;
+  /** Memory allocated to workloads across the cluster. This is not runtime memory pressure. */
+  readonly workloadAllocatedBytes?: number;
+  /**
+   * Memory withheld for host OS, Azure Local platform services, reserved nodes,
+   * failure-domain reservation policy, upgrade, or maintenance policy.
+   */
+  readonly policyReservedBytes?: number;
+  /**
+   * Memory reserved at the machine level for the host OS and Azure Local platform
+   * services before workload allocation as well as policy reservation, in bytes.
+   */
+  readonly systemReservedBytes?: number;
+  /**
+   * Total remaining memory across nodes after workload allocation and
+   * policy/platform reservation. Summed value; not a per-node fit guarantee.
+   */
+  readonly aggregateAvailableBytes?: number;
+  /** Last memory update time. */
+  readonly lastUpdated?: Date;
+}
+
+export function capacityMemorySnapshotDeserializer(item: any): CapacityMemorySnapshot {
+  return {
+    totalBytes: item["totalBytes"],
+    workloadAllocatedBytes: item["workloadAllocatedBytes"],
+    policyReservedBytes: item["policyReservedBytes"],
+    systemReservedBytes: item["systemReservedBytes"],
+    aggregateAvailableBytes: item["aggregateAvailableBytes"],
+    lastUpdated: !item["lastUpdated"] ? item["lastUpdated"] : new Date(item["lastUpdated"]),
+  };
+}
+
+/**
+ * Cluster-wide GPU capacity summary. Per-GPU details remain available through the
+ * EdgeMachineGpu resource tree.
+ */
+export interface CapacityGpuSnapshot {
+  /** Total GPU resources discovered across edge machines. */
+  readonly totalGpuCount?: number;
+  /** Count of GPUs where properties.assignable is true. */
+  readonly assignableGpuCount?: number;
+  /** Count of GPUs assigned in DDA mode or otherwise consumed by workloads. */
+  readonly consumedGpuCount?: number;
+  /** Sum of GPU-P partitionDetails.totalPartitions across GPUs in partitioned mode. */
+  readonly totalPartitionCount?: number;
+  /** Sum of GPU-P partitionDetails.assignedPartitions across GPUs in partitioned mode. */
+  readonly consumedPartitionCount?: number;
+  /** GPU-P partitions available for placement after assignments and reservation policy. */
+  readonly effectiveAvailablePartitionCount?: number;
+  /** GPU capacity grouped by type, mode, and partition size. */
+  readonly groups?: CapacityGpuGroup[];
+  /** Last GPU inventory update time. */
+  readonly lastUpdated?: Date;
+}
+
+export function capacityGpuSnapshotDeserializer(item: any): CapacityGpuSnapshot {
+  return {
+    totalGpuCount: item["totalGpuCount"],
+    assignableGpuCount: item["assignableGpuCount"],
+    consumedGpuCount: item["consumedGpuCount"],
+    totalPartitionCount: item["totalPartitionCount"],
+    consumedPartitionCount: item["consumedPartitionCount"],
+    effectiveAvailablePartitionCount: item["effectiveAvailablePartitionCount"],
+    groups: !item["groups"] ? item["groups"] : capacityGpuGroupArrayDeserializer(item["groups"]),
+    lastUpdated: !item["lastUpdated"] ? item["lastUpdated"] : new Date(item["lastUpdated"]),
+  };
+}
+
+export function capacityGpuGroupArrayDeserializer(result: Array<CapacityGpuGroup>): any[] {
+  return result.map((item) => {
+    return capacityGpuGroupDeserializer(item);
+  });
+}
+
+/** GPU capacity for devices grouped by type, mode, and partition size. */
+export interface CapacityGpuGroup {
+  /** GPU type represented by the group. */
+  readonly type?: string;
+  /** GPU assignment mode represented by the group. */
+  readonly mode?: string;
+  /** Partition size in megabytes, represented as a decimal string. */
+  readonly partitionSizeInMB?: string;
+  /** Total number of assignable GPUs, represented as a decimal string. */
+  readonly totalAssignableGpuCount?: string;
+  /** Number of assignable GPUs reserved by policy, represented as a decimal string. */
+  readonly reservedAssignableGpuCount?: string;
+  /** Number of assignable GPUs consumed by workloads, represented as a decimal string. */
+  readonly consumedAssignableGpuCount?: string;
+  /** Total number of partitionable GPUs, represented as a decimal string. */
+  readonly totalPartitionableGpuCount?: string;
+  /** Number of partitionable GPUs reserved by policy, represented as a decimal string. */
+  readonly reservedPartitionableGpuCount?: string;
+  /** Number of partitionable GPUs consumed by workloads, represented as a decimal string. */
+  readonly consumedPartitionableGpuCount?: string;
+}
+
+export function capacityGpuGroupDeserializer(item: any): CapacityGpuGroup {
+  return {
+    type: item["type"],
+    mode: item["mode"],
+    partitionSizeInMB: item["partitionSizeInMB"],
+    totalAssignableGpuCount: item["totalAssignableGpuCount"],
+    reservedAssignableGpuCount: item["reservedAssignableGpuCount"],
+    consumedAssignableGpuCount: item["consumedAssignableGpuCount"],
+    totalPartitionableGpuCount: item["totalPartitionableGpuCount"],
+    reservedPartitionableGpuCount: item["reservedPartitionableGpuCount"],
+    consumedPartitionableGpuCount: item["consumedPartitionableGpuCount"],
+  };
+}
+
+/**
+ * Cluster-wide workload networking capacity summary. Represents workload logical
+ * networks and the static IP address pools VMs can attach to. Infrastructure logical
+ * networks are excluded.
+ */
+export interface CapacityNetworkingSnapshot {
+  /**
+   * Count of workload logical networks known to the cluster. Infrastructure logical
+   * networks are excluded.
+   */
+  readonly totalLogicalNetworkCount?: number;
+  /**
+   * Count of workload logical networks that can accept new VM network interfaces.
+   * For static IP networks, this requires at least one available static IP address.
+   */
+  readonly availableLogicalNetworkCount?: number;
+  /** Count of workload logical networks using static IP address pools. */
+  readonly staticLogicalNetworkCount?: number;
+  /**
+   * Count of workload logical networks using DHCP address assignment. DHCP IP pool
+   * capacity is not calculated in v1.
+   */
+  readonly dhcpLogicalNetworkCount?: number;
+  /** Total allocatable static IP addresses across workload logical network IP pools. */
+  readonly totalStaticIpAddressCount?: number;
+  /**
+   * Static IP addresses already assigned or reserved for VM network interfaces across
+   * workload logical networks.
+   */
+  readonly allocatedStaticIpAddressCount?: number;
+  /**
+   * Remaining allocatable static IP addresses across workload logical networks after
+   * assignments and reservations.
+   */
+  readonly effectiveAvailableStaticIpAddressCount?: number;
+  /** Last logical network or IP pool capacity update time. */
+  readonly lastUpdated?: Date;
+}
+
+export function capacityNetworkingSnapshotDeserializer(item: any): CapacityNetworkingSnapshot {
+  return {
+    totalLogicalNetworkCount: item["totalLogicalNetworkCount"],
+    availableLogicalNetworkCount: item["availableLogicalNetworkCount"],
+    staticLogicalNetworkCount: item["staticLogicalNetworkCount"],
+    dhcpLogicalNetworkCount: item["dhcpLogicalNetworkCount"],
+    totalStaticIpAddressCount: item["totalStaticIpAddressCount"],
+    allocatedStaticIpAddressCount: item["allocatedStaticIpAddressCount"],
+    effectiveAvailableStaticIpAddressCount: item["effectiveAvailableStaticIpAddressCount"],
+    lastUpdated: !item["lastUpdated"] ? item["lastUpdated"] : new Date(item["lastUpdated"]),
+  };
+}
+
+export function capacityMachineSnapshotArrayDeserializer(
+  result: Array<CapacityMachineSnapshot>,
+): any[] {
+  return result.map((item) => {
+    return capacityMachineSnapshotDeserializer(item);
+  });
+}
+
+/**
+ * Per-machine capacity breakdown. Includes identifiers, node state, connectivity, and
+ * the CPU, memory, and GPU facts upper-layer placement systems need for fit-aware
+ * decisions.
+ */
+export interface CapacityMachineSnapshot {
+  /** Cluster node name as reported by Arc (properties.displayName). */
+  readonly machineName?: string;
+  /** ARM resource ID of the corresponding EdgeMachine resource when available. */
+  readonly edgeMachineResourceId?: string;
+  /** ARM resource ID of the corresponding Arc for Server machine resource when available. */
+  readonly arcMachineResourceId?: string;
+  /**
+   * Cluster-perspective state of the machine, such as whether it is active, reserved,
+   * draining, or excluded from placement.
+   */
+  readonly machineState?: CapacityMachineState;
+  /** Connectivity status reported by Arc for the underlying machine. */
+  readonly connectivityStatus?: CapacityMachineConnectivityStatus;
+  /** Node-local CPU capacity breakdown. */
+  readonly cpu?: MachineCpuCapacity;
+  /** Node-local memory capacity breakdown. */
+  readonly memory?: MachineMemoryCapacity;
+  /** Node-local GPU capacity breakdown. */
+  readonly gpu?: MachineGpuCapacity;
+}
+
+export function capacityMachineSnapshotDeserializer(item: any): CapacityMachineSnapshot {
+  return {
+    machineName: item["machineName"],
+    edgeMachineResourceId: item["edgeMachineResourceId"],
+    arcMachineResourceId: item["arcMachineResourceId"],
+    machineState: item["machineState"],
+    connectivityStatus: item["connectivityStatus"],
+    cpu: !item["cpu"] ? item["cpu"] : machineCpuCapacityDeserializer(item["cpu"]),
+    memory: !item["memory"] ? item["memory"] : machineMemoryCapacityDeserializer(item["memory"]),
+    gpu: !item["gpu"] ? item["gpu"] : machineGpuCapacityDeserializer(item["gpu"]),
+  };
+}
+
+/** Cluster-perspective state of a machine for capacity and placement. */
+export enum KnownCapacityMachineState {
+  /** The machine is an active placement target. */
+  Active = "Active",
+  /** The machine is explicitly reserved (for example, listed in appliedPolicy.reservedNodes). */
+  Reserved = "Reserved",
+  /** The machine is being drained for maintenance or upgrade. */
+  Draining = "Draining",
+  /** The machine is in maintenance and not a placement target. */
+  Maintenance = "Maintenance",
+  /** The machine is excluded from placement for another reason. */
+  Excluded = "Excluded",
+  /** The machine is in an unknown state. */
+  Unknown = "Unknown",
+}
+
+/**
+ * Cluster-perspective state of a machine for capacity and placement. \
+ * {@link KnownCapacityMachineState} can be used interchangeably with CapacityMachineState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Active**: The machine is an active placement target. \
+ * **Reserved**: The machine is explicitly reserved (for example, listed in appliedPolicy.reservedNodes). \
+ * **Draining**: The machine is being drained for maintenance or upgrade. \
+ * **Maintenance**: The machine is in maintenance and not a placement target. \
+ * **Excluded**: The machine is excluded from placement for another reason. \
+ * **Unknown**: The machine is in an unknown state.
+ */
+export type CapacityMachineState = string;
+
+/** Connectivity status reported by Arc for a cluster machine. */
+export enum KnownCapacityMachineConnectivityStatus {
+  /** The machine is connected to Arc. */
+  Connected = "Connected",
+  /** The machine is disconnected from Arc. */
+  Disconnected = "Disconnected",
+  /** The machine has expired Arc credentials. */
+  Expired = "Expired",
+  /** The connectivity status is unknown. */
+  Unknown = "Unknown",
+}
+
+/**
+ * Connectivity status reported by Arc for a cluster machine. \
+ * {@link KnownCapacityMachineConnectivityStatus} can be used interchangeably with CapacityMachineConnectivityStatus,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Connected**: The machine is connected to Arc. \
+ * **Disconnected**: The machine is disconnected from Arc. \
+ * **Expired**: The machine has expired Arc credentials. \
+ * **Unknown**: The connectivity status is unknown.
+ */
+export type CapacityMachineConnectivityStatus = string;
+
+/**
+ * Node-local CPU capacity values used for fit-aware placement. CPU overcommit
+ * remains a cluster-level policy and is not exposed per machine; effective vCPU
+ * values here already reflect that policy.
+ */
+export interface MachineCpuCapacity {
+  /** Physical CPU core count on the machine. */
+  readonly physicalCoreCount?: number;
+  /** Logical CPU core count on the machine. */
+  readonly logicalCoreCount?: number;
+  /** Processor package count on the machine. */
+  readonly processorCount?: number;
+  /** CPU socket count on the machine. */
+  readonly socketCount?: number;
+  /** Node-local vCPU supply after applying the cluster-level CPU overcommit policy. */
+  readonly effectiveVirtualCpuCapacity?: number;
+  /**
+   * Service-computed vCPU-equivalent host and platform reserve on this machine. The
+   * initial implementation may compute this as a percentage of the machine's effective
+   * vCPU capacity; later implementations can replace the rule with CPU model-aware
+   * calculation while preserving this field.
+   */
+  readonly systemReservedVirtualCpu?: number;
+  /** vCPU already allocated to workloads on this machine. */
+  readonly workloadAllocatedVirtualCpu?: number;
+  /** vCPU withheld from this machine because the node or its failure domain is reserved. */
+  readonly policyReservedVirtualCpu?: number;
+  /**
+   * Node-local vCPU available for placement after system reserve, workload allocation,
+   * and policy reservation. Upper-layer systems should use this value with memory and
+   * other constraints to evaluate VM fit.
+   */
+  readonly availableVirtualCpu?: number;
+}
+
+export function machineCpuCapacityDeserializer(item: any): MachineCpuCapacity {
+  return {
+    physicalCoreCount: item["physicalCoreCount"],
+    logicalCoreCount: item["logicalCoreCount"],
+    processorCount: item["processorCount"],
+    socketCount: item["socketCount"],
+    effectiveVirtualCpuCapacity: item["effectiveVirtualCpuCapacity"],
+    systemReservedVirtualCpu: item["systemReservedVirtualCpu"],
+    workloadAllocatedVirtualCpu: item["workloadAllocatedVirtualCpu"],
+    policyReservedVirtualCpu: item["policyReservedVirtualCpu"],
+    availableVirtualCpu: item["availableVirtualCpu"],
+  };
+}
+
+/** Node-local memory capacity values used for fit-aware placement. */
+export interface MachineMemoryCapacity {
+  /** Total memory on the machine, in bytes. */
+  readonly totalBytes?: number;
+  /** Memory withheld for host OS and Azure Local platform services on this machine. */
+  readonly systemReservedBytes?: number;
+  /** Memory allocated to workloads on this machine. */
+  readonly workloadAllocatedBytes?: number;
+  /** Memory withheld from this machine because the node or its failure domain is reserved. */
+  readonly policyReservedBytes?: number;
+  /**
+   * Node-local memory available for placement after system reserve, workload allocation,
+   * and policy reservation.
+   */
+  readonly availableBytes?: number;
+}
+
+export function machineMemoryCapacityDeserializer(item: any): MachineMemoryCapacity {
+  return {
+    totalBytes: item["totalBytes"],
+    systemReservedBytes: item["systemReservedBytes"],
+    workloadAllocatedBytes: item["workloadAllocatedBytes"],
+    policyReservedBytes: item["policyReservedBytes"],
+    availableBytes: item["availableBytes"],
+  };
+}
+
+/**
+ * Node-local GPU capacity values used for placement. Per-GPU details remain available
+ * through the EdgeMachineGpu resource tree under each machine.
+ */
+export interface MachineGpuCapacity {
+  /** Total GPUs on this machine. */
+  readonly totalGpuCount?: number;
+  /** Count of GPUs on this machine where properties.assignable is true. */
+  readonly assignableGpuCount?: number;
+  /** Count of GPUs on this machine assigned in DDA mode or otherwise consumed by workloads. */
+  readonly consumedGpuCount?: number;
+  /**
+   * Sum of GPU-P partitionDetails.totalPartitions across GPUs on this machine in
+   * partitioned mode.
+   */
+  readonly totalPartitionCount?: number;
+  /**
+   * Sum of GPU-P partitionDetails.assignedPartitions across GPUs on this machine in
+   * partitioned mode.
+   */
+  readonly consumedPartitionCount?: number;
+  /**
+   * GPU-P partitions available for placement on this machine after assignments and
+   * reservation policy.
+   */
+  readonly effectiveAvailablePartitionCount?: number;
+  /** GPU capacity on this machine grouped by type, mode, and partition size. */
+  readonly groups?: CapacityGpuGroup[];
+}
+
+export function machineGpuCapacityDeserializer(item: any): MachineGpuCapacity {
+  return {
+    totalGpuCount: item["totalGpuCount"],
+    assignableGpuCount: item["assignableGpuCount"],
+    consumedGpuCount: item["consumedGpuCount"],
+    totalPartitionCount: item["totalPartitionCount"],
+    consumedPartitionCount: item["consumedPartitionCount"],
+    effectiveAvailablePartitionCount: item["effectiveAvailablePartitionCount"],
+    groups: !item["groups"] ? item["groups"] : capacityGpuGroupArrayDeserializer(item["groups"]),
+  };
+}
+
+export function capacityWorkloadConsumptionArrayDeserializer(
+  result: Array<CapacityWorkloadConsumption>,
+): any[] {
+  return result.map((item) => {
+    return capacityWorkloadConsumptionDeserializer(item);
+  });
+}
+
+/**
+ * Placement-relevant workload allocation record, collated from EdgeMachine workload
+ * inventory reported by the device management extension. For v1 this is intentionally
+ * VM-shaped and does not distinguish between standalone Hyper-V VMs, Azure-created VMs,
+ * or VMs that back AKS nodes.
+ */
+export interface CapacityWorkloadConsumption {
+  /** Stable device-reported workload identifier, such as the Hyper-V VM ID when available. */
+  readonly workloadId?: string;
+  /** Hyper-V VM name reported by the node. */
+  readonly workloadName?: string;
+  /** Optional ARM resource ID when the service can map the local VM to an ARM resource. */
+  readonly resourceId?: string;
+  /** Workload type. For v1 this should be VirtualMachine. */
+  readonly workloadType?: string;
+  /** Cluster node name that currently hosts the workload. */
+  readonly machineName?: string;
+  /** Hyper-V VM state reported by the node. */
+  readonly workloadState?: string;
+  /** Configured virtual processor count from Hyper-V used for vCPU allocation accounting. */
+  readonly virtualCpu?: number;
+  /**
+   * Maximum memory the VM can consume, in bytes, used for memory allocation accounting.
+   * For a dynamic memory VM this is the Hyper-V maximum memory value; for a fixed
+   * memory VM this is the configured startup memory.
+   */
+  readonly memoryBytes?: number;
+}
+
+export function capacityWorkloadConsumptionDeserializer(item: any): CapacityWorkloadConsumption {
+  return {
+    workloadId: item["workloadId"],
+    workloadName: item["workloadName"],
+    resourceId: item["resourceId"],
+    workloadType: item["workloadType"],
+    machineName: item["machineName"],
+    workloadState: item["workloadState"],
+    virtualCpu: item["virtualCpu"],
+    memoryBytes: item["memoryBytes"],
+  };
+}
+
+/** The response of a CapacitySetting list operation. */
+export interface _CapacitySettingListResult {
+  /** The CapacitySetting items on this page */
+  value: CapacitySetting[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _capacitySettingListResultDeserializer(item: any): _CapacitySettingListResult {
+  return {
+    value: capacitySettingArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function capacitySettingArraySerializer(result: Array<CapacitySetting>): any[] {
+  return result.map((item) => {
+    return capacitySettingSerializer(item);
+  });
+}
+
+export function capacitySettingArrayDeserializer(result: Array<CapacitySetting>): any[] {
+  return result.map((item) => {
+    return capacitySettingDeserializer(item);
+  });
+}
+
+/**
+ * Patch shape for Day N edits to Capacity Settings. Only appliedPolicy fields are
+ * updatable; reportedCapacity, provisioningState, and lastUpdated remain service-owned.
+ */
+export interface CapacitySettingPatch {
+  /** The patchable properties of the Capacity Settings resource. */
+  properties?: CapacitySettingPatchProperties;
+}
+
+export function capacitySettingPatchSerializer(item: CapacitySettingPatch): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : capacitySettingPatchPropertiesSerializer(item["properties"]),
+  };
+}
+
+/** Patchable properties of the Capacity Settings resource for Day N edits. */
+export interface CapacitySettingPatchProperties {
+  /** Updated placement policy to apply to capacity calculations. */
+  appliedPolicy?: AppliedCapacityPolicy;
+}
+
+export function capacitySettingPatchPropertiesSerializer(
+  item: CapacitySettingPatchProperties,
+): any {
+  return {
+    appliedPolicy: !item["appliedPolicy"]
+      ? item["appliedPolicy"]
+      : appliedCapacityPolicySerializer(item["appliedPolicy"]),
+  };
+}
+
+/** Details of a particular GPU in an EdgeMachine. */
+export interface EdgeMachineGpu extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: EdgeMachineGpuProperties;
+}
+
+export function edgeMachineGpuSerializer(item: EdgeMachineGpu): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : edgeMachineGpuPropertiesSerializer(item["properties"]),
+  };
+}
+
+export function edgeMachineGpuDeserializer(item: any): EdgeMachineGpu {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : edgeMachineGpuPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** GPU resource properties */
+export interface EdgeMachineGpuProperties {
+  /** The provisioning state of the GPU. */
+  readonly provisioningState?: ProvisioningState;
+  /** Represents the instance Id of the GPU. */
+  readonly gpuId?: string;
+  /** The vendor of the GPU. */
+  readonly manufacturer?: string;
+  /** The model of the GPU. */
+  readonly model?: string;
+  /** The status of the GPU. */
+  readonly status?: string;
+  /** The PCI location of the GPU. */
+  readonly pciLocation?: string;
+  /** Indicates whether the GPU is assignable. */
+  readonly assignable?: boolean;
+  /** Indicates whether the GPU is partitionable. */
+  readonly partitionable?: boolean;
+  /** This is the host driver for the host on which GPU is assigned, only for DDA */
+  readonly hostDriverVersion?: string;
+  /** This is the assignment status of the GPU. */
+  readonly assignmentStatus?: string;
+  /** Specified by admin whether this GPU can be used as DDA, GPU-P with LM. Can only be updated when the GPU is not attached to any VM. */
+  readonly gpuMode?: GpuMode;
+  /** Details of the workload using DDA mode. */
+  readonly ddaDetails?: DdaDetails;
+  /** Details of the GPU specifically in GPU-P mode. */
+  readonly partitionDetails?: GpuPartitionDetails;
+  /** The type of the accelerator. */
+  readonly acceleratorType?: string;
+  /** The memory model of the GPU. Possible values are 'Dedicated VRAM', 'Unified (Shared System Memory)', and 'Unified (SoC LPDDR)'. */
+  readonly memoryModel?: string;
+  /** The total memory of the GPU in bytes. */
+  readonly totalMemoryInBytes?: string;
+}
+
+export function edgeMachineGpuPropertiesSerializer(_item: EdgeMachineGpuProperties): any {
+  return {};
+}
+
+export function edgeMachineGpuPropertiesDeserializer(item: any): EdgeMachineGpuProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    gpuId: item["gpuId"],
+    manufacturer: item["manufacturer"],
+    model: item["model"],
+    status: item["status"],
+    pciLocation: item["pciLocation"],
+    assignable: item["assignable"],
+    partitionable: item["partitionable"],
+    hostDriverVersion: item["hostDriverVersion"],
+    assignmentStatus: item["assignmentStatus"],
+    gpuMode: item["gpuMode"],
+    ddaDetails: !item["ddaDetails"]
+      ? item["ddaDetails"]
+      : ddaDetailsDeserializer(item["ddaDetails"]),
+    partitionDetails: !item["partitionDetails"]
+      ? item["partitionDetails"]
+      : gpuPartitionDetailsDeserializer(item["partitionDetails"]),
+    acceleratorType: item["acceleratorType"],
+    memoryModel: item["memoryModel"],
+    totalMemoryInBytes: item["totalMemoryInBytes"],
+  };
+}
+
+/** GPU modes supported. */
+export enum KnownGpuMode {
+  /** Unknown mode. */
+  Unknown = "Unknown",
+  /** GPU-P mode. */
+  Gpup = "GPUP",
+  /** DDA mode. */
+  DDA = "DDA",
+}
+
+/**
+ * GPU modes supported. \
+ * {@link KnownGpuMode} can be used interchangeably with GpuMode,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Unknown**: Unknown mode. \
+ * **GPUP**: GPU-P mode. \
+ * **DDA**: DDA mode.
+ */
+export type GpuMode = string;
+
+/** Represents the details of the GPU specifically in DDA mode. */
+export interface DdaDetails {
+  /** It is a resource pool on each server containing the clustered GPU resources. */
+  readonly ddaPool?: string;
+  /** The workload to which this GPU is assigned. */
+  readonly workloadDetail?: WorkloadDetails;
+}
+
+export function ddaDetailsDeserializer(item: any): DdaDetails {
+  return {
+    ddaPool: item["ddaPool"],
+    workloadDetail: !item["workloadDetail"]
+      ? item["workloadDetail"]
+      : workloadDetailsDeserializer(item["workloadDetail"]),
+  };
+}
+
+/** Represents the details of a workload. */
+export interface WorkloadDetails {
+  /** workload Id to which GPU is assigned. */
+  readonly workloadId?: string;
+  /** This gives information about workload name (VM/AKS) specifically the VM Name or AKS Name. */
+  readonly workloadName?: string;
+  /** This gives information about workload status, running or down. */
+  readonly workloadStatus?: string;
+  /** This tells if workload is VM, AKS, etc. */
+  readonly workloadType?: string;
+  /** This is the unique instance path for a workload using GPU-P. */
+  readonly slotLocation?: string;
+}
+
+export function workloadDetailsDeserializer(item: any): WorkloadDetails {
+  return {
+    workloadId: item["workloadId"],
+    workloadName: item["workloadName"],
+    workloadStatus: item["workloadStatus"],
+    workloadType: item["workloadType"],
+    slotLocation: item["slotLocation"],
+  };
+}
+
+/** Represents the details of the GPU specifically in GPU-P mode. */
+export interface GpuPartitionDetails {
+  /** The name used by Hyper-V commandlets for GPU partitioning */
+  partitionableGpuName?: string;
+  /** Reported partition size in MB (default: 0 for DDA) For e.g. 2, 4, etc. */
+  readonly partitionSizeMb?: string;
+  /** This is the count of total partitions. */
+  readonly totalPartitions?: number;
+  /** The number of available partitions. */
+  readonly availablePartitions?: number;
+  /** This is the count of assigned partitions. */
+  readonly assignedPartitions?: number;
+  /** It is the available processing power to encode video. */
+  readonly availableEncode?: string;
+  /** It is the available processing power to decode video. */
+  readonly availableDecode?: string;
+  /** It is a high-speed memory which drivers allow the GPU to borrow from system memory. */
+  readonly availableVram?: string;
+  /** VRAM (Video Random-Access Memory) is the total RAM that is plugged into your GPU and acts as temporary storage for data related to graphics rendering. */
+  readonly totalVram?: string;
+  /** IA set of valid partition counts that's predefined to configure. */
+  readonly validPartitionCount?: string[];
+  /** partition details to which GPU is assigned. */
+  readonly partitions?: PartitionDetails[];
+}
+
+export function gpuPartitionDetailsDeserializer(item: any): GpuPartitionDetails {
+  return {
+    partitionableGpuName: item["partitionableGpuName"],
+    partitionSizeMb: item["partitionSizeMb"],
+    totalPartitions: item["totalPartitions"],
+    availablePartitions: item["availablePartitions"],
+    assignedPartitions: item["assignedPartitions"],
+    availableEncode: item["availableEncode"],
+    availableDecode: item["availableDecode"],
+    availableVram: item["availableVram"],
+    totalVram: item["totalVram"],
+    validPartitionCount: !item["validPartitionCount"]
+      ? item["validPartitionCount"]
+      : item["validPartitionCount"].map((p: any) => {
+          return p;
+        }),
+    partitions: !item["partitions"]
+      ? item["partitions"]
+      : partitionDetailsArrayDeserializer(item["partitions"]),
+  };
+}
+
+export function partitionDetailsArrayDeserializer(result: Array<PartitionDetails>): any[] {
+  return result.map((item) => {
+    return partitionDetailsDeserializer(item);
+  });
+}
+
+/** Represents the GPU partition details */
+export interface PartitionDetails {
+  /** Unique identifier for the partition */
+  readonly uniqueId?: string;
+  /** The partition number that is being used by the workload */
+  readonly partitionId?: number;
+  /** The current vRAM that is used by the partition */
+  readonly currentVram?: string;
+  /** The current encode that is used by the partition */
+  readonly currentEncode?: string;
+  /** The current decode that is used by the partition */
+  readonly currentDecode?: string;
+  /** The workload to which this partition is assigned. */
+  readonly workloadDetail?: WorkloadDetails;
+}
+
+export function partitionDetailsDeserializer(item: any): PartitionDetails {
+  return {
+    uniqueId: item["uniqueId"],
+    partitionId: item["partitionId"],
+    currentVram: item["currentVram"],
+    currentEncode: item["currentEncode"],
+    currentDecode: item["currentDecode"],
+    workloadDetail: !item["workloadDetail"]
+      ? item["workloadDetail"]
+      : workloadDetailsDeserializer(item["workloadDetail"]),
+  };
+}
+
+/** List of GPUs in Edge Machine. */
+export interface _GpuList {
+  /** The EdgeMachineGpu items on this page */
+  value: EdgeMachineGpu[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _gpuListDeserializer(item: any): _GpuList {
+  return {
+    value: edgeMachineGpuArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function edgeMachineGpuArraySerializer(result: Array<EdgeMachineGpu>): any[] {
+  return result.map((item) => {
+    return edgeMachineGpuSerializer(item);
+  });
+}
+
+export function edgeMachineGpuArrayDeserializer(result: Array<EdgeMachineGpu>): any[] {
+  return result.map((item) => {
+    return edgeMachineGpuDeserializer(item);
+  });
+}
+
+/** Details of a GPU Job on an Edge Machine GPU. */
+export interface EdgeMachineGpuJob extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: EdgeMachineGpuJobPropertiesUnion;
+}
+
+export function edgeMachineGpuJobSerializer(item: EdgeMachineGpuJob): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : edgeMachineGpuJobPropertiesUnionSerializer(item["properties"]),
+  };
+}
+
+export function edgeMachineGpuJobDeserializer(item: any): EdgeMachineGpuJob {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : edgeMachineGpuJobPropertiesUnionDeserializer(item["properties"]),
+  };
+}
+
+/** EdgeMachine GPU Job properties */
+export interface EdgeMachineGpuJobProperties {
+  /** The ID of the GPU on which the job is to be performed. */
+  readonly gpuId?: string;
+  /** Type of GPU job to be performed. */
+  /** The discriminator possible values: CreatePartition */
+  jobType: EdgeMachineGpuJobType;
+  /** Deployment mode for the GPU job. */
+  deploymentMode?: DeploymentMode;
+  /** Job provisioning state */
+  readonly provisioningState?: ProvisioningState;
+  /** Unique, immutable job id. */
+  readonly jobId?: string;
+  /** The UTC date and time at which the job started. */
+  readonly startTimeUtc?: Date;
+  /** The UTC date and time at which the job completed. */
+  readonly endTimeUtc?: Date;
+  /** Status of GPU job. */
+  readonly status?: JobStatus;
+  /** Error details. */
+  readonly error?: ErrorDetail;
+  /** Reported properties specific to the GPU job. */
+  readonly reportedProperties?: JobReportedProperties;
+}
+
+export function edgeMachineGpuJobPropertiesSerializer(item: EdgeMachineGpuJobProperties): any {
+  return { jobType: item["jobType"], deploymentMode: item["deploymentMode"] };
+}
+
+export function edgeMachineGpuJobPropertiesDeserializer(item: any): EdgeMachineGpuJobProperties {
+  return {
+    gpuId: item["gpuId"],
+    jobType: item["jobType"],
+    deploymentMode: item["deploymentMode"],
+    provisioningState: item["provisioningState"],
+    jobId: item["jobId"],
+    startTimeUtc: !item["startTimeUtc"] ? item["startTimeUtc"] : new Date(item["startTimeUtc"]),
+    endTimeUtc: !item["endTimeUtc"] ? item["endTimeUtc"] : new Date(item["endTimeUtc"]),
+    status: item["status"],
+    error: !item["error"] ? item["error"] : errorDetailDeserializer(item["error"]),
+    reportedProperties: !item["reportedProperties"]
+      ? item["reportedProperties"]
+      : jobReportedPropertiesDeserializer(item["reportedProperties"]),
+  };
+}
+
+/** Alias for EdgeMachineGpuJobPropertiesUnion */
+export type EdgeMachineGpuJobPropertiesUnion =
+  CreatePartitionGpuJobProperties | EdgeMachineGpuJobProperties;
+
+export function edgeMachineGpuJobPropertiesUnionSerializer(
+  item: EdgeMachineGpuJobPropertiesUnion,
+): any {
+  switch (item.jobType) {
+    case "CreatePartition":
+      return createPartitionGpuJobPropertiesSerializer(item as CreatePartitionGpuJobProperties);
+
+    default:
+      return edgeMachineGpuJobPropertiesSerializer(item);
+  }
+}
+
+export function edgeMachineGpuJobPropertiesUnionDeserializer(
+  item: any,
+): EdgeMachineGpuJobPropertiesUnion {
+  switch (item["jobType"]) {
+    case "CreatePartition":
+      return createPartitionGpuJobPropertiesDeserializer(item as CreatePartitionGpuJobProperties);
+
+    default:
+      return edgeMachineGpuJobPropertiesDeserializer(item);
+  }
+}
+
+/** GPU Job Type supported for Edge Machine GPU operations. */
+export enum KnownEdgeMachineGpuJobType {
+  /** Create GPU partitions for virtualization and workload isolation. */
+  CreatePartition = "CreatePartition",
+}
+
+/**
+ * GPU Job Type supported for Edge Machine GPU operations. \
+ * {@link KnownEdgeMachineGpuJobType} can be used interchangeably with EdgeMachineGpuJobType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **CreatePartition**: Create GPU partitions for virtualization and workload isolation.
+ */
+export type EdgeMachineGpuJobType = string;
+
+/** Properties for creating GPU partitions for virtualization and workload isolation. */
+export interface CreatePartitionGpuJobProperties extends EdgeMachineGpuJobProperties {
+  /** Type of GPU job to be performed. */
+  jobType: "CreatePartition";
+  /** Number of partitions to be created on the GPU. */
+  partitionCount: number;
+}
+
+export function createPartitionGpuJobPropertiesSerializer(
+  item: CreatePartitionGpuJobProperties,
+): any {
+  return {
+    jobType: item["jobType"],
+    deploymentMode: item["deploymentMode"],
+    partitionCount: item["partitionCount"],
+  };
+}
+
+export function createPartitionGpuJobPropertiesDeserializer(
+  item: any,
+): CreatePartitionGpuJobProperties {
+  return {
+    gpuId: item["gpuId"],
+    jobType: item["jobType"],
+    deploymentMode: item["deploymentMode"],
+    provisioningState: item["provisioningState"],
+    jobId: item["jobId"],
+    startTimeUtc: !item["startTimeUtc"] ? item["startTimeUtc"] : new Date(item["startTimeUtc"]),
+    endTimeUtc: !item["endTimeUtc"] ? item["endTimeUtc"] : new Date(item["endTimeUtc"]),
+    status: item["status"],
+    error: !item["error"] ? item["error"] : errorDetailDeserializer(item["error"]),
+    reportedProperties: !item["reportedProperties"]
+      ? item["reportedProperties"]
+      : jobReportedPropertiesDeserializer(item["reportedProperties"]),
+    partitionCount: item["partitionCount"],
+  };
+}
+
+/** The response of a EdgeMachineGpuJob list operation. */
+export interface _EdgeMachineGpuJobListResult {
+  /** The EdgeMachineGpuJob items on this page */
+  value: EdgeMachineGpuJob[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _edgeMachineGpuJobListResultDeserializer(item: any): _EdgeMachineGpuJobListResult {
+  return {
+    value: edgeMachineGpuJobArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function edgeMachineGpuJobArraySerializer(result: Array<EdgeMachineGpuJob>): any[] {
+  return result.map((item) => {
+    return edgeMachineGpuJobSerializer(item);
+  });
+}
+
+export function edgeMachineGpuJobArrayDeserializer(result: Array<EdgeMachineGpuJob>): any[] {
+  return result.map((item) => {
+    return edgeMachineGpuJobDeserializer(item);
   });
 }
 
@@ -12943,7 +14655,7 @@ export function updateSummariesArrayDeserializer(result: Array<UpdateSummaries>)
  * The available API versions.
  *
  * This enum lists only the currently active API versions. Retired preview
- * versions (e.g. 2025-11-01-preview through 2026-05-01-preview) are
+ * versions (e.g. 2025-11-01-preview through 2026-11-01-preview) are
  * intentionally omitted — each new preview fully supersedes the previous one,
  * and customers are expected to adopt the latest preview. Including every
  * shipped preview would require extensive `@added`/`@removed` decorator
@@ -12963,6 +14675,8 @@ export enum KnownVersions {
   V20260430 = "2026-04-30",
   /** The 2026-10-01 API version. */
   V20261001 = "2026-10-01",
+  /** The 2027-01-01 API version. */
+  V20270101 = "2027-01-01",
 }
 
 export function _arcSettingPropertiesSerializer(item: ArcSetting): any {
@@ -13106,6 +14820,9 @@ export function _clusterPropertiesDeserializer(item: any) {
       ? item["secretsLocations"]
       : secretsLocationDetailsArrayDeserializer(item["secretsLocations"]),
     clusterPattern: item["clusterPattern"],
+    confidentialVmProperties: !item["confidentialVmProperties"]
+      ? item["confidentialVmProperties"]
+      : confidentialVmPropertiesDeserializer(item["confidentialVmProperties"]),
     sdnProperties: !item["sdnProperties"]
       ? item["sdnProperties"]
       : clusterSdnPropertiesDeserializer(item["sdnProperties"]),
@@ -13114,6 +14831,7 @@ export function _clusterPropertiesDeserializer(item: any) {
       : localAvailabilityZonesArrayDeserializer(item["localAvailabilityZones"]),
     identityProvider: item["identityProvider"],
     storageType: item["storageType"],
+    useManagedIdentityForWitness: item["useManagedIdentityForWitness"],
   };
 }
 

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all jobs for a network adapter.
  *
  * @summary list all jobs for a network adapter.
- * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapterJobs_List.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapterJobs_List.json
  */
 async function edgeMachineNetworkAdapterJobsList(): Promise<void> {
   const credential = new DefaultAzureCredential();

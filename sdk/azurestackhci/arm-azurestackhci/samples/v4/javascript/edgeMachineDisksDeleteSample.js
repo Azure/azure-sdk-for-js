@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete a disk from an Edge Machine.
  *
  * @summary delete a disk from an Edge Machine.
- * x-ms-original-file: 2026-10-01/EdgeMachineDisks_Delete.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineDisks_Delete.json
  */
 async function edgeMachineDisksDelete() {
   const credential = new DefaultAzureCredential();
