@@ -18,6 +18,8 @@ import { buildPagedAsyncIterator } from "../../static-helpers/pagingHelpers.js";
 import { getLongRunningPoller } from "../../static-helpers/pollingHelpers.js";
 import { expandUrlTemplate } from "../../static-helpers/urlTemplate.js";
 import type {
+  ServerAzureADAdministratorsDisableOptionalParams,
+  ServerAzureADAdministratorsEnableOptionalParams,
   ServerAzureADAdministratorsListByServerOptionalParams,
   ServerAzureADAdministratorsDeleteOptionalParams,
   ServerAzureADAdministratorsCreateOrUpdateOptionalParams,
@@ -26,6 +28,126 @@ import type {
 import type { StreamableMethod, PathUncheckedResponse } from "@azure-rest/core-client";
 import { createRestError, operationOptionsToRequestParameters } from "@azure-rest/core-client";
 import type { PollerLike, OperationState } from "@azure/core-lro";
+
+export function _disableSend(
+  context: Client,
+  resourceGroupName: string,
+  serverName: string,
+  administratorName: AdministratorName,
+  options: ServerAzureADAdministratorsDisableOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/administrators/{administratorName}/disable{?api%2Dversion}",
+    {
+      subscriptionId: context.subscriptionId,
+      resourceGroupName: resourceGroupName,
+      serverName: serverName,
+      administratorName: administratorName,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _disableDeserialize(
+  result: PathUncheckedResponse,
+): Promise<ServerAzureADAdministrator> {
+  const expectedStatuses = ["200", "202", "201"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return serverAzureADAdministratorDeserializer(result.body);
+}
+
+/** Disables the Azure Active Directory administrator on the server. */
+export function disable(
+  context: Client,
+  resourceGroupName: string,
+  serverName: string,
+  administratorName: AdministratorName,
+  options: ServerAzureADAdministratorsDisableOptionalParams = { requestOptions: {} },
+): PollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator> {
+  return getLongRunningPoller(context, _disableDeserialize, ["200", "202", "201"], {
+    updateIntervalInMs: options?.updateIntervalInMs,
+    abortSignal: options?.abortSignal,
+    getInitialResponse: () =>
+      _disableSend(context, resourceGroupName, serverName, administratorName, options),
+    resourceLocationConfig: "location",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
+  }) as PollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>;
+}
+
+export function _enableSend(
+  context: Client,
+  resourceGroupName: string,
+  serverName: string,
+  administratorName: AdministratorName,
+  options: ServerAzureADAdministratorsEnableOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/administrators/{administratorName}/enable{?api%2Dversion}",
+    {
+      subscriptionId: context.subscriptionId,
+      resourceGroupName: resourceGroupName,
+      serverName: serverName,
+      administratorName: administratorName,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _enableDeserialize(
+  result: PathUncheckedResponse,
+): Promise<ServerAzureADAdministrator> {
+  const expectedStatuses = ["200", "202", "201"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return serverAzureADAdministratorDeserializer(result.body);
+}
+
+/** Enables the Azure Active Directory administrator on the server. */
+export function enable(
+  context: Client,
+  resourceGroupName: string,
+  serverName: string,
+  administratorName: AdministratorName,
+  options: ServerAzureADAdministratorsEnableOptionalParams = { requestOptions: {} },
+): PollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator> {
+  return getLongRunningPoller(context, _enableDeserialize, ["200", "202", "201"], {
+    updateIntervalInMs: options?.updateIntervalInMs,
+    abortSignal: options?.abortSignal,
+    getInitialResponse: () =>
+      _enableSend(context, resourceGroupName, serverName, administratorName, options),
+    resourceLocationConfig: "location",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
+  }) as PollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>;
+}
 
 export function _listByServerSend(
   context: Client,
@@ -39,7 +161,7 @@ export function _listByServerSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       serverName: serverName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -82,7 +204,7 @@ export function listByServer(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   );
 }
@@ -101,7 +223,7 @@ export function _$deleteSend(
       resourceGroupName: resourceGroupName,
       serverName: serverName,
       administratorName: administratorName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -138,7 +260,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, serverName, administratorName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -157,7 +279,7 @@ export function _createOrUpdateSend(
       resourceGroupName: resourceGroupName,
       serverName: serverName,
       administratorName: administratorName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -209,7 +331,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>;
 }
 
@@ -227,7 +349,7 @@ export function _getSend(
       resourceGroupName: resourceGroupName,
       serverName: serverName,
       administratorName: administratorName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

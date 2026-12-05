@@ -66,6 +66,7 @@ import {
   _createOrUpdateDeserialize as _createOrUpdateDeserializeServerTrustCertificates,
 } from "./api/serverTrustCertificates/operations.js";
 import { _createOrUpdateDeserialize as _createOrUpdateDeserializeServerSecurityAlertPolicies } from "./api/serverSecurityAlertPolicies/operations.js";
+import { _createOrUpdateDeserialize as _createOrUpdateDeserializeServerProtectionSettings } from "./api/serverProtectionSettings/operations.js";
 import {
   _$deleteDeserialize as _$deleteDeserializeServerKeys,
   _createOrUpdateDeserialize as _createOrUpdateDeserializeServerKeys,
@@ -83,6 +84,8 @@ import {
   _createOrUpdateDeserialize as _createOrUpdateDeserializeServerAzureADOnlyAuthentications,
 } from "./api/serverAzureADOnlyAuthentications/operations.js";
 import {
+  _disableDeserialize as _disableDeserializeServerAzureADAdministrators,
+  _enableDeserialize,
   _$deleteDeserialize as _$deleteDeserializeServerAzureADAdministrators,
   _createOrUpdateDeserialize as _createOrUpdateDeserializeServerAzureADAdministrators,
 } from "./api/serverAzureADAdministrators/operations.js";
@@ -101,6 +104,7 @@ import {
   _$deleteDeserialize as _$deleteDeserializeManagedServerDnsAliases,
   _createOrUpdateDeserialize as _createOrUpdateDeserializeManagedServerDnsAliases,
 } from "./api/managedServerDnsAliases/operations.js";
+import { _createOrUpdateDeserialize as _createOrUpdateDeserializeManagedInstanceServerProtectionSettings } from "./api/managedInstanceServerProtectionSettings/operations.js";
 import {
   _$deleteDeserialize as _$deleteDeserializeManagedInstancePrivateEndpointConnections,
   _createOrUpdateDeserialize as _createOrUpdateDeserializeManagedInstancePrivateEndpointConnections,
@@ -136,23 +140,33 @@ import {
 } from "./api/managedBackupShortTermRetentionPolicies/operations.js";
 import { _createOrUpdateDeserialize as _createOrUpdateDeserializeLongTermRetentionPolicies } from "./api/longTermRetentionPolicies/operations.js";
 import {
-  _$deleteDeserialize as _$deleteDeserializeLongTermRetentionManagedInstanceBackups,
-  _deleteByResourceGroupDeserialize,
-} from "./api/longTermRetentionManagedInstanceBackups/operations.js";
-import {
-  _updateByResourceGroupDeserialize,
-  _setLegalHoldImmutabilityByResourceGroupDeserialize,
-  _removeTimeBasedImmutabilityByResourceGroupDeserialize,
-  _removeLegalHoldImmutabilityByResourceGroupDeserialize,
-  _lockTimeBasedImmutabilityByResourceGroupDeserialize,
-  _copyByResourceGroupDeserialize,
-  _changeAccessTierByResourceGroupDeserialize,
-  _deleteByResourceGroupDeserialize as _deleteByResourceGroupDeserializeLongTermRetentionBackups,
-  _updateDeserialize as _updateDeserializeLongTermRetentionBackups,
   _setLegalHoldImmutabilityDeserialize,
   _removeTimeBasedImmutabilityDeserialize,
   _removeLegalHoldImmutabilityDeserialize,
   _lockTimeBasedImmutabilityDeserialize,
+} from "./api/managedInstanceLongTermRetentionBackups/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeLongTermRetentionManagedInstanceBackups,
+  _setLegalHoldImmutabilityByResourceGroupDeserialize,
+  _removeTimeBasedImmutabilityByResourceGroupDeserialize,
+  _removeLegalHoldImmutabilityByResourceGroupDeserialize,
+  _lockTimeBasedImmutabilityByResourceGroupDeserialize,
+  _deleteByResourceGroupDeserialize,
+} from "./api/longTermRetentionManagedInstanceBackups/operations.js";
+import {
+  _updateByResourceGroupDeserialize,
+  _setLegalHoldImmutabilityByResourceGroupDeserialize as _setLegalHoldImmutabilityByResourceGroupDeserializeLongTermRetentionBackups,
+  _removeTimeBasedImmutabilityByResourceGroupDeserialize as _removeTimeBasedImmutabilityByResourceGroupDeserializeLongTermRetentionBackups,
+  _removeLegalHoldImmutabilityByResourceGroupDeserialize as _removeLegalHoldImmutabilityByResourceGroupDeserializeLongTermRetentionBackups,
+  _lockTimeBasedImmutabilityByResourceGroupDeserialize as _lockTimeBasedImmutabilityByResourceGroupDeserializeLongTermRetentionBackups,
+  _copyByResourceGroupDeserialize,
+  _changeAccessTierByResourceGroupDeserialize,
+  _deleteByResourceGroupDeserialize as _deleteByResourceGroupDeserializeLongTermRetentionBackups,
+  _updateDeserialize as _updateDeserializeLongTermRetentionBackups,
+  _setLegalHoldImmutabilityDeserialize as _setLegalHoldImmutabilityDeserializeLongTermRetentionBackups,
+  _removeTimeBasedImmutabilityDeserialize as _removeTimeBasedImmutabilityDeserializeLongTermRetentionBackups,
+  _removeLegalHoldImmutabilityDeserialize as _removeLegalHoldImmutabilityDeserializeLongTermRetentionBackups,
+  _lockTimeBasedImmutabilityDeserialize as _lockTimeBasedImmutabilityDeserializeLongTermRetentionBackups,
   _copyDeserialize,
   _changeAccessTierDeserialize,
   _$deleteDeserialize as _$deleteDeserializeLongTermRetentionBackups,
@@ -181,6 +195,11 @@ import {
   _$deleteDeserialize as _$deleteDeserializeInstanceFailoverGroups,
   _createOrUpdateDeserialize as _createOrUpdateDeserializeInstanceFailoverGroups,
 } from "./api/instanceFailoverGroups/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeReaderEndpoints,
+  _updateDeserialize as _updateDeserializeReaderEndpoints,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeReaderEndpoints,
+} from "./api/readerEndpoints/operations.js";
 import {
   _tryPlannedBeforeForcedFailoverDeserialize,
   _forceFailoverAllowDataLossDeserialize as _forceFailoverAllowDataLossDeserializeFailoverGroups,
@@ -466,6 +485,11 @@ const deserializeMap: Record<string, DeserializationHelper> = {
       deserializer: _createOrUpdateDeserializeServerSecurityAlertPolicies,
       expectedStatuses: ["200", "202", "201"],
     },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/serverProtectionSettings/{serverProtectionSettingsName}":
+    {
+      deserializer: _createOrUpdateDeserializeServerProtectionSettings,
+      expectedStatuses: ["200", "202", "201"],
+    },
   "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/keys/{keyName}":
     { deserializer: _$deleteDeserializeServerKeys, expectedStatuses: ["200", "202", "204"] },
   "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/keys/{keyName}":
@@ -504,6 +528,13 @@ const deserializeMap: Record<string, DeserializationHelper> = {
       deserializer: _createOrUpdateDeserializeServerAzureADOnlyAuthentications,
       expectedStatuses: ["200", "201", "202"],
     },
+  "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/administrators/{administratorName}/disable":
+    {
+      deserializer: _disableDeserializeServerAzureADAdministrators,
+      expectedStatuses: ["200", "202", "201"],
+    },
+  "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/administrators/{administratorName}/enable":
+    { deserializer: _enableDeserialize, expectedStatuses: ["200", "202", "201"] },
   "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/administrators/{administratorName}":
     {
       deserializer: _$deleteDeserializeServerAzureADAdministrators,
@@ -555,6 +586,11 @@ const deserializeMap: Record<string, DeserializationHelper> = {
     {
       deserializer: _createOrUpdateDeserializeManagedServerDnsAliases,
       expectedStatuses: ["200", "201", "202"],
+    },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/managedInstances/{managedInstanceName}/serverProtectionSettings/{serverProtectionSettingsName}":
+    {
+      deserializer: _createOrUpdateDeserializeManagedInstanceServerProtectionSettings,
+      expectedStatuses: ["200", "202", "201"],
     },
   "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/managedInstances/{managedInstanceName}/privateEndpointConnections/{privateEndpointConnectionName}":
     {
@@ -648,10 +684,47 @@ const deserializeMap: Record<string, DeserializationHelper> = {
       deserializer: _createOrUpdateDeserializeLongTermRetentionPolicies,
       expectedStatuses: ["200", "202", "201"],
     },
+  "POST /subscriptions/{subscriptionId}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/setLegalHoldImmutability":
+    { deserializer: _setLegalHoldImmutabilityDeserialize, expectedStatuses: ["200", "202", "201"] },
+  "POST /subscriptions/{subscriptionId}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/removeTimeBasedImmutability":
+    {
+      deserializer: _removeTimeBasedImmutabilityDeserialize,
+      expectedStatuses: ["200", "202", "201"],
+    },
+  "POST /subscriptions/{subscriptionId}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/removeLegalHoldImmutability":
+    {
+      deserializer: _removeLegalHoldImmutabilityDeserialize,
+      expectedStatuses: ["200", "202", "201"],
+    },
+  "POST /subscriptions/{subscriptionId}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/lockTimeBasedImmutability":
+    {
+      deserializer: _lockTimeBasedImmutabilityDeserialize,
+      expectedStatuses: ["200", "202", "201"],
+    },
   "DELETE /subscriptions/{subscriptionId}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}":
     {
       deserializer: _$deleteDeserializeLongTermRetentionManagedInstanceBackups,
       expectedStatuses: ["200", "202"],
+    },
+  "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/setLegalHoldImmutability":
+    {
+      deserializer: _setLegalHoldImmutabilityByResourceGroupDeserialize,
+      expectedStatuses: ["200", "202", "201"],
+    },
+  "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/removeTimeBasedImmutability":
+    {
+      deserializer: _removeTimeBasedImmutabilityByResourceGroupDeserialize,
+      expectedStatuses: ["200", "202", "201"],
+    },
+  "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/removeLegalHoldImmutability":
+    {
+      deserializer: _removeLegalHoldImmutabilityByResourceGroupDeserialize,
+      expectedStatuses: ["200", "202", "201"],
+    },
+  "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/lockTimeBasedImmutability":
+    {
+      deserializer: _lockTimeBasedImmutabilityByResourceGroupDeserialize,
+      expectedStatuses: ["200", "202", "201"],
     },
   "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}":
     { deserializer: _deleteByResourceGroupDeserialize, expectedStatuses: ["200", "202"] },
@@ -659,22 +732,22 @@ const deserializeMap: Record<string, DeserializationHelper> = {
     { deserializer: _updateByResourceGroupDeserialize, expectedStatuses: ["200", "202", "201"] },
   "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionServers/{longTermRetentionServerName}/longTermRetentionDatabases/{longTermRetentionDatabaseName}/longTermRetentionBackups/{backupName}/setLegalHoldImmutability":
     {
-      deserializer: _setLegalHoldImmutabilityByResourceGroupDeserialize,
+      deserializer: _setLegalHoldImmutabilityByResourceGroupDeserializeLongTermRetentionBackups,
       expectedStatuses: ["200", "202", "201"],
     },
   "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionServers/{longTermRetentionServerName}/longTermRetentionDatabases/{longTermRetentionDatabaseName}/longTermRetentionBackups/{backupName}/removeTimeBasedImmutability":
     {
-      deserializer: _removeTimeBasedImmutabilityByResourceGroupDeserialize,
+      deserializer: _removeTimeBasedImmutabilityByResourceGroupDeserializeLongTermRetentionBackups,
       expectedStatuses: ["200", "202", "201"],
     },
   "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionServers/{longTermRetentionServerName}/longTermRetentionDatabases/{longTermRetentionDatabaseName}/longTermRetentionBackups/{backupName}/removeLegalHoldImmutability":
     {
-      deserializer: _removeLegalHoldImmutabilityByResourceGroupDeserialize,
+      deserializer: _removeLegalHoldImmutabilityByResourceGroupDeserializeLongTermRetentionBackups,
       expectedStatuses: ["200", "202", "201"],
     },
   "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionServers/{longTermRetentionServerName}/longTermRetentionDatabases/{longTermRetentionDatabaseName}/longTermRetentionBackups/{backupName}/lockTimeBasedImmutability":
     {
-      deserializer: _lockTimeBasedImmutabilityByResourceGroupDeserialize,
+      deserializer: _lockTimeBasedImmutabilityByResourceGroupDeserializeLongTermRetentionBackups,
       expectedStatuses: ["200", "202", "201"],
     },
   "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionServers/{longTermRetentionServerName}/longTermRetentionDatabases/{longTermRetentionDatabaseName}/longTermRetentionBackups/{backupName}/copy":
@@ -695,20 +768,23 @@ const deserializeMap: Record<string, DeserializationHelper> = {
       expectedStatuses: ["200", "202", "201"],
     },
   "POST /subscriptions/{subscriptionId}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionServers/{longTermRetentionServerName}/longTermRetentionDatabases/{longTermRetentionDatabaseName}/longTermRetentionBackups/{backupName}/setLegalHoldImmutability":
-    { deserializer: _setLegalHoldImmutabilityDeserialize, expectedStatuses: ["200", "202", "201"] },
+    {
+      deserializer: _setLegalHoldImmutabilityDeserializeLongTermRetentionBackups,
+      expectedStatuses: ["200", "202", "201"],
+    },
   "POST /subscriptions/{subscriptionId}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionServers/{longTermRetentionServerName}/longTermRetentionDatabases/{longTermRetentionDatabaseName}/longTermRetentionBackups/{backupName}/removeTimeBasedImmutability":
     {
-      deserializer: _removeTimeBasedImmutabilityDeserialize,
+      deserializer: _removeTimeBasedImmutabilityDeserializeLongTermRetentionBackups,
       expectedStatuses: ["200", "202", "201"],
     },
   "POST /subscriptions/{subscriptionId}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionServers/{longTermRetentionServerName}/longTermRetentionDatabases/{longTermRetentionDatabaseName}/longTermRetentionBackups/{backupName}/removeLegalHoldImmutability":
     {
-      deserializer: _removeLegalHoldImmutabilityDeserialize,
+      deserializer: _removeLegalHoldImmutabilityDeserializeLongTermRetentionBackups,
       expectedStatuses: ["200", "202", "201"],
     },
   "POST /subscriptions/{subscriptionId}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionServers/{longTermRetentionServerName}/longTermRetentionDatabases/{longTermRetentionDatabaseName}/longTermRetentionBackups/{backupName}/lockTimeBasedImmutability":
     {
-      deserializer: _lockTimeBasedImmutabilityDeserialize,
+      deserializer: _lockTimeBasedImmutabilityDeserializeLongTermRetentionBackups,
       expectedStatuses: ["200", "202", "201"],
     },
   "POST /subscriptions/{subscriptionId}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionServers/{longTermRetentionServerName}/longTermRetentionDatabases/{longTermRetentionDatabaseName}/longTermRetentionBackups/{backupName}/copy":
@@ -764,6 +840,15 @@ const deserializeMap: Record<string, DeserializationHelper> = {
   "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/instanceFailoverGroups/{failoverGroupName}":
     {
       deserializer: _createOrUpdateDeserializeInstanceFailoverGroups,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/readerEndpoints/{readerEndpointName}":
+    { deserializer: _$deleteDeserializeReaderEndpoints, expectedStatuses: ["200", "202", "204"] },
+  "PATCH /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/readerEndpoints/{readerEndpointName}":
+    { deserializer: _updateDeserializeReaderEndpoints, expectedStatuses: ["200", "202", "201"] },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/readerEndpoints/{readerEndpointName}":
+    {
+      deserializer: _createOrUpdateDeserializeReaderEndpoints,
       expectedStatuses: ["200", "201", "202"],
     },
   "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/failoverGroups/{failoverGroupName}/tryPlannedBeforeForcedFailover":

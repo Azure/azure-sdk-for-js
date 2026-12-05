@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to creates a new database or updates an existing database.
  *
  * @summary creates a new database or updates an existing database.
- * x-ms-original-file: 2026-08-01-preview/CreateManagedDatabaseLedger.json
+ * x-ms-original-file: 2026-11-01-preview/CreateManagedDatabaseLedger.json
  */
 async function createsANewManagedDatabaseWithLedgerOn() {
   const credential = new DefaultAzureCredential();
@@ -27,7 +27,7 @@ async function createsANewManagedDatabaseWithLedgerOn() {
  * This sample demonstrates how to creates a new database or updates an existing database.
  *
  * @summary creates a new database or updates an existing database.
- * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateCrossSubscriptionPointInTimeRestore.json
+ * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateCrossSubscriptionPointInTimeRestore.json
  */
 async function createsANewManagedDatabaseUsingCrossSubscriptionPointInTimeRestore() {
   const credential = new DefaultAzureCredential();
@@ -54,7 +54,7 @@ async function createsANewManagedDatabaseUsingCrossSubscriptionPointInTimeRestor
  * This sample demonstrates how to creates a new database or updates an existing database.
  *
  * @summary creates a new database or updates an existing database.
- * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateMax.json
+ * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateMax.json
  */
 async function createsANewManagedDatabaseWithMaximalProperties() {
   const credential = new DefaultAzureCredential();
@@ -73,7 +73,7 @@ async function createsANewManagedDatabaseWithMaximalProperties() {
  * This sample demonstrates how to creates a new database or updates an existing database.
  *
  * @summary creates a new database or updates an existing database.
- * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateMin.json
+ * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateMin.json
  */
 async function createsANewManagedDatabaseWithMinimalProperties() {
   const credential = new DefaultAzureCredential();
@@ -92,7 +92,7 @@ async function createsANewManagedDatabaseWithMinimalProperties() {
  * This sample demonstrates how to creates a new database or updates an existing database.
  *
  * @summary creates a new database or updates an existing database.
- * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreatePointInTimeRestore.json
+ * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreatePointInTimeRestore.json
  */
 async function createsANewManagedDatabaseUsingPointInTimeRestore() {
   const credential = new DefaultAzureCredential();
@@ -117,7 +117,32 @@ async function createsANewManagedDatabaseUsingPointInTimeRestore() {
  * This sample demonstrates how to creates a new database or updates an existing database.
  *
  * @summary creates a new database or updates an existing database.
- * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateRecovery.json
+ * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreatePointInTimeRestoreFromDroppedManagedInstance.json
+ */
+async function createsANewManagedDatabaseUsingPointInTimeRestoreFromADroppedManagedInstance() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
+  const client = new SqlManagementClient(credential, subscriptionId);
+  const result = await client.managedDatabases.createOrUpdate(
+    "target-rg",
+    "target-mi",
+    "restored-database",
+    {
+      location: "eastus",
+      createMode: "PointInTimeRestore",
+      restorableDroppedDatabaseId:
+        "/subscriptions/00000000-1111-2222-3333-444444444444/providers/Microsoft.Sql/locations/eastus/restorableDroppedManagedInstances/dropped-mi,134300610000000000/restorableDroppedManagedDatabases/source-database,134300607000000000",
+      restorePointInTime: new Date("2026-08-01T12:20:00Z"),
+    },
+  );
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to creates a new database or updates an existing database.
+ *
+ * @summary creates a new database or updates an existing database.
+ * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateRecovery.json
  */
 async function createsANewManagedDatabaseFromRestoringAGeoReplicatedBackup() {
   const credential = new DefaultAzureCredential();
@@ -141,7 +166,7 @@ async function createsANewManagedDatabaseFromRestoringAGeoReplicatedBackup() {
  * This sample demonstrates how to creates a new database or updates an existing database.
  *
  * @summary creates a new database or updates an existing database.
- * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateRestoreExternalBackup.json
+ * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateRestoreExternalBackup.json
  */
 async function createsANewManagedDatabaseByRestoringFromAnExternalBackup() {
   const credential = new DefaultAzureCredential();
@@ -168,7 +193,7 @@ async function createsANewManagedDatabaseByRestoringFromAnExternalBackup() {
  * This sample demonstrates how to creates a new database or updates an existing database.
  *
  * @summary creates a new database or updates an existing database.
- * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateRestoreExternalBackupManagedIdentity.json
+ * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateRestoreExternalBackupManagedIdentity.json
  */
 async function createsANewManagedDatabaseByRestoringFromAnExternalBackupUsingManagedIdentity() {
   const credential = new DefaultAzureCredential();
@@ -195,22 +220,21 @@ async function createsANewManagedDatabaseByRestoringFromAnExternalBackupUsingMan
  * This sample demonstrates how to creates a new database or updates an existing database.
  *
  * @summary creates a new database or updates an existing database.
- * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateRestoreLtrBackup.json
+ * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateRestoreLtrBackup.json
  */
 async function createsANewManagedDatabaseFromRestoringALongTermRetentionBackup() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new SqlManagementClient(credential, subscriptionId);
   const result = await client.managedDatabases.createOrUpdate(
-    "Default-SQL-SouthEastAsia",
+    "Default-SQL-EastAsia",
     "managedInstance",
     "managedDatabase",
     {
-      location: "southeastasia",
-      collation: "SQL_Latin1_General_CP1_CI_AS",
-      createMode: "RestoreExternalBackup",
-      storageContainerSasToken: "sv=2015-12-11&sr=c&sp=rl&sig=1234",
-      storageContainerUri: "https://myaccountname.blob.core.windows.net/backups",
+      location: "EastAsia",
+      createMode: "RestoreLongTermRetentionBackup",
+      longTermRetentionBackupResourceId:
+        "/subscriptions/00000000-1111-2222-3333-444444444444/resourceGroups/Default-SQL-EastAsia/providers/Microsoft.Sql/locations/EastAsia/longTermRetentionManagedInstances/managedInstance/longTermRetentionDatabases/managedDatabase/longTermRetentionManagedInstanceBackups/66349b17-1afa-47af-af39-82d2118bbab8;134269634640000000;Hot",
     },
   );
   console.log(result);
@@ -222,6 +246,7 @@ async function main() {
   await createsANewManagedDatabaseWithMaximalProperties();
   await createsANewManagedDatabaseWithMinimalProperties();
   await createsANewManagedDatabaseUsingPointInTimeRestore();
+  await createsANewManagedDatabaseUsingPointInTimeRestoreFromADroppedManagedInstance();
   await createsANewManagedDatabaseFromRestoringAGeoReplicatedBackup();
   await createsANewManagedDatabaseByRestoringFromAnExternalBackup();
   await createsANewManagedDatabaseByRestoringFromAnExternalBackupUsingManagedIdentity();

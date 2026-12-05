@@ -10,6 +10,10 @@ export {
   $delete,
   get,
   listByResourceGroupDatabase,
+  setLegalHoldImmutabilityByResourceGroup,
+  removeTimeBasedImmutabilityByResourceGroup,
+  removeLegalHoldImmutabilityByResourceGroup,
+  lockTimeBasedImmutabilityByResourceGroup,
   deleteByResourceGroup,
   getByResourceGroup,
 } from "./operations.js";
@@ -22,6 +26,10 @@ export type {
   LongTermRetentionManagedInstanceBackupsDeleteOptionalParams,
   LongTermRetentionManagedInstanceBackupsGetOptionalParams,
   LongTermRetentionManagedInstanceBackupsListByResourceGroupDatabaseOptionalParams,
+  LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams,
   LongTermRetentionManagedInstanceBackupsDeleteByResourceGroupOptionalParams,
   LongTermRetentionManagedInstanceBackupsGetByResourceGroupOptionalParams,
 } from "./options.js";
