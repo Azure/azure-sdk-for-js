@@ -398,6 +398,8 @@ export interface HostedAgentDefinition extends AgentDefinition {
   session_configuration?: SessionConfiguration;
   /** Whether this agent version uses memory snapshots. Sessions for a snapshot-enabled version start from a snapshot of the agent's initialized process rather than starting the process from its image. Defaults to false. */
   enable_memory_snapshot?: boolean;
+  /** Egress settings for this agent version. `credential_rules` say which credential Foundry may deliver and where egress may use it. Requires `Foundry-Features: EgressCredentialRules=V1Preview`. */
+  egress_policy?: EgressPolicy;
 }
 
 export function hostedAgentDefinitionSerializer(item: HostedAgentDefinition): any {
@@ -423,6 +425,9 @@ export function hostedAgentDefinitionSerializer(item: HostedAgentDefinition): an
       ? item["session_configuration"]
       : sessionConfigurationSerializer(item["session_configuration"]),
     enable_memory_snapshot: item["enable_memory_snapshot"],
+    egress_policy: !item["egress_policy"]
+      ? item["egress_policy"]
+      : egressPolicySerializer(item["egress_policy"]),
   };
 }
 
@@ -451,6 +456,9 @@ export function hostedAgentDefinitionDeserializer(item: any): HostedAgentDefinit
       ? item["session_configuration"]
       : sessionConfigurationDeserializer(item["session_configuration"]),
     enable_memory_snapshot: item["enable_memory_snapshot"],
+    egress_policy: !item["egress_policy"]
+      ? item["egress_policy"]
+      : egressPolicyDeserializer(item["egress_policy"]),
   };
 }
 
@@ -14707,6 +14715,7 @@ export type AgentDefinitionOptInKeys =
   | "DigitalWorker=V1Preview"
   | "GitHubCopilot=V1Preview"
   | "Skills=V1Preview"
+  | "EgressCredentialRules=V1Preview"
   | "MicrosoftCopilot=V1Preview";
 
 /** Type of PageOrder */
@@ -14724,7 +14733,9 @@ export type FoundryFeaturesOptInKeys =
   | "DataGenerationJobs=V1Preview"
   | "Models=V1Preview"
   | "ModelRouterControls=V1Preview"
-  | "FineTuningSessions=V1Preview";
+  | "FineTuningSessions=V1Preview"
+  | "Jobs=V1Preview"
+  | "ConnectionAuthorizations=V1Preview";
 
 /** The type of pending upload. */
 export type PendingUploadType = "None" | "BlobReference" | "TemporaryBlobReference";
@@ -26463,6 +26474,8 @@ export function userConversationSimulationTestCaseDeserializer(
 
 /** Configures the number, length, audio effects, and simulated user behavior of conversations. */
 export interface UserConversationSimulationConfiguration {
+  /** Simulator strategy used to drive the simulated user turns (`default` or `adversarial`). When set on a test case's `simulation_configuration`, overrides the run-level `default_simulation_configuration.simulator_type`. */
+  simulator_type?: UserConversationSimulationSimulatorType;
   /** Hard limit on turns in each conversation. When omitted, the service defaults to 20. */
   max_num_turns?: number;
   /** Number of independent conversation repetitions for each test case. Defaults to 1 when not specified at either the data-source or test-case level. */
@@ -26479,6 +26492,7 @@ export function userConversationSimulationConfigurationSerializer(
   item: UserConversationSimulationConfiguration,
 ): any {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -26495,6 +26509,7 @@ export function userConversationSimulationConfigurationDeserializer(
   item: any,
 ): UserConversationSimulationConfiguration {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -39298,6 +39313,8 @@ export function userConversationSimulationInlineTestCasesSourceDeserializer(
 
 /** Configures default conversation behavior and optional run-wide persistence of generated conversations. */
 export interface UserConversationSimulationDefaultConfiguration {
+  /** Simulator strategy used to drive the simulated user turns (`default` or `adversarial`). When set on a test case's `simulation_configuration`, overrides the run-level `default_simulation_configuration.simulator_type`. */
+  simulator_type?: UserConversationSimulationSimulatorType;
   /** Hard limit on turns in each conversation. When omitted, the service defaults to 20. */
   max_num_turns?: number;
   /** Number of independent conversation repetitions for each test case. Defaults to 1 when not specified at either the data-source or test-case level. */
@@ -39318,6 +39335,7 @@ export function userConversationSimulationDefaultConfigurationSerializer(
   item: UserConversationSimulationDefaultConfiguration,
 ): any {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -39336,6 +39354,7 @@ export function userConversationSimulationDefaultConfigurationDeserializer(
   item: any,
 ): UserConversationSimulationDefaultConfiguration {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -41556,3 +41575,1381 @@ export type SkillsDownloadResponse = {
    */
   readableStreamBody?: NodeReadableStream;
 };
+
+/** The egress settings of a hosted agent version. */
+export interface EgressPolicy {
+  /**
+   * Unordered rules that say which credential Foundry may attach to which outbound destination. When omitted or
+   * empty, the version keeps today's behavior. When present, the sandbox token endpoint serves only resources covered
+   * by a rule or a platform audience. All rules together can declare at most 100 matches.
+   */
+  credential_rules?: CredentialRuleUnion[];
+}
+
+export function egressPolicySerializer(item: EgressPolicy): any {
+  return {
+    credential_rules: !item["credential_rules"]
+      ? item["credential_rules"]
+      : credentialRuleUnionArraySerializer(item["credential_rules"]),
+  };
+}
+
+export function egressPolicyDeserializer(item: any): EgressPolicy {
+  return {
+    credential_rules: !item["credential_rules"]
+      ? item["credential_rules"]
+      : credentialRuleUnionArrayDeserializer(item["credential_rules"]),
+  };
+}
+
+export function credentialRuleUnionArraySerializer(result: Array<CredentialRuleUnion>): any[] {
+  return result.map((item) => {
+    return credentialRuleUnionSerializer(item);
+  });
+}
+
+export function credentialRuleUnionArrayDeserializer(result: Array<CredentialRuleUnion>): any[] {
+  return result.map((item) => {
+    return credentialRuleUnionDeserializer(item);
+  });
+}
+
+/** A rule that binds one credential source to the destinations where egress may use it. */
+export interface CredentialRule {
+  /** A unique name for the rule within the agent version. */
+  name: string;
+  /** The credential source. */
+  /** The discriminator possible values: entra, entra_wildcard, connection */
+  type: CredentialRuleType;
+}
+
+export function credentialRuleSerializer(item: CredentialRule): any {
+  return { name: item["name"], type: item["type"] };
+}
+
+export function credentialRuleDeserializer(item: any): CredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+  };
+}
+
+/** Alias for CredentialRuleUnion */
+export type CredentialRuleUnion =
+  EntraCredentialRule | EntraWildcardCredentialRule | ConnectionCredentialRule | CredentialRule;
+
+export function credentialRuleUnionSerializer(item: CredentialRuleUnion): any {
+  switch (item.type) {
+    case "entra":
+      return entraCredentialRuleSerializer(item as EntraCredentialRule);
+
+    case "entra_wildcard":
+      return entraWildcardCredentialRuleSerializer(item as EntraWildcardCredentialRule);
+
+    case "connection":
+      return connectionCredentialRuleSerializer(item as ConnectionCredentialRule);
+
+    default:
+      return credentialRuleSerializer(item);
+  }
+}
+
+export function credentialRuleUnionDeserializer(item: any): CredentialRuleUnion {
+  switch (item["type"]) {
+    case "entra":
+      return entraCredentialRuleDeserializer(item as EntraCredentialRule);
+
+    case "entra_wildcard":
+      return entraWildcardCredentialRuleDeserializer(item as EntraWildcardCredentialRule);
+
+    case "connection":
+      return connectionCredentialRuleDeserializer(item as ConnectionCredentialRule);
+
+    default:
+      return credentialRuleDeserializer(item);
+  }
+}
+
+/** The source of the credential that a credential rule delivers. */
+export type CredentialRuleType = "entra" | "entra_wildcard" | "connection";
+
+/** A credential rule for one Entra resource. */
+export interface EntraCredentialRule extends CredentialRule {
+  type: "entra";
+  /** The Entra resource URI or application id, for example `https://graph.microsoft.com`. `*` is not allowed. */
+  resource: string;
+  /** Who the rule acts as. */
+  identity: CredentialRuleIdentity;
+  /** How the credential is delivered to sandbox code. */
+  mode: CredentialRuleMode;
+  /** Fully qualified delegated scopes, such as `https://graph.microsoft.com/User.Read`. Allowed only with `identity: agent_on_behalf_of_user`. When omitted, the token is for `<resource>/.default`. */
+  scopes?: string[];
+  /**
+   * Where egress may use the credential. Required for `mask`. Optional for `real`, where every destination must set
+   * `inject: true`.
+   */
+  destinations?: CredentialDestination[];
+}
+
+export function entraCredentialRuleSerializer(item: EntraCredentialRule): any {
+  return {
+    name: item["name"],
+    type: item["type"],
+    resource: item["resource"],
+    identity: item["identity"],
+    mode: item["mode"],
+    scopes: !item["scopes"]
+      ? item["scopes"]
+      : item["scopes"].map((p: any) => {
+          return p;
+        }),
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArraySerializer(item["destinations"]),
+  };
+}
+
+export function entraCredentialRuleDeserializer(item: any): EntraCredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+    resource: item["resource"],
+    identity: item["identity"],
+    mode: item["mode"],
+    scopes: !item["scopes"]
+      ? item["scopes"]
+      : item["scopes"].map((p: any) => {
+          return p;
+        }),
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArrayDeserializer(item["destinations"]),
+  };
+}
+
+/** Who a credential rule acts as. */
+export type CredentialRuleIdentity = "agent" | "agent_on_behalf_of_user";
+
+/** How a credential is delivered to code in the hosted agent sandbox. */
+export type CredentialRuleMode = "mask" | "real";
+
+export function credentialDestinationArraySerializer(result: Array<CredentialDestination>): any[] {
+  return result.map((item) => {
+    return credentialDestinationSerializer(item);
+  });
+}
+
+export function credentialDestinationArrayDeserializer(
+  result: Array<CredentialDestination>,
+): any[] {
+  return result.map((item) => {
+    return credentialDestinationDeserializer(item);
+  });
+}
+
+/** Where a credential may be used and how it is written into the request. */
+export interface CredentialDestination {
+  /** The requests this destination covers. */
+  match: CredentialMatch[];
+  /** The headers that carry the credential. Defaults to `Authorization: Bearer <credential>`. */
+  headers?: CredentialHeader[];
+  /**
+   * When `true`, the credential is also set on a matching request that carries no placeholder or handle. When
+   * `false`, it replaces only this rule's placeholder or handle.
+   */
+  inject?: boolean;
+}
+
+export function credentialDestinationSerializer(item: CredentialDestination): any {
+  return {
+    match: credentialMatchArraySerializer(item["match"]),
+    headers: !item["headers"] ? item["headers"] : credentialHeaderArraySerializer(item["headers"]),
+    inject: item["inject"],
+  };
+}
+
+export function credentialDestinationDeserializer(item: any): CredentialDestination {
+  return {
+    match: credentialMatchArrayDeserializer(item["match"]),
+    headers: !item["headers"]
+      ? item["headers"]
+      : credentialHeaderArrayDeserializer(item["headers"]),
+    inject: item["inject"],
+  };
+}
+
+export function credentialMatchArraySerializer(result: Array<CredentialMatch>): any[] {
+  return result.map((item) => {
+    return credentialMatchSerializer(item);
+  });
+}
+
+export function credentialMatchArrayDeserializer(result: Array<CredentialMatch>): any[] {
+  return result.map((item) => {
+    return credentialMatchDeserializer(item);
+  });
+}
+
+/** A request pattern covered by a credential destination. */
+export interface CredentialMatch {
+  /** An exact host, `*.suffix` (subdomains only), or `*` (`entra_wildcard` rules only). */
+  host: string;
+  /** An exact path, or a prefix ending in `/*`. Compared case-insensitively. Omit to match every path. */
+  path?: string;
+  /** HTTP methods, compared case-insensitively. Omit to match every method. */
+  methods?: string[];
+}
+
+export function credentialMatchSerializer(item: CredentialMatch): any {
+  return {
+    host: item["host"],
+    path: item["path"],
+    methods: !item["methods"]
+      ? item["methods"]
+      : item["methods"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function credentialMatchDeserializer(item: any): CredentialMatch {
+  return {
+    host: item["host"],
+    path: item["path"],
+    methods: !item["methods"]
+      ? item["methods"]
+      : item["methods"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function credentialHeaderArraySerializer(result: Array<CredentialHeader>): any[] {
+  return result.map((item) => {
+    return credentialHeaderSerializer(item);
+  });
+}
+
+export function credentialHeaderArrayDeserializer(result: Array<CredentialHeader>): any[] {
+  return result.map((item) => {
+    return credentialHeaderDeserializer(item);
+  });
+}
+
+/** A header that carries the credential. */
+export interface CredentialHeader {
+  /** The header name. Defaults to `Authorization`. Hop-by-hop, framing, `Host`, and `Proxy-Authorization` are not allowed. */
+  name?: string;
+  /** How the credential is written into the header. Defaults to `bearer` on `Authorization` and `raw` otherwise. */
+  type?: CredentialHeaderType;
+  /** For `raw`: a template with exactly one `{0}`, for example `token {0}`. Defaults to `{0}`. */
+  format?: string;
+}
+
+export function credentialHeaderSerializer(item: CredentialHeader): any {
+  return { name: item["name"], type: item["type"], format: item["format"] };
+}
+
+export function credentialHeaderDeserializer(item: any): CredentialHeader {
+  return {
+    name: item["name"],
+    type: item["type"],
+    format: item["format"],
+  };
+}
+
+/** How a credential is written into a header. */
+export type CredentialHeaderType = "bearer" | "raw";
+
+/** A credential rule for every non-platform Entra resource without an `entra` rule of its own. */
+export interface EntraWildcardCredentialRule extends CredentialRule {
+  type: "entra_wildcard";
+  /**
+   * Who the rule acts as. With `mode: real`, only `agent` is accepted; a real on-behalf-of-user token needs an
+   * `entra` rule that names the resource.
+   */
+  identity: CredentialRuleIdentity;
+  /** How the credential is delivered to sandbox code. */
+  mode: CredentialRuleMode;
+  /**
+   * Where egress may replace a wildcard placeholder. Required for `mask`, where no destination may set `inject: true`.
+   * Not allowed for `real`.
+   */
+  destinations?: CredentialDestination[];
+}
+
+export function entraWildcardCredentialRuleSerializer(item: EntraWildcardCredentialRule): any {
+  return {
+    name: item["name"],
+    type: item["type"],
+    identity: item["identity"],
+    mode: item["mode"],
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArraySerializer(item["destinations"]),
+  };
+}
+
+export function entraWildcardCredentialRuleDeserializer(item: any): EntraWildcardCredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+    identity: item["identity"],
+    mode: item["mode"],
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArrayDeserializer(item["destinations"]),
+  };
+}
+
+/** A credential rule for an egress-enabled project connection. */
+export interface ConnectionCredentialRule extends CredentialRule {
+  type: "connection";
+  /**
+   * The connection name, or the full ARM id of a connection in the agent's project. Stored and returned exactly as
+   * sent.
+   */
+  connection_id: string;
+  /** How the credential is delivered to sandbox code. Only `mask` is supported. */
+  mode?: CredentialRuleMode;
+  /** Where egress sets the connection credential. Every destination must set `inject: true`. */
+  destinations: CredentialDestination[];
+}
+
+export function connectionCredentialRuleSerializer(item: ConnectionCredentialRule): any {
+  return {
+    name: item["name"],
+    type: item["type"],
+    connection_id: item["connection_id"],
+    mode: item["mode"],
+    destinations: credentialDestinationArraySerializer(item["destinations"]),
+  };
+}
+
+export function connectionCredentialRuleDeserializer(item: any): ConnectionCredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+    connection_id: item["connection_id"],
+    mode: item["mode"],
+    destinations: credentialDestinationArrayDeserializer(item["destinations"]),
+  };
+}
+
+/** Simulator strategy used to generate user turns during conversation simulation. The union is extensible for additional simulators. */
+export type UserConversationSimulationSimulatorType = "default" | "adversarial";
+
+/** The calling user's authorization of one project connection for one agent. */
+export interface ConnectionAuthorization {
+  /** The project connection name. Equals the path key. */
+  connection: string;
+  /** The authorization status. */
+  status: ConnectionAuthorizationStatus;
+  /** An opaque, short-lived sign-in link. Present only on `:grant` when `status` is `authorization_required`. Treat it as a secret: show it only to the user and never log it. */
+  url?: string;
+  /** When `url` expires. Present only with `url`. */
+  expires_at?: Date;
+}
+
+export function connectionAuthorizationDeserializer(item: any): ConnectionAuthorization {
+  return {
+    connection: item["connection"],
+    status: item["status"],
+    url: item["url"],
+    expires_at:
+      item["expires_at"] === undefined || item["expires_at"] === null
+        ? item["expires_at"]
+        : new Date(item["expires_at"] * 1000),
+  };
+}
+
+/** Whether the calling user has authorized a connection for an agent. */
+export type ConnectionAuthorizationStatus = "authorized" | "authorization_required";
+
+/** Paged collection of Job items */
+export interface _PagedJob {
+  /** The Job items on this page */
+  value: TrainingJob[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _pagedJobDeserializer(item: any): _PagedJob {
+  return {
+    value: trainingJobArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function trainingJobArraySerializer(result: Array<TrainingJob>): any[] {
+  return result.map((item) => {
+    return trainingJobSerializer(item);
+  });
+}
+
+export function trainingJobArrayDeserializer(result: Array<TrainingJob>): any[] {
+  return result.map((item) => {
+    return trainingJobDeserializer(item);
+  });
+}
+
+/** A Foundry Training Job resource whose creation and updates complete independently of its asynchronous execution. */
+export interface TrainingJob {
+  /** The name of the Job. This is case-sensitive. */
+  readonly name: string;
+  /** The resource ID. */
+  readonly id?: string;
+  /** The resource type. */
+  readonly type?: string;
+  /** Properties of the job. */
+  properties: TrainingJobPropertiesUnion;
+  /** Metadata pertaining to creation and last modification of the resource. */
+  readonly systemData?: TrainingJobSystemData;
+}
+
+export function trainingJobSerializer(item: TrainingJob): any {
+  return { properties: trainingJobPropertiesUnionSerializer(item["properties"]) };
+}
+
+export function trainingJobDeserializer(item: any): TrainingJob {
+  return {
+    name: item["name"],
+    id: item["id"],
+    type: item["type"],
+    properties: trainingJobPropertiesUnionDeserializer(item["properties"]),
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : trainingJobSystemDataDeserializer(item["systemData"]),
+  };
+}
+
+/** Base properties of a Job. */
+export interface TrainingJobProperties {
+  /** Job type. */
+  /** The discriminator possible values: Command */
+  jobType: string;
+}
+
+export function trainingJobPropertiesSerializer(item: TrainingJobProperties): any {
+  return { jobType: item["jobType"] };
+}
+
+export function trainingJobPropertiesDeserializer(item: any): TrainingJobProperties {
+  return {
+    jobType: item["jobType"],
+  };
+}
+
+/** Alias for TrainingJobPropertiesUnion */
+export type TrainingJobPropertiesUnion = CommandJob | TrainingJobProperties;
+
+export function trainingJobPropertiesUnionSerializer(item: TrainingJobPropertiesUnion): any {
+  switch (item.jobType) {
+    case "Command":
+      return commandJobSerializer(item as CommandJob);
+
+    default:
+      return trainingJobPropertiesSerializer(item);
+  }
+}
+
+export function trainingJobPropertiesUnionDeserializer(item: any): TrainingJobPropertiesUnion {
+  switch (item["jobType"]) {
+    case "Command":
+      return commandJobDeserializer(item as CommandJob);
+
+    default:
+      return trainingJobPropertiesDeserializer(item);
+  }
+}
+
+/** A command job's submitted configuration and metadata. Creation-only fields are pinned on the first persisted submission and cannot be changed by a same-name PUT. After submission is tracked, display name, description, tags and additive user properties can change while the job is running or terminal; such changes do not restart execution. The existing public projection returns explicit null for some unset optional fields, as modeled below. Required command, environment and compute fields remain non-null. A null metadata value is not a request to clear it. */
+export interface CommandJob extends TrainingJobProperties {
+  /** Job type. */
+  jobType: "Command";
+  /** The command to execute on startup of the job. Immutable after the initial submission. */
+  command: string;
+  /** Container image reference in Azure Container Registry for the project's Azure cloud, or Microsoft Container Registry (mcr.microsoft.com). Use the registry/repository:tag or registry/repository@digest reference, not an Azure ML environment asset alias, a local path, or an arbitrary registry. Unsupported reference forms return 400. The image must already exist and be accessible to the job's execution identity; submitting a job does not upload an image or grant registry access. Immutable after the initial submission. */
+  environmentImageReference: string;
+  /** Mutable display name. Omission or null preserves the current value on update; an empty string clears it. Can be updated on tracked running or terminal jobs without restarting execution. Resource reads can return null when unset. */
+  displayName?: string;
+  /** Mutable job description. Omission or null preserves the current value on update; an empty string clears it. Resource reads can return null when unset. */
+  description?: string;
+  /** The name of the experiment the job belongs to. If not set, the job is placed in the "Default" experiment. This assignment is immutable after the initial submission. */
+  experimentName?: string;
+  /** Mutable tags. A supplied map replaces the entire stored map; omitted or null tags remain unchanged and an empty map clears all tags. Tags can be changed on tracked running or terminal jobs without restarting execution. Resource reads can return null when unset. */
+  tags?: Record<string, string>;
+  /** Additive user properties. Updates may add new keys or repeat existing values, but changing an existing value is rejected with 400. Omission or null preserves existing properties; an empty map does not clear them. Resource reads can return null when unset. */
+  properties?: Record<string, string>;
+  /** Optional Foundry code asset URI returned by asset registration or read operations. A non-empty value must start with azureai://; Azure Resource Manager IDs, azureml:// code references, shorthand aliases and local paths are rejected with 400. Register the code and use its returned URI, with access configured for the job's execution identity. Omit this field when the code is already packaged in the environment image. Serialized as codeId and immutable after the initial submission. */
+  code?: string;
+  /** Compute resource ID. */
+  compute: string;
+  /** Mapping of input data bindings used in the job. For registered assets, use the URI returned by asset operations; a local path is not automatically uploaded. The name _code_ is reserved, case-insensitively; supplying it returns 400. Supply code through the code field (serialized as codeId), not a reserved input binding. Configure data access for the job's execution identity before submission. */
+  inputs?: Record<string, TrainingJobInput>;
+  /** Mapping of output data bindings used in the job. */
+  outputs?: Record<string, TrainingJobOutput>;
+  /** Environment variables included in the job. */
+  environmentVariables?: Record<string, string>;
+  /** Submitted compute configuration. GPU allocation is specified only by resources.gpuCount. GET returns the persisted request settings, not a guarantee of the runtime-resolved SKU or node count. Preserve submitted settings on same-name replay or omit unchanged optional configuration on a tracked metadata update. */
+  resources?: TrainingJobResourceConfiguration;
+  /** Distribution configuration of the job. */
+  distribution?: DistributionConfigurationUnion;
+  /** Command Job limit. */
+  limits?: CommandJobLimits;
+  /** List of job services. */
+  services?: Record<string, TrainingJobService>;
+  /** Creation-time queue configuration, not mutable job metadata. A tracked same-name PUT does not provide a queue-setting or priority update. */
+  queueSettings?: TrainingJobQueueSettings;
+  /** User-visible scheduling priority for the job. */
+  priority?: TrainingJobPriority;
+  /** user-assigned managed identity */
+  userAssignedIdentityId?: string;
+  /** Read-only legacy compatibility flag. Foundry Training Jobs are not archived and this flag is false; this API does not support archiving or resetting the archive flag by PUT. Use delete for soft-deletion. */
+  readonly isArchived?: boolean;
+  /** Execution state, not the status of an API request. A job returned with HTTP 200 can be Failed or Canceled. Only Completed, Failed, and Canceled are terminal; other or unrecognized values must not be treated as successful completion. Runtime-dependent stages may be skipped. Cancellation can race with Completed or Failed and does not guarantee Canceled. For Failed, inspect error when available, then use the artifact operations to retrieve log files. Absence of an error does not imply execution success. */
+  readonly status?: CommandJobStatus;
+  /** Server-owned stored failure diagnostics for a Failed job, when available. GET and LIST still return successful HTTP responses for failed executions; this is application-level failure information, not an HTTP exception. The property is omitted if no stored failure is available, and no error is projected for other execution states. Inspect recognized code/referenceCode/innerError values and message, then list the job's log artifacts and obtain content information for the selected exact file. Diagnostics or log files are not guaranteed for every failure. Retry execution with a different job name after correcting the submitted configuration; same-name replay does not restart a failed job. */
+  readonly error?: CommandJobError;
+}
+
+export function commandJobSerializer(item: CommandJob): any {
+  return {
+    jobType: item["jobType"],
+    command: item["command"],
+    environmentImageReference: item["environmentImageReference"],
+    displayName: item["displayName"],
+    description: item["description"],
+    experimentName: item["experimentName"],
+    tags: item["tags"],
+    properties: item["properties"],
+    codeId: item["code"],
+    computeId: item["compute"],
+    inputs: !item["inputs"] ? item["inputs"] : trainingJobInputRecordSerializer(item["inputs"]),
+    outputs: !item["outputs"]
+      ? item["outputs"]
+      : trainingJobOutputRecordSerializer(item["outputs"]),
+    environmentVariables: item["environmentVariables"],
+    resources: !item["resources"]
+      ? item["resources"]
+      : trainingJobResourceConfigurationSerializer(item["resources"]),
+    distribution: !item["distribution"]
+      ? item["distribution"]
+      : distributionConfigurationUnionSerializer(item["distribution"]),
+    limits: !item["limits"] ? item["limits"] : commandJobLimitsSerializer(item["limits"]),
+    services: !item["services"]
+      ? item["services"]
+      : trainingJobServiceRecordSerializer(item["services"]),
+    queueSettings: !item["queueSettings"]
+      ? item["queueSettings"]
+      : trainingJobQueueSettingsSerializer(item["queueSettings"]),
+    priority: item["priority"],
+    userAssignedIdentityId: item["userAssignedIdentityId"],
+  };
+}
+
+export function commandJobDeserializer(item: any): CommandJob {
+  return {
+    jobType: item["jobType"],
+    command: item["command"],
+    environmentImageReference: item["environmentImageReference"],
+    displayName: item["displayName"],
+    description: item["description"],
+    experimentName: item["experimentName"],
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k1, p1]: [string, any]) => [k1, p1])),
+    properties: !item["properties"]
+      ? item["properties"]
+      : Object.fromEntries(
+          Object.entries(item["properties"]).map(([k1, p1]: [string, any]) => [k1, p1]),
+        ),
+    code: item["codeId"],
+    compute: item["computeId"],
+    inputs: !item["inputs"] ? item["inputs"] : trainingJobInputRecordDeserializer(item["inputs"]),
+    outputs: !item["outputs"]
+      ? item["outputs"]
+      : trainingJobOutputRecordDeserializer(item["outputs"]),
+    environmentVariables: !item["environmentVariables"]
+      ? item["environmentVariables"]
+      : Object.fromEntries(
+          Object.entries(item["environmentVariables"]).map(([k1, p1]: [string, any]) => [k1, p1]),
+        ),
+    resources: !item["resources"]
+      ? item["resources"]
+      : trainingJobResourceConfigurationDeserializer(item["resources"]),
+    distribution: !item["distribution"]
+      ? item["distribution"]
+      : distributionConfigurationUnionDeserializer(item["distribution"]),
+    limits: !item["limits"] ? item["limits"] : commandJobLimitsDeserializer(item["limits"]),
+    services: !item["services"]
+      ? item["services"]
+      : trainingJobServiceRecordDeserializer(item["services"]),
+    queueSettings: !item["queueSettings"]
+      ? item["queueSettings"]
+      : trainingJobQueueSettingsDeserializer(item["queueSettings"]),
+    priority: item["priority"],
+    userAssignedIdentityId: item["userAssignedIdentityId"],
+    isArchived: item["isArchived"],
+    status: item["status"],
+    error: !item["error"] ? item["error"] : commandJobErrorDeserializer(item["error"]),
+  };
+}
+
+export function trainingJobInputRecordSerializer(
+  item: Record<string, TrainingJobInput>,
+): Record<string, any> {
+  const result: Record<string, any> = {};
+  Object.keys(item).map((key) => {
+    result[key] = !item[key] ? item[key] : trainingJobInputSerializer(item[key]);
+  });
+  return result;
+}
+
+export function trainingJobInputRecordDeserializer(
+  item: Record<string, any>,
+): Record<string, TrainingJobInput> {
+  const result: Record<string, any> = {};
+  Object.keys(item).map((key) => {
+    result[key] = !item[key] ? item[key] : trainingJobInputDeserializer(item[key]);
+  });
+  return result;
+}
+
+/** A job input with type-dependent fields. For literal, supply a non-empty value and omit path/mode. For an asset type, supply a non-empty path (serialized as uri), omit value, and optionally select an input delivery mode. The service validates the required field for the selected type and returns 400 when it is absent or empty. The flat shape and existing jobInputType wire name are retained for compatibility. */
+export interface TrainingJobInput {
+  /** Specifies the type of job input. */
+  type: TrainingJobInputType;
+  /** Required non-empty asset URI for non-literal inputs. This property is serialized as uri. It is not used for literal inputs; supply value instead. */
+  path?: string;
+  /** Delivery mode for asset inputs only. Defaults to ReadOnlyMount in the service when omitted. Not used for literal inputs. */
+  mode?: TrainingJobInputDeliveryMode;
+  /** Required non-empty string for literal inputs. Not used for asset inputs; supply path instead. */
+  value?: string;
+}
+
+export function trainingJobInputSerializer(item: TrainingJobInput): any {
+  return {
+    jobInputType: item["type"],
+    uri: item["path"],
+    mode: item["mode"],
+    value: item["value"],
+  };
+}
+
+export function trainingJobInputDeserializer(item: any): TrainingJobInput {
+  return {
+    type: item["jobInputType"],
+    path: item["uri"],
+    mode: item["mode"],
+    value: item["value"],
+  };
+}
+
+/** Input types faithfully supported by the Foundry Training Job mapping. Asset types require a non-empty URI; literal requires a non-empty value instead. Tolerate additional response values; extensibility does not make unsupported request values valid. */
+export type TrainingJobInputType =
+  | "uri_file"
+  | "uri_folder"
+  | "mltable"
+  | "custom_model"
+  | "mlflow_model"
+  | "triton_model"
+  | "literal";
+
+/** Delivery modes for asset inputs. Literal inputs do not use a delivery mode. The service uses ReadOnlyMount when an asset input's mode is omitted. Tolerate additional response values; extensibility does not make unsupported request values valid. */
+export type TrainingJobInputDeliveryMode =
+  "ReadOnlyMount" | "ReadWriteMount" | "Download" | "Direct" | "EvalMount" | "EvalDownload";
+
+export function trainingJobOutputRecordSerializer(
+  item: Record<string, TrainingJobOutput>,
+): Record<string, any> {
+  const result: Record<string, any> = {};
+  Object.keys(item).map((key) => {
+    result[key] = !item[key] ? item[key] : trainingJobOutputSerializer(item[key]);
+  });
+  return result;
+}
+
+export function trainingJobOutputRecordDeserializer(
+  item: Record<string, any>,
+): Record<string, TrainingJobOutput> {
+  const result: Record<string, any> = {};
+  Object.keys(item).map((key) => {
+    result[key] = !item[key] ? item[key] : trainingJobOutputDeserializer(item[key]);
+  });
+  return result;
+}
+
+/** A job output asset, never a literal value. A destination URI is optional at submission: the runtime can materialize the output in job storage and the service can return its resolved URI later. Omit uri to use that behavior. The flat shape and existing jobOutputType wire name are retained for compatibility. */
+export interface TrainingJobOutput {
+  /** Specifies the type of job output. */
+  type: TrainingJobOutputType;
+  /** Output delivery mode. Defaults to ReadWriteMount in the service when omitted. Input-only delivery modes are not supported. */
+  mode?: TrainingJobOutputDeliveryMode;
+  /** Name of the output data asset to register. */
+  assetName?: string;
+  /** Version of the output data asset to register. */
+  assetVersion?: string;
+  /** Optional output destination URI. When omitted on submission, the runtime can materialize the output in job storage; a subsequent resource read can include the resolved URI. */
+  uri?: string;
+  /** Optional base-model asset URI returned by asset registration or read operations, not a deployment name or shorthand alias. A non-empty value must start with azureai:// or azureml://; unsupported reference forms return 400. Register or locate the base model and use its returned URI, with access configured for the job's execution identity. */
+  baseModelId?: string;
+  /** Description for the output. */
+  description?: string;
+}
+
+export function trainingJobOutputSerializer(item: TrainingJobOutput): any {
+  return {
+    jobOutputType: item["type"],
+    mode: item["mode"],
+    assetName: item["assetName"],
+    assetVersion: item["assetVersion"],
+    uri: item["uri"],
+    baseModelId: item["baseModelId"],
+    description: item["description"],
+  };
+}
+
+export function trainingJobOutputDeserializer(item: any): TrainingJobOutput {
+  return {
+    type: item["jobOutputType"],
+    mode: item["mode"],
+    assetName: item["assetName"],
+    assetVersion: item["assetVersion"],
+    uri: item["uri"],
+    baseModelId: item["baseModelId"],
+    description: item["description"],
+  };
+}
+
+/** Output asset types. A literal value is not a job output. Tolerate additional response values; extensibility does not make unsupported request values valid. */
+export type TrainingJobOutputType =
+  | "uri_file"
+  | "uri_folder"
+  | "mltable"
+  | "custom_model"
+  | "mlflow_model"
+  | "triton_model"
+  | "safetensors_model";
+
+/** Delivery modes for job outputs. The service uses ReadWriteMount when omitted. ReadOnlyMount, Download and the evaluation input modes are not output modes. Tolerate additional response values; extensibility does not make unsupported request values valid. */
+export type TrainingJobOutputDeliveryMode = "ReadWriteMount" | "Upload" | "Direct";
+
+/** Submitted compute configuration. The service persists the requested settings and resource reads return that persisted configuration, not a resolved-allocation receipt. Runtime VM/SKU and node-count resolution is separate and can differ from the request. Same-name PUTs must preserve submitted configuration; omit unchanged optional configuration when updating metadata. Omit server-owned response fields when constructing a PUT from a GET. */
+export interface TrainingJobResourceConfiguration {
+  /** Requested instance or node count; the service uses 1 when omitted. GPU allocation can resolve a different node count from gpuCount and the selected SKU. Resource reads reflect the persisted requested count rather than guaranteeing the resolved execution node count. */
+  instanceCount?: number;
+  /** Requested VM type, as supported by the compute target. Virtual cluster targets require an explicit instance type when gpuCount is supplied. The service can select a different partial GPU SKU for execution; that resolved SKU does not replace this persisted request field. */
+  instanceType?: string;
+  /** Requested total GPU count, serialized only as resources.gpuCount. Omitted or null means no GPU-count request. Non-null valid values are 1, 2, 4, 8, or multiples of 8 greater than 8; other non-null values are rejected with 400. The value maps to the persisted compute allocation request and is returned at the same location by resource reads. It can determine the execution SKU and node count instead of resources.instanceCount. CPU compute targets ignore the count for placement while retaining the submitted configuration. Virtual cluster targets also require resources.instanceType. This is immutable submitted configuration, not the resolved runtime GPU allocation. There is no top-level gpuCount or capacityUnitCount alias. */
+  gpuCount?: number;
+  /** Additional properties bag. */
+  properties?: Record<string, any>;
+  /** Size of the docker container's shared memory block. */
+  shmSize?: string;
+  /** Extra arguments to pass to the Docker run command. */
+  dockerArgs?: string;
+}
+
+export function trainingJobResourceConfigurationSerializer(
+  item: TrainingJobResourceConfiguration,
+): any {
+  return {
+    instanceCount: item["instanceCount"],
+    instanceType: item["instanceType"],
+    gpuCount: item["gpuCount"],
+    properties: item["properties"],
+    shmSize: item["shmSize"],
+    dockerArgs: item["dockerArgs"],
+  };
+}
+
+export function trainingJobResourceConfigurationDeserializer(
+  item: any,
+): TrainingJobResourceConfiguration {
+  return {
+    instanceCount: item["instanceCount"],
+    instanceType: item["instanceType"],
+    gpuCount: item["gpuCount"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : Object.fromEntries(
+          Object.entries(item["properties"]).map(([k1, p1]: [string, any]) => [k1, p1]),
+        ),
+    shmSize: item["shmSize"],
+    dockerArgs: item["dockerArgs"],
+  };
+}
+
+/** Distribution configuration of the job. */
+export interface DistributionConfiguration {
+  /** Specifies the type of distribution framework. */
+  /** The discriminator possible values: PyTorch, Mpi, TensorFlow, Ray */
+  distributionType: string;
+}
+
+export function distributionConfigurationSerializer(item: DistributionConfiguration): any {
+  return { distributionType: item["distributionType"] };
+}
+
+export function distributionConfigurationDeserializer(item: any): DistributionConfiguration {
+  return {
+    distributionType: item["distributionType"],
+  };
+}
+
+/** Alias for DistributionConfigurationUnion */
+export type DistributionConfigurationUnion =
+  | PyTorchDistribution
+  | MpiDistribution
+  | TensorFlowDistribution
+  | RayDistribution
+  | DistributionConfiguration;
+
+export function distributionConfigurationUnionSerializer(
+  item: DistributionConfigurationUnion,
+): any {
+  switch (item.distributionType) {
+    case "PyTorch":
+      return pyTorchDistributionSerializer(item as PyTorchDistribution);
+
+    case "Mpi":
+      return mpiDistributionSerializer(item as MpiDistribution);
+
+    case "TensorFlow":
+      return tensorFlowDistributionSerializer(item as TensorFlowDistribution);
+
+    case "Ray":
+      return rayDistributionSerializer(item as RayDistribution);
+
+    default:
+      return distributionConfigurationSerializer(item);
+  }
+}
+
+export function distributionConfigurationUnionDeserializer(
+  item: any,
+): DistributionConfigurationUnion {
+  switch (item["distributionType"]) {
+    case "PyTorch":
+      return pyTorchDistributionDeserializer(item as PyTorchDistribution);
+
+    case "Mpi":
+      return mpiDistributionDeserializer(item as MpiDistribution);
+
+    case "TensorFlow":
+      return tensorFlowDistributionDeserializer(item as TensorFlowDistribution);
+
+    case "Ray":
+      return rayDistributionDeserializer(item as RayDistribution);
+
+    default:
+      return distributionConfigurationDeserializer(item);
+  }
+}
+
+/** PyTorch distribution configuration. */
+export interface PyTorchDistribution extends DistributionConfiguration {
+  /** Specifies the type of distribution framework. */
+  distributionType: "PyTorch";
+  /** Number of processes per node. */
+  processCountPerInstance?: number;
+}
+
+export function pyTorchDistributionSerializer(item: PyTorchDistribution): any {
+  return {
+    distributionType: item["distributionType"],
+    processCountPerInstance: item["processCountPerInstance"],
+  };
+}
+
+export function pyTorchDistributionDeserializer(item: any): PyTorchDistribution {
+  return {
+    distributionType: item["distributionType"],
+    processCountPerInstance: item["processCountPerInstance"],
+  };
+}
+
+/** MPI distribution configuration. */
+export interface MpiDistribution extends DistributionConfiguration {
+  /** Specifies the type of distribution framework. */
+  distributionType: "Mpi";
+  /** Number of processes per MPI node. */
+  processCountPerNode?: number;
+}
+
+export function mpiDistributionSerializer(item: MpiDistribution): any {
+  return {
+    distributionType: item["distributionType"],
+    processCountPerNode: item["processCountPerNode"],
+  };
+}
+
+export function mpiDistributionDeserializer(item: any): MpiDistribution {
+  return {
+    distributionType: item["distributionType"],
+    processCountPerNode: item["processCountPerNode"],
+  };
+}
+
+/** TensorFlow distribution configuration. */
+export interface TensorFlowDistribution extends DistributionConfiguration {
+  /** Specifies the type of distribution framework. */
+  distributionType: "TensorFlow";
+  /** Number of workers. */
+  workerCount?: number;
+  /** Number of parameter server tasks. */
+  parameterServerCount?: number;
+}
+
+export function tensorFlowDistributionSerializer(item: TensorFlowDistribution): any {
+  return {
+    distributionType: item["distributionType"],
+    workerCount: item["workerCount"],
+    parameterServerCount: item["parameterServerCount"],
+  };
+}
+
+export function tensorFlowDistributionDeserializer(item: any): TensorFlowDistribution {
+  return {
+    distributionType: item["distributionType"],
+    workerCount: item["workerCount"],
+    parameterServerCount: item["parameterServerCount"],
+  };
+}
+
+/** Ray distribution configuration. */
+export interface RayDistribution extends DistributionConfiguration {
+  /** Specifies the type of distribution framework. */
+  distributionType: "Ray";
+  /** The port of the head Ray process. */
+  port?: number;
+  /** The address of the Ray head node. */
+  address?: string;
+  /** Whether to start the Ray dashboard GUI. */
+  includeDashboard?: boolean;
+  /** The port to bind the dashboard server to. */
+  dashboardPort?: number;
+  /** Additional arguments passed to ray start on the head node. */
+  headNodeAdditionalArgs?: string;
+  /** Additional arguments passed to ray start on worker nodes. */
+  workerNodeAdditionalArgs?: string;
+}
+
+export function rayDistributionSerializer(item: RayDistribution): any {
+  return {
+    distributionType: item["distributionType"],
+    port: item["port"],
+    address: item["address"],
+    includeDashboard: item["includeDashboard"],
+    dashboardPort: item["dashboardPort"],
+    headNodeAdditionalArgs: item["headNodeAdditionalArgs"],
+    workerNodeAdditionalArgs: item["workerNodeAdditionalArgs"],
+  };
+}
+
+export function rayDistributionDeserializer(item: any): RayDistribution {
+  return {
+    distributionType: item["distributionType"],
+    port: item["port"],
+    address: item["address"],
+    includeDashboard: item["includeDashboard"],
+    dashboardPort: item["dashboardPort"],
+    headNodeAdditionalArgs: item["headNodeAdditionalArgs"],
+    workerNodeAdditionalArgs: item["workerNodeAdditionalArgs"],
+  };
+}
+
+/** Command Job limit class. */
+export interface CommandJobLimits {
+  /** JobLimit type. */
+  jobLimitsType: "Command";
+  /** The max run duration, after which the job will be cancelled. */
+  timeout?: string;
+}
+
+export function commandJobLimitsSerializer(item: CommandJobLimits): any {
+  return { jobLimitsType: item["jobLimitsType"], timeout: item["timeout"] };
+}
+
+export function commandJobLimitsDeserializer(item: any): CommandJobLimits {
+  return {
+    jobLimitsType: item["jobLimitsType"],
+    timeout: item["timeout"],
+  };
+}
+
+export function trainingJobServiceRecordSerializer(
+  item: Record<string, TrainingJobService>,
+): Record<string, any> {
+  const result: Record<string, any> = {};
+  Object.keys(item).map((key) => {
+    result[key] = !item[key] ? item[key] : trainingJobServiceSerializer(item[key]);
+  });
+  return result;
+}
+
+export function trainingJobServiceRecordDeserializer(
+  item: Record<string, any>,
+): Record<string, TrainingJobService> {
+  const result: Record<string, any> = {};
+  Object.keys(item).map((key) => {
+    result[key] = !item[key] ? item[key] : trainingJobServiceDeserializer(item[key]);
+  });
+  return result;
+}
+
+/** Job endpoint definition. */
+export interface TrainingJobService {
+  /** Endpoint type. */
+  jobServiceType?: string;
+  /** Port for endpoint. */
+  port?: number;
+  /** Service-resolved endpoint URI, when available. The caller requests a service using its type, port, properties and nodes; it does not select the endpoint URI. Resource reads can include runtime-resolved endpoints and server-generated Tracking/Studio helper services. */
+  readonly endpoint?: string;
+  /** Additional properties to set on the endpoint. */
+  properties?: Record<string, string>;
+  /** Nodes that user would like to start the service on. */
+  nodes?: TrainingJobAllNodes;
+  /** Status of endpoint. */
+  readonly status?: string;
+  /** Any error in the service. */
+  readonly errorMessage?: string;
+}
+
+export function trainingJobServiceSerializer(item: TrainingJobService): any {
+  return {
+    jobServiceType: item["jobServiceType"],
+    port: item["port"],
+    properties: item["properties"],
+    nodes: !item["nodes"] ? item["nodes"] : trainingJobAllNodesSerializer(item["nodes"]),
+  };
+}
+
+export function trainingJobServiceDeserializer(item: any): TrainingJobService {
+  return {
+    jobServiceType: item["jobServiceType"],
+    port: item["port"],
+    endpoint: item["endpoint"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : Object.fromEntries(
+          Object.entries(item["properties"]).map(([k1, p1]: [string, any]) => [k1, p1]),
+        ),
+    nodes: !item["nodes"] ? item["nodes"] : trainingJobAllNodesDeserializer(item["nodes"]),
+    status: item["status"],
+    errorMessage: item["errorMessage"],
+  };
+}
+
+/** All nodes means the service will be running on all of the nodes of the job. */
+export interface TrainingJobAllNodes extends TrainingJobNodeCollection {
+  /** Type of the Nodes value. */
+  nodesValueType: "All";
+}
+
+export function trainingJobAllNodesSerializer(item: TrainingJobAllNodes): any {
+  return { nodesValueType: item["nodesValueType"] };
+}
+
+export function trainingJobAllNodesDeserializer(item: any): TrainingJobAllNodes {
+  return {
+    nodesValueType: item["nodesValueType"],
+  };
+}
+
+/** Queue settings for the job. */
+export interface TrainingJobQueueSettings {
+  /** Controls the compute job tier. */
+  jobTier?: string;
+}
+
+export function trainingJobQueueSettingsSerializer(item: TrainingJobQueueSettings): any {
+  return { jobTier: item["jobTier"] };
+}
+
+export function trainingJobQueueSettingsDeserializer(item: any): TrainingJobQueueSettings {
+  return {
+    jobTier: item["jobTier"],
+  };
+}
+
+/** User-visible scheduling priority for a job. */
+export type TrainingJobPriority = "Low" | "Mid" | "High";
+
+/** Case-sensitive execution states reported by the job runtime, not operation-monitor states. Runtime-dependent stages can be skipped, and observations are not guaranteed to follow a fixed linear sequence. `Completed`, `Failed`, and `Canceled` are terminal; a terminal job does not transition to another execution state. Other known states are non-terminal. Clients must tolerate additional values and must not infer completion from an absent or unrecognized status. */
+export type CommandJobStatus =
+  | "NotStarted"
+  | "Unapproved"
+  | "Pausing"
+  | "Paused"
+  | "Starting"
+  | "Preparing"
+  | "Queued"
+  | "Running"
+  | "Finalizing"
+  | "CancelRequested"
+  | "Completed"
+  | "Failed"
+  | "Canceled";
+
+/** Stored job-level failure diagnostics returned inside a successful job-resource response. This is a direct error object with `innerError` at the top level. It is not the HTTP error response (`TrainingJobsErrorResponse`), which carries the same nested codes inside its `InnerError` additional information entry. The fields follow the existing resource wire contract, including `referenceCode`. Some stored diagnostics are incomplete. Missing or null diagnostic fields do not change a Failed execution outcome. Internal debug information is not part of this contract. */
+export interface CommandJobError {
+  /** Server-defined failure classification, or null if it was not recorded. Codes are extensible; use recognized codes for programmatic handling, not message text. */
+  code: string | null;
+  /** Human-readable diagnostic information, or null if it was not recorded. Intended for developers; do not parse it for programmatic handling or assume it is localized for end users. */
+  message: string | null;
+  /** A more specific service-defined failure reference, when recorded. Tolerate unrecognized values. */
+  referenceCode?: string;
+  /** The failure target, when recorded. */
+  target?: string;
+  /** Related structured failure details, when recorded. */
+  details?: CommandJobError[];
+  /** More specific nested diagnostic codes, when recorded. Inspect the deepest code that the client recognizes. */
+  innerError?: CommandJobInnerError;
+  /** A URI pointing to additional failure context, when supplied by the runtime. It is not an operation-monitor or artifact-download URI. */
+  detailsUri?: string;
+}
+
+export function commandJobErrorDeserializer(item: any): CommandJobError {
+  return {
+    code: item["code"],
+    message: item["message"],
+    referenceCode: item["referenceCode"],
+    target: item["target"],
+    details: !item["details"] ? item["details"] : commandJobErrorArrayDeserializer(item["details"]),
+    innerError: !item["innerError"]
+      ? item["innerError"]
+      : commandJobInnerErrorDeserializer(item["innerError"]),
+    detailsUri: item["detailsUri"],
+  };
+}
+
+export function commandJobErrorArrayDeserializer(result: Array<CommandJobError>): any[] {
+  return result.map((item) => {
+    return commandJobErrorDeserializer(item);
+  });
+}
+
+/** Nested diagnostic codes used by the job resource's stored error. The HTTP error response uses the same shape for the `info.value` of its `InnerError` additional information entry. The JSON spelling is `innerError` at each nested level. Each level is more specific than its parent; use the deepest code you recognize. */
+export interface CommandJobInnerError {
+  /** A more specific server-defined diagnostic code, when recorded. */
+  code?: string;
+  /** A further nested diagnostic code, when recorded. */
+  innerError?: CommandJobInnerError;
+}
+
+export function commandJobInnerErrorDeserializer(item: any): CommandJobInnerError {
+  return {
+    code: item["code"],
+    innerError: !item["innerError"]
+      ? item["innerError"]
+      : commandJobInnerErrorDeserializer(item["innerError"]),
+  };
+}
+
+/** Metadata pertaining to creation and last modification of the resource. */
+export interface TrainingJobSystemData {
+  /** The identity that created the resource. */
+  readonly createdBy?: string;
+  /** The type of identity that created the resource. */
+  readonly createdByType?: string;
+  /** The timestamp of resource creation (UTC). */
+  readonly createdAt?: Date;
+  /** The identity that last modified the resource. */
+  readonly lastModifiedBy?: string;
+  /** The type of identity that last modified the resource. */
+  readonly lastModifiedByType?: string;
+  /** The timestamp of resource last modification (UTC). */
+  readonly lastModifiedAt?: Date;
+}
+
+export function trainingJobSystemDataDeserializer(item: any): TrainingJobSystemData {
+  return {
+    createdBy: item["createdBy"],
+    createdByType: item["createdByType"],
+    createdAt: !item["createdAt"] ? item["createdAt"] : new Date(item["createdAt"]),
+    lastModifiedBy: item["lastModifiedBy"],
+    lastModifiedByType: item["lastModifiedByType"],
+    lastModifiedAt: !item["lastModifiedAt"]
+      ? item["lastModifiedAt"]
+      : new Date(item["lastModifiedAt"]),
+  };
+}
+
+/** Nodes that user would like to start the service on. */
+export interface TrainingJobNodeCollection {
+  /** Type of the Nodes value. */
+  /** The discriminator possible values: All */
+  nodesValueType: string;
+}
+
+export function trainingJobNodeCollectionSerializer(item: TrainingJobNodeCollection): any {
+  return { nodesValueType: item["nodesValueType"] };
+}
+
+export function trainingJobNodeCollectionDeserializer(item: any): TrainingJobNodeCollection {
+  return {
+    nodesValueType: item["nodesValueType"],
+  };
+}
+
+/** Alias for TrainingJobNodeCollectionUnion */
+export type TrainingJobNodeCollectionUnion = TrainingJobAllNodes | TrainingJobNodeCollection;
+
+export function trainingJobNodeCollectionUnionSerializer(
+  item: TrainingJobNodeCollectionUnion,
+): any {
+  switch (item.nodesValueType) {
+    case "All":
+      return trainingJobAllNodesSerializer(item as TrainingJobAllNodes);
+
+    default:
+      return trainingJobNodeCollectionSerializer(item);
+  }
+}
+
+export function trainingJobNodeCollectionUnionDeserializer(
+  item: any,
+): TrainingJobNodeCollectionUnion {
+  switch (item["nodesValueType"]) {
+    case "All":
+      return trainingJobAllNodesDeserializer(item as TrainingJobAllNodes);
+
+    default:
+      return trainingJobNodeCollectionDeserializer(item);
+  }
+}
+
+/** The HTTP error response for the training_jobs operations. Errors from the training job service use the Azure Resource Manager error format: `error.code` is a general classification such as `UserError`, and the specific code is in the `additionalInfo` entry whose `type` is `InnerError`, at `info.value.code`, with more specific codes nested in `info.value.innerError`. Gateway-generated errors can contain only `code` and `message`. Tolerate additional properties and unrecognized additional information types. */
+export interface TrainingJobsErrorResponse {
+  /** The error details. */
+  error: TrainingJobsError;
+}
+
+export function trainingJobsErrorResponseDeserializer(item: any): TrainingJobsErrorResponse {
+  return {
+    error: trainingJobsErrorDeserializer(item["error"]),
+  };
+}
+
+/** Error details for a failed training_jobs request. */
+export interface TrainingJobsError {
+  /** A server-defined error code. For training job service errors this is a general classification such as `UserError`; the specific code is in the `InnerError` entry of `additionalInfo`. Codes are extensible. */
+  code: string;
+  /** A human-readable description of the error, intended for developers. Do not parse it for programmatic handling. */
+  message: string;
+  /** The target of the error, such as a request property name, when available. */
+  target?: string;
+  /** Related errors, when available. */
+  details?: TrainingJobsError[];
+  /** Additional structured information about the error, when available. The entry whose `type` is `InnerError` carries the specific error code at `info.value.code`, with more specific codes nested in `info.value.innerError`; use the deepest code you recognize. Other entries, such as `Correlation`, carry diagnostic values to include in support requests. */
+  additionalInfo?: TrainingJobsErrorAdditionalInfo[];
+}
+
+export function trainingJobsErrorDeserializer(item: any): TrainingJobsError {
+  return {
+    code: item["code"],
+    message: item["message"],
+    target: item["target"],
+    details: !item["details"]
+      ? item["details"]
+      : trainingJobsErrorArrayDeserializer(item["details"]),
+    additionalInfo: !item["additionalInfo"]
+      ? item["additionalInfo"]
+      : trainingJobsErrorAdditionalInfoArrayDeserializer(item["additionalInfo"]),
+  };
+}
+
+export function trainingJobsErrorArrayDeserializer(result: Array<TrainingJobsError>): any[] {
+  return result.map((item) => {
+    return trainingJobsErrorDeserializer(item);
+  });
+}
+
+export function trainingJobsErrorAdditionalInfoArrayDeserializer(
+  result: Array<TrainingJobsErrorAdditionalInfo>,
+): any[] {
+  return result.map((item) => {
+    return trainingJobsErrorAdditionalInfoDeserializer(item);
+  });
+}
+
+/** Additional structured information about a failed training_jobs request. */
+export interface TrainingJobsErrorAdditionalInfo {
+  /** The kind of additional information, such as `InnerError` or `Correlation`. Types are extensible; ignore types you don't recognize. */
+  type: string;
+  /** The additional information. The service wraps the value in a `value` property. For the `InnerError` type, `info.value` has the nested `code` and `innerError` shape of `CommandJobInnerError`. */
+  info: Record<string, any>;
+}
+
+export function trainingJobsErrorAdditionalInfoDeserializer(
+  item: any,
+): TrainingJobsErrorAdditionalInfo {
+  return {
+    type: item["type"],
+    info: Object.fromEntries(Object.entries(item["info"]).map(([k, p]: [string, any]) => [k, p])),
+  };
+}
+
+/** A page of artifacts. */
+export interface _ArtifactList {
+  /** The artifacts in the page. */
+  value: TrainingJobArtifact[];
+  /** The URL to the next page, if more artifacts are available. Follow this URL unchanged rather than constructing a continuation request. */
+  nextLink?: string;
+}
+
+export function _artifactListDeserializer(item: any): _ArtifactList {
+  return {
+    value: trainingJobArtifactArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function trainingJobArtifactArrayDeserializer(result: Array<TrainingJobArtifact>): any[] {
+  return result.map((item) => {
+    return trainingJobArtifactDeserializer(item);
+  });
+}
+
+/** A job artifact descriptor. Listing artifacts does not return download credentials. */
+export interface TrainingJobArtifact {
+  /** The case-sensitive artifact path relative to the job's artifact container. */
+  path: string;
+  /** The artifact content length in bytes, when available. An omitted or null value means the length is unknown; zero identifies an empty file. */
+  contentLength?: number;
+}
+
+export function trainingJobArtifactDeserializer(item: any): TrainingJobArtifact {
+  return {
+    path: item["path"],
+    contentLength: item["contentLength"],
+  };
+}
+
+/** Content access information for one job artifact. */
+export interface TrainingJobArtifactContentInformation {
+  /** The case-sensitive artifact path relative to the job's artifact container. */
+  path: string;
+  /** The URI used to download the artifact content. Obtain a new URI from this operation when the current URI expires; storage network restrictions still apply. */
+  contentUri: string;
+  /** The artifact content length in bytes, when available. An omitted or null value means the length is unknown; zero identifies an empty file. */
+  contentLength?: number;
+}
+
+export function trainingJobArtifactContentInformationDeserializer(
+  item: any,
+): TrainingJobArtifactContentInformation {
+  return {
+    path: item["path"],
+    contentUri: item["contentUri"],
+    contentLength: item["contentLength"],
+  };
+}
+
+/** Type of a job. */
+export type TrainingJobType = "Command";
+
+/** Legacy-compatible archive view selector. Foundry Training Jobs do not support archiving. ActiveOnly and All select the same non-deleted training jobs; ArchivedOnly returns an empty page after the service validates the other query options. This is not an execution-status filter or an archive mutation capability. */
+export type TrainingJobListViewType = "ActiveOnly" | "ArchivedOnly" | "All";

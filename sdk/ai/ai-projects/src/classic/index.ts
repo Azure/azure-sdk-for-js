@@ -27,3 +27,4 @@ export type { VoiceAgentsTelephonyOperations } from "./voiceAgents/telephony/ind
 export type { AgentInsightMonitorsOperations } from "./agentInsightMonitors/index.js";
 export type { BetaVoiceAgentsTelephonyOperations } from "./beta/voiceAgents/telephony/index.js";
 export type { SkillsOperations } from "./skills/index.js";
+export type { BetaTrainingJobsOperations } from "./beta/trainingJobs/index.js";

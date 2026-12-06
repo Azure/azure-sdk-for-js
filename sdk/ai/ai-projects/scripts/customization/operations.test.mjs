@@ -110,6 +110,43 @@ test("retains a deliberate customized operation name", () => {
   assert.match(result.files.get("api/beta/new/options.ts"), /interface CustomReadOptions/);
 });
 
+function stateOptionsTree(module, settings) {
+  const files = tree("items", "readItem", "ReadOptions", settings);
+  files.set(
+    "api/beta/items/options.ts",
+    `import type { ItemState } from "${module}";
+import type { OperationOptions } from "@azure-rest/core-client";
+export interface ReadOptions extends OperationOptions { state?: ItemState; ${settings?.addition ? "extra?: string;" : ""} }`,
+  );
+  return files;
+}
+
+test("keeps a model import destination that only the customization changed", () => {
+  const result = planOperations({
+    baseGenerated: stateOptionsTree("../../../models/models.js"),
+    baseSource: stateOptionsTree("../../../models/index.js", { custom: true }),
+    generated: stateOptionsTree("../../../models/models.js", { addition: true }),
+  });
+  assert.deepEqual(result.diagnostics, []);
+  const source = result.files.get("api/beta/items/options.ts");
+  parse(source);
+  assert.match(source, /import type \{ ItemState \} from "\.\.\/\.\.\/\.\.\/models\/index\.js";/);
+  assert.doesNotMatch(source, /models\/models\.js/);
+  assert.match(source, /extra\?: string/);
+});
+
+test("rejects an import destination that both the emitter and the customization changed", () => {
+  assert.throws(
+    () =>
+      planOperations({
+        baseGenerated: stateOptionsTree("../../../models/models.js"),
+        baseSource: stateOptionsTree("../../../models/index.js", { custom: true }),
+        generated: stateOptionsTree("../../../states/models.js", { addition: true }),
+      }),
+    /conflicting imports for ItemState/,
+  );
+});
+
 test("reviewed Skills promotion ports the OpenAI route and preserves custom headers", () => {
   const skills = (file, prefix, custom = false) =>
     new Map([

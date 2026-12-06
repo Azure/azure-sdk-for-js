@@ -151,7 +151,7 @@ export interface AgentDefinition {
 }
 
 // @public
-export type AgentDefinitionOptInKeys = "A2AAgents=V1Preview" | "WorkflowAgents=V1Preview" | "ExternalAgents=V1Preview" | "DraftAgents=V1Preview" | "VoiceAgents=V1Preview" | "DigitalWorker=V1Preview" | "GitHubCopilot=V1Preview" | "Skills=V1Preview" | "MicrosoftCopilot=V1Preview";
+export type AgentDefinitionOptInKeys = "A2AAgents=V1Preview" | "WorkflowAgents=V1Preview" | "ExternalAgents=V1Preview" | "DraftAgents=V1Preview" | "VoiceAgents=V1Preview" | "DigitalWorker=V1Preview" | "GitHubCopilot=V1Preview" | "Skills=V1Preview" | "EgressCredentialRules=V1Preview" | "MicrosoftCopilot=V1Preview";
 
 // @public
 export type AgentDefinitionUnion = HostedAgentDefinition | PromptAgentDefinition | WorkflowAgentDefinition | ExternalAgentDefinition | VoiceAgentBaseDefinitionUnion | AgentDefinition;
@@ -1246,6 +1246,10 @@ export interface AgentsEstimateOptimizationJobOptionalParams extends OperationOp
 }
 
 // @public
+export interface AgentsGetAuthorizationOptionalParams extends OperationOptions {
+}
+
+// @public
 export interface AgentsGetOptimizationCandidateOptionalParams extends OperationOptions {
 }
 
@@ -1272,6 +1276,10 @@ export interface AgentsGetTelephonyBindingOptionalParams extends OperationOption
 
 // @public
 export interface AgentsGetVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsGrantAuthorizationOptionalParams extends OperationOptions {
 }
 
 // @public
@@ -1375,6 +1383,7 @@ export interface AgentsOperations {
     enable: (agentName: string, options?: AgentsEnableOptionalParams) => Promise<void>;
     estimateOptimizationJob: (inputs: AgentOptimizationEstimateInputs, options?: AgentsEstimateOptimizationJobOptionalParams) => Promise<AgentOptimizationEstimateResult>;
     get: (agentName: string, options?: AgentsGetOptionalParams) => Promise<Agent>;
+    getAuthorization: (agentName: string, connection: string, options?: AgentsGetAuthorizationOptionalParams) => Promise<ConnectionAuthorization>;
     getMicrosoft365Package: (agentName: string, publishScope: Microsoft365PublishScope, options?: GetMicrosoft365PackageOptionalParams) => Promise<GetMicrosoft365PackageResponse>;
     getMicrosoft365PublishDefaults: (agentName: string, options?: GetMicrosoft365PublishDefaultsOptionalParams) => Promise<Microsoft365PublishDefaults>;
     getOptimizationCandidate: (jobId: string, candidateId: string, options?: AgentsGetOptimizationCandidateOptionalParams) => Promise<AgentOptimizationCandidate>;
@@ -1382,6 +1391,7 @@ export interface AgentsOperations {
     getSession: (agentName: string, sessionId: string, options?: AgentsGetSessionOptionalParams) => Promise<AgentSessionResource>;
     getSessionLogStream: (agentName: string, agentVersion: string, sessionId: string, options?: AgentsGetSessionLogStreamOptionalParams) => Promise<AgentsDownloadSessionFileResponse>;
     getVersion: (agentName: string, agentVersion: string, options?: AgentsGetVersionOptionalParams) => Promise<AgentVersion>;
+    grantAuthorization: (agentName: string, connection: string, options?: AgentsGrantAuthorizationOptionalParams) => Promise<ConnectionAuthorization>;
     list: (options?: AgentsListOptionalParams) => PagedAsyncIterableIterator<Agent>;
     listOptimizationCandidates: (jobId: string, options?: AgentsListOptimizationCandidatesOptionalParams) => PagedAsyncIterableIterator<AgentOptimizationCandidate>;
     listOptimizationJobs: (options?: AgentsListOptimizationJobsOptionalParams) => PagedAsyncIterableIterator<AgentOptimizationJob>;
@@ -1391,7 +1401,9 @@ export interface AgentsOperations {
     patchAgentObject: (agentName: string, options?: AgentsPatchAgentObjectOptionalParams) => Promise<Agent>;
     promoteOptimizationCandidate: (jobId: string, candidateId: string, options?: AgentsPromoteOptimizationCandidateOptionalParams) => Promise<AgentOptimizationCandidate>;
     publishToMicrosoft365: (agentName: string, publishScope: Microsoft365PublishScope, options?: PublishToMicrosoft365OptionalParams) => Promise<Microsoft365PublishResponse>;
+    revokeAuthorization: (agentName: string, connection: string, options?: AgentsRevokeAuthorizationOptionalParams) => Promise<void>;
     stopSession: (agentName: string, sessionId: string, options?: AgentsStopSessionOptionalParams) => Promise<void>;
+    unpublishFromMicrosoft365: (agentName: string, options?: UnpublishFromMicrosoft365OptionalParams) => Promise<void>;
     update(agentName: string, manifestId: string, parameterValues: Record<string, unknown>, options?: AgentsUpdateAgentFromManifestOptionalParams): Promise<Agent>;
     update(agentName: string, definition: AgentDefinitionUnion, options?: AgentsUpdateOptionalParams): Promise<Agent>;
     updateAgent: (agentName: string, options?: AgentsUpdateAgentObjectOptionalParams) => Promise<Agent>;
@@ -1403,6 +1415,10 @@ export type AgentsPatchAgentObjectOptionalParams = AgentsUpdateAgentObjectOption
 
 // @public
 export interface AgentsPromoteOptimizationCandidateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsRevokeAuthorizationOptionalParams extends OperationOptions {
 }
 
 // @public
@@ -1957,6 +1973,8 @@ export interface BetaOperations {
     redTeams: BetaRedTeamsOperations;
     routines: BetaRoutinesOperations;
     schedules: BetaSchedulesOperations;
+    // (undocumented)
+    trainingJobs: BetaTrainingJobsOperations;
     voiceAgents: BetaVoiceAgentsOperations;
 }
 
@@ -2087,6 +2105,52 @@ export type BetaSkillsDownloadResponse = {
     blobBody?: Promise<Blob>;
     readableStreamBody?: NodeReadableStream;
 };
+
+// @public
+export interface BetaTrainingJobsCancelOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaTrainingJobsCreateOrUpdateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaTrainingJobsDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaTrainingJobsGetArtifactContentInformationOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaTrainingJobsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaTrainingJobsListArtifactsOptionalParams extends OperationOptions {
+    maxPageSize?: number;
+    path?: string;
+    skipToken?: string;
+}
+
+// @public
+export interface BetaTrainingJobsListOptionalParams extends OperationOptions {
+    jobType?: TrainingJobType;
+    listViewType?: TrainingJobListViewType;
+    properties?: string;
+    tag?: string;
+}
+
+// @public
+export interface BetaTrainingJobsOperations {
+    cancel: (name: string, options?: BetaTrainingJobsCancelOptionalParams) => Promise<void>;
+    createOrUpdate: (name: string, trainingJob: TrainingJob, options?: BetaTrainingJobsCreateOrUpdateOptionalParams) => Promise<TrainingJob>;
+    delete: (name: string, options?: BetaTrainingJobsDeleteOptionalParams) => Promise<void>;
+    get: (name: string, options?: BetaTrainingJobsGetOptionalParams) => Promise<TrainingJob>;
+    getArtifactContentInformation: (name: string, path: string, options?: BetaTrainingJobsGetArtifactContentInformationOptionalParams) => Promise<TrainingJobArtifactContentInformation>;
+    list: (options?: BetaTrainingJobsListOptionalParams) => PagedAsyncIterableIterator<TrainingJob>;
+    listArtifacts: (name: string, options?: BetaTrainingJobsListArtifactsOptionalParams) => PagedAsyncIterableIterator<TrainingJobArtifact>;
+}
 
 // @public
 export interface BetaVoiceAgentsLiveConversationsDeleteOptionalParams extends OperationOptions {
@@ -2421,6 +2485,59 @@ export interface CodeInterpreterToolboxTool extends ToolboxTool {
 }
 
 // @public
+export interface CommandJob extends TrainingJobProperties {
+    code?: string;
+    command: string;
+    compute: string;
+    description?: string;
+    displayName?: string;
+    distribution?: DistributionConfigurationUnion;
+    environmentImageReference: string;
+    environmentVariables?: Record<string, string>;
+    readonly error?: CommandJobError;
+    experimentName?: string;
+    inputs?: Record<string, TrainingJobInput>;
+    readonly isArchived?: boolean;
+    jobType: "Command";
+    limits?: CommandJobLimits;
+    outputs?: Record<string, TrainingJobOutput>;
+    priority?: TrainingJobPriority;
+    properties?: Record<string, string>;
+    queueSettings?: TrainingJobQueueSettings;
+    resources?: TrainingJobResourceConfiguration;
+    services?: Record<string, TrainingJobService>;
+    readonly status?: CommandJobStatus;
+    tags?: Record<string, string>;
+    userAssignedIdentityId?: string;
+}
+
+// @public
+export interface CommandJobError {
+    code: string | null;
+    details?: CommandJobError[];
+    detailsUri?: string;
+    innerError?: CommandJobInnerError;
+    message: string | null;
+    referenceCode?: string;
+    target?: string;
+}
+
+// @public
+export interface CommandJobInnerError {
+    code?: string;
+    innerError?: CommandJobInnerError;
+}
+
+// @public
+export interface CommandJobLimits {
+    jobLimitsType: "Command";
+    timeout?: string;
+}
+
+// @public
+export type CommandJobStatus = "NotStarted" | "Unapproved" | "Pausing" | "Paused" | "Starting" | "Preparing" | "Queued" | "Running" | "Finalizing" | "CancelRequested" | "Completed" | "Failed" | "Canceled";
+
+// @public
 export interface ComparisonFilter {
     key: string;
     type: "eq" | "ne" | "gt" | "gte" | "lt" | "lte" | "in" | "nin";
@@ -2461,6 +2578,26 @@ export interface Connection {
     readonly name: string;
     readonly target: string;
     readonly type: ConnectionType;
+}
+
+// @public
+export interface ConnectionAuthorization {
+    connection: string;
+    expires_at?: Date;
+    status: ConnectionAuthorizationStatus;
+    url?: string;
+}
+
+// @public
+export type ConnectionAuthorizationStatus = "authorized" | "authorization_required";
+
+// @public
+export interface ConnectionCredentialRule extends CredentialRule {
+    connection_id: string;
+    destinations: CredentialDestination[];
+    mode?: CredentialRuleMode;
+    // (undocumented)
+    type: "connection";
 }
 
 // @public
@@ -2693,6 +2830,48 @@ export type CreateTranscriptionResponseJsonUsageType = "tokens" | "duration";
 
 // @public
 export type CreateTranscriptionResponseJsonUsageUnion = TranscriptTextUsageTokens | TranscriptTextUsageDuration | CreateTranscriptionResponseJsonUsage;
+
+// @public
+export interface CredentialDestination {
+    headers?: CredentialHeader[];
+    inject?: boolean;
+    match: CredentialMatch[];
+}
+
+// @public
+export interface CredentialHeader {
+    format?: string;
+    name?: string;
+    type?: CredentialHeaderType;
+}
+
+// @public
+export type CredentialHeaderType = "bearer" | "raw";
+
+// @public
+export interface CredentialMatch {
+    host: string;
+    methods?: string[];
+    path?: string;
+}
+
+// @public
+export interface CredentialRule {
+    name: string;
+    type: CredentialRuleType;
+}
+
+// @public
+export type CredentialRuleIdentity = "agent" | "agent_on_behalf_of_user";
+
+// @public
+export type CredentialRuleMode = "mask" | "real";
+
+// @public
+export type CredentialRuleType = "entra" | "entra_wildcard" | "connection";
+
+// @public
+export type CredentialRuleUnion = EntraCredentialRule | EntraWildcardCredentialRule | ConnectionCredentialRule | CredentialRule;
 
 // @public
 export type CredentialType = "ApiKey" | "AAD" | "SAS" | "CustomKeys" | "None" | "AgenticIdentityToken_Preview";
@@ -3154,6 +3333,14 @@ export interface DispatchRoutineResponse {
 }
 
 // @public
+export interface DistributionConfiguration {
+    distributionType: string;
+}
+
+// @public
+export type DistributionConfigurationUnion = PyTorchDistribution | MpiDistribution | TensorFlowDistribution | RayDistribution | DistributionConfiguration;
+
+// @public
 interface DownloadVersionOptionalParams extends OperationOptions {
 }
 export { DownloadVersionOptionalParams as BetaSkillsDownloadVersionOptionalParams }
@@ -3174,6 +3361,11 @@ export interface EasyInputMessage {
     role: "user" | "assistant" | "system" | "developer";
     status?: "in_progress" | "completed" | "incomplete";
     type: "message";
+}
+
+// @public
+export interface EgressPolicy {
+    credential_rules?: CredentialRuleUnion[];
 }
 
 // @public
@@ -3202,8 +3394,28 @@ export interface EntraAuthorizationScheme extends AgentEndpointAuthorizationSche
 }
 
 // @public
+export interface EntraCredentialRule extends CredentialRule {
+    destinations?: CredentialDestination[];
+    identity: CredentialRuleIdentity;
+    mode: CredentialRuleMode;
+    resource: string;
+    scopes?: string[];
+    // (undocumented)
+    type: "entra";
+}
+
+// @public
 export interface EntraIDCredentials extends BaseCredentials {
     readonly type: "AAD";
+}
+
+// @public
+export interface EntraWildcardCredentialRule extends CredentialRule {
+    destinations?: CredentialDestination[];
+    identity: CredentialRuleIdentity;
+    mode: CredentialRuleMode;
+    // (undocumented)
+    type: "entra_wildcard";
 }
 
 // @public
@@ -3884,7 +4096,7 @@ export interface FolderDatasetVersion extends DatasetVersion {
 }
 
 // @public
-export type FoundryFeaturesOptInKeys = "Evaluations=V1Preview" | "Schedules=V1Preview" | "RedTeams=V1Preview" | "Insights=V1Preview" | "MemoryStores=V1Preview" | "Routines=V2Preview" | "Skills=V1Preview" | "DataGenerationJobs=V1Preview" | "Models=V1Preview" | "ModelRouterControls=V1Preview" | "FineTuningSessions=V1Preview";
+export type FoundryFeaturesOptInKeys = "Evaluations=V1Preview" | "Schedules=V1Preview" | "RedTeams=V1Preview" | "Insights=V1Preview" | "MemoryStores=V1Preview" | "Routines=V2Preview" | "Skills=V1Preview" | "DataGenerationJobs=V1Preview" | "Models=V1Preview" | "ModelRouterControls=V1Preview" | "FineTuningSessions=V1Preview" | "Jobs=V1Preview" | "ConnectionAuthorizations=V1Preview";
 
 // @public
 export type FoundryModelArtifactProfileCategory = "DataOnly" | "RuntimeDependent" | "Unknown";
@@ -4104,6 +4316,7 @@ export interface HostedAgentDefinition extends AgentDefinition {
     code_configuration?: CodeConfiguration;
     container_configuration?: ContainerConfiguration;
     cpu: string;
+    egress_policy?: EgressPolicy;
     enable_memory_snapshot?: boolean;
     environment_variables?: Record<string, string>;
     kind: "hosted";
@@ -5966,6 +6179,12 @@ export interface MonthlyRecurrenceSchedule extends RecurrenceSchedule {
 }
 
 // @public
+export interface MpiDistribution extends DistributionConfiguration {
+    distributionType: "Mpi";
+    processCountPerNode?: number;
+}
+
+// @public
 export interface NamespaceToolParam extends Tool {
     description: string;
     name: string;
@@ -6236,6 +6455,12 @@ export interface PublishToMicrosoft365OptionalParams extends OperationOptions {
 }
 
 // @public
+export interface PyTorchDistribution extends DistributionConfiguration {
+    distributionType: "PyTorch";
+    processCountPerInstance?: number;
+}
+
+// @public
 export interface RaiConfig {
     invocations_moderation?: RaiInvocationModeration;
     rai_policy_name: string;
@@ -6271,6 +6496,17 @@ export interface RankingOptions {
     hybrid_search?: HybridSearchOptions;
     ranker?: RankerVersionType;
     score_threshold?: number;
+}
+
+// @public
+export interface RayDistribution extends DistributionConfiguration {
+    address?: string;
+    dashboardPort?: number;
+    distributionType: "Ray";
+    headNodeAdditionalArgs?: string;
+    includeDashboard?: boolean;
+    port?: number;
+    workerNodeAdditionalArgs?: string;
 }
 
 // @public
@@ -8295,6 +8531,13 @@ export interface TelephonyTransferTargets {
 }
 
 // @public
+export interface TensorFlowDistribution extends DistributionConfiguration {
+    distributionType: "TensorFlow";
+    parameterServerCount?: number;
+    workerCount?: number;
+}
+
+// @public
 export interface TextResponseFormat {
     type: TextResponseFormatConfigurationType;
 }
@@ -8788,6 +9031,145 @@ export interface TracesPreviewEvalRunDataSource extends EvalRunDataSource {
 }
 
 // @public
+export interface TrainingJob {
+    readonly id?: string;
+    readonly name: string;
+    properties: TrainingJobPropertiesUnion;
+    readonly systemData?: TrainingJobSystemData;
+    readonly type?: string;
+}
+
+// @public
+export interface TrainingJobAllNodes extends TrainingJobNodeCollection {
+    nodesValueType: "All";
+}
+
+// @public
+export interface TrainingJobArtifact {
+    contentLength?: number;
+    path: string;
+}
+
+// @public
+export interface TrainingJobArtifactContentInformation {
+    contentLength?: number;
+    contentUri: string;
+    path: string;
+}
+
+// @public
+export interface TrainingJobInput {
+    mode?: TrainingJobInputDeliveryMode;
+    path?: string;
+    type: TrainingJobInputType;
+    value?: string;
+}
+
+// @public
+export type TrainingJobInputDeliveryMode = "ReadOnlyMount" | "ReadWriteMount" | "Download" | "Direct" | "EvalMount" | "EvalDownload";
+
+// @public
+export type TrainingJobInputType = "uri_file" | "uri_folder" | "mltable" | "custom_model" | "mlflow_model" | "triton_model" | "literal";
+
+// @public
+export type TrainingJobListViewType = "ActiveOnly" | "ArchivedOnly" | "All";
+
+// @public
+export interface TrainingJobNodeCollection {
+    nodesValueType: string;
+}
+
+// @public
+export type TrainingJobNodeCollectionUnion = TrainingJobAllNodes | TrainingJobNodeCollection;
+
+// @public
+export interface TrainingJobOutput {
+    assetName?: string;
+    assetVersion?: string;
+    baseModelId?: string;
+    description?: string;
+    mode?: TrainingJobOutputDeliveryMode;
+    type: TrainingJobOutputType;
+    uri?: string;
+}
+
+// @public
+export type TrainingJobOutputDeliveryMode = "ReadWriteMount" | "Upload" | "Direct";
+
+// @public
+export type TrainingJobOutputType = "uri_file" | "uri_folder" | "mltable" | "custom_model" | "mlflow_model" | "triton_model" | "safetensors_model";
+
+// @public
+export type TrainingJobPriority = "Low" | "Mid" | "High";
+
+// @public
+export interface TrainingJobProperties {
+    jobType: string;
+}
+
+// @public
+export type TrainingJobPropertiesUnion = CommandJob | TrainingJobProperties;
+
+// @public
+export interface TrainingJobQueueSettings {
+    jobTier?: string;
+}
+
+// @public
+export interface TrainingJobResourceConfiguration {
+    dockerArgs?: string;
+    gpuCount?: number;
+    instanceCount?: number;
+    instanceType?: string;
+    properties?: Record<string, any>;
+    shmSize?: string;
+}
+
+// @public
+export interface TrainingJobsError {
+    additionalInfo?: TrainingJobsErrorAdditionalInfo[];
+    code: string;
+    details?: TrainingJobsError[];
+    message: string;
+    target?: string;
+}
+
+// @public
+export interface TrainingJobsErrorAdditionalInfo {
+    info: Record<string, any>;
+    type: string;
+}
+
+// @public
+export interface TrainingJobsErrorResponse {
+    error: TrainingJobsError;
+}
+
+// @public
+export interface TrainingJobService {
+    readonly endpoint?: string;
+    readonly errorMessage?: string;
+    jobServiceType?: string;
+    nodes?: TrainingJobAllNodes;
+    port?: number;
+    properties?: Record<string, string>;
+    readonly status?: string;
+}
+
+// @public
+export interface TrainingJobSystemData {
+    readonly createdAt?: Date;
+    readonly createdBy?: string;
+    readonly createdByType?: string;
+    readonly lastModifiedAt?: Date;
+    readonly lastModifiedBy?: string;
+    readonly lastModifiedByType?: string;
+}
+
+// @public
+export type TrainingJobType = "Command";
+
+// @public
 export interface TranscriptionLanguage {
     code: string;
 }
@@ -8843,6 +9225,10 @@ export interface TwilioTelephonyBindingListItem extends TelephonyBindingListItem
 }
 
 // @public
+export interface UnpublishFromMicrosoft365OptionalParams extends OperationOptions {
+}
+
+// @public
 export interface UpdateModelVersionRequest {
     description?: string;
     tags?: Record<string, string>;
@@ -8877,6 +9263,7 @@ export interface UserConversationSimulationConfiguration {
     conversation_repetitions?: number;
     desired_num_turns?: number;
     max_num_turns?: number;
+    simulator_type?: UserConversationSimulationSimulatorType;
     user_behavior?: UserConversationSimulationUserBehaviorConfiguration;
 }
 
@@ -8888,6 +9275,7 @@ export interface UserConversationSimulationDefaultConfiguration {
     enable_conversation_dataset_generation?: boolean;
     max_num_turns?: number;
     output_conversation_dataset_name?: string;
+    simulator_type?: UserConversationSimulationSimulatorType;
     user_behavior?: UserConversationSimulationUserBehaviorConfiguration;
 }
 
@@ -8929,6 +9317,9 @@ export interface UserConversationSimulationPreviewEvalRunDataSource extends Eval
     target: EvaluationTargetUnion;
     type: "azure_ai_user_conversation_simulation_preview";
 }
+
+// @public
+export type UserConversationSimulationSimulatorType = "default" | "adversarial";
 
 // @public
 export type UserConversationSimulationSource = EvalJsonlFileContentSource | EvalJsonlFileIdSource | UserConversationSimulationInlineTestCasesSource;

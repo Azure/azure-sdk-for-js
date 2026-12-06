@@ -16,6 +16,10 @@ import { BetaModelsOperations, _getBetaModelsOperations } from "./models/index.j
 import { BetaRedTeamsOperations, _getBetaRedTeamsOperations } from "./redTeams/index.js";
 import { BetaRoutinesOperations, _getBetaRoutinesOperations } from "./routines/index.js";
 import { BetaSchedulesOperations, _getBetaSchedulesOperations } from "./schedules/index.js";
+import {
+  BetaTrainingJobsOperations,
+  _getBetaTrainingJobsOperations,
+} from "./trainingJobs/index.js";
 import { BetaVoiceAgentsOperations, _getBetaVoiceAgentsOperations } from "./voiceAgents/index.js";
 
 /** Interface representing a Beta operations. */
@@ -28,6 +32,7 @@ export interface BetaOperations {
   insights: BetaInsightsOperations;
   evaluators: BetaEvaluatorsOperations;
   evaluationTaxonomies: BetaEvaluationTaxonomiesOperations;
+  trainingJobs: BetaTrainingJobsOperations;
   voiceAgents: BetaVoiceAgentsOperations;
 }
 
@@ -41,6 +46,7 @@ export function _getBetaOperations(context: AIProjectContext): BetaOperations {
     insights: _getBetaInsightsOperations(context),
     evaluators: _getBetaEvaluatorsOperations(context),
     evaluationTaxonomies: _getBetaEvaluationTaxonomiesOperations(context),
+    trainingJobs: _getBetaTrainingJobsOperations(context),
     voiceAgents: _getBetaVoiceAgentsOperations(context),
   };
 }

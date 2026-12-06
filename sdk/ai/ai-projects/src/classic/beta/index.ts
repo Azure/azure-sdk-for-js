@@ -24,6 +24,8 @@ import { _getBetaVoiceAgentsOperations } from "./voiceAgents/index.js";
 import type { VoiceAgentRealtimeClient } from "../../realtime/voiceAgentRealtimeClient.js";
 import type { ResolvedTracingConfig } from "../../tracing/configuration.js";
 import type { VoiceAgentLiveClientOptions } from "../../live/voiceAgentLiveClient.js";
+import type { BetaTrainingJobsOperations } from "./trainingJobs/index.js";
+import { _getBetaTrainingJobsOperations } from "./trainingJobs/index.js";
 
 /** Interface representing a Beta operations. */
 export interface BetaOperations {
@@ -45,6 +47,7 @@ export interface BetaOperations {
   evaluationTaxonomies: BetaEvaluationTaxonomiesOperations;
   /** Preview Live connections, stored Live conversations, and campaigns. */
   voiceAgents: BetaVoiceAgentsOperations;
+  trainingJobs: BetaTrainingJobsOperations;
 }
 
 export function _getBetaOperations(
@@ -81,5 +84,6 @@ export function _getBetaOperations(
       tracingConfig,
       liveOptions,
     ),
+    trainingJobs: _getBetaTrainingJobsOperations(context),
   };
 }
