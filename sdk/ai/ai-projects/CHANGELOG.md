@@ -1,6 +1,6 @@
 # Release History
 
-## 2.12.0 (Unreleased)
+## 2.12.0-alpha.20261206.1 (Unreleased)
 
 ### Breaking Changes
 
@@ -8,6 +8,7 @@
 
 ### Features Added
 
+- Local private preview development build: adds the beta `trainingJobs` operations from TypeSpec `60c1b395376a570b7466cf87f70dfc3f10ce46ef` (Azure/azure-rest-api-specs#45823). Training-job HTTP errors carry their specific codes in `TrainingJobsError.additionalInfo` (`TrainingJobsErrorAdditionalInfo`), which replaces `innerError` and `referenceCode`. Not for release.
 - Add `AccessBoundary` authorization for Autopilot agent endpoints and accept the `DigitalWorker=V1Preview` opt-in when patching an agent. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
 - Expose the Realtime `output_audio_buffer.started` and `output_audio_buffer.stopped` events with their response IDs. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
 - Add GIF and SVG output, image complexity controls, and new image models to `ImageGenTool`. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
