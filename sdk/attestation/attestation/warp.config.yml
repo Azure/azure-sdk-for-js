@@ -1,23 +1,26 @@
-# warp.config.yml — @azure/attestation build configuration
+# warp.config.yml — build configuration
 
 exports:
   "./package.json": "./package.json"
-  ".": "./src/index.ts"
+  ".": "./src/generated/index.ts"
+  "./api": "./src/generated/api/index.ts"
+  "./api/metadataConfiguration": "./src/generated/api/metadataConfiguration/index.ts"
+  "./api/signingCertificates": "./src/generated/api/signingCertificates/index.ts"
+  "./api/tcbBaselines": "./src/generated/api/tcbBaselines/index.ts"
+  "./api/attestation": "./src/generated/api/attestation/index.ts"
+  "./api/policyCertificates": "./src/generated/api/policyCertificates/index.ts"
+  "./api/policy": "./src/generated/api/policy/index.ts"
+  "./models": "./src/generated/models/index.ts"
 
 targets:
   - name: browser
-    tsconfig: "../../../tsconfig.src.browser.json"
-    polyfillSuffix: "-browser"
-
-  - name: react-native
-    tsconfig: "../../../tsconfig.src.react-native.json"
-    polyfillSuffix: "-react-native"
+    tsconfig: "./config/tsconfig.src.browser.json"
 
   - name: esm
     condition: import
-    tsconfig: "../../../tsconfig.src.esm.json"
+    tsconfig: "./config/tsconfig.src.esm.json"
 
   - name: commonjs
     condition: require
-    tsconfig: "../../../tsconfig.src.cjs.json"
+    tsconfig: "./config/tsconfig.src.cjs.json"
     moduleType: commonjs

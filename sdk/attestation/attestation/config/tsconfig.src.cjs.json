@@ -1,0 +1,18 @@
+{
+  "extends": "../../../../eng/tsconfigs/src.cjs.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": [
+    "../src/index.ts",
+    "../src/generated/index.ts",
+    "../src/generated/api/index.ts",
+    "../src/generated/api/metadataConfiguration/index.ts",
+    "../src/generated/api/signingCertificates/index.ts",
+    "../src/generated/api/tcbBaselines/index.ts",
+    "../src/generated/api/attestation/index.ts",
+    "../src/generated/api/policyCertificates/index.ts",
+    "../src/generated/api/policy/index.ts",
+    "../src/generated/models/index.ts"
+  ]
+}
