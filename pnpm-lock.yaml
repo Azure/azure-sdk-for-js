@@ -3166,29 +3166,23 @@ importers:
 
   sdk/attestation/attestation:
     dependencies:
+      '@azure-rest/core-client':
+        specifier: ^2.7.0
+        version: link:../../core/core-client-rest
       '@azure/core-auth':
         specifier: ^1.9.0
         version: link:../../core/core-auth
-      '@azure/core-client':
-        specifier: ^1.9.2
-        version: link:../../core/core-client
       '@azure/core-rest-pipeline':
         specifier: link:../../core/core-rest-pipeline
         version: link:../../core/core-rest-pipeline
-      '@azure/core-tracing':
-        specifier: ^1.2.0
-        version: link:../../core/core-tracing
       '@azure/core-util':
-        specifier: ^1.13.0
+        specifier: ^1.12.0
         version: link:../../core/core-util
       '@azure/logger':
-        specifier: ^1.1.4
+        specifier: ^1.2.0
         version: link:../../core/logger
-      jsrsasign:
-        specifier: ^11.0.0
-        version: 11.1.3
       tslib:
-        specifier: ^2.8.1
+        specifier: 'catalog:'
         version: 2.9.1
     devDependencies:
       '@azure-tools/test-credential':
@@ -3212,45 +3206,21 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.5
-      '@vitest/browser-playwright':
-        specifier: catalog:testing
-        version: 5.1.1(playwright@1.65.1)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.1)
-      '@vitest/coverage-istanbul':
-        specifier: catalog:testing
-        version: 5.1.1(vitest@5.1.1)
-      buffer:
-        specifier: ^6.0.0
-        version: 6.0.3
       cross-env:
         specifier: 'catalog:'
         version: 10.1.0
-      dotenv:
-        specifier: catalog:testing
-        version: 18.0.10
       eslint:
         specifier: 'catalog:'
         version: 10.15.0(supports-color@10.2.2)
-      playwright:
-        specifier: catalog:testing
-        version: 1.65.1
       prettier:
         specifier: 'catalog:'
         version: 3.10.1
-      react-native:
-        specifier: catalog:testing
-        version: 0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.4
-      safe-buffer:
-        specifier: ^5.2.1
-        version: 5.2.1
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
-      vitest:
-        specifier: catalog:testing
-        version: 5.1.1(@opentelemetry/api@1.9.1)(@types/node@22.20.5)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-istanbul@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
   sdk/authorization/arm-authorization:
     dependencies:
@@ -42207,9 +42177,6 @@ packages:
     resolution: {integrity: sha1-bNV6sB6bCsB8uEfVPTybbuMfeuI=}
     engines: {node: '>=12', npm: '>=6'}
 
-  jsrsasign@11.1.3:
-    resolution: {integrity: sha1-TgLa7KZrcRB3wHaxeQ3NlWjUh4k=}
-
   jssha@3.3.3:
     resolution: {integrity: sha512-skZBbG6E/w6L9++oenmL01B/cKANNb4xUr5LZii6tLNdcwt09ASie7T65VJ4SL0AmNGflF483X8+Gv4dJPGCxg==}
 
@@ -50390,8 +50357,6 @@ snapshots:
       lodash.once: 4.1.1
       ms: 2.1.3
       semver: 7.8.6
-
-  jsrsasign@11.1.3: {}
 
   jssha@3.3.3: {}
 
