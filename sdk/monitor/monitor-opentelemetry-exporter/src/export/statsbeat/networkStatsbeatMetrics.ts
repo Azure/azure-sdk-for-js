@@ -184,6 +184,8 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
       if (!this.isInitialized) {
         return;
       }
+      this.commonProperties.rp = this.resourceProvider;
+      this.commonProperties.os = this.os;
 
       // Add network observable callbacks
       this.successCountGauge.addCallback(this.successCallback.bind(this));

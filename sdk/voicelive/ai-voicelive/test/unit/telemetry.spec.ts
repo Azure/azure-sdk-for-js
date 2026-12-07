@@ -1,10 +1,11 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, onTestFinished, vi } from "vitest";
 import { toSupportTracing } from "@azure-tools/test-utils-vitest";
 import { MockInstrumenter } from "@azure-tools/test-utils-vitest";
 import { useInstrumenter } from "@azure/core-tracing";
+import type { TracingSpan } from "@azure/core-tracing";
 import {
   SessionTelemetryTracker,
   OperationName,
@@ -18,10 +19,13 @@ import {
   GEN_AI_INPUT_MESSAGES_EVENT,
   GEN_AI_OUTPUT_MESSAGES_EVENT,
   GEN_AI_VOICE_ERROR_EVENT,
+  GEN_AI_REQUEST_TOOLS,
   AZ_NAMESPACE_VALUE,
   AZ_AI_VOICELIVE_SYSTEM,
 } from "../../src/telemetry/index.js";
+import { GEN_AI_EVENT_CONTENT } from "../../src/telemetry/attributes.js";
 import { KnownClientEventType, KnownServerEventType } from "../../src/models/index.js";
+import type { ToolUnion } from "../../src/models/index.js";
 
 expect.extend({ toSupportTracing });
 
@@ -424,32 +428,50 @@ describe("SessionTelemetryTracker", () => {
   });
 
   describe("Content recording", () => {
-    it("should create tracker with content recording disabled by default", () => {
-      const tracker = new SessionTelemetryTracker({
-        serverAddress: "example.cognitiveservices.azure.com",
-        model: "gpt-realtime",
+    it.each([undefined, true])("omits MCP credentials (content recording: %s)", (recordContent) => {
+      const tools: ToolUnion[] = [
+        {
+          type: "mcp",
+          serverLabel: "example-tools",
+          serverUrl: "https://tools.example.invalid/api?token=example-query-value",
+          authorization: "example-authorization",
+          headers: { "x-example-key": "example-header-value" },
+        },
+        { type: "function", name: "get_weather", parameters: { type: "object" } },
+      ];
+      const safeConfig = { tools: [{ type: "mcp", serverLabel: "example-tools" }, tools[1]] };
+      const instrumenter = new MockInstrumenter();
+      const addEvent = vi.fn<NonNullable<TracingSpan["addEvent"]>>();
+      const startSpan = instrumenter.startSpan.bind(instrumenter);
+      vi.spyOn(instrumenter, "startSpan").mockImplementation((...args) => {
+        const result = startSpan(...args);
+        result.span.addEvent = addEvent;
+        return result;
       });
-      // Content recording disabled should still work without errors
-      tracker.startConnectSpan();
-      tracker.traceSend({
-        type: KnownClientEventType.SessionUpdate,
-        session: { instructions: "secret instructions" },
-      });
-      tracker.traceClose();
-    });
+      useInstrumenter(instrumenter);
+      onTestFinished(() => useInstrumenter(undefined as any));
 
-    it("should create tracker with content recording enabled", () => {
-      const tracker = new SessionTelemetryTracker({
-        serverAddress: "example.cognitiveservices.azure.com",
-        model: "gpt-realtime",
-        enableContentRecording: true,
-      });
+      const tracker = new SessionTelemetryTracker({ enableContentRecording: recordContent });
       tracker.startConnectSpan();
-      tracker.traceSend({
-        type: KnownClientEventType.SessionUpdate,
-        session: { instructions: "You are an assistant" },
-      });
+      tracker.traceSend({ type: KnownClientEventType.SessionUpdate, session: { tools } });
+      tracker.traceSend({ type: KnownClientEventType.ResponseCreate, response: { tools } });
+      tracker.traceRecv({ type: KnownServerEventType.SessionUpdated, session: { tools } });
       tracker.traceClose();
+
+      const connect = instrumenter.startedSpans.find((s) => s.name === OperationName.Connect);
+      expect(connect?.attributes[GEN_AI_REQUEST_TOOLS]).toBe(JSON.stringify(safeConfig.tools));
+      const contents = addEvent.mock.calls
+        .map(([, options]) => options?.attributes?.[GEN_AI_EVENT_CONTENT])
+        .filter((content) => content !== undefined);
+      expect(contents).toEqual(
+        recordContent
+          ? [
+              JSON.stringify({ type: KnownClientEventType.SessionUpdate, session: safeConfig }),
+              JSON.stringify({ type: KnownClientEventType.ResponseCreate, response: safeConfig }),
+              JSON.stringify({ type: KnownServerEventType.SessionUpdated, session: safeConfig }),
+            ]
+          : [],
+      );
     });
   });
 
@@ -506,7 +528,6 @@ describe("Telemetry - span graph structure", () => {
       }));
     } finally {
       // Reset to the no-op instrumenter to avoid polluting other tests.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       useInstrumenter(undefined as any);
     }
   }

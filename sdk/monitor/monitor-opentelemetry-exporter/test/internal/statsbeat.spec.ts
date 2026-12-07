@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import { ExportResultCode } from "@opentelemetry/core";
+import { azureVmDetector } from "@opentelemetry/resource-detector-azure";
 import { failedBreezeResponse, successfulBreezeResponse } from "../utils/breezeTestUtils.js";
 import {
   DEFAULT_BREEZE_ENDPOINT,
@@ -422,18 +423,31 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         assert.strictEqual(statsbeat["resourceIdentifier"], "testhost");
       });
 
-      it("should determine if the rp is an Azure VM", async () => {
-        const getAzureComputeStub = vi.spyOn(statsbeat, "getAzureComputeMetadata");
-        getAzureComputeStub.mockResolvedValue(true);
-
-        const newEnv = <{ [id: string]: string }>{};
+      it("reports the detected VM in network and attach metrics", async () => {
+        const detector = vi.spyOn(azureVmDetector, "detect").mockReturnValue({
+          attributes: {
+            "cloud.platform": Promise.resolve("azure.vm"),
+            "host.id": Promise.resolve("vm-123"),
+            "cloud.resource_id": Promise.resolve(
+              "/subscriptions/sub-123/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/my-vm",
+            ),
+          },
+        });
         const originalEnv = process.env;
-        process.env = newEnv;
-
-        await statsbeat["getResourceProvider"]();
-        process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "vm");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "undefined/undefined");
+        process.env = {};
+        const network = new NetworkStatsbeatMetrics(options);
+        const attach = new LongIntervalStatsbeatMetrics(options);
+        try {
+          await vi.waitFor(() => {
+            expect(network["commonProperties"].rp).toBe("vm");
+            expect(attach["commonProperties"].rp).toBe("vm");
+            expect(attach["attachProperties"].rpId).toBe("vm-123/sub-123");
+          });
+        } finally {
+          detector.mockRestore();
+          process.env = originalEnv;
+          await Promise.all([network.shutdown(), attach.shutdown()]);
+        }
       });
 
       it("should determine if the rp is AKS with AKS_ARM_NAMESPACE_ID", async () => {
@@ -473,19 +487,20 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         assert.strictEqual(statsbeat["resourceIdentifier"], "testaks");
       });
 
-      it("should override OS and VM info", async () => {
-        const getAzureComputeStub = vi.spyOn(statsbeat, "getAzureComputeMetadata");
-        getAzureComputeStub.mockResolvedValue(true);
-        statsbeat["vmInfo"]["osType"] = "test";
-
-        const newEnv = <{ [id: string]: string }>{};
+      it("leaves the VM identifier empty if IMDS omits the subscription", async () => {
+        const detector = vi.spyOn(azureVmDetector, "detect").mockReturnValue({
+          attributes: { "cloud.platform": "azure.vm", "host.id": "vm-123" },
+        });
         const originalEnv = process.env;
-        process.env = newEnv;
-
-        await statsbeat["getResourceProvider"]();
-        process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "vm");
-        assert.strictEqual(statsbeat["os"], "test");
+        process.env = {};
+        try {
+          await statsbeat["getResourceProvider"]();
+          expect(statsbeat["resourceProvider"]).toBe("vm");
+          expect(statsbeat["resourceIdentifier"]).toBe("");
+        } finally {
+          detector.mockRestore();
+          process.env = originalEnv;
+        }
       });
     });
 
