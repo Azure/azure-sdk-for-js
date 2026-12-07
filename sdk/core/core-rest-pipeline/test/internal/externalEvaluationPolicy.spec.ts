@@ -5,7 +5,12 @@ import { describe, expect, it, vi } from "vitest";
 import { AbortError } from "@azure/abort-controller";
 import { createClientLogger } from "@azure/logger";
 import type { Mock } from "vitest";
-import type { PipelineRequest, PipelineResponse, SendRequest } from "../../src/index.js";
+import type {
+  PipelineRequest,
+  PipelineResponse,
+  PolicyTokenAcquirer,
+  SendRequest,
+} from "../../src/index.js";
 import {
   bearerTokenAuthenticationPolicy,
   bearerTokenAuthenticationPolicyName,
@@ -13,7 +18,6 @@ import {
   createHttpHeaders,
   createPipelineFromOptions,
   createPipelineRequest,
-  defaultRetryPolicy,
   externalEvaluationPolicy,
   externalEvaluationPolicyName,
   logPolicy,
@@ -36,7 +40,7 @@ function challenge(isChangeReferenceRequired = false): object {
         {
           info: {
             evaluationDetails: {
-              missingPolicyTokenDetails: { isChangeReferenceRequired },
+              missingPolicyTokenDetails: { shouldDeny: true, isChangeReferenceRequired },
             },
           },
         },
@@ -47,6 +51,10 @@ function challenge(isChangeReferenceRequired = false): object {
 
 function acquisition(policyAction = "Allow"): object {
   return { result: "Succeeded", token: policyToken, results: [{ policyAction }] };
+}
+
+function acquirer(body: unknown = acquisition(), status = 200): Mock<PolicyTokenAcquirer> {
+  return vi.fn<PolicyTokenAcquirer>().mockResolvedValue({ status, body });
 }
 
 function operation(): PipelineRequest {
@@ -67,15 +75,86 @@ function response(request: PipelineRequest, status: number, body?: unknown): Pip
   };
 }
 
-function successfulFlow(request: PipelineRequest): Mock<SendRequest> {
+function deniedThenOk(request: PipelineRequest): Mock<SendRequest> {
   return vi
     .fn<SendRequest>()
     .mockResolvedValueOnce(response(request, 403, challenge()))
-    .mockImplementationOnce(async (acquireRequest) => response(acquireRequest, 200, acquisition()))
     .mockResolvedValueOnce(response(request, 200));
 }
 
 describe("externalEvaluationPolicy", () => {
+  it.each([
+    undefined,
+    {},
+    { shouldDeny: false },
+    [],
+    [{ shouldDeny: true }, { shouldDeny: false }],
+    [{ shouldDeny: true }, {}],
+  ])("requires shouldDeny=true on every missing-token detail (%j)", async (missing) => {
+    const request = operation();
+    const body = {
+      error: {
+        code: "RequestDisallowedByPolicy",
+        additionalInfo: [
+          {
+            type: "PolicyViolation",
+            info: { evaluationDetails: { missingPolicyTokenDetails: { shouldDeny: true } } },
+          },
+          {
+            type: "PolicyViolation",
+            info: { evaluationDetails: { missingPolicyTokenDetails: missing } },
+          },
+        ],
+      },
+    };
+    const original = response(request, 403, body);
+    const acquirePolicyToken = acquirer();
+    const next = vi.fn<SendRequest>().mockResolvedValue(original);
+    expect(await externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(request, next)).toBe(
+      original,
+    );
+    expect(acquirePolicyToken).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, {}, { evaluationDetails: {} }])(
+    "does not acquire when another PolicyViolation lacks a missing-token denial (%j)",
+    async (info) => {
+      const request = operation();
+      const body = {
+        error: {
+          code: "RequestDisallowedByPolicy",
+          additionalInfo: [
+            {
+              type: "PolicyViolation",
+              info: { evaluationDetails: { missingPolicyTokenDetails: { shouldDeny: true } } },
+            },
+            { type: "PolicyViolation", info },
+          ],
+        },
+      };
+      const original = response(request, 403, body);
+      const acquirePolicyToken = acquirer();
+      const next = vi.fn<SendRequest>().mockResolvedValue(original);
+      expect(
+        await externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(request, next),
+      ).toBe(original);
+      expect(acquirePolicyToken).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    { token: policyToken },
+    { result: "Failed", token: policyToken, results: [{ policyAction: "Deny" }] },
+  ])("uses the token rather than optional verdict fields (%j)", async (body) => {
+    const request = operation();
+    const next = deniedThenOk(request);
+    await externalEvaluationPolicy({ acquirePolicyToken: acquirer(body) }).sendRequest(
+      request,
+      next,
+    );
+    expect(next).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
     [200, {}],
     [403, { error: { code: "Forbidden" } }],
@@ -91,50 +170,56 @@ describe("externalEvaluationPolicy", () => {
     const request = operation();
     const original = response(request, status, body);
     const next = vi.fn<SendRequest>().mockResolvedValue(original);
-    expect(await externalEvaluationPolicy().sendRequest(request, next)).toBe(original);
+    const acquirePolicyToken = acquirer();
+    expect(await externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(request, next)).toBe(
+      original,
+    );
     expect(next).toHaveBeenCalledOnce();
+    expect(acquirePolicyToken).not.toHaveBeenCalled();
   });
 
-  it.each(["Allow", "Audit"])("acquires and replays once for %s", async (policyAction) => {
-    const request = operation();
-    request.headers.set("If-Match", "etag");
-    request.headers.set("Content-Length", serializedBody.length);
-    request.headers.set("x-resource-header", "resource-specific");
-    request.headers.set("x-ms-policy-external-evaluations", "old-token");
-    const next = vi
-      .fn<SendRequest>()
-      .mockResolvedValueOnce(response(request, 403, challenge()))
-      .mockImplementationOnce(async (acquireRequest) => {
-        expect(acquireRequest.url).toBe(
-          `https://management.usgovcloudapi.net/subscriptions/${subscriptionId}` +
-            "/providers/Microsoft.Authorization/acquirePolicyToken?api-version=2025-11-01",
-        );
-        expect(acquireRequest.method).toBe("POST");
-        expect(acquireRequest.headers.toJSON()).toEqual({
-          "content-type": "application/json",
-          accept: "application/json",
+  it.each(["Allow", "Audit"])(
+    "acquires through the acquirer, not next(), and replays once for %s",
+    async (policyAction) => {
+      const request = operation();
+      request.headers.set("If-Match", "etag");
+      request.headers.set("x-ms-policy-external-evaluations", "old-token");
+      request.abortSignal = new AbortController().signal;
+      request.tracingOptions = {};
+      const acquirePolicyToken = acquirer(acquisition(policyAction));
+      const next = vi
+        .fn<SendRequest>()
+        .mockResolvedValueOnce(response(request, 403, challenge()))
+        .mockImplementationOnce(async (replay) => {
+          expect(replay.url).toBe(operationUrl);
+          expect(replay.method).toBe("PUT");
+          expect(replay.body).toBe(serializedBody);
+          expect(replay.headers.get("x-ms-policy-external-evaluations")).toBe(policyToken);
+          expect(replay.headers.get("If-Match")).toBe("etag");
+          return response(replay, 201);
         });
-        expect(acquireRequest.body).toBe(
-          `{"operation":{"uri":${JSON.stringify(operationUrl)},"httpMethod":"PUT",` +
-            `"content":${serializedBody}}}`,
-        );
-        return response(acquireRequest, 200, acquisition(policyAction));
-      })
-      .mockImplementationOnce(async (replay) => {
-        expect(replay.url).toBe(operationUrl);
-        expect(replay.method).toBe("PUT");
-        expect(replay.body).toBe(serializedBody);
-        expect(replay.headers.get("x-ms-policy-external-evaluations")).toBe(policyToken);
-        expect(replay.headers.get("If-Match")).toBe("etag");
-        return response(replay, 201);
-      });
 
-    expect((await externalEvaluationPolicy().sendRequest(request, next)).status).toBe(201);
-    expect(next).toHaveBeenCalledTimes(3);
-  });
+      const result = await externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(
+        request,
+        next,
+      );
+      expect(result.status).toBe(201);
+      expect(next).toHaveBeenCalledTimes(2);
+      expect(acquirePolicyToken).toHaveBeenCalledExactlyOnceWith({
+        endpoint: "https://management.usgovcloudapi.net",
+        scope: `/subscriptions/${subscriptionId}/resourceGroups/test`,
+        body:
+          `{"operation":{"uri":${JSON.stringify(operationUrl)},"httpMethod":"PUT",` +
+          `"content":${serializedBody}}}`,
+        abortSignal: request.abortSignal,
+        tracingOptions: request.tracingOptions,
+      });
+    },
+  );
 
   it("restores the captured operation after downstream policies mutate it", async () => {
     const request = operation();
+    const acquirePolicyToken = acquirer();
     const next = vi
       .fn<SendRequest>()
       .mockImplementationOnce(async (initial) => {
@@ -143,22 +228,18 @@ describe("externalEvaluationPolicy", () => {
         initial.body = "{}";
         return response(initial, 403, challenge());
       })
-      .mockImplementationOnce(async (acquireRequest) => {
-        expect(acquireRequest.body).toContain(`"content":${serializedBody}`);
-        expect(acquireRequest.body).toContain(JSON.stringify(operationUrl));
-        return response(acquireRequest, 200, acquisition());
-      })
       .mockImplementationOnce(async (replay) => {
         expect(replay.url).toBe(operationUrl);
         expect(replay.method).toBe("PUT");
         expect(replay.body).toBe(serializedBody);
         return response(replay, 200);
       });
-    await externalEvaluationPolicy().sendRequest(request, next);
-    expect(next).toHaveBeenCalledTimes(3);
+    await externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(request, next);
+    expect(acquirePolicyToken.mock.calls[0][0].body).toContain(`"content":${serializedBody}`);
+    expect(next).toHaveBeenCalledTimes(2);
   });
 
-  it("uses a custom ARM origin, not endpoint information in the challenge", async () => {
+  it("uses the operation's ARM origin, not endpoint information in the challenge", async () => {
     const request = operation();
     request.url = operationUrl.replace(
       "https://management.usgovcloudapi.net",
@@ -174,6 +255,7 @@ describe("externalEvaluationPolicy", () => {
                 missingPolicyTokenDetails: [
                   {
                     endpointDetails: { uri: "https://untrusted.example.com/acquire" },
+                    shouldDeny: true,
                     isChangeReferenceRequired: false,
                   },
                 ],
@@ -183,52 +265,15 @@ describe("externalEvaluationPolicy", () => {
         ],
       },
     };
+    const acquirePolicyToken = acquirer();
     const next = vi
       .fn<SendRequest>()
       .mockResolvedValueOnce(response(request, 403, body))
-      .mockImplementationOnce(async (acquireRequest) => {
-        expect(acquireRequest.url).toBe(
-          `https://custom-arm.example.com:8443/subscriptions/${subscriptionId}` +
-            "/providers/Microsoft.Authorization/acquirePolicyToken?api-version=2025-11-01",
-        );
-        return response(acquireRequest, 200, acquisition());
-      })
       .mockResolvedValueOnce(response(request, 200));
-    await externalEvaluationPolicy().sendRequest(request, next);
-    expect(next).toHaveBeenCalledTimes(3);
-  });
-
-  it("propagates cancellation, tracing, timeout, proxy, TLS and agent settings only", async () => {
-    const request = operation();
-    request.abortSignal = new AbortController().signal;
-    request.timeout = 1234;
-    request.tracingOptions = {};
-    request.proxySettings = { host: "proxy.example.com", port: 8080 };
-    request.tlsSettings = { ca: "test-ca" };
-    request.agent = { destroy() {}, maxFreeSockets: 1, maxSockets: 1, requests: {}, sockets: {} };
-    request.disableKeepAlive = true;
-    request.streamResponseStatusCodes = new Set([200]);
-    request.onDownloadProgress = vi.fn();
-    request.onUploadProgress = vi.fn();
-    const next = successfulFlow(request);
-    await externalEvaluationPolicy({ apiVersion: "custom version" }).sendRequest(request, next);
-    const acquireRequest = next.mock.calls[1][0];
-    expect(new URL(acquireRequest.url).searchParams.get("api-version")).toBe("custom version");
-    for (const key of [
-      "abortSignal",
-      "timeout",
-      "tracingOptions",
-      "proxySettings",
-      "tlsSettings",
-      "agent",
-      "disableKeepAlive",
-    ] as const) {
-      expect(acquireRequest[key]).toBe(request[key]);
-    }
-    expect(acquireRequest.requestId).not.toBe(request.requestId);
-    expect(acquireRequest.streamResponseStatusCodes).toBeUndefined();
-    expect(acquireRequest.onDownloadProgress).toBeUndefined();
-    expect(acquireRequest.onUploadProgress).toBeUndefined();
+    await externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(request, next);
+    expect(acquirePolicyToken.mock.calls[0][0].endpoint).toBe(
+      "https://custom-arm.example.com:8443",
+    );
   });
 
   it.each(["PUT", "PATCH", "POST", "DELETE"] as const)(
@@ -238,13 +283,15 @@ describe("externalEvaluationPolicy", () => {
         const request = operation();
         request.method = method;
         request.body = body;
-        const next = successfulFlow(request);
-        await externalEvaluationPolicy().sendRequest(request, next);
-        expect(next.mock.calls[1][0].body).toBe(
+        const acquirePolicyToken = acquirer();
+        await externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(
+          request,
+          deniedThenOk(request),
+        );
+        expect(acquirePolicyToken.mock.calls[0][0].body).toBe(
           `{"operation":{"uri":${JSON.stringify(operationUrl)},"httpMethod":"${method}"}}`,
         );
         expect(request.body).toBe(body);
-        expect(next).toHaveBeenCalledTimes(3);
       }
     },
   );
@@ -263,7 +310,7 @@ describe("externalEvaluationPolicy", () => {
     { multipartBody: { parts: [] } },
     { method: "GET" as const },
     { url: "not a URL" },
-    { url: "https://management.azure.com/providers/Microsoft.Management/managementGroups/group" },
+    { url: "https://management.azure.com/providers/Microsoft.Management/managementGroups/" },
     { url: "https://management.azure.com/subscriptions/not-a-subscription/resourceGroups/test" },
     { url: operationUrl.replace("https:", "http:") },
     { url: operationUrl.replace("https://", "https://user:password@") },
@@ -272,16 +319,21 @@ describe("externalEvaluationPolicy", () => {
     const request = Object.assign(operation(), overrides);
     const original = response(request, 403, challenge());
     const next = vi.fn<SendRequest>().mockResolvedValue(original);
-    expect(await externalEvaluationPolicy().sendRequest(request, next)).toBe(original);
+    const acquirePolicyToken = acquirer();
+    expect(await externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(request, next)).toBe(
+      original,
+    );
     expect(next).toHaveBeenCalledOnce();
+    expect(acquirePolicyToken).not.toHaveBeenCalled();
   });
 
   it("rejects a non-JSON content type even when the body is valid JSON", async () => {
     const request = operation();
     request.headers.set("content-type", "application/x-www-form-urlencoded");
     const next = vi.fn<SendRequest>().mockResolvedValue(response(request, 403, challenge()));
-    await externalEvaluationPolicy().sendRequest(request, next);
-    expect(next).toHaveBeenCalledOnce();
+    const acquirePolicyToken = acquirer();
+    await externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(request, next);
+    expect(acquirePolicyToken).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -295,71 +347,58 @@ describe("externalEvaluationPolicy", () => {
     const request = operation();
     request.body = body;
     request.headers.set("content-type", "application/merge-patch+json; charset=utf-8");
-    const next = successfulFlow(request);
-    await externalEvaluationPolicy().sendRequest(request, next);
-    expect(next.mock.calls[1][0].body).toContain(`"content":${body}}}`);
+    const acquirePolicyToken = acquirer();
+    await externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(
+      request,
+      deniedThenOk(request),
+    );
+    expect(acquirePolicyToken.mock.calls[0][0].body).toContain(`"content":${body}}}`);
     expect(request.body).toBe(body);
   });
 
   it.each([
-    { result: "Failed", token: policyToken },
-    acquisition("Deny"),
-    acquisition("Error"),
-    { result: "Succeeded" },
-    { result: "Succeeded", token: "" },
-    { result: "Succeeded", token: "  " },
-    { result: "Succeeded", token: 123 },
-    { result: "Succeeded", token: policyToken, results: {} },
-    { result: "Succeeded", token: policyToken, results: [null] },
-    {
-      result: "Succeeded",
-      token: policyToken,
-      results: [{ policyAction: "Allow" }, { policyAction: "Deny" }],
-    },
-    "invalid JSON",
-    null,
-    [[]],
-  ])("does not replay an unsuccessful or malformed acquisition (%j)", async (body) => {
-    const request = operation();
-    const original = response(request, 403, challenge());
-    const next = vi
-      .fn<SendRequest>()
-      .mockResolvedValueOnce(original)
-      .mockResolvedValueOnce(response(request, 200, body));
-    expect(await externalEvaluationPolicy().sendRequest(request, next)).toBe(original);
-    expect(request.headers.has("x-ms-policy-external-evaluations")).toBe(false);
-    expect(next).toHaveBeenCalledTimes(2);
-  });
-
-  it.each([400, 401, 403, 429, 500])(
-    "preserves the original error on acquisition HTTP %s",
-    async (status) => {
+    [200, { result: "Succeeded" }],
+    [200, { result: "Succeeded", token: "" }],
+    [200, { result: "Succeeded", token: "  " }],
+    [200, { result: "Succeeded", token: 123 }],
+    [200, "invalid JSON"],
+    [200, null],
+    [200, [[]]],
+    [400, acquisition()],
+    [401, acquisition()],
+    [403, acquisition()],
+    [429, acquisition()],
+    [500, acquisition()],
+  ])(
+    "does not replay an unsuccessful or malformed acquisition (HTTP %s, %j)",
+    async (status, body) => {
       const request = operation();
-      const original = new RestError("original denial", {
-        response: response(request, 403, challenge()),
+      const original = response(request, 403, challenge());
+      const next = vi.fn<SendRequest>().mockResolvedValueOnce(original);
+      const policy = externalEvaluationPolicy({ acquirePolicyToken: acquirer(body, status) });
+      await expect(policy.sendRequest(request, next)).rejects.toMatchObject({
+        statusCode: 403,
+        response: original,
+        cause: { statusCode: status, details: body },
       });
-      const next = vi
-        .fn<SendRequest>()
-        .mockRejectedValueOnce(original)
-        .mockRejectedValueOnce(
-          new RestError("acquisition failed", {
-            response: response(request, status, acquisition()),
-          }),
-        );
-      await expect(externalEvaluationPolicy().sendRequest(request, next)).rejects.toBe(original);
-      expect(next).toHaveBeenCalledTimes(2);
+      expect(request.headers.has("x-ms-policy-external-evaluations")).toBe(false);
+      expect(next).toHaveBeenCalledOnce();
     },
   );
 
-  it("preserves a returned 403 when acquisition returns a non-success HTTP response", async () => {
+  it("preserves the original error when the acquirer throws a RestError", async () => {
     const request = operation();
-    const original = response(request, 403, challenge());
-    const next = vi
-      .fn<SendRequest>()
-      .mockResolvedValueOnce(original)
-      .mockResolvedValueOnce(response(request, 500, acquisition()));
-    expect(await externalEvaluationPolicy().sendRequest(request, next)).toBe(original);
-    expect(next).toHaveBeenCalledTimes(2);
+    const original = new RestError("original denial", {
+      response: response(request, 403, challenge()),
+    });
+    const next = vi.fn<SendRequest>().mockRejectedValueOnce(original);
+    const failure = new RestError("connection failed", { code: RestError.REQUEST_SEND_ERROR });
+    const acquirePolicyToken = vi.fn<PolicyTokenAcquirer>().mockRejectedValue(failure);
+    await expect(
+      externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(request, next),
+    ).rejects.toBe(original);
+    expect(Reflect.get(original, "cause")).toBe(failure);
+    expect(next).toHaveBeenCalledOnce();
   });
 
   it.each([false, true])("reads parsed RestError.details (wrapped: %s)", async (wrapped) => {
@@ -370,60 +409,29 @@ describe("externalEvaluationPolicy", () => {
     const next = vi
       .fn<SendRequest>()
       .mockRejectedValueOnce(original)
-      .mockResolvedValueOnce(response(request, 200, acquisition()))
       .mockResolvedValueOnce(response(request, 200));
-    expect((await externalEvaluationPolicy().sendRequest(request, next)).status).toBe(200);
-    expect(next).toHaveBeenCalledTimes(3);
+    const policy = externalEvaluationPolicy({ acquirePolicyToken: acquirer() });
+    expect((await policy.sendRequest(request, next)).status).toBe(200);
   });
 
   it("preserves an unrelated RestError by identity", async () => {
     const request = operation();
     const original = new RestError("policy denial", { response: response(request, 403, "{}") });
     const next = vi.fn<SendRequest>().mockRejectedValue(original);
-    await expect(externalEvaluationPolicy().sendRequest(request, next)).rejects.toBe(original);
-    expect(next).toHaveBeenCalledOnce();
+    const policy = externalEvaluationPolicy({ acquirePolicyToken: acquirer() });
+    await expect(policy.sendRequest(request, next)).rejects.toBe(original);
   });
 
-  it("preserves the original response on acquisition transport failure", async () => {
-    const request = operation();
-    const original = response(request, 403, challenge());
-    const next = vi
-      .fn<SendRequest>()
-      .mockResolvedValueOnce(original)
-      .mockRejectedValueOnce(
-        new RestError("connection failed", { code: RestError.REQUEST_SEND_ERROR }),
-      );
-    expect(await externalEvaluationPolicy().sendRequest(request, next)).toBe(original);
-    expect(next).toHaveBeenCalledTimes(2);
-  });
-
-  it("propagates cancellation during acquisition without replay", async () => {
-    const request = operation();
-    const controller = new AbortController();
-    request.abortSignal = controller.signal;
-    const aborted = new AbortError();
-    const next = vi
-      .fn<SendRequest>()
-      .mockResolvedValueOnce(response(request, 403, challenge()))
-      .mockImplementationOnce(async (acquireRequest) => {
-        expect(acquireRequest.abortSignal).toBe(controller.signal);
-        controller.abort();
-        throw aborted;
-      });
-    await expect(externalEvaluationPolicy().sendRequest(request, next)).rejects.toBe(aborted);
-    expect(next).toHaveBeenCalledTimes(2);
-  });
-
-  it("propagates non-RestError failures", async () => {
-    const request = operation();
-    const failure = new Error("transport failed");
-    const next = vi.fn<SendRequest>().mockRejectedValue(failure);
-    await expect(externalEvaluationPolicy().sendRequest(request, next)).rejects.toBe(failure);
-    next
-      .mockReset()
-      .mockResolvedValueOnce(response(request, 403, challenge()))
-      .mockRejectedValueOnce(failure);
-    await expect(externalEvaluationPolicy().sendRequest(request, next)).rejects.toBe(failure);
+  it("propagates cancellation and other non-RestError acquisition failures", async () => {
+    for (const failure of [new AbortError(), new Error("unexpected")]) {
+      const request = operation();
+      const next = vi.fn<SendRequest>().mockResolvedValueOnce(response(request, 403, challenge()));
+      const acquirePolicyToken = vi.fn<PolicyTokenAcquirer>().mockRejectedValue(failure);
+      await expect(
+        externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(request, next),
+      ).rejects.toBe(failure);
+      expect(next).toHaveBeenCalledOnce();
+    }
   });
 
   it.each([false, true])(
@@ -432,18 +440,18 @@ describe("externalEvaluationPolicy", () => {
       const request = operation();
       const replay = response(request, 403, challenge());
       const error = new RestError("replay denied", { response: replay });
-      const next = vi
-        .fn<SendRequest>()
-        .mockResolvedValueOnce(response(request, 403, challenge()))
-        .mockResolvedValueOnce(response(request, 200, acquisition()));
+      const acquirePolicyToken = acquirer();
+      const next = vi.fn<SendRequest>().mockResolvedValueOnce(response(request, 403, challenge()));
+      const policy = externalEvaluationPolicy({ acquirePolicyToken });
       if (throws) {
         next.mockRejectedValueOnce(error);
-        await expect(externalEvaluationPolicy().sendRequest(request, next)).rejects.toBe(error);
+        await expect(policy.sendRequest(request, next)).rejects.toBe(error);
       } else {
         next.mockResolvedValueOnce(replay);
-        expect(await externalEvaluationPolicy().sendRequest(request, next)).toBe(replay);
+        expect(await policy.sendRequest(request, next)).toBe(replay);
       }
-      expect(next).toHaveBeenCalledTimes(3);
+      expect(next).toHaveBeenCalledTimes(2);
+      expect(acquirePolicyToken).toHaveBeenCalledOnce();
     },
   );
 
@@ -453,11 +461,11 @@ describe("externalEvaluationPolicy", () => {
       error: {
         code: "RequestDisallowedByPolicy",
         additionalInfo: [
-          { info: { evaluationDetails: { missingPolicyTokenDetails: [{}] } } },
+          { info: { evaluationDetails: { missingPolicyTokenDetails: [{ shouldDeny: true }] } } },
           {
             info: {
               evaluationDetails: {
-                missingPolicyTokenDetails: [{ isChangeReferenceRequired: true }],
+                missingPolicyTokenDetails: [{ shouldDeny: true, isChangeReferenceRequired: true }],
               },
             },
           },
@@ -466,8 +474,11 @@ describe("externalEvaluationPolicy", () => {
     };
     const original = response(request, 403, body);
     const next = vi.fn<SendRequest>().mockResolvedValue(original);
-    expect(await externalEvaluationPolicy().sendRequest(request, next)).toBe(original);
-    expect(next).toHaveBeenCalledOnce();
+    const acquirePolicyToken = acquirer();
+    expect(await externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(request, next)).toBe(
+      original,
+    );
+    expect(acquirePolicyToken).not.toHaveBeenCalled();
   });
 
   it("logs safe diagnostics without payloads or tokens", async () => {
@@ -476,12 +487,16 @@ describe("externalEvaluationPolicy", () => {
     const info = vi.spyOn(logger, "info");
     try {
       const request = operation();
-      await externalEvaluationPolicy({ logger }).sendRequest(request, successfulFlow(request));
-      const next = vi
-        .fn<SendRequest>()
-        .mockResolvedValueOnce(response(request, 403, challenge()))
-        .mockResolvedValueOnce(response(request, 500, acquisition()));
-      await externalEvaluationPolicy({ logger }).sendRequest(request, next);
+      await externalEvaluationPolicy({ logger, acquirePolicyToken: acquirer() }).sendRequest(
+        request,
+        deniedThenOk(request),
+      );
+      await expect(
+        externalEvaluationPolicy({
+          logger,
+          acquirePolicyToken: acquirer(acquisition(), 500),
+        }).sendRequest(request, deniedThenOk(request)),
+      ).rejects.toMatchObject({ statusCode: 403 });
       expect(info).toHaveBeenCalledOnce();
       expect(warning).toHaveBeenCalledOnce();
       const logs = JSON.stringify([warning.mock.calls, info.mock.calls]);
@@ -495,9 +510,9 @@ describe("externalEvaluationPolicy", () => {
   });
 });
 
-describe("External Evaluation ARM integration fixture", () => {
+describe("External Evaluation pipeline integration", () => {
   it.each([undefined, "Sign"] as const)(
-    "runs after serialization, before bearer (phase: %s) and outside standard retry",
+    "runs after serialization and before bearer (phase: %s)",
     async (phase) => {
       const pipeline = createPipelineFromOptions({});
       pipeline.addPolicy(
@@ -521,7 +536,8 @@ describe("External Evaluation ARM integration fixture", () => {
         }),
         { phase },
       );
-      pipeline.addPolicy(externalEvaluationPolicy(), {
+      const acquirePolicyToken = acquirer();
+      pipeline.addPolicy(externalEvaluationPolicy({ acquirePolicyToken }), {
         beforePolicies: [bearerTokenAuthenticationPolicyName],
       });
       const order = pipeline.getOrderedPolicies().map((policy) => policy.name);
@@ -546,88 +562,20 @@ describe("External Evaluation ARM integration fixture", () => {
           body: sent.body,
           token: sent.headers.get("x-ms-policy-external-evaluations"),
         });
-        switch (calls.length) {
-          case 1:
-            return response(sent, 403, challenge());
-          case 2:
-            expect(sent.headers.has("x-ms-policy-external-evaluations")).toBe(false);
-            return response(sent, 200, acquisition());
-          case 3:
-            return response(sent, 200, { name: "widget" });
-          default:
-            throw new Error("Unexpected request");
-        }
+        return calls.length === 1 ? response(sent, 403, challenge()) : response(sent, 200);
       });
       expect((await pipeline.sendRequest({ sendRequest }, request)).status).toBe(200);
-      expect(calls).toHaveLength(3);
+      expect(calls).toHaveLength(2);
       expect(calls[0]).toEqual({
         url: operationUrl,
         method: "PUT",
         body: serializedBody,
         token: undefined,
       });
-      expect(calls[1].body).toContain(`"content":${serializedBody}`);
-      expect(calls[2]).toEqual({ ...calls[0], token: policyToken });
+      expect(acquirePolicyToken.mock.calls[0][0].body).toContain(`"content":${serializedBody}`);
+      expect(calls[1]).toEqual({ ...calls[0], token: policyToken });
     },
   );
-
-  it("preserves standard transient retries for the operation, acquisition and replay", async () => {
-    const pipeline = createEmptyPipeline();
-    pipeline.addPolicy(externalEvaluationPolicy());
-    pipeline.addPolicy(defaultRetryPolicy({ maxRetries: 1, retryDelayInMs: 1 }), {
-      phase: "Retry",
-    });
-    const request = operation();
-    const next = vi.fn<SendRequest>();
-    for (const [status, body] of [
-      [503, {}],
-      [403, challenge()],
-      [503, {}],
-      [200, acquisition()],
-      [503, {}],
-      [200, {}],
-    ] as const) {
-      next.mockImplementationOnce(async (sent) => response(sent, status, body));
-    }
-    expect((await pipeline.sendRequest({ sendRequest: next }, request)).status).toBe(200);
-    expect(next).toHaveBeenCalledTimes(6);
-  });
-
-  it("allows acquisition to complete a bearer CAE challenge", async () => {
-    const pipeline = createEmptyPipeline();
-    const getToken = vi.fn().mockResolvedValue({
-      token: "access-token",
-      expiresOnTimestamp: Date.now() + 3_600_000,
-    });
-    pipeline.addPolicy(
-      bearerTokenAuthenticationPolicy({
-        scopes: "https://management.azure.com/.default",
-        credential: { getToken },
-      }),
-      { phase: "Sign" },
-    );
-    pipeline.addPolicy(externalEvaluationPolicy(), {
-      beforePolicies: [bearerTokenAuthenticationPolicyName],
-    });
-    const request = operation();
-    const next = vi
-      .fn<SendRequest>()
-      .mockResolvedValueOnce(response(request, 403, challenge()))
-      .mockImplementationOnce(async (sent) => ({
-        ...response(sent, 401),
-        headers: createHttpHeaders({
-          "WWW-Authenticate": 'Bearer error="insufficient_claims", claims="e30="',
-        }),
-      }))
-      .mockImplementationOnce(async (sent) => response(sent, 200, acquisition()))
-      .mockImplementationOnce(async (sent) => response(sent, 200));
-    expect((await pipeline.sendRequest({ sendRequest: next }, request)).status).toBe(200);
-    expect(next).toHaveBeenCalledTimes(4);
-    expect(getToken).toHaveBeenCalledWith(
-      ["https://management.azure.com/.default"],
-      expect.objectContaining({ enableCae: true, claims: "{}" }),
-    );
-  });
 
   it("does not enable External Evaluation for ordinary pipelines", () => {
     expect(
@@ -643,16 +591,15 @@ describe("External Evaluation ARM integration fixture", () => {
     logger.enabled = true;
     const log = vi.spyOn(logger, "log").mockImplementation(() => {});
     try {
-      pipeline.addPolicy(externalEvaluationPolicy());
+      pipeline.addPolicy(externalEvaluationPolicy({ acquirePolicyToken: acquirer() }));
       pipeline.addPolicy(logPolicy({ logger }));
       const request = operation();
       request.headers.set("Authorization", "Bearer access-token");
-      await pipeline.sendRequest({ sendRequest: successfulFlow(request) }, request);
+      await pipeline.sendRequest({ sendRequest: deniedThenOk(request) }, request);
       expect(log).toHaveBeenCalled();
       const logs = JSON.stringify(log.mock.calls);
       expect(logs).not.toContain(policyToken);
       expect(logs).not.toContain("access-token");
-      expect(logs).not.toContain("opaque-policy-token");
       expect(logs).not.toContain("count");
     } finally {
       log.mockRestore();

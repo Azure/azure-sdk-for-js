@@ -112,6 +112,9 @@ export {
   externalEvaluationPolicy,
   externalEvaluationPolicyName,
   type ExternalEvaluationPolicyOptions,
+  type PolicyTokenAcquirer,
+  type PolicyTokenAcquisitionRequest,
+  type PolicyTokenAcquisitionResponse,
 } from "./policies/externalEvaluationPolicy.js";
 export { ndJsonPolicy, ndJsonPolicyName } from "./policies/ndJsonPolicy.js";
 export {

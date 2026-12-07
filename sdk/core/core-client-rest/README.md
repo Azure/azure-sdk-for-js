@@ -61,6 +61,13 @@ authentication and is enabled by default for marked ARM clients.
 using `ClientOptions` and must not set the ARM marker. A caller-supplied pipeline
 is used as-is and does not receive the policy automatically.
 
+Token acquisition uses an internal, hand-written Policy client on a clone of the
+resource client's pipeline, with External Evaluation removed to prevent recursion.
+Cloning at acquisition time preserves policies added after client construction,
+including custom policies, authentication, and retries, and uses the same HTTP client.
+The acquisition route follows the original operation's resource-group, subscription,
+or management-group scope using API version `2026-07-01`.
+
 ## Next steps
 
 You can build and run the tests locally by executing `npm run test`. Explore the `test` folder to see advanced usage and behavior of the public classes.

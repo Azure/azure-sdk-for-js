@@ -155,14 +155,14 @@ export interface ExponentialRetryPolicyOptions {
 }
 
 // @public
-export function externalEvaluationPolicy(options?: ExternalEvaluationPolicyOptions): PipelinePolicy;
+export function externalEvaluationPolicy(options: ExternalEvaluationPolicyOptions): PipelinePolicy;
 
 // @public
 export const externalEvaluationPolicyName = "externalEvaluationPolicy";
 
 // @public
 export interface ExternalEvaluationPolicyOptions {
-    apiVersion?: string;
+    acquirePolicyToken: PolicyTokenAcquirer;
     logger?: AzureLogger;
 }
 
@@ -348,6 +348,24 @@ export interface PipelineRetryOptions {
     maxRetries?: number;
     maxRetryDelayInMs?: number;
     retryDelayInMs?: number;
+}
+
+// @public
+export type PolicyTokenAcquirer = (request: PolicyTokenAcquisitionRequest) => Promise<PolicyTokenAcquisitionResponse>;
+
+// @public
+export interface PolicyTokenAcquisitionRequest {
+    abortSignal?: AbortSignalLike;
+    body: string;
+    endpoint: string;
+    scope: string;
+    tracingOptions?: OperationTracingOptions;
+}
+
+// @public
+export interface PolicyTokenAcquisitionResponse {
+    body: unknown;
+    status: number;
 }
 
 // @public

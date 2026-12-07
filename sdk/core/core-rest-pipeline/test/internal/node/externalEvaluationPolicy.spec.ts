@@ -27,29 +27,32 @@ describe("externalEvaluationPolicy response disposal", () => {
         bodyAsText: JSON.stringify({
           error: {
             code: "RequestDisallowedByPolicy",
-            additionalInfo: [{ info: { evaluationDetails: { missingPolicyTokenDetails: {} } } }],
+            additionalInfo: [
+              { info: { evaluationDetails: { missingPolicyTokenDetails: { shouldDeny: true } } } },
+            ],
           },
         }),
       };
       const next = vi
         .fn<SendRequest>()
         .mockResolvedValueOnce(original)
-        .mockResolvedValueOnce({
-          request,
-          status: 200,
-          headers: createHttpHeaders(),
-          bodyAsText: JSON.stringify(
-            succeeds ? { result: "Succeeded", token: "PoP test-token" } : {},
-          ),
-        })
         .mockImplementationOnce(async (replay) => {
           expect(stream.destroyed).toBe(true);
           return { request: replay, status: 200, headers: createHttpHeaders() };
         });
       try {
-        await externalEvaluationPolicy().sendRequest(request, next);
+        const acquirePolicyToken = vi.fn().mockResolvedValue({
+          status: 200,
+          body: succeeds ? { result: "Succeeded", token: "PoP test-token" } : {},
+        });
+        const result = externalEvaluationPolicy({ acquirePolicyToken }).sendRequest(request, next);
+        if (succeeds) {
+          await result;
+        } else {
+          await expect(result).rejects.toMatchObject({ statusCode: 403, response: original });
+        }
         expect(stream.destroyed).toBe(succeeds);
-        expect(next).toHaveBeenCalledTimes(succeeds ? 3 : 2);
+        expect(next).toHaveBeenCalledTimes(succeeds ? 2 : 1);
       } finally {
         stream.destroy();
       }

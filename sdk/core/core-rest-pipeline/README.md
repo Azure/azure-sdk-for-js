@@ -166,36 +166,69 @@ Examples can be found in the `samples` folder.
 ### ARM External Evaluation prototype
 
 `externalEvaluationPolicy` is an opt-in prototype for authenticated ARM clients.
-Install it on an existing client's pipeline before bearer authentication:
+It does not acquire the policy token through its own pipeline. Instead, the caller supplies
+`acquirePolicyToken`, which should send the request with the client's policies minus
+`externalEvaluationPolicy` to prevent recursion. ARM clients built with
+`@azure-rest/core-client` wire this up automatically. To install it manually before bearer
+authentication:
 
 ```ts snippet:ReadmeSampleExternalEvaluation
 import {
   Pipeline,
+  HttpClient,
   externalEvaluationPolicy,
+  externalEvaluationPolicyName,
+  createPipelineRequest,
+  createHttpHeaders,
   bearerTokenAuthenticationPolicyName,
 } from "@azure/core-rest-pipeline";
 
-function enableExternalEvaluation(client: { pipeline: Pipeline }): void {
-  client.pipeline.addPolicy(externalEvaluationPolicy(), {
+function enableExternalEvaluation(
+  client: {
+    pipeline: Pipeline;
+  },
+  httpClient: HttpClient,
+): void {
+  const policy = externalEvaluationPolicy({
+    async acquirePolicyToken({ endpoint, scope, body, abortSignal }) {
+      // Reuse the client's policies, minus External Evaluation to prevent recursion.
+      const policyPipeline = client.pipeline.clone();
+      policyPipeline.removePolicy({ name: externalEvaluationPolicyName });
+      const request = createPipelineRequest({
+        url: `${endpoint}${scope}/providers/Microsoft.Authorization/acquirePolicyToken?api-version=2026-07-01`,
+        method: "POST",
+        headers: createHttpHeaders({ "Content-Type": "application/json" }),
+        body,
+        abortSignal,
+      });
+      const response = await policyPipeline.sendRequest(httpClient, request);
+      return { status: response.status, body: JSON.parse(response.bodyAsText ?? "null") };
+    },
+  });
+  client.pipeline.addPolicy(policy, {
     beforePolicies: [bearerTokenAuthenticationPolicyName],
   });
 }
 ```
 
-The policy handles a subscription-scoped `PUT`, `PATCH`, `POST`, or `DELETE` rejected
-with `403 RequestDisallowedByPolicy` and `missingPolicyTokenDetails`. It calls
-`acquirePolicyToken` on the original ARM origin, using API version `2025-11-01`
-(overridable through `apiVersion`), and replays the operation once if acquisition
-succeeds with a usable token and no `Deny` or `Error` verdict. Bearer authentication,
-CAE challenges, and standard transient retries continue to apply.
+The policy handles a `PUT`, `PATCH`, `POST`, or `DELETE` rejected with
+`403 RequestDisallowedByPolicy` only when every policy violation has
+`missingPolicyTokenDetails.shouldDeny === true`. Acquisition uses the original ARM
+origin and the original operation's resource-group, subscription, or management-group
+scope (including management-group extension resources and actions). The example uses
+API version `2026-07-01`, which includes the resource-group acquisition route.
+The operation is replayed once only after a successful acquisition response containing
+a non-empty token. Bearer authentication, CAE challenges, and standard transient
+retries continue to apply.
 
 Only bodyless operations and serialized JSON strings are supported. The exact
 serialized JSON is embedded in the acquisition request and preserved for replay;
 the service's `contentHash` canonicalization contract still needs confirmation
-before production enablement. Management-group operations, non-JSON or streaming
+before production enablement. Non-JSON or streaming
 bodies, multipart/form data, `changeReference`, token caching, and special
 `retryAfter` handling are not supported. An unsuccessful acquisition preserves the
-original 403 response or error and emits a diagnostic without sensitive data.
+original 403 as the primary error, attaches acquisition details through its `cause`,
+and emits a diagnostic without sensitive data.
 Cancellation is propagated instead of being replaced with the original 403.
 
 This policy is not installed by `createPipelineFromOptions` and does not change

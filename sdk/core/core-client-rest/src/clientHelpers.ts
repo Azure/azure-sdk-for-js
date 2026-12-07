@@ -14,6 +14,7 @@ import { isTokenCredential } from "@azure/core-auth";
 import type { ClientOptions } from "./common.js";
 import { apiVersionPolicy } from "./apiVersionPolicy.js";
 import { keyCredentialAuthenticationPolicy } from "./keyCredentialAuthenticationPolicy.js";
+import { createPolicyTokenAcquirer } from "./policyTokenClient.js";
 
 /**
  * Optional parameters for adding a credential policy to the pipeline.
@@ -79,7 +80,11 @@ export function createDefaultPipeline(
     !options.internal.arm.disableExternalEvaluation &&
     isTokenCredential(credential)
   ) {
-    pipeline.addPolicy(externalEvaluationPolicy(), {
+    const acquirePolicyToken = createPolicyTokenAcquirer({
+      pipeline,
+      httpClient: options.httpClient,
+    });
+    pipeline.addPolicy(externalEvaluationPolicy({ acquirePolicyToken }), {
       beforePolicies: [bearerTokenAuthenticationPolicyName],
     });
   }

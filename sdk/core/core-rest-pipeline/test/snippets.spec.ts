@@ -12,13 +12,35 @@ import {
   SendRequest,
   Pipeline,
   externalEvaluationPolicy,
+  externalEvaluationPolicyName,
   bearerTokenAuthenticationPolicyName,
+  createHttpHeaders,
+  createPipelineRequest,
 } from "../src/index.js";
 
 describe("snippets", () => {
   it("ReadmeSampleExternalEvaluation", () => {
-    function enableExternalEvaluation(client: { pipeline: Pipeline }): void {
-      client.pipeline.addPolicy(externalEvaluationPolicy(), {
+    function enableExternalEvaluation(
+      client: { pipeline: Pipeline },
+      httpClient: HttpClient,
+    ): void {
+      const policy = externalEvaluationPolicy({
+        async acquirePolicyToken({ endpoint, scope, body, abortSignal }) {
+          // Reuse the client's policies, minus External Evaluation to prevent recursion.
+          const policyPipeline = client.pipeline.clone();
+          policyPipeline.removePolicy({ name: externalEvaluationPolicyName });
+          const request = createPipelineRequest({
+            url: `${endpoint}${scope}/providers/Microsoft.Authorization/acquirePolicyToken?api-version=2026-07-01`,
+            method: "POST",
+            headers: createHttpHeaders({ "Content-Type": "application/json" }),
+            body,
+            abortSignal,
+          });
+          const response = await policyPipeline.sendRequest(httpClient, request);
+          return { status: response.status, body: JSON.parse(response.bodyAsText ?? "null") };
+        },
+      });
+      client.pipeline.addPolicy(policy, {
         beforePolicies: [bearerTokenAuthenticationPolicyName],
       });
     }

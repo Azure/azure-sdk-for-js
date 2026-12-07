@@ -1,10 +1,12 @@
 # Release History
 
-## 1.25.1 (Unreleased)
+## 1.26.0 (Unreleased)
 
 ### Features Added
 
-- Added the opt-in `externalEvaluationPolicy` prototype for subscription-scoped ARM operations to acquire a policy token after an actionable policy denial and replay the exact serialized request once. See [Azure/azure-sdk#10081](https://github.com/Azure/azure-sdk/issues/10081).
+- Added the opt-in `externalEvaluationPolicy` prototype for subscription-, resource-group-, and management-group-scoped ARM operations to acquire a policy token through a caller-supplied `acquirePolicyToken` function after an actionable policy denial and replay the exact serialized request once. Acquisition requires every violation's `shouldDeny` flag, and failures retain acquisition details in the original 403's error chain. See [Azure/azure-sdk#10081](https://github.com/Azure/azure-sdk/issues/10081).
+
+## 1.25.1 (Unreleased)
 
 ### Bugs Fixed
 

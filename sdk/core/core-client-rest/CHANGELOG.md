@@ -4,7 +4,7 @@
 
 ### Features Added
 
-- Added `ArmClientOptions` and ARM-only default pipeline support for the External Evaluation policy, with a `disableExternalEvaluation` opt-out. [#40611](https://github.com/Azure/azure-sdk-for-js/pull/40611)
+- Added `ArmClientOptions` and ARM-only default pipeline support for the External Evaluation policy, with a `disableExternalEvaluation` opt-out and an internal Policy client that acquires tokens using the resource client's policies without recursion. [#40611](https://github.com/Azure/azure-sdk-for-js/pull/40611)
 
 ## 2.9.0 (2026-09-03)
 
