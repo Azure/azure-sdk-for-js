@@ -7,7 +7,7 @@ import path from "node:path";
 import type { DiagLogger } from "@opentelemetry/api";
 import {
   getLogDirectory,
-  isLogFile,
+  isSafeLogFile,
   openExistingLogFile,
   openLogFileForAppend,
 } from "./diagnosticLogFile.js";
@@ -227,7 +227,8 @@ export class DiagFileConsoleLogger implements DiagLogger {
       const files: string[] = [];
       for (const name of await readdir(directory)) {
         if (/^\d+\.applicationinsights\.log$/.test(name)) {
-          if (isLogFile(await lstat(path.join(directory, name), { bigint: true }))) {
+          const filename = path.join(directory, name);
+          if (await isSafeLogFile(filename, await lstat(filename, { bigint: true }))) {
             files.push(name);
           } else {
             this._writeToConsole(this._TAG, `Skipping unsafe diagnostic log backup: ${name}`);

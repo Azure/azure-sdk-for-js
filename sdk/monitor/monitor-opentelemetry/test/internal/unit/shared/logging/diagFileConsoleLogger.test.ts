@@ -1,6 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { execFile } from "@azure/core-process";
 import {
   chmod,
   link,
@@ -148,6 +149,32 @@ describe("DiagFileConsoleLogger", () => {
     );
     expect(await readFile(other, "utf8")).toBe("other");
   });
+
+  it.runIf(process.platform === "darwin").each(["ancestor", "directory", "file"])(
+    "checks macOS ACLs on the %s even when its mode is private",
+    async (target) => {
+      await mkdir(directory, { mode: 0o700 });
+      const active = path.join(directory, filename);
+      await writeFile(active, "", { mode: 0o600 });
+      const entry = target === "file" ? active : target === "directory" ? directory : fixture;
+      const right = target === "file" ? "append" : "delete_child";
+      const sink = configure("file");
+      await execFile("/bin/chmod", ["+a", `user:${os.userInfo().username} allow ${right}`, entry]);
+      await logger.logMessage("owner only");
+      expect(sink).not.toHaveBeenCalled();
+      expect(await readFile(active, "utf8")).toBe("owner only\r\n");
+
+      await execFile("/bin/chmod", ["+a", `group:everyone allow ${right}`, entry]);
+      expect((await lstat(entry)).mode & 0o022).toBe(0);
+      await logger.logMessage("console only");
+      expect(sink.mock.calls.filter(([arg]) => arg === "console only")).toHaveLength(1);
+      expect(sink).toHaveBeenCalledWith(
+        "DiagFileConsoleLogger:",
+        expect.stringContaining("Unsafe diagnostic log"),
+      );
+      expect(await readFile(active, "utf8")).toBe("owner only\r\n");
+    },
+  );
 
   it.runIf(unix).each(["shared", "symlink"])("rejects a %s log directory", async (kind) => {
     const sink = configure("file");

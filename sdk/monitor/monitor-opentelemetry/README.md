@@ -639,7 +639,7 @@ useAzureMonitor();
 
 Diagnostics go to the console by default. Set `APPLICATIONINSIGHTS_LOG_DESTINATION` to `file` or `file+console` to write `applicationinsights.log` in the `appInsights-node` subdirectory of the system temp directory. Set `APPLICATIONINSIGHTS_LOGDIR` to use a different directory.
 
-On Unix, use a directory owned by the account running the application. Neither the directory nor its log files may be writable by other users. Parent directories must also prevent other users from replacing the log directory; a system temp directory with the sticky bit set is supported. On Windows, use ACLs to restrict the directory and its parents. If a file cannot be safely written or rotated, the logger reports the error and the diagnostic on the console.
+On Unix, use a directory owned by the account running the application. Neither the directory nor its log files may be writable by other users. Parent directories must also prevent other users from replacing the log directory. A system temp directory with the sticky bit set is supported. On macOS, any ACL on these paths must reserve write and permission-changing rights for the owner. On Windows, use ACLs to restrict the directory and its parents. If a file cannot be safely written or rotated, the logger reports the error and the diagnostic on the console.
 
 ## Examples
 
