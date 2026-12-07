@@ -11,8 +11,10 @@ import type {
 } from "../../src/index.js";
 import {
   bearerTokenAuthenticationPolicy,
+  createEmptyPipeline,
   createHttpHeaders,
   createPipelineRequest,
+  redirectPolicy,
   RestError,
 } from "../../src/index.js";
 import { describe, it, assert, expect, vi, beforeEach, afterEach } from "vitest";
@@ -528,6 +530,181 @@ describe("BearerTokenAuthenticationPolicy", function () {
       challenge: `Bearer authorization_uri="https://login.windows.net/", error="invalid_token"`,
       expectedClaims: `Bearer authorization_uri="https://login.windows.net/", error="invalid_token"`,
     };
+
+    describe.each([
+      { name: "CAE", challenge: standardCAEChallenge.challenge },
+      { name: "custom", challenge: standardNonCAEChallenge.challenge },
+    ])("$name challenges after redirects", ({ name, challenge }) => {
+      it.each([
+        { target: "https://other.example.com/redirected", authorize: false, throwError: false },
+        { target: "https://example.com:8443/redirected", authorize: false, throwError: false },
+        { target: "http://example.com/redirected", authorize: false, throwError: false },
+        { target: "https://example.com/redirected", authorize: true, throwError: false },
+        { target: "https://EXAMPLE.com:443/redirected", authorize: true, throwError: false },
+        { target: "https://other.example.com/redirected", authorize: false, throwError: true },
+      ])(
+        "redirect to $target (authorize: $authorize, RestError: $throwError)",
+        async ({ target, authorize, throwError }) => {
+          const getToken = vi.fn<TokenCredential["getToken"]>().mockResolvedValue({
+            token: "test-token",
+            expiresOnTimestamp: Date.now() + 60 * 60 * 1000,
+          });
+          const authorizeRequestOnChallenge = vi.fn(
+            async ({ request }: AuthorizeRequestOnChallengeOptions) => {
+              request.headers.set("Authorization", "Bearer challenge-token");
+              return true;
+            },
+          );
+          const pipeline = createEmptyPipeline();
+          pipeline.addPolicy(
+            bearerTokenAuthenticationPolicy({
+              credential: { getToken },
+              scopes: ["test-scope"],
+              challengeCallbacks: { authorizeRequestOnChallenge },
+            }),
+          );
+          pipeline.addPolicy(redirectPolicy({ allowCrossOriginRedirects: true }));
+
+          const request = defaultRequest();
+          const challengeResponse: PipelineResponse = {
+            request,
+            status: 401,
+            headers: createHttpHeaders({ "WWW-Authenticate": challenge }),
+          };
+          const error = new RestError("Unauthorized", {
+            statusCode: 401,
+            response: challengeResponse,
+          });
+          const successResponse: PipelineResponse = {
+            request,
+            status: 200,
+            headers: createHttpHeaders(),
+          };
+          const responses: PipelineResponse[] = [
+            {
+              request,
+              status: 307,
+              headers: createHttpHeaders({ location: target }),
+            },
+            challengeResponse,
+            successResponse,
+          ];
+          const authorizationHeaders: (string | undefined)[] = [];
+          const sendRequest = vi.fn<SendRequest>(async (req) => {
+            authorizationHeaders.push(req.headers.get("Authorization"));
+            const response = responses.shift()!;
+            if (throwError && response === challengeResponse) {
+              throw error;
+            }
+            return response;
+          });
+
+          const result = pipeline.sendRequest({ sendRequest }, request);
+          if (throwError) {
+            await expect(result).rejects.toBe(error);
+          } else {
+            expect(await result).toBe(authorize ? successResponse : challengeResponse);
+          }
+
+          expect(request.url).toBe(new URL(target).href);
+          expect(authorizationHeaders).toEqual(
+            authorize
+              ? [
+                  "Bearer test-token",
+                  undefined,
+                  name === "CAE" ? "Bearer test-token" : "Bearer challenge-token",
+                ]
+              : ["Bearer test-token", undefined],
+          );
+          expect(getToken).toHaveBeenCalledTimes(authorize && name === "CAE" ? 2 : 1);
+          expect(authorizeRequestOnChallenge).toHaveBeenCalledTimes(
+            authorize && name === "custom" ? 1 : 0,
+          );
+        },
+      );
+    });
+
+    it.each([
+      { target: "https://other.example.com/redirected", authorize: false, throwError: false },
+      { target: "https://example.com/redirected", authorize: true, throwError: false },
+      { target: "https://other.example.com/redirected", authorize: false, throwError: true },
+    ])(
+      "handles a redirect to $target between custom and CAE challenges (authorize: $authorize, RestError: $throwError)",
+      async ({ target, authorize, throwError }) => {
+        const getToken = vi.fn<TokenCredential["getToken"]>().mockResolvedValue({
+          token: "test-token",
+          expiresOnTimestamp: Date.now() + 60 * 60 * 1000,
+        });
+        const authorizeRequestOnChallenge = vi.fn(
+          async ({ request }: AuthorizeRequestOnChallengeOptions) => {
+            request.headers.set("Authorization", "Bearer challenge-token");
+            return true;
+          },
+        );
+        const pipeline = createEmptyPipeline();
+        pipeline.addPolicy(
+          bearerTokenAuthenticationPolicy({
+            credential: { getToken },
+            scopes: ["test-scope"],
+            challengeCallbacks: { authorizeRequestOnChallenge },
+          }),
+        );
+        pipeline.addPolicy(redirectPolicy({ allowCrossOriginRedirects: true }));
+
+        const request = defaultRequest();
+        const challengeResponse: PipelineResponse = {
+          request,
+          status: 401,
+          headers: createHttpHeaders({ "WWW-Authenticate": standardCAEChallenge.challenge }),
+        };
+        const error = new RestError("Unauthorized", {
+          statusCode: 401,
+          response: challengeResponse,
+        });
+        const successResponse: PipelineResponse = {
+          request,
+          status: 200,
+          headers: createHttpHeaders(),
+        };
+        const responses: PipelineResponse[] = [
+          {
+            request,
+            status: 401,
+            headers: createHttpHeaders({ "WWW-Authenticate": standardNonCAEChallenge.challenge }),
+          },
+          {
+            request,
+            status: 307,
+            headers: createHttpHeaders({ location: target }),
+          },
+          challengeResponse,
+          successResponse,
+        ];
+        const authorizationHeaders: (string | undefined)[] = [];
+        const sendRequest = vi.fn<SendRequest>(async (req) => {
+          authorizationHeaders.push(req.headers.get("Authorization"));
+          const response = responses.shift()!;
+          if (throwError && response === challengeResponse) {
+            throw error;
+          }
+          return response;
+        });
+
+        const result = pipeline.sendRequest({ sendRequest }, request);
+        if (throwError) {
+          await expect(result).rejects.toBe(error);
+        } else {
+          expect(await result).toBe(authorize ? successResponse : challengeResponse);
+        }
+        expect(authorizationHeaders).toEqual(
+          authorize
+            ? ["Bearer test-token", "Bearer challenge-token", undefined, "Bearer test-token"]
+            : ["Bearer test-token", "Bearer challenge-token", undefined],
+        );
+        expect(getToken).toHaveBeenCalledTimes(authorize ? 2 : 1);
+        expect(authorizeRequestOnChallenge).toHaveBeenCalledOnce();
+      },
+    );
 
     it("ChallengeCallbacks are able to access class fields", async function () {
       const policy = bearerTokenAuthenticationPolicy({
