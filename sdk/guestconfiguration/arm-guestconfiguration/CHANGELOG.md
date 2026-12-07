@@ -7,6 +7,7 @@
   - Added read-only inventory operation groups for Azure virtual machines and Azure Arc machines: `virtualMachineInventoryApplications`, `virtualMachineInventoryCertificates`, `virtualMachineInventoryDeviceInfos`, `virtualMachineInventoryFirmwareResources`, `virtualMachineInventoryGroups`, `virtualMachineInventoryServices`, `virtualMachineInventoryUsers`, `virtualMachineInventoryWindowsRoles`, and the matching `arcMachineInventory*` groups, each with `list` and `get`
   - Added `Inventory*` models (`InventoryApplication`, `InventoryCertificate`, `InventoryDeviceInfo`, `InventoryFirmwareResource`, `InventoryGroup`, `InventoryService`, `InventoryUser`, `InventoryWindowsRole`) with their properties and list result types
   - Added the `2026-03-19-preview` service API version
+  - Renamed the service-specific `ProxyResource` model to `GuestConfigurationResourceData`; `ProxyResource` is now the shared ARM proxy resource type
     
 ## 1.0.0 (2026-07-16)
 

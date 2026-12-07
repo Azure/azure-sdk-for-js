@@ -228,7 +228,7 @@ export interface ErrorResponse {
 }
 
 // @public
-export interface GuestConfigurationAssignment extends ProxyResource {
+export interface GuestConfigurationAssignment extends GuestConfigurationResourceData {
     properties?: GuestConfigurationAssignmentProperties;
     readonly systemData?: SystemData;
 }
@@ -492,7 +492,15 @@ export interface GuestConfigurationNavigation {
 }
 
 // @public
-export interface InventoryApplication extends ProxyResource_1 {
+export interface GuestConfigurationResourceData {
+    readonly id?: string;
+    location?: string;
+    name: string;
+    readonly type?: string;
+}
+
+// @public
+export interface InventoryApplication extends ProxyResource {
     properties?: InventoryApplicationProperties;
 }
 
@@ -516,7 +524,7 @@ export interface InventoryApplicationProperties {
 }
 
 // @public
-export interface InventoryCertificate extends ProxyResource_1 {
+export interface InventoryCertificate extends ProxyResource {
     properties?: InventoryCertificateProperties;
 }
 
@@ -538,7 +546,7 @@ export interface InventoryCertificateProperties {
 }
 
 // @public
-export interface InventoryDeviceInfo extends ProxyResource_1 {
+export interface InventoryDeviceInfo extends ProxyResource {
     properties?: InventoryDeviceInfoProperties;
 }
 
@@ -552,7 +560,7 @@ export interface InventoryDeviceInfoProperties {
 }
 
 // @public
-export interface InventoryFirmwareResource extends ProxyResource_1 {
+export interface InventoryFirmwareResource extends ProxyResource {
     properties?: InventoryFirmwareResourceProperties;
 }
 
@@ -563,7 +571,7 @@ export interface InventoryFirmwareResourceProperties {
 }
 
 // @public
-export interface InventoryGroup extends ProxyResource_1 {
+export interface InventoryGroup extends ProxyResource {
     properties?: InventoryGroupProperties;
 }
 
@@ -577,7 +585,7 @@ export interface InventoryGroupProperties {
 }
 
 // @public
-export interface InventoryService extends ProxyResource_1 {
+export interface InventoryService extends ProxyResource {
     properties?: InventoryServiceProperties;
 }
 
@@ -604,7 +612,7 @@ export interface InventoryServiceProperties {
 }
 
 // @public
-export interface InventoryUser extends ProxyResource_1 {
+export interface InventoryUser extends ProxyResource {
     properties?: InventoryUserProperties;
 }
 
@@ -626,7 +634,7 @@ export interface InventoryUserProperties {
 }
 
 // @public
-export interface InventoryWindowsRole extends ProxyResource_1 {
+export interface InventoryWindowsRole extends ProxyResource {
     properties?: InventoryWindowsRoleProperties;
 }
 
@@ -753,15 +761,7 @@ export interface PageSettings {
 export type ProvisioningState = string;
 
 // @public
-export interface ProxyResource {
-    readonly id?: string;
-    location?: string;
-    name: string;
-    readonly type?: string;
-}
-
-// @public
-export interface ProxyResource_1 extends Resource {
+export interface ProxyResource extends Resource {
 }
 
 // @public

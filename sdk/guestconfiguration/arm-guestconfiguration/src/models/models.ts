@@ -111,7 +111,7 @@ export function _errorResponseErrorDeserializer(item: any): _ErrorResponseError 
 }
 
 /** Guest configuration assignment is an association between a machine and guest configuration. */
-export interface GuestConfigurationAssignment extends ProxyResource {
+export interface GuestConfigurationAssignment extends GuestConfigurationResourceData {
   /** Properties of the Guest configuration assignment. */
   properties?: GuestConfigurationAssignmentProperties;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
@@ -784,7 +784,7 @@ export enum KnownCreatedByType {
 export type CreatedByType = string;
 
 /** ARM proxy resource. */
-export interface ProxyResource {
+export interface GuestConfigurationResourceData {
   /** ARM resource id of the guest configuration assignment. */
   readonly id?: string;
   /** The guest configuration assignment name. */
@@ -795,11 +795,15 @@ export interface ProxyResource {
   readonly type?: string;
 }
 
-export function proxyResourceSerializer(item: ProxyResource): any {
+export function guestConfigurationResourceDataSerializer(
+  item: GuestConfigurationResourceData,
+): any {
   return { name: item["name"], location: item["location"] };
 }
 
-export function proxyResourceDeserializer(item: any): ProxyResource {
+export function guestConfigurationResourceDataDeserializer(
+  item: any,
+): GuestConfigurationResourceData {
   return {
     id: item["id"],
     name: item["name"],
@@ -843,7 +847,7 @@ export function guestConfigurationAssignmentArrayDeserializer(
 }
 
 /** An application installed on a machine. */
-export interface InventoryApplication extends ProxyResource_1 {
+export interface InventoryApplication extends ProxyResource {
   /** The resource-specific properties for this resource. */
   properties?: InventoryApplicationProperties;
 }
@@ -921,9 +925,9 @@ export function inventoryApplicationPropertiesDeserializer(
 }
 
 /** The resource model definition for a Azure Resource Manager proxy resource. It will not have tags and a location */
-export interface ProxyResource_1 extends Resource {}
+export interface ProxyResource extends Resource {}
 
-export function proxyResourceDeserializer_1(item: any): ProxyResource_1 {
+export function proxyResourceDeserializer(item: any): ProxyResource {
   return {
     id: item["id"],
     name: item["name"],
@@ -979,7 +983,7 @@ export function inventoryApplicationArrayDeserializer(result: Array<InventoryApp
 }
 
 /** A certificate present on a machine. */
-export interface InventoryCertificate extends ProxyResource_1 {
+export interface InventoryCertificate extends ProxyResource {
   /** The resource-specific properties for this resource. */
   properties?: InventoryCertificateProperties;
 }
@@ -1084,7 +1088,7 @@ export function inventoryCertificateArrayDeserializer(result: Array<InventoryCer
 }
 
 /** Device information (BIOS and system details) of a machine. */
-export interface InventoryDeviceInfo extends ProxyResource_1 {
+export interface InventoryDeviceInfo extends ProxyResource {
   /** The resource-specific properties for this resource. */
   properties?: InventoryDeviceInfoProperties;
 }
@@ -1155,7 +1159,7 @@ export function inventoryDeviceInfoArrayDeserializer(result: Array<InventoryDevi
 }
 
 /** A firmware resource of a machine. */
-export interface InventoryFirmwareResource extends ProxyResource_1 {
+export interface InventoryFirmwareResource extends ProxyResource {
   /** The resource-specific properties for this resource. */
   properties?: InventoryFirmwareResourceProperties;
 }
@@ -1225,7 +1229,7 @@ export function inventoryFirmwareResourceArrayDeserializer(
 }
 
 /** A local group of a machine. */
-export interface InventoryGroup extends ProxyResource_1 {
+export interface InventoryGroup extends ProxyResource {
   /** The resource-specific properties for this resource. */
   properties?: InventoryGroupProperties;
 }
@@ -1296,7 +1300,7 @@ export function inventoryGroupArrayDeserializer(result: Array<InventoryGroup>): 
 }
 
 /** A service of a machine. */
-export interface InventoryService extends ProxyResource_1 {
+export interface InventoryService extends ProxyResource {
   /** The resource-specific properties for this resource. */
   properties?: InventoryServiceProperties;
 }
@@ -1402,7 +1406,7 @@ export function inventoryServiceArrayDeserializer(result: Array<InventoryService
 }
 
 /** A local user of a machine. */
-export interface InventoryUser extends ProxyResource_1 {
+export interface InventoryUser extends ProxyResource {
   /** The resource-specific properties for this resource. */
   properties?: InventoryUserProperties;
 }
@@ -1499,7 +1503,7 @@ export function inventoryUserArrayDeserializer(result: Array<InventoryUser>): an
 }
 
 /** A Windows role or feature of a machine. */
-export interface InventoryWindowsRole extends ProxyResource_1 {
+export interface InventoryWindowsRole extends ProxyResource {
   /** The resource-specific properties for this resource. */
   properties?: InventoryWindowsRoleProperties;
 }
