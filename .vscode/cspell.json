@@ -183,6 +183,13 @@
   "allowCompoundWords": true,
   "overrides": [
     {
+      "filename": "sdk/contentsafety/ai-content-safety/review/**",
+      "words": [
+        "aacs",
+        "Aacs"
+      ]
+    },
+    {
       "filename": "documentation/how-to-use.md",
       "words": [
         "jstest"
