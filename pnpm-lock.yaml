@@ -709,8 +709,8 @@ importers:
         specifier: ^1004.11.6
         version: 1004.11.7(@pnpm/logger@1001.0.1)
       cross-spawn:
-        specifier: ^7.0.6
-        version: 7.1.2
+        specifier: ^8.0.0
+        version: 8.0.0
       semver:
         specifier: ^7.8.5
         version: 7.8.6
@@ -718,9 +718,6 @@ importers:
         specifier: ^18.0.0
         version: 18.2.0
     devDependencies:
-      '@types/cross-spawn':
-        specifier: ^6.0.6
-        version: 6.0.6
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.7
@@ -39851,9 +39848,6 @@ packages:
   '@types/connect@3.4.38':
     resolution: {integrity: sha1-W6fzvE+73q/43e2VLl/yzFP42Fg=}
 
-  '@types/cross-spawn@6.0.6':
-    resolution: {integrity: sha1-AWPQt5pvhUCeDey43MoXFH+B/SI=}
-
   '@types/debug@4.1.13':
     resolution: {integrity: sha1-ItHMnVQtNZPK6nZPl0MGqzYobuc=}
 
@@ -40753,6 +40747,10 @@ packages:
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
+
+  cross-spawn@8.0.0:
+    resolution: {integrity: sha512-2/KkEzBTPqb9q9+cS43hbAmkAeD9WDSNAwXbwJz4bRbntJnMpFamzCCDfhzgGIp8HnZ8dkSmhPpcHGWTGlqd3g==}
+    engines: {node: '>=22.13.0'}
 
   crypto-random-string@2.0.0:
     resolution: {integrity: sha1-7yp6lm7BEIM4g2m6oC6+rSKbMNU=}
@@ -42910,6 +42908,10 @@ packages:
   path-key@3.1.1:
     resolution: {integrity: sha1-WB9q3mWMu6ZaDTOA3ndTKVBU83U=}
     engines: {node: '>=8'}
+
+  path-key@4.0.0:
+    resolution: {integrity: sha1-KVWI3DruZBVPh3rbnXgLgcVUvxg=}
+    engines: {node: '>=12'}
 
   path-name@1.0.0:
     resolution: {integrity: sha1-jKBjpj3nmC36lXYO2v/RAhRJTyQ=}
@@ -47655,10 +47657,6 @@ snapshots:
     dependencies:
       '@types/node': 22.20.7
 
-  '@types/cross-spawn@6.0.6':
-    dependencies:
-      '@types/node': 22.20.7
-
   '@types/debug@4.1.13':
     dependencies:
       '@types/ms': 2.1.0
@@ -48705,6 +48703,11 @@ snapshots:
       path-key: 3.1.1
       shebang-command: 2.0.0
       which: 2.0.2
+
+  cross-spawn@8.0.0:
+    dependencies:
+      path-key: 4.0.0
+      shebang-command: 2.0.0
 
   crypto-random-string@2.0.0: {}
 
@@ -51114,6 +51117,8 @@ snapshots:
     optional: true
 
   path-key@3.1.1: {}
+
+  path-key@4.0.0: {}
 
   path-name@1.0.0: {}
 
