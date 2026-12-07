@@ -1,6 +1,17 @@
 # Release History
 
-## 1.0.0-beta.48 (Unreleased)
+## 1.0.0-beta.49 (Unreleased)
+
+### Bugs Fixed
+
+- Fixed Statsbeat reporting Azure VMs as `unknown` when VM metadata is available. [#40992](https://github.com/Azure/azure-sdk-for-js/pull/40992)
+
+## 1.0.0-beta.48 (2026-12-01)
+
+### Features Added
+
+- Added opt-in multi-endpoint routing for logs, traces, and metrics, with a 64-route cache and sequential temporary senders for overflow destinations. [#40586](https://github.com/Azure/azure-sdk-for-js/pull/40586)
+- Added reason codes and affected-item counts to multi-endpoint routing diagnostics for invalid destinations, export and retry storage failures, expired batches, and capacity limits. Diagnostics omit destination values and telemetry contents. [#40897](https://github.com/Azure/azure-sdk-for-js/pull/40897)
 
 ### Breaking Changes
 
@@ -9,7 +20,9 @@
 
 ### Bugs Fixed
 
-- Isolated the Microsoft Entra audience for multi-endpoint exports from the host connection string. Set `APPLICATIONINSIGHTS_MULTI_ENDPOINT_AAD_AUDIENCE` to override the public cloud default for routed telemetry. [#40586](https://github.com/Azure/azure-sdk-for-js/pull/40586)
+- Fixed `ItemCount` on log envelopes to reflect the sampling percentage supplied by the trace-based log processor. [#40803](https://github.com/Azure/azure-sdk-for-js/issues/40803)
+- Restricted offline retry directory permissions on Windows and POSIX before writing or replaying buffered telemetry. [#40875](https://github.com/Azure/azure-sdk-for-js/pull/40875)
+- Isolated the Microsoft Entra audience for multi-endpoint exports from the host connection string. Set `APPLICATIONINSIGHTS_MULTI_ENDPOINT_AAD_AUDIENCE` to override the public cloud default for routed telemetry. [#40846](https://github.com/Azure/azure-sdk-for-js/pull/40846)
 - Bounded routed requests and shutdown so a stalled destination cannot indefinitely block queued overflow destinations. Timed-out telemetry remains eligible for offline retry when storage is available. [#40831](https://github.com/Azure/azure-sdk-for-js/pull/40831)
 - Closed exporter-owned connections after each temporary overflow routing request, while preserving connection reuse for cached routes and caller-owned transports. [#40586](https://github.com/Azure/azure-sdk-for-js/pull/40586)
 - Preserved compatible sampler attribute value types for OpenTelemetry 2.x consumers while including the numeric sample-rate attribute in the return type. [#40536](https://github.com/Azure/azure-sdk-for-js/pull/40536)
@@ -18,7 +31,6 @@
 
 ### Features Added
 
-- Added opt-in multi-endpoint routing for logs, traces, and metrics, with a 64-route cache and sequential temporary senders for overflow destinations. [#40586](https://github.com/Azure/azure-sdk-for-js/pull/40586)
 - Added automatic gzip request compression for Azure Monitor ingestion, including internal Statsbeat and customer SDK Stats, while preserving uncompressed requests to custom ingestion domains and falling back to the original request if compression fails. [#40414](https://github.com/Azure/azure-sdk-for-js/pull/40414)
 - Added an opt-in 4 MiB limit for `gen_ai.input.messages` and `gen_ai.output.messages` through `APPLICATIONINSIGHTS_EXPERIMENTAL_FEATURES=gen_ai_input_output_limit_increase`. Default GenAI limits remain at 256 KiB, and all other custom dimensions remain limited to 8 KiB. [#40609](https://github.com/Azure/azure-sdk-for-js/pull/40609)
 

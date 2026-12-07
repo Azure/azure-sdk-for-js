@@ -1,5 +1,21 @@
 # Release History
 
+## 1.11.3 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+- Preserve zero-valued Unix timestamps as the Unix epoch during deserialization. [#40929](https://github.com/Azure/azure-sdk-for-js/issues/40929)
+- Preserve literal equals signs in existing query parameter values when appending operation parameters, including in absolute next-link URLs. [#40920](https://github.com/Azure/azure-sdk-for-js/issues/40920)
+- Preserve present nullable scalar response bodies, including booleans, numbers, empty strings, dates, and empty byte arrays, when no response headers are mapped. [#40927](https://github.com/Azure/azure-sdk-for-js/issues/40927)
+
+### Other Changes
+
+- Re-export `authorizeRequestOnTenantChallenge` from `@azure/core-rest-pipeline` while preserving the existing public API. Update the pipeline dependency to `^1.26.0`. [#40649](https://github.com/Azure/azure-sdk-for-js/pull/40649)
+
 ## 1.11.2 (2026-11-06)
 
 ### Bugs Fixed

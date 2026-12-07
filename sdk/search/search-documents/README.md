@@ -498,8 +498,8 @@ alias and `KnowledgeBase.models` field retain their Azure OpenAI-only types.
 ```ts snippet:ReadmeSampleConfigureKnowledgeBaseInput
 import {
   SearchIndexClient,
-  KnowledgeBaseModelInput,
-  KnowledgeBaseInput,
+  type KnowledgeBaseModelInput,
+  type KnowledgeBaseInput,
 } from "@azure/search-documents";
 import { DefaultAzureCredential } from "@azure/identity";
 
