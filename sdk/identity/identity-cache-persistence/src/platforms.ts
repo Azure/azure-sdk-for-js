@@ -14,6 +14,10 @@ import {
 } from "@azure/msal-node-extensions";
 import type { TokenCachePersistenceOptions } from "@azure/identity";
 
+const DEFAULT_TOKEN_CACHE_NAME = "msal.cache";
+const CACHE_NON_CAE_SUFFIX = "nocae";
+const DEFAULT_NON_CAE_CACHE_NAME = `${DEFAULT_TOKEN_CACHE_NAME}.${CACHE_NON_CAE_SUFFIX}`;
+
 /**
  * Local application data folder
  * Expected values:
@@ -30,7 +34,7 @@ const localApplicationDataFolder =
  */
 export const defaultMsalValues = {
   tokenCache: {
-    name: "msal.cache",
+    name: DEFAULT_TOKEN_CACHE_NAME,
     // Expected values:
     // - Darwin: '/Users/user/.IdentityService'
     // - Windows 8+: 'C:\Users\user\AppData\Local\.IdentityService'
@@ -75,24 +79,11 @@ function getPersistencePath(name: string): string {
   return path.join(defaultMsalValues.tokenCache.directory, name);
 }
 
-/**
- * Cache names that keep the legacy shared keychain/keyring account, so existing
- * default caches stay readable after upgrading.
- */
-const defaultCacheNames = new Set([
-  defaultMsalValues.tokenCache.name,
-  `${defaultMsalValues.tokenCache.name}.nocae`,
-]);
-
-/**
- * Returns the keychain/keyring account under which a cache is stored. Caches
- * with different names must use different accounts, otherwise they overwrite
- * each other's entries.
- *
- * @internal
- */
-export function getSecretStoreAccount(name: string, defaultAccount: string): string {
-  return defaultCacheNames.has(name) ? defaultAccount : name;
+function getSecretStoreAccount(name: string, defaultAccount: string): string {
+  // Preserve the legacy account for both forms of the default cache name.
+  return name === DEFAULT_TOKEN_CACHE_NAME || name === DEFAULT_NON_CAE_CACHE_NAME
+    ? defaultAccount
+    : name;
 }
 
 /**
