@@ -4,6 +4,10 @@
 
 ### Features Added
 
+- Added service API version `2027-04-01-preview`.
+- Added optional `tags` (key/value string pairs) to `Widget`.
+- Added optional `tag` (`key=value`) filter to `listWidgets` options.
+
 ### Breaking Changes
 
 ### Bugs Fixed
