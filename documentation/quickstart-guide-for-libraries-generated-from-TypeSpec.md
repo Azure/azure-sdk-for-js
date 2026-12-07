@@ -178,7 +178,7 @@ async function privateCloudsGet(resourceGroupName: string, privateCloudName: str
 
 ```typescript
 async function privateCloudsDelete(resourceGroupName: string, privateCloudName: string): Promise<void> {
-  await client.privateClouds.delete(resourceGroupName, privateCloudName);
+  await client.privateClouds.delete(resourceGroupName, privateCloudName).pollUntilDone();
 }
 ```
 
