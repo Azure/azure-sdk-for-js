@@ -17,8 +17,11 @@
 #   For a regeneration, it writes <repository root>/../ai-projects-regen-input/:
 #     input.json                       repo, commit, baseCommit, directory, and additionalDirectories
 #     typespec-commit-descriptions.md  upstream commit subjects and bodies for baseCommit..commit
-#     spec/                            the tsp-location directories at `commit`, in a new git repository
+#     spec/                            the TypeSpec directories at `commit`, in a new git repository
 #                                      with no history or remote, for `tsp-client sync --local-spec-repo`
+#   The TypeSpec directories are the ones tsp-location lists, plus any additionalDirectories that the
+#   tspconfig.yaml at `commit` declares, because the spec can import a directory that the SDK pin does not
+#   list yet. input.json lists all of them, and generate-client.ps1 adds the new ones to tsp-location.yaml.
 #   baseCommit is the commit that the pull request's base branch pins (or -BaseCommit). If staging fails,
 #   the script writes error.txt with the reason and exits 1, so the agent reports it instead of cloning.
 
@@ -36,6 +39,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'spec-directories.ps1')
 
 $packagePath = 'sdk/ai/ai-projects'
 $commitPatterns = @(
@@ -59,24 +63,6 @@ function Get-TypeSpecCommits([string]$Text) {
     foreach ($match in [regex]::Matches($Text, $pattern)) { $match.Groups[1].Value }
   }
   @($found | Sort-Object -Unique)
-}
-
-function Read-TspLocation([string]$Content) {
-  $location = @{ additionalDirectories = @() }
-  $inList = $false
-  foreach ($line in $Content -split '\r?\n') {
-    if ($line -match '^(directory|commit|repo):\s*(\S+)\s*$') {
-      $location[$Matches[1]] = $Matches[2].Trim('"', "'")
-      $inList = $false
-    } elseif ($line -match '^additionalDirectories:\s*$') {
-      $inList = $true
-    } elseif ($inList -and $line -match '^\s+-\s*(\S+)\s*$') {
-      $location.additionalDirectories += $Matches[1].Trim('"', "'")
-    } elseif ($line -match '^\S') {
-      $inList = $false
-    }
-  }
-  $location
 }
 
 function Find-RegenerationCommit {
@@ -137,12 +123,7 @@ try {
   if (-not $locationFile) { throw "No tsp-location.saved.yaml or tsp-location.yaml in $packageRoot." }
   $location = Read-TspLocation (Get-Content $locationFile -Raw)
   if ($location.repo -cne 'Azure/azure-rest-api-specs') { throw "Unexpected TypeSpec repository '$($location.repo)'." }
-  $paths = @($location.directory) + $location.additionalDirectories
-  foreach ($path in $paths) {
-    if ($path -cnotmatch '^specification/[A-Za-z0-9._/-]+$' -or $path -match '(^|/)\.\.?(/|$)') {
-      throw "Unexpected TypeSpec directory '$path' in $locationFile."
-    }
-  }
+  Assert-SpecPath (@($location.directory) + $location.additionalDirectories) $locationFile
 
   if (-not $BaseCommit) {
     $BaseCommit = $location.commit
@@ -168,6 +149,16 @@ try {
     & git -C $specRoot cat-file -e "$sha^{commit}" 2>$null
     if ($LASTEXITCODE -ne 0) { Invoke-Git -C $specRoot fetch --quiet --no-tags --filter=tree:0 origin $sha }
   }
+  # The SDK pipelines' `tsp-client init` copies the directories in the target tspconfig.yaml, so stage those
+  # too. A directory that the SDK pin does not list yet would otherwise fail with import-not-found.
+  $additionalDirectories = @($location.additionalDirectories)
+  $targetConfig = & git -C $specRoot show "${Commit}:$($location.directory)/tspconfig.yaml" 2>$null
+  if ($LASTEXITCODE -eq 0) {
+    $declared = @(Get-TspConfigAdditionalDirectories ($targetConfig -join "`n"))
+    Assert-SpecPath $declared "the tspconfig.yaml at $Commit"
+    $additionalDirectories += @($declared | Where-Object { $additionalDirectories -cnotcontains $_ } | Select-Object -Unique)
+  }
+  $paths = @($location.directory) + $additionalDirectories
   Invoke-Git -C $specRoot sparse-checkout init
   foreach ($path in $paths) { Invoke-Git -C $specRoot sparse-checkout add $path }
   Invoke-Git -C $specRoot checkout --quiet --detach $Commit
@@ -188,7 +179,7 @@ try {
     commit = $Commit
     baseCommit = $BaseCommit
     directory = $location.directory
-    additionalDirectories = @($location.additionalDirectories)
+    additionalDirectories = @($additionalDirectories)
     pullRequest = $pullRequest.number
     issues = @($issueNumbers)
   } | ConvertTo-Json | Set-Content -Path (Join-Path $staging 'input.json')

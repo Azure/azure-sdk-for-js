@@ -40,7 +40,8 @@ session starts, the repository's Copilot setup steps run
 `ai-projects-regen-input/`, next to the repository root:
 
 - `input.json`: the staged `commit`, the `baseCommit` that the base branch pins,
-  and the TypeSpec directories.
+  and the TypeSpec directories: those that `tsp-location.saved.yaml` lists, plus
+  any that the target `tspconfig.yaml` declares.
 - `typespec-commit-descriptions.md`: upstream commit subjects and bodies for
   `baseCommit..commit`.
 - `spec/`: the TypeSpec sources at `commit`.
