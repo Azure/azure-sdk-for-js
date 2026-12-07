@@ -744,7 +744,12 @@ async function resolveAutoPrLockfiles({
         ? `Merge branch '${ALLOWED_BASE_BRANCH}' into ${prBranch} and resolve ${LOCKFILE_PATH} conflict`
         : `Merge branch '${ALLOWED_BASE_BRANCH}' into ${prBranch} and refresh stale ${LOCKFILE_PATH}`;
       runStream("git", ["commit", "-m", commitMessage]);
-      runStream("git", ["push", "origin", `HEAD:refs/heads/${prBranch}`]);
+      runStream("git", [
+        "push",
+        `--force-with-lease=refs/heads/${prBranch}:${prHeadSha}`,
+        "origin",
+        `HEAD:refs/heads/${prBranch}`,
+      ]);
 
       const commentBody = mergeHadConflict
         ? "✅ Automatically merged `main` and resolved the `pnpm-lock.yaml` merge conflict."

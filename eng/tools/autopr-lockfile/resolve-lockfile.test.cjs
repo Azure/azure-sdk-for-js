@@ -247,8 +247,20 @@ test("resolveAutoPrLockfiles resolves pnpm-lock.yaml-only PR, skips multi-file c
       (c) => c[0] === "pnpm" && c.includes("--lockfile-only") && c.includes("--ignore-scripts"),
     ),
   );
-  assert.ok(commands.some((c) => c[0] === "git" && c[1] === "push" && c[3] === "HEAD:refs/heads/sdkauto/one"));
-  assert.ok(!commands.some((c) => c[0] === "git" && c[1] === "push" && c[3] === "HEAD:refs/heads/sdkauto/two"));
+  assert.ok(
+    commands.some(
+      (c) =>
+        c[0] === "git" &&
+        c[1] === "push" &&
+        c[2] === `--force-with-lease=refs/heads/sdkauto/one:${HEAD_SHA}` &&
+        c[4] === "HEAD:refs/heads/sdkauto/one",
+    ),
+  );
+  assert.ok(
+    !commands.some(
+      (c) => c[0] === "git" && c[1] === "push" && c.includes("HEAD:refs/heads/sdkauto/two"),
+    ),
+  );
 });
 
 test("resolveAutoPrLockfiles fails job when conflict markers remain in pnpm-lock.yaml", async () => {
@@ -538,6 +550,18 @@ test("resolveAutoPrLockfiles refreshes clean-merge stale lockfile and skips when
   assert.equal(comments.length, 1);
   assert.equal(comments[0].issue_number, 30);
   assert.match(comments[0].body, /refreshed stale/);
-  assert.ok(commands.some((c) => c[0] === "git" && c[1] === "push" && c[3] === "HEAD:refs/heads/sdkauto/stale"));
-  assert.ok(!commands.some((c) => c[0] === "git" && c[1] === "push" && c[3] === "HEAD:refs/heads/sdkauto/nochange"));
+  assert.ok(
+    commands.some(
+      (c) =>
+        c[0] === "git" &&
+        c[1] === "push" &&
+        c[2] === `--force-with-lease=refs/heads/sdkauto/stale:${HEAD_SHA}` &&
+        c[4] === "HEAD:refs/heads/sdkauto/stale",
+    ),
+  );
+  assert.ok(
+    !commands.some(
+      (c) => c[0] === "git" && c[1] === "push" && c.includes("HEAD:refs/heads/sdkauto/nochange"),
+    ),
+  );
 });
