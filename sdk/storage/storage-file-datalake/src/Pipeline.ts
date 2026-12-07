@@ -4,7 +4,6 @@
 import type {
   KeepAliveOptions,
   ExtendedServiceClientOptions,
-  HttpPipelineLogLevel,
 } from "@azure/storage-common/compatibility";
 import {
   CompatResponse as HttpOperationResponse,
@@ -14,49 +13,21 @@ import {
   RequestPolicyFactory,
   RequestPolicyOptionsLike as RequestPolicyOptions,
   WebResourceLike as WebResource,
-  convertHttpClient,
-  createRequestPolicyFactoryPolicy,
 } from "@azure/storage-common/compatibility";
 import type {
   ProxySettings as ProxyOptions,
   UserAgentPolicyOptions as UserAgentOptions,
   Pipeline as CorePipeline,
-  PipelinePolicy,
   HttpClient,
   RequestBodyType as HttpRequestBody,
 } from "@azure/core-rest-pipeline";
-import {
-  bearerTokenAuthenticationPolicy,
-  createPipelineFromOptions,
-  decompressResponsePolicyName,
-} from "@azure/core-rest-pipeline";
-import { authorizeRequestOnTenantChallenge } from "@azure/core-client";
 import type { AdditionalPolicyConfig } from "@azure-rest/core-client";
 import type { TokenCredential } from "@azure/core-auth";
 import { isTokenCredential } from "@azure/core-auth";
 
-import { logger } from "./log.js";
 import { StorageSharedKeyCredential } from "./credentials/StorageSharedKeyCredential.js";
-import {
-  AnonymousCredential,
-  StorageRetryOptions,
-  StorageRetryPolicyFactory,
-} from "@azure/storage-common";
-import {
-  StorageOAuthScopes,
-  StorageDataLakeLoggingAllowedHeaderNames,
-  StorageDataLakeLoggingAllowedQueryParameters,
-  SDK_VERSION,
-} from "./utils/constants.js";
-import {
-  getCachedDefaultHttpClient,
-  storageRequestFailureDetailsParserPolicy,
-} from "@azure/storage-common";
-import { storageBrowserPolicy } from "@azure/storage-common";
-import { StorageBrowserPolicyFactory } from "@azure/storage-common";
-import { storageCorrectContentLengthPolicy } from "@azure/storage-common";
-import { storageRetryPolicy } from "@azure/storage-common";
-import { storageSharedKeyCredentialPolicy } from "@azure/storage-common";
+import { AnonymousCredential, StorageRetryOptions } from "@azure/storage-common";
+import { StorageOAuthScopes, SDK_VERSION } from "./utils/constants.js";
 import {
   ServiceClientOptions,
   PipelineOptions,
@@ -158,108 +129,32 @@ export function newPipeline(
   return pipeline;
 }
 
-function processDownlevelPipeline(
-  pipeline: PipelineLike,
-): { wrappedPolicies: PipelinePolicy; afterRetry: boolean } | undefined {
-  const knownFactoryFunctions = [
-    isAnonymousCredential,
-    isStorageSharedKeyCredential,
-    isCoreHttpBearerTokenFactory,
-    isStorageBrowserPolicyFactory,
-    isStorageRetryPolicyFactory,
-    isStorageTelemetryPolicyFactory,
-    isCoreHttpPolicyFactory,
-  ];
-  if (pipeline.factories.length) {
-    const novelFactories = pipeline.factories.filter((factory) => {
-      return !knownFactoryFunctions.some((knownFactory) => knownFactory(factory));
-    });
-    if (novelFactories.length) {
-      const hasInjector = novelFactories.some((factory) => isInjectorPolicyFactory(factory));
-      // if there are any left over, wrap in a requestPolicyFactoryPolicy
-      return {
-        wrappedPolicies: createRequestPolicyFactoryPolicy(novelFactories),
-        afterRetry: hasInjector,
-      };
-    }
-  }
-  return undefined;
-}
-
+/**
+ * Gets the core client options from a pipeline whose core pipeline was already built by a
+ * storage-blob client.
+ *
+ * @internal
+ */
 export function getCoreClientOptions(pipeline: PipelineLike): ExtendedServiceClientOptions {
+  // storage-blob already added additionalPolicies to the shared core pipeline. The generated
+  // client would add them again.
   const {
-    httpClient: v1Client,
-    additionalPolicies,
+    httpClient: _v1Client,
+    additionalPolicies: _additionalPolicies,
     ...restOptions
   } = pipeline.options as StoragePipelineOptions & {
     additionalPolicies?: AdditionalPolicyConfig[];
   };
-
-  let httpClient: HttpClient = (pipeline as any)._coreHttpClient;
+  const httpClient: HttpClient = (pipeline as any)._coreHttpClient;
   if (!httpClient) {
-    httpClient = v1Client ? convertHttpClient(v1Client) : getCachedDefaultHttpClient();
-    (pipeline as any)._coreHttpClient = httpClient;
+    throw new Error("Pipeline not correctly initialized; missing V2 HttpClient");
   }
 
-  let corePipeline: CorePipeline = (pipeline as any)._corePipeline;
+  const corePipeline: CorePipeline = (pipeline as any)._corePipeline;
   if (!corePipeline) {
-    const packageDetails = `azsdk-js-storagedatalake/${SDK_VERSION}`;
-    const userAgentPrefix =
-      restOptions.userAgentOptions && restOptions.userAgentOptions.userAgentPrefix
-        ? `${restOptions.userAgentOptions.userAgentPrefix} ${packageDetails}`
-        : `${packageDetails}`;
-    corePipeline = createPipelineFromOptions({
-      ...restOptions,
-      loggingOptions: {
-        additionalAllowedHeaderNames: StorageDataLakeLoggingAllowedHeaderNames,
-        additionalAllowedQueryParameters: StorageDataLakeLoggingAllowedQueryParameters,
-        logger: logger.info,
-      },
-      userAgentOptions: {
-        userAgentPrefix,
-      },
-    });
-    corePipeline.removePolicy({ phase: "Retry" });
-    corePipeline.removePolicy({ name: decompressResponsePolicyName });
-    corePipeline.addPolicy(storageCorrectContentLengthPolicy());
-    corePipeline.addPolicy(storageRetryPolicy(restOptions.retryOptions), { phase: "Retry" });
-    corePipeline.addPolicy(storageRequestFailureDetailsParserPolicy());
-    corePipeline.addPolicy(storageBrowserPolicy());
-    const downlevelResults = processDownlevelPipeline(pipeline);
-    if (downlevelResults) {
-      corePipeline.addPolicy(
-        downlevelResults.wrappedPolicies,
-        downlevelResults.afterRetry ? { afterPhase: "Retry" } : undefined,
-      );
-    }
-    const credential = getCredentialFromPipeline(pipeline);
-    if (isTokenCredential(credential)) {
-      corePipeline.addPolicy(
-        bearerTokenAuthenticationPolicy({
-          credential,
-          scopes: restOptions.audience ?? StorageOAuthScopes,
-          challengeCallbacks: { authorizeRequestOnChallenge: authorizeRequestOnTenantChallenge },
-        }),
-        { phase: "Sign" },
-      );
-    } else if (credential instanceof StorageSharedKeyCredential) {
-      corePipeline.addPolicy(
-        storageSharedKeyCredentialPolicy({
-          accountName: credential.accountName,
-          accountKey: (credential as any).accountKey,
-        }),
-        { phase: "Sign" },
-      );
-    }
-    // Added once here: the generated client would otherwise add them again for every client
-    // sharing this pipeline.
-    for (const { policy, position } of additionalPolicies ?? []) {
-      corePipeline.addPolicy(policy, {
-        afterPhase: position === "perRetry" ? "Sign" : undefined,
-      });
-    }
-    (pipeline as any)._corePipeline = corePipeline;
+    throw new Error("Pipeline not correctly initialized; missing V2 Pipeline");
   }
+
   return {
     ...restOptions,
     allowInsecureConnection: true,
@@ -296,77 +191,4 @@ function isStorageSharedKeyCredential(
     return true;
   }
   return factory.constructor.name === "StorageSharedKeyCredential";
-}
-
-function isAnonymousCredential(factory: RequestPolicyFactory): factory is AnonymousCredential {
-  if (factory instanceof AnonymousCredential) {
-    return true;
-  }
-  return factory.constructor.name === "AnonymousCredential";
-}
-
-function isCoreHttpBearerTokenFactory(factory: RequestPolicyFactory): boolean {
-  return isTokenCredential((factory as any).credential);
-}
-
-function isStorageBrowserPolicyFactory(
-  factory: RequestPolicyFactory,
-): factory is StorageBrowserPolicyFactory {
-  if (factory instanceof StorageBrowserPolicyFactory) {
-    return true;
-  }
-  return factory.constructor.name === "StorageBrowserPolicyFactory";
-}
-
-function isStorageRetryPolicyFactory(
-  factory: RequestPolicyFactory,
-): factory is StorageRetryPolicyFactory {
-  if (factory instanceof StorageRetryPolicyFactory) {
-    return true;
-  }
-  return factory.constructor.name === "StorageRetryPolicyFactory";
-}
-
-function isStorageTelemetryPolicyFactory(factory: RequestPolicyFactory): boolean {
-  return factory.constructor.name === "TelemetryPolicyFactory";
-}
-
-function isInjectorPolicyFactory(factory: RequestPolicyFactory): boolean {
-  return factory.constructor.name === "InjectorPolicyFactory";
-}
-
-function isCoreHttpPolicyFactory(factory: RequestPolicyFactory): boolean {
-  const knownPolicies = [
-    "GenerateClientRequestIdPolicy",
-    "TracingPolicy",
-    "LogPolicy",
-    "ProxyPolicy",
-    "DisableResponseDecompressionPolicy",
-    "KeepAlivePolicy",
-    "DeserializationPolicy",
-  ];
-
-  const mockHttpClient: IHttpClient = {
-    sendRequest: async (request: WebResource) => {
-      return {
-        request,
-        headers: request.headers.clone(),
-        status: 500,
-      };
-    },
-  };
-  const mockRequestPolicyOptions: RequestPolicyOptions = {
-    log(_logLevel: HttpPipelineLogLevel, _message: string): void {
-      /* do nothing */
-    },
-    shouldLog(_logLevel: HttpPipelineLogLevel): boolean {
-      return false;
-    },
-  };
-  const policyInstance = factory.create(mockHttpClient, mockRequestPolicyOptions);
-  const policyName = policyInstance.constructor.name;
-  // bundlers sometimes add a custom suffix to the class name to make it unique
-  return knownPolicies.some((knownPolicyName) => {
-    return policyName.startsWith(knownPolicyName);
-  });
 }
