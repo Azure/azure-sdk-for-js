@@ -4,6 +4,7 @@
 import { describe, it, assert, expect, vi } from "vitest";
 import { getEventListeners } from "node:events";
 import { PassThrough, Readable } from "node:stream";
+import { AbortError } from "@azure/abort-controller";
 import { toHttpHeadersLike } from "@azure/storage-common/compatibility";
 import { createHttpHeaders } from "@azure/core-rest-pipeline";
 import type { HttpOperationResponse, IHttpClient, WebResource } from "../../src/index.js";
@@ -59,7 +60,9 @@ describe("ShareFileClient.uploadStream", () => {
     for (const maxBuffers of [0, {} as number]) {
       await expect(
         client.uploadStream(Readable.from([Buffer.alloc(1024, 1)]), 1024, 1024, maxBuffers),
-      ).rejects.toThrow(new RangeError(`maxBuffers must be > 0, current is ${maxBuffers}`));
+      ).rejects.toThrow(
+        new RangeError(`maxBuffers must be a positive number, current is ${maxBuffers}`),
+      );
     }
     assert.isEmpty(sent);
 
@@ -80,7 +83,7 @@ describe("ShareFileClient.uploadStream", () => {
     await vi.waitFor(() => assert.isAbove(source.listenerCount("data"), 0));
     abortController.abort();
 
-    await expect(upload).rejects.toMatchObject({ name: "AbortError" });
+    await expect(upload).rejects.toThrow(new AbortError("The operation was aborted."));
     assert.deepEqual(sent, ["create"]);
     assert.lengthOf(getEventListeners(abortController.signal, "abort"), 0);
   });

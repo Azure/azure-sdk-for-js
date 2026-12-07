@@ -6121,7 +6121,7 @@ export class ShareFileClient extends StorageClient {
         }
 
         if (!(maxBuffers > 0)) {
-          throw new RangeError(`maxBuffers must be > 0, current is ${maxBuffers}`);
+          throw new RangeError(`maxBuffers must be a positive number, current is ${maxBuffers}`);
         }
 
         // Create the file
