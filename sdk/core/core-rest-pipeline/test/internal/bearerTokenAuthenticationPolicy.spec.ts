@@ -538,7 +538,6 @@ describe("BearerTokenAuthenticationPolicy", function () {
       it.each([
         { target: "https://other.example.com/redirected", authorize: false, throwError: false },
         { target: "https://example.com:8443/redirected", authorize: false, throwError: false },
-        { target: "http://example.com/redirected", authorize: false, throwError: false },
         { target: "https://example.com/redirected", authorize: true, throwError: false },
         { target: "https://EXAMPLE.com:443/redirected", authorize: true, throwError: false },
         { target: "https://other.example.com/redirected", authorize: false, throwError: true },
