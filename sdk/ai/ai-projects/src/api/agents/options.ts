@@ -1,6 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import type { OperationOptions } from "@azure-rest/core-client";
 import type {
   AgentState,
   AgentKind,
@@ -17,7 +18,15 @@ import type {
   TelephonyProvider,
   TelephonyCallStatus,
 } from "../../models/index.js";
-import type { OperationOptions } from "@azure-rest/core-client";
+
+/** Optional parameters. */
+export interface AgentsRevokeAuthorizationOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface AgentsGrantAuthorizationOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface AgentsGetAuthorizationOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
 export interface AgentsDeleteSessionFileOptionalParams extends OperationOptions {
@@ -132,6 +141,9 @@ export interface GetMicrosoft365PackageOptionalParams extends OperationOptions {
    */
   outlineIconBase64?: string;
 }
+
+/** Optional parameters. */
+export interface UnpublishFromMicrosoft365OptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
 export interface PublishToMicrosoft365OptionalParams extends OperationOptions {

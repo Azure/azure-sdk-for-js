@@ -110,6 +110,37 @@ test("retains a deliberate customized operation name", () => {
   assert.match(result.files.get("api/beta/new/options.ts"), /interface CustomReadOptions/);
 });
 
+test("merges operation options that import the same model directly and through its barrel", () => {
+  const baseGenerated = tree("group", "readItem", "ReadOptions");
+  const baseSource = tree("group", "readItem", "ReadOptions");
+  const generated = tree("group", "readItem", "ReadOptions", { addition: true });
+  const operationsFile = "api/beta/group/operations.ts";
+  generated.set(operationsFile, generated.get(operationsFile) + "\n");
+  const file = "api/beta/group/options.ts";
+  for (const [input, module] of [
+    [baseGenerated, "models"],
+    [baseSource, "index"],
+    [generated, "models"],
+  ]) {
+    input.set(
+      file,
+      `import type { State } from "../../../models/${module}.js";\n` +
+        input
+          .get(file)
+          .replace("extends OperationOptions {", "extends OperationOptions { state?: State;"),
+    );
+  }
+  baseSource.set("models/index.ts", 'export type { State } from "./models.js";');
+  const inputs = { baseGenerated, baseSource, generated };
+  const result = planOperations(inputs);
+  assert.deepEqual(result.diagnostics, []);
+  assert.match(result.files.get(file), /import type \{ State \} from ".*models\/index\.js"/);
+  assert.match(result.files.get(file), /extra\?: string/);
+
+  baseSource.set("models/index.ts", 'export type { State } from "./different.js";');
+  assert.throws(() => planOperations(inputs), /conflicting imports for State/);
+});
+
 test("reviewed Skills promotion ports the OpenAI route and preserves custom headers", () => {
   const skills = (file, prefix, custom = false) =>
     new Map([

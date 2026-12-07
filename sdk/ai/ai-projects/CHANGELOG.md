@@ -8,6 +8,10 @@
 
 ### Features Added
 
+- Add `project.agents.unpublishFromMicrosoft365` to remove a Personal-scope Foundry agent publication from Microsoft 365 and Microsoft Teams. [#41049](https://github.com/Azure/azure-sdk-for-js/issues/41049)
+- Add preview connection authorization operations (`getAuthorization`, `grantAuthorization`, and `revokeAuthorization`) on `project.agents` and opt-in egress credential rules for hosted agents. [#41049](https://github.com/Azure/azure-sdk-for-js/issues/41049)
+- Add `simulator_type` to user conversation simulation configurations to select the default or adversarial strategy. [#41049](https://github.com/Azure/azure-sdk-for-js/issues/41049)
+
 - Add `AccessBoundary` authorization for Autopilot agent endpoints and accept the `DigitalWorker=V1Preview` opt-in when patching an agent. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
 - Expose the Realtime `output_audio_buffer.started` and `output_audio_buffer.stopped` events with their response IDs. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
 - Add GIF and SVG output, image complexity controls, and new image models to `ImageGenTool`. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)

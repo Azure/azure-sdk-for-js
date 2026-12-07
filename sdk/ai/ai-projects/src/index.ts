@@ -1482,6 +1482,22 @@ export type {
   RealtimeServerEventOutputAudioBufferStarted,
   RealtimeServerEventOutputAudioBufferStopped,
   SkillsDownloadResponse,
+  EgressPolicy,
+  CredentialRule,
+  CredentialRuleUnion,
+  CredentialRuleType,
+  EntraCredentialRule,
+  CredentialRuleIdentity,
+  CredentialRuleMode,
+  CredentialDestination,
+  CredentialMatch,
+  CredentialHeader,
+  CredentialHeaderType,
+  EntraWildcardCredentialRule,
+  ConnectionCredentialRule,
+  UserConversationSimulationSimulatorType,
+  ConnectionAuthorization,
+  ConnectionAuthorizationStatus,
 } from "./models/index.js";
 export type { AIProjectClientOptionalParams } from "./api/index.js";
 export type { AgentInsightMonitorsOperations } from "./classic/agentInsightMonitors/index.js";
@@ -1531,6 +1547,10 @@ export type {
   AgentsCreateOptimizationJobOptionalParams,
   AgentsCreateFromPromptOptionalParams,
   AgentsDownloadOptimizationJobFileOptionalParams,
+  AgentsRevokeAuthorizationOptionalParams,
+  AgentsGrantAuthorizationOptionalParams,
+  AgentsGetAuthorizationOptionalParams,
+  UnpublishFromMicrosoft365OptionalParams,
 } from "./api/agents/options.js";
 export type {
   AgentsUpdateAgentObjectOptionalParams,

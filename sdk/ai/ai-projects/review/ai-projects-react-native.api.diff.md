@@ -7,7 +7,7 @@ For the complete API surface, see the corresponding -node.api.md file.
 ===================================================================
 --- NodeJS
 +++ react-native
-@@ -5978,9 +5978,9 @@
+@@ -6079,9 +6079,9 @@
      readonly type: "None";
  }
  
