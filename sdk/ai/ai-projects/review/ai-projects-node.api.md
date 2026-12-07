@@ -2495,7 +2495,6 @@ export interface ConnectionCredentialRule extends CredentialRule {
     connection_id: string;
     destinations: CredentialDestination[];
     mode?: CredentialRuleMode;
-    // (undocumented)
     type: "connection";
 }
 
@@ -3291,7 +3290,6 @@ export interface EntraCredentialRule extends CredentialRule {
     mode: CredentialRuleMode;
     resource: string;
     scopes?: string[];
-    // (undocumented)
     type: "entra";
 }
 
@@ -3305,7 +3303,6 @@ export interface EntraWildcardCredentialRule extends CredentialRule {
     destinations?: CredentialDestination[];
     identity: CredentialRuleIdentity;
     mode: CredentialRuleMode;
-    // (undocumented)
     type: "entra_wildcard";
 }
 
