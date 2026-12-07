@@ -18,7 +18,7 @@ import { TokenCredential } from '@azure/core-auth';
 
 // @public (undocumented)
 export class ContentProvenanceClient {
-    constructor(endpointParam: string, credential: KeyCredential | TokenCredential, options?: ContentProvenanceClientOptionalParams);
+    constructor(endpointParam: string, credential: KeyCredential | TokenCredential, apiVersion: string, options?: ContentProvenanceClientOptionalParams);
     detect(options: DetectOptions, optionalParams?: DetectOptionalParams): PollerLike<OperationState_2<DetectProvenanceResult>, DetectProvenanceResult>;
     getOperationStatus(operationId: string, options?: GetOperationStatusOptionalParams): Promise<ProvenanceDetectOperation>;
     readonly pipeline: Pipeline;
@@ -26,12 +26,11 @@ export class ContentProvenanceClient {
 
 // @public
 export interface ContentProvenanceClientOptionalParams extends ClientOptions {
-    apiVersion?: string;
 }
 
 // @public (undocumented)
 export interface ContentProvenanceContext extends Client {
-    apiVersion?: string;
+    apiVersion: string;
 }
 
 // @public

@@ -1,5 +1,18 @@
 # Release History
 
+## 1.0.0-beta.2 (2027-02-01)
+
+### Features Added
+
+- Added support for service API version `2027-02-01-preview`, which is now the default.
+- Added optional `includeCategoryDescriptions` to `AnalyzeTextOptions` and optional `description` to `TextCategoriesAnalysis`.
+- Added Agent Hooks 0.1 context evaluation models (`AgentContext` and related types) and the optional `targetResourceId`, `policyId`, `selectedPolicyId`, `selectedPolicyRevision`, and `selectedPolicySemanticDigest` parameters on `unifiedModerate`.
+
+### Breaking Changes
+
+- `unifiedModerate` now accepts an `AgentContextUnion` and returns an `AgentEvaluationResult`. The `UnifiedModerateOptions`, `UnifiedModerateResult`, and `Acs*` types were removed.
+- `ContentProvenanceClient` now requires an `apiVersion` constructor argument.
+
 ## 1.0.0-beta.1 (2026-09-18)
 
 ### Features Added
