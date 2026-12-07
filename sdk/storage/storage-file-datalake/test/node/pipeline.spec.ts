@@ -1,7 +1,11 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { HttpClient, Pipeline as CorePipeline } from "@azure/core-rest-pipeline";
+import type {
+  HttpClient,
+  Pipeline as CorePipeline,
+  PipelinePolicy,
+} from "@azure/core-rest-pipeline";
 import { createHttpHeaders, createPipelineRequest } from "@azure/core-rest-pipeline";
 import { describe, it, assert } from "vitest";
 import { newPipeline } from "../../src/Pipeline.js";
@@ -16,19 +20,15 @@ describe("Pipeline", () => {
         return { request, status: 200, headers: createHttpHeaders() };
       },
     };
+    const countingPolicy: PipelinePolicy = {
+      name: "countingPolicy",
+      sendRequest: (request, next) => {
+        calls++;
+        return next(request);
+      },
+    };
     const pipeline = newPipeline(undefined, {
-      additionalPolicies: [
-        {
-          policy: {
-            name: "countingPolicy",
-            sendRequest: (request, next) => {
-              calls++;
-              return next(request);
-            },
-          },
-          position: "perCall",
-        },
-      ],
+      additionalPolicies: [{ policy: countingPolicy, position: "perCall" }],
     } as any);
     const serviceClient = new DataLakeServiceClient(
       "https://myaccount.dfs.core.windows.net",
