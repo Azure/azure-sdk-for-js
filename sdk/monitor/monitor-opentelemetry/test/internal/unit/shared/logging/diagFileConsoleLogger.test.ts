@@ -18,7 +18,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { DiagFileConsoleLogger } from "../../../../../src/shared/logging/diagFileConsoleLogger.js";
-import { openExistingLogFile } from "../../../../../src/shared/logging/diagnosticLogFile.js";
+import * as diagnosticLogFile from "../../../../../src/shared/logging/diagnosticLogFile.js";
 
 describe("DiagFileConsoleLogger", () => {
   const filename = "applicationinsights.log";
@@ -61,8 +61,10 @@ describe("DiagFileConsoleLogger", () => {
 
   it("appends each diagnostic once in the default file directory", async () => {
     vi.spyOn(os, "tmpdir").mockReturnValue(fixture);
+    const check = vi.spyOn(diagnosticLogFile, "getLogDirectory");
     const sink = configure("file", "");
     await Promise.all([logger.logMessage("one"), logger.logMessage("two")]);
+    expect(check).toHaveBeenCalledTimes(1);
     directory = path.join(fixture, "appInsights-node");
     const active = path.join(directory, filename);
     expect(await readFile(active, "utf8")).toBe("one\r\ntwo\r\n");
@@ -72,6 +74,22 @@ describe("DiagFileConsoleLogger", () => {
       expect((await lstat(directory)).mode & 0o077).toBe(0);
       expect((await lstat(active)).mode & 0o077).toBe(0);
     }
+  });
+
+  it("limits a failed directory check to one batch and writes the rest of the queue", async () => {
+    const sink = configure("file");
+    const check = vi
+      .spyOn(diagnosticLogFile, "getLogDirectory")
+      .mockRejectedValueOnce(new Error("Unsafe diagnostic log directory"));
+    const messages = Array.from({ length: 66 }, (_, i) => `message ${i}`);
+    await Promise.all(messages.map((message) => logger.logMessage(message)));
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(sink.mock.calls.filter((args) => args.length === 1).map(([message]) => message)).toEqual(
+      messages.slice(0, 64),
+    );
+    expect(await readFile(path.join(directory, filename), "utf8")).toBe(
+      "message 64\r\nmessage 65\r\n",
+    );
   });
 
   it("rotates in a custom directory and retains only the newest backup", async () => {
@@ -144,7 +162,7 @@ describe("DiagFileConsoleLogger", () => {
     await writeFile(active, "active", { mode: 0o600 });
     await writeFile(other, "other", { mode: 0o600 });
     const entry = await lstat(active, { bigint: true });
-    await expect(openExistingLogFile(other, entry, "rotate")).rejects.toThrow(
+    await expect(diagnosticLogFile.openExistingLogFile(other, entry, "rotate")).rejects.toThrow(
       "Unsafe diagnostic log file",
     );
     expect(await readFile(other, "utf8")).toBe("other");

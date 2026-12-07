@@ -14,6 +14,7 @@ import {
 
 // Capture the unpatched sink to prevent recursive diagnostic collection.
 const originalConsoleLog: (...args: unknown[]) => void = console.log.bind(console);
+const maxWritesPerDirectoryCheck = 64;
 
 export class DiagFileConsoleLogger implements DiagLogger {
   private _TAG = "DiagFileConsoleLogger:";
@@ -22,6 +23,7 @@ export class DiagFileConsoleLogger implements DiagLogger {
   private _tempDir: string;
   private _logFileName: string;
   private _fileWrites: Promise<void> = Promise.resolve();
+  private _pendingBatch?: unknown[][];
   private _logToFile = false;
   private _logToConsole = true;
   private _maxHistory: number;
@@ -121,13 +123,17 @@ export class DiagFileConsoleLogger implements DiagLogger {
       this._writeToConsole(...args);
     }
     if (this._logToFile) {
-      // Do not interleave this logger's appends with a rotation.
-      this._fileWrites = this._fileWrites
-        .then(() => this._storeToDisk(args))
-        .catch((error: unknown) => {
-          this._writeToConsole(this._TAG, `Failed to log to file: ${String(error)}`);
-          if (!this._logToConsole) this._writeToConsole(...args);
+      if (!this._pendingBatch || this._pendingBatch.length === maxWritesPerDirectoryCheck) {
+        const batch = [args];
+        this._pendingBatch = batch;
+        this._fileWrites = this._fileWrites.then(() => {
+          // Writes arriving during validation or rotation belong to a later batch.
+          if (this._pendingBatch === batch) this._pendingBatch = undefined;
+          return this._writeBatch(batch);
         });
+      } else {
+        this._pendingBatch.push(args);
+      }
       await this._fileWrites;
     }
   }
@@ -198,8 +204,31 @@ export class DiagFileConsoleLogger implements DiagLogger {
     return matchesUnsupportedValue && text.includes("azure_monitor");
   }
 
-  private async _storeToDisk(args: unknown[]): Promise<void> {
-    const directory = await getLogDirectory(this._tempDir, true);
+  private async _writeBatch(batch: unknown[][]): Promise<void> {
+    let directory: string;
+    try {
+      directory = await getLogDirectory(this._tempDir, true);
+    } catch (error) {
+      this._reportWriteFailure(error, batch);
+      return;
+    }
+    for (const args of batch) {
+      try {
+        await this._storeToDisk(directory, args);
+      } catch (error) {
+        this._reportWriteFailure(error, [args]);
+      }
+    }
+  }
+
+  private _reportWriteFailure(error: unknown, messages: unknown[][]): void {
+    this._writeToConsole(this._TAG, `Failed to log to file: ${String(error)}`);
+    if (!this._logToConsole) {
+      for (const args of messages) this._writeToConsole(...args);
+    }
+  }
+
+  private async _storeToDisk(directory: string, args: unknown[]): Promise<void> {
     const active = path.join(directory, this._logFileName);
     const file = await openLogFileForAppend(active);
     try {
