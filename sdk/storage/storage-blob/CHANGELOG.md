@@ -10,9 +10,9 @@
 
 ### Bugs Fixed
 
-- `BlockBlobClient.uploadStream` now throws a `RangeError` when `bufferSize` isn't a positive integer or `maxConcurrency` isn't a positive number, for example when an options object is passed in their place. Before, a `bufferSize` such as an object committed an empty blob, and once the data filled a buffer, a fractional `bufferSize` failed with an unclear `TypeError` and a non-numeric `maxConcurrency` made the upload wait forever; these values now throw for smaller data too. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
-- `BlockBlobClient.uploadData`, `uploadFile` and `uploadBrowserData` now throw a `RangeError` when `blockSize` isn't a whole number, instead of uploading a blob with missing bytes. This also applies when the data fits in one request, which ignored `blockSize` before. [#31763](https://github.com/Azure/azure-sdk-for-js/issues/31763)
-- `BlockBlobClient.uploadStream` now rejects with an `AbortError` as soon as its `abortSignal` is aborted, also while it waits for data from the source stream, and cancels the blocks it's staging. Before, it kept staging blocks and failed only at the commit. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
+- If `bufferSize` is not a positive integer or `maxConcurrency` is not a positive number, `BlockBlobClient.uploadStream` throws a `RangeError`. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
+- If `blockSize` is not a whole number, `BlockBlobClient.uploadData`, `uploadFile` and `uploadBrowserData` throw a `RangeError`. [#31763](https://github.com/Azure/azure-sdk-for-js/issues/31763)
+- `BlockBlobClient.uploadStream` throws an `AbortError` if `abortSignal` is triggered, and cancels its block uploads. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
 
 ### Other Changes
 
