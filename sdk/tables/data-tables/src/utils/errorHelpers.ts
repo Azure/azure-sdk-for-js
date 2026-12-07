@@ -1,8 +1,8 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { OperationOptions, OperationRequest } from "@azure/core-client";
-import type { PipelineResponse, RestError } from "@azure/core-rest-pipeline";
+import type { TableOperationOptions } from "../models.js";
+import type { PipelineRequest, PipelineResponse, RestError } from "@azure/core-rest-pipeline";
 import type { AzureLogger } from "@azure/logger";
 import type { TableServiceErrorOdataError } from "./internalModels.js";
 
@@ -21,12 +21,12 @@ export type TableServiceErrorResponse = PipelineResponse & {
   /**
    * The request that generated the response.
    */
-  request: OperationRequest;
+  request: PipelineRequest;
 };
 
 export function handleTableAlreadyExists(
   error: unknown,
-  options: OperationOptions & { tableName?: string; logger?: AzureLogger } = {},
+  options: TableOperationOptions & { tableName?: string; logger?: AzureLogger } = {},
 ): void {
   if (isRestError(error) && error.statusCode === 409) {
     const responseError = getErrorResponse(error);
@@ -50,7 +50,7 @@ export function handleTableAlreadyExists(
 }
 
 function getErrorResponse(error: RestError): TableServiceErrorResponse | undefined {
-  // Try the old @azure/core-client style (parsedBody on response)
+  // Try the legacy style (parsedBody on response)
   const errorResponse: TableServiceErrorResponse = error.response as TableServiceErrorResponse;
   if (errorResponse?.parsedBody && isTableServiceErrorResponse(errorResponse.parsedBody)) {
     return errorResponse;

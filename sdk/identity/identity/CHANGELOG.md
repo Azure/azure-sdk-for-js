@@ -2,7 +2,11 @@
 
 ## 4.15.0-beta.4 (Unreleased)
 
-### Features Added
+### Bugs Fixed
+
+- Fixed `tokenCachePersistenceOptions.name` overriding the separate CAE and non-CAE persistent cache names, which caused both caches to share storage. Custom-named caches now use `<name>.cae` and `<name>.nocae`. [#40902](https://github.com/Azure/azure-sdk-for-js/pull/40902)
+
+## 4.15.0-beta.3 (2026-12-03)
 
 ### Breaking Changes
 
@@ -10,21 +14,7 @@
 
 ### Bugs Fixed
 
-- Fixed `tokenCachePersistenceOptions.name` overriding the separate CAE and non-CAE persistent cache names, which caused both caches to share storage. Custom-named caches now use `<name>.cae` and `<name>.nocae`.
-
-### Other Changes
-
-## 4.15.0-beta.3 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
-
 - Fixed `ManagedIdentityCredential` reporting "Network unreachable" when an endpoint returns invalid JSON with a JSON content type. The authentication error now includes the HTTP status code. [#40602](https://github.com/Azure/azure-sdk-for-js/issues/40602)
-
-### Other Changes
 
 ## 4.15.0-beta.2 (2026-11-03)
 

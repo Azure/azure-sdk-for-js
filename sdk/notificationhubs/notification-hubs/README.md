@@ -173,7 +173,7 @@ const response = await createOrUpdateInstallation(context, installation);
 An update to an installation can be made through the JSON Patch schema such as adding a tag and a user ID using the `updateInstallation` method.
 
 ```ts snippet:updateInstallation_classical
-import { NotificationHubsClient, JsonPatch } from "@azure/notification-hubs";
+import { NotificationHubsClient, type JsonPatch } from "@azure/notification-hubs";
 
 const client = new NotificationHubsClient("<connection string>", "<hub name>");
 
@@ -190,7 +190,7 @@ Using the modular approach, the code would be as follows:
 
 ```ts snippet:updateInstallation_modular
 import { createClientContext, updateInstallation } from "@azure/notification-hubs/api";
-import { JsonPatch } from "@azure/notification-hubs";
+import { type JsonPatch } from "@azure/notification-hubs";
 
 const context = createClientContext("<connection string>", "<hub name>");
 
