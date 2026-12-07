@@ -398,6 +398,8 @@ export interface HostedAgentDefinition extends AgentDefinition {
   session_configuration?: SessionConfiguration;
   /** Whether this agent version uses memory snapshots. Sessions for a snapshot-enabled version start from a snapshot of the agent's initialized process rather than starting the process from its image. Defaults to false. */
   enable_memory_snapshot?: boolean;
+  /** Egress settings for this agent version. `credential_rules` say which credential Foundry may deliver and where egress may use it. Requires `Foundry-Features: EgressCredentialRules=V1Preview`. */
+  egress_policy?: EgressPolicy;
 }
 
 export function hostedAgentDefinitionSerializer(item: HostedAgentDefinition): any {
@@ -423,6 +425,9 @@ export function hostedAgentDefinitionSerializer(item: HostedAgentDefinition): an
       ? item["session_configuration"]
       : sessionConfigurationSerializer(item["session_configuration"]),
     enable_memory_snapshot: item["enable_memory_snapshot"],
+    egress_policy: !item["egress_policy"]
+      ? item["egress_policy"]
+      : egressPolicySerializer(item["egress_policy"]),
   };
 }
 
@@ -451,6 +456,9 @@ export function hostedAgentDefinitionDeserializer(item: any): HostedAgentDefinit
       ? item["session_configuration"]
       : sessionConfigurationDeserializer(item["session_configuration"]),
     enable_memory_snapshot: item["enable_memory_snapshot"],
+    egress_policy: !item["egress_policy"]
+      ? item["egress_policy"]
+      : egressPolicyDeserializer(item["egress_policy"]),
   };
 }
 
@@ -14707,6 +14715,7 @@ export type AgentDefinitionOptInKeys =
   | "DigitalWorker=V1Preview"
   | "GitHubCopilot=V1Preview"
   | "Skills=V1Preview"
+  | "EgressCredentialRules=V1Preview"
   | "MicrosoftCopilot=V1Preview";
 
 /** Type of PageOrder */
@@ -14724,7 +14733,8 @@ export type FoundryFeaturesOptInKeys =
   | "DataGenerationJobs=V1Preview"
   | "Models=V1Preview"
   | "ModelRouterControls=V1Preview"
-  | "FineTuningSessions=V1Preview";
+  | "FineTuningSessions=V1Preview"
+  | "ConnectionAuthorizations=V1Preview";
 
 /** The type of pending upload. */
 export type PendingUploadType = "None" | "BlobReference" | "TemporaryBlobReference";
@@ -26463,6 +26473,8 @@ export function userConversationSimulationTestCaseDeserializer(
 
 /** Configures the number, length, audio effects, and simulated user behavior of conversations. */
 export interface UserConversationSimulationConfiguration {
+  /** Simulator strategy used to drive the simulated user turns (`default` or `adversarial`). When set on a test case's `simulation_configuration`, overrides the run-level `default_simulation_configuration.simulator_type`. */
+  simulator_type?: UserConversationSimulationSimulatorType;
   /** Hard limit on turns in each conversation. When omitted, the service defaults to 20. */
   max_num_turns?: number;
   /** Number of independent conversation repetitions for each test case. Defaults to 1 when not specified at either the data-source or test-case level. */
@@ -26479,6 +26491,7 @@ export function userConversationSimulationConfigurationSerializer(
   item: UserConversationSimulationConfiguration,
 ): any {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -26495,6 +26508,7 @@ export function userConversationSimulationConfigurationDeserializer(
   item: any,
 ): UserConversationSimulationConfiguration {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -39298,6 +39312,8 @@ export function userConversationSimulationInlineTestCasesSourceDeserializer(
 
 /** Configures default conversation behavior and optional run-wide persistence of generated conversations. */
 export interface UserConversationSimulationDefaultConfiguration {
+  /** Simulator strategy used to drive the simulated user turns (`default` or `adversarial`). When set on a test case's `simulation_configuration`, overrides the run-level `default_simulation_configuration.simulator_type`. */
+  simulator_type?: UserConversationSimulationSimulatorType;
   /** Hard limit on turns in each conversation. When omitted, the service defaults to 20. */
   max_num_turns?: number;
   /** Number of independent conversation repetitions for each test case. Defaults to 1 when not specified at either the data-source or test-case level. */
@@ -39318,6 +39334,7 @@ export function userConversationSimulationDefaultConfigurationSerializer(
   item: UserConversationSimulationDefaultConfiguration,
 ): any {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -39336,6 +39353,7 @@ export function userConversationSimulationDefaultConfigurationDeserializer(
   item: any,
 ): UserConversationSimulationDefaultConfiguration {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -41556,3 +41574,393 @@ export type SkillsDownloadResponse = {
    */
   readableStreamBody?: NodeReadableStream;
 };
+
+/** The egress settings of a hosted agent version. */
+export interface EgressPolicy {
+  /**
+   * Unordered rules that say which credential Foundry may attach to which outbound destination. When omitted or
+   * empty, the version keeps today's behavior. When present, the sandbox token endpoint serves only resources covered
+   * by a rule or a platform audience. All rules together can declare at most 100 matches.
+   */
+  credential_rules?: CredentialRuleUnion[];
+}
+
+export function egressPolicySerializer(item: EgressPolicy): any {
+  return {
+    credential_rules: !item["credential_rules"]
+      ? item["credential_rules"]
+      : credentialRuleUnionArraySerializer(item["credential_rules"]),
+  };
+}
+
+export function egressPolicyDeserializer(item: any): EgressPolicy {
+  return {
+    credential_rules: !item["credential_rules"]
+      ? item["credential_rules"]
+      : credentialRuleUnionArrayDeserializer(item["credential_rules"]),
+  };
+}
+
+export function credentialRuleUnionArraySerializer(result: Array<CredentialRuleUnion>): any[] {
+  return result.map((item) => {
+    return credentialRuleUnionSerializer(item);
+  });
+}
+
+export function credentialRuleUnionArrayDeserializer(result: Array<CredentialRuleUnion>): any[] {
+  return result.map((item) => {
+    return credentialRuleUnionDeserializer(item);
+  });
+}
+
+/** A rule that binds one credential source to the destinations where egress may use it. */
+export interface CredentialRule {
+  /** A unique name for the rule within the agent version. */
+  name: string;
+  /** The credential source. */
+  /** The discriminator possible values: entra, entra_wildcard, connection */
+  type: CredentialRuleType;
+}
+
+export function credentialRuleSerializer(item: CredentialRule): any {
+  return { name: item["name"], type: item["type"] };
+}
+
+export function credentialRuleDeserializer(item: any): CredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+  };
+}
+
+/** Alias for CredentialRuleUnion */
+export type CredentialRuleUnion =
+  EntraCredentialRule | EntraWildcardCredentialRule | ConnectionCredentialRule | CredentialRule;
+
+export function credentialRuleUnionSerializer(item: CredentialRuleUnion): any {
+  switch (item.type) {
+    case "entra":
+      return entraCredentialRuleSerializer(item as EntraCredentialRule);
+
+    case "entra_wildcard":
+      return entraWildcardCredentialRuleSerializer(item as EntraWildcardCredentialRule);
+
+    case "connection":
+      return connectionCredentialRuleSerializer(item as ConnectionCredentialRule);
+
+    default:
+      return credentialRuleSerializer(item);
+  }
+}
+
+export function credentialRuleUnionDeserializer(item: any): CredentialRuleUnion {
+  switch (item["type"]) {
+    case "entra":
+      return entraCredentialRuleDeserializer(item as EntraCredentialRule);
+
+    case "entra_wildcard":
+      return entraWildcardCredentialRuleDeserializer(item as EntraWildcardCredentialRule);
+
+    case "connection":
+      return connectionCredentialRuleDeserializer(item as ConnectionCredentialRule);
+
+    default:
+      return credentialRuleDeserializer(item);
+  }
+}
+
+/** The source of the credential that a credential rule delivers. */
+export type CredentialRuleType = "entra" | "entra_wildcard" | "connection";
+
+/** A credential rule for one Entra resource. */
+export interface EntraCredentialRule extends CredentialRule {
+  type: "entra";
+  /** The Entra resource URI or application id, for example `https://graph.microsoft.com`. `*` is not allowed. */
+  resource: string;
+  /** Who the rule acts as. */
+  identity: CredentialRuleIdentity;
+  /** How the credential is delivered to sandbox code. */
+  mode: CredentialRuleMode;
+  /** Fully qualified delegated scopes, such as `https://graph.microsoft.com/User.Read`. Allowed only with `identity: agent_on_behalf_of_user`. When omitted, the token is for `<resource>/.default`. */
+  scopes?: string[];
+  /**
+   * Where egress may use the credential. Required for `mask`. Optional for `real`, where every destination must set
+   * `inject: true`.
+   */
+  destinations?: CredentialDestination[];
+}
+
+export function entraCredentialRuleSerializer(item: EntraCredentialRule): any {
+  return {
+    name: item["name"],
+    type: item["type"],
+    resource: item["resource"],
+    identity: item["identity"],
+    mode: item["mode"],
+    scopes: !item["scopes"]
+      ? item["scopes"]
+      : item["scopes"].map((p: any) => {
+          return p;
+        }),
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArraySerializer(item["destinations"]),
+  };
+}
+
+export function entraCredentialRuleDeserializer(item: any): EntraCredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+    resource: item["resource"],
+    identity: item["identity"],
+    mode: item["mode"],
+    scopes: !item["scopes"]
+      ? item["scopes"]
+      : item["scopes"].map((p: any) => {
+          return p;
+        }),
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArrayDeserializer(item["destinations"]),
+  };
+}
+
+/** Who a credential rule acts as. */
+export type CredentialRuleIdentity = "agent" | "agent_on_behalf_of_user";
+
+/** How a credential is delivered to code in the hosted agent sandbox. */
+export type CredentialRuleMode = "mask" | "real";
+
+export function credentialDestinationArraySerializer(result: Array<CredentialDestination>): any[] {
+  return result.map((item) => {
+    return credentialDestinationSerializer(item);
+  });
+}
+
+export function credentialDestinationArrayDeserializer(
+  result: Array<CredentialDestination>,
+): any[] {
+  return result.map((item) => {
+    return credentialDestinationDeserializer(item);
+  });
+}
+
+/** Where a credential may be used and how it is written into the request. */
+export interface CredentialDestination {
+  /** The requests this destination covers. */
+  match: CredentialMatch[];
+  /** The headers that carry the credential. Defaults to `Authorization: Bearer <credential>`. */
+  headers?: CredentialHeader[];
+  /**
+   * When `true`, the credential is also set on a matching request that carries no placeholder or handle. When
+   * `false`, it replaces only this rule's placeholder or handle.
+   */
+  inject?: boolean;
+}
+
+export function credentialDestinationSerializer(item: CredentialDestination): any {
+  return {
+    match: credentialMatchArraySerializer(item["match"]),
+    headers: !item["headers"] ? item["headers"] : credentialHeaderArraySerializer(item["headers"]),
+    inject: item["inject"],
+  };
+}
+
+export function credentialDestinationDeserializer(item: any): CredentialDestination {
+  return {
+    match: credentialMatchArrayDeserializer(item["match"]),
+    headers: !item["headers"]
+      ? item["headers"]
+      : credentialHeaderArrayDeserializer(item["headers"]),
+    inject: item["inject"],
+  };
+}
+
+export function credentialMatchArraySerializer(result: Array<CredentialMatch>): any[] {
+  return result.map((item) => {
+    return credentialMatchSerializer(item);
+  });
+}
+
+export function credentialMatchArrayDeserializer(result: Array<CredentialMatch>): any[] {
+  return result.map((item) => {
+    return credentialMatchDeserializer(item);
+  });
+}
+
+/** A request pattern covered by a credential destination. */
+export interface CredentialMatch {
+  /** An exact host, `*.suffix` (subdomains only), or `*` (`entra_wildcard` rules only). */
+  host: string;
+  /** An exact path, or a prefix ending in `/*`. Compared case-insensitively. Omit to match every path. */
+  path?: string;
+  /** HTTP methods, compared case-insensitively. Omit to match every method. */
+  methods?: string[];
+}
+
+export function credentialMatchSerializer(item: CredentialMatch): any {
+  return {
+    host: item["host"],
+    path: item["path"],
+    methods: !item["methods"]
+      ? item["methods"]
+      : item["methods"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function credentialMatchDeserializer(item: any): CredentialMatch {
+  return {
+    host: item["host"],
+    path: item["path"],
+    methods: !item["methods"]
+      ? item["methods"]
+      : item["methods"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function credentialHeaderArraySerializer(result: Array<CredentialHeader>): any[] {
+  return result.map((item) => {
+    return credentialHeaderSerializer(item);
+  });
+}
+
+export function credentialHeaderArrayDeserializer(result: Array<CredentialHeader>): any[] {
+  return result.map((item) => {
+    return credentialHeaderDeserializer(item);
+  });
+}
+
+/** A header that carries the credential. */
+export interface CredentialHeader {
+  /** The header name. Defaults to `Authorization`. Hop-by-hop, framing, `Host`, and `Proxy-Authorization` are not allowed. */
+  name?: string;
+  /** How the credential is written into the header. Defaults to `bearer` on `Authorization` and `raw` otherwise. */
+  type?: CredentialHeaderType;
+  /** For `raw`: a template with exactly one `{0}`, for example `token {0}`. Defaults to `{0}`. */
+  format?: string;
+}
+
+export function credentialHeaderSerializer(item: CredentialHeader): any {
+  return { name: item["name"], type: item["type"], format: item["format"] };
+}
+
+export function credentialHeaderDeserializer(item: any): CredentialHeader {
+  return {
+    name: item["name"],
+    type: item["type"],
+    format: item["format"],
+  };
+}
+
+/** How a credential is written into a header. */
+export type CredentialHeaderType = "bearer" | "raw";
+
+/** A credential rule for every non-platform Entra resource without an `entra` rule of its own. */
+export interface EntraWildcardCredentialRule extends CredentialRule {
+  type: "entra_wildcard";
+  /**
+   * Who the rule acts as. With `mode: real`, only `agent` is accepted; a real on-behalf-of-user token needs an
+   * `entra` rule that names the resource.
+   */
+  identity: CredentialRuleIdentity;
+  /** How the credential is delivered to sandbox code. */
+  mode: CredentialRuleMode;
+  /**
+   * Where egress may replace a wildcard placeholder. Required for `mask`, where no destination may set `inject: true`.
+   * Not allowed for `real`.
+   */
+  destinations?: CredentialDestination[];
+}
+
+export function entraWildcardCredentialRuleSerializer(item: EntraWildcardCredentialRule): any {
+  return {
+    name: item["name"],
+    type: item["type"],
+    identity: item["identity"],
+    mode: item["mode"],
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArraySerializer(item["destinations"]),
+  };
+}
+
+export function entraWildcardCredentialRuleDeserializer(item: any): EntraWildcardCredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+    identity: item["identity"],
+    mode: item["mode"],
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArrayDeserializer(item["destinations"]),
+  };
+}
+
+/** A credential rule for an egress-enabled project connection. */
+export interface ConnectionCredentialRule extends CredentialRule {
+  type: "connection";
+  /**
+   * The connection name, or the full ARM id of a connection in the agent's project. Stored and returned exactly as
+   * sent.
+   */
+  connection_id: string;
+  /** How the credential is delivered to sandbox code. Only `mask` is supported. */
+  mode?: CredentialRuleMode;
+  /** Where egress sets the connection credential. Every destination must set `inject: true`. */
+  destinations: CredentialDestination[];
+}
+
+export function connectionCredentialRuleSerializer(item: ConnectionCredentialRule): any {
+  return {
+    name: item["name"],
+    type: item["type"],
+    connection_id: item["connection_id"],
+    mode: item["mode"],
+    destinations: credentialDestinationArraySerializer(item["destinations"]),
+  };
+}
+
+export function connectionCredentialRuleDeserializer(item: any): ConnectionCredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+    connection_id: item["connection_id"],
+    mode: item["mode"],
+    destinations: credentialDestinationArrayDeserializer(item["destinations"]),
+  };
+}
+
+/** Simulator strategy used to generate user turns during conversation simulation. The union is extensible for additional simulators. */
+export type UserConversationSimulationSimulatorType = "default" | "adversarial";
+
+/** The calling user's authorization of one project connection for one agent. */
+export interface ConnectionAuthorization {
+  /** The project connection name. Equals the path key. */
+  connection: string;
+  /** The authorization status. */
+  status: ConnectionAuthorizationStatus;
+  /** An opaque, short-lived sign-in link. Present only on `:grant` when `status` is `authorization_required`. Treat it as a secret: show it only to the user and never log it. */
+  url?: string;
+  /** When `url` expires. Present only with `url`. */
+  expires_at?: Date;
+}
+
+export function connectionAuthorizationDeserializer(item: any): ConnectionAuthorization {
+  return {
+    connection: item["connection"],
+    status: item["status"],
+    url: item["url"],
+    expires_at:
+      item["expires_at"] === undefined || item["expires_at"] === null
+        ? item["expires_at"]
+        : new Date(item["expires_at"] * 1000),
+  };
+}
+
+/** Whether the calling user has authorized a connection for an agent. */
+export type ConnectionAuthorizationStatus = "authorized" | "authorization_required";
