@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get a report for the guest configuration assignment, by reportId.
  *
  * @summary get a report for the guest configuration assignment, by reportId.
- * x-ms-original-file: 2024-04-05/getGuestConfigurationAssignmentReportById.json
+ * x-ms-original-file: 2026-03-19-preview/getGuestConfigurationAssignmentReportById.json
  */
 async function getAGuestConfigurationAssignmentReportByIdForAVirtualMachine(): Promise<void> {
   const credential = new DefaultAzureCredential();

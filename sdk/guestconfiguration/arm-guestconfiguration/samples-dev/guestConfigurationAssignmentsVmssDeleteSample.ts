@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to delete a guest configuration assignment for VMSS
  *
  * @summary delete a guest configuration assignment for VMSS
- * x-ms-original-file: 2024-04-05/deleteGuestConfigurationVMSSAssignment.json
+ * x-ms-original-file: 2026-03-19-preview/deleteGuestConfigurationVMSSAssignment.json
  */
 async function deleteAnGuestConfigurationAssignmentForVmss(): Promise<void> {
   const credential = new DefaultAzureCredential();

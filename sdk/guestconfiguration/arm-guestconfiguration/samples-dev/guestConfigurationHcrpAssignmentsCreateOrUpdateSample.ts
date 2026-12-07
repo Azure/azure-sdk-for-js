@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to creates an association between a ARC machine and guest configuration
  *
  * @summary creates an association between a ARC machine and guest configuration
- * x-ms-original-file: 2024-04-05/createOrUpdateGuestConfigurationHCRPAssignment.json
+ * x-ms-original-file: 2026-03-19-preview/createOrUpdateGuestConfigurationHCRPAssignment.json
  */
 async function createOrUpdateGuestConfigurationAssignment(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -1,12 +1,13 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
+/*
  * This file contains only generated model types and their (de)serializers.
  * Disable the following rules for internal models with '_' prefix and deserializers which require 'any' for raw JSON input.
  */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+
 /** The response model for the list of Automation operations. */
 export interface _OperationList {
   /** List of Automation operations supported by the Automation resource provider. */
@@ -841,6 +842,748 @@ export function guestConfigurationAssignmentArrayDeserializer(
   });
 }
 
+/** An application installed on a machine. */
+export interface InventoryApplication extends ProxyResource_1 {
+  /** The resource-specific properties for this resource. */
+  properties?: InventoryApplicationProperties;
+}
+
+export function inventoryApplicationDeserializer(item: any): InventoryApplication {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : inventoryApplicationPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Properties of an installed application. */
+export interface InventoryApplicationProperties {
+  /** The time the application was last observed. */
+  readonly lastObservedAt?: Date;
+  /** The version of the application. */
+  readonly version?: string;
+  /** The publisher of the application. */
+  readonly publisher?: string;
+  /** The architecture of the application. */
+  readonly architecture?: string;
+  /** The type of the application. */
+  readonly applicationType?: string;
+  /** The display name of the application. */
+  readonly displayName?: string;
+  /** The product code of the application. */
+  readonly productCode?: string;
+  /** The package code of the application. */
+  readonly packageCode?: string;
+  /** The description of the application. */
+  readonly description?: string;
+  /** The date the application was installed. */
+  readonly installDate?: Date;
+  /** The location the application is installed to. */
+  readonly installLocation?: string;
+  /** The source the application was installed from. */
+  readonly installSource?: string;
+  /** The package source of the application. */
+  readonly packageSource?: string;
+  /** The URL of the application. */
+  readonly url?: string;
+  /** The command used to uninstall the application. */
+  readonly uninstallString?: string;
+}
+
+export function inventoryApplicationPropertiesDeserializer(
+  item: any,
+): InventoryApplicationProperties {
+  return {
+    lastObservedAt: !item["lastObservedAt"]
+      ? item["lastObservedAt"]
+      : new Date(item["lastObservedAt"]),
+    version: item["version"],
+    publisher: item["publisher"],
+    architecture: item["architecture"],
+    applicationType: item["applicationType"],
+    displayName: item["displayName"],
+    productCode: item["productCode"],
+    packageCode: item["packageCode"],
+    description: item["description"],
+    installDate: !item["installDate"] ? item["installDate"] : new Date(item["installDate"]),
+    installLocation: item["installLocation"],
+    installSource: item["installSource"],
+    packageSource: item["packageSource"],
+    url: item["url"],
+    uninstallString: item["uninstallString"],
+  };
+}
+
+/** The resource model definition for a Azure Resource Manager proxy resource. It will not have tags and a location */
+export interface ProxyResource_1 extends Resource {}
+
+export function proxyResourceDeserializer_1(item: any): ProxyResource_1 {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+  };
+}
+
+/** Common fields that are returned in the response for all Azure Resource Manager resources */
+export interface Resource {
+  /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
+  readonly id?: string;
+  /** The name of the resource */
+  readonly name?: string;
+  /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
+  readonly type?: string;
+  /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
+  readonly systemData?: SystemData;
+}
+
+export function resourceDeserializer(item: any): Resource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+  };
+}
+
+/** A list of installed applications. */
+export interface _InventoryApplicationList {
+  /** The applications. */
+  value?: InventoryApplication[];
+  /** The link to the next page of results. */
+  readonly nextLink?: string;
+}
+
+export function _inventoryApplicationListDeserializer(item: any): _InventoryApplicationList {
+  return {
+    value: !item["value"] ? item["value"] : inventoryApplicationArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function inventoryApplicationArrayDeserializer(result: Array<InventoryApplication>): any[] {
+  return result.map((item) => {
+    return inventoryApplicationDeserializer(item);
+  });
+}
+
+/** A certificate present on a machine. */
+export interface InventoryCertificate extends ProxyResource_1 {
+  /** The resource-specific properties for this resource. */
+  properties?: InventoryCertificateProperties;
+}
+
+export function inventoryCertificateDeserializer(item: any): InventoryCertificate {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : inventoryCertificatePropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Properties of a certificate. */
+export interface InventoryCertificateProperties {
+  /** The time the certificate was last observed. */
+  readonly lastObservedAt?: Date;
+  /** The subject of the certificate. */
+  readonly subject?: string;
+  /** The issuer of the certificate. */
+  readonly issuer?: string;
+  /** The time before which the certificate is not valid. */
+  readonly notBefore?: Date;
+  /** The time after which the certificate is not valid. */
+  readonly notAfter?: Date;
+  /** The thumbprint of the certificate. */
+  readonly thumbprint?: string;
+  /** The serial number of the certificate. */
+  readonly serialNumber?: string;
+  /** Whether the certificate has a private key. */
+  readonly hasPrivateKey?: boolean;
+  /** The key algorithm of the certificate. */
+  readonly keyAlgorithm?: string;
+  /** The key size of the certificate. */
+  readonly keySize?: number;
+  /** The key usages of the certificate. */
+  readonly keyUsage?: string[];
+  /** The enhanced key usages of the certificate. */
+  readonly eku?: string[];
+  /** The subject alternative names of the certificate. */
+  readonly san?: string[];
+}
+
+export function inventoryCertificatePropertiesDeserializer(
+  item: any,
+): InventoryCertificateProperties {
+  return {
+    lastObservedAt: !item["lastObservedAt"]
+      ? item["lastObservedAt"]
+      : new Date(item["lastObservedAt"]),
+    subject: item["subject"],
+    issuer: item["issuer"],
+    notBefore: !item["notBefore"] ? item["notBefore"] : new Date(item["notBefore"]),
+    notAfter: !item["notAfter"] ? item["notAfter"] : new Date(item["notAfter"]),
+    thumbprint: item["thumbprint"],
+    serialNumber: item["serialNumber"],
+    hasPrivateKey: item["hasPrivateKey"],
+    keyAlgorithm: item["keyAlgorithm"],
+    keySize: item["keySize"],
+    keyUsage: !item["keyUsage"]
+      ? item["keyUsage"]
+      : item["keyUsage"].map((p: any) => {
+          return p;
+        }),
+    eku: !item["eku"]
+      ? item["eku"]
+      : item["eku"].map((p: any) => {
+          return p;
+        }),
+    san: !item["san"]
+      ? item["san"]
+      : item["san"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** A list of certificates. */
+export interface _InventoryCertificateList {
+  /** The certificates. */
+  value?: InventoryCertificate[];
+  /** The link to the next page of results. */
+  readonly nextLink?: string;
+}
+
+export function _inventoryCertificateListDeserializer(item: any): _InventoryCertificateList {
+  return {
+    value: !item["value"] ? item["value"] : inventoryCertificateArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function inventoryCertificateArrayDeserializer(result: Array<InventoryCertificate>): any[] {
+  return result.map((item) => {
+    return inventoryCertificateDeserializer(item);
+  });
+}
+
+/** Device information (BIOS and system details) of a machine. */
+export interface InventoryDeviceInfo extends ProxyResource_1 {
+  /** The resource-specific properties for this resource. */
+  properties?: InventoryDeviceInfoProperties;
+}
+
+export function inventoryDeviceInfoDeserializer(item: any): InventoryDeviceInfo {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : inventoryDeviceInfoPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Properties of device information. */
+export interface InventoryDeviceInfoProperties {
+  /** The time the device information was last observed. */
+  readonly lastObservedAt?: Date;
+  /** The BIOS version. */
+  readonly biosVersion?: string;
+  /** The BIOS release date. */
+  readonly biosReleaseDate?: Date;
+  /** The system manufacturer. */
+  readonly systemManufacturer?: string;
+  /** The system product name. */
+  readonly systemProductName?: string;
+}
+
+export function inventoryDeviceInfoPropertiesDeserializer(
+  item: any,
+): InventoryDeviceInfoProperties {
+  return {
+    lastObservedAt: !item["lastObservedAt"]
+      ? item["lastObservedAt"]
+      : new Date(item["lastObservedAt"]),
+    biosVersion: item["biosVersion"],
+    biosReleaseDate: !item["biosReleaseDate"]
+      ? item["biosReleaseDate"]
+      : new Date(item["biosReleaseDate"]),
+    systemManufacturer: item["systemManufacturer"],
+    systemProductName: item["systemProductName"],
+  };
+}
+
+/** A list of device information resources. */
+export interface _InventoryDeviceInfoList {
+  /** The device information resources. */
+  value?: InventoryDeviceInfo[];
+  /** The link to the next page of results. */
+  readonly nextLink?: string;
+}
+
+export function _inventoryDeviceInfoListDeserializer(item: any): _InventoryDeviceInfoList {
+  return {
+    value: !item["value"] ? item["value"] : inventoryDeviceInfoArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function inventoryDeviceInfoArrayDeserializer(result: Array<InventoryDeviceInfo>): any[] {
+  return result.map((item) => {
+    return inventoryDeviceInfoDeserializer(item);
+  });
+}
+
+/** A firmware resource of a machine. */
+export interface InventoryFirmwareResource extends ProxyResource_1 {
+  /** The resource-specific properties for this resource. */
+  properties?: InventoryFirmwareResourceProperties;
+}
+
+export function inventoryFirmwareResourceDeserializer(item: any): InventoryFirmwareResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : inventoryFirmwareResourcePropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Properties of a firmware resource. */
+export interface InventoryFirmwareResourceProperties {
+  /** The time the firmware resource was last observed. */
+  readonly lastObservedAt?: Date;
+  /** The firmware classes. */
+  readonly firmwareClasses?: string[];
+}
+
+export function inventoryFirmwareResourcePropertiesDeserializer(
+  item: any,
+): InventoryFirmwareResourceProperties {
+  return {
+    lastObservedAt: !item["lastObservedAt"]
+      ? item["lastObservedAt"]
+      : new Date(item["lastObservedAt"]),
+    firmwareClasses: !item["firmwareClasses"]
+      ? item["firmwareClasses"]
+      : item["firmwareClasses"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** A list of firmware resources. */
+export interface _InventoryFirmwareResourceList {
+  /** The firmware resources. */
+  value?: InventoryFirmwareResource[];
+  /** The link to the next page of results. */
+  readonly nextLink?: string;
+}
+
+export function _inventoryFirmwareResourceListDeserializer(
+  item: any,
+): _InventoryFirmwareResourceList {
+  return {
+    value: !item["value"]
+      ? item["value"]
+      : inventoryFirmwareResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function inventoryFirmwareResourceArrayDeserializer(
+  result: Array<InventoryFirmwareResource>,
+): any[] {
+  return result.map((item) => {
+    return inventoryFirmwareResourceDeserializer(item);
+  });
+}
+
+/** A local group of a machine. */
+export interface InventoryGroup extends ProxyResource_1 {
+  /** The resource-specific properties for this resource. */
+  properties?: InventoryGroupProperties;
+}
+
+export function inventoryGroupDeserializer(item: any): InventoryGroup {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : inventoryGroupPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Properties of a local group. */
+export interface InventoryGroupProperties {
+  /** The time the group was last observed. */
+  readonly lastObservedAt?: Date;
+  /** The identifier of the group. */
+  readonly groupId?: string;
+  /** Whether the group is a local account. */
+  readonly localAccount?: boolean;
+  /** A comment describing the group. */
+  readonly comment?: string;
+  /** The members of the group. */
+  readonly members?: string[];
+}
+
+export function inventoryGroupPropertiesDeserializer(item: any): InventoryGroupProperties {
+  return {
+    lastObservedAt: !item["lastObservedAt"]
+      ? item["lastObservedAt"]
+      : new Date(item["lastObservedAt"]),
+    groupId: item["groupId"],
+    localAccount: item["localAccount"],
+    comment: item["comment"],
+    members: !item["members"]
+      ? item["members"]
+      : item["members"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** A list of local groups. */
+export interface _InventoryGroupList {
+  /** The groups. */
+  value?: InventoryGroup[];
+  /** The link to the next page of results. */
+  readonly nextLink?: string;
+}
+
+export function _inventoryGroupListDeserializer(item: any): _InventoryGroupList {
+  return {
+    value: !item["value"] ? item["value"] : inventoryGroupArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function inventoryGroupArrayDeserializer(result: Array<InventoryGroup>): any[] {
+  return result.map((item) => {
+    return inventoryGroupDeserializer(item);
+  });
+}
+
+/** A service of a machine. */
+export interface InventoryService extends ProxyResource_1 {
+  /** The resource-specific properties for this resource. */
+  properties?: InventoryServiceProperties;
+}
+
+export function inventoryServiceDeserializer(item: any): InventoryService {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : inventoryServicePropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Properties of a service. */
+export interface InventoryServiceProperties {
+  /** The time the service was last observed. */
+  readonly lastObservedAt?: Date;
+  /** The display name of the service. */
+  readonly displayName?: string;
+  /** The type of the service. */
+  readonly serviceType?: string;
+  /** The description of the service. */
+  readonly description?: string;
+  /** The status of the service. */
+  readonly status?: string;
+  /** The state of the service. */
+  readonly state?: string;
+  /** The process identifier of the service. */
+  readonly processId?: number;
+  /** The start type of the service. */
+  readonly startType?: string;
+  /** The path name of the service executable. */
+  readonly pathName?: string;
+  /** The name of the user the service runs as. */
+  readonly userName?: string;
+  /** Whether the service accepts pause. */
+  readonly acceptPause?: boolean;
+  /** Whether the service accepts stop. */
+  readonly acceptStop?: boolean;
+  /** Whether the service has a delayed automatic start. */
+  readonly delayedAutoStart?: boolean;
+  /** Whether the service is started. */
+  readonly started?: boolean;
+  /** The exit code of the service. */
+  readonly exitCode?: number;
+  /** The error control of the service. */
+  readonly errorControl?: string;
+  /** The check point of the service. */
+  readonly checkPoint?: number;
+  /** Whether the service can interact with the desktop. */
+  readonly desktopInteract?: boolean;
+}
+
+export function inventoryServicePropertiesDeserializer(item: any): InventoryServiceProperties {
+  return {
+    lastObservedAt: !item["lastObservedAt"]
+      ? item["lastObservedAt"]
+      : new Date(item["lastObservedAt"]),
+    displayName: item["displayName"],
+    serviceType: item["serviceType"],
+    description: item["description"],
+    status: item["status"],
+    state: item["state"],
+    processId: item["processId"],
+    startType: item["startType"],
+    pathName: item["pathName"],
+    userName: item["userName"],
+    acceptPause: item["acceptPause"],
+    acceptStop: item["acceptStop"],
+    delayedAutoStart: item["delayedAutoStart"],
+    started: item["started"],
+    exitCode: item["exitCode"],
+    errorControl: item["errorControl"],
+    checkPoint: item["checkPoint"],
+    desktopInteract: item["desktopInteract"],
+  };
+}
+
+/** A list of services. */
+export interface _InventoryServiceList {
+  /** The services. */
+  value?: InventoryService[];
+  /** The link to the next page of results. */
+  readonly nextLink?: string;
+}
+
+export function _inventoryServiceListDeserializer(item: any): _InventoryServiceList {
+  return {
+    value: !item["value"] ? item["value"] : inventoryServiceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function inventoryServiceArrayDeserializer(result: Array<InventoryService>): any[] {
+  return result.map((item) => {
+    return inventoryServiceDeserializer(item);
+  });
+}
+
+/** A local user of a machine. */
+export interface InventoryUser extends ProxyResource_1 {
+  /** The resource-specific properties for this resource. */
+  properties?: InventoryUserProperties;
+}
+
+export function inventoryUserDeserializer(item: any): InventoryUser {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : inventoryUserPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Properties of a local user. */
+export interface InventoryUserProperties {
+  /** The time the user was last observed. */
+  readonly lastObservedAt?: Date;
+  /** The full name of the user. */
+  readonly fullName?: string;
+  /** The description of the user. */
+  readonly description?: string;
+  /** The security identifier of the user. */
+  readonly sid?: string;
+  /** The domain of the user. */
+  readonly domain?: string;
+  /** Whether the user is enabled. */
+  readonly enabled?: boolean;
+  /** Whether the user is locked out. */
+  readonly lockout?: boolean;
+  /** Whether the user can change the password. */
+  readonly userPasswordChangePermission?: boolean;
+  /** Whether the password expires. */
+  readonly passwordExpires?: boolean;
+  /** The time the password expires, in UTC. */
+  readonly passwordExpiresInUTC?: Date;
+  /** The time the password was last set. */
+  readonly passwordLastSet?: Date;
+  /** Whether a password is required. */
+  readonly passwordRequired?: boolean;
+  /** The time the account expires. */
+  readonly accountExpires?: Date;
+}
+
+export function inventoryUserPropertiesDeserializer(item: any): InventoryUserProperties {
+  return {
+    lastObservedAt: !item["lastObservedAt"]
+      ? item["lastObservedAt"]
+      : new Date(item["lastObservedAt"]),
+    fullName: item["fullName"],
+    description: item["description"],
+    sid: item["sid"],
+    domain: item["domain"],
+    enabled: item["enabled"],
+    lockout: item["lockout"],
+    userPasswordChangePermission: item["userPasswordChangePermission"],
+    passwordExpires: item["passwordExpires"],
+    passwordExpiresInUTC: !item["passwordExpiresInUTC"]
+      ? item["passwordExpiresInUTC"]
+      : new Date(item["passwordExpiresInUTC"]),
+    passwordLastSet: !item["passwordLastSet"]
+      ? item["passwordLastSet"]
+      : new Date(item["passwordLastSet"]),
+    passwordRequired: item["passwordRequired"],
+    accountExpires: !item["accountExpires"]
+      ? item["accountExpires"]
+      : new Date(item["accountExpires"]),
+  };
+}
+
+/** A list of local users. */
+export interface _InventoryUserList {
+  /** The users. */
+  value?: InventoryUser[];
+  /** The link to the next page of results. */
+  readonly nextLink?: string;
+}
+
+export function _inventoryUserListDeserializer(item: any): _InventoryUserList {
+  return {
+    value: !item["value"] ? item["value"] : inventoryUserArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function inventoryUserArrayDeserializer(result: Array<InventoryUser>): any[] {
+  return result.map((item) => {
+    return inventoryUserDeserializer(item);
+  });
+}
+
+/** A Windows role or feature of a machine. */
+export interface InventoryWindowsRole extends ProxyResource_1 {
+  /** The resource-specific properties for this resource. */
+  properties?: InventoryWindowsRoleProperties;
+}
+
+export function inventoryWindowsRoleDeserializer(item: any): InventoryWindowsRole {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : inventoryWindowsRolePropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Properties of a Windows role or feature. */
+export interface InventoryWindowsRoleProperties {
+  /** The time the role was last observed. */
+  readonly lastObservedAt?: Date;
+  /** The display name of the role. */
+  readonly displayName?: string;
+  /** The description of the role. */
+  readonly description?: string;
+  /** The installed state of the role. */
+  readonly installedState?: string;
+  /** The path of the role. */
+  readonly path?: string;
+  /** The parent role. */
+  readonly parentRole?: string;
+  /** The roles this role depends on. */
+  readonly dependsOn?: string[];
+  /** The sub features of the role. */
+  readonly subFeatures?: string[];
+}
+
+export function inventoryWindowsRolePropertiesDeserializer(
+  item: any,
+): InventoryWindowsRoleProperties {
+  return {
+    lastObservedAt: !item["lastObservedAt"]
+      ? item["lastObservedAt"]
+      : new Date(item["lastObservedAt"]),
+    displayName: item["displayName"],
+    description: item["description"],
+    installedState: item["installedState"],
+    path: item["path"],
+    parentRole: item["parentRole"],
+    dependsOn: !item["dependsOn"]
+      ? item["dependsOn"]
+      : item["dependsOn"].map((p: any) => {
+          return p;
+        }),
+    subFeatures: !item["subFeatures"]
+      ? item["subFeatures"]
+      : item["subFeatures"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** A list of Windows roles. */
+export interface _InventoryWindowsRoleList {
+  /** The Windows roles. */
+  value?: InventoryWindowsRole[];
+  /** The link to the next page of results. */
+  readonly nextLink?: string;
+}
+
+export function _inventoryWindowsRoleListDeserializer(item: any): _InventoryWindowsRoleList {
+  return {
+    value: !item["value"] ? item["value"] : inventoryWindowsRoleArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function inventoryWindowsRoleArrayDeserializer(result: Array<InventoryWindowsRole>): any[] {
+  return result.map((item) => {
+    return inventoryWindowsRoleDeserializer(item);
+  });
+}
+
 /** List of guest configuration assignment reports. */
 export interface GuestConfigurationAssignmentReportList {
   /** List of reports for the guest configuration. Report contains information such as compliance status, reason and more. */
@@ -961,4 +1704,6 @@ export function assignmentReportDetailsDeserializer(item: any): AssignmentReport
 export enum KnownVersions {
   /** The 2024-04-05 API version. */
   V20240405 = "2024-04-05",
+  /** The 2026-03-19-preview API version. */
+  V20260319Preview = "2026-03-19-preview",
 }

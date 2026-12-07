@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all guest configuration assignments for a resource group.
  *
  * @summary list all guest configuration assignments for a resource group.
- * x-ms-original-file: 2024-04-05/listRGGuestConfigurationAssignments.json
+ * x-ms-original-file: 2026-03-19-preview/listRGGuestConfigurationAssignments.json
  */
 async function listAllGuestConfigurationAssignmentsForAResourceGroup(): Promise<void> {
   const credential = new DefaultAzureCredential();

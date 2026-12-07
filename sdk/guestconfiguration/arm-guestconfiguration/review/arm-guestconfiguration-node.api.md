@@ -15,6 +15,118 @@ import { TokenCredential } from '@azure/core-auth';
 export type ActionAfterReboot = string;
 
 // @public
+export interface ArcMachineInventoryApplicationsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryApplicationsListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryApplicationsOperations {
+    get: (resourceGroupName: string, machineName: string, applicationName: string, options?: ArcMachineInventoryApplicationsGetOptionalParams) => Promise<InventoryApplication>;
+    list: (resourceGroupName: string, machineName: string, options?: ArcMachineInventoryApplicationsListOptionalParams) => PagedAsyncIterableIterator<InventoryApplication>;
+}
+
+// @public
+export interface ArcMachineInventoryCertificatesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryCertificatesListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryCertificatesOperations {
+    get: (resourceGroupName: string, machineName: string, certificateName: string, options?: ArcMachineInventoryCertificatesGetOptionalParams) => Promise<InventoryCertificate>;
+    list: (resourceGroupName: string, machineName: string, options?: ArcMachineInventoryCertificatesListOptionalParams) => PagedAsyncIterableIterator<InventoryCertificate>;
+}
+
+// @public
+export interface ArcMachineInventoryDeviceInfosGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryDeviceInfosListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryDeviceInfosOperations {
+    get: (resourceGroupName: string, machineName: string, deviceInfoName: string, options?: ArcMachineInventoryDeviceInfosGetOptionalParams) => Promise<InventoryDeviceInfo>;
+    list: (resourceGroupName: string, machineName: string, options?: ArcMachineInventoryDeviceInfosListOptionalParams) => PagedAsyncIterableIterator<InventoryDeviceInfo>;
+}
+
+// @public
+export interface ArcMachineInventoryFirmwareResourcesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryFirmwareResourcesListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryFirmwareResourcesOperations {
+    get: (resourceGroupName: string, machineName: string, firmwareResourceName: string, options?: ArcMachineInventoryFirmwareResourcesGetOptionalParams) => Promise<InventoryFirmwareResource>;
+    list: (resourceGroupName: string, machineName: string, options?: ArcMachineInventoryFirmwareResourcesListOptionalParams) => PagedAsyncIterableIterator<InventoryFirmwareResource>;
+}
+
+// @public
+export interface ArcMachineInventoryGroupsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryGroupsListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryGroupsOperations {
+    get: (resourceGroupName: string, machineName: string, groupName: string, options?: ArcMachineInventoryGroupsGetOptionalParams) => Promise<InventoryGroup>;
+    list: (resourceGroupName: string, machineName: string, options?: ArcMachineInventoryGroupsListOptionalParams) => PagedAsyncIterableIterator<InventoryGroup>;
+}
+
+// @public
+export interface ArcMachineInventoryServicesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryServicesListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryServicesOperations {
+    get: (resourceGroupName: string, machineName: string, serviceName: string, options?: ArcMachineInventoryServicesGetOptionalParams) => Promise<InventoryService>;
+    list: (resourceGroupName: string, machineName: string, options?: ArcMachineInventoryServicesListOptionalParams) => PagedAsyncIterableIterator<InventoryService>;
+}
+
+// @public
+export interface ArcMachineInventoryUsersGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryUsersListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryUsersOperations {
+    get: (resourceGroupName: string, machineName: string, userName: string, options?: ArcMachineInventoryUsersGetOptionalParams) => Promise<InventoryUser>;
+    list: (resourceGroupName: string, machineName: string, options?: ArcMachineInventoryUsersListOptionalParams) => PagedAsyncIterableIterator<InventoryUser>;
+}
+
+// @public
+export interface ArcMachineInventoryWindowsRolesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryWindowsRolesListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ArcMachineInventoryWindowsRolesOperations {
+    get: (resourceGroupName: string, machineName: string, windowsRoleName: string, options?: ArcMachineInventoryWindowsRolesGetOptionalParams) => Promise<InventoryWindowsRole>;
+    list: (resourceGroupName: string, machineName: string, options?: ArcMachineInventoryWindowsRolesListOptionalParams) => PagedAsyncIterableIterator<InventoryWindowsRole>;
+}
+
+// @public
 export interface AssignmentInfo {
     configuration?: ConfigurationInfo;
     readonly name?: string;
@@ -244,7 +356,7 @@ export interface GuestConfigurationAssignmentsVmssListOptionalParams extends Ope
 // @public
 export interface GuestConfigurationAssignmentsVmssOperations {
     createOrUpdate: (resourceGroupName: string, vmssName: string, name: string, parameters: GuestConfigurationAssignment, options?: GuestConfigurationAssignmentsVmssCreateOrUpdateOptionalParams) => Promise<GuestConfigurationAssignment>;
-    delete: (resourceGroupName: string, vmssName: string, name: string, options?: GuestConfigurationAssignmentsVmssDeleteOptionalParams) => Promise<GuestConfigurationAssignment>;
+    delete: (resourceGroupName: string, vmssName: string, name: string, options?: GuestConfigurationAssignmentsVmssDeleteOptionalParams) => Promise<GuestConfigurationAssignment | void>;
     get: (resourceGroupName: string, vmssName: string, name: string, options?: GuestConfigurationAssignmentsVmssGetOptionalParams) => Promise<GuestConfigurationAssignment>;
     list: (resourceGroupName: string, vmssName: string, options?: GuestConfigurationAssignmentsVmssListOptionalParams) => PagedAsyncIterableIterator<GuestConfigurationAssignment>;
 }
@@ -253,6 +365,14 @@ export interface GuestConfigurationAssignmentsVmssOperations {
 export class GuestConfigurationClient {
     constructor(credential: TokenCredential, options?: GuestConfigurationClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: GuestConfigurationClientOptionalParams);
+    readonly arcMachineInventoryApplications: ArcMachineInventoryApplicationsOperations;
+    readonly arcMachineInventoryCertificates: ArcMachineInventoryCertificatesOperations;
+    readonly arcMachineInventoryDeviceInfos: ArcMachineInventoryDeviceInfosOperations;
+    readonly arcMachineInventoryFirmwareResources: ArcMachineInventoryFirmwareResourcesOperations;
+    readonly arcMachineInventoryGroups: ArcMachineInventoryGroupsOperations;
+    readonly arcMachineInventoryServices: ArcMachineInventoryServicesOperations;
+    readonly arcMachineInventoryUsers: ArcMachineInventoryUsersOperations;
+    readonly arcMachineInventoryWindowsRoles: ArcMachineInventoryWindowsRolesOperations;
     readonly guestConfigurationAssignmentReports: GuestConfigurationAssignmentReportsOperations;
     readonly guestConfigurationAssignmentReportsVmss: GuestConfigurationAssignmentReportsVmssOperations;
     readonly guestConfigurationAssignments: GuestConfigurationAssignmentsOperations;
@@ -263,6 +383,14 @@ export class GuestConfigurationClient {
     readonly guestConfigurationHcrpAssignments: GuestConfigurationHcrpAssignmentsOperations;
     readonly operations: OperationsOperations;
     readonly pipeline: Pipeline;
+    readonly virtualMachineInventoryApplications: VirtualMachineInventoryApplicationsOperations;
+    readonly virtualMachineInventoryCertificates: VirtualMachineInventoryCertificatesOperations;
+    readonly virtualMachineInventoryDeviceInfos: VirtualMachineInventoryDeviceInfosOperations;
+    readonly virtualMachineInventoryFirmwareResources: VirtualMachineInventoryFirmwareResourcesOperations;
+    readonly virtualMachineInventoryGroups: VirtualMachineInventoryGroupsOperations;
+    readonly virtualMachineInventoryServices: VirtualMachineInventoryServicesOperations;
+    readonly virtualMachineInventoryUsers: VirtualMachineInventoryUsersOperations;
+    readonly virtualMachineInventoryWindowsRoles: VirtualMachineInventoryWindowsRolesOperations;
 }
 
 // @public
@@ -363,6 +491,157 @@ export interface GuestConfigurationNavigation {
     version?: string;
 }
 
+// @public
+export interface InventoryApplication extends ProxyResource_1 {
+    properties?: InventoryApplicationProperties;
+}
+
+// @public
+export interface InventoryApplicationProperties {
+    readonly applicationType?: string;
+    readonly architecture?: string;
+    readonly description?: string;
+    readonly displayName?: string;
+    readonly installDate?: Date;
+    readonly installLocation?: string;
+    readonly installSource?: string;
+    readonly lastObservedAt?: Date;
+    readonly packageCode?: string;
+    readonly packageSource?: string;
+    readonly productCode?: string;
+    readonly publisher?: string;
+    readonly uninstallString?: string;
+    readonly url?: string;
+    readonly version?: string;
+}
+
+// @public
+export interface InventoryCertificate extends ProxyResource_1 {
+    properties?: InventoryCertificateProperties;
+}
+
+// @public
+export interface InventoryCertificateProperties {
+    readonly eku?: string[];
+    readonly hasPrivateKey?: boolean;
+    readonly issuer?: string;
+    readonly keyAlgorithm?: string;
+    readonly keySize?: number;
+    readonly keyUsage?: string[];
+    readonly lastObservedAt?: Date;
+    readonly notAfter?: Date;
+    readonly notBefore?: Date;
+    readonly san?: string[];
+    readonly serialNumber?: string;
+    readonly subject?: string;
+    readonly thumbprint?: string;
+}
+
+// @public
+export interface InventoryDeviceInfo extends ProxyResource_1 {
+    properties?: InventoryDeviceInfoProperties;
+}
+
+// @public
+export interface InventoryDeviceInfoProperties {
+    readonly biosReleaseDate?: Date;
+    readonly biosVersion?: string;
+    readonly lastObservedAt?: Date;
+    readonly systemManufacturer?: string;
+    readonly systemProductName?: string;
+}
+
+// @public
+export interface InventoryFirmwareResource extends ProxyResource_1 {
+    properties?: InventoryFirmwareResourceProperties;
+}
+
+// @public
+export interface InventoryFirmwareResourceProperties {
+    readonly firmwareClasses?: string[];
+    readonly lastObservedAt?: Date;
+}
+
+// @public
+export interface InventoryGroup extends ProxyResource_1 {
+    properties?: InventoryGroupProperties;
+}
+
+// @public
+export interface InventoryGroupProperties {
+    readonly comment?: string;
+    readonly groupId?: string;
+    readonly lastObservedAt?: Date;
+    readonly localAccount?: boolean;
+    readonly members?: string[];
+}
+
+// @public
+export interface InventoryService extends ProxyResource_1 {
+    properties?: InventoryServiceProperties;
+}
+
+// @public
+export interface InventoryServiceProperties {
+    readonly acceptPause?: boolean;
+    readonly acceptStop?: boolean;
+    readonly checkPoint?: number;
+    readonly delayedAutoStart?: boolean;
+    readonly description?: string;
+    readonly desktopInteract?: boolean;
+    readonly displayName?: string;
+    readonly errorControl?: string;
+    readonly exitCode?: number;
+    readonly lastObservedAt?: Date;
+    readonly pathName?: string;
+    readonly processId?: number;
+    readonly serviceType?: string;
+    readonly started?: boolean;
+    readonly startType?: string;
+    readonly state?: string;
+    readonly status?: string;
+    readonly userName?: string;
+}
+
+// @public
+export interface InventoryUser extends ProxyResource_1 {
+    properties?: InventoryUserProperties;
+}
+
+// @public
+export interface InventoryUserProperties {
+    readonly accountExpires?: Date;
+    readonly description?: string;
+    readonly domain?: string;
+    readonly enabled?: boolean;
+    readonly fullName?: string;
+    readonly lastObservedAt?: Date;
+    readonly lockout?: boolean;
+    readonly passwordExpires?: boolean;
+    readonly passwordExpiresInUTC?: Date;
+    readonly passwordLastSet?: Date;
+    readonly passwordRequired?: boolean;
+    readonly sid?: string;
+    readonly userPasswordChangePermission?: boolean;
+}
+
+// @public
+export interface InventoryWindowsRole extends ProxyResource_1 {
+    properties?: InventoryWindowsRoleProperties;
+}
+
+// @public
+export interface InventoryWindowsRoleProperties {
+    readonly dependsOn?: string[];
+    readonly description?: string;
+    readonly displayName?: string;
+    readonly installedState?: string;
+    readonly lastObservedAt?: Date;
+    readonly parentRole?: string;
+    readonly path?: string;
+    readonly subFeatures?: string[];
+}
+
 export { isRestError }
 
 // @public
@@ -425,7 +704,8 @@ export enum KnownType {
 
 // @public
 export enum KnownVersions {
-    V20240405 = "2024-04-05"
+    V20240405 = "2024-04-05",
+    V20260319Preview = "2026-03-19-preview"
 }
 
 // @public
@@ -480,6 +760,18 @@ export interface ProxyResource {
     readonly type?: string;
 }
 
+// @public
+export interface ProxyResource_1 extends Resource {
+}
+
+// @public
+export interface Resource {
+    readonly id?: string;
+    readonly name?: string;
+    readonly systemData?: SystemData;
+    readonly type?: string;
+}
+
 export { RestError }
 
 // @public
@@ -494,6 +786,118 @@ export interface SystemData {
 
 // @public
 export type Type = string;
+
+// @public
+export interface VirtualMachineInventoryApplicationsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryApplicationsListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryApplicationsOperations {
+    get: (resourceGroupName: string, vmName: string, applicationName: string, options?: VirtualMachineInventoryApplicationsGetOptionalParams) => Promise<InventoryApplication>;
+    list: (resourceGroupName: string, vmName: string, options?: VirtualMachineInventoryApplicationsListOptionalParams) => PagedAsyncIterableIterator<InventoryApplication>;
+}
+
+// @public
+export interface VirtualMachineInventoryCertificatesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryCertificatesListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryCertificatesOperations {
+    get: (resourceGroupName: string, vmName: string, certificateName: string, options?: VirtualMachineInventoryCertificatesGetOptionalParams) => Promise<InventoryCertificate>;
+    list: (resourceGroupName: string, vmName: string, options?: VirtualMachineInventoryCertificatesListOptionalParams) => PagedAsyncIterableIterator<InventoryCertificate>;
+}
+
+// @public
+export interface VirtualMachineInventoryDeviceInfosGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryDeviceInfosListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryDeviceInfosOperations {
+    get: (resourceGroupName: string, vmName: string, deviceInfoName: string, options?: VirtualMachineInventoryDeviceInfosGetOptionalParams) => Promise<InventoryDeviceInfo>;
+    list: (resourceGroupName: string, vmName: string, options?: VirtualMachineInventoryDeviceInfosListOptionalParams) => PagedAsyncIterableIterator<InventoryDeviceInfo>;
+}
+
+// @public
+export interface VirtualMachineInventoryFirmwareResourcesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryFirmwareResourcesListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryFirmwareResourcesOperations {
+    get: (resourceGroupName: string, vmName: string, firmwareResourceName: string, options?: VirtualMachineInventoryFirmwareResourcesGetOptionalParams) => Promise<InventoryFirmwareResource>;
+    list: (resourceGroupName: string, vmName: string, options?: VirtualMachineInventoryFirmwareResourcesListOptionalParams) => PagedAsyncIterableIterator<InventoryFirmwareResource>;
+}
+
+// @public
+export interface VirtualMachineInventoryGroupsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryGroupsListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryGroupsOperations {
+    get: (resourceGroupName: string, vmName: string, groupName: string, options?: VirtualMachineInventoryGroupsGetOptionalParams) => Promise<InventoryGroup>;
+    list: (resourceGroupName: string, vmName: string, options?: VirtualMachineInventoryGroupsListOptionalParams) => PagedAsyncIterableIterator<InventoryGroup>;
+}
+
+// @public
+export interface VirtualMachineInventoryServicesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryServicesListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryServicesOperations {
+    get: (resourceGroupName: string, vmName: string, serviceName: string, options?: VirtualMachineInventoryServicesGetOptionalParams) => Promise<InventoryService>;
+    list: (resourceGroupName: string, vmName: string, options?: VirtualMachineInventoryServicesListOptionalParams) => PagedAsyncIterableIterator<InventoryService>;
+}
+
+// @public
+export interface VirtualMachineInventoryUsersGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryUsersListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryUsersOperations {
+    get: (resourceGroupName: string, vmName: string, userName: string, options?: VirtualMachineInventoryUsersGetOptionalParams) => Promise<InventoryUser>;
+    list: (resourceGroupName: string, vmName: string, options?: VirtualMachineInventoryUsersListOptionalParams) => PagedAsyncIterableIterator<InventoryUser>;
+}
+
+// @public
+export interface VirtualMachineInventoryWindowsRolesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryWindowsRolesListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VirtualMachineInventoryWindowsRolesOperations {
+    get: (resourceGroupName: string, vmName: string, windowsRoleName: string, options?: VirtualMachineInventoryWindowsRolesGetOptionalParams) => Promise<InventoryWindowsRole>;
+    list: (resourceGroupName: string, vmName: string, options?: VirtualMachineInventoryWindowsRolesListOptionalParams) => PagedAsyncIterableIterator<InventoryWindowsRole>;
+}
 
 // @public
 export interface VMInfo {

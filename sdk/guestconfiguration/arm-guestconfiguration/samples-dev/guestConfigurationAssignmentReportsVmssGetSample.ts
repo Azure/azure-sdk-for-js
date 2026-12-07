@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get a report for the VMSS guest configuration assignment, by reportId.
  *
  * @summary get a report for the VMSS guest configuration assignment, by reportId.
- * x-ms-original-file: 2024-04-05/getVMSSGuestConfigurationAssignmentReportById.json
+ * x-ms-original-file: 2026-03-19-preview/getVMSSGuestConfigurationAssignmentReportById.json
  */
 async function getAGuestConfigurationAssignmentReportByIdForAVirtualMachineScaleSet(): Promise<void> {
   const credential = new DefaultAzureCredential();

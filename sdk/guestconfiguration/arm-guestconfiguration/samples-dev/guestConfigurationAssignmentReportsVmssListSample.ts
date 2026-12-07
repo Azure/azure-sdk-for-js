@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all reports for the VMSS guest configuration assignment, latest report first.
  *
  * @summary list all reports for the VMSS guest configuration assignment, latest report first.
- * x-ms-original-file: 2024-04-05/listAllVMSSGuestConfigurationAssignmentReports.json
+ * x-ms-original-file: 2026-03-19-preview/listAllVMSSGuestConfigurationAssignmentReports.json
  */
 async function listAllReportsForTheVmssGuestConfigurationAssignmentWithLatestReportFirst(): Promise<void> {
   const credential = new DefaultAzureCredential();

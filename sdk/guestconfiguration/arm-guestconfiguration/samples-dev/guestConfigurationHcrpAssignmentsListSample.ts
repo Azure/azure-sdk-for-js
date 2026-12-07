@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all guest configuration assignments for an ARC machine.
  *
  * @summary list all guest configuration assignments for an ARC machine.
- * x-ms-original-file: 2024-04-05/listGuestConfigurationHCRPAssignments.json
+ * x-ms-original-file: 2026-03-19-preview/listGuestConfigurationHCRPAssignments.json
  */
 async function listAllGuestConfigurationAssignmentsForAVirtualMachine(): Promise<void> {
   const credential = new DefaultAzureCredential();

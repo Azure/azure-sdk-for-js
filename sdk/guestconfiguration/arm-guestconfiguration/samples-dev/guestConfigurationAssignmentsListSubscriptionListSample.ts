@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all guest configuration assignments for a subscription.
  *
  * @summary list all guest configuration assignments for a subscription.
- * x-ms-original-file: 2024-04-05/listSubGuestConfigurationAssignments.json
+ * x-ms-original-file: 2026-03-19-preview/listSubGuestConfigurationAssignments.json
  */
 async function listAllGuestConfigurationAssignmentsForASubscription(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list the operations for the provider
  *
  * @summary list the operations for the provider
- * x-ms-original-file: 2024-04-05/listOperations.json
+ * x-ms-original-file: 2026-03-19-preview/listOperations.json
  */
 async function listsAllOfTheAvailableGuestConfigurationRestAPIOperations(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -1,6 +1,6 @@
 {
   "name": "@azure/arm-guestconfiguration",
-  "version": "1.0.0",
+  "version": "1.1.0-beta.1",
   "description": "A generated SDK for GuestConfigurationClient.",
   "engines": {
     "node": ">=22.0.0"
@@ -102,6 +102,230 @@
       "require": {
         "types": "./dist/commonjs/api/guestConfigurationAssignmentReports/index.d.ts",
         "default": "./dist/commonjs/api/guestConfigurationAssignmentReports/index.js"
+      }
+    },
+    "./api/arcMachineInventoryWindowsRoles": {
+      "browser": {
+        "types": "./dist/browser/api/arcMachineInventoryWindowsRoles/index.d.ts",
+        "default": "./dist/browser/api/arcMachineInventoryWindowsRoles/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcMachineInventoryWindowsRoles/index.d.ts",
+        "default": "./dist/esm/api/arcMachineInventoryWindowsRoles/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcMachineInventoryWindowsRoles/index.d.ts",
+        "default": "./dist/commonjs/api/arcMachineInventoryWindowsRoles/index.js"
+      }
+    },
+    "./api/arcMachineInventoryUsers": {
+      "browser": {
+        "types": "./dist/browser/api/arcMachineInventoryUsers/index.d.ts",
+        "default": "./dist/browser/api/arcMachineInventoryUsers/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcMachineInventoryUsers/index.d.ts",
+        "default": "./dist/esm/api/arcMachineInventoryUsers/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcMachineInventoryUsers/index.d.ts",
+        "default": "./dist/commonjs/api/arcMachineInventoryUsers/index.js"
+      }
+    },
+    "./api/arcMachineInventoryServices": {
+      "browser": {
+        "types": "./dist/browser/api/arcMachineInventoryServices/index.d.ts",
+        "default": "./dist/browser/api/arcMachineInventoryServices/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcMachineInventoryServices/index.d.ts",
+        "default": "./dist/esm/api/arcMachineInventoryServices/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcMachineInventoryServices/index.d.ts",
+        "default": "./dist/commonjs/api/arcMachineInventoryServices/index.js"
+      }
+    },
+    "./api/arcMachineInventoryGroups": {
+      "browser": {
+        "types": "./dist/browser/api/arcMachineInventoryGroups/index.d.ts",
+        "default": "./dist/browser/api/arcMachineInventoryGroups/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcMachineInventoryGroups/index.d.ts",
+        "default": "./dist/esm/api/arcMachineInventoryGroups/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcMachineInventoryGroups/index.d.ts",
+        "default": "./dist/commonjs/api/arcMachineInventoryGroups/index.js"
+      }
+    },
+    "./api/arcMachineInventoryFirmwareResources": {
+      "browser": {
+        "types": "./dist/browser/api/arcMachineInventoryFirmwareResources/index.d.ts",
+        "default": "./dist/browser/api/arcMachineInventoryFirmwareResources/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcMachineInventoryFirmwareResources/index.d.ts",
+        "default": "./dist/esm/api/arcMachineInventoryFirmwareResources/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcMachineInventoryFirmwareResources/index.d.ts",
+        "default": "./dist/commonjs/api/arcMachineInventoryFirmwareResources/index.js"
+      }
+    },
+    "./api/arcMachineInventoryDeviceInfos": {
+      "browser": {
+        "types": "./dist/browser/api/arcMachineInventoryDeviceInfos/index.d.ts",
+        "default": "./dist/browser/api/arcMachineInventoryDeviceInfos/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcMachineInventoryDeviceInfos/index.d.ts",
+        "default": "./dist/esm/api/arcMachineInventoryDeviceInfos/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcMachineInventoryDeviceInfos/index.d.ts",
+        "default": "./dist/commonjs/api/arcMachineInventoryDeviceInfos/index.js"
+      }
+    },
+    "./api/arcMachineInventoryCertificates": {
+      "browser": {
+        "types": "./dist/browser/api/arcMachineInventoryCertificates/index.d.ts",
+        "default": "./dist/browser/api/arcMachineInventoryCertificates/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcMachineInventoryCertificates/index.d.ts",
+        "default": "./dist/esm/api/arcMachineInventoryCertificates/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcMachineInventoryCertificates/index.d.ts",
+        "default": "./dist/commonjs/api/arcMachineInventoryCertificates/index.js"
+      }
+    },
+    "./api/arcMachineInventoryApplications": {
+      "browser": {
+        "types": "./dist/browser/api/arcMachineInventoryApplications/index.d.ts",
+        "default": "./dist/browser/api/arcMachineInventoryApplications/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcMachineInventoryApplications/index.d.ts",
+        "default": "./dist/esm/api/arcMachineInventoryApplications/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcMachineInventoryApplications/index.d.ts",
+        "default": "./dist/commonjs/api/arcMachineInventoryApplications/index.js"
+      }
+    },
+    "./api/virtualMachineInventoryWindowsRoles": {
+      "browser": {
+        "types": "./dist/browser/api/virtualMachineInventoryWindowsRoles/index.d.ts",
+        "default": "./dist/browser/api/virtualMachineInventoryWindowsRoles/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/virtualMachineInventoryWindowsRoles/index.d.ts",
+        "default": "./dist/esm/api/virtualMachineInventoryWindowsRoles/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/virtualMachineInventoryWindowsRoles/index.d.ts",
+        "default": "./dist/commonjs/api/virtualMachineInventoryWindowsRoles/index.js"
+      }
+    },
+    "./api/virtualMachineInventoryUsers": {
+      "browser": {
+        "types": "./dist/browser/api/virtualMachineInventoryUsers/index.d.ts",
+        "default": "./dist/browser/api/virtualMachineInventoryUsers/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/virtualMachineInventoryUsers/index.d.ts",
+        "default": "./dist/esm/api/virtualMachineInventoryUsers/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/virtualMachineInventoryUsers/index.d.ts",
+        "default": "./dist/commonjs/api/virtualMachineInventoryUsers/index.js"
+      }
+    },
+    "./api/virtualMachineInventoryServices": {
+      "browser": {
+        "types": "./dist/browser/api/virtualMachineInventoryServices/index.d.ts",
+        "default": "./dist/browser/api/virtualMachineInventoryServices/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/virtualMachineInventoryServices/index.d.ts",
+        "default": "./dist/esm/api/virtualMachineInventoryServices/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/virtualMachineInventoryServices/index.d.ts",
+        "default": "./dist/commonjs/api/virtualMachineInventoryServices/index.js"
+      }
+    },
+    "./api/virtualMachineInventoryGroups": {
+      "browser": {
+        "types": "./dist/browser/api/virtualMachineInventoryGroups/index.d.ts",
+        "default": "./dist/browser/api/virtualMachineInventoryGroups/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/virtualMachineInventoryGroups/index.d.ts",
+        "default": "./dist/esm/api/virtualMachineInventoryGroups/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/virtualMachineInventoryGroups/index.d.ts",
+        "default": "./dist/commonjs/api/virtualMachineInventoryGroups/index.js"
+      }
+    },
+    "./api/virtualMachineInventoryFirmwareResources": {
+      "browser": {
+        "types": "./dist/browser/api/virtualMachineInventoryFirmwareResources/index.d.ts",
+        "default": "./dist/browser/api/virtualMachineInventoryFirmwareResources/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/virtualMachineInventoryFirmwareResources/index.d.ts",
+        "default": "./dist/esm/api/virtualMachineInventoryFirmwareResources/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/virtualMachineInventoryFirmwareResources/index.d.ts",
+        "default": "./dist/commonjs/api/virtualMachineInventoryFirmwareResources/index.js"
+      }
+    },
+    "./api/virtualMachineInventoryDeviceInfos": {
+      "browser": {
+        "types": "./dist/browser/api/virtualMachineInventoryDeviceInfos/index.d.ts",
+        "default": "./dist/browser/api/virtualMachineInventoryDeviceInfos/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/virtualMachineInventoryDeviceInfos/index.d.ts",
+        "default": "./dist/esm/api/virtualMachineInventoryDeviceInfos/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/virtualMachineInventoryDeviceInfos/index.d.ts",
+        "default": "./dist/commonjs/api/virtualMachineInventoryDeviceInfos/index.js"
+      }
+    },
+    "./api/virtualMachineInventoryCertificates": {
+      "browser": {
+        "types": "./dist/browser/api/virtualMachineInventoryCertificates/index.d.ts",
+        "default": "./dist/browser/api/virtualMachineInventoryCertificates/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/virtualMachineInventoryCertificates/index.d.ts",
+        "default": "./dist/esm/api/virtualMachineInventoryCertificates/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/virtualMachineInventoryCertificates/index.d.ts",
+        "default": "./dist/commonjs/api/virtualMachineInventoryCertificates/index.js"
+      }
+    },
+    "./api/virtualMachineInventoryApplications": {
+      "browser": {
+        "types": "./dist/browser/api/virtualMachineInventoryApplications/index.d.ts",
+        "default": "./dist/browser/api/virtualMachineInventoryApplications/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/virtualMachineInventoryApplications/index.d.ts",
+        "default": "./dist/esm/api/virtualMachineInventoryApplications/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/virtualMachineInventoryApplications/index.d.ts",
+        "default": "./dist/commonjs/api/virtualMachineInventoryApplications/index.js"
       }
     },
     "./api/guestConfigurationConnectedVMwarevSphereAssignments": {
@@ -226,9 +450,9 @@
   },
   "dependencies": {
     "@azure/core-util": "^1.12.0",
-    "@azure-rest/core-client": "^2.3.1",
+    "@azure-rest/core-client": "^2.7.0",
     "@azure/core-auth": "^1.9.0",
-    "@azure/core-rest-pipeline": "^1.20.0",
+    "@azure/core-rest-pipeline": "^1.24.0",
     "@azure/logger": "^1.2.0",
     "tslib": "^2.8.1"
   },
@@ -267,7 +491,8 @@
     "test:node": "dev-tool run test:vitest",
     "test:node:esm": "dev-tool run test:vitest --esm",
     "test": "tsc -b --noEmit && npm run test:node && npm run test:browser",
-    "update-snippets": "dev-tool run update-snippets"
+    "update-snippets": "dev-tool run update-snippets",
+    "customize": "echo skipped"
   },
   "//sampleConfiguration": {
     "productName": "@azure/arm-guestconfiguration",

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to creates an association between a VMSS and guest configuration
  *
  * @summary creates an association between a VMSS and guest configuration
- * x-ms-original-file: 2024-04-05/createOrUpdateGuestConfigurationVMSSAssignment.json
+ * x-ms-original-file: 2026-03-19-preview/createOrUpdateGuestConfigurationVMSSAssignment.json
  */
 async function createOrUpdateGuestConfigurationAssignment(): Promise<void> {
   const credential = new DefaultAzureCredential();

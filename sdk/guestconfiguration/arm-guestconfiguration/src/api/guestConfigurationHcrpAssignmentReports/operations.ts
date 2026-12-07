@@ -37,7 +37,7 @@ export function _getSend(
       machineName: machineName,
       guestConfigurationAssignmentName: guestConfigurationAssignmentName,
       reportId: reportId,
-      "api%2Dversion": context.apiVersion ?? "2024-04-05",
+      "api%2Dversion": context.apiVersion ?? "2026-03-19-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -55,7 +55,9 @@ export async function _getDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -97,7 +99,7 @@ export function _listSend(
       resourceGroupName: resourceGroupName,
       machineName: machineName,
       guestConfigurationAssignmentName: guestConfigurationAssignmentName,
-      "api%2Dversion": context.apiVersion ?? "2024-04-05",
+      "api%2Dversion": context.apiVersion ?? "2026-03-19-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -115,7 +117,9 @@ export async function _listDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }

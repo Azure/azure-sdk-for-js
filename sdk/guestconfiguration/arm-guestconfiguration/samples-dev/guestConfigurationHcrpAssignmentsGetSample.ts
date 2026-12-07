@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get information about a guest configuration assignment
  *
  * @summary get information about a guest configuration assignment
- * x-ms-original-file: 2024-04-05/getGuestConfigurationHCRPAssignment.json
+ * x-ms-original-file: 2026-03-19-preview/getGuestConfigurationHCRPAssignment.json
  */
 async function getAGuestConfigurationAssignment(): Promise<void> {
   const credential = new DefaultAzureCredential();

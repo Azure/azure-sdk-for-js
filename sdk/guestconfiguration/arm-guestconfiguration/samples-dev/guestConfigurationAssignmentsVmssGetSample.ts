@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get information about a guest configuration assignment for VMSS
  *
  * @summary get information about a guest configuration assignment for VMSS
- * x-ms-original-file: 2024-04-05/getVMSSGuestConfigurationAssignment.json
+ * x-ms-original-file: 2026-03-19-preview/getVMSSGuestConfigurationAssignment.json
  */
 async function getAVmssGuestConfigurationAssignment(): Promise<void> {
   const credential = new DefaultAzureCredential();

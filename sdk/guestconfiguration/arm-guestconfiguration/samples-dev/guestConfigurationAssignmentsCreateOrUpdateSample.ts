@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to creates an association between a VM and guest configuration
  *
  * @summary creates an association between a VM and guest configuration
- * x-ms-original-file: 2024-04-05/createOrUpdateGuestConfigurationAssignment.json
+ * x-ms-original-file: 2026-03-19-preview/createOrUpdateGuestConfigurationAssignment.json
  */
 async function createOrUpdateGuestConfigurationAssignment(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -40,7 +40,7 @@ export function _listSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       vmssName: vmssName,
-      "api%2Dversion": context.apiVersion ?? "2024-04-05",
+      "api%2Dversion": context.apiVersion ?? "2026-03-19-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -58,7 +58,9 @@ export async function _listDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -78,7 +80,11 @@ export function list(
     () => _listSend(context, resourceGroupName, vmssName, options),
     _listDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2024-04-05" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-03-19-preview",
+    },
   );
 }
 
@@ -96,7 +102,7 @@ export function _$deleteSend(
       resourceGroupName: resourceGroupName,
       vmssName: vmssName,
       name: name,
-      "api%2Dversion": context.apiVersion ?? "2024-04-05",
+      "api%2Dversion": context.apiVersion ?? "2026-03-19-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -110,13 +116,19 @@ export function _$deleteSend(
 
 export async function _$deleteDeserialize(
   result: PathUncheckedResponse,
-): Promise<GuestConfigurationAssignment> {
+): Promise<GuestConfigurationAssignment | void> {
   const expectedStatuses = ["200", "204"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
+  }
+
+  if (!result.body) {
+    return;
   }
 
   return guestConfigurationAssignmentDeserializer(result.body);
@@ -129,7 +141,7 @@ export async function $delete(
   vmssName: string,
   name: string,
   options: GuestConfigurationAssignmentsVmssDeleteOptionalParams = { requestOptions: {} },
-): Promise<GuestConfigurationAssignment> {
+): Promise<GuestConfigurationAssignment | void> {
   const result = await _$deleteSend(context, resourceGroupName, vmssName, name, options);
   return _$deleteDeserialize(result);
 }
@@ -149,7 +161,7 @@ export function _createOrUpdateSend(
       resourceGroupName: resourceGroupName,
       vmssName: vmssName,
       name: name,
-      "api%2Dversion": context.apiVersion ?? "2024-04-05",
+      "api%2Dversion": context.apiVersion ?? "2026-03-19-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -169,7 +181,9 @@ export async function _createOrUpdateDeserialize(
   const expectedStatuses = ["200", "201"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -211,7 +225,7 @@ export function _getSend(
       resourceGroupName: resourceGroupName,
       vmssName: vmssName,
       name: name,
-      "api%2Dversion": context.apiVersion ?? "2024-04-05",
+      "api%2Dversion": context.apiVersion ?? "2026-03-19-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -229,7 +243,9 @@ export async function _getDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }

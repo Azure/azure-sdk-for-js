@@ -1,5 +1,13 @@
 # Release History
     
+## 1.1.0-beta.1 (2026-12-07)
+
+### Features Added
+
+  - Added read-only inventory operation groups for Azure virtual machines and Azure Arc machines: `virtualMachineInventoryApplications`, `virtualMachineInventoryCertificates`, `virtualMachineInventoryDeviceInfos`, `virtualMachineInventoryFirmwareResources`, `virtualMachineInventoryGroups`, `virtualMachineInventoryServices`, `virtualMachineInventoryUsers`, `virtualMachineInventoryWindowsRoles`, and the matching `arcMachineInventory*` groups, each with `list` and `get`
+  - Added `Inventory*` models (`InventoryApplication`, `InventoryCertificate`, `InventoryDeviceInfo`, `InventoryFirmwareResource`, `InventoryGroup`, `InventoryService`, `InventoryUser`, `InventoryWindowsRole`) with their properties and list result types
+  - Added the `2026-03-19-preview` service API version
+    
 ## 1.0.0 (2026-07-16)
 
 ### Features Added

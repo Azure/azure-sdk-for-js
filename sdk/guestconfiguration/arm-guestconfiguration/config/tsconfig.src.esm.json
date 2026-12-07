@@ -1,4 +1,36 @@
 {
   "extends": "../../../../eng/tsconfigs/src.esm.json",
-  "include": ["../src/index.ts"]
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": [
+    "../src/index.ts",
+    "../src/api/index.ts",
+    "../src/api/guestConfigurationConnectedVMwarevSphereAssignmentsReports/index.ts",
+    "../src/api/guestConfigurationAssignmentReportsVmss/index.ts",
+    "../src/api/guestConfigurationHcrpAssignmentReports/index.ts",
+    "../src/api/guestConfigurationAssignmentReports/index.ts",
+    "../src/api/arcMachineInventoryWindowsRoles/index.ts",
+    "../src/api/arcMachineInventoryUsers/index.ts",
+    "../src/api/arcMachineInventoryServices/index.ts",
+    "../src/api/arcMachineInventoryGroups/index.ts",
+    "../src/api/arcMachineInventoryFirmwareResources/index.ts",
+    "../src/api/arcMachineInventoryDeviceInfos/index.ts",
+    "../src/api/arcMachineInventoryCertificates/index.ts",
+    "../src/api/arcMachineInventoryApplications/index.ts",
+    "../src/api/virtualMachineInventoryWindowsRoles/index.ts",
+    "../src/api/virtualMachineInventoryUsers/index.ts",
+    "../src/api/virtualMachineInventoryServices/index.ts",
+    "../src/api/virtualMachineInventoryGroups/index.ts",
+    "../src/api/virtualMachineInventoryFirmwareResources/index.ts",
+    "../src/api/virtualMachineInventoryDeviceInfos/index.ts",
+    "../src/api/virtualMachineInventoryCertificates/index.ts",
+    "../src/api/virtualMachineInventoryApplications/index.ts",
+    "../src/api/guestConfigurationConnectedVMwarevSphereAssignments/index.ts",
+    "../src/api/guestConfigurationAssignmentsVmss/index.ts",
+    "../src/api/guestConfigurationHcrpAssignments/index.ts",
+    "../src/api/guestConfigurationAssignments/index.ts",
+    "../src/api/operations/index.ts",
+    "../src/models/index.ts"
+  ]
 }

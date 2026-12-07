@@ -41,7 +41,7 @@ export function _getSend(
       vmssName: vmssName,
       name: name,
       id: id,
-      "api%2Dversion": context.apiVersion ?? "2024-04-05",
+      "api%2Dversion": context.apiVersion ?? "2026-03-19-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -59,7 +59,9 @@ export async function _getDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -94,7 +96,7 @@ export function _listSend(
       resourceGroupName: resourceGroupName,
       vmssName: vmssName,
       name: name,
-      "api%2Dversion": context.apiVersion ?? "2024-04-05",
+      "api%2Dversion": context.apiVersion ?? "2026-03-19-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -112,7 +114,9 @@ export async function _listDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -133,6 +137,10 @@ export function list(
     () => _listSend(context, resourceGroupName, vmssName, name, options),
     _listDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2024-04-05" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-03-19-preview",
+    },
   );
 }
