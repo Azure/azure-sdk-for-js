@@ -36,7 +36,8 @@ describe("DiagFileConsoleLogger", () => {
   }
 
   beforeEach(async () => {
-    fixture = await mkdtemp(path.join(os.tmpdir(), "monitor-diag-"));
+    // On Unix, CI can point TMPDIR into a workspace the logger must reject.
+    fixture = await mkdtemp(path.join(unix ? "/tmp" : os.tmpdir(), "monitor-diag-"));
     directory = path.join(fixture, "logs");
   });
 
@@ -118,13 +119,13 @@ describe("DiagFileConsoleLogger", () => {
     "rejects a replaceable ancestor of the %s log directory",
     async (destination) => {
       const parent = path.join(fixture, "parent");
-      await mkdir(parent);
+      await mkdir(parent, { mode: 0o700 });
       vi.spyOn(os, "tmpdir").mockReturnValue(parent);
       const dir = path.join(parent, destination === "default" ? "appInsights-node" : "logs");
       const sink = configure("file", destination === "default" ? "" : dir);
       await logger.logMessage("first");
       const backup = path.join(dir, `1.${filename}`);
-      await writeFile(backup, "keep");
+      await writeFile(backup, "keep", { mode: 0o600 });
       // A private leaf is not sufficient if another user can replace it.
       await chmod(parent, 0o777);
       await logger.logMessage("console only");
@@ -139,8 +140,8 @@ describe("DiagFileConsoleLogger", () => {
   it("rejects a rotation handle that does not match the active file", async () => {
     const active = path.join(fixture, filename);
     const other = path.join(fixture, "other");
-    await writeFile(active, "active");
-    await writeFile(other, "other");
+    await writeFile(active, "active", { mode: 0o600 });
+    await writeFile(other, "other", { mode: 0o600 });
     const entry = await lstat(active, { bigint: true });
     await expect(openExistingLogFile(other, entry, "rotate")).rejects.toThrow(
       "Unsafe diagnostic log file",
@@ -168,14 +169,14 @@ describe("DiagFileConsoleLogger", () => {
     "rejects a %s as the active file",
     async (kind) => {
       const sink = configure("file");
-      await mkdir(directory);
+      await mkdir(directory, { mode: 0o700 });
       const active = path.join(directory, filename);
       if (kind === "symlink") {
         await symlink(path.join(directory, "absent"), active);
       } else if (kind === "directory") {
         await mkdir(active);
       } else {
-        await writeFile(active, "existing");
+        await writeFile(active, "existing", { mode: 0o600 });
         if (kind === "hard link") await link(active, path.join(directory, "second-name"));
         else await chmod(active, 0o666);
       }
@@ -190,10 +191,10 @@ describe("DiagFileConsoleLogger", () => {
 
   it.runIf(unix)("does not delete or count unsafe entries during retention", async () => {
     const sink = configure("file");
-    await mkdir(directory);
+    await mkdir(directory, { mode: 0o700 });
     const safe = `1.${filename}`;
     const unsafe = `2.${filename}`;
-    await writeFile(path.join(directory, safe), "keep");
+    await writeFile(path.join(directory, safe), "keep", { mode: 0o600 });
     await symlink(path.join(directory, "absent"), path.join(directory, unsafe));
     await logger["_fileCleanupTask"]();
     expect((await readdir(directory)).sort()).toEqual([safe, unsafe]);
