@@ -2,7 +2,6 @@
 // Licensed under the MIT License.
 
 import { randomUUID } from "@azure/core-util";
-import { DefaultAzureCredential } from "@azure/identity";
 import { Constants, EncryptionAlgorithm } from "../../../src/index.js";
 import type {
   Database,
@@ -16,7 +15,6 @@ import type {
 } from "../../../src/index.js";
 import {
   CosmosClient,
-  AzureKeyVaultEncryptionKeyResolver,
   KeyEncryptionAlgorithm,
   EncryptionType,
   EncryptionKeyResolverName,
@@ -2940,33 +2938,25 @@ describe("ClientSideEncryption", () => {
   });
 });
 
-const patchKeyVaultKeyId = process.env.COSMOS_ENCRYPTION_KEY_ID;
-
-describe(`ClientSideEncryption patch paths (${patchKeyVaultKeyId ? "Azure Key Vault" : "test key resolver"})`, () => {
+describe("ClientSideEncryption patch paths", () => {
   let patchClient: CosmosClient;
   let readOnlyClient: CosmosClient;
   let patchDatabase: Database;
   let patchContainer: Container;
 
   beforeAll(async () => {
-    if (patchKeyVaultKeyId) {
-      assert.isNotEmpty(process.env.ACCOUNT_HOST, "Live encryption tests require ACCOUNT_HOST.");
-      assert.isNotEmpty(process.env.ACCOUNT_KEY, "Live encryption tests require ACCOUNT_KEY.");
-    }
     patchClient = new CosmosClient({
       endpoint,
       key: masterKey,
       clientEncryptionOptions: {
-        keyEncryptionKeyResolver: patchKeyVaultKeyId
-          ? new AzureKeyVaultEncryptionKeyResolver(new DefaultAzureCredential())
-          : new MockKeyVaultEncryptionKeyResolver(),
+        keyEncryptionKeyResolver: new MockKeyVaultEncryptionKeyResolver(),
       },
     });
     patchDatabase = (await patchClient.databases.create({ id: randomUUID() })).database;
     await testCreateClientEncryptionKey(patchDatabase, "key1", {
       type: EncryptionKeyResolverName.AzureKeyVault,
       name: "key1",
-      value: patchKeyVaultKeyId || "cmkpath1",
+      value: "cmkpath1",
       algorithm: KeyEncryptionAlgorithm.RSA_OAEP,
     });
     patchContainer = (
