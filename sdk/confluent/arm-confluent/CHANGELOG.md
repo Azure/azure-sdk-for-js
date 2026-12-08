@@ -1,6 +1,6 @@
 # Release History
 
-## 4.0.0-beta.3 (2026-11-19)
+## 4.0.0-beta.3 (2026-12-08)
 Compared with version 3.1.0
 
 ### Features Added
