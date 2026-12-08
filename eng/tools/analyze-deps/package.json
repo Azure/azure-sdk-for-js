@@ -30,7 +30,7 @@
     "handlebars": "^4.7.9",
     "json5": "^2.2.3",
     "js-yaml": "^5.4.2",
-    "tar": "^7.5.20"
+    "tar": "^8.0.4"
   },
   "devDependencies": {
     "@types/node": "catalog:",
