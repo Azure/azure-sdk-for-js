@@ -11,7 +11,7 @@ import type {
   UpdateTableEntityOptions,
 } from "./models.js";
 import type { NamedKeyCredential, SASCredential, TokenCredential } from "@azure/core-auth";
-import type { OperationOptions } from "@azure/core-client";
+import type { TableOperationOptions } from "./models.js";
 import type {
   HttpClient,
   Pipeline,
@@ -268,7 +268,7 @@ export class InternalTableTransaction {
   public upsertEntity<T extends object>(
     entity: TableEntity<T>,
     mode: UpdateMode,
-    options?: OperationOptions,
+    options?: TableOperationOptions,
   ): void {
     this.checkPartitionKey(entity.partitionKey);
     this.state.pendingOperations.push(this.interceptClient.upsertEntity(entity, mode, options));
@@ -279,7 +279,7 @@ export class InternalTableTransaction {
    * @param options - Options for the request.
    */
   public async submitTransaction(
-    options: OperationOptions = {},
+    options: TableOperationOptions = {},
   ): Promise<TableTransactionResponse> {
     await Promise.all(this.state.pendingOperations);
     const body = getTransactionHttpRequestBody(
