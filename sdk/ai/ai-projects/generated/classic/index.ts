@@ -21,6 +21,7 @@ export type { BetaModelsOperations } from "./beta/models/index.js";
 export type { BetaRedTeamsOperations } from "./beta/redTeams/index.js";
 export type { BetaRoutinesOperations } from "./beta/routines/index.js";
 export type { BetaSchedulesOperations } from "./beta/schedules/index.js";
+export type { BetaTrainingJobsOperations } from "./beta/trainingJobs/index.js";
 export type { BetaVoiceAgentsOperations } from "./beta/voiceAgents/index.js";
 export type { VoiceAgentsConversationsOperations } from "./voiceAgents/conversations/index.js";
 export type { VoiceAgentsTelephonyOperations } from "./voiceAgents/telephony/index.js";

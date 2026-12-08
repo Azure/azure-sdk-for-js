@@ -1973,6 +1973,8 @@ export interface BetaOperations {
     redTeams: BetaRedTeamsOperations;
     routines: BetaRoutinesOperations;
     schedules: BetaSchedulesOperations;
+    // (undocumented)
+    trainingJobs: BetaTrainingJobsOperations;
     voiceAgents: BetaVoiceAgentsOperations;
 }
 
@@ -2103,6 +2105,52 @@ export type BetaSkillsDownloadResponse = {
     blobBody?: Promise<Blob>;
     readableStreamBody?: NodeReadableStream;
 };
+
+// @public
+export interface BetaTrainingJobsCancelOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaTrainingJobsCreateOrUpdateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaTrainingJobsDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaTrainingJobsGetArtifactContentInformationOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaTrainingJobsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaTrainingJobsListArtifactsOptionalParams extends OperationOptions {
+    maxPageSize?: number;
+    path?: string;
+    skipToken?: string;
+}
+
+// @public
+export interface BetaTrainingJobsListOptionalParams extends OperationOptions {
+    jobType?: TrainingJobType;
+    listViewType?: TrainingJobListViewType;
+    properties?: string;
+    tag?: string;
+}
+
+// @public
+export interface BetaTrainingJobsOperations {
+    cancel: (name: string, options?: BetaTrainingJobsCancelOptionalParams) => Promise<void>;
+    createOrUpdate: (name: string, trainingJob: TrainingJob, options?: BetaTrainingJobsCreateOrUpdateOptionalParams) => Promise<TrainingJob>;
+    delete: (name: string, options?: BetaTrainingJobsDeleteOptionalParams) => Promise<void>;
+    get: (name: string, options?: BetaTrainingJobsGetOptionalParams) => Promise<TrainingJob>;
+    getArtifactContentInformation: (name: string, path: string, options?: BetaTrainingJobsGetArtifactContentInformationOptionalParams) => Promise<TrainingJobArtifactContentInformation>;
+    list: (options?: BetaTrainingJobsListOptionalParams) => PagedAsyncIterableIterator<TrainingJob>;
+    listArtifacts: (name: string, options?: BetaTrainingJobsListArtifactsOptionalParams) => PagedAsyncIterableIterator<TrainingJobArtifact>;
+}
 
 // @public
 export interface BetaVoiceAgentsLiveConversationsDeleteOptionalParams extends OperationOptions {
@@ -2435,6 +2483,59 @@ export interface CodeInterpreterToolboxTool extends ToolboxTool {
     container?: string | AutoCodeInterpreterToolParam;
     type: "code_interpreter";
 }
+
+// @public
+export interface CommandJob extends TrainingJobProperties {
+    code?: string;
+    command: string;
+    compute: string;
+    description?: string;
+    displayName?: string;
+    distribution?: DistributionConfigurationUnion;
+    environmentImageReference: string;
+    environmentVariables?: Record<string, string>;
+    readonly error?: CommandJobError;
+    experimentName?: string;
+    inputs?: Record<string, TrainingJobInput>;
+    readonly isArchived?: boolean;
+    jobType: "Command";
+    limits?: CommandJobLimits;
+    outputs?: Record<string, TrainingJobOutput>;
+    priority?: TrainingJobPriority;
+    properties?: Record<string, string>;
+    queueSettings?: TrainingJobQueueSettings;
+    resources?: TrainingJobResourceConfiguration;
+    services?: Record<string, TrainingJobService>;
+    readonly status?: CommandJobStatus;
+    tags?: Record<string, string>;
+    userAssignedIdentityId?: string;
+}
+
+// @public
+export interface CommandJobError {
+    code: string | null;
+    details?: CommandJobError[];
+    detailsUri?: string;
+    innerError?: CommandJobInnerError;
+    message: string | null;
+    referenceCode?: string;
+    target?: string;
+}
+
+// @public
+export interface CommandJobInnerError {
+    code?: string;
+    innerError?: CommandJobInnerError;
+}
+
+// @public
+export interface CommandJobLimits {
+    jobLimitsType: "Command";
+    timeout?: string;
+}
+
+// @public
+export type CommandJobStatus = "NotStarted" | "Unapproved" | "Pausing" | "Paused" | "Starting" | "Preparing" | "Queued" | "Running" | "Finalizing" | "CancelRequested" | "Completed" | "Failed" | "Canceled";
 
 // @public
 export interface ComparisonFilter {
@@ -3231,6 +3332,14 @@ export interface DispatchRoutineResponse {
 }
 
 // @public
+export interface DistributionConfiguration {
+    distributionType: string;
+}
+
+// @public
+export type DistributionConfigurationUnion = PyTorchDistribution | MpiDistribution | TensorFlowDistribution | RayDistribution | DistributionConfiguration;
+
+// @public
 interface DownloadVersionOptionalParams extends OperationOptions {
 }
 export { DownloadVersionOptionalParams as BetaSkillsDownloadVersionOptionalParams }
@@ -3984,7 +4093,7 @@ export interface FolderDatasetVersion extends DatasetVersion {
 }
 
 // @public
-export type FoundryFeaturesOptInKeys = "Evaluations=V1Preview" | "Schedules=V1Preview" | "RedTeams=V1Preview" | "Insights=V1Preview" | "MemoryStores=V1Preview" | "Routines=V2Preview" | "Skills=V1Preview" | "DataGenerationJobs=V1Preview" | "Models=V1Preview" | "ModelRouterControls=V1Preview" | "FineTuningSessions=V1Preview" | "ConnectionAuthorizations=V1Preview";
+export type FoundryFeaturesOptInKeys = "Evaluations=V1Preview" | "Schedules=V1Preview" | "RedTeams=V1Preview" | "Insights=V1Preview" | "MemoryStores=V1Preview" | "Routines=V2Preview" | "Skills=V1Preview" | "DataGenerationJobs=V1Preview" | "Models=V1Preview" | "ModelRouterControls=V1Preview" | "FineTuningSessions=V1Preview" | "Jobs=V1Preview" | "ConnectionAuthorizations=V1Preview";
 
 // @public
 export type FoundryModelArtifactProfileCategory = "DataOnly" | "RuntimeDependent" | "Unknown";
@@ -6067,6 +6176,12 @@ export interface MonthlyRecurrenceSchedule extends RecurrenceSchedule {
 }
 
 // @public
+export interface MpiDistribution extends DistributionConfiguration {
+    distributionType: "Mpi";
+    processCountPerNode?: number;
+}
+
+// @public
 export interface NamespaceToolParam extends Tool {
     description: string;
     name: string;
@@ -6337,6 +6452,12 @@ export interface PublishToMicrosoft365OptionalParams extends OperationOptions {
 }
 
 // @public
+export interface PyTorchDistribution extends DistributionConfiguration {
+    distributionType: "PyTorch";
+    processCountPerInstance?: number;
+}
+
+// @public
 export interface RaiConfig {
     invocations_moderation?: RaiInvocationModeration;
     rai_policy_name: string;
@@ -6372,6 +6493,17 @@ export interface RankingOptions {
     hybrid_search?: HybridSearchOptions;
     ranker?: RankerVersionType;
     score_threshold?: number;
+}
+
+// @public
+export interface RayDistribution extends DistributionConfiguration {
+    address?: string;
+    dashboardPort?: number;
+    distributionType: "Ray";
+    headNodeAdditionalArgs?: string;
+    includeDashboard?: boolean;
+    port?: number;
+    workerNodeAdditionalArgs?: string;
 }
 
 // @public
@@ -8396,6 +8528,13 @@ export interface TelephonyTransferTargets {
 }
 
 // @public
+export interface TensorFlowDistribution extends DistributionConfiguration {
+    distributionType: "TensorFlow";
+    parameterServerCount?: number;
+    workerCount?: number;
+}
+
+// @public
 export interface TextResponseFormat {
     type: TextResponseFormatConfigurationType;
 }
@@ -8887,6 +9026,145 @@ export interface TracesPreviewEvalRunDataSource extends EvalRunDataSource {
     trace_ids?: string[];
     type: "azure_ai_traces_preview";
 }
+
+// @public
+export interface TrainingJob {
+    readonly id?: string;
+    readonly name: string;
+    properties: TrainingJobPropertiesUnion;
+    readonly systemData?: TrainingJobSystemData;
+    readonly type?: string;
+}
+
+// @public
+export interface TrainingJobAllNodes extends TrainingJobNodeCollection {
+    nodesValueType: "All";
+}
+
+// @public
+export interface TrainingJobArtifact {
+    contentLength?: number;
+    path: string;
+}
+
+// @public
+export interface TrainingJobArtifactContentInformation {
+    contentLength?: number;
+    contentUri: string;
+    path: string;
+}
+
+// @public
+export interface TrainingJobInput {
+    mode?: TrainingJobInputDeliveryMode;
+    path?: string;
+    type: TrainingJobInputType;
+    value?: string;
+}
+
+// @public
+export type TrainingJobInputDeliveryMode = "ReadOnlyMount" | "ReadWriteMount" | "Download" | "Direct" | "EvalMount" | "EvalDownload";
+
+// @public
+export type TrainingJobInputType = "uri_file" | "uri_folder" | "mltable" | "custom_model" | "mlflow_model" | "triton_model" | "literal";
+
+// @public
+export type TrainingJobListViewType = "ActiveOnly" | "ArchivedOnly" | "All";
+
+// @public
+export interface TrainingJobNodeCollection {
+    nodesValueType: string;
+}
+
+// @public
+export type TrainingJobNodeCollectionUnion = TrainingJobAllNodes | TrainingJobNodeCollection;
+
+// @public
+export interface TrainingJobOutput {
+    assetName?: string;
+    assetVersion?: string;
+    baseModelId?: string;
+    description?: string;
+    mode?: TrainingJobOutputDeliveryMode;
+    type: TrainingJobOutputType;
+    uri?: string;
+}
+
+// @public
+export type TrainingJobOutputDeliveryMode = "ReadWriteMount" | "Upload" | "Direct";
+
+// @public
+export type TrainingJobOutputType = "uri_file" | "uri_folder" | "mltable" | "custom_model" | "mlflow_model" | "triton_model" | "safetensors_model";
+
+// @public
+export type TrainingJobPriority = "Low" | "Mid" | "High";
+
+// @public
+export interface TrainingJobProperties {
+    jobType: string;
+}
+
+// @public
+export type TrainingJobPropertiesUnion = CommandJob | TrainingJobProperties;
+
+// @public
+export interface TrainingJobQueueSettings {
+    jobTier?: string;
+}
+
+// @public
+export interface TrainingJobResourceConfiguration {
+    dockerArgs?: string;
+    gpuCount?: number;
+    instanceCount?: number;
+    instanceType?: string;
+    properties?: Record<string, any>;
+    shmSize?: string;
+}
+
+// @public
+export interface TrainingJobsError {
+    additionalInfo?: TrainingJobsErrorAdditionalInfo[];
+    code: string;
+    details?: TrainingJobsError[];
+    message: string;
+    target?: string;
+}
+
+// @public
+export interface TrainingJobsErrorAdditionalInfo {
+    info: Record<string, any>;
+    type: string;
+}
+
+// @public
+export interface TrainingJobsErrorResponse {
+    error: TrainingJobsError;
+}
+
+// @public
+export interface TrainingJobService {
+    readonly endpoint?: string;
+    readonly errorMessage?: string;
+    jobServiceType?: string;
+    nodes?: TrainingJobAllNodes;
+    port?: number;
+    properties?: Record<string, string>;
+    readonly status?: string;
+}
+
+// @public
+export interface TrainingJobSystemData {
+    readonly createdAt?: Date;
+    readonly createdBy?: string;
+    readonly createdByType?: string;
+    readonly lastModifiedAt?: Date;
+    readonly lastModifiedBy?: string;
+    readonly lastModifiedByType?: string;
+}
+
+// @public
+export type TrainingJobType = "Command";
 
 // @public
 export interface TranscriptionLanguage {

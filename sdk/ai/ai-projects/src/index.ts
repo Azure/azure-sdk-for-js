@@ -1498,6 +1498,41 @@ export type {
   UserConversationSimulationSimulatorType,
   ConnectionAuthorization,
   ConnectionAuthorizationStatus,
+  TrainingJob,
+  TrainingJobProperties,
+  TrainingJobPropertiesUnion,
+  CommandJob,
+  TrainingJobInput,
+  TrainingJobInputType,
+  TrainingJobInputDeliveryMode,
+  TrainingJobOutput,
+  TrainingJobOutputType,
+  TrainingJobOutputDeliveryMode,
+  TrainingJobResourceConfiguration,
+  DistributionConfiguration,
+  DistributionConfigurationUnion,
+  PyTorchDistribution,
+  MpiDistribution,
+  TensorFlowDistribution,
+  RayDistribution,
+  CommandJobLimits,
+  TrainingJobService,
+  TrainingJobAllNodes,
+  TrainingJobQueueSettings,
+  TrainingJobPriority,
+  CommandJobStatus,
+  CommandJobError,
+  CommandJobInnerError,
+  TrainingJobSystemData,
+  TrainingJobNodeCollection,
+  TrainingJobNodeCollectionUnion,
+  TrainingJobsErrorResponse,
+  TrainingJobsError,
+  TrainingJobsErrorAdditionalInfo,
+  TrainingJobArtifact,
+  TrainingJobArtifactContentInformation,
+  TrainingJobType,
+  TrainingJobListViewType,
 } from "./models/index.js";
 export type { AIProjectClientOptionalParams } from "./api/index.js";
 export type { AgentInsightMonitorsOperations } from "./classic/agentInsightMonitors/index.js";
@@ -1743,6 +1778,7 @@ export type {
   BetaVoiceAgentsTelephonyOperations,
   SkillsOperations,
   SkillsOperations as BetaSkillsOperations,
+  BetaTrainingJobsOperations,
 } from "./classic/index.js";
 export type { PageSettings, ContinuablePage, PagedAsyncIterableIterator, NodeReadableStream };
 export type {
@@ -1824,3 +1860,12 @@ export type {
   AgentInsightMonitorsCreateOptionalParams,
   AgentInsightMonitorsListOptionalParams,
 } from "./api/agentInsightMonitors/options.js";
+export type {
+  BetaTrainingJobsCancelOptionalParams,
+  BetaTrainingJobsDeleteOptionalParams,
+  BetaTrainingJobsCreateOrUpdateOptionalParams,
+  BetaTrainingJobsGetArtifactContentInformationOptionalParams,
+  BetaTrainingJobsListArtifactsOptionalParams,
+  BetaTrainingJobsGetOptionalParams,
+  BetaTrainingJobsListOptionalParams,
+} from "./api/beta/trainingJobs/options.js";
