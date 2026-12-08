@@ -9546,61 +9546,6 @@ importers:
         specifier: catalog:testing
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-istanbul@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
-  sdk/core/core-http-compat:
-    dependencies:
-      '@azure/abort-controller':
-        specifier: ^2.1.2
-        version: link:../abort-controller
-    devDependencies:
-      '@azure/core-client':
-        specifier: ^1.10.0
-        version: link:../core-client
-      '@azure/core-rest-pipeline':
-        specifier: link:../core-rest-pipeline
-        version: link:../core-rest-pipeline
-      '@azure/dev-tool':
-        specifier: workspace:^
-        version: link:../../../common/tools/dev-tool
-      '@azure/eslint-plugin-azure-sdk':
-        specifier: workspace:^
-        version: link:../../../common/tools/eslint-plugin-azure-sdk
-      '@types/node':
-        specifier: 'catalog:'
-        version: 22.20.7
-      '@types/react':
-        specifier: catalog:testing
-        version: 19.3.3
-      '@vitest/browser-playwright':
-        specifier: catalog:testing
-        version: 5.1.2(playwright@1.65.1)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
-      '@vitest/coverage-istanbul':
-        specifier: catalog:testing
-        version: 5.1.2(vitest@5.1.2)
-      cross-env:
-        specifier: 'catalog:'
-        version: 10.1.0
-      eslint:
-        specifier: 'catalog:'
-        version: 10.16.0(supports-color@10.2.2)
-      playwright:
-        specifier: catalog:testing
-        version: 1.65.1
-      prettier:
-        specifier: 'catalog:'
-        version: 3.10.1
-      react-native:
-        specifier: catalog:testing
-        version: 0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
-      rimraf:
-        specifier: 'catalog:'
-        version: 6.1.4
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: catalog:testing
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-istanbul@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-
   sdk/core/core-lro:
     dependencies:
       '@azure/abort-controller':
