@@ -41675,6 +41675,7 @@ export type CredentialRuleType = "entra" | "entra_wildcard" | "connection";
 
 /** A credential rule for one Entra resource. */
 export interface EntraCredentialRule extends CredentialRule {
+  /** Identifies a rule for the Entra resource specified by `resource`. */
   type: "entra";
   /** The Entra resource URI or application id, for example `https://graph.microsoft.com`. `*` is not allowed. */
   resource: string;
@@ -41863,6 +41864,7 @@ export type CredentialHeaderType = "bearer" | "raw";
 
 /** A credential rule for every non-platform Entra resource without an `entra` rule of its own. */
 export interface EntraWildcardCredentialRule extends CredentialRule {
+  /** Identifies a fallback rule for non-platform Entra resources without a resource-specific rule. */
   type: "entra_wildcard";
   /**
    * Who the rule acts as. With `mode: real`, only `agent` is accepted; a real on-behalf-of-user token needs an
@@ -41904,6 +41906,7 @@ export function entraWildcardCredentialRuleDeserializer(item: any): EntraWildcar
 
 /** A credential rule for an egress-enabled project connection. */
 export interface ConnectionCredentialRule extends CredentialRule {
+  /** Identifies a rule that uses the credential from the project connection specified by `connection_id`. */
   type: "connection";
   /**
    * The connection name, or the full ARM id of a connection in the agent's project. Stored and returned exactly as

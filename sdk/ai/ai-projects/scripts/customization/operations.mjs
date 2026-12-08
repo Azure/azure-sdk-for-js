@@ -38,39 +38,6 @@ function calls(node, predicate) {
   return result;
 }
 
-// As in the planner's import merge, an import destination that only the
-// customization changed (for example a model import moved to the models barrel)
-// is kept while the emitter still uses the baseline destination. Any other
-// disagreement is left for renderImports to reject.
-function keepCustomizedImportDestinations(candidates) {
-  const same = (left, right) => left.module === right.module && left.imported === right.imported;
-  const groups = new Map();
-  for (const candidate of candidates) {
-    if (!candidate.item.local) continue;
-    if (!groups.has(candidate.item.local)) groups.set(candidate.item.local, []);
-    groups.get(candidate.item.local).push(candidate);
-  }
-  const dropped = new Set();
-  for (const group of groups.values()) {
-    const of = (kind) =>
-      group.filter((candidate) => candidate.kind === kind).map((candidate) => candidate.item);
-    const base = of("base");
-    const custom = of("custom");
-    if (!base.length || !custom.length) continue;
-    const [customized] = custom;
-    if (
-      custom.every((item) => same(item, customized)) &&
-      !base.some((item) => same(item, customized)) &&
-      of("incoming").every((item) => base.some((prior) => same(prior, item)))
-    ) {
-      for (const candidate of group) {
-        if (!same(candidate.item, customized)) dropped.add(candidate);
-      }
-    }
-  }
-  return candidates.filter((candidate) => !dropped.has(candidate)).map(({ item }) => item);
-}
-
 function operationIdentity(node) {
   const paths = calls(
     node,
@@ -552,7 +519,6 @@ export function planOperations({ baseGenerated, baseSource, generated, modelRena
   const contexts = new Map();
   const outputDeclarations = new Map();
   const normalized = new Map();
-  const sourceKinds = new Map();
   function moduleFor(tree, maps, file, kind) {
     const key = `${kind}:${file}`;
     if (!normalized.has(key)) {
@@ -562,7 +528,6 @@ export function planOperations({ baseGenerated, baseSource, generated, modelRena
         renameSymbols(normalizeOperationCode(text, file), maps.get(file) ?? modelRenames, file),
         file,
       );
-      sourceKinds.set(module, kind);
       normalized.set(key, { source: module, nodes: declarations(module) });
     }
     return normalized.get(key);
@@ -704,6 +669,14 @@ export function planOperations({ baseGenerated, baseSource, generated, modelRena
     };
   }
   const relocatedHelpers = new Map();
+  const modelBarrel = baseSource.get("models/index.ts");
+  const directModelReexports = new Set(
+    modelBarrel
+      ? exportEntries(parse(modelBarrel, "models/index.ts"))
+          .filter((entry) => entry.module === "./models.js" && entry.name === entry.imported)
+          .map((entry) => entry.name)
+      : [],
+  );
   const helperDestinations = new Set();
   for (const oldFile of new Set(matches.map((match) => match.customized?.file).filter(Boolean))) {
     if (generated.has(oldFile)) continue;
@@ -824,15 +797,29 @@ export function planOperations({ baseGenerated, baseSource, generated, modelRena
       }
     }
     const body = [...nodes.values()].join("\n\n");
-    const candidates = keepCustomizedImportDestinations(
-      contexts.get(file).flatMap((source) =>
-        importsOf(source).map((item) => ({
-          kind: sourceKinds.get(source),
-          item: mapImport(item, source.fileName, file),
-        })),
+    const candidates = contexts
+      .get(file)
+      .flatMap((source) => importsOf(source).map((item) => mapImport(item, source.fileName, file)));
+    const barrelImports = new Set(
+      file.endsWith("/options.ts")
+        ? candidates
+            .filter(
+              (item) =>
+                resolveImport(file, item.module) === "models/index.js" &&
+                directModelReexports.has(item.imported),
+            )
+            .map((item) => `${item.local}:${item.imported}`)
+        : [],
+    );
+    const imports = renderImports(
+      file,
+      body,
+      candidates.filter(
+        (item) =>
+          resolveImport(file, item.module) !== "models/models.js" ||
+          !barrelImports.has(`${item.local}:${item.imported}`),
       ),
     );
-    const imports = renderImports(file, body, candidates);
     files.set(file, `${header}${imports}\n\n${body}\n`);
   }
   return { files, diagnostics, matches, moves, relocatedHelpers };

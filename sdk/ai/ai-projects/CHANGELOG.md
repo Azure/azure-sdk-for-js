@@ -1,6 +1,15 @@
 # Release History
 
-## 2.12.0-alpha.20261206.1 (Unreleased)
+## 2.13.0-alpha.20261209.1 (Unreleased)
+
+This private preview development build comes from the `feature/ai-projects/training-jobs` branch. It is not for release.
+
+### Features Added
+
+- Add beta training job operations on `project.beta.trainingJobs`: `list`, `get`, `createOrUpdate`, `delete`, `cancel`, `listArtifacts`, and `getArtifactContentInformation`, with `TrainingJob` and its supporting models. Every request sends the `Foundry-Features: Jobs=V1Preview` header. Training-job HTTP errors carry their specific codes in `TrainingJobsError.additionalInfo` (`TrainingJobsErrorAdditionalInfo`).
+- Generated from TypeSpec commit `60c1b395376a570b7466cf87f70dfc3f10ce46ef` ([Azure/azure-rest-api-specs#45823](https://github.com/Azure/azure-rest-api-specs/pull/45823)).
+
+## 2.12.0 (Unreleased)
 
 ### Breaking Changes
 
@@ -8,7 +17,10 @@
 
 ### Features Added
 
-- Local private preview development build: adds the beta `trainingJobs` operations from TypeSpec `60c1b395376a570b7466cf87f70dfc3f10ce46ef` (Azure/azure-rest-api-specs#45823). Training-job HTTP errors carry their specific codes in `TrainingJobsError.additionalInfo` (`TrainingJobsErrorAdditionalInfo`), which replaces `innerError` and `referenceCode`. Not for release.
+- Add `project.agents.unpublishFromMicrosoft365` to remove a Personal-scope Foundry agent publication from Microsoft 365 and Microsoft Teams. [#41049](https://github.com/Azure/azure-sdk-for-js/issues/41049)
+- Add preview connection authorization operations (`getAuthorization`, `grantAuthorization`, and `revokeAuthorization`) on `project.agents` and opt-in egress credential rules for hosted agents. [#41049](https://github.com/Azure/azure-sdk-for-js/issues/41049)
+- Add `simulator_type` to user conversation simulation configurations to select the default or adversarial strategy. [#41049](https://github.com/Azure/azure-sdk-for-js/issues/41049)
+
 - Add `AccessBoundary` authorization for Autopilot agent endpoints and accept the `DigitalWorker=V1Preview` opt-in when patching an agent. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
 - Expose the Realtime `output_audio_buffer.started` and `output_audio_buffer.stopped` events with their response IDs. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
 - Add GIF and SVG output, image complexity controls, and new image models to `ImageGenTool`. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
