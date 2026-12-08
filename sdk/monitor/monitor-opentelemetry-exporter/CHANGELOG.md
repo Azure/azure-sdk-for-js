@@ -1,6 +1,8 @@
 # Release History
 
-## 1.0.0-beta.49 (Unreleased)
+## 1.0.0 (Unreleased)
+
+First stable release of the Azure Monitor OpenTelemetry exporter for traces, logs, and metrics on Node.js.
 
 ### Bugs Fixed
 
