@@ -1,7 +1,7 @@
 # Preview SDK customization
 
-The package's `customize` hook reconciles preview emitter output with the
-committed customization baseline. It is executable tooling, not an invocation
+The package's customization steps reconcile preview emitter output with the
+committed customization baseline. They are executable tooling, not an invocation
 of the post-emitter agent skill.
 
 ## Inputs and order
@@ -9,14 +9,21 @@ of the post-emitter agent skill.
 Run generation with committed, clean customized source. Keep the old
 `generated/` baseline committed until customization finishes.
 
-`npm run customize` runs:
+After the emitter, `npm run generate:client` and the `regenerate-from-typespec`
+skill's `generate-client.ps1` run:
 
 1. The repository's `dev-tool customization apply` command.
 2. The package resolver and its pre-write guards.
 3. Formatting.
 4. The guards again against the actual customized source.
 
-The standalone `post-emitter` script is not part of this hook. The resolver
+These steps run only locally. The package intentionally defines no `customize`
+script: the SDK Generation and SDK Validation pipelines run
+`npm run --if-present customize`, so they skip customization. Do not add one;
+`dev-tool customization init` adds a default `customize` script when it is
+missing.
+
+The standalone `post-emitter` script is not part of these steps. The resolver
 and guards preserve the existing `azsdk-js-client` and `azsdk-js-api`
 user-agent tokens.
 
@@ -224,8 +231,9 @@ baseline and is strict without it.
 
 Once the kept declarations are being resolved by hand in `src/`, run only
 `--check` or `--dry-run`. A non-check run rewrites `src/` from the committed
-baseline and discards those edits, and `npm run customize` refuses a `src/` with
-uncommitted changes before the resolver starts.
+baseline and discards those edits, and the generic merge that starts the
+customization steps refuses a `src/` with uncommitted changes before the
+resolver starts.
 
 When the merge of a declaration or classic member is rejected, recovery keeps the
 **customized** text and does not apply the emitted change to that declaration.
