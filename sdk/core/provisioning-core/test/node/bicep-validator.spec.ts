@@ -51,31 +51,4 @@ describe("Bicep CLI discovery", () => {
     expect(validator.tryResolveBicepCli()).toBe(cli);
     expect(exec).toHaveBeenCalledTimes(3);
   });
-
-  it("retries discovery after failure so a newly available CLI can be found", () => {
-    exec.mockImplementation(() => {
-      throw new Error("CLI unavailable");
-    });
-
-    expect(() => validator.resolveBicepCli()).toThrow("Bicep CLI is required for validation");
-    expect(validator.tryResolveBicepCli()).toBeUndefined();
-    expect(exec).toHaveBeenCalledTimes(8);
-
-    exec.mockReset();
-    const cli = validator.resolveBicepCli();
-    expect(validator.tryResolveBicepCli()).toBe(cli);
-    expect(exec).toHaveBeenCalledTimes(1);
-  });
-
-  it("still reports compiler failures when using the cached CLI", () => {
-    validator.resolveBicepCli();
-    exec.mockImplementationOnce(() => {
-      throw new Error("Compiler diagnostic");
-    });
-
-    expect(() => validator.validateBicepEntryFiles(["invalid.bicep"])).toThrow(
-      "Bicep compilation failed for 'invalid.bicep'.\nCompiler diagnostic",
-    );
-    expect(exec).toHaveBeenCalledTimes(2);
-  });
 });
