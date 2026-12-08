@@ -47,7 +47,7 @@ export class CallAutomationApiClient extends coreClient.ServiceClient {
 
   /**
    * Initializes a new instance of the CallAutomationApiClient class.
-   * @param endpoint The endpoint of the Azure Communication resource.
+   * @param endpoint The endpoint of the Azure Communication Service resource.
    * @param options The parameter options
    */
   constructor(
@@ -66,7 +66,7 @@ export class CallAutomationApiClient extends coreClient.ServiceClient {
       requestContentType: "application/json; charset=utf-8",
     };
 
-    const packageDetails = `azsdk-js-communication-call-automation/1.6.0-beta.2`;
+    const packageDetails = `azsdk-js-communication-call-automation/1.7.0-beta.1`;
     const userAgentPrefix =
       options.userAgentOptions && options.userAgentOptions.userAgentPrefix
         ? `${options.userAgentOptions.userAgentPrefix} ${packageDetails}`
@@ -85,7 +85,7 @@ export class CallAutomationApiClient extends coreClient.ServiceClient {
     this.endpoint = endpoint;
 
     // Assigning values to Constant parameters
-    this.apiVersion = options.apiVersion || "2025-08-15-preview";
+    this.apiVersion = options.apiVersion || "2026-10-05-preview";
     this.callConnection = new CallConnectionImpl(this);
     this.callMedia = new CallMediaImpl(this);
     this.callRecording = new CallRecordingImpl(this);

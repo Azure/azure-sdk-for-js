@@ -70,6 +70,8 @@ export interface CallConnectionProperties {
   mediaStreamingSubscription?: MediaStreamingSubscription;
   /** Transcription Subscription. */
   transcriptionSubscription?: TranscriptionSubscription;
+  /** Represents the configuration for DTMF functionality in calls. */
+  dtmfConfigurationOptions?: DtmfConfigurationOptions;
 }
 
 /** Contract model of an ACS call participant */
@@ -382,4 +384,12 @@ export interface TeamsPhoneSourceDetails {
   status: string;
   /** Intended targets of the source entity passing along the call details */
   intendedTargets?: Record<string, CommunicationIdentifier>;
+}
+
+/**
+ * Options for DTMF configuration.
+ */
+export interface DtmfConfigurationOptions {
+  /** Enabling DTMF broadcast allows DTMF tones to be transmitted during group calls. */
+  enableDtmfBroadcastInGroupCalls: boolean;
 }

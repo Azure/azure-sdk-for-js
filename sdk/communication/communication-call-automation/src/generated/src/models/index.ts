@@ -19,14 +19,11 @@ export type TranscriptionOptionsInternalUnion =
 export interface CreateCallRequest {
   /** The targets of the call. */
   targets: CommunicationIdentifierModel[];
-  /**
-   * The source caller Id, a phone number, that's shown to the PSTN participant being invited.
-   * Required only when calling a PSTN callee.
-   */
+  /** A phone number. */
   sourceCallerIdNumber?: PhoneNumberIdentifierModel;
   /** Display name of the call if dialing out to a pstn number */
   sourceDisplayName?: string;
-  /** The identifier of the source of the call */
+  /** A user that got created with an Azure Communication Services resource. */
   source?: CommunicationUserIdentifierModel;
   /** A customer set value used to track the answering of a call. */
   operationContext?: string;
@@ -34,14 +31,16 @@ export interface CreateCallRequest {
   callbackUri: string;
   /** AI options for the call. */
   callIntelligenceOptions?: CallIntelligenceOptionsInternal;
-  /** Media Streaming Options. */
+  /** Options for media streaming. */
   mediaStreamingOptions?: MediaStreamingOptionsInternalUnion;
-  /** Transcription Options. */
+  /** Options for live transcription. */
   transcriptionOptions?: TranscriptionOptionsInternalUnion;
-  /** The identifier of the source for creating call with Teams resource account ID. */
+  /** A Microsoft Teams application. */
   teamsAppSource?: MicrosoftTeamsAppIdentifierModel;
   /** Enables loopback audio functionality for the call. */
   enableLoopbackAudio?: boolean;
+  /** Represents the configuration for DTMF functionality in calls. */
+  dtmfOptions?: DtmfConfigurationOptionsInternal;
 }
 
 /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
@@ -130,6 +129,12 @@ export interface TranscriptionOptionsInternal {
   locale?: string;
 }
 
+/** Represents the configuration for DTMF functionality in calls. */
+export interface DtmfConfigurationOptionsInternal {
+  /** Enabling DTMF broadcast allows DTMF tones to be transmitted during group calls. */
+  enableDtmfBroadcastInGroupCalls: boolean;
+}
+
 /** Properties of a call connection */
 export interface CallConnectionPropertiesInternal {
   /** The call connection id. */
@@ -138,36 +143,35 @@ export interface CallConnectionPropertiesInternal {
   serverCallId?: string;
   /** The targets of the call. */
   targets?: CommunicationIdentifierModel[];
-  /** The state of the call connection. */
+  /** The states of a call connection. */
   callConnectionState?: CallConnectionStateModel;
   /** The callback URI. */
   callbackUri?: string;
-  /**
-   * The source caller Id, a phone number, that's shown to the PSTN participant being invited.
-   * Required only when calling a PSTN callee.
-   */
+  /** A phone number. */
   sourceCallerIdNumber?: PhoneNumberIdentifierModel;
   /** Display name of the call if dialing out to a pstn number. */
   sourceDisplayName?: string;
-  /** Source identity. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   source?: CommunicationIdentifierModel;
   /** The correlation ID. */
   correlationId?: string;
-  /** Identity of the answering entity. Only populated when identity is provided in the request. */
+  /** A user that got created with an Azure Communication Services resource. */
   answeredBy?: CommunicationUserIdentifierModel;
-  /** The state of media streaming subscription for the call */
+  /** Media streaming Subscription Object. */
   mediaStreamingSubscription?: MediaStreamingSubscription;
-  /** Transcription Subscription. */
+  /** Transcription Subscription Object. */
   transcriptionSubscription?: TranscriptionSubscription;
-  /** Identity of the original Pstn target of an incoming Call. Only populated when the original target is a Pstn number. */
+  /** A phone number. */
   answeredFor?: PhoneNumberIdentifierModel;
+  /** Represents the configuration for DTMF functionality in calls. */
+  dtmfConfigurationOptions?: DtmfConfigurationOptionsInternal;
 }
 
 /** Media streaming Subscription Object. */
 export interface MediaStreamingSubscription {
   /** Subscription Id. */
   id?: string;
-  /** Media streaming subscription state. */
+  /** Current state of media streaming session */
   state?: MediaStreamingSubscriptionState;
   /** Subscribed media streaming content types. */
   subscribedContentTypes?: MediaStreamingContentType[];
@@ -177,7 +181,7 @@ export interface MediaStreamingSubscription {
 export interface TranscriptionSubscription {
   /** Subscription Id. */
   id?: string;
-  /** Transcription subscription state. */
+  /** Current state of transcription session */
   state?: TranscriptionSubscriptionState;
   /** Subscribed transcription result types. */
   subscribedResultStates?: TranscriptionResultState[];
@@ -224,21 +228,23 @@ export interface AnswerCallRequest {
   operationContext?: string;
   /** AI options for the call. */
   callIntelligenceOptions?: CallIntelligenceOptionsInternal;
-  /** The identifier of the call automation entity which answers the call */
+  /** A user that got created with an Azure Communication Services resource. */
   answeredBy?: CommunicationUserIdentifierModel;
-  /** Media Streaming Options. */
+  /** Options for media streaming. */
   mediaStreamingOptions?: MediaStreamingOptionsInternalUnion;
-  /** Transcription Options. */
+  /** Options for live transcription. */
   transcriptionOptions?: TranscriptionOptionsInternalUnion;
   /** Enables loopback audio functionality for the call. */
   enableLoopbackAudio?: boolean;
+  /** Represents the configuration for DTMF functionality in calls. */
+  dtmfOptions?: DtmfConfigurationOptionsInternal;
 }
 
 /** The request payload for redirecting the call. */
 export interface RedirectCallRequest {
   /** The context associated with the call. */
   incomingCallContext: string;
-  /** The target identity to redirect the call to. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   target: CommunicationIdentifierModel;
 }
 
@@ -246,13 +252,13 @@ export interface RedirectCallRequest {
 export interface RejectCallRequest {
   /** The context associated with the call. */
   incomingCallContext: string;
-  /** The rejection reason. */
+  /** Reason of rejecting a call */
   callRejectReason?: CallRejectReason;
 }
 
 /** The request payload for creating a connection to a CallLocator. */
 export interface ConnectRequest {
-  /** The call locator. */
+  /** The locator used for joining or taking action on a call */
   callLocator: CallLocator;
   /** The callback URI. */
   callbackUri: string;
@@ -260,9 +266,9 @@ export interface ConnectRequest {
   operationContext?: string;
   /** AI options for the call. */
   callIntelligenceOptions?: CallIntelligenceOptionsInternal;
-  /** Media Streaming Options. */
+  /** Options for media streaming. */
   mediaStreamingOptions?: MediaStreamingOptionsInternalUnion;
-  /** Transcription Options. */
+  /** Options for live transcription. */
   transcriptionOptions?: TranscriptionOptionsInternalUnion;
   /** Enables loopback audio functionality for the call. */
   enableLoopbackAudio?: boolean;
@@ -276,26 +282,26 @@ export interface CallLocator {
   serverCallId?: string;
   /** The Acs room id. (Not supported for Start Recording) */
   roomId?: string;
-  /** The call locator kind. */
+  /** The call locator kind */
   kind?: CallLocatorKind;
 }
 
 /** The request payload for transferring call to a participant. */
 export interface TransferToParticipantRequest {
-  /** The identity of the target where call should be transferred to. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   targetParticipant: CommunicationIdentifierModel;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Transferee is the participant who is transferred away. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   transferee?: CommunicationIdentifierModel;
   /**
    * Set a callback URI that overrides the default callback URI set by CreateCall/AnswerCall for this operation.
    * This setup is per-action. If this is not set, the default callback URI set by CreateCall/AnswerCall will be used.
    */
   operationCallbackUri?: string;
-  /** Used by customer to send custom calling context to targets */
+  /** The custom calling context which will be sent to the target */
   customCallingContext?: CustomCallingContextInternal;
-  /** The source caller Id, a phone number, that will be used as the transferor's caller Id when transferring a call to a Pstn target. */
+  /** A phone number. */
   sourceCallerIdNumber?: PhoneNumberIdentifierModel;
 }
 
@@ -305,7 +311,7 @@ export interface CustomCallingContextInternal {
   voipHeaders?: { [propertyName: string]: string };
   /** Custom calling context SIP headers */
   sipHeaders?: { [propertyName: string]: string };
-  /** Custom calling context TeamsPhoneCallDetails */
+  /** The call details which will be sent to the target */
   teamsPhoneCallDetails?: TeamsPhoneCallDetailsInternal;
 }
 
@@ -333,7 +339,7 @@ export interface TeamsPhoneCallDetailsInternal {
 
 /** Container for details relating to the original caller of the call */
 export interface TeamsPhoneCallerDetailsInternal {
-  /** Caller's ID */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   caller: CommunicationIdentifierModel;
   /** Caller's name */
   name: string;
@@ -351,7 +357,7 @@ export interface TeamsPhoneCallerDetailsInternal {
 
 /** Container for details relating to the entity responsible for the creation of these call details */
 export interface TeamsPhoneSourceDetailsInternal {
-  /** ID of the source entity passing along the call details (ex. Application Instance ID of - CQ/AA) */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   source: CommunicationIdentifierModel;
   /** Language of the source entity passing along the call details, passed in the ISO-639 standard */
   language: string;
@@ -377,7 +383,6 @@ export interface PlayRequest {
   playTo?: CommunicationIdentifierModel[];
   /** If set play can barge into other existing queued-up/currently-processing requests. */
   interruptCallMediaOperation?: boolean;
-  /** Defines options for playing the audio. */
   playOptions?: PlayOptionsInternal;
   /** The value to identify context of the operation. */
   operationContext?: string;
@@ -389,15 +394,12 @@ export interface PlayRequest {
 }
 
 export interface PlaySourceInternal {
-  /** Defines the type of the play source */
+  /** Defines the types of play source */
   kind: PlaySourceType;
   /** Defines the identifier to be used for caching related media */
   playSourceCacheId?: string;
-  /** Defines the file source info to be used for play */
   file?: FileSourceInternal;
-  /** Defines the text source info to be used for play */
   text?: TextSourceInternal;
-  /** Defines the ssml(Speech Synthesis Markup Language) source info to be used for play */
   ssml?: SsmlSourceInternal;
 }
 
@@ -414,7 +416,7 @@ export interface TextSourceInternal {
    * Refer to available locales here: <seealso href="https://learn.microsoft.com/en-us/azure/cognitive-services/speech-service/language-support?tabs=stt-tts" />
    */
   sourceLocale?: string;
-  /** Voice kind type */
+  /** Audio kind type */
   voiceKind?: VoiceKind;
   /**
    * Voice name to be played
@@ -455,15 +457,17 @@ export interface StartTranscriptionRequest {
   enableSentimentAnalysis?: boolean;
   /** List of languages for Language Identification. */
   locales?: string[];
-  /** Summarization configuration options. */
+  /** Configuration options for call summarization. */
   summarizationOptions?: SummarizationOptionsInternal;
+  /** List of phrases used to bias transcription, e.g. drug names, product SKUs. */
+  phraseList?: string[];
 }
 
 /** PII redaction configuration options. */
 export interface PiiRedactionOptionsInternal {
   /** Value indicating if PII redaction is enabled. */
   enable?: boolean;
-  /** Value indicating the PII redaction type to be used. */
+  /** The type of PII redaction. */
   redactionType?: RedactionType;
 }
 
@@ -501,8 +505,10 @@ export interface UpdateTranscriptionRequest {
   piiRedactionOptions?: PiiRedactionOptionsInternal;
   /** Indicating if sentiment analysis should be used. */
   enableSentimentAnalysis?: boolean;
-  /** Summarization configuration options. */
+  /** Configuration options for call summarization. */
   summarizationOptions?: SummarizationOptionsInternal;
+  /** List of phrases used to bias transcription. Replaces the existing list. */
+  phraseList?: string[];
 }
 
 export interface SummarizeCallRequest {
@@ -513,20 +519,18 @@ export interface SummarizeCallRequest {
    * This setup is per-action. If this is not set, the default callback URI set by CreateCall/AnswerCall will be used.
    */
   operationCallbackUri?: string;
-  /** Summarization configuration options. */
+  /** Configuration options for call summarization. */
   summarizationOptions?: SummarizationOptionsInternal;
 }
 
 export interface RecognizeRequest {
-  /** Determines the type of the recognition. */
+  /** Defines the type of the recognize input */
   recognizeInputType: RecognizeInputType;
-  /** The source of the audio to be played for recognition. */
   playPrompt?: PlaySourceInternal;
   /** The source of the audio to be played for recognition. */
   playPrompts?: PlaySourceInternal[];
   /** If set recognize can barge into other existing queued-up/currently-processing requests. */
   interruptCallMediaOperation?: boolean;
-  /** Defines options for recognition. */
   recognizeOptions: RecognizeOptions;
   /** The value to identify context of the operation. */
   operationContext?: string;
@@ -542,7 +546,7 @@ export interface RecognizeOptions {
   interruptPrompt?: boolean;
   /** Time to wait for first input after prompt (if any). */
   initialSilenceTimeoutInSeconds?: number;
-  /** Target participant of DTMF tone recognition. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   targetParticipant: CommunicationIdentifierModel;
   /** Speech language to be recognized, If not set default is en-US */
   speechLanguage?: string;
@@ -552,11 +556,11 @@ export interface RecognizeOptions {
   enableSentimentAnalysis?: boolean;
   /** Endpoint where the custom model was deployed. */
   speechRecognitionModelEndpointId?: string;
-  /** Defines configurations for DTMF. */
+  /** Options for DTMF recognition */
   dtmfOptions?: DtmfOptions;
   /** Defines Ivr choices for recognize. */
   choices?: Choice[];
-  /** Defines continuous speech recognition option. */
+  /** Options for continuous speech recognition */
   speechOptions?: SpeechOptions;
 }
 
@@ -575,6 +579,7 @@ export interface Choice {
   label: string;
   /** List of phrases to recognize */
   phrases: string[];
+  /** List of valid stop tones */
   tone?: Tone;
 }
 
@@ -582,10 +587,12 @@ export interface Choice {
 export interface SpeechOptions {
   /** The length of end silence when user stops speaking and cogservice send response. */
   endSilenceTimeoutInMs?: number;
+  /** List of phrases used to bias speech recognition, e.g. drug names, product SKUs. */
+  phraseList?: string[];
 }
 
 export interface ContinuousDtmfRecognitionRequest {
-  /** Defines options for recognition. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   targetParticipant: CommunicationIdentifierModel;
   /** The value to identify context of the operation. */
   operationContext?: string;
@@ -599,7 +606,7 @@ export interface ContinuousDtmfRecognitionRequest {
 export interface SendDtmfTonesRequest {
   /** List of tones to be sent to target participant. */
   tones: Tone[];
-  /** Target participant of send Dtmf tones. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   targetParticipant: CommunicationIdentifierModel;
   /** The value to identify context of the operation. */
   operationContext?: string;
@@ -617,9 +624,8 @@ export interface SendDtmfTonesResult {
 
 /** The request payload for holding participant from the call. */
 export interface HoldRequest {
-  /** Participant to be held from the call. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   targetParticipant: CommunicationIdentifierModel;
-  /** Prompt to play while in hold. */
   playSourceInfo?: PlaySourceInternal;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
@@ -632,10 +638,7 @@ export interface HoldRequest {
 
 /** The request payload for holding participant from the call. */
 export interface UnholdRequest {
-  /**
-   * Participants to be hold from the call.
-   * Only ACS Users are supported.
-   */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   targetParticipant: CommunicationIdentifierModel;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
@@ -676,7 +679,7 @@ export interface GetParticipantsResponse {
 
 /** A call participant. */
 export interface CallParticipantInternal {
-  /** Communication identifier of the participant */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   identifier?: CommunicationIdentifierModel;
   /** Is participant muted */
   isMuted?: boolean;
@@ -686,17 +689,14 @@ export interface CallParticipantInternal {
 
 /** The request payload for adding participant to the call. */
 export interface AddParticipantRequest {
-  /**
-   * The source caller Id, a phone number, that's shown to the PSTN participant being invited.
-   * Required only when inviting a PSTN participant.
-   */
+  /** A phone number. */
   sourceCallerIdNumber?: PhoneNumberIdentifierModel;
   /**
    * (Optional) The display name of the source that is associated with this invite operation when
    * adding a PSTN participant or teams user.  Note: Will not update the display name in the roster.
    */
   sourceDisplayName?: string;
-  /** The participant to invite. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   participantToAdd: CommunicationIdentifierModel;
   /**
    * Gets or sets the timeout to wait for the invited participant to pickup.
@@ -710,13 +710,13 @@ export interface AddParticipantRequest {
    * This setup is per-action. If this is not set, the default callback URI set by CreateCall/AnswerCall will be used.
    */
   operationCallbackUri?: string;
-  /** Used by customer to send custom calling context to targets */
+  /** The custom calling context which will be sent to the target */
   customCallingContext?: CustomCallingContextInternal;
 }
 
 /** The response payload for adding participants to the call. */
 export interface AddParticipantResponse {
-  /** List of current participants in the call. */
+  /** A call participant. */
   participant?: CallParticipantInternal;
   /** The operation context provided by client. */
   operationContext?: string;
@@ -726,7 +726,7 @@ export interface AddParticipantResponse {
 
 /** The remove participant by identifier request. */
 export interface RemoveParticipantRequest {
-  /** The participants to be removed from the call. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   participantToRemove: CommunicationIdentifierModel;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
@@ -808,7 +808,7 @@ export interface MoveParticipantsResponse {
 
 /** The request payload start for call recording operation with call locator. */
 export interface StartCallRecordingRequest {
-  /** The call locator. (Only one of callLocator or callConnectionId to be used) */
+  /** The locator used for joining or taking action on a call */
   callLocator?: CallLocator;
   /** The call connection Id. (Only one of callLocator or callConnectionId to be used) */
   callConnectionId?: string;
@@ -816,9 +816,9 @@ export interface StartCallRecordingRequest {
   recordingStateCallbackUri?: string;
   /** The content type of call recording. */
   recordingContentType?: RecordingContentType;
-  /** The channel type of call recording. */
+  /** Defines the channel type of call recording. */
   recordingChannelType?: RecordingChannelType;
-  /** The format type of call recording. */
+  /** Defines the format type of call recording. */
   recordingFormatType?: RecordingFormatType;
   /**
    * The sequential order in which audio channels are assigned to participants in the unmixed recording.
@@ -836,7 +836,6 @@ export interface StartCallRecordingRequest {
   channelAffinity?: ChannelAffinity[];
   /** When set to true will start recording in Pause mode, which can be resumed. */
   pauseOnStart?: boolean;
-  /** Optional property to specify location where recording will be stored */
   recordingStorage?: RecordingStorage;
 }
 
@@ -844,10 +843,7 @@ export interface StartCallRecordingRequest {
 export interface ChannelAffinity {
   /** Channel number to which bitstream from a particular participant will be written. */
   channel?: number;
-  /**
-   * The identifier for the participant whose bitstream will be written to the channel
-   * represented by the channel number.
-   */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   participant: CommunicationIdentifierModel;
 }
 
@@ -874,9 +870,8 @@ export interface AddParticipantFailed {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
-  /** Participant */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   participant?: CommunicationIdentifierModel;
 }
 
@@ -887,17 +882,7 @@ export interface ResultInformation {
   subCode?: number;
   /** Detail message that describes the current result. */
   message?: string;
-  /**
-   * Sip response from SBC. This can be helpful to troubleshoot PSTN call if this result was unexpected.
-   * This is only applicable for PSTN calls and will be null if SBC/Carrier does not provide this information.
-   * Do not solely rely on this information for troubleshooting, as it may not always be available.
-   */
   sipDetails?: SipDiagnosticInfo;
-  /**
-   * Q850 cause from SBC. This can be helpful to troubleshoot call issues if this result was unexpected.
-   * This is only applicable for PSTN calls and will be null if SBC/Carrier does not provide this information.
-   * Do not solely rely on this information for troubleshooting, as it may not always be available.
-   */
   q850Details?: SipDiagnosticInfo;
 }
 
@@ -918,10 +903,22 @@ export interface AddParticipantSucceeded {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
-  /** Participant */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   participant?: CommunicationIdentifierModel;
+}
+
+/** The failed to answer call event. */
+export interface AnswerFailed {
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+  resultInformation?: ResultInformation;
 }
 
 /** The call connected event. */
@@ -934,7 +931,6 @@ export interface CallConnected {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
@@ -948,7 +944,6 @@ export interface CallDisconnected {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
@@ -962,11 +957,10 @@ export interface CallTransferAccepted {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
-  /** Target who the call is transferred to. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   transferTarget?: CommunicationIdentifierModel;
-  /** the participant who is being transferred away. */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   transferee?: CommunicationIdentifierModel;
 }
 
@@ -980,28 +974,11 @@ export interface CallTransferFailed {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
-/** The participants updated in a call event. */
-export interface ParticipantsUpdated {
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** The Sequence Number of the event */
-  sequenceNumber?: number;
-  /** The list of participants in the call. */
-  participants?: CallParticipantInternal[];
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-}
-
-/** The participant removed event. */
-export interface RemoveParticipantSucceeded {
+/** Failed cancel add participant event. */
+export interface CancelAddParticipantFailed {
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1010,26 +987,9 @@ export interface RemoveParticipantSucceeded {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
+  /** Invitation ID used to cancel the request. */
+  invitationId?: string;
   resultInformation?: ResultInformation;
-  /** Participant */
-  participant?: CommunicationIdentifierModel;
-}
-
-/** The failed to remove participant event. */
-export interface RemoveParticipantFailed {
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-  /** Participant */
-  participant?: CommunicationIdentifierModel;
 }
 
 /** Successful cancel add participant event. */
@@ -1044,12 +1004,31 @@ export interface CancelAddParticipantSucceeded {
   operationContext?: string;
   /** Invitation ID used to cancel the request. */
   invitationId?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
-/** Failed cancel add participant event. */
-export interface CancelAddParticipantFailed {
+export interface ChoiceResult {
+  /** Label is the primary identifier for the choice detected */
+  label?: string;
+  /**
+   * Phrases are set to the value if choice is selected via phrase detection.
+   * If Dtmf input is recognized, then Label will be the identifier for the choice detected and phrases will be set to null
+   */
+  recognizedPhrase?: string;
+  /** The confidence level of the recognized speech, if available, ranges from 0.0 to 1.0 */
+  confidence?: number;
+  /** The identified language for a spoken phrase. */
+  languageIdentified?: string;
+  sentimentAnalysisResult?: SentimentAnalysisResult;
+}
+
+export interface SentimentAnalysisResult {
+  /** Gets or sets the value of the sentiment detected (positive, negative, neutral, mixed). */
+  sentiment?: string;
+}
+
+/** The ConnectFailed event. */
+export interface ConnectFailed {
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1058,14 +1037,10 @@ export interface CancelAddParticipantFailed {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
-  /** Invitation ID used to cancel the request. */
-  invitationId?: string;
 }
 
-/** The failed to answer call event. */
-export interface AnswerFailed {
+export interface ContinuousDtmfRecognitionStopped {
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1074,7 +1049,37 @@ export interface AnswerFailed {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
+  resultInformation?: ResultInformation;
+}
+
+export interface ContinuousDtmfRecognitionToneFailed {
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  resultInformation?: ResultInformation;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+}
+
+export interface ContinuousDtmfRecognitionToneReceived {
+  /**
+   * The sequence id which can be used to determine if the same tone was played multiple times or if any tones were missed.
+   * NOTE: This property will not be serialized. It can only be populated by the server.
+   */
+  readonly sequenceId?: number;
+  /** List of valid stop tones */
+  tone?: Tone;
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
   resultInformation?: ResultInformation;
 }
 
@@ -1088,12 +1093,15 @@ export interface CreateCallFailed {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
-/** The ConnectFailed event. */
-export interface ConnectFailed {
+export interface DtmfResult {
+  /** NOTE: This property will not be serialized. It can only be populated by the server. */
+  readonly tones?: Tone[];
+}
+
+export interface HoldFailed {
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1102,14 +1110,43 @@ export interface ConnectFailed {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
-/** Moving the participant successfully event. */
-export interface MoveParticipantSucceeded {
-  /** The CallConnectionId for the call you want to move the participant from */
-  fromCall?: string;
+/** The incoming call event. */
+export interface IncomingCall {
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
+  to?: CommunicationIdentifierModel;
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
+  from?: CommunicationIdentifierModel;
+  /**
+   * Display name of caller.
+   * NOTE: This property will not be serialized. It can only be populated by the server.
+   */
+  readonly callerDisplayName?: string;
+  /**
+   * The server call id.
+   * NOTE: This property will not be serialized. It can only be populated by the server.
+   */
+  readonly serverCallId?: string;
+  /** The custom calling context which will be sent to the target */
+  customContext?: CustomCallingContextInternal;
+  /**
+   * Incoming call context.
+   * NOTE: This property will not be serialized. It can only be populated by the server.
+   */
+  readonly incomingCallContext?: string;
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
+  onBehalfOfCallee?: CommunicationIdentifierModel;
+  /**
+   * Correlation ID for event to call correlation. Also called ChainId for skype chain ID.
+   * NOTE: This property will not be serialized. It can only be populated by the server.
+   */
+  readonly correlationId?: string;
+}
+
+export interface MediaStreamingFailed {
+  mediaStreamingUpdate?: MediaStreamingUpdate;
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1118,16 +1155,43 @@ export interface MoveParticipantSucceeded {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
-  /** Participant */
-  participant?: CommunicationIdentifierModel;
+}
+
+export interface MediaStreamingUpdate {
+  contentType?: string;
+  mediaStreamingStatus?: MediaStreamingStatus;
+  mediaStreamingStatusDetails?: MediaStreamingStatusDetails;
+}
+
+export interface MediaStreamingStarted {
+  mediaStreamingUpdate?: MediaStreamingUpdate;
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+  resultInformation?: ResultInformation;
+}
+
+export interface MediaStreamingStopped {
+  mediaStreamingUpdate?: MediaStreamingUpdate;
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+  resultInformation?: ResultInformation;
 }
 
 /** Moving the participant failed event. */
 export interface MoveParticipantFailed {
-  /** The CallConnectionId for the call you want to move the participant from */
-  fromCall?: string;
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1136,10 +1200,152 @@ export interface MoveParticipantFailed {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
-  /** Participant */
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
   participant?: CommunicationIdentifierModel;
+  /** The CallConnectionId for the call you want to move the participant from */
+  fromCall?: string;
+}
+
+/** Moving the participant successfully event. */
+export interface MoveParticipantSucceeded {
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+  resultInformation?: ResultInformation;
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
+  participant?: CommunicationIdentifierModel;
+  /** The CallConnectionId for the call you want to move the participant from */
+  fromCall?: string;
+}
+
+/** The participants updated in a call event. */
+export interface ParticipantsUpdated {
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** The Sequence Number of the event */
+  sequenceNumber?: number;
+  /** The list of participants in the call. */
+  participants?: CallParticipantInternal[];
+  resultInformation?: ResultInformation;
+}
+
+export interface PlayCanceled {
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+  resultInformation?: ResultInformation;
+}
+
+export interface PlayCompleted {
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+  resultInformation?: ResultInformation;
+}
+
+export interface PlayFailed {
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+  resultInformation?: ResultInformation;
+  /** Contains the index of the failed play source. */
+  failedPlaySourceIndex?: number;
+}
+
+/** Play started event. */
+export interface PlayStarted {
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+  resultInformation?: ResultInformation;
+}
+
+export interface RecognizeCanceled {
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+  resultInformation?: ResultInformation;
+}
+
+export interface RecognizeCompleted {
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+  resultInformation?: ResultInformation;
+  /**
+   * Recognition type determines the sub-type of the recognition operation
+   * Possible values will be Dtmf, Speech, or Choices
+   */
+  recognitionType?: RecognitionType;
+  dtmfResult?: DtmfResult;
+  choiceResult?: ChoiceResult;
+  /** The speech status as a result. */
+  speechResult?: SpeechResult;
+}
+
+/** The speech status as a result. */
+export interface SpeechResult {
+  /** The recognized speech in string. */
+  speech?: string;
+  /** The confidence level of the recognized speech, if available, ranges from 0.0 to 1.0. */
+  confidence?: number;
+  /** The identified language. */
+  languageIdentified?: string;
+  sentimentAnalysisResult?: SentimentAnalysisResult;
+}
+
+export interface RecognizeFailed {
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
+  resultInformation?: ResultInformation;
+  /** Contains the index of the failed play source. */
+  failedPlaySourceIndex?: number;
 }
 
 export interface RecordingStateChanged {
@@ -1161,12 +1367,11 @@ export interface RecordingStateChanged {
    */
   readonly startDateTime?: Date;
   recordingKind?: RecordingKind;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
-/** Play started event. */
-export interface PlayStarted {
+/** The failed to remove participant event. */
+export interface RemoveParticipantFailed {
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1175,11 +1380,13 @@ export interface PlayStarted {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
+  participant?: CommunicationIdentifierModel;
 }
 
-export interface PlayCompleted {
+/** The participant removed event. */
+export interface RemoveParticipantSucceeded {
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1188,174 +1395,9 @@ export interface PlayCompleted {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
-}
-
-export interface PlayFailed {
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-  /** Contains the index of the failed play source. */
-  failedPlaySourceIndex?: number;
-}
-
-export interface PlayCanceled {
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-}
-
-export interface RecognizeCompleted {
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-  /**
-   * Determines the sub-type of the recognize operation.
-   * In case of cancel operation the this field is not set and is returned empty
-   */
-  recognitionType?: RecognitionType;
-  /** Defines the result for RecognitionType = Dtmf */
-  dtmfResult?: DtmfResult;
-  /** Defines the result for RecognitionType = Choices */
-  choiceResult?: ChoiceResult;
-  /**
-   * Defines the result for RecognitionType = Speech and SpeechOrDtmf
-   * NOTE: This property will not be serialized. It can only be populated by the server.
-   */
-  readonly speechResult?: SpeechResult;
-}
-
-export interface DtmfResult {
-  /** NOTE: This property will not be serialized. It can only be populated by the server. */
-  readonly tones?: Tone[];
-}
-
-export interface ChoiceResult {
-  /** Label is the primary identifier for the choice detected */
-  label?: string;
-  /**
-   * Phrases are set to the value if choice is selected via phrase detection.
-   * If Dtmf input is recognized, then Label will be the identifier for the choice detected and phrases will be set to null
-   */
-  recognizedPhrase?: string;
-  /** The confidence level of the recognized speech, if available, ranges from 0.0 to 1.0 */
-  confidence?: number;
-  /** The identified language for a spoken phrase. */
-  languageIdentified?: string;
-  /** Gets or sets the sentiment analysis result. */
-  sentimentAnalysisResult?: SentimentAnalysisResult;
-}
-
-export interface SentimentAnalysisResult {
-  /** Gets or sets the value of the sentiment detected (positive, negative, neutral, mixed). */
-  sentiment?: string;
-}
-
-/** The speech status as a result. */
-export interface SpeechResult {
-  /** The recognized speech in string. */
-  speech?: string;
-  /** The confidence level of the recognized speech, if available, ranges from 0.0 to 1.0. */
-  confidence?: number;
-  /** The identified language. */
-  languageIdentified?: string;
-  /** Gets or sets the sentiment analysis result. */
-  sentimentAnalysisResult?: SentimentAnalysisResult;
-}
-
-export interface RecognizeFailed {
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-  /** Contains the index of the failed play source. */
-  failedPlaySourceIndex?: number;
-}
-
-export interface RecognizeCanceled {
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-}
-
-export interface ContinuousDtmfRecognitionToneFailed {
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-}
-
-export interface ContinuousDtmfRecognitionToneReceived {
-  /**
-   * The sequence id which can be used to determine if the same tone was played multiple times or if any tones were missed.
-   * NOTE: This property will not be serialized. It can only be populated by the server.
-   */
-  readonly sequenceId?: number;
-  tone?: Tone;
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-}
-
-export interface ContinuousDtmfRecognitionStopped {
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
+  /** Identifies a participant in Azure Communication services. A participant is, for example, a phone number or an Azure communication user. This model is polymorphic: Apart from kind and rawId, at most one further property may be set which must match the kind enum value. */
+  participant?: CommunicationIdentifierModel;
 }
 
 export interface SendDtmfTonesCompleted {
@@ -1367,7 +1409,6 @@ export interface SendDtmfTonesCompleted {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
@@ -1380,80 +1421,6 @@ export interface SendDtmfTonesFailed {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-}
-
-export interface MediaStreamingFailed {
-  /**
-   * Defines the result for MediaStreamingUpdate with the current status and the details about the status
-   * NOTE: This property will not be serialized. It can only be populated by the server.
-   */
-  readonly mediaStreamingUpdate?: MediaStreamingUpdate;
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-}
-
-export interface MediaStreamingUpdate {
-  contentType?: string;
-  mediaStreamingStatus?: MediaStreamingStatus;
-  mediaStreamingStatusDetails?: MediaStreamingStatusDetails;
-}
-
-export interface MediaStreamingStarted {
-  /**
-   * Defines the result for MediaStreamingUpdate with the current status and the details about the status
-   * NOTE: This property will not be serialized. It can only be populated by the server.
-   */
-  readonly mediaStreamingUpdate?: MediaStreamingUpdate;
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-}
-
-export interface MediaStreamingStopped {
-  /**
-   * Defines the result for MediaStreamingUpdate with the current status and the details about the status
-   * NOTE: This property will not be serialized. It can only be populated by the server.
-   */
-  readonly mediaStreamingUpdate?: MediaStreamingUpdate;
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-}
-
-export interface HoldFailed {
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
@@ -1471,16 +1438,11 @@ export interface StartRecordingFailed {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
-export interface TranscriptionFailed {
-  /**
-   * Defines the result for TranscriptionUpdate with the current status and the details about the status
-   * NOTE: This property will not be serialized. It can only be populated by the server.
-   */
-  readonly transcriptionUpdate?: TranscriptionUpdate;
+export interface TranscriptionCallSummaryUpdated {
+  transcriptionUpdate?: TranscriptionUpdate;
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1489,7 +1451,6 @@ export interface TranscriptionFailed {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
@@ -1500,12 +1461,8 @@ export interface TranscriptionUpdate {
   transcriptionMessage?: string;
 }
 
-export interface TranscriptionStarted {
-  /**
-   * Defines the result for TranscriptionUpdate with the current status and the details about the status
-   * NOTE: This property will not be serialized. It can only be populated by the server.
-   */
-  readonly transcriptionUpdate?: TranscriptionUpdate;
+export interface TranscriptionFailed {
+  transcriptionUpdate?: TranscriptionUpdate;
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1514,16 +1471,24 @@ export interface TranscriptionStarted {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
+  resultInformation?: ResultInformation;
+}
+
+export interface TranscriptionStarted {
+  transcriptionUpdate?: TranscriptionUpdate;
+  /** Call connection ID. */
+  callConnectionId?: string;
+  /** Server call ID. */
+  serverCallId?: string;
+  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
+  correlationId?: string;
+  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
+  operationContext?: string;
   resultInformation?: ResultInformation;
 }
 
 export interface TranscriptionStopped {
-  /**
-   * Defines the result for TranscriptionUpdate with the current status and the details about the status
-   * NOTE: This property will not be serialized. It can only be populated by the server.
-   */
-  readonly transcriptionUpdate?: TranscriptionUpdate;
+  transcriptionUpdate?: TranscriptionUpdate;
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1532,16 +1497,11 @@ export interface TranscriptionStopped {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
 export interface TranscriptionUpdated {
-  /**
-   * Defines the result for TranscriptionUpdate with the current status and the details about the status
-   * NOTE: This property will not be serialized. It can only be populated by the server.
-   */
-  readonly transcriptionUpdate?: TranscriptionUpdate;
+  transcriptionUpdate?: TranscriptionUpdate;
   /** Call connection ID. */
   callConnectionId?: string;
   /** Server call ID. */
@@ -1550,25 +1510,6 @@ export interface TranscriptionUpdated {
   correlationId?: string;
   /** Used by customers when calling mid-call actions to correlate the request to the response event. */
   operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
-  resultInformation?: ResultInformation;
-}
-
-export interface TranscriptionCallSummaryUpdated {
-  /**
-   * Defines the result for TranscriptionUpdate with the current status and the details about the status
-   * NOTE: This property will not be serialized. It can only be populated by the server.
-   */
-  readonly transcriptionUpdate?: TranscriptionUpdate;
-  /** Call connection ID. */
-  callConnectionId?: string;
-  /** Server call ID. */
-  serverCallId?: string;
-  /** Correlation ID for event to call correlation. Also called ChainId for skype chain ID. */
-  correlationId?: string;
-  /** Used by customers when calling mid-call actions to correlate the request to the response event. */
-  operationContext?: string;
-  /** Contains the resulting SIP code, sub-code and message. */
   resultInformation?: ResultInformation;
 }
 
@@ -1579,12 +1520,13 @@ export interface WebSocketMediaStreamingOptions
   transportType: "websocket";
   /** The transport URL for media streaming. */
   transportUrl?: string;
+  /** Type of content in Media streaming. */
   contentType?: MediaStreamingContentType;
   /** A value indicating whether the media streaming should start immediately after the call is answered. */
   startMediaStreaming?: boolean;
   /** A value indicating whether bidirectional streaming is enabled. */
   enableBidirectional?: boolean;
-  /** The audio format used for encoding, including sample rate and channel type. The default is Pcm16KMono. */
+  /** The format of the audio received from the audio subscription option. */
   audioFormat?: AudioFormat;
   /** A value that indicates whether to stream the DTMF tones. */
   enableDtmfTones?: boolean;
@@ -1609,7 +1551,7 @@ export interface WebSocketTranscriptionOptions
   enableSentimentAnalysis?: boolean;
   /** Specifies the list of locales for language identification and transcription. Example: ["en-us", "fr-fr", "hi-in"] etc. */
   locales?: string[];
-  /** Summarization configuration options. */
+  /** Configuration options for call summarization. */
   summarizationOptions?: SummarizationOptionsInternal;
 }
 
@@ -2044,10 +1986,10 @@ export type RecordingFormatType = string;
 
 /** Known values of {@link RecordingStorageKind} that the service accepts. */
 export enum KnownRecordingStorageKind {
-  /** Storage managed by Azure Communication Services */
-  AzureCommunicationServices = "AzureCommunicationServices",
-  /** Storage managed by provided Azure blob */
-  AzureBlobStorage = "AzureBlobStorage",
+  /** AzureCommunicationServices */
+  AzureCommunicationServices = "azureCommunicationServices",
+  /** AzureBlobStorage */
+  AzureBlobStorage = "azureBlobStorage",
 }
 
 /**
@@ -2055,8 +1997,8 @@ export enum KnownRecordingStorageKind {
  * {@link KnownRecordingStorageKind} can be used interchangeably with RecordingStorageKind,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
- * **AzureCommunicationServices**: Storage managed by Azure Communication Services \
- * **AzureBlobStorage**: Storage managed by provided Azure blob
+ * **azureCommunicationServices** \
+ * **azureBlobStorage**
  */
 export type RecordingStorageKind = string;
 
@@ -2080,12 +2022,12 @@ export type RecordingState = string;
 
 /** Known values of {@link RecordingKind} that the service accepts. */
 export enum KnownRecordingKind {
-  /** Recording initiated by Azure Communication Services */
-  AzureCommunicationServices = "AzureCommunicationServices",
-  /** Recording initiated by Teams user */
-  Teams = "Teams",
-  /** Recording initiated by Teams compliance policy */
-  TeamsCompliance = "TeamsCompliance",
+  /** AzureCommunicationServices */
+  AzureCommunicationServices = "azureCommunicationServices",
+  /** Teams */
+  Teams = "teams",
+  /** TeamsCompliance */
+  TeamsCompliance = "teamsCompliance",
 }
 
 /**
@@ -2093,50 +2035,11 @@ export enum KnownRecordingKind {
  * {@link KnownRecordingKind} can be used interchangeably with RecordingKind,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
- * **AzureCommunicationServices**: Recording initiated by Azure Communication Services \
- * **Teams**: Recording initiated by Teams user \
- * **TeamsCompliance**: Recording initiated by Teams compliance policy
+ * **azureCommunicationServices** \
+ * **teams** \
+ * **teamsCompliance**
  */
 export type RecordingKind = string;
-
-/** Known values of {@link AudioFormat} that the service accepts. */
-export enum KnownAudioFormat {
-  /** Pcm16KMono */
-  Pcm16KMono = "pcm16KMono",
-  /** Pcm24KMono */
-  Pcm24KMono = "pcm24KMono",
-}
-
-/**
- * Defines values for AudioFormat. \
- * {@link KnownAudioFormat} can be used interchangeably with AudioFormat,
- *  this enum contains the known values that the service supports.
- * ### Known values supported by the service
- * **pcm16KMono** \
- * **pcm24KMono**
- */
-export type AudioFormat = string;
-
-/** Known values of {@link RecognitionType} that the service accepts. */
-export enum KnownRecognitionType {
-  /** Dtmf */
-  Dtmf = "dtmf",
-  /** Speech */
-  Speech = "speech",
-  /** Choices */
-  Choices = "choices",
-}
-
-/**
- * Defines values for RecognitionType. \
- * {@link KnownRecognitionType} can be used interchangeably with RecognitionType,
- *  this enum contains the known values that the service supports.
- * ### Known values supported by the service
- * **dtmf** \
- * **speech** \
- * **choices**
- */
-export type RecognitionType = string;
 
 /** Known values of {@link MediaStreamingStatus} that the service accepts. */
 export enum KnownMediaStreamingStatus {
@@ -2146,6 +2049,8 @@ export enum KnownMediaStreamingStatus {
   MediaStreamingFailed = "mediaStreamingFailed",
   /** MediaStreamingStopped */
   MediaStreamingStopped = "mediaStreamingStopped",
+  /** MediaStreamingUpdated */
+  MediaStreamingUpdated = "mediaStreamingUpdated",
   /** UnspecifiedError */
   UnspecifiedError = "unspecifiedError",
 }
@@ -2158,6 +2063,7 @@ export enum KnownMediaStreamingStatus {
  * **mediaStreamingStarted** \
  * **mediaStreamingFailed** \
  * **mediaStreamingStopped** \
+ * **mediaStreamingUpdated** \
  * **unspecifiedError**
  */
 export type MediaStreamingStatus = string;
@@ -2194,6 +2100,12 @@ export enum KnownMediaStreamingStatusDetails {
   ServiceTimeout = "serviceTimeout",
   /** InitialWebSocketConnectionFailed */
   InitialWebSocketConnectionFailed = "initialWebSocketConnectionFailed",
+  /** StreamUrlUpdated */
+  StreamUrlUpdated = "streamUrlUpdated",
+  /** StreamingClosed */
+  StreamingClosed = "streamingClosed",
+  /** StreamingConnectionAborted */
+  StreamingConnectionAborted = "streamingConnectionAborted",
 }
 
 /**
@@ -2215,9 +2127,33 @@ export enum KnownMediaStreamingStatusDetails {
  * **tooManyRequests** \
  * **forbidden** \
  * **serviceTimeout** \
- * **initialWebSocketConnectionFailed**
+ * **initialWebSocketConnectionFailed** \
+ * **streamUrlUpdated** \
+ * **streamingClosed** \
+ * **streamingConnectionAborted**
  */
 export type MediaStreamingStatusDetails = string;
+
+/** Known values of {@link RecognitionType} that the service accepts. */
+export enum KnownRecognitionType {
+  /** Dtmf */
+  Dtmf = "dtmf",
+  /** Speech */
+  Speech = "speech",
+  /** Choices */
+  Choices = "choices",
+}
+
+/**
+ * Defines values for RecognitionType. \
+ * {@link KnownRecognitionType} can be used interchangeably with RecognitionType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **dtmf** \
+ * **speech** \
+ * **choices**
+ */
+export type RecognitionType = string;
 
 /** Known values of {@link TranscriptionStatus} that the service accepts. */
 export enum KnownTranscriptionStatus {
@@ -2314,6 +2250,24 @@ export enum KnownTranscriptionStatusDetails {
  * **callSummaryFailure**
  */
 export type TranscriptionStatusDetails = string;
+
+/** Known values of {@link AudioFormat} that the service accepts. */
+export enum KnownAudioFormat {
+  /** Pcm16KMono */
+  Pcm16KMono = "pcm16KMono",
+  /** Pcm24KMono */
+  Pcm24KMono = "pcm24KMono",
+}
+
+/**
+ * Defines values for AudioFormat. \
+ * {@link KnownAudioFormat} can be used interchangeably with AudioFormat,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **pcm16KMono** \
+ * **pcm24KMono**
+ */
+export type AudioFormat = string;
 
 /** Optional parameters. */
 export interface CreateCallOptionalParams extends coreClient.OperationOptions {

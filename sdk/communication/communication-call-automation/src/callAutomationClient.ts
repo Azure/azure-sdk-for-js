@@ -231,6 +231,7 @@ export class CallAutomationClient {
       sourceDisplayName: targetParticipant.sourceDisplayName,
       teamsAppSource: microsoftTeamsAppIdentifierModelConverter(options.teamsAppSource),
       enableLoopbackAudio: options.enableLoopbackAudio,
+      dtmfOptions: options.dtmfConfigurationOptions,
     };
 
     return this.createCallInternal(request, options);
@@ -260,6 +261,7 @@ export class CallAutomationClient {
       sourceDisplayName: options.sourceDisplayName,
       teamsAppSource: microsoftTeamsAppIdentifierModelConverter(options.teamsAppSource),
       enableLoopbackAudio: options.enableLoopbackAudio,
+      dtmfOptions: options.dtmfConfigurationOptions,
     };
 
     return this.createCallInternal(request, options);
@@ -292,6 +294,7 @@ export class CallAutomationClient {
       callbackUri: callbackUrl,
       answeredBy: this.sourceIdentity,
       enableLoopbackAudio: options.enableLoopbackAudio,
+      dtmfOptions: options.dtmfConfigurationOptions,
     };
     const optionsInternal = {
       ...operationOptions,

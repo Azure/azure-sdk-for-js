@@ -256,6 +256,7 @@ export class CallMedia {
         endSilenceTimeoutInMs: recognizeOptions.endSilenceTimeoutInSeconds
           ? recognizeOptions.endSilenceTimeoutInSeconds * 1000
           : 2000,
+          phraseList: recognizeOptions.phraseList,
       };
       const recognizeOptionsInternal: RecognizeOptions = {
         interruptPrompt: recognizeOptions.interruptPrompt,
@@ -295,6 +296,7 @@ export class CallMedia {
         endSilenceTimeoutInMs: recognizeOptions.endSilenceTimeoutInSeconds
           ? recognizeOptions.endSilenceTimeoutInSeconds * 1000
           : 2000,
+        phraseList: recognizeOptions.phraseList,
       };
       const recognizeOptionsInternal: RecognizeOptions = {
         interruptPrompt: recognizeOptions.interruptPrompt,
@@ -529,6 +531,7 @@ export class CallMedia {
       locales: options.locales,
       enableSentimentAnalysis: options.enableSentimentAnalysis,
       summarizationOptions: options.summarizationOptions,
+      phraseList: options.phraseList,
     };
     return this.callMedia.startTranscription(this.callConnectionId, startTranscriptionRequest, {});
   }
@@ -560,6 +563,7 @@ export class CallMedia {
       piiRedactionOptions: options.piiRedactionOptions,
       enableSentimentAnalysis: options.enableSentimentAnalysis,
       summarizationOptions: options.summarizationOptions,
+      phraseList: options.phraseList,
     };
     return this.callMedia.updateTranscription(
       this.callConnectionId,

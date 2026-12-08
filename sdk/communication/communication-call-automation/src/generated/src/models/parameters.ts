@@ -82,7 +82,7 @@ export const endpoint: OperationURLParameter = {
 export const apiVersion: OperationQueryParameter = {
   parameterPath: "apiVersion",
   mapper: {
-    defaultValue: "2025-08-15-preview",
+    defaultValue: "2026-10-05-preview",
     isConstant: true,
     serializedName: "api-version",
     type: {

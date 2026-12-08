@@ -26,6 +26,7 @@ import type {
   CustomCallingContext,
   PiiRedactionOptions,
   SummarizationOptions,
+  DtmfConfigurationOptions
 } from "./models.js";
 
 /** Options to configure the recognize operation. */
@@ -95,6 +96,8 @@ export interface CallMediaRecognizeSpeechOptions extends CallMediaRecognizeOptio
   enableSentimentAnalysis?: boolean;
   /** Endpoint where the custom model was deployed. */
   speechRecognitionModelEndpointId?: string;
+  /** List of phrases used to bias transcription, e.g. drug names, product SKUs. */
+  phraseList?: string[];
   readonly kind: "callMediaRecognizeSpeechOptions";
 }
 
@@ -116,6 +119,8 @@ export interface CallMediaRecognizeSpeechOrDtmfOptions extends CallMediaRecogniz
   enableSentimentAnalysis?: boolean;
   /** Endpoint where the custom model was deployed. */
   speechRecognitionModelEndpointId?: string;
+  /** List of phrases used to bias transcription, e.g. drug names, product SKUs. */
+  phraseList?: string[];
   readonly kind: "callMediaRecognizeSpeechOrDtmfOptions";
 }
 
@@ -146,7 +151,9 @@ export interface CreateCallOptions extends OperationOptions {
   teamsAppSource?: MicrosoftTeamsAppIdentifier;
 
   /** Enables loopback audio functionality for the call. */
-  enableLoopbackAudio?: boolean;
+    enableLoopbackAudio?: boolean;
+  /** Represents the configuration for DTMF functionality in calls. */
+    dtmfConfigurationOptions?: DtmfConfigurationOptions;
 }
 
 /**
@@ -163,6 +170,8 @@ export interface AnswerCallOptions extends OperationOptions {
   operationContext?: string;
   /** Enables loopback audio functionality for the call. */
   enableLoopbackAudio?: boolean;
+  /** Represents the configuration for DTMF functionality in calls. */
+  dtmfConfigurationOptions?: DtmfConfigurationOptions;
 }
 
 /**
@@ -413,6 +422,8 @@ export interface StartTranscriptionOptions extends OperationOptions {
   summarizationOptions?: SummarizationOptions;
   /** Gets or sets a list of languages for Language Identification. */
   locales?: string[];
+  /** List of phrases used to bias transcription, e.g. drug names, product SKUs. */
+  phraseList?: string[];
 }
 
 /**
@@ -509,6 +520,8 @@ export interface UpdateTranscriptionOptions extends OperationOptions {
   enableSentimentAnalysis?: boolean;
   /** Summarization configuration options. */
   summarizationOptions?: SummarizationOptions;
+  /** List of phrases used to bias transcription, e.g. drug names, product SKUs. */
+  phraseList?: string[];
 }
 
 /** Options to move participants. */

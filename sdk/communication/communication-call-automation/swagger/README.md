@@ -12,10 +12,10 @@ generate-metadata: false
 license-header: MICROSOFT_MIT_NO_VERSION
 output-folder: ../src/generated
 module-kind: esm
-tag: package-2025-08-15-preview
+tag: package-2026-10-05-preview
 require:
-  - https://github.com/Azure/azure-rest-api-specs/blob/a3f020da96fb5805c51378525842b9f6e55d4908/specification/communication/data-plane/CallAutomation/readme.md
-package-version: 1.6.0-beta.2
+  - https://github.com/Azure/azure-rest-api-specs/blob/441ca53e77b47ff8028c4fa4932951c5969e6d44/specification/communication/data-plane/CallAutomation/readme.md
+package-version: 1.7.0-beta.1
 model-date-time-as-string: false
 optional-response-headers: true
 typescript: true
@@ -87,6 +87,10 @@ directive:
   - rename-model:
       from: SummarizationOptions
       to: SummarizationOptionsInternal
+  - rename-model:
+      from: DtmfConfigurationOptions
+      to: DtmfConfigurationOptionsInternal
+
 ```
 
 ```yaml

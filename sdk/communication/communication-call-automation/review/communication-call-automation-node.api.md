@@ -57,6 +57,7 @@ export interface AddParticipantSucceeded {
 // @public
 export interface AnswerCallOptions extends OperationOptions {
     callIntelligenceOptions?: CallIntelligenceOptions;
+    dtmfConfigurationOptions?: DtmfConfigurationOptions;
     enableLoopbackAudio?: boolean;
     mediaStreamingOptions?: MediaStreamingOptions;
     operationContext?: string;
@@ -153,6 +154,7 @@ export interface CallConnectionProperties {
     callConnectionId?: string;
     callConnectionState?: CallConnectionStateModel;
     correlationId?: string;
+    dtmfConfigurationOptions?: DtmfConfigurationOptions;
     // Warning: (ae-forgotten-export) The symbol "MediaStreamingSubscription" needs to be exported by the entry point index.d.ts
     mediaStreamingSubscription?: MediaStreamingSubscription;
     serverCallId?: string;
@@ -263,6 +265,7 @@ export interface CallMediaRecognizeSpeechOptions extends CallMediaRecognizeOptio
     endSilenceTimeoutInSeconds?: number;
     // (undocumented)
     readonly kind: "callMediaRecognizeSpeechOptions";
+    phraseList?: string[];
     speechLanguage?: string;
     speechLanguages?: string[];
     speechRecognitionModelEndpointId?: string;
@@ -276,6 +279,7 @@ export interface CallMediaRecognizeSpeechOrDtmfOptions extends CallMediaRecogniz
     // (undocumented)
     readonly kind: "callMediaRecognizeSpeechOrDtmfOptions";
     maxTonesToCollect?: number;
+    phraseList?: string[];
     speechLanguage?: string;
     speechLanguages?: string[];
     speechRecognitionModelEndpointId?: string;
@@ -391,6 +395,8 @@ export interface ChoiceResult {
     languageIdentified?: string;
     recognizedPhrase?: string;
     // Warning: (ae-forgotten-export) The symbol "SentimentAnalysisResult" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
     sentimentAnalysisResult?: SentimentAnalysisResult;
 }
 
@@ -467,6 +473,7 @@ export interface CreateCallFailed {
 // @public
 export interface CreateCallOptions extends OperationOptions {
     callIntelligenceOptions?: CallIntelligenceOptions;
+    dtmfConfigurationOptions?: DtmfConfigurationOptions;
     enableLoopbackAudio?: boolean;
     mediaStreamingOptions?: MediaStreamingOptions;
     operationContext?: string;
@@ -495,6 +502,11 @@ export type DeleteRecordingOptions = OperationOptions;
 export interface DownloadRecordingOptions extends OperationOptions {
     length?: number;
     offset?: number;
+}
+
+// @public
+export interface DtmfConfigurationOptions {
+    enableDtmfBroadcastInGroupCalls: boolean;
 }
 
 // @public
@@ -1038,6 +1050,7 @@ export interface SipUserToUserHeader extends CustomCallingContextHeader {
 export interface SpeechResult {
     confidence?: number;
     languageIdentified?: string;
+    // (undocumented)
     sentimentAnalysisResult?: SentimentAnalysisResult;
     speech?: string;
 }
@@ -1089,6 +1102,7 @@ export interface StartTranscriptionOptions extends OperationOptions {
     locales?: string[];
     operationCallbackUrl?: string;
     operationContext?: string;
+    phraseList?: string[];
     piiRedactionOptions?: PiiRedactionOptions;
     speechRecognitionModelEndpointId?: string;
     summarizationOptions?: SummarizationOptions;
@@ -1327,6 +1341,7 @@ export interface UpdateTranscriptionOptions extends OperationOptions {
     locale?: string;
     operationCallbackUrl?: string;
     operationContext?: string;
+    phraseList?: string[];
     piiRedactionOptions?: PiiRedactionOptions;
     speechRecognitionModelEndpointId?: string;
     summarizationOptions?: SummarizationOptions;
