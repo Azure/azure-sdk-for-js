@@ -1,36 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Retrieves the properties of an existing Azure Cosmos DB SQL Role Definition with the given Id.
- *
- * @summary Retrieves the properties of an existing Azure Cosmos DB SQL Role Definition with the given Id.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBSqlRoleDefinitionGet.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbSqlRoleDefinitionGet(): Promise<void> {
-  const subscriptionId =
-    process.env["COSMOSDB_SUBSCRIPTION_ID"] || "mySubscriptionId";
-  const roleDefinitionId = "myRoleDefinitionId";
-  const resourceGroupName =
-    process.env["COSMOSDB_RESOURCE_GROUP"] || "myResourceGroupName";
-  const accountName = "myAccountName";
+/**
+ * This sample demonstrates how to retrieves the properties of an existing Azure Cosmos DB SQL Role Definition with the given Id.
+ *
+ * @summary retrieves the properties of an existing Azure Cosmos DB SQL Role Definition with the given Id.
+ * x-ms-original-file: 2026-07-15/CosmosDBSqlRoleDefinitionGet.json
+ */
+async function cosmosDBSqlRoleDefinitionGet(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
   const result = await client.sqlResources.getSqlRoleDefinition(
-    roleDefinitionId,
-    resourceGroupName,
-    accountName,
+    "myResourceGroupName",
+    "myAccountName",
+    "myRoleDefinitionId",
   );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbSqlRoleDefinitionGet();
+  await cosmosDBSqlRoleDefinitionGet();
 }
 
 main().catch(console.error);

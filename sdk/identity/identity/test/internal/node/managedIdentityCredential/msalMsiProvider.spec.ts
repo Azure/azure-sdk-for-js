@@ -9,13 +9,14 @@ import { AuthError, ManagedIdentityApplication } from "@azure/msal-node";
 import { ManagedIdentityCredential } from "@azure/identity";
 import { tokenExchangeMsi } from "$internal/credentials/managedIdentityCredential/tokenExchangeMsi.js";
 import { imdsMsi } from "$internal/credentials/managedIdentityCredential/imdsMsi.js";
-import { RestError } from "@azure/core-rest-pipeline";
+import { createHttpHeaders, RestError } from "@azure/core-rest-pipeline";
+import { IdentityClient } from "$internal/client/identityClient.js";
 import { AuthenticationRequiredError, CredentialUnavailableError } from "$internal/errors.js";
 import type { AccessToken, GetTokenOptions } from "@azure/core-auth";
 import { describe, it, assert, expect, vi, beforeEach, afterEach, type MockInstance } from "vitest";
-import type { IdentityClient } from "$internal/client/identityClient.js";
 import { serviceFabricErrorMessage } from "$internal/credentials/managedIdentityCredential/utils.js";
 import { logger } from "@azure/identity";
+import type { InternalManagedIdentityCredentialOptions } from "$internal/credentials/managedIdentityCredential/options.js";
 
 describe("ManagedIdentityCredential (MSAL)", function () {
   let acquireTokenStub: MockInstance<
@@ -138,6 +139,18 @@ describe("ManagedIdentityCredential (MSAL)", function () {
       });
     });
 
+    describe("when using Azure Arc Managed Identity", function () {
+      it("accepts user-assigned IDs", function () {
+        vi.spyOn(ManagedIdentityApplication.prototype, "getManagedIdentitySource").mockReturnValue(
+          "AzureArc",
+        );
+
+        expect(() => new ManagedIdentityCredential({ clientId: "id" })).not.toThrow();
+        expect(() => new ManagedIdentityCredential({ resourceId: "id" })).not.toThrow();
+        expect(() => new ManagedIdentityCredential({ objectId: "id" })).not.toThrow();
+      });
+    });
+
     describe("log user-assigned managed Identity", function () {
       const testCases = [
         { idType: "clientId", idValue: "fakeClientID", source: "DefaultToImds" },
@@ -204,7 +217,7 @@ describe("ManagedIdentityCredential (MSAL)", function () {
       });
 
       describe("when using IMDS", function () {
-        it("probes the IMDS endpoint", async function () {
+        it("should not probe the IMDS endpoint by default", async function () {
           vi.spyOn(
             ManagedIdentityApplication.prototype,
             "getManagedIdentitySource",
@@ -213,7 +226,33 @@ describe("ManagedIdentityCredential (MSAL)", function () {
 
           const credential = new ManagedIdentityCredential();
           await credential.getToken("scope");
-          expect(imdsIsAvailableStub).toHaveBeenCalledOnce();
+          expect(imdsIsAvailableStub).not.toHaveBeenCalledOnce();
+        });
+
+        it("skips IMDS probing when sendProbeRequest is false", async function () {
+          vi.spyOn(
+            ManagedIdentityApplication.prototype,
+            "getManagedIdentitySource",
+          ).mockReturnValue("DefaultToImds");
+          acquireTokenStub.mockResolvedValue(validAuthenticationResult as AuthenticationResult);
+
+          const options: InternalManagedIdentityCredentialOptions = { sendProbeRequest: false };
+          const credential = new ManagedIdentityCredential(options);
+          await credential.getToken("scope");
+          expect(imdsIsAvailableStub).not.toHaveBeenCalled();
+        });
+
+        it("probes IMDS when sendProbeRequest is true", async function () {
+          vi.spyOn(
+            ManagedIdentityApplication.prototype,
+            "getManagedIdentitySource",
+          ).mockReturnValue("DefaultToImds");
+          acquireTokenStub.mockResolvedValue(validAuthenticationResult as AuthenticationResult);
+
+          const options: InternalManagedIdentityCredentialOptions = { sendProbeRequest: true };
+          const credential = new ManagedIdentityCredential(options);
+          await credential.getToken("scope");
+          expect(imdsIsAvailableStub).toHaveBeenCalled();
         });
       });
     });
@@ -224,6 +263,100 @@ describe("ManagedIdentityCredential (MSAL)", function () {
     });
 
     describe("error handling", function () {
+      it("reports authentication failure with HTTP status 502 for malformed JSON", async () => {
+        vi.spyOn(ManagedIdentityApplication.prototype, "getManagedIdentitySource").mockReturnValue(
+          "Imds",
+        );
+        acquireTokenStub.mockRestore();
+
+        const credential = new ManagedIdentityCredential({
+          retryOptions: { maxRetries: 0 },
+          httpClient: {
+            async sendRequest(request) {
+              return {
+                request,
+                status: 502,
+                bodyAsText: "Bad Gateway",
+                headers: createHttpHeaders({ "content-type": "application/json" }),
+              };
+            },
+          },
+        });
+
+        const tokenPromise = credential.getToken("scope");
+        await expect(tokenPromise).rejects.toThrow(CredentialUnavailableError);
+        await expect(tokenPromise).rejects.toThrow(/Authentication failed/);
+        await expect(tokenPromise).rejects.toThrow("Http status code: 502");
+      });
+
+      it("can handle empty body response for server errors", async function () {
+        vi.spyOn(ManagedIdentityApplication.prototype, "getManagedIdentitySource").mockReturnValue(
+          "Imds",
+        );
+
+        acquireTokenStub.mockRestore();
+
+        const sendGetSpy = vi.spyOn(IdentityClient.prototype, "sendGetRequestAsync");
+        // Stub the response from this.sendRequest(request) inside sendGetRequestAsync.
+        const sendRequestSpy = vi
+          .spyOn(IdentityClient.prototype, "sendRequest")
+          .mockImplementation(async (request: any) => {
+            return {
+              request,
+              status: 567,
+              bodyAsText: undefined,
+              headers: createHttpHeaders(),
+            } as any;
+          });
+
+        const credential = new ManagedIdentityCredential();
+        try {
+          await credential.getToken("scope");
+        } catch (e: any) {
+          assert.isTrue(
+            e instanceof CredentialUnavailableError,
+            `Expected CredentialUnavailableError, got: ${e}`,
+          );
+          assert.match(e.message, /A server error occured/);
+        }
+        expect(sendGetSpy).toHaveBeenCalled();
+        expect(sendRequestSpy).toHaveBeenCalled();
+      });
+
+      it("can handle empty body response for client errors", async function () {
+        vi.spyOn(ManagedIdentityApplication.prototype, "getManagedIdentitySource").mockReturnValue(
+          "Imds",
+        );
+
+        acquireTokenStub.mockRestore();
+
+        const sendGetSpy = vi.spyOn(IdentityClient.prototype, "sendGetRequestAsync");
+        // Stub the response from this.sendRequest(request) inside sendGetRequestAsync.
+        const sendRequestSpy = vi
+          .spyOn(IdentityClient.prototype, "sendRequest")
+          .mockImplementation(async (request: any) => {
+            return {
+              request,
+              status: 432,
+              bodyAsText: undefined,
+              headers: createHttpHeaders(),
+            } as any;
+          });
+
+        const credential = new ManagedIdentityCredential();
+        try {
+          await credential.getToken("scope");
+        } catch (e: any) {
+          assert.isTrue(
+            e instanceof CredentialUnavailableError,
+            `Expected CredentialUnavailableError, got: ${e}`,
+          );
+          assert.match(e.message, /A client error occured/);
+        }
+        expect(sendGetSpy).toHaveBeenCalled();
+        expect(sendRequestSpy).toHaveBeenCalled();
+      });
+
       it("rethrows AuthenticationRequiredError", async function () {
         acquireTokenStub.mockRejectedValue(new AuthenticationRequiredError({ scopes: ["scope"] }));
         const credential = new ManagedIdentityCredential();
@@ -231,7 +364,7 @@ describe("ManagedIdentityCredential (MSAL)", function () {
       });
 
       it("handles an unreachable network error", async function () {
-        acquireTokenStub.mockRejectedValue(new AuthError("network_error"));
+        acquireTokenStub.mockRejectedValue(new AuthError("network_error", "testID"));
         const credential = new ManagedIdentityCredential();
         await expect(credential.getToken("scope")).rejects.toThrow(CredentialUnavailableError);
       });

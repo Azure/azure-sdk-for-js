@@ -1,39 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Trigger adhoc backup
- *
- * @summary Trigger adhoc backup
- * x-ms-original-file: specification/dataprotection/resource-manager/Microsoft.DataProtection/stable/2025-07-01/examples/BackupInstanceOperations/TriggerBackup.json
- */
-
-import type { TriggerBackupRequest } from "@azure/arm-dataprotection";
 import { DataProtectionClient } from "@azure/arm-dataprotection";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to trigger adhoc backup
+ *
+ * @summary trigger adhoc backup
+ * x-ms-original-file: 2026-07-01/BackupInstanceOperations/TriggerBackup.json
+ */
 async function triggerAdhocBackup(): Promise<void> {
-  const subscriptionId =
-    process.env["DATAPROTECTION_SUBSCRIPTION_ID"] ||
-    "04cf684a-d41f-4550-9f70-7708a3a2283b";
-  const resourceGroupName =
-    process.env["DATAPROTECTION_RESOURCE_GROUP"] || "000pikumar";
-  const vaultName = "PratikPrivatePreviewVault1";
-  const backupInstanceName = "testInstance1";
-  const parameters: TriggerBackupRequest = {
-    backupRuleOptions: {
-      ruleName: "BackupWeekly",
-      triggerOption: { retentionTagOverride: "yearly" },
-    },
-  };
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "04cf684a-d41f-4550-9f70-7708a3a2283b";
   const client = new DataProtectionClient(credential, subscriptionId);
-  const result = await client.backupInstances.beginAdhocBackupAndWait(
-    resourceGroupName,
-    vaultName,
-    backupInstanceName,
-    parameters,
+  const result = await client.backupInstances.adhocBackup(
+    "000pikumar",
+    "PratikPrivatePreviewVault1",
+    "testInstance1",
+    {
+      backupRuleOptions: {
+        ruleName: "BackupWeekly",
+        triggerOption: { retentionTagOverride: "yearly" },
+      },
+    },
   );
   console.log(result);
 }

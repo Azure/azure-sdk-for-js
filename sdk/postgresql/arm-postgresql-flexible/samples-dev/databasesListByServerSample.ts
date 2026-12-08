@@ -1,33 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to List all the databases in a given server.
- *
- * @summary List all the databases in a given server.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/DatabasesListByServer.json
- */
-
 import { PostgreSQLManagementFlexibleServerClient } from "@azure/arm-postgresql-flexible";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function listDatabasesInAServer(): Promise<void> {
-  const subscriptionId =
-    process.env["POSTGRESQL_SUBSCRIPTION_ID"] || "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "TestGroup";
-  const serverName = "testserver";
+/**
+ * This sample demonstrates how to lists all databases in a server.
+ *
+ * @summary lists all databases in a server.
+ * x-ms-original-file: 2026-10-01/DatabasesListByServer.json
+ */
+async function listAllDatabasesInAServer(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const resArray = new Array();
-  for await (const item of client.databases.listByServer(resourceGroupName, serverName)) {
+  for await (const item of client.databases.listByServer("exampleresourcegroup", "exampleserver")) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 
 async function main(): Promise<void> {
-  await listDatabasesInAServer();
+  await listAllDatabasesInAServer();
 }
 
 main().catch(console.error);

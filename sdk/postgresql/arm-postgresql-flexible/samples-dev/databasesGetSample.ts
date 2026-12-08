@@ -1,31 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets information about a database.
- *
- * @summary Gets information about a database.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/DatabaseGet.json
- */
-
 import { PostgreSQLManagementFlexibleServerClient } from "@azure/arm-postgresql-flexible";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function getADatabase(): Promise<void> {
-  const subscriptionId =
-    process.env["POSTGRESQL_SUBSCRIPTION_ID"] || "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "TestGroup";
-  const serverName = "testserver";
-  const databaseName = "db1";
+/**
+ * This sample demonstrates how to gets information about an existing database.
+ *
+ * @summary gets information about an existing database.
+ * x-ms-original-file: 2026-10-01/DatabasesGet.json
+ */
+async function getInformationAboutAnExistingDatabase(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
-  const result = await client.databases.get(resourceGroupName, serverName, databaseName);
+  const result = await client.databases.get(
+    "exampleresourcegroup",
+    "exampleserver",
+    "exampledatabase",
+  );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await getADatabase();
+  await getInformationAboutAnExistingDatabase();
 }
 
 main().catch(console.error);

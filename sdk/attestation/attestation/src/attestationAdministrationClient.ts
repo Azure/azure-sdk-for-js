@@ -36,7 +36,7 @@ import { _policyResultFromGenerated } from "./models/policyResult.js";
 import { _attestationSignerFromGenerated } from "./models/attestationSigner.js";
 import { verifyAttestationSigningKey } from "./utils/helpers.js";
 import { createAttestationResponse } from "./models/attestationResponse.js";
-import { AttestationTokenImpl } from "./models/attestationToken.js";
+import { AttestationTokenImpl, _combineValidationOptions } from "./models/attestationToken.js";
 import { tracingClient } from "./generated/tracing.js";
 
 /**
@@ -55,8 +55,9 @@ export interface AttestationAdministrationClientOptions extends CommonClientOpti
  */
 export interface AttestationAdministrationClientOperationOptions extends OperationOptions {
   /**
-   * Options to be used globally to validate attestation tokens received from
-   * the attestation service.
+   * Options to be used to validate attestation tokens received from the
+   * attestation service for the individual operation. Options set here
+   * override the same options set on the client; other client options still apply.
    */
   validationOptions?: AttestationTokenValidationOptions;
 }
@@ -64,8 +65,7 @@ export interface AttestationAdministrationClientOperationOptions extends Operati
 /**
  * Operation options for the administration Policy operations.
  */
-export interface AttestationAdministrationClientPolicyOperationOptions
-  extends AttestationAdministrationClientOperationOptions {
+export interface AttestationAdministrationClientPolicyOperationOptions extends AttestationAdministrationClientOperationOptions {
   /**
    * Optional Private key used to sign the token sent to the attestation service.
    *
@@ -87,8 +87,7 @@ export interface AttestationAdministrationClientPolicyOperationOptions
 /**
  * Operation options for the Policy Certificates operations.
  */
-export interface AttestationAdministrationClientPolicyCertificateOperationOptions
-  extends AttestationAdministrationClientOperationOptions {}
+export interface AttestationAdministrationClientPolicyCertificateOperationOptions extends AttestationAdministrationClientOperationOptions {}
 
 /**
  * Attestation Client class.
@@ -167,9 +166,10 @@ export class AttestationAdministrationClient {
         const token = new AttestationTokenImpl(getPolicyResult.token);
 
         // Validate the token returned from the service.
-        const problems = token.getTokenProblems(
+        const problems = token._getServiceTokenProblems(
           await this.signingKeys(),
-          options.validationOptions ?? this._validationOptions,
+          _combineValidationOptions(this._validationOptions, options.validationOptions),
+          false,
         );
         if (problems.length) {
           throw new Error(problems.join(";"));
@@ -256,9 +256,10 @@ export class AttestationAdministrationClient {
         // The attestation token returned from the service has a PolicyResult
         // object as the body.
         const token = new AttestationTokenImpl(setPolicyResult.token);
-        const problems = token.getTokenProblems(
+        const problems = token._getServiceTokenProblems(
           await this.signingKeys(),
-          options.validationOptions ?? this._validationOptions,
+          _combineValidationOptions(this._validationOptions, options.validationOptions),
+          false,
         );
         if (problems.length) {
           throw new Error(problems.join(";"));
@@ -331,9 +332,10 @@ export class AttestationAdministrationClient {
         // The attestation token returned from the service has a PolicyResult
         // object as the body.
         const token = new AttestationTokenImpl(resetPolicyResult.token);
-        const problems = token.getTokenProblems(
+        const problems = token._getServiceTokenProblems(
           await this.signingKeys(),
-          options.validationOptions ?? this._validationOptions,
+          _combineValidationOptions(this._validationOptions, options.validationOptions),
+          false,
         );
         if (problems.length) {
           throw new Error(problems.join(";"));
@@ -370,9 +372,10 @@ export class AttestationAdministrationClient {
         // The attestation token returned from the service has a PolicyResult
         // object as the body.
         const token = new AttestationTokenImpl(getCertificatesResult.token);
-        const problems = token.getTokenProblems(
+        const problems = token._getServiceTokenProblems(
           await this.signingKeys(),
-          options.validationOptions ?? this._validationOptions,
+          _combineValidationOptions(this._validationOptions, options.validationOptions),
+          false,
         );
         if (problems.length) {
           throw new Error(problems.join(";"));
@@ -471,9 +474,10 @@ export class AttestationAdministrationClient {
         // The attestation token returned from the service has a PolicyResult
         // object as the body.
         const token = new AttestationTokenImpl(addCertificateResult.token);
-        const problems = token.getTokenProblems(
+        const problems = token._getServiceTokenProblems(
           await this.signingKeys(),
-          options.validationOptions ?? this._validationOptions,
+          _combineValidationOptions(this._validationOptions, options.validationOptions),
+          false,
         );
         if (problems.length) {
           throw new Error(problems.join(";"));
@@ -584,9 +588,10 @@ export class AttestationAdministrationClient {
         // The attestation token returned from the service has a PolicyResult
         // object as the body.
         const token = new AttestationTokenImpl(removeCertificateResult.token);
-        const problems = token.getTokenProblems(
+        const problems = token._getServiceTokenProblems(
           await this.signingKeys(),
-          options.validationOptions ?? this._validationOptions,
+          _combineValidationOptions(this._validationOptions, options.validationOptions),
+          false,
         );
         if (problems.length) {
           throw new Error(problems.join(";"));

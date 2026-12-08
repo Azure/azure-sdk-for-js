@@ -1,56 +1,40 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Updates the vault.
- *
- * @summary Updates the vault.
- * x-ms-original-file: specification/recoveryservices/resource-manager/Microsoft.RecoveryServices/stable/2025-02-01/examples/PATCHVault.json
- */
-
-import {
-  PatchVault,
-  RecoveryServicesClient,
-} from "@azure/arm-recoveryservices";
+import { RecoveryServicesClient } from "@azure/arm-recoveryservices";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to updates the vault.
+ *
+ * @summary updates the vault.
+ * x-ms-original-file: 2026-11-01/PATCHVault.json
+ */
 async function updateResource(): Promise<void> {
-  const subscriptionId =
-    process.env["RECOVERYSERVICES_SUBSCRIPTION_ID"] ||
-    "77777777-b0c6-47a2-b37c-d8e65a629c18";
-  const resourceGroupName =
-    process.env["RECOVERYSERVICES_RESOURCE_GROUP"] || "HelloWorld";
-  const vaultName = "swaggerExample";
-  const vault: PatchVault = { tags: { patchKey: "PatchKeyUpdated" } };
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "77777777-b0c6-47a2-b37c-d8e65a629c18";
   const client = new RecoveryServicesClient(credential, subscriptionId);
-  const result = await client.vaults.beginUpdateAndWait(
-    resourceGroupName,
-    vaultName,
-    vault,
-  );
+  const result = await client.vaults.update("HelloWorld", "swaggerExample", {
+    tags: { PatchKey: "PatchKeyUpdated" },
+  });
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Updates the vault.
+ * This sample demonstrates how to updates the vault.
  *
- * @summary Updates the vault.
- * x-ms-original-file: specification/recoveryservices/resource-manager/Microsoft.RecoveryServices/stable/2025-02-01/examples/PATCHVault_WithCMK.json
+ * @summary updates the vault.
+ * x-ms-original-file: 2026-11-01/PATCHVault_WithCMK.json
  */
 async function updateResourceWithCustomerManagedKeys(): Promise<void> {
-  const subscriptionId =
-    process.env["RECOVERYSERVICES_SUBSCRIPTION_ID"] ||
-    "77777777-b0c6-47a2-b37c-d8e65a629c18";
-  const resourceGroupName =
-    process.env["RECOVERYSERVICES_RESOURCE_GROUP"] || "HelloWorld";
-  const vaultName = "swaggerExample";
-  const vault: PatchVault = {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "77777777-b0c6-47a2-b37c-d8e65a629c18";
+  const client = new RecoveryServicesClient(credential, subscriptionId);
+  const result = await client.vaults.update("HelloWorld", "swaggerExample", {
     identity: {
       type: "UserAssigned",
       userAssignedIdentities: {
-        "/subscriptions/85bf5e8c30844f42Add2746ebb7e97b2/resourcegroups/defaultrg/providers/MicrosoftManagedIdentity/userAssignedIdentities/examplemsi":
+        "/subscriptions/85bf5e8c-3084-4f42-add2-746ebb7e97b2/resourcegroups/defaultrg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/examplemsi":
           {},
       },
     },
@@ -62,141 +46,94 @@ async function updateResourceWithCustomerManagedKeys(): Promise<void> {
             "/subscriptions/85bf5e8c-3084-4f42-add2-746ebb7e97b2/resourcegroups/defaultrg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/examplemsi",
         },
         keyVaultProperties: {
-          keyUri:
-            "https://cmk2xkv.vault.azure.net/keys/Key1/0767b348bb1a4c07baa6c4ec0055d2b3",
+          keyUri: "https://cmk2xkv.vault.azure.net/keys/Key1/0767b348bb1a4c07baa6c4ec0055d2b3",
         },
       },
     },
-    tags: { patchKey: "PatchKeyUpdated" },
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new RecoveryServicesClient(credential, subscriptionId);
-  const result = await client.vaults.beginUpdateAndWait(
-    resourceGroupName,
-    vaultName,
-    vault,
-  );
+    tags: { PatchKey: "PatchKeyUpdated" },
+  });
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Updates the vault.
+ * This sample demonstrates how to updates the vault.
  *
- * @summary Updates the vault.
- * x-ms-original-file: specification/recoveryservices/resource-manager/Microsoft.RecoveryServices/stable/2025-02-01/examples/PatchVault_WithCMK2.json
- */
-async function updateResourceWithCustomerManagedKeys2(): Promise<void> {
-  const subscriptionId =
-    process.env["RECOVERYSERVICES_SUBSCRIPTION_ID"] ||
-    "77777777-b0c6-47a2-b37c-d8e65a629c18";
-  const resourceGroupName =
-    process.env["RECOVERYSERVICES_RESOURCE_GROUP"] || "HelloWorld";
-  const vaultName = "swaggerExample";
-  const vault: PatchVault = {
-    identity: { type: "SystemAssigned" },
-    properties: {
-      encryption: { kekIdentity: { useSystemAssignedIdentity: true } },
-    },
-    tags: { patchKey: "PatchKeyUpdated" },
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new RecoveryServicesClient(credential, subscriptionId);
-  const result = await client.vaults.beginUpdateAndWait(
-    resourceGroupName,
-    vaultName,
-    vault,
-  );
-  console.log(result);
-}
-
-/**
- * This sample demonstrates how to Updates the vault.
- *
- * @summary Updates the vault.
- * x-ms-original-file: specification/recoveryservices/resource-manager/Microsoft.RecoveryServices/stable/2025-02-01/examples/PATCHVault_WithCMK3.json
+ * @summary updates the vault.
+ * x-ms-original-file: 2026-11-01/PATCHVault_WithCMK3.json
  */
 async function updateResourceWithCustomerManagedKeys3(): Promise<void> {
-  const subscriptionId =
-    process.env["RECOVERYSERVICES_SUBSCRIPTION_ID"] ||
-    "77777777-b0c6-47a2-b37c-d8e65a629c18";
-  const resourceGroupName =
-    process.env["RECOVERYSERVICES_RESOURCE_GROUP"] || "HelloWorld";
-  const vaultName = "swaggerExample";
-  const vault: PatchVault = {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "77777777-b0c6-47a2-b37c-d8e65a629c18";
+  const client = new RecoveryServicesClient(credential, subscriptionId);
+  const result = await client.vaults.update("HelloWorld", "swaggerExample", {
     identity: {
       type: "UserAssigned",
       userAssignedIdentities: {
-        "/subscriptions/85bf5e8c30844f42Add2746ebb7e97b2/resourcegroups/defaultrg/providers/MicrosoftManagedIdentity/userAssignedIdentities/examplemsi":
+        "/subscriptions/85bf5e8c-3084-4f42-add2-746ebb7e97b2/resourcegroups/defaultrg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/examplemsi":
           {},
       },
     },
     properties: {
       encryption: {
         keyVaultProperties: {
-          keyUri:
-            "https://cmk2xkv.vault.azure.net/keys/Key1/0767b348bb1a4c07baa6c4ec0055d2b3",
+          keyUri: "https://cmk2xkv.vault.azure.net/keys/Key1/0767b348bb1a4c07baa6c4ec0055d2b3",
         },
       },
     },
-    tags: { patchKey: "PatchKeyUpdated" },
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new RecoveryServicesClient(credential, subscriptionId);
-  const result = await client.vaults.beginUpdateAndWait(
-    resourceGroupName,
-    vaultName,
-    vault,
-  );
+    tags: { PatchKey: "PatchKeyUpdated" },
+  });
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Updates the vault.
+ * This sample demonstrates how to updates the vault.
  *
- * @summary Updates the vault.
- * x-ms-original-file: specification/recoveryservices/resource-manager/Microsoft.RecoveryServices/stable/2025-02-01/examples/PATCHVault_WithUserAssignedIdentity.json
+ * @summary updates the vault.
+ * x-ms-original-file: 2026-11-01/PATCHVault_WithCostManagementSettings.json
  */
-async function updateResourceWithUserAssignedIdentity(): Promise<void> {
-  const subscriptionId =
-    process.env["RECOVERYSERVICES_SUBSCRIPTION_ID"] ||
-    "77777777-b0c6-47a2-b37c-d8e65a629c18";
-  const resourceGroupName =
-    process.env["RECOVERYSERVICES_RESOURCE_GROUP"] || "HelloWorld";
-  const vaultName = "swaggerExample";
-  const vault: PatchVault = {
-    identity: {
-      type: "UserAssigned",
-      userAssignedIdentities: {
-        "/subscriptions/85bf5e8c30844f42Add2746ebb7e97b2/resourcegroups/defaultrg/providers/MicrosoftManagedIdentity/userAssignedIdentities/examplemsi":
-          {},
+async function updateVaultWithCostManagementSettings(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "77777777-b0c6-47a2-b37c-d8e65a629c18";
+  const client = new RecoveryServicesClient(credential, subscriptionId);
+  const result = await client.vaults.update("HelloWorld", "swaggerExample", {
+    properties: { costManagementSettings: { granularityLevel: "ProtectedItemLevel" } },
+    tags: { PatchKey: "PatchKeyUpdated" },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to updates the vault.
+ *
+ * @summary updates the vault.
+ * x-ms-original-file: 2026-11-01/PATCHVault_WithImmutabilityConfig.json
+ */
+async function updateVaultWithImmutabilityConfig(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "77777777-b0c6-47a2-b37c-d8e65a629c18";
+  const client = new RecoveryServicesClient(credential, subscriptionId);
+  const result = await client.vaults.update("HelloWorld", "swaggerExample", {
+    properties: {
+      securitySettings: {
+        immutabilitySettings: { configuration: { type: "TimeBased", durationInDays: 30 } },
       },
     },
-    tags: { patchKey: "PatchKeyUpdated" },
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new RecoveryServicesClient(credential, subscriptionId);
-  const result = await client.vaults.beginUpdateAndWait(
-    resourceGroupName,
-    vaultName,
-    vault,
-  );
+    tags: { PatchKey: "PatchKeyUpdated" },
+  });
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Updates the vault.
+ * This sample demonstrates how to updates the vault.
  *
- * @summary Updates the vault.
- * x-ms-original-file: specification/recoveryservices/resource-manager/Microsoft.RecoveryServices/stable/2025-02-01/examples/PATCHVault_WithMonitoringSettings.json
+ * @summary updates the vault.
+ * x-ms-original-file: 2026-11-01/PATCHVault_WithMonitoringSettings.json
  */
 async function updateVaultWithMonitoringSetting(): Promise<void> {
-  const subscriptionId =
-    process.env["RECOVERYSERVICES_SUBSCRIPTION_ID"] ||
-    "77777777-b0c6-47a2-b37c-d8e65a629c18";
-  const resourceGroupName =
-    process.env["RECOVERYSERVICES_RESOURCE_GROUP"] || "HelloWorld";
-  const vaultName = "swaggerExample";
-  const vault: PatchVault = {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "77777777-b0c6-47a2-b37c-d8e65a629c18";
+  const client = new RecoveryServicesClient(credential, subscriptionId);
+  const result = await client.vaults.update("HelloWorld", "swaggerExample", {
     properties: {
       monitoringSettings: {
         azureMonitorAlertSettings: {
@@ -210,67 +147,64 @@ async function updateVaultWithMonitoringSetting(): Promise<void> {
         },
       },
     },
-    tags: { patchKey: "PatchKeyUpdated" },
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new RecoveryServicesClient(credential, subscriptionId);
-  const result = await client.vaults.beginUpdateAndWait(
-    resourceGroupName,
-    vaultName,
-    vault,
-  );
+    tags: { PatchKey: "PatchKeyUpdated" },
+  });
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Updates the vault.
+ * This sample demonstrates how to updates the vault.
  *
- * @summary Updates the vault.
- * x-ms-original-file: specification/recoveryservices/resource-manager/Microsoft.RecoveryServices/stable/2025-02-01/examples/PATCHVault_WithRedundancySettings.json
+ * @summary updates the vault.
+ * x-ms-original-file: 2026-11-01/PATCHVault_WithRedundancySettings.json
  */
 async function updateVaultWithRedundancySetting(): Promise<void> {
-  const subscriptionId =
-    process.env["RECOVERYSERVICES_SUBSCRIPTION_ID"] ||
-    "77777777-b0c6-47a2-b37c-d8e65a629c18";
-  const resourceGroupName =
-    process.env["RECOVERYSERVICES_RESOURCE_GROUP"] || "HelloWorld";
-  const vaultName = "swaggerExample";
-  const vault: PatchVault = {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "77777777-b0c6-47a2-b37c-d8e65a629c18";
+  const client = new RecoveryServicesClient(credential, subscriptionId);
+  const result = await client.vaults.update("HelloWorld", "swaggerExample", {
     properties: {
       redundancySettings: {
         crossRegionRestore: "Enabled",
         standardTierStorageRedundancy: "GeoRedundant",
       },
     },
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new RecoveryServicesClient(credential, subscriptionId);
-  const result = await client.vaults.beginUpdateAndWait(
-    resourceGroupName,
-    vaultName,
-    vault,
-  );
+  });
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Updates the vault.
+ * This sample demonstrates how to updates the vault.
  *
- * @summary Updates the vault.
- * x-ms-original-file: specification/recoveryservices/resource-manager/Microsoft.RecoveryServices/stable/2025-02-01/examples/PATCHVault_WithSourceScanConfiguration.json
+ * @summary updates the vault.
+ * x-ms-original-file: 2026-11-01/PATCHVault_WithRegionOfChoiceSettings.json
+ */
+async function updateVaultWithRegionOfChoiceSettings(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "77777777-b0c6-47a2-b37c-d8e65a629c18";
+  const client = new RecoveryServicesClient(credential, subscriptionId);
+  const result = await client.vaults.update("HelloWorld", "swaggerExample", {
+    properties: { regionOfChoiceSettings: { status: "Enabled" } },
+    tags: { PatchKey: "PatchKeyUpdated" },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to updates the vault.
+ *
+ * @summary updates the vault.
+ * x-ms-original-file: 2026-11-01/PATCHVault_WithSourceScanConfiguration.json
  */
 async function updateVaultWithSourceScanConfiguration(): Promise<void> {
-  const subscriptionId =
-    process.env["RECOVERYSERVICES_SUBSCRIPTION_ID"] ||
-    "77777777-b0c6-47a2-b37c-d8e65a629c18";
-  const resourceGroupName =
-    process.env["RECOVERYSERVICES_RESOURCE_GROUP"] || "HelloWorld";
-  const vaultName = "swaggerExample";
-  const vault: PatchVault = {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "77777777-b0c6-47a2-b37c-d8e65a629c18";
+  const client = new RecoveryServicesClient(credential, subscriptionId);
+  const result = await client.vaults.update("HelloWorld", "swaggerExample", {
     identity: {
       type: "UserAssigned",
       userAssignedIdentities: {
-        "/subscriptions/85bf5e8c30844f42Add2746ebb7e97b2/resourcegroups/defaultrg/providers/MicrosoftManagedIdentity/userAssignedIdentities/examplemsi":
+        "/subscriptions/85bf5e8c-3084-4f42-add2-746ebb7e97b2/resourcegroups/defaultrg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/examplemsi":
           {},
       },
     },
@@ -286,27 +220,64 @@ async function updateVaultWithSourceScanConfiguration(): Promise<void> {
         },
       },
     },
-    tags: { patchKey: "PatchKeyUpdated" },
-  };
+    tags: { PatchKey: "PatchKeyUpdated" },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to updates the vault.
+ *
+ * @summary updates the vault.
+ * x-ms-original-file: 2026-11-01/PATCHVault_WithUserAssignedIdentity.json
+ */
+async function updateResourceWithUserAssignedIdentity(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "77777777-b0c6-47a2-b37c-d8e65a629c18";
   const client = new RecoveryServicesClient(credential, subscriptionId);
-  const result = await client.vaults.beginUpdateAndWait(
-    resourceGroupName,
-    vaultName,
-    vault,
-  );
+  const result = await client.vaults.update("HelloWorld", "swaggerExample", {
+    identity: {
+      type: "UserAssigned",
+      userAssignedIdentities: {
+        "/subscriptions/85bf5e8c-3084-4f42-add2-746ebb7e97b2/resourcegroups/defaultrg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/examplemsi":
+          {},
+      },
+    },
+    tags: { PatchKey: "PatchKeyUpdated" },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to updates the vault.
+ *
+ * @summary updates the vault.
+ * x-ms-original-file: 2026-11-01/PatchVault_WithCMK2.json
+ */
+async function updateResourceWithCustomerManagedKeys2(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "77777777-b0c6-47a2-b37c-d8e65a629c18";
+  const client = new RecoveryServicesClient(credential, subscriptionId);
+  const result = await client.vaults.update("HelloWorld", "swaggerExample", {
+    identity: { type: "SystemAssigned" },
+    properties: { encryption: { kekIdentity: { useSystemAssignedIdentity: true } } },
+    tags: { PatchKey: "PatchKeyUpdated" },
+  });
   console.log(result);
 }
 
 async function main(): Promise<void> {
   await updateResource();
   await updateResourceWithCustomerManagedKeys();
-  await updateResourceWithCustomerManagedKeys2();
   await updateResourceWithCustomerManagedKeys3();
-  await updateResourceWithUserAssignedIdentity();
+  await updateVaultWithCostManagementSettings();
+  await updateVaultWithImmutabilityConfig();
   await updateVaultWithMonitoringSetting();
   await updateVaultWithRedundancySetting();
+  await updateVaultWithRegionOfChoiceSettings();
   await updateVaultWithSourceScanConfiguration();
+  await updateResourceWithUserAssignedIdentity();
+  await updateResourceWithCustomerManagedKeys2();
 }
 
 main().catch(console.error);

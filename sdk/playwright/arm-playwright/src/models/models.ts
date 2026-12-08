@@ -1,6 +1,12 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+/**
+ * This file contains only generated model types and their (de)serializers.
+ * Disable the following rules for internal models with '_' prefix and deserializers which require 'any' for raw JSON input.
+ */
+/* eslint-disable @typescript-eslint/naming-convention */
+/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 /** A list of REST API operations supported by an Azure Resource Provider. It contains an URL link to get the next set of results. */
 export interface _OperationListResult {
   /** The Operation items on this page */
@@ -46,7 +52,7 @@ export function operationDeserializer(item: any): Operation {
   };
 }
 
-/** Localized display information for and operation. */
+/** Localized display information for an operation. */
 export interface OperationDisplay {
   /** The localized friendly form of the resource provider name, e.g. "Microsoft Monitoring Insights" or "Microsoft Compute". */
   readonly provider?: string;
@@ -172,6 +178,8 @@ export function errorAdditionalInfoDeserializer(item: any): ErrorAdditionalInfo 
 export interface PlaywrightWorkspace extends TrackedResource {
   /** The resource-specific properties for this resource. */
   properties?: PlaywrightWorkspaceProperties;
+  /** The managed service identities assigned to this resource. */
+  identity?: ManagedServiceIdentity;
 }
 
 export function playwrightWorkspaceSerializer(item: PlaywrightWorkspace): any {
@@ -181,12 +189,17 @@ export function playwrightWorkspaceSerializer(item: PlaywrightWorkspace): any {
     properties: !item["properties"]
       ? item["properties"]
       : playwrightWorkspacePropertiesSerializer(item["properties"]),
+    identity: !item["identity"]
+      ? item["identity"]
+      : managedServiceIdentitySerializer(item["identity"]),
   };
 }
 
 export function playwrightWorkspaceDeserializer(item: any): PlaywrightWorkspace {
   return {
-    tags: item["tags"],
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
     location: item["location"],
     id: item["id"],
     name: item["name"],
@@ -197,6 +210,9 @@ export function playwrightWorkspaceDeserializer(item: any): PlaywrightWorkspace 
     properties: !item["properties"]
       ? item["properties"]
       : playwrightWorkspacePropertiesDeserializer(item["properties"]),
+    identity: !item["identity"]
+      ? item["identity"]
+      : managedServiceIdentityDeserializer(item["identity"]),
   };
 }
 
@@ -204,18 +220,26 @@ export function playwrightWorkspaceDeserializer(item: any): PlaywrightWorkspace 
 export interface PlaywrightWorkspaceProperties {
   /** The status of the last resource operation. */
   readonly provisioningState?: ProvisioningState;
-  /** The workspace data plane URI. */
+  /** The workspace data plane service API URI. */
   readonly dataplaneUri?: string;
-  /** This property sets the connection region for client workers to cloud-hosted browsers. If enabled, workers connect to browsers in the closest Azure region, ensuring lower latency. If disabled, workers connect to browsers in the Azure region in which the workspace was initially created. */
+  /** Controls the connection region for client workers to cloud-hosted browsers. When enabled, workers connect to browsers in the closest Azure region for lower latency. When disabled, workers connect to browsers in the Azure region where the workspace was created. */
   regionalAffinity?: EnablementStatus;
-  /** When enabled, this feature allows the workspace to use local auth (through service access token) for executing operations. */
+  /** Enables the workspace to use local authentication through service access tokens for operations. */
   localAuth?: EnablementStatus;
+  /** The workspace ID in GUID format. */
+  readonly workspaceId?: string;
+  /** Indicates whether reporting is enabled for the workspace. When set to true, reports will be generated and available for the workspace. */
+  reporting?: EnablementStatus;
+  /** The URI of the Azure storage account used to store workspace artifacts, test results, and reports. */
+  storageUri?: string;
 }
 
 export function playwrightWorkspacePropertiesSerializer(item: PlaywrightWorkspaceProperties): any {
   return {
     regionalAffinity: item["regionalAffinity"],
     localAuth: item["localAuth"],
+    reporting: item["reporting"],
+    storageUri: item["storageUri"],
   };
 }
 
@@ -227,6 +251,9 @@ export function playwrightWorkspacePropertiesDeserializer(
     dataplaneUri: item["dataplaneUri"],
     regionalAffinity: item["regionalAffinity"],
     localAuth: item["localAuth"],
+    workspaceId: item["workspaceId"],
+    reporting: item["reporting"],
+    storageUri: item["storageUri"],
   };
 }
 
@@ -238,11 +265,11 @@ export enum KnownProvisioningState {
   Failed = "Failed",
   /** Resource creation was canceled. */
   Canceled = "Canceled",
-  /** Creation in progress.. */
+  /** Resource creation is in progress. */
   Creating = "Creating",
-  /** Deletion in progress.. */
+  /** Resource deletion is in progress. */
   Deleting = "Deleting",
-  /** Request accepted for processing.. */
+  /** Request has been accepted for processing. */
   Accepted = "Accepted",
 }
 
@@ -254,17 +281,17 @@ export enum KnownProvisioningState {
  * **Succeeded**: Resource has been created. \
  * **Failed**: Resource creation failed. \
  * **Canceled**: Resource creation was canceled. \
- * **Creating**: Creation in progress.. \
- * **Deleting**: Deletion in progress.. \
- * **Accepted**: Request accepted for processing..
+ * **Creating**: Resource creation is in progress. \
+ * **Deleting**: Resource deletion is in progress. \
+ * **Accepted**: Request has been accepted for processing.
  */
 export type ProvisioningState = string;
 
 /** The enablement status of a feature. */
 export enum KnownEnablementStatus {
-  /** The feature is Enabled. */
+  /** The feature is enabled. */
   Enabled = "Enabled",
-  /** The feature is Disabled. */
+  /** The feature is disabled. */
   Disabled = "Disabled",
 }
 
@@ -273,10 +300,85 @@ export enum KnownEnablementStatus {
  * {@link KnownEnablementStatus} can be used interchangeably with EnablementStatus,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
- * **Enabled**: The feature is Enabled. \
- * **Disabled**: The feature is Disabled.
+ * **Enabled**: The feature is enabled. \
+ * **Disabled**: The feature is disabled.
  */
 export type EnablementStatus = string;
+
+/** Managed service identity (system assigned and/or user assigned identities) */
+export interface ManagedServiceIdentity {
+  /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
+  readonly principalId?: string;
+  /** The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity. */
+  readonly tenantId?: string;
+  /** The type of managed identity assigned to this resource. */
+  type: ManagedServiceIdentityType;
+  /** The identities assigned to this resource by the user. */
+  userAssignedIdentities?: Record<string, UserAssignedIdentity>;
+}
+
+export function managedServiceIdentitySerializer(item: ManagedServiceIdentity): any {
+  return { type: item["type"], userAssignedIdentities: item["userAssignedIdentities"] };
+}
+
+export function managedServiceIdentityDeserializer(item: any): ManagedServiceIdentity {
+  return {
+    principalId: item["principalId"],
+    tenantId: item["tenantId"],
+    type: item["type"],
+    userAssignedIdentities: !item["userAssignedIdentities"]
+      ? item["userAssignedIdentities"]
+      : Object.fromEntries(
+          Object.entries(item["userAssignedIdentities"]).map(([k, p]: [string, any]) => [
+            k,
+            !p ? p : userAssignedIdentityDeserializer(p),
+          ]),
+        ),
+  };
+}
+
+/** Type of managed service identity (where both SystemAssigned and UserAssigned types are allowed). */
+export enum KnownManagedServiceIdentityType {
+  /** No managed identity. */
+  None = "None",
+  /** System assigned managed identity. */
+  SystemAssigned = "SystemAssigned",
+  /** User assigned managed identity. */
+  UserAssigned = "UserAssigned",
+  /** System and user assigned managed identity. */
+  SystemAssignedUserAssigned = "SystemAssigned,UserAssigned",
+}
+
+/**
+ * Type of managed service identity (where both SystemAssigned and UserAssigned types are allowed). \
+ * {@link KnownManagedServiceIdentityType} can be used interchangeably with ManagedServiceIdentityType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **None**: No managed identity. \
+ * **SystemAssigned**: System assigned managed identity. \
+ * **UserAssigned**: User assigned managed identity. \
+ * **SystemAssigned,UserAssigned**: System and user assigned managed identity.
+ */
+export type ManagedServiceIdentityType = string;
+
+/** User assigned identity properties */
+export interface UserAssignedIdentity {
+  /** The principal ID of the assigned identity. */
+  readonly principalId?: string;
+  /** The client ID of the assigned identity. */
+  readonly clientId?: string;
+}
+
+export function userAssignedIdentitySerializer(item: UserAssignedIdentity): any {
+  return item;
+}
+
+export function userAssignedIdentityDeserializer(item: any): UserAssignedIdentity {
+  return {
+    principalId: item["principalId"],
+    clientId: item["clientId"],
+  };
+}
 
 /** The resource model definition for an Azure Resource Manager tracked top level resource which has 'tags' and a 'location' */
 export interface TrackedResource extends Resource {
@@ -298,7 +400,9 @@ export function trackedResourceDeserializer(item: any): TrackedResource {
     systemData: !item["systemData"]
       ? item["systemData"]
       : systemDataDeserializer(item["systemData"]),
-    tags: item["tags"],
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
     location: item["location"],
   };
 }
@@ -373,7 +477,7 @@ export enum KnownCreatedByType {
 
 /**
  * The kind of entity that created the resource. \
- * {@link KnowncreatedByType} can be used interchangeably with createdByType,
+ * {@link KnownCreatedByType} can be used interchangeably with CreatedByType,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **User**: The entity was created by a user. \
@@ -385,6 +489,8 @@ export type CreatedByType = string;
 
 /** The type used for update operations of the PlaywrightWorkspace. */
 export interface PlaywrightWorkspaceUpdate {
+  /** The managed service identities assigned to this resource. */
+  identity?: ManagedServiceIdentity;
   /** Resource tags. */
   tags?: Record<string, string>;
   /** The resource-specific properties for this resource. */
@@ -393,6 +499,9 @@ export interface PlaywrightWorkspaceUpdate {
 
 export function playwrightWorkspaceUpdateSerializer(item: PlaywrightWorkspaceUpdate): any {
   return {
+    identity: !item["identity"]
+      ? item["identity"]
+      : managedServiceIdentitySerializer(item["identity"]),
     tags: item["tags"],
     properties: !item["properties"]
       ? item["properties"]
@@ -402,10 +511,14 @@ export function playwrightWorkspaceUpdateSerializer(item: PlaywrightWorkspaceUpd
 
 /** The updatable properties of the PlaywrightWorkspace. */
 export interface PlaywrightWorkspaceUpdateProperties {
-  /** This property sets the connection region for client workers to cloud-hosted browsers. If enabled, workers connect to browsers in the closest Azure region, ensuring lower latency. If disabled, workers connect to browsers in the Azure region in which the workspace was initially created. */
+  /** Controls the connection region for client workers to cloud-hosted browsers. When enabled, workers connect to browsers in the closest Azure region for lower latency. When disabled, workers connect to browsers in the Azure region where the workspace was created. */
   regionalAffinity?: EnablementStatus;
-  /** When enabled, this feature allows the workspace to use local auth (through service access token) for executing operations. */
+  /** Enables the workspace to use local authentication through service access tokens for operations. */
   localAuth?: EnablementStatus;
+  /** Indicates whether reporting is enabled for the workspace. When set to true, reports will be generated and available for the workspace. */
+  reporting?: EnablementStatus;
+  /** The URI of the Azure storage account used to store workspace artifacts, test results, and reports. */
+  storageUri?: string;
 }
 
 export function playwrightWorkspaceUpdatePropertiesSerializer(
@@ -414,6 +527,8 @@ export function playwrightWorkspaceUpdatePropertiesSerializer(
   return {
     regionalAffinity: item["regionalAffinity"],
     localAuth: item["localAuth"],
+    reporting: item["reporting"],
+    storageUri: item["storageUri"],
   };
 }
 
@@ -518,7 +633,7 @@ export function playwrightQuotaDeserializer(item: any): PlaywrightQuota {
 
 /** Subscription-level location-based Playwright quota resource properties. */
 export interface PlaywrightQuotaProperties {
-  /** The subscription-level location-based Playwright quota resource free-trial properties. */
+  /** The subscription-level location-based Playwright quota free trial properties. */
   readonly freeTrial?: FreeTrialProperties;
   /** The status of the last resource operation. */
   readonly provisioningState?: ProvisioningState;
@@ -533,11 +648,11 @@ export function playwrightQuotaPropertiesDeserializer(item: any): PlaywrightQuot
   };
 }
 
-/** Subscription-level location-based Playwright quota resource free-trial properties. */
+/** Subscription-level location-based Playwright quota free trial properties. */
 export interface FreeTrialProperties {
-  /** Playwright workspace-id that has free-trial in the subscription. */
+  /** The workspace ID in GUID format that has free trial enabled in the subscription. */
   readonly workspaceId: string;
-  /** The free-trial state. */
+  /** The free trial state. */
   readonly state: FreeTrialState;
 }
 
@@ -548,35 +663,35 @@ export function freeTrialPropertiesDeserializer(item: any): FreeTrialProperties 
   };
 }
 
-/** The free-trial state. */
+/** The free trial state. */
 export enum KnownFreeTrialState {
-  /** The free-trial is Active. */
+  /** The free trial is active and available for use. */
   Active = "Active",
-  /** The free-trial is Expired. */
+  /** The free trial has expired and is no longer available. */
   Expired = "Expired",
-  /** The free-trial is Not Applicable. */
+  /** The free trial is not applicable for this resource. */
   NotApplicable = "NotApplicable",
 }
 
 /**
- * The free-trial state. \
+ * The free trial state. \
  * {@link KnownFreeTrialState} can be used interchangeably with FreeTrialState,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
- * **Active**: The free-trial is Active. \
- * **Expired**: The free-trial is Expired. \
- * **NotApplicable**: The free-trial is Not Applicable.
+ * **Active**: The free trial is active and available for use. \
+ * **Expired**: The free trial has expired and is no longer available. \
+ * **NotApplicable**: The free trial is not applicable for this resource.
  */
 export type FreeTrialState = string;
 
-/** Playwright quota names. */
+/** Available Playwright quota types. */
 export enum KnownQuotaName {
   /** Quota for execution duration in minutes. */
   ExecutionMinutes = "ExecutionMinutes",
 }
 
 /**
- * Playwright quota names. \
+ * Available Playwright quota types. \
  * {@link KnownQuotaName} can be used interchangeably with QuotaName,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
@@ -641,7 +756,7 @@ export function playwrightWorkspaceQuotaDeserializer(item: any): PlaywrightWorks
 
 /** Playwright workspace quota resource properties. */
 export interface PlaywrightWorkspaceQuotaProperties {
-  /** The Playwright workspace quota resource free-trial properties. */
+  /** The Playwright workspace quota free trial properties. */
   readonly freeTrial?: PlaywrightWorkspaceFreeTrialProperties;
   /** The status of the last resource operation. */
   readonly provisioningState?: ProvisioningState;
@@ -658,17 +773,17 @@ export function playwrightWorkspaceQuotaPropertiesDeserializer(
   };
 }
 
-/** Playwright workspace quota resource resource free-trial properties. */
+/** Playwright workspace quota free trial properties. */
 export interface PlaywrightWorkspaceFreeTrialProperties {
-  /** The free-trial createdAt utcDateTime. */
+  /** The free trial creation timestamp in UTC. */
   readonly createdAt: Date;
-  /** The free-trial expiryAt utcDateTime. */
+  /** The free trial expiration timestamp in UTC. */
   readonly expiryAt: Date;
-  /** The free-trial allocated limit value eg. allocated free execution minutes. */
+  /** The allocated limit value (e.g., allocated free execution minutes). */
   readonly allocatedValue: number;
-  /** The free-trial used value eg. used free execution minutes. */
+  /** The used value (e.g., used free execution minutes). */
   readonly usedValue: number;
-  /** The free-trial percentage used. */
+  /** The percentage of the free trial quota used. */
   readonly percentageUsed: number;
 }
 
@@ -709,8 +824,14 @@ export function playwrightWorkspaceQuotaArrayDeserializer(
   });
 }
 
-/** Playwright service Management API Versions. */
+/** Available versions of the Playwright Service Management API. */
 export enum KnownVersions {
-  /** 2025-07-01-preview version */
+  /** Preview version 2025-07-01-preview with experimental features for Playwright workspace management. */
   V20250701Preview = "2025-07-01-preview",
+  /** Stable version 2025-09-01 with general availability features for Playwright workspace management. */
+  V20250901 = "2025-09-01",
+  /** Preview version 2026-01-01-preview with experimental features for Playwright workspace management. */
+  V20260101Preview = "2026-01-01-preview",
+  /** Preview version 2026-02-01-preview with experimental features for Playwright workspace management. */
+  V20260201Preview = "2026-02-01-preview",
 }

@@ -1,22 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { PlaywrightManagementContext } from "../../api/playwrightManagementContext.js";
-import {
-  PlaywrightWorkspace,
-  PlaywrightWorkspaceUpdate,
-  CheckNameAvailabilityRequest,
-  CheckNameAvailabilityResponse,
-} from "../../models/models.js";
-import {
-  PlaywrightWorkspacesCheckNameAvailabilityOptionalParams,
-  PlaywrightWorkspacesListBySubscriptionOptionalParams,
-  PlaywrightWorkspacesListByResourceGroupOptionalParams,
-  PlaywrightWorkspacesDeleteOptionalParams,
-  PlaywrightWorkspacesUpdateOptionalParams,
-  PlaywrightWorkspacesCreateOrUpdateOptionalParams,
-  PlaywrightWorkspacesGetOptionalParams,
-} from "../../api/playwrightWorkspaces/options.js";
+import type { PlaywrightManagementContext } from "../../api/playwrightManagementContext.js";
 import {
   checkNameAvailability,
   listBySubscription,
@@ -26,12 +11,27 @@ import {
   createOrUpdate,
   get,
 } from "../../api/playwrightWorkspaces/operations.js";
-import { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
-import { PollerLike, OperationState } from "@azure/core-lro";
+import type {
+  PlaywrightWorkspacesCheckNameAvailabilityOptionalParams,
+  PlaywrightWorkspacesListBySubscriptionOptionalParams,
+  PlaywrightWorkspacesListByResourceGroupOptionalParams,
+  PlaywrightWorkspacesDeleteOptionalParams,
+  PlaywrightWorkspacesUpdateOptionalParams,
+  PlaywrightWorkspacesCreateOrUpdateOptionalParams,
+  PlaywrightWorkspacesGetOptionalParams,
+} from "../../api/playwrightWorkspaces/options.js";
+import type {
+  PlaywrightWorkspace,
+  PlaywrightWorkspaceUpdate,
+  CheckNameAvailabilityRequest,
+  CheckNameAvailabilityResponse,
+} from "../../models/models.js";
+import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
+import type { PollerLike, OperationState } from "@azure/core-lro";
 
 /** Interface representing a PlaywrightWorkspaces operations. */
 export interface PlaywrightWorkspacesOperations {
-  /** Implements global CheckNameAvailability operations */
+  /** Checks if a Playwright workspace name is available globally. */
   checkNameAvailability: (
     body: CheckNameAvailabilityRequest,
     options?: PlaywrightWorkspacesCheckNameAvailabilityOptionalParams,
@@ -45,7 +45,7 @@ export interface PlaywrightWorkspacesOperations {
     resourceGroupName: string,
     options?: PlaywrightWorkspacesListByResourceGroupOptionalParams,
   ) => PagedAsyncIterableIterator<PlaywrightWorkspace>;
-  /** Delete a PlaywrightWorkspace */
+  /** Deletes a Playwright workspace resource asynchronously. */
   /**
    *  @fixme delete is a reserved word that cannot be used as an operation name.
    *         Please add @clientName("clientName") or @clientName("<JS-Specific-Name>", "javascript")
@@ -56,7 +56,7 @@ export interface PlaywrightWorkspacesOperations {
     playwrightWorkspaceName: string,
     options?: PlaywrightWorkspacesDeleteOptionalParams,
   ) => PollerLike<OperationState<void>, void>;
-  /** Update a PlaywrightWorkspace */
+  /** Updates a Playwright workspace resource synchronously. */
   update: (
     resourceGroupName: string,
     playwrightWorkspaceName: string,

@@ -2,22 +2,22 @@
 // Licensed under the MIT License.
 
 import type * as coreClient from "@azure-rest/core-client";
-import type { ExtendedCommonClientOptions } from "@azure/core-http-compat";
+import type { ExtendedCommonClientOptions } from "@azure/keyvault-common";
 
-import type { DeletionRecoveryLevel } from "./generated/src/models/index.js";
-import {
+import type { DeletionRecoveryLevel } from "./models/models.js";
+import type {
   JsonWebKeyOperation as KeyOperation,
   JsonWebKeyType as KeyType,
-} from "./generated/src/models/index.js";
+} from "./models/models.js";
 
 import type { KeyCurveName } from "./cryptographyClientModels.js";
 
-export { KeyType, KeyOperation };
+export type { KeyType, KeyOperation };
 
 /**
  * The latest supported Key Vault service API version
  */
-export const LATEST_API_VERSION = "7.6";
+export const LATEST_API_VERSION = "2026-04-01";
 
 /**
  * The optional parameters accepted by the KeyVault's KeyClient
@@ -147,6 +147,18 @@ export interface KeyVaultKey {
 }
 
 /**
+ * An interface representing a reference to a key stored in an external key
+ * management system, used to create and manage external keys in Azure Key Vault.
+ */
+export interface ExternalKey {
+  /**
+   * The external key identifier. The valid id can only contain characters in
+   * the set `[a-zA-Z0-9-]`. Maximum length is 64 characters.
+   */
+  id: string;
+}
+
+/**
  * An interface representing the properties of a key's attestation
  */
 export interface KeyAttestation {
@@ -263,6 +275,17 @@ export interface KeyProperties {
    * The key attestation, if available and requested.
    */
   attestation?: KeyAttestation;
+
+  /**
+   * The key information for a key backed by an external key management system.
+   */
+  externalKey?: ExternalKey;
+
+  /**
+   * The optional key size in bits for symmetric keys. For example: 128, 192, or 256 for AES keys.
+   * **NOTE: This property will not be serialized. It can only be populated by the server.**
+   */
+  readonly keySize?: number;
 }
 
 /**
@@ -341,7 +364,7 @@ export interface KeyReleasePolicy {
 
 /**
  * An interface representing the optional parameters that can be
- * passed to {@link createKey}
+ * passed to {@link KeyClient.createKey}
  */
 export interface CreateKeyOptions extends coreClient.OperationOptions {
   /**
@@ -392,7 +415,7 @@ export interface CreateKeyOptions extends coreClient.OperationOptions {
 
 /**
  * An interface representing the optional parameters that can be
- * passed to {@link beginDeleteKey} and {@link beginRecoverDeletedKey}
+ * passed to {@link KeyClient.beginDeleteKey} and {@link KeyClient.beginRecoverDeletedKey}
  */
 export interface KeyPollerOptions extends coreClient.OperationOptions {
   /**
@@ -407,25 +430,25 @@ export interface KeyPollerOptions extends coreClient.OperationOptions {
 
 /**
  * An interface representing the optional parameters that can be
- * passed to {@link beginDeleteKey}
+ * passed to {@link KeyClient.beginDeleteKey}
  */
 export interface BeginDeleteKeyOptions extends KeyPollerOptions {}
 
 /**
  * An interface representing the optional parameters that can be
- * passed to {@link beginRecoverDeletedKey}
+ * passed to {@link KeyClient.beginRecoverDeletedKey}
  */
 export interface BeginRecoverDeletedKeyOptions extends KeyPollerOptions {}
 
 /**
  * An interface representing the optional parameters that can be
- * passed to {@link createEcKey}
+ * passed to {@link KeyClient.createEcKey}
  */
 export interface CreateEcKeyOptions extends CreateKeyOptions {}
 
 /**
  * An interface representing the optional parameters that can be
- * passed to {@link createRsaKey}
+ * passed to {@link KeyClient.createRsaKey}
  */
 export interface CreateRsaKeyOptions extends CreateKeyOptions {
   /** The public exponent for a RSA key. */
@@ -434,13 +457,13 @@ export interface CreateRsaKeyOptions extends CreateKeyOptions {
 
 /**
  * An interface representing the optional parameters that can be
- * passed to {@link createOctKey}
+ * passed to {@link KeyClient.createOctKey}
  */
 export interface CreateOctKeyOptions extends CreateKeyOptions {}
 
 /**
  * An interface representing the optional parameters that can be
- * passed to {@link importKey}
+ * passed to {@link KeyClient.importKey}
  */
 export interface ImportKeyOptions extends coreClient.OperationOptions {
   /**
@@ -476,7 +499,7 @@ export interface ImportKeyOptions extends coreClient.OperationOptions {
 }
 
 /**
- * Options for {@link updateKeyProperties}.
+ * Options for {@link KeyClient.updateKeyProperties}.
  */
 export interface UpdateKeyPropertiesOptions extends coreClient.OperationOptions {
   /**
@@ -509,7 +532,7 @@ export interface UpdateKeyPropertiesOptions extends coreClient.OperationOptions 
 }
 
 /**
- * Options for {@link getKey}.
+ * Options for {@link KeyClient.getKey}.
  */
 export interface GetKeyOptions extends coreClient.OperationOptions {
   /**
@@ -520,7 +543,7 @@ export interface GetKeyOptions extends coreClient.OperationOptions {
 }
 
 /**
- * Options for {@link getKeyAttestation}.
+ * Options for {@link KeyClient.getKeyAttestation}.
  */
 export interface GetKeyAttestationOptions extends coreClient.OperationOptions {
   /**
@@ -536,27 +559,27 @@ export interface GetKeyAttestationOptions extends coreClient.OperationOptions {
 export interface ListKeysOptions extends coreClient.OperationOptions {}
 
 /**
- * An interface representing optional parameters for KeyClient paged operations passed to {@link listPropertiesOfKeys}.
+ * An interface representing optional parameters for KeyClient paged operations passed to {@link KeyClient.listPropertiesOfKeys}.
  */
 export interface ListPropertiesOfKeysOptions extends coreClient.OperationOptions {}
 
 /**
- * An interface representing optional parameters for KeyClient paged operations passed to {@link listPropertiesOfKeyVersions}.
+ * An interface representing optional parameters for KeyClient paged operations passed to {@link KeyClient.listPropertiesOfKeyVersions}.
  */
 export interface ListPropertiesOfKeyVersionsOptions extends coreClient.OperationOptions {}
 
 /**
- * An interface representing optional parameters for KeyClient paged operations passed to {@link listDeletedKeys}.
+ * An interface representing optional parameters for KeyClient paged operations passed to {@link KeyClient.listDeletedKeys}.
  */
 export interface ListDeletedKeysOptions extends coreClient.OperationOptions {}
 
 /**
- * Options for {@link getDeletedKey}.
+ * Options for {@link KeyClient.getDeletedKey}.
  */
 export interface GetDeletedKeyOptions extends coreClient.OperationOptions {}
 
 /**
- * Options for {@link purgeDeletedKey}.
+ * Options for {@link KeyClient.purgeDeletedKey}.
  */
 export interface PurgeDeletedKeyOptions extends coreClient.OperationOptions {}
 
@@ -573,12 +596,12 @@ export interface RecoverDeletedKeyOptions extends coreClient.OperationOptions {}
 export interface DeleteKeyOptions extends coreClient.OperationOptions {}
 
 /**
- * Options for {@link backupKey}.
+ * Options for {@link KeyClient.backupKey}.
  */
 export interface BackupKeyOptions extends coreClient.OperationOptions {}
 
 /**
- * Options for {@link restoreKeyBackup}.
+ * Options for {@link KeyClient.restoreKeyBackup}.
  */
 export interface RestoreKeyBackupOptions extends coreClient.OperationOptions {}
 
@@ -614,6 +637,70 @@ export interface ReleaseKeyOptions extends coreClient.OperationOptions {
 export interface ReleaseKeyResult {
   /** A signed token containing the released key. */
   value: string;
+}
+
+/**
+ * Options for {@link CryptographyClient.secureWrapKey}.
+ */
+export interface SecureWrapKeyOptions extends coreClient.OperationOptions {
+  /**
+   * The version of the key to wrap with. Defaults to the client's bound key version,
+   * or the latest version when the client has no bound version.
+   */
+  version?: string;
+}
+
+/**
+ * Options for {@link CryptographyClient.secureUnwrapKey}.
+ */
+export interface SecureUnwrapKeyOptions extends coreClient.OperationOptions {
+  /**
+   * The version of the key to unwrap with. Defaults to the client's bound key version,
+   * or the latest version when the client has no bound version.
+   */
+  version?: string;
+}
+
+/**
+ * The algorithms supported by the secure wrap and unwrap operations on
+ * {@link CryptographyClient}.
+ *
+ * Secure wrap/unwrap operations support a wider set of algorithms than the
+ * regular wrap/unwrap. The additional algorithms typically end with `KWPAD`
+ * (key-wrap with padding) or are prefixed with `CKM_` (PKCS#11 mechanisms).
+ */
+export type SecureKeyWrapAlgorithm =
+  | "RSA-OAEP-256"
+  | "A128KW"
+  | "A192KW"
+  | "A256KW"
+  | "A128KWPAD"
+  | "A192KWPAD"
+  | "A256KWPAD"
+  | "CKM_AES_KEY_WRAP"
+  | "CKM_AES_KEY_WRAP_PAD";
+
+/**
+ * Result of the {@link CryptographyClient.secureWrapKey} and
+ * {@link CryptographyClient.secureUnwrapKey} operations.
+ */
+export interface SecureKeyOperationResult {
+  /**
+   * The ID of the Key Vault Key used for the operation.
+   */
+  keyID: string;
+  /**
+   * The algorithm used for the operation.
+   */
+  algorithm: SecureKeyWrapAlgorithm;
+  /**
+   * The result of the operation:
+   *  - For {@link CryptographyClient.secureWrapKey}, this is the wrapped 256-bit AES
+   *    key generated within the trusted execution environment (TEE).
+   *  - For {@link CryptographyClient.secureUnwrapKey}, this is the unwrapped symmetric
+   *    key.
+   */
+  result: Uint8Array;
 }
 
 /** Known values of {@link KeyOperation} that the service accepts. */
@@ -737,6 +824,6 @@ export type KeyRotationPolicyAction = "Rotate" | "Notify";
 export interface UpdateKeyRotationPolicyOptions extends coreClient.OperationOptions {}
 
 /**
- * Options for {@link KeyClient.getRotationPolicy}
+ * Options for {@link KeyClient.getKeyRotationPolicy}
  */
 export interface GetKeyRotationPolicyOptions extends coreClient.OperationOptions {}

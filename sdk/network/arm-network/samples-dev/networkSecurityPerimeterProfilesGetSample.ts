@@ -1,29 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets the specified NSP profile.
- *
- * @summary Gets the specified NSP profile.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/NspProfileGet.json
- */
-
 import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to gets the specified NSP profile.
+ *
+ * @summary gets the specified NSP profile.
+ * x-ms-original-file: 2026-05-01/NspProfileGet.json
+ */
 async function nspProfilesGet(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subId";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const networkSecurityPerimeterName = "nsp1";
-  const profileName = "profile1";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.networkSecurityPerimeterProfiles.get(
-    resourceGroupName,
-    networkSecurityPerimeterName,
-    profileName,
-  );
+  const result = await client.networkSecurityPerimeterProfiles.get("rg1", "nsp1", "profile1");
   console.log(result);
 }
 

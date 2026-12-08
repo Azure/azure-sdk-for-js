@@ -1,71 +1,56 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Create or update an Azure Cosmos DB Gremlin graph
- *
- * @summary Create or update an Azure Cosmos DB Gremlin graph
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBGremlinGraphCreateUpdate.json
- */
-
-import {
-  GremlinGraphCreateUpdateParameters,
-  CosmosDBManagementClient,
-} from "@azure/arm-cosmosdb";
+import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbGremlinGraphCreateUpdate(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const databaseName = "databaseName";
-  const graphName = "graphName";
-  const createUpdateGremlinGraphParameters: GremlinGraphCreateUpdateParameters =
+/**
+ * This sample demonstrates how to create or update an Azure Cosmos DB Gremlin graph
+ *
+ * @summary create or update an Azure Cosmos DB Gremlin graph
+ * x-ms-original-file: 2026-07-15/CosmosDBGremlinGraphCreateUpdate.json
+ */
+async function cosmosDBGremlinGraphCreateUpdate(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
+  const client = new CosmosDBManagementClient(credential, subscriptionId);
+  const result = await client.gremlinResources.createUpdateGremlinGraph(
+    "rg1",
+    "ddb1",
+    "databaseName",
+    "graphName",
     {
       location: "West US",
-      options: {},
+      tags: {},
       resource: {
-        conflictResolutionPolicy: {
-          conflictResolutionPath: "/path",
-          mode: "LastWriterWins",
-        },
-        defaultTtl: 100,
         id: "graphName",
         indexingPolicy: {
+          indexingMode: "consistent",
           automatic: true,
-          excludedPaths: [],
           includedPaths: [
             {
               path: "/*",
               indexes: [
-                { dataType: "String", kind: "Range", precision: -1 },
-                { dataType: "Number", kind: "Range", precision: -1 },
+                { kind: "Range", dataType: "String", precision: -1 },
+                { kind: "Range", dataType: "Number", precision: -1 },
               ],
             },
           ],
-          indexingMode: "consistent",
+          excludedPaths: [],
         },
-        partitionKey: { kind: "Hash", paths: ["/AccountNumber"] },
+        partitionKey: { paths: ["/AccountNumber"], kind: "Hash" },
+        defaultTtl: 100,
         uniqueKeyPolicy: { uniqueKeys: [{ paths: ["/testPath"] }] },
+        conflictResolutionPolicy: { mode: "LastWriterWins", conflictResolutionPath: "/path" },
       },
-      tags: {},
-    };
-  const credential = new DefaultAzureCredential();
-  const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result =
-    await client.gremlinResources.beginCreateUpdateGremlinGraphAndWait(
-      resourceGroupName,
-      accountName,
-      databaseName,
-      graphName,
-      createUpdateGremlinGraphParameters,
-    );
+      options: {},
+    },
+  );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbGremlinGraphCreateUpdate();
+  await cosmosDBGremlinGraphCreateUpdate();
 }
 
 main().catch(console.error);

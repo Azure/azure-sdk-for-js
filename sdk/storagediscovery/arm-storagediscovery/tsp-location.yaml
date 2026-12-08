@@ -1,4 +1,4 @@
-directory: specification/storagediscovery/Microsoft.StorageDiscovery.Management
-commit: 63aa8b98c6674faa29b5d84dcdc1893830101a0a
+directory: specification/storagediscovery/resource-manager/Microsoft.StorageDiscovery/StorageDiscovery
+commit: 0799fda68aab1e2c6f5f0d06f028f451b14bf0a8
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 

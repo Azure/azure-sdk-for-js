@@ -1,29 +1,25 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { OracleDatabaseManagementContext as Client } from "../index.js";
-import {
-  errorResponseDeserializer,
+import type { OracleDatabaseManagementContext as Client } from "../index.js";
+import type {
   AutonomousDatabaseNationalCharacterSet,
-  autonomousDatabaseNationalCharacterSetDeserializer,
   _AutonomousDatabaseNationalCharacterSetListResult,
-  _autonomousDatabaseNationalCharacterSetListResultDeserializer,
 } from "../../models/models.js";
 import {
+  errorResponseDeserializer,
+  autonomousDatabaseNationalCharacterSetDeserializer,
+  _autonomousDatabaseNationalCharacterSetListResultDeserializer,
+} from "../../models/models.js";
+import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
+import { buildPagedAsyncIterator } from "../../static-helpers/pagingHelpers.js";
+import { expandUrlTemplate } from "../../static-helpers/urlTemplate.js";
+import type {
   AutonomousDatabaseNationalCharacterSetsListByLocationOptionalParams,
   AutonomousDatabaseNationalCharacterSetsGetOptionalParams,
 } from "./options.js";
-import { expandUrlTemplate } from "../../static-helpers/urlTemplate.js";
-import {
-  PagedAsyncIterableIterator,
-  buildPagedAsyncIterator,
-} from "../../static-helpers/pagingHelpers.js";
-import {
-  StreamableMethod,
-  PathUncheckedResponse,
-  createRestError,
-  operationOptionsToRequestParameters,
-} from "@azure-rest/core-client";
+import type { StreamableMethod, PathUncheckedResponse } from "@azure-rest/core-client";
+import { createRestError, operationOptionsToRequestParameters } from "@azure-rest/core-client";
 
 export function _listByLocationSend(
   context: Client,
@@ -37,7 +33,7 @@ export function _listByLocationSend(
     {
       subscriptionId: context.subscriptionId,
       location: location,
-      "api%2Dversion": context.apiVersion,
+      "api%2Dversion": context.apiVersion ?? "2026-06-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -45,10 +41,7 @@ export function _listByLocationSend(
   );
   return context.path(path).get({
     ...operationOptionsToRequestParameters(options),
-    headers: {
-      accept: "application/json",
-      ...options.requestOptions?.headers,
-    },
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
   });
 }
 
@@ -58,7 +51,10 @@ export async function _listByLocationDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
+
     throw error;
   }
 
@@ -78,7 +74,7 @@ export function listByLocation(
     () => _listByLocationSend(context, location, options),
     _listByLocationDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink" },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-06-01" },
   );
 }
 
@@ -86,9 +82,7 @@ export function _getSend(
   context: Client,
   location: string,
   adbsncharsetname: string,
-  options: AutonomousDatabaseNationalCharacterSetsGetOptionalParams = {
-    requestOptions: {},
-  },
+  options: AutonomousDatabaseNationalCharacterSetsGetOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
     "/subscriptions/{subscriptionId}/providers/Oracle.Database/locations/{location}/autonomousDatabaseNationalCharacterSets/{adbsncharsetname}{?api%2Dversion}",
@@ -96,7 +90,7 @@ export function _getSend(
       subscriptionId: context.subscriptionId,
       location: location,
       adbsncharsetname: adbsncharsetname,
-      "api%2Dversion": context.apiVersion,
+      "api%2Dversion": context.apiVersion ?? "2026-06-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -104,10 +98,7 @@ export function _getSend(
   );
   return context.path(path).get({
     ...operationOptionsToRequestParameters(options),
-    headers: {
-      accept: "application/json",
-      ...options.requestOptions?.headers,
-    },
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
   });
 }
 
@@ -117,7 +108,10 @@ export async function _getDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
+
     throw error;
   }
 
@@ -129,9 +123,7 @@ export async function get(
   context: Client,
   location: string,
   adbsncharsetname: string,
-  options: AutonomousDatabaseNationalCharacterSetsGetOptionalParams = {
-    requestOptions: {},
-  },
+  options: AutonomousDatabaseNationalCharacterSetsGetOptionalParams = { requestOptions: {} },
 ): Promise<AutonomousDatabaseNationalCharacterSet> {
   const result = await _getSend(context, location, adbsncharsetname, options);
   return _getDeserialize(result);

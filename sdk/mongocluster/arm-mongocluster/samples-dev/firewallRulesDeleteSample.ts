@@ -1,17 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to deletes a mongo cluster firewall rule.
- *
- * @summary deletes a mongo cluster firewall rule.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_FirewallRuleDelete.json
- */
-
 import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
 import { DefaultAzureCredential } from "@azure/identity";
 
-async function deletesAFirewallRuleOnAMongoClusterResource(): Promise<void> {
+/**
+ * This sample demonstrates how to deletes a DocumentDB cluster firewall rule.
+ *
+ * @summary deletes a DocumentDB cluster firewall rule.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_FirewallRuleDelete.json
+ */
+async function deletesAFirewallRuleOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -19,7 +18,7 @@ async function deletesAFirewallRuleOnAMongoClusterResource(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  await deletesAFirewallRuleOnAMongoClusterResource();
+  await deletesAFirewallRuleOnADocumentDBClusterResource();
 }
 
 main().catch(console.error);

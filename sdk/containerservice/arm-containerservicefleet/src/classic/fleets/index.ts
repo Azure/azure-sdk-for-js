@@ -1,17 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { ContainerServiceFleetContext } from "../../api/containerServiceFleetContext.js";
-import { Fleet, FleetPatch, FleetCredentialResults } from "../../models/models.js";
-import {
-  FleetsListCredentialsOptionalParams,
-  FleetsListBySubscriptionOptionalParams,
-  FleetsListByResourceGroupOptionalParams,
-  FleetsDeleteOptionalParams,
-  FleetsUpdateAsyncOptionalParams,
-  FleetsCreateOptionalParams,
-  FleetsGetOptionalParams,
-} from "../../api/fleets/options.js";
+import type { ContainerServiceFleetContext } from "../../api/containerServiceFleetContext.js";
 import {
   listCredentials,
   listBySubscription,
@@ -21,8 +11,18 @@ import {
   create,
   get,
 } from "../../api/fleets/operations.js";
-import { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
-import { PollerLike, OperationState } from "@azure/core-lro";
+import type {
+  FleetsListCredentialsOptionalParams,
+  FleetsListBySubscriptionOptionalParams,
+  FleetsListByResourceGroupOptionalParams,
+  FleetsDeleteOptionalParams,
+  FleetsUpdateAsyncOptionalParams,
+  FleetsCreateOptionalParams,
+  FleetsGetOptionalParams,
+} from "../../api/fleets/options.js";
+import type { Fleet, FleetPatch, FleetCredentialResults } from "../../models/models.js";
+import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
+import type { PollerLike, OperationState } from "@azure/core-lro";
 
 /** Interface representing a Fleets operations. */
 export interface FleetsOperations {
@@ -42,11 +42,6 @@ export interface FleetsOperations {
     options?: FleetsListByResourceGroupOptionalParams,
   ) => PagedAsyncIterableIterator<Fleet>;
   /** Delete a Fleet */
-  /**
-   *  @fixme delete is a reserved word that cannot be used as an operation name.
-   *         Please add @clientName("clientName") or @clientName("<JS-Specific-Name>", "javascript")
-   *         to the operation to override the generated name.
-   */
   delete: (
     resourceGroupName: string,
     fleetName: string,

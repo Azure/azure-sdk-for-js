@@ -6,12 +6,12 @@ import type {
   PeriodicExportingMetricReaderOptions,
 } from "@opentelemetry/sdk-metrics";
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
+import type { ReadWriteLogRecord } from "@opentelemetry/sdk-logs";
 import type { InternalConfig } from "../shared/config.js";
 import { AzureMonitorMetricExporter } from "@azure/monitor-opentelemetry-exporter";
 import type { Counter, Histogram, Meter } from "@opentelemetry/api";
 import { SpanKind, ValueType } from "@opentelemetry/api";
-import type { ReadableSpan, Span, TimedEvent } from "@opentelemetry/sdk-trace-base";
-import type { LogRecord } from "@opentelemetry/sdk-logs";
+import type { ReadableSpan, Span, TimedEvent } from "@opentelemetry/sdk-trace";
 import {
   getDependencyDimensions,
   getExceptionDimensions,
@@ -21,6 +21,7 @@ import {
   isSyntheticLoad,
   isTraceTelemetry,
 } from "./utils.js";
+import { hrTimeToMilliseconds } from "@opentelemetry/core";
 import { StandardMetricIds } from "./types.js";
 
 /**
@@ -48,7 +49,7 @@ export class StandardMetrics {
     this._config = config;
     this._azureExporter = new AzureMonitorMetricExporter(this._config.azureMonitorExporterOptions);
     const metricReaderOptions: PeriodicExportingMetricReaderOptions = {
-      exporter: this._azureExporter as any,
+      exporter: this._azureExporter,
       exportIntervalMillis: options?.collectionInterval || this._collectionInterval,
     };
     this._metricReader = new PeriodicExportingMetricReader(metricReaderOptions);
@@ -82,8 +83,8 @@ export class StandardMetrics {
   /**
    * Shutdown Meter Provider it will return no-op Meters after being called.
    */
-  public shutdown(): void {
-    this._meterProvider.shutdown();
+  public shutdown(): Promise<void> {
+    return this._meterProvider.shutdown();
   }
 
   /**
@@ -121,7 +122,7 @@ export class StandardMetrics {
    * @internal
    */
   public recordSpan(span: ReadableSpan): void {
-    const durationMs = span.duration[0];
+    const durationMs = hrTimeToMilliseconds(span.duration);
     if (span.kind === SpanKind.SERVER) {
       this._incomingRequestDurationHistogram.record(durationMs, getRequestDimensions(span));
     } else {
@@ -145,7 +146,7 @@ export class StandardMetrics {
    * Record LogRecord metrics, add attribute so data is not aggregated again in ingestion
    * @internal
    */
-  public recordLog(logRecord: LogRecord): void {
+  public recordLog(logRecord: ReadWriteLogRecord): void {
     if (isSyntheticLoad(logRecord)) {
       logRecord.setAttribute("operation/synthetic", "True");
     }

@@ -5,8 +5,8 @@ import type {
   RequestPolicy,
   RequestPolicyOptionsLike as RequestPolicyOptions,
   RequestPolicyFactory,
-} from "@azure/core-http-compat";
-import { StorageBrowserPolicy } from "./policies/StorageBrowserPolicy.js";
+} from "./compatibility/index.js";
+import { StorageBrowserPolicy } from "#platform/policies/StorageBrowserPolicy";
 export { StorageBrowserPolicy };
 
 /**

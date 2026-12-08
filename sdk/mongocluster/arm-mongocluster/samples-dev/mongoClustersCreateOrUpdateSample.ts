@@ -1,24 +1,24 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- *
- * @summary create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_Create.json
- */
-
 import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
 import { DefaultAzureCredential } from "@azure/identity";
 
-async function createsANewMongoClusterResource(): Promise<void> {
+/**
+ * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ *
+ * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_Create.json
+ */
+async function createsADocumentDBClusterWithDefaultPremiumSSDv2StorageAndStringValuedTags(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
   const result = await client.mongoClusters.createOrUpdate("TestResourceGroup", "myMongoCluster", {
     location: "westus2",
+    tags: { environment: "production", costCenter: "1234" },
     properties: {
-      administrator: { userName: "mongoAdmin", password: "password" },
+      administrator: { userName: "mongoAdmin", password: "********" },
       authConfig: { allowedModes: ["NativeAuth"] },
       serverVersion: "5.0",
       storage: { sizeGb: 128 },
@@ -31,12 +31,12 @@ async function createsANewMongoClusterResource(): Promise<void> {
 }
 
 /**
- * This sample demonstrates how to create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
- * @summary create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_CreateGeoReplica.json
+ * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_CreateGeoReplica.json
  */
-async function createsAReplicaMongoClusterResourceFromASourceResource(): Promise<void> {
+async function createsAReplicaDocumentDBClusterResourceFromASourceResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -52,6 +52,7 @@ async function createsAReplicaMongoClusterResourceFromASourceResource(): Promise
             "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/TestResourceGroup/providers/Microsoft.DocumentDB/mongoClusters/mySourceMongoCluster",
           sourceLocation: "eastus",
         },
+        storage: { type: "PremiumSSDv2" },
       },
     },
   );
@@ -59,12 +60,12 @@ async function createsAReplicaMongoClusterResourceFromASourceResource(): Promise
 }
 
 /**
- * This sample demonstrates how to create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
- * @summary create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_CreateGeoReplica_CMK.json
+ * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_CreateGeoReplica_CMK.json
  */
-async function createsAReplicaMongoClusterResourceWithCustomerManagedKeyEncryptionFromASourceResource(): Promise<void> {
+async function createsAReplicaDocumentDBClusterResourceWithCustomerManagedKeyEncryptionFromASourceResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -104,12 +105,12 @@ async function createsAReplicaMongoClusterResourceWithCustomerManagedKeyEncrypti
 }
 
 /**
- * This sample demonstrates how to create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
- * @summary create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_CreatePITR.json
+ * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_CreatePITR.json
  */
-async function createsAMongoClusterResourceFromAPointInTimeRestore(): Promise<void> {
+async function createsADocumentDBClusterResourceFromAPointInTimeRestore(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -117,6 +118,7 @@ async function createsAMongoClusterResourceFromAPointInTimeRestore(): Promise<vo
     location: "westus2",
     properties: {
       createMode: "PointInTimeRestore",
+      administrator: { userName: "mongoAdmin", password: "********" },
       restoreParameters: {
         pointInTimeUTC: new Date("2023-01-13T20:07:35Z"),
         sourceResourceId:
@@ -128,12 +130,12 @@ async function createsAMongoClusterResourceFromAPointInTimeRestore(): Promise<vo
 }
 
 /**
- * This sample demonstrates how to create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
- * @summary create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_CreatePITR_CMK.json
+ * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_CreatePITR_CMK.json
  */
-async function createsAMongoClusterResourceWithCustomerManagedKeyEncryptionFromAPointInTimeRestore(): Promise<void> {
+async function createsADocumentDBClusterResourceWithCustomerManagedKeyEncryptionFromAPointInTimeRestore(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -169,12 +171,37 @@ async function createsAMongoClusterResourceWithCustomerManagedKeyEncryptionFromA
 }
 
 /**
- * This sample demonstrates how to create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
- * @summary create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_Create_CMK.json
+ * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_CreatePITR_EntraAuth.json
  */
-async function createsANewMongoClusterResourceWithCustomerManagedKeyEncryption(): Promise<void> {
+async function createsADocumentDBClusterResourceFromAPointInTimeRestoreWithMicrosoftEntraIDAuthenticationModeEnabled(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new MongoClusterManagementClient(credential, subscriptionId);
+  const result = await client.mongoClusters.createOrUpdate("TestResourceGroup", "myMongoCluster", {
+    location: "westus2",
+    properties: {
+      createMode: "PointInTimeRestore",
+      authConfig: { allowedModes: ["MicrosoftEntraID"] },
+      restoreParameters: {
+        pointInTimeUTC: new Date("2023-01-13T20:07:35Z"),
+        sourceResourceId:
+          "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/TestResourceGroup/providers/Microsoft.DocumentDB/mongoClusters/myOtherMongoCluster",
+      },
+    },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ *
+ * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_Create_CMK.json
+ */
+async function createsANewDocumentDBClusterResourceWithCustomerManagedKeyEncryption(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -188,7 +215,7 @@ async function createsANewMongoClusterResourceWithCustomerManagedKeyEncryption()
     },
     location: "westus2",
     properties: {
-      administrator: { userName: "mongoAdmin", password: "password" },
+      administrator: { userName: "mongoAdmin", password: "********" },
       storage: { sizeGb: 32 },
       compute: { tier: "M30" },
       sharding: { shardCount: 1 },
@@ -209,27 +236,22 @@ async function createsANewMongoClusterResourceWithCustomerManagedKeyEncryption()
 }
 
 /**
- * This sample demonstrates how to create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
- * @summary create or update a mongo cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_Create_SSDv2.json
+ * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_Create_SSDv2.json
  */
-async function createsANewMongoClusterResourceWithPremiumSSDv2Storage(): Promise<void> {
+async function createsANewDocumentDBClusterResourceWithPremiumSSDv2Storage(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
   const result = await client.mongoClusters.createOrUpdate("TestResourceGroup", "myMongoCluster", {
     location: "westus2",
     properties: {
-      administrator: { userName: "mongoAdmin", password: "password" },
+      administrator: { userName: "mongoAdmin", password: "********" },
       authConfig: { allowedModes: ["NativeAuth"] },
       serverVersion: "5.0",
-      storage: {
-        sizeGb: 32,
-        type: "PremiumSSDv2",
-        iops: 3000,
-        throughput: 125,
-      },
+      storage: { sizeGb: 32, type: "PremiumSSDv2" },
       compute: { tier: "M30" },
       sharding: { shardCount: 1 },
       highAvailability: { targetMode: "ZoneRedundantPreferred" },
@@ -239,13 +261,14 @@ async function createsANewMongoClusterResourceWithPremiumSSDv2Storage(): Promise
 }
 
 async function main(): Promise<void> {
-  await createsANewMongoClusterResource();
-  await createsAReplicaMongoClusterResourceFromASourceResource();
-  await createsAReplicaMongoClusterResourceWithCustomerManagedKeyEncryptionFromASourceResource();
-  await createsAMongoClusterResourceFromAPointInTimeRestore();
-  await createsAMongoClusterResourceWithCustomerManagedKeyEncryptionFromAPointInTimeRestore();
-  await createsANewMongoClusterResourceWithCustomerManagedKeyEncryption();
-  await createsANewMongoClusterResourceWithPremiumSSDv2Storage();
+  await createsADocumentDBClusterWithDefaultPremiumSSDv2StorageAndStringValuedTags();
+  await createsAReplicaDocumentDBClusterResourceFromASourceResource();
+  await createsAReplicaDocumentDBClusterResourceWithCustomerManagedKeyEncryptionFromASourceResource();
+  await createsADocumentDBClusterResourceFromAPointInTimeRestore();
+  await createsADocumentDBClusterResourceWithCustomerManagedKeyEncryptionFromAPointInTimeRestore();
+  await createsADocumentDBClusterResourceFromAPointInTimeRestoreWithMicrosoftEntraIDAuthenticationModeEnabled();
+  await createsANewDocumentDBClusterResourceWithCustomerManagedKeyEncryption();
+  await createsANewDocumentDBClusterResourceWithPremiumSSDv2Storage();
 }
 
 main().catch(console.error);

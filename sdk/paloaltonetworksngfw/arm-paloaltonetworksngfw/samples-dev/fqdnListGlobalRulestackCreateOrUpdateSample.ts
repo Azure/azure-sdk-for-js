@@ -1,57 +1,39 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Create a FqdnListGlobalRulestackResource
- *
- * @summary Create a FqdnListGlobalRulestackResource
- * x-ms-original-file: specification/paloaltonetworks/resource-manager/PaloAltoNetworks.Cloudngfw/stable/2023-09-01/examples/FqdnListGlobalRulestack_CreateOrUpdate_MaximumSet_Gen.json
- */
-
-import type { FqdnListGlobalRulestackResource } from "@azure/arm-paloaltonetworksngfw";
 import { PaloAltoNetworksCloudngfw } from "@azure/arm-paloaltonetworksngfw";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to create a FqdnListGlobalRulestackResource
+ *
+ * @summary create a FqdnListGlobalRulestackResource
+ * x-ms-original-file: 2026-05-11-preview/FqdnListGlobalRulestack_CreateOrUpdate_MaximumSet_Gen.json
+ */
 async function fqdnListGlobalRulestackCreateOrUpdateMaximumSetGen(): Promise<void> {
-  const globalRulestackName = "praval";
-  const name = "armid1";
-  const resource: FqdnListGlobalRulestackResource = {
+  const credential = new DefaultAzureCredential();
+  const client = new PaloAltoNetworksCloudngfw(credential);
+  const result = await client.fqdnListGlobalRulestack.createOrUpdate("praval", "armid1", {
     description: "string",
     auditComment: "string",
     etag: "aaaaaaaaaaaaaaaaaa",
     fqdnList: ["string1", "string2"],
-    provisioningState: "Accepted",
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new PaloAltoNetworksCloudngfw(credential);
-  const result = await client.fqdnListGlobalRulestack.beginCreateOrUpdateAndWait(
-    globalRulestackName,
-    name,
-    resource,
-  );
+  });
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Create a FqdnListGlobalRulestackResource
+ * This sample demonstrates how to create a FqdnListGlobalRulestackResource
  *
- * @summary Create a FqdnListGlobalRulestackResource
- * x-ms-original-file: specification/paloaltonetworks/resource-manager/PaloAltoNetworks.Cloudngfw/stable/2023-09-01/examples/FqdnListGlobalRulestack_CreateOrUpdate_MinimumSet_Gen.json
+ * @summary create a FqdnListGlobalRulestackResource
+ * x-ms-original-file: 2026-05-11-preview/FqdnListGlobalRulestack_CreateOrUpdate_MinimumSet_Gen.json
  */
 async function fqdnListGlobalRulestackCreateOrUpdateMinimumSetGen(): Promise<void> {
-  const globalRulestackName = "praval";
-  const name = "armid1";
-  const resource: FqdnListGlobalRulestackResource = {
-    fqdnList: ["string1", "string2"],
-  };
   const credential = new DefaultAzureCredential();
   const client = new PaloAltoNetworksCloudngfw(credential);
-  const result = await client.fqdnListGlobalRulestack.beginCreateOrUpdateAndWait(
-    globalRulestackName,
-    name,
-    resource,
-  );
+  const result = await client.fqdnListGlobalRulestack.createOrUpdate("praval", "armid1", {
+    fqdnList: ["string1", "string2"],
+  });
   console.log(result);
 }
 

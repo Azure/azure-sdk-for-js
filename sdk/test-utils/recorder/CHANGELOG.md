@@ -1,6 +1,22 @@
 # Release History
 
-## 4.1.0 (Unreleased)
+## 4.1.1 (Unreleased)
+
+### Features Added
+
+- Added `ignoredQueryParameters` to `CustomMatcherOptions` to opt in to ignoring specified query parameters during playback matching. [#40801](https://github.com/Azure/azure-sdk-for-js/issues/40801)
+
+### Breaking Changes
+
+### Bugs Fixed
+
+- Include the HTTP status and test proxy error details in recorder start failures. [#40234](https://github.com/Azure/azure-sdk-for-js/pull/40234)
+
+### Other Changes
+
+- Ignore "Cache-Control" and "Pragma" headers for browsers in Playback mode, to address [#32851](https://github.com/Azure/azure-sdk-for-js/issues/32851).
+
+## 4.1.0 (2025-08-08)
 
 ### Features Added
 

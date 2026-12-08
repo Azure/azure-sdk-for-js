@@ -1,17 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to deletes a mongo cluster.
- *
- * @summary deletes a mongo cluster.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_Delete.json
- */
-
 import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
 import { DefaultAzureCredential } from "@azure/identity";
 
-async function deletesAMongoClusterResource(): Promise<void> {
+/**
+ * This sample demonstrates how to deletes a DocumentDB cluster.
+ *
+ * @summary deletes a DocumentDB cluster.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_Delete.json
+ */
+async function deletesADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -19,7 +18,7 @@ async function deletesAMongoClusterResource(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  await deletesAMongoClusterResource();
+  await deletesADocumentDBClusterResource();
 }
 
 main().catch(console.error);

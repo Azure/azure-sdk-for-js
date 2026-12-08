@@ -1,46 +1,30 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Create or update an Azure Cosmos DB Cassandra keyspace
- *
- * @summary Create or update an Azure Cosmos DB Cassandra keyspace
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBCassandraKeyspaceCreateUpdate.json
- */
-
-import {
-  CassandraKeyspaceCreateUpdateParameters,
-  CosmosDBManagementClient,
-} from "@azure/arm-cosmosdb";
+import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbCassandraKeyspaceCreateUpdate(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const keyspaceName = "keyspaceName";
-  const createUpdateCassandraKeyspaceParameters: CassandraKeyspaceCreateUpdateParameters =
-    {
-      location: "West US",
-      options: {},
-      resource: { id: "keyspaceName" },
-      tags: {},
-    };
+/**
+ * This sample demonstrates how to create or update an Azure Cosmos DB Cassandra keyspace
+ *
+ * @summary create or update an Azure Cosmos DB Cassandra keyspace
+ * x-ms-original-file: 2026-07-15/CosmosDBCassandraKeyspaceCreateUpdate.json
+ */
+async function cosmosDBCassandraKeyspaceCreateUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result =
-    await client.cassandraResources.beginCreateUpdateCassandraKeyspaceAndWait(
-      resourceGroupName,
-      accountName,
-      keyspaceName,
-      createUpdateCassandraKeyspaceParameters,
-    );
+  const result = await client.cassandraResources.createUpdateCassandraKeyspace(
+    "rg1",
+    "ddb1",
+    "keyspaceName",
+    { location: "West US", tags: {}, resource: { id: "keyspaceName" }, options: {} },
+  );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbCassandraKeyspaceCreateUpdate();
+  await cosmosDBCassandraKeyspaceCreateUpdate();
 }
 
 main().catch(console.error);

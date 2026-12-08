@@ -4,14 +4,16 @@
 
 ```ts
 
-import { AbortSignalLike } from '@azure/abort-controller';
-import { ClientOptions } from '@azure-rest/core-client';
-import { OperationOptions } from '@azure-rest/core-client';
-import { OperationState } from '@azure/core-lro';
-import { PathUncheckedResponse } from '@azure-rest/core-client';
-import { Pipeline } from '@azure/core-rest-pipeline';
-import { PollerLike } from '@azure/core-lro';
-import { TokenCredential } from '@azure/core-auth';
+import type { AbortSignalLike } from '@azure/abort-controller';
+import type { ClientOptions } from '@azure-rest/core-client';
+import { isRestError } from '@azure/core-rest-pipeline';
+import type { OperationOptions } from '@azure-rest/core-client';
+import type { OperationState } from '@azure/core-lro';
+import type { PathUncheckedResponse } from '@azure-rest/core-client';
+import type { Pipeline } from '@azure/core-rest-pipeline';
+import type { PollerLike } from '@azure/core-lro';
+import { RestError } from '@azure/core-rest-pipeline';
+import type { TokenCredential } from '@azure/core-auth';
 
 // @public
 export type AcceleratorManufacturer = string;
@@ -70,6 +72,13 @@ export interface ApplicationProfile {
 // @public
 export type ArchitectureType = string;
 
+// @public
+export enum AzureClouds {
+    AZURE_CHINA_CLOUD = "AZURE_CHINA_CLOUD",
+    AZURE_PUBLIC_CLOUD = "AZURE_PUBLIC_CLOUD",
+    AZURE_US_GOVERNMENT = "AZURE_US_GOVERNMENT"
+}
+
 // @public (undocumented)
 export class AzureFleetClient {
     constructor(credential: TokenCredential, subscriptionId: string, options?: AzureFleetClientOptionalParams);
@@ -81,7 +90,11 @@ export class AzureFleetClient {
 // @public
 export interface AzureFleetClientOptionalParams extends ClientOptions {
     apiVersion?: string;
+    cloudSetting?: AzureSupportedClouds;
 }
+
+// @public
+export type AzureSupportedClouds = `${AzureClouds}`;
 
 // @public
 export interface BaseVirtualMachineProfile {
@@ -115,6 +128,9 @@ export type CachingTypes = string;
 export interface CapacityReservationProfile {
     capacityReservationGroup?: SubResource;
 }
+
+// @public
+export type CapacityType = string;
 
 // @public
 export interface ComputeProfile {
@@ -178,6 +194,26 @@ export interface EncryptionIdentity {
 }
 
 // @public
+export interface ErrorAdditionalInfo {
+    readonly info?: any;
+    readonly type?: string;
+}
+
+// @public
+export interface ErrorDetail {
+    readonly additionalInfo?: ErrorAdditionalInfo[];
+    readonly code?: string;
+    readonly details?: ErrorDetail[];
+    readonly message?: string;
+    readonly target?: string;
+}
+
+// @public
+export interface ErrorResponse {
+    error?: ErrorDetail;
+}
+
+// @public
 export type EvictionPolicy = string;
 
 // @public
@@ -189,15 +225,21 @@ export interface Fleet extends TrackedResource {
 }
 
 // @public
+export type FleetMode = string;
+
+// @public
 export interface FleetProperties {
     additionalLocationsProfile?: AdditionalLocationsProfile;
+    capacityType?: CapacityType;
     computeProfile: ComputeProfile;
+    mode?: FleetMode;
     readonly provisioningState?: ProvisioningState;
     regularPriorityProfile?: RegularPriorityProfile;
     spotPriorityProfile?: SpotPriorityProfile;
     readonly timeCreated?: Date;
     readonly uniqueId?: string;
     vmAttributes?: VMAttributes;
+    vmNamePrefix?: string;
     vmSizesProfile: VmSizeProfile[];
 }
 
@@ -228,12 +270,19 @@ export interface FleetsListVirtualMachineScaleSetsOptionalParams extends Operati
 }
 
 // @public
+export interface FleetsListVirtualMachinesOptionalParams extends OperationOptions {
+    filter?: string;
+    skiptoken?: string;
+}
+
+// @public
 export interface FleetsOperations {
     createOrUpdate: (resourceGroupName: string, fleetName: string, resource: Fleet, options?: FleetsCreateOrUpdateOptionalParams) => PollerLike<OperationState<Fleet>, Fleet>;
     delete: (resourceGroupName: string, fleetName: string, options?: FleetsDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, fleetName: string, options?: FleetsGetOptionalParams) => Promise<Fleet>;
     listByResourceGroup: (resourceGroupName: string, options?: FleetsListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<Fleet>;
     listBySubscription: (options?: FleetsListBySubscriptionOptionalParams) => PagedAsyncIterableIterator<Fleet>;
+    listVirtualMachines: (resourceGroupName: string, name: string, options?: FleetsListVirtualMachinesOptionalParams) => PagedAsyncIterableIterator<VirtualMachine>;
     listVirtualMachineScaleSets: (resourceGroupName: string, name: string, options?: FleetsListVirtualMachineScaleSetsOptionalParams) => PagedAsyncIterableIterator<VirtualMachineScaleSet>;
     update: (resourceGroupName: string, fleetName: string, properties: FleetUpdate, options?: FleetsUpdateOptionalParams) => PollerLike<OperationState<Fleet>, Fleet>;
 }
@@ -272,6 +321,8 @@ export interface InnerError {
 // @public
 export type IPVersion = string;
 
+export { isRestError }
+
 // @public
 export interface KeyVaultSecretReference {
     secretUrl: string;
@@ -287,7 +338,7 @@ export enum KnownAcceleratorManufacturer {
 
 // @public
 export enum KnownAcceleratorType {
-    FPGA = "FPGA",
+    Fpga = "FPGA",
     GPU = "GPU"
 }
 
@@ -307,6 +358,12 @@ export enum KnownCachingTypes {
     None = "None",
     ReadOnly = "ReadOnly",
     ReadWrite = "ReadWrite"
+}
+
+// @public
+export enum KnownCapacityType {
+    VCpu = "VCpu",
+    VM = "VM"
 }
 
 // @public
@@ -346,7 +403,7 @@ export enum KnownDiffDiskPlacement {
 // @public
 export enum KnownDiskControllerTypes {
     NVMe = "NVMe",
-    SCSI = "SCSI"
+    Scsi = "SCSI"
 }
 
 // @public
@@ -376,6 +433,12 @@ export enum KnownDomainNameLabelScopeTypes {
 export enum KnownEvictionPolicy {
     Deallocate = "Deallocate",
     Delete = "Delete"
+}
+
+// @public
+export enum KnownFleetMode {
+    Launch = "Launch",
+    Managed = "Managed"
 }
 
 // @public
@@ -531,6 +594,12 @@ export enum KnownStorageAccountTypes {
 }
 
 // @public
+export enum KnownVersions {
+    V20241101 = "2024-11-01",
+    V20260801 = "2026-08-01"
+}
+
+// @public
 export enum KnownVMAttributeSupport {
     Excluded = "Excluded",
     Included = "Included",
@@ -546,6 +615,14 @@ export enum KnownVMCategory {
     HighPerformanceCompute = "HighPerformanceCompute",
     MemoryOptimized = "MemoryOptimized",
     StorageOptimized = "StorageOptimized"
+}
+
+// @public
+export enum KnownVMOperationStatus {
+    Creating = "Creating",
+    Failed = "Failed",
+    Launching = "Launching",
+    Succeeded = "Succeeded"
 }
 
 // @public
@@ -614,7 +691,7 @@ export interface ManagedServiceIdentity {
     readonly principalId?: string;
     readonly tenantId?: string;
     type: ManagedServiceIdentityType;
-    userAssignedIdentities?: Record<string, UserAssignedIdentity | null>;
+    userAssignedIdentities?: Record<string, UserAssignedIdentity>;
 }
 
 // @public
@@ -623,7 +700,7 @@ export type ManagedServiceIdentityType = string;
 // @public
 export interface ManagedServiceIdentityUpdate {
     type?: ManagedServiceIdentityType;
-    userAssignedIdentities?: Record<string, UserAssignedIdentity | null>;
+    userAssignedIdentities?: Record<string, UserAssignedIdentity>;
 }
 
 // @public
@@ -643,8 +720,8 @@ export type OperatingSystemTypes = string;
 
 // @public
 export interface Operation {
-    actionType?: ActionType;
-    readonly display?: OperationDisplay;
+    readonly actionType?: ActionType;
+    display?: OperationDisplay;
     readonly isDataAction?: boolean;
     readonly name?: string;
     readonly origin?: Origin;
@@ -756,6 +833,8 @@ export interface ResourcePlanUpdate {
     publisher?: string;
     version?: string;
 }
+
+export { RestError }
 
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: AzureFleetClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
@@ -887,9 +966,22 @@ export interface VirtualHardDisk {
 }
 
 // @public
+export interface VirtualMachine {
+    readonly error?: ApiError;
+    readonly id: string;
+    readonly name: string;
+    readonly operationStatus: VMOperationStatus;
+    readonly priority?: string;
+    readonly type?: string;
+    readonly vmSize?: string;
+    readonly zone?: string;
+}
+
+// @public
 export interface VirtualMachineScaleSet {
     readonly error?: ApiError;
     readonly id: string;
+    readonly name: string;
     readonly operationStatus: ProvisioningState;
     readonly type?: string;
 }
@@ -899,7 +991,7 @@ export interface VirtualMachineScaleSetDataDisk {
     caching?: CachingTypes;
     createOption: DiskCreateOptionTypes;
     deleteOption?: DiskDeleteOptionTypes;
-    diskIOPSReadWrite?: number;
+    diskIopsReadWrite?: number;
     diskMBpsReadWrite?: number;
     diskSizeGB?: number;
     lun: number;
@@ -1123,6 +1215,9 @@ export interface VMGalleryApplication {
     tags?: string;
     treatFailureAsDeploymentFailure?: boolean;
 }
+
+// @public
+export type VMOperationStatus = string;
 
 // @public
 export interface VmSizeProfile {

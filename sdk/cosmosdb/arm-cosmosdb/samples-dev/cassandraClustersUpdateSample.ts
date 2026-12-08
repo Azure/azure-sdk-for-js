@@ -1,53 +1,41 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Updates some of the properties of a managed Cassandra cluster.
- *
- * @summary Updates some of the properties of a managed Cassandra cluster.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBManagedCassandraClusterPatch.json
- */
-
-import { ClusterResource, CosmosDBManagementClient } from "@azure/arm-cosmosdb";
+import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbManagedCassandraClusterPatch(): Promise<void> {
-  const subscriptionId =
-    process.env["COSMOSDB_SUBSCRIPTION_ID"] ||
-    "00000000-0000-0000-0000-000000000000";
-  const resourceGroupName =
-    process.env["COSMOSDB_RESOURCE_GROUP"] || "cassandra-prod-rg";
-  const clusterName = "cassandra-prod";
-  const body: ClusterResource = {
+/**
+ * This sample demonstrates how to updates some of the properties of a managed Cassandra cluster.
+ *
+ * @summary updates some of the properties of a managed Cassandra cluster.
+ * x-ms-original-file: 2026-07-15/CosmosDBManagedCassandraClusterPatch.json
+ */
+async function cosmosDBManagedCassandraClusterPatch(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new CosmosDBManagementClient(credential, subscriptionId);
+  const result = await client.cassandraClusters.update("cassandra-prod-rg", "cassandra-prod", {
+    tags: { owner: "mike" },
     properties: {
-      authenticationMethod: "None",
-      externalGossipCertificates: [
-        {
-          pem: "-----BEGIN CERTIFICATE-----\n...Base64 encoded certificate...\n-----END CERTIFICATE-----",
-        },
-      ],
       externalSeedNodes: [
         { ipAddress: "10.52.221.2" },
         { ipAddress: "10.52.221.3" },
         { ipAddress: "10.52.221.4" },
       ],
+      externalGossipCertificates: [
+        {
+          pem: "-----BEGIN CERTIFICATE-----\n...Base64 encoded certificate...\n-----END CERTIFICATE-----",
+        },
+      ],
       hoursBetweenBackups: 12,
+      authenticationMethod: "None",
     },
-    tags: { owner: "mike" },
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.cassandraClusters.beginUpdateAndWait(
-    resourceGroupName,
-    clusterName,
-    body,
-  );
+  });
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbManagedCassandraClusterPatch();
+  await cosmosDBManagedCassandraClusterPatch();
 }
 
 main().catch(console.error);

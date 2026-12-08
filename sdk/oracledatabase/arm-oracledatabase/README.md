@@ -8,7 +8,7 @@ Key links:
 
 - [Source code](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/oracledatabase/arm-oracledatabase)
 - [Package (NPM)](https://www.npmjs.com/package/@azure/arm-oracledatabase)
-- [API reference documentation](https://learn.microsoft.com/javascript/api/@azure/arm-oracledatabase?view=azure-node-preview)
+- [API reference documentation](https://learn.microsoft.com/javascript/api/@azure/arm-oracledatabase)
 - [Samples](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/oracledatabase/arm-oracledatabase/samples)
 
 ## Getting started
@@ -55,7 +55,8 @@ Using Node.js and Node-like environments, you can use the `DefaultAzureCredentia
 import { OracleDatabaseManagementClient } from "@azure/arm-oracledatabase";
 import { DefaultAzureCredential } from "@azure/identity";
 
-const client = new OracleDatabaseManagementClient(new DefaultAzureCredential());
+const subscriptionId = "00000000-0000-0000-0000-000000000000";
+const client = new OracleDatabaseManagementClient(new DefaultAzureCredential(), subscriptionId);
 ```
 
 For browser environments, use the `InteractiveBrowserCredential` from the `@azure/identity` package to authenticate.
@@ -68,7 +69,8 @@ const credential = new InteractiveBrowserCredential({
   tenantId: "<YOUR_TENANT_ID>",
   clientId: "<YOUR_CLIENT_ID>",
 });
-const client = new OracleDatabaseManagementClient(credential);
+const subscriptionId = "00000000-0000-0000-0000-000000000000";
+const client = new OracleDatabaseManagementClient(credential, subscriptionId);
 ```
 
 

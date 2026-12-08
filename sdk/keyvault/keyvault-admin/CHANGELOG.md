@@ -1,6 +1,6 @@
 # Release History
 
-## 4.7.1 (Unreleased)
+## 4.8.1 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,48 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+- Fixed broken links to `KeyVaultAccessControlClient`, `KeyVaultBackupClient`, and `KeyVaultSettingsClient` operations in the reference documentation of option and response types. [#34919](https://github.com/Azure/azure-sdk-for-js/issues/34919)
+
+## 4.8.0 (2026-11-18)
+
+### Features Added
+
+- Added support for service version `2026-04-01`. [#40772](https://github.com/Azure/azure-sdk-for-js/pull/40772)
+- (From 4.7.3-beta.1) Added `KeyVaultEkmClient` for managing Managed HSM External Key Manager (EKM) connections, exposing `getEkmConnection`, `createEkmConnection`, `updateEkmConnection`, `deleteEkmConnection`, `getEkmCertificate`, and `checkEkmConnection`. [#40772](https://github.com/Azure/azure-sdk-for-js/pull/40772)
+- (From 4.7.3-beta.1) Added the `EkmConnection`, `EkmProxyClientCertificateInfo`, and `EkmProxyInfo` models supporting the EKM client. [#40772](https://github.com/Azure/azure-sdk-for-js/pull/40772)
+
+### Breaking Changes
+
+- These changes do not impact the API of stable versions such as 4.7.2. Only code written against a beta version such as 4.7.3-beta.1 may be affected. [#40772](https://github.com/Azure/azure-sdk-for-js/pull/40772)
+- Removed support for service API version `2026-01-01-preview`; use `2026-04-01` instead. [#40772](https://github.com/Azure/azure-sdk-for-js/pull/40772)
+
+### Other Changes
+
+- Key Vault API version `2026-04-01` is now the default. [#40772](https://github.com/Azure/azure-sdk-for-js/pull/40772)
+
+## 4.7.3-beta.1 (2026-07-07)
+
+### Features Added
+
+- Added support for service API version `2026-01-01-preview` [#40761](https://github.com/Azure/azure-rest-api-specs/pull/40761)
+- Added `KeyVaultEkmClient` for managing Managed HSM External Key Manager (EKM) connections. This new client exposes `getEkmConnection`,
+  `createEkmConnection`, `updateEkmConnection`, `deleteEkmConnection`, `getEkmCertificate`, and `checkEkmConnection`.
+- Added `EkmConnection`, `EkmProxyClientCertificateInfo`, and `EkmProxyInfo` models supporting the EKM client.
+
+### Other Changes
+
+- Key Vault API version `2026-01-01-preview` is now the default. [#40761](https://github.com/Azure/azure-rest-api-specs/pull/40761)
+
+## 4.7.2 (2026-06-09)
+
+### Features Added
+
+- Added support for service API version `2025-07-01` [#38717](https://github.com/Azure/azure-sdk-for-js/pull/38717)
+
+### Other Changes
+
+- Key Vault API version `2025-07-01` is now the default [#38717](https://github.com/Azure/azure-sdk-for-js/pull/38717)
 
 ## 4.7.0 (2025-06-10)
 

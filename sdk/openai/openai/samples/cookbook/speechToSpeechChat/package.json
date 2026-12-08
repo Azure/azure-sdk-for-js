@@ -15,12 +15,12 @@
   "license": "ISC",
   "dependencies": {
     "@azure/identity": "^4.2.0",
-    "express": "^4.19.2",
+    "express": "^5.2.1",
     "microsoft-cognitiveservices-speech-sdk": "^1.36.0",
     "openai": "^4.47.2"
   },
   "devDependencies": {
-    "dotenv": "^16.4.5",
+    "dotenv": "^18.0.5",
     "@webpack-cli/generators": "^3.0.4",
     "babel-loader": "^9.1.2",
     "html-webpack-plugin": "^5.5.1",

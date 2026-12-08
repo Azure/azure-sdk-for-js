@@ -3,13 +3,20 @@
 
 export { SchemaRegistryClient } from "./schemaRegistryClient.js";
 export {
-  GetSchemaOptions,
-  GetSchemaPropertiesOptions,
+  type FullOperationResponse,
+  type GetSchemaOptions,
+  type GetSchemaPropertiesOptions,
   KnownSchemaFormats,
-  RegisterSchemaOptions,
-  Schema,
-  SchemaDescription,
-  SchemaRegistry,
-  SchemaRegistryClientOptions,
-  SchemaProperties,
+  type OperationOptions,
+  type OperationRequestOptions,
+  type RawResponseCallback,
+  type RegisterSchemaOptions,
+  type Schema,
+  type SchemaDescription,
+  type SchemaRegistry,
+  type SchemaRegistryClientOptions,
+  type SchemaProperties,
+  type SerializerOptions,
+  type XmlOptions,
 } from "./models.js";
+export { RestError, isRestError } from "@azure/core-rest-pipeline";

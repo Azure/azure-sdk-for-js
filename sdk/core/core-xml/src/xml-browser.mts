@@ -1,7 +1,6 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/// <reference lib="dom"/>
 import type { XmlOptions } from "./xml.common.js";
 import { XML_ATTRKEY, XML_CHARKEY } from "./xml.common.js";
 
@@ -37,31 +36,25 @@ const parser = new DOMParser();
  * @param opts - Options that govern the parsing of given xml string
  * `includeRoot` indicates whether the root element is to be included or not in the output
  */
-export function parseXML(str: string, opts: XmlOptions = {}): Promise<any> {
-  try {
-    const updatedOptions: Required<XmlOptions> = {
-      rootName: opts.rootName ?? "",
-      includeRoot: opts.includeRoot ?? false,
-      xmlCharKey: opts.xmlCharKey ?? XML_CHARKEY,
-      cdataPropName: opts.cdataPropName ?? "__cdata",
-      stopNodes: opts.stopNodes ?? [],
-    };
-    const dom = parser.parseFromString(
-      (ttPolicy?.createHTML(str) ?? str) as string,
-      "application/xml",
-    );
-    throwIfError(dom);
+export async function parseXML(str: string, opts: XmlOptions = {}): Promise<any> {
+  const updatedOptions: Required<XmlOptions> = {
+    rootName: opts.rootName ?? "",
+    includeRoot: opts.includeRoot ?? false,
+    xmlCharKey: opts.xmlCharKey ?? XML_CHARKEY,
+    cdataPropName: opts.cdataPropName ?? "__cdata",
+    stopNodes: opts.stopNodes ?? [],
+  };
+  const xml = str.replace(/^\uFEFF/, "");
+  const dom = parser.parseFromString(
+    (ttPolicy?.createHTML(xml) ?? xml) as string,
+    "application/xml",
+  );
+  throwIfError(dom);
 
-    let obj;
-    if (updatedOptions.includeRoot) {
-      obj = domToObject(dom, updatedOptions);
-    } else {
-      obj = domToObject(dom.childNodes[0], updatedOptions);
-    }
-
-    return Promise.resolve(obj);
-  } catch (err: any) {
-    return Promise.reject(err);
+  if (updatedOptions.includeRoot) {
+    return domToObject(dom, updatedOptions);
+  } else {
+    return domToObject(dom.childNodes[0], updatedOptions);
   }
 }
 
@@ -74,7 +67,7 @@ function getErrorNamespace(): string {
       errorNS =
         parser.parseFromString(invalidXML, "text/xml").getElementsByTagName("parsererror")[0]
           .namespaceURI! ?? "";
-    } catch (ignored: any) {
+    } catch {
       // Most browsers will return a document containing <parsererror>, but IE will throw.
       errorNS = "";
     }
@@ -145,14 +138,14 @@ function domToObject(node: Node, options: Required<XmlOptions>): any {
       if (child?.nodeType === Node.CDATA_SECTION_NODE) {
         // Already in the CDATA
         result = child.textContent;
-      } else if (child?.firstChild?.nodeType === Node.CDATA_SECTION_NODE) {
-        // Look if child is CDATA
-        result[child.nodeName] = child.textContent;
       } else if (child.nodeType !== Node.TEXT_NODE) {
         // Ignore leading/trailing whitespace nodes
-        const childObject: any = domToObject(child, options);
+        const childObject: any =
+          child.firstChild?.nodeType === Node.CDATA_SECTION_NODE
+            ? child.textContent
+            : domToObject(child, options);
 
-        if (!result[child.nodeName]) {
+        if (!Object.prototype.hasOwnProperty.call(result, child.nodeName)) {
           result[child.nodeName] = childObject;
         } else if (Array.isArray(result[child.nodeName])) {
           result[child.nodeName].push(childObject);

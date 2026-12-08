@@ -1,17 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
+import { DefaultAzureCredential } from "@azure/identity";
+
 /**
  * This sample demonstrates how to list existing private connections
  *
  * @summary list existing private connections
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_PrivateEndpointConnectionList.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PrivateEndpointConnectionList.json
  */
-
-import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
-import { DefaultAzureCredential } from "@azure/identity";
-
-async function listsThePrivateEndpointConnectionResourcesOnAMongoClusterResource(): Promise<void> {
+async function listsThePrivateEndpointConnectionResourcesOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -27,7 +26,7 @@ async function listsThePrivateEndpointConnectionResourcesOnAMongoClusterResource
 }
 
 async function main(): Promise<void> {
-  await listsThePrivateEndpointConnectionResourcesOnAMongoClusterResource();
+  await listsThePrivateEndpointConnectionResourcesOnADocumentDBClusterResource();
 }
 
 main().catch(console.error);

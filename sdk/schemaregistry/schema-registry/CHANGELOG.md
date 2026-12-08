@@ -1,6 +1,6 @@
 # Release History
 
-## 1.4.0-beta.1 (Unreleased)
+## 1.4.0-beta.2 (Unreleased)
 
 ### Features Added
 
@@ -8,7 +8,13 @@
 
 ### Bugs Fixed
 
+- Forward nested request options, including custom headers, timeouts, and tracing, in Schema Registry operations. [#40035](https://github.com/Azure/azure-sdk-for-js/issues/40035)
+
 ### Other Changes
+
+- Removed the direct dependency on `@azure/core-client`, preserving the existing client and operation option types. [#40689](https://github.com/Azure/azure-sdk-for-js/pull/40689)
+
+## 1.4.0-beta.1 (2025-08-21)
 
 ## 1.3.0 (2024-09-10)
 

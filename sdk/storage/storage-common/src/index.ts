@@ -1,25 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-export * from "./BufferScheduler.js";
-export { getCachedDefaultHttpClient } from "./cache.js";
+export * from "#platform/indexPlatform";
 
-export * from "./StorageBrowserPolicyFactory.js";
-export * from "./credentials/AnonymousCredential.js";
-export * from "./credentials/Credential.js";
-export * from "./credentials/StorageSharedKeyCredential.js";
-
-export * from "./StorageRetryPolicyFactory.js";
-export { BaseRequestPolicy } from "./policies/RequestPolicy.js";
-export * from "./policies/AnonymousCredentialPolicy.js";
-export * from "./policies/CredentialPolicy.js";
-export * from "./policies/StorageBrowserPolicy.js";
-export * from "./policies/StorageBrowserPolicyV2.js";
-export * from "./policies/StorageCorrectContentLengthPolicy.js";
-export * from "./policies/StorageRetryPolicyType.js";
-export * from "./policies/StorageRetryPolicy.js";
-export * from "./policies/StorageRetryPolicyV2.js";
-export * from "./policies/StorageSharedKeyCredentialPolicy.js";
-export * from "./policies/StorageSharedKeyCredentialPolicyV2.js";
-export * from "./StorageRetryPolicyFactory.js";
-export * from "./policies/StorageRequestFailureDetailsParserPolicy.js";
+// Compatibility types referenced by the public API above. The full compatibility
+// surface is available from the "@azure/storage-common/compatibility" subpath.
+export {
+  HttpPipelineLogLevel,
+  type Agent,
+  type CompatResponse,
+  type HttpHeader,
+  type HttpHeadersLike,
+  type RawHttpHeaders,
+  type RequestPolicy,
+  type RequestPolicyFactory,
+  type RequestPolicyOptionsLike,
+  type TransferProgressEvent,
+  type WebResourceLike,
+} from "./compatibility/index.js";

@@ -5,10 +5,10 @@ const { PlaywrightManagementClient } = require("@azure/arm-playwright");
 const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
- * This sample demonstrates how to list Playwright quota resources for a given subscription Id.
+ * This sample demonstrates how to lists Playwright quota resources for a given subscription ID.
  *
- * @summary list Playwright quota resources for a given subscription Id.
- * x-ms-original-file: 2025-07-01-preview/PlaywrightQuotas_ListBySubscription.json
+ * @summary lists Playwright quota resources for a given subscription ID.
+ * x-ms-original-file: 2026-02-01-preview/PlaywrightQuotas_ListBySubscription.json
  */
 async function playwrightQuotasListBySubscription() {
   const credential = new DefaultAzureCredential();

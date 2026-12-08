@@ -1,17 +1,17 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { Recorder } from "@azure-tools/test-recorder";
+import type { Recorder } from "@azure-tools/test-recorder";
 import {
   getAccountName,
   configureStorageClient,
   getBSU,
   getConnectionStringFromEnvironment,
+  getGenericBSU,
   getUniqueName,
-  recorderEnvSetup,
-  uriSanitizers,
   SimpleTokenCredential,
   getTokenBSUWithDefaultCredential,
+  createAndStartRecorder,
 } from "../utils/index.js";
 import type {
   ShareServiceClient,
@@ -29,9 +29,7 @@ describe("ShareClient Node.js only", () => {
   let recorder: Recorder;
 
   beforeEach(async (ctx) => {
-    recorder = new Recorder(ctx);
-    await recorder.start(recorderEnvSetup);
-    await recorder.addSanitizers({ uriSanitizers }, ["record", "playback"]);
+    recorder = await createAndStartRecorder(ctx);
     const serviceClient = getBSU(recorder);
     shareName = recorder.variable("share", getUniqueName("share"));
     shareClient = serviceClient.getShareClient(shareName);
@@ -48,7 +46,7 @@ describe("ShareClient Node.js only", () => {
     const directoryClient = shareClient.getDirectoryClient(directoryName);
 
     const cResp = await directoryClient.create();
-    assert.ok(cResp.filePermissionKey);
+    assert.isDefined(cResp.filePermissionKey);
 
     const shareClientWithOAuthToken = new ShareClient(shareClient.url, createTestCredential(), {
       fileRequestIntent: "backup",
@@ -58,7 +56,7 @@ describe("ShareClient Node.js only", () => {
     const getPermissionResp = await shareClientWithOAuthToken.getPermission(
       cResp.filePermissionKey!,
     );
-    assert.ok(getPermissionResp.date!);
+    assert.isDefined(getPermissionResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
   });
 
@@ -67,7 +65,7 @@ describe("ShareClient Node.js only", () => {
     const directoryClient = shareClient.getDirectoryClient(directoryName);
 
     const cResp = await directoryClient.create();
-    assert.ok(cResp.filePermissionKey);
+    assert.isDefined(cResp.filePermissionKey);
 
     const shareClientWithOAuthToken = new ShareClient(shareClient.url, createTestCredential(), {
       audience: getFileServiceAccountAudience(getAccountName()),
@@ -78,7 +76,7 @@ describe("ShareClient Node.js only", () => {
     const getPermissionResp = await shareClientWithOAuthToken.getPermission(
       cResp.filePermissionKey!,
     );
-    assert.ok(getPermissionResp.date!);
+    assert.isDefined(getPermissionResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
   });
 
@@ -87,7 +85,7 @@ describe("ShareClient Node.js only", () => {
     const directoryClient = shareClient.getDirectoryClient(directoryName);
 
     const cResp = await directoryClient.create();
-    assert.ok(cResp.filePermissionKey);
+    assert.isDefined(cResp.filePermissionKey);
 
     const token = await createTestCredential().getToken(
       "https://badaudience.file.core.windows.net/.default",
@@ -117,7 +115,7 @@ describe("ShareClient Node.js only", () => {
     const getPermissionResp = await shareClientWithOAuthToken.getPermission(
       cResp.filePermissionKey!,
     );
-    assert.ok(getPermissionResp.date!);
+    assert.isDefined(getPermissionResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
   });
 
@@ -181,11 +179,11 @@ describe("ShareClient Node.js only", () => {
 
     const result = await newClient.getProperties();
 
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
   });
 
   it("can be created with a url and a credential and an option bag", async () => {
@@ -199,11 +197,11 @@ describe("ShareClient Node.js only", () => {
 
     const result = await newClient.getProperties();
 
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
   });
 
   it("can be created with a url and a pipeline", async () => {
@@ -214,11 +212,11 @@ describe("ShareClient Node.js only", () => {
 
     const result = await newClient.getProperties();
 
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
   });
 
   it("can be created with a connection string and a share name", async () => {
@@ -226,11 +224,11 @@ describe("ShareClient Node.js only", () => {
     configureStorageClient(recorder, newClient);
     const result = await newClient.getProperties();
 
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
   });
 
   it("can be created with a connection string and a share name and an option bag", async () => {
@@ -242,11 +240,11 @@ describe("ShareClient Node.js only", () => {
     configureStorageClient(recorder, newClient);
     const result = await newClient.getProperties();
 
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
   });
 });
 
@@ -258,9 +256,7 @@ describe("ShareClient Node.js only - OAuth", () => {
   let recorder: Recorder;
 
   beforeEach(async (ctx) => {
-    recorder = new Recorder(ctx);
-    await recorder.start(recorderEnvSetup);
-    await recorder.addSanitizers({ uriSanitizers }, ["record", "playback"]);
+    recorder = await createAndStartRecorder(ctx);
     serviceClient = getTokenBSUWithDefaultCredential(recorder, "", "", {
       fileRequestIntent: "backup",
     });
@@ -287,21 +283,21 @@ describe("ShareClient Node.js only - OAuth", () => {
   });
 
   it("exists", async () => {
-    assert.ok(await shareClient.exists());
+    assert.isTrue(await shareClient.exists());
 
     const shareClient2 = serviceClient.getShareClient(
       recorder.variable(shareName, getUniqueName(shareName)),
     );
-    assert.ok(!(await shareClient2.exists()));
+    assert.isFalse(await shareClient2.exists());
   });
 
   it("getProperties", async () => {
     const result = await shareClient.getProperties();
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
   });
 
   it("create with default parameters", () => {
@@ -313,10 +309,10 @@ describe("ShareClient Node.js only - OAuth", () => {
       recorder.variable(shareName, getUniqueName(shareName)),
     );
     const res = await shareClient2.createIfNotExists();
-    assert.ok(res.succeeded);
+    assert.isTrue(res.succeeded);
 
     const res2 = await shareClient2.createIfNotExists();
-    assert.ok(!res2.succeeded);
+    assert.isFalse(res2.succeeded);
     assert.equal(res2.errorCode, "ShareAlreadyExists");
 
     await shareClient2.delete();
@@ -330,13 +326,13 @@ describe("ShareClient Node.js only - OAuth", () => {
     );
     await shareClient2.create();
     const res = await shareClient2.deleteIfExists();
-    assert.ok(res.succeeded);
+    assert.isTrue(res.succeeded);
 
     const shareClient3 = serviceClient.getShareClient(
       recorder.variable(shareName + "3", getUniqueName(shareName + "3")),
     );
     const res2 = await shareClient3.deleteIfExists();
-    assert.ok(!res2.succeeded);
+    assert.isFalse(res2.succeeded);
     assert.equal(res2.errorCode, "ShareNotFound");
   });
 
@@ -375,21 +371,22 @@ describe("ShareClient Node.js only - OAuth", () => {
     const directoryClient = shareClient.getDirectoryClient("test0");
 
     const cResp = await directoryClient.create();
-    assert.ok(cResp.filePermissionKey);
+    assert.isDefined(cResp.filePermissionKey);
 
     const getPermissionResp = await shareClient.getPermission(cResp.filePermissionKey!);
-    assert.ok(getPermissionResp.date!);
+    assert.isDefined(getPermissionResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
-    assert.ok(getPermissionResp.permission && getPermissionResp.permission !== "");
-    assert.ok(getPermissionResp.requestId!);
-    assert.ok(getPermissionResp.version!);
+    assert.isDefined(getPermissionResp.permission);
+    assert.notStrictEqual(getPermissionResp.permission, "");
+    assert.isDefined(getPermissionResp.requestId!);
+    assert.isDefined(getPermissionResp.version!);
 
     const createPermResp = await shareClient.createPermission(getPermissionResp.permission);
-    assert.ok(createPermResp.filePermissionKey!);
-    assert.ok(createPermResp.date!);
+    assert.isDefined(createPermResp.filePermissionKey!);
+    assert.isDefined(createPermResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
-    assert.ok(createPermResp.requestId!);
-    assert.ok(createPermResp.version!);
+    assert.isDefined(createPermResp.requestId!);
+    assert.isDefined(createPermResp.version!);
   });
 
   it("setProperties", async () => {
@@ -399,7 +396,7 @@ describe("ShareClient Node.js only - OAuth", () => {
     const getRes = await shareClient.getProperties();
 
     assert.deepStrictEqual(getRes.accessTier, accessTier);
-    assert.ok(getRes.accessTierChangeTime);
+    assert.isDefined(getRes.accessTierChangeTime);
     assert.deepStrictEqual(getRes.accessTierTransitionState, "pending-from-transactionOptimized");
     assert.equal(getRes.quota, quotaInGB);
   });
@@ -437,5 +434,59 @@ describe("ShareClient Node.js only - OAuth", () => {
       getAccessPolicyResponse.signedIdentifiers[0].accessPolicy.permissions,
       identifiers[0].accessPolicy.permissions,
     );
+  });
+});
+
+describe("ShareClient change feed Node.js only", () => {
+  let serviceClient: ShareServiceClient;
+  let shareClient: ShareClient;
+
+  let recorder: Recorder;
+
+  beforeEach(async (ctx) => {
+    recorder = await createAndStartRecorder(ctx);
+    try {
+      // Needs an account with change feed enabled.
+      serviceClient = getGenericBSU(recorder, "CHANGE_FEED_FILE_");
+    } catch {
+      ctx.skip();
+    }
+    shareClient = serviceClient.getShareClient(recorder.variable("share", getUniqueName("share")));
+  });
+
+  afterEach(async () => {
+    if (shareClient) {
+      await shareClient.deleteIfExists();
+    }
+    await recorder.stop();
+  });
+
+  it("create with change feed enabled", async () => {
+    await shareClient.create({ enableChangeFeed: true, changeFeedRetentionInDays: 3 });
+
+    const properties = await shareClient.getProperties();
+    assert.isTrue(properties.enableChangeFeed);
+    assert.strictEqual(properties.changeFeedRetentionInDays, 3);
+    assert.isDefined(properties.changeFeedBlobContainerName);
+  });
+
+  it("setProperties enables change feed", async () => {
+    await shareClient.create();
+    await shareClient.setProperties({ enableChangeFeed: true, changeFeedRetentionInDays: 5 });
+
+    const properties = await shareClient.getProperties();
+    assert.isTrue(properties.enableChangeFeed);
+    assert.strictEqual(properties.changeFeedRetentionInDays, 5);
+    assert.isDefined(properties.changeFeedBlobContainerName);
+  });
+
+  it("setProperties updates the change feed retention on its own", async () => {
+    await shareClient.create();
+    await shareClient.setProperties({ enableChangeFeed: true, changeFeedRetentionInDays: 5 });
+    await shareClient.setProperties({ changeFeedRetentionInDays: 30 });
+
+    const properties = await shareClient.getProperties();
+    assert.isTrue(properties.enableChangeFeed);
+    assert.strictEqual(properties.changeFeedRetentionInDays, 30);
   });
 });

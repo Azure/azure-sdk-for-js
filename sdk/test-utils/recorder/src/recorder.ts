@@ -34,7 +34,7 @@ import { isBrowser, isNode } from "@azure/core-util";
 import { decodeBase64 } from "./utils/encoding.js";
 import { AdditionalPolicyConfig } from "@azure/core-client";
 import { isVitestTestContext, TestInfo, VitestSuite } from "./testInfo.js";
-import { env } from "./utils/env.js";
+import { env } from "#platform/env";
 
 /**
  * Caculates session file path and JSON assets path from test context
@@ -303,38 +303,45 @@ export class Recorder {
         // occur with SDKs that have not migrated to asset sync yet.
         // TODO: remove once everyone has migrated to asset sync
         if (rsp.status === 400 && rsp.headers.get("x-request-known-exception") === "true") {
-          const errorMessage = decodeBase64(rsp.headers.get("x-request-known-exception-error")!);
-          if (
-            errorMessage.includes("The provided assets") &&
-            errorMessage.includes("does not exist")
-          ) {
-            logger.info(
-              "[Recorder#start] start request failed, trying again without assets.json specified",
-            );
+          const errorHeader = rsp.headers.get("x-request-known-exception-error");
+          if (errorHeader) {
+            const errorMessage = decodeBase64(errorHeader);
+            if (
+              errorMessage.includes("The provided assets") &&
+              errorMessage.includes("does not exist")
+            ) {
+              logger.info(
+                "[Recorder#start] start request failed, trying again without assets.json specified",
+              );
 
-            const retryRequest = createRecordingRequest(
-              startUri,
-              this.sessionFile,
-              this.recordingId,
-              "POST",
-              undefined,
-            );
+              const retryRequest = createRecordingRequest(
+                startUri,
+                this.sessionFile,
+                this.recordingId,
+                "POST",
+                undefined,
+              );
 
-            rsp = await this.httpClient.sendRequest({
-              ...retryRequest,
-              allowInsecureConnection: true,
-            });
+              rsp = await this.httpClient.sendRequest({
+                ...retryRequest,
+                allowInsecureConnection: true,
+              });
+            }
           }
         }
 
         if (rsp.status !== 200) {
           logger.error("[Recorder#start] Could not start the recorder", rsp);
-          const mismatchHeader = rsp.headers.get("x-request-mismatch-error");
-          if (mismatchHeader) {
-            throw new RecorderError(decodeBase64(mismatchHeader));
-          } else {
-            throw new RecorderError("Start request failed.");
-          }
+          const errorHeader =
+            rsp.headers.get("x-request-mismatch-error") ||
+            (rsp.headers.get("x-request-known-exception") === "true"
+              ? rsp.headers.get("x-request-known-exception-error")
+              : undefined);
+          const details = errorHeader ? decodeBase64(errorHeader) : rsp.bodyAsText;
+          throw new RecorderError(
+            `Start request failed with status ${rsp.status}.${details ? ` ${details}` : ""}`,
+            rsp.status,
+          );
         }
         const id = rsp.headers.get("x-recording-id");
         if (!id) {
@@ -446,9 +453,15 @@ export class Recorder {
       // Ideally this should be handled by the test-proxy.  However, it was suggested that
       // there may be scenarios where it is desired to include these headers.
       // Thus we are ignoring Accept-Language and Accept-Encoding headers in recorder for browser.
-      // Origin header - https://github.com/Azure/azure-sdk-for-js/issues/32851
+      // "Origin"/"Cache-Control"/"Pragma" headers - https://github.com/Azure/azure-sdk-for-js/issues/32851
       const excludedHeaders = isBrowser
-        ? (options.excludedHeaders ?? []).concat("Accept-Language", "Accept-Encoding", "Origin")
+        ? (options.excludedHeaders ?? []).concat(
+            "Accept-Language",
+            "Accept-Encoding",
+            "Origin",
+            "Cache-Control",
+            "Pragma",
+          )
         : options.excludedHeaders;
 
       const updatedOptions = {
@@ -542,7 +555,12 @@ export class Recorder {
 
         this.redirectRequest(request);
         const response = await next(request);
-        this.handleTestProxyErrors(response);
+        // Skip error checking if the recorder has been stopped.
+        // In-flight requests (e.g. retries) may arrive after stop() is called;
+        // throwing here would create unhandled rejections that fail the test run.
+        if (this.stateManager.state !== "stopped") {
+          this.handleTestProxyErrors(response);
+        }
         this.revertRequestChanges(request, originalUrl);
         return response;
       },

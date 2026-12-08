@@ -1,98 +1,64 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Deletes service with the given serviceName.
- *
- * @summary Deletes service with the given serviceName.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBDataTransferServiceDelete.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
-
-async function dataTransferServiceDelete(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const serviceName = "DataTransfer";
-  const credential = new DefaultAzureCredential();
-  const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.service.beginDeleteAndWait(
-    resourceGroupName,
-    accountName,
-    serviceName,
-  );
-  console.log(result);
-}
 
 /**
- * This sample demonstrates how to Deletes service with the given serviceName.
+ * This sample demonstrates how to deletes service with the given serviceName.
  *
- * @summary Deletes service with the given serviceName.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBGraphAPIComputeServiceDelete.json
+ * @summary deletes service with the given serviceName.
+ * x-ms-original-file: 2026-07-15/CosmosDBDataTransferServiceDelete.json
  */
-async function graphApiComputeServiceDelete(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const serviceName = "GraphAPICompute";
+async function dataTransferServiceDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.service.beginDeleteAndWait(
-    resourceGroupName,
-    accountName,
-    serviceName,
-  );
-  console.log(result);
+  await client.service.delete("rg1", "ddb1", "DataTransfer");
 }
 
 /**
- * This sample demonstrates how to Deletes service with the given serviceName.
+ * This sample demonstrates how to deletes service with the given serviceName.
  *
- * @summary Deletes service with the given serviceName.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBMaterializedViewsBuilderServiceDelete.json
+ * @summary deletes service with the given serviceName.
+ * x-ms-original-file: 2026-07-15/CosmosDBGraphAPIComputeServiceDelete.json
+ */
+async function graphAPIComputeServiceDelete(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
+  const client = new CosmosDBManagementClient(credential, subscriptionId);
+  await client.service.delete("rg1", "ddb1", "GraphAPICompute");
+}
+
+/**
+ * This sample demonstrates how to deletes service with the given serviceName.
+ *
+ * @summary deletes service with the given serviceName.
+ * x-ms-original-file: 2026-07-15/CosmosDBMaterializedViewsBuilderServiceDelete.json
  */
 async function materializedViewsBuilderServiceDelete(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const serviceName = "MaterializedViewsBuilder";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.service.beginDeleteAndWait(
-    resourceGroupName,
-    accountName,
-    serviceName,
-  );
-  console.log(result);
+  await client.service.delete("rg1", "ddb1", "MaterializedViewsBuilder");
 }
 
 /**
- * This sample demonstrates how to Deletes service with the given serviceName.
+ * This sample demonstrates how to deletes service with the given serviceName.
  *
- * @summary Deletes service with the given serviceName.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/services/sqldedicatedgateway/CosmosDBSqlDedicatedGatewayServiceDelete.json
+ * @summary deletes service with the given serviceName.
+ * x-ms-original-file: 2026-07-15/services/sqldedicatedgateway/CosmosDBSqlDedicatedGatewayServiceDelete.json
  */
 async function sqlDedicatedGatewayServiceDelete(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const serviceName = "SqlDedicatedGateway";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.service.beginDeleteAndWait(
-    resourceGroupName,
-    accountName,
-    serviceName,
-  );
-  console.log(result);
+  await client.service.delete("rg1", "ddb1", "SqlDedicatedGateway");
 }
 
 async function main(): Promise<void> {
   await dataTransferServiceDelete();
-  await graphApiComputeServiceDelete();
+  await graphAPIComputeServiceDelete();
   await materializedViewsBuilderServiceDelete();
   await sqlDedicatedGatewayServiceDelete();
 }

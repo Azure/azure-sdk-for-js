@@ -1,17 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { OracleDatabaseManagementClient } from "@azure/arm-oracledatabase";
+import { DefaultAzureCredential } from "@azure/identity";
+
 /**
  * This sample demonstrates how to list ExascaleDbStorageVault resources by subscription ID
  *
  * @summary list ExascaleDbStorageVault resources by subscription ID
- * x-ms-original-file: 2025-03-01/ExascaleDbStorageVaults_ListBySubscription_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-06-01/ExascaleDbStorageVaults_ListBySubscription_MaximumSet_Gen.json
  */
-
-import { OracleDatabaseManagementClient } from "@azure/arm-oracledatabase";
-import { DefaultAzureCredential } from "@azure/identity";
-
-async function exascaleDbStorageVaultsListBySubscriptionMaximumSet(): Promise<void> {
+async function exascaleDbStorageVaultsListBySubscriptionMaximumSetGenGeneratedByMaximumSetRule(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new OracleDatabaseManagementClient(credential, subscriptionId);
@@ -24,7 +23,7 @@ async function exascaleDbStorageVaultsListBySubscriptionMaximumSet(): Promise<vo
 }
 
 async function main(): Promise<void> {
-  await exascaleDbStorageVaultsListBySubscriptionMaximumSet();
+  await exascaleDbStorageVaultsListBySubscriptionMaximumSetGenGeneratedByMaximumSetRule();
 }
 
 main().catch(console.error);

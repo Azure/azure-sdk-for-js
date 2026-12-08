@@ -5,20 +5,20 @@
 ```ts
 
 import { AggregationTemporality } from '@opentelemetry/sdk-metrics';
-import type { Attributes } from '@opentelemetry/api';
+import type { ClientOptions } from '@azure-rest/core-client';
 import type { Context } from '@opentelemetry/api';
-import * as coreClient from '@azure/core-client';
 import type { ExportResult } from '@opentelemetry/core';
 import { InstrumentType } from '@opentelemetry/sdk-metrics';
 import type { Link } from '@opentelemetry/api';
 import type { LogRecordExporter } from '@opentelemetry/sdk-logs';
 import type { PushMetricExporter } from '@opentelemetry/sdk-metrics';
 import type { ReadableLogRecord } from '@opentelemetry/sdk-logs';
-import type { ReadableSpan } from '@opentelemetry/sdk-trace-base';
+import type { ReadableSpan } from '@opentelemetry/sdk-trace';
 import type { ResourceMetrics } from '@opentelemetry/sdk-metrics';
-import type { Sampler } from '@opentelemetry/sdk-trace-base';
-import type { SamplingResult } from '@opentelemetry/sdk-trace-base';
-import type { SpanExporter } from '@opentelemetry/sdk-trace-base';
+import type { Sampler } from '@opentelemetry/sdk-trace';
+import type { SamplingResult } from '@opentelemetry/sdk-trace';
+import type { ServiceClientOptions } from '@azure/core-client';
+import type { SpanExporter } from '@opentelemetry/sdk-trace';
 import type { SpanKind } from '@opentelemetry/api';
 import type { TokenCredential } from '@azure/core-auth';
 
@@ -26,7 +26,7 @@ import type { TokenCredential } from '@azure/core-auth';
 export const AI_OPERATION_NAME = "ai.operation.name";
 
 // @public
-export interface ApplicationInsightsClientOptionalParams extends coreClient.ServiceClientOptions {
+export interface ApplicationInsightsClientOptionalParams extends ServiceClientOptions, ClientOptions {
     endpoint?: string;
     host?: string;
 }
@@ -34,7 +34,9 @@ export interface ApplicationInsightsClientOptionalParams extends coreClient.Serv
 // @public
 export class ApplicationInsightsSampler implements Sampler {
     constructor(samplingRatio?: number);
-    shouldSample(context: Context, traceId: string, spanName: string, spanKind: SpanKind, attributes: Attributes, links: Link[]): SamplingResult;
+    shouldSample<T>(context: Context, traceId: string, spanName: string, spanKind: SpanKind, attributes: Record<string, T>, links: Link[]): SamplingResult & {
+        attributes: Record<string, T | number>;
+    };
     toString(): string;
 }
 
@@ -43,7 +45,10 @@ export abstract class AzureMonitorBaseExporter {
     constructor(options?: AzureMonitorExporterOptions, isStatsbeatExporter?: boolean);
     protected aadAudience: string | undefined;
     protected endpointUrl: string;
+    // @internal
+    protected readonly _increaseGenAiMessageLimit: boolean;
     protected instrumentationKey: string;
+    protected readonly multiEndpointRouting: boolean;
     protected trackStatsbeat: boolean;
 }
 
@@ -60,6 +65,7 @@ export interface AzureMonitorExporterOptions extends ApplicationInsightsClientOp
 export class AzureMonitorLogExporter extends AzureMonitorBaseExporter implements LogRecordExporter {
     constructor(options?: AzureMonitorExporterOptions);
     export(logs: ReadableLogRecord[], resultCallback: (result: ExportResult) => void): Promise<void>;
+    forceFlush(): Promise<void>;
     shutdown(): Promise<void>;
 }
 
@@ -83,7 +89,9 @@ export class AzureMonitorTraceExporter extends AzureMonitorBaseExporter implemen
 export class RateLimitedSampler implements Sampler {
     constructor(tracesPerSecond: number);
     getSampleRate(): number;
-    shouldSample(context: Context, traceId: string, spanName: string, spanKind: SpanKind, attributes: Attributes, links: Link[]): SamplingResult;
+    shouldSample<T>(context: Context, traceId: string, spanName: string, spanKind: SpanKind, attributes: Record<string, T>, links: Link[]): SamplingResult & {
+        attributes: Record<string, T | number>;
+    };
     toString(): string;
 }
 

@@ -4,17 +4,22 @@
 
 ```ts
 
+import type { AdditionalPolicyConfig } from '@azure-rest/core-client';
 import { AzureNamedKeyCredential } from '@azure/core-auth';
 import { AzureSASCredential } from '@azure/core-auth';
-import type { CommonClientOptions } from '@azure/core-client';
-import * as coreClient from '@azure/core-client';
+import type { HttpClient } from '@azure/core-rest-pipeline';
+import { isRestError } from '@azure/core-rest-pipeline';
 import { NamedKeyCredential } from '@azure/core-auth';
-import type { OperationOptions } from '@azure/core-client';
+import type { OperationOptions } from '@azure-rest/core-client';
 import type { PagedAsyncIterableIterator } from '@azure/core-paging';
 import type { Pipeline } from '@azure/core-rest-pipeline';
+import type { PipelineOptions } from '@azure/core-rest-pipeline';
+import type { PipelineRequest } from '@azure/core-rest-pipeline';
+import type { PipelineResponse } from '@azure/core-rest-pipeline';
 import { RestError } from '@azure/core-rest-pipeline';
 import type { SASCredential } from '@azure/core-auth';
 import type { TokenCredential } from '@azure/core-auth';
+import type { TransferProgressEvent } from '@azure/core-rest-pipeline';
 
 // @public
 export interface AccessPolicy {
@@ -73,7 +78,7 @@ export type CreateDeleteEntityAction = ["create" | "delete", TableEntity];
 export type CreateTableEntityResponse = TableInsertEntityHeaders;
 
 // @public
-export type DeleteTableEntityOptions = OperationOptions & {
+export type DeleteTableEntityOptions = TableOperationOptions & {
     etag?: string;
 };
 
@@ -88,6 +93,15 @@ export interface Edm<T extends EdmTypes> {
 
 // @public
 export type EdmTypes = "Binary" | "Boolean" | "DateTime" | "Double" | "Guid" | "Int32" | "Int64" | "String";
+
+// @public
+export interface FullOperationResponse extends PipelineResponse {
+    parsedBody?: any;
+    parsedHeaders?: {
+        [key: string]: unknown;
+    };
+    request: PipelineRequest;
+}
 
 // @public
 export function generateAccountSas(credential: NamedKeyCredential, options?: AccountSasOptions): string;
@@ -114,7 +128,7 @@ export type GetPropertiesResponse = ServiceGetPropertiesHeaders & ServicePropert
 export type GetStatisticsResponse = ServiceGetStatisticsHeaders & TableServiceStats;
 
 // @public
-export type GetTableEntityOptions = OperationOptions & {
+export type GetTableEntityOptions = TableOperationOptions & {
     queryOptions?: TableEntityQueryOptions;
     disableTypeConversion?: boolean;
 };
@@ -122,24 +136,23 @@ export type GetTableEntityOptions = OperationOptions & {
 // @public
 export type GetTableEntityResponse<T extends object> = TableEntityResult<T>;
 
+export { isRestError }
+
 // @public
 export enum KnownGeoReplicationStatusType {
-    // (undocumented)
     Bootstrap = "bootstrap",
-    // (undocumented)
     Live = "live",
-    // (undocumented)
     Unavailable = "unavailable"
 }
 
 // @public
-export type ListTableEntitiesOptions = OperationOptions & {
+export type ListTableEntitiesOptions = TableOperationOptions & {
     queryOptions?: TableEntityQueryOptions;
     disableTypeConversion?: boolean;
 };
 
 // @public
-export type ListTableItemsOptions = OperationOptions & {
+export type ListTableItemsOptions = TableOperationOptions & {
     queryOptions?: TableQueryOptions;
 };
 
@@ -165,6 +178,21 @@ export { NamedKeyCredential }
 // @public
 export function odata(strings: TemplateStringsArray, ...values: unknown[]): string;
 
+// @public
+export interface OperationRequestOptions {
+    allowInsecureConnection?: boolean;
+    customHeaders?: {
+        [key: string]: string;
+    };
+    onDownloadProgress?: (progress: TransferProgressEvent) => void;
+    onUploadProgress?: (progress: TransferProgressEvent) => void;
+    shouldDeserialize?: boolean | ((response: PipelineResponse) => boolean);
+    timeout?: number;
+}
+
+// @public
+export type RawResponseCallback = (rawResponse: FullOperationResponse, flatResponse: unknown, error?: unknown) => void;
+
 export { RestError }
 
 // @public
@@ -181,6 +209,12 @@ export interface SasIPRange {
 
 // @public
 export type SasProtocol = "https" | "https,http";
+
+// @public
+export interface SerializerOptions {
+    ignoreUnknownProperties?: boolean;
+    xml: XmlOptions;
+}
 
 // @public
 export interface ServiceGetPropertiesHeaders {
@@ -216,7 +250,7 @@ export interface ServiceSetPropertiesHeaders {
 export type SetAccessPolicyResponse = TableSetAccessPolicyHeaders;
 
 // @public
-export interface SetPropertiesOptions extends coreClient.OperationOptions {
+export interface SetPropertiesOptions extends TableOperationOptions {
     requestId?: string;
     timeout?: number;
 }
@@ -236,20 +270,20 @@ export class TableClient {
     constructor(url: string, tableName: string, credential: SASCredential, options?: TableServiceClientOptions);
     constructor(url: string, tableName: string, credential: TokenCredential, options?: TableServiceClientOptions);
     constructor(url: string, tableName: string, options?: TableServiceClientOptions);
-    createEntity<T extends object>(entity: TableEntity<T>, options?: OperationOptions): Promise<CreateTableEntityResponse>;
-    createTable(options?: OperationOptions): Promise<void>;
+    createEntity<T extends object>(entity: TableEntity<T>, options?: TableOperationOptions): Promise<CreateTableEntityResponse>;
+    createTable(options?: TableOperationOptions): Promise<void>;
     deleteEntity(partitionKey: string, rowKey: string, options?: DeleteTableEntityOptions): Promise<DeleteTableEntityResponse>;
-    deleteTable(options?: OperationOptions): Promise<void>;
+    deleteTable(options?: TableOperationOptions): Promise<void>;
     static fromConnectionString(connectionString: string, tableName: string, options?: TableServiceClientOptions): TableClient;
-    getAccessPolicy(options?: OperationOptions): Promise<GetAccessPolicyResponse>;
+    getAccessPolicy(options?: TableOperationOptions): Promise<GetAccessPolicyResponse>;
     getEntity<T extends object = Record<string, unknown>>(partitionKey: string, rowKey: string, options?: GetTableEntityOptions): Promise<GetTableEntityResponse<TableEntityResult<T>>>;
     listEntities<T extends object = Record<string, unknown>>(options?: ListTableEntitiesOptions): PagedAsyncIterableIterator<TableEntityResult<T>, TableEntityResultPage<T>>;
     pipeline: Pipeline;
-    setAccessPolicy(tableAcl: SignedIdentifier[], options?: OperationOptions): Promise<SetAccessPolicyResponse>;
-    submitTransaction(actions: TransactionAction[], options?: OperationOptions): Promise<TableTransactionResponse>;
+    setAccessPolicy(tableAcl: SignedIdentifier[], options?: TableOperationOptions): Promise<SetAccessPolicyResponse>;
+    submitTransaction(actions: TransactionAction[], options?: TableOperationOptions): Promise<TableTransactionResponse>;
     readonly tableName: string;
     updateEntity<T extends object>(entity: TableEntity<T>, mode?: UpdateMode, options?: UpdateTableEntityOptions): Promise<UpdateEntityResponse>;
-    upsertEntity<T extends object>(entity: TableEntity<T>, mode?: UpdateMode, options?: OperationOptions): Promise<UpsertEntityResponse>;
+    upsertEntity<T extends object>(entity: TableEntity<T>, mode?: UpdateMode, options?: TableOperationOptions): Promise<UpsertEntityResponse>;
     url: string;
 }
 
@@ -342,6 +376,13 @@ export interface TableMergeEntityHeaders {
 }
 
 // @public
+export interface TableOperationOptions extends OperationOptions {
+    onResponse?: RawResponseCallback;
+    requestOptions?: OperationRequestOptions;
+    serializerOptions?: SerializerOptions;
+}
+
+// @public
 export interface TableQueryOptions {
     filter?: string;
 }
@@ -380,11 +421,11 @@ export class TableServiceClient {
     constructor(url: string, credential: SASCredential, options?: TableServiceClientOptions);
     constructor(url: string, credential: TokenCredential, options?: TableServiceClientOptions);
     constructor(url: string, options?: TableServiceClientOptions);
-    createTable(name: string, options?: OperationOptions): Promise<void>;
-    deleteTable(name: string, options?: OperationOptions): Promise<void>;
+    createTable(name: string, options?: TableOperationOptions): Promise<void>;
+    deleteTable(name: string, options?: TableOperationOptions): Promise<void>;
     static fromConnectionString(connectionString: string, options?: TableServiceClientOptions): TableServiceClient;
-    getProperties(options?: OperationOptions): Promise<GetPropertiesResponse>;
-    getStatistics(options?: OperationOptions): Promise<GetStatisticsResponse>;
+    getProperties(options?: TableOperationOptions): Promise<GetPropertiesResponse>;
+    getStatistics(options?: TableOperationOptions): Promise<GetStatisticsResponse>;
     listTables(options?: ListTableItemsOptions): PagedAsyncIterableIterator<TableItem, TableItemResultPage>;
     pipeline: Pipeline;
     setProperties(properties: ServiceProperties, options?: SetPropertiesOptions): Promise<SetPropertiesResponse>;
@@ -392,7 +433,10 @@ export class TableServiceClient {
 }
 
 // @public
-export type TableServiceClientOptions = CommonClientOptions & {
+export type TableServiceClientOptions = PipelineOptions & {
+    httpClient?: HttpClient;
+    allowInsecureConnection?: boolean;
+    additionalPolicies?: AdditionalPolicyConfig[];
     endpoint?: string;
     version?: string;
 };
@@ -457,12 +501,19 @@ export type UpdateEntityResponse = TableUpdateEntityHeaders;
 export type UpdateMode = "Merge" | "Replace";
 
 // @public
-export type UpdateTableEntityOptions = OperationOptions & {
+export type UpdateTableEntityOptions = TableOperationOptions & {
     etag?: string;
 };
 
 // @public
 export type UpsertEntityResponse = TableMergeEntityHeaders;
+
+// @public
+export interface XmlOptions {
+    includeRoot?: boolean;
+    rootName?: string;
+    xmlCharKey?: string;
+}
 
 // (No @packageDocumentation comment for this package)
 

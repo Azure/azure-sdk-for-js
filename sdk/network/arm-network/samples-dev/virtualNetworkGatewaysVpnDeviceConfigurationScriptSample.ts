@@ -1,43 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets a xml format representation for vpn device configuration script.
- *
- * @summary Gets a xml format representation for vpn device configuration script.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/VirtualNetworkGatewayVpnDeviceConfigurationScript.json
- */
-
-import type {
-  VpnDeviceScriptParameters} from "@azure/arm-network";
-import {
-  NetworkManagementClient,
-} from "@azure/arm-network";
+import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function getVpnDeviceConfigurationScript(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const virtualNetworkGatewayConnectionName = "vpngw";
-  const parameters: VpnDeviceScriptParameters = {
+/**
+ * This sample demonstrates how to gets a xml format representation for vpn device configuration script.
+ *
+ * @summary gets a xml format representation for vpn device configuration script.
+ * x-ms-original-file: 2026-05-01/VirtualNetworkGatewayVpnDeviceConfigurationScript.json
+ */
+async function getVPNDeviceConfigurationScript(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new NetworkManagementClient(credential, subscriptionId);
+  const result = await client.virtualNetworkGateways.vpnDeviceConfigurationScript("rg1", "vpngw", {
     deviceFamily: "ISR",
     firmwareVersion: "IOS 15.1 (Preview)",
     vendor: "Cisco",
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new NetworkManagementClient(credential, subscriptionId);
-  const result =
-    await client.virtualNetworkGateways.vpnDeviceConfigurationScript(
-      resourceGroupName,
-      virtualNetworkGatewayConnectionName,
-      parameters,
-    );
+  });
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await getVpnDeviceConfigurationScript();
+  await getVPNDeviceConfigurationScript();
 }
 
 main().catch(console.error);

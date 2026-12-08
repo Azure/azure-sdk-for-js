@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list Retention Policies
  *
  * @summary list Retention Policies
- * x-ms-original-file: 2025-04-01-preview/RetentionPolicies_ListByScheduler_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-07-01-preview/RetentionPolicies_ListByScheduler_MaximumSet_Gen.json
  */
 async function retentionPoliciesListBySchedulerMaximumSet() {
   const credential = new DefaultAzureCredential();

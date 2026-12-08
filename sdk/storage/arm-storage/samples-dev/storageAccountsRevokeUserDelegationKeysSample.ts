@@ -1,29 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Revoke user delegation keys.
- *
- * @summary Revoke user delegation keys.
- * x-ms-original-file: specification/storage/resource-manager/Microsoft.Storage/stable/2024-01-01/examples/StorageAccountRevokeUserDelegationKeys.json
- */
-
 import { StorageManagementClient } from "@azure/arm-storage";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to revoke user delegation keys.
+ *
+ * @summary revoke user delegation keys.
+ * x-ms-original-file: 2026-09-01/StorageAccountRevokeUserDelegationKeys.json
+ */
 async function storageAccountRevokeUserDelegationKeys(): Promise<void> {
-  const subscriptionId =
-    process.env["STORAGE_SUBSCRIPTION_ID"] || "{subscription-id}";
-  const resourceGroupName = process.env["STORAGE_RESOURCE_GROUP"] || "res4167";
-  const accountName = "sto3539";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new StorageManagementClient(credential, subscriptionId);
-  const result = await client.storageAccounts.revokeUserDelegationKeys(
-    resourceGroupName,
-    accountName,
-  );
-  console.log(result);
+  await client.storageAccounts.revokeUserDelegationKeys("res4167", "sto3539");
 }
 
 async function main(): Promise<void> {

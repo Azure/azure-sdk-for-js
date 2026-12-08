@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 export {
+  action,
   changeDisasterRecoveryConfiguration,
   shrink,
   restore,
@@ -15,7 +16,8 @@ export {
   createOrUpdate,
   listBySubscription,
 } from "./operations.js";
-export {
+export type {
+  AutonomousDatabasesActionOptionalParams,
   AutonomousDatabasesChangeDisasterRecoveryConfigurationOptionalParams,
   AutonomousDatabasesShrinkOptionalParams,
   AutonomousDatabasesRestoreOptionalParams,

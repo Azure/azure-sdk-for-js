@@ -1,17 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
+import { DefaultAzureCredential } from "@azure/identity";
+
 /**
  * This sample demonstrates how to delete the private endpoint connection
  *
  * @summary delete the private endpoint connection
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_PrivateEndpointConnectionDelete.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PrivateEndpointConnectionDelete.json
  */
-
-import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
-import { DefaultAzureCredential } from "@azure/identity";
-
-async function deleteAPrivateEndpointConnectionOnAMongoClusterResource(): Promise<void> {
+async function deleteAPrivateEndpointConnectionOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -23,7 +22,7 @@ async function deleteAPrivateEndpointConnectionOnAMongoClusterResource(): Promis
 }
 
 async function main(): Promise<void> {
-  await deleteAPrivateEndpointConnectionOnAMongoClusterResource();
+  await deleteAPrivateEndpointConnectionOnADocumentDBClusterResource();
 }
 
 main().catch(console.error);

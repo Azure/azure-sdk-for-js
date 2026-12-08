@@ -1,127 +1,105 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets details of a migration.
- *
- * @summary Gets details of a migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_Get.json
- */
-
 import { PostgreSQLManagementFlexibleServerClient } from "@azure/arm-postgresql-flexible";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function migrationsGet(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigration";
+/**
+ * This sample demonstrates how to gets information about a migration.
+ *
+ * @summary gets information about a migration.
+ * x-ms-original-file: 2026-10-01/MigrationsGet.json
+ */
+async function getInformationAboutAMigration(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.get(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Gets details of a migration.
+ * This sample demonstrates how to gets information about a migration.
  *
- * @summary Gets details of a migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_GetMigrationWithSuccessfulValidationAndMigration.json
+ * @summary gets information about a migration.
+ * x-ms-original-file: 2026-10-01/MigrationsGetMigrationWithSuccessfulValidationAndMigration.json
  */
-async function migrationsGetMigrationWithSuccessfulValidationAndMigration(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigrationwithsuccessfulvalidationandmigration";
+async function getInformationAboutAMigrationWithSuccessfulValidationAndSuccessfulMigration(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.get(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Gets details of a migration.
+ * This sample demonstrates how to gets information about a migration.
  *
- * @summary Gets details of a migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_GetMigrationWithSuccessfulValidationButMigrationFailure.json
+ * @summary gets information about a migration.
+ * x-ms-original-file: 2026-10-01/MigrationsGetMigrationWithSuccessfulValidationButMigrationFailure.json
  */
-async function migrationsGetMigrationWithSuccessfulValidationButMigrationFailure(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigrationwithsuccessfulvalidationbutmigrationfailure";
+async function getInformationAboutAMigrationWithSuccessfulValidationButFailedMigration(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.get(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Gets details of a migration.
+ * This sample demonstrates how to gets information about a migration.
  *
- * @summary Gets details of a migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_GetMigrationWithSuccessfulValidationOnly.json
+ * @summary gets information about a migration.
+ * x-ms-original-file: 2026-10-01/MigrationsGetMigrationWithSuccessfulValidationOnly.json
  */
-async function migrationsGetMigrationWithSuccessfulValidationOnly(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigrationwithsuccessfulvalidationonly";
+async function getInformationAboutAMigrationWithSuccessfulValidationOnly(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.get(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Gets details of a migration.
+ * This sample demonstrates how to gets information about a migration.
  *
- * @summary Gets details of a migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_GetMigrationWithValidationFailures.json
+ * @summary gets information about a migration.
+ * x-ms-original-file: 2026-10-01/MigrationsGetMigrationWithValidationFailures.json
  */
-async function migrationsGetMigrationWithValidationFailures(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigrationwithvalidationfailure";
+async function getInformationAboutAMigrationWithValidationFailures(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.get(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
   );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await migrationsGet();
-  await migrationsGetMigrationWithSuccessfulValidationAndMigration();
-  await migrationsGetMigrationWithSuccessfulValidationButMigrationFailure();
-  await migrationsGetMigrationWithSuccessfulValidationOnly();
-  await migrationsGetMigrationWithValidationFailures();
+  await getInformationAboutAMigration();
+  await getInformationAboutAMigrationWithSuccessfulValidationAndSuccessfulMigration();
+  await getInformationAboutAMigrationWithSuccessfulValidationButFailedMigration();
+  await getInformationAboutAMigrationWithSuccessfulValidationOnly();
+  await getInformationAboutAMigrationWithValidationFailures();
 }
 
 main().catch(console.error);

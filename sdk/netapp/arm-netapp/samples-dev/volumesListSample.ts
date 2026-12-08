@@ -1,38 +1,47 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to List all volumes within the capacity pool
- *
- * @summary List all volumes within the capacity pool
- * x-ms-original-file: specification/netapp/resource-manager/Microsoft.NetApp/stable/2025-06-01/examples/Volumes_List.json
- */
-
 import { NetAppManagementClient } from "@azure/arm-netapp";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function volumesList(): Promise<void> {
-  const subscriptionId =
-    process.env["NETAPP_SUBSCRIPTION_ID"] ||
-    "00000000-0000-0000-0000-000000000000";
-  const resourceGroupName = process.env["NETAPP_RESOURCE_GROUP"] || "myRG";
-  const accountName = "account1";
-  const poolName = "pool1";
+/**
+ * This sample demonstrates how to list all volumes within the capacity pool
+ *
+ * @summary list all volumes within the capacity pool
+ * x-ms-original-file: 2026-09-15-preview/Volumes_ExtraLargeVolumes_List.json
+ */
+async function volumesExtralargeVolumeList(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "D633CC2E-722B-4AE1-B636-BBD9E4C60ED9";
   const client = new NetAppManagementClient(credential, subscriptionId);
   const resArray = new Array();
-  for await (const item of client.volumes.list(
-    resourceGroupName,
-    accountName,
-    poolName,
-  )) {
+  for await (const item of client.volumes.list("myRG", "account1", "pool1")) {
     resArray.push(item);
   }
+
+  console.log(resArray);
+}
+
+/**
+ * This sample demonstrates how to list all volumes within the capacity pool
+ *
+ * @summary list all volumes within the capacity pool
+ * x-ms-original-file: 2026-09-15-preview/Volumes_List.json
+ */
+async function volumesList(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new NetAppManagementClient(credential, subscriptionId);
+  const resArray = new Array();
+  for await (const item of client.volumes.list("myRG", "account1", "pool1")) {
+    resArray.push(item);
+  }
+
   console.log(resArray);
 }
 
 async function main(): Promise<void> {
+  await volumesExtralargeVolumeList();
   await volumesList();
 }
 

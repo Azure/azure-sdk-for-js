@@ -1,0 +1,4 @@
+directory: specification/servicebus/resource-manager/Microsoft.ServiceBus/ServiceBus
+commit: ca6afc6f24a2ef9ed210a164504718507b2e3659
+repo: Azure/azure-rest-api-specs
+additionalDirectories: 

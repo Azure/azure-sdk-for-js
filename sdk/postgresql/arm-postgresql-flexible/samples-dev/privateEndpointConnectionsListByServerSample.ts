@@ -1,36 +1,32 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets all private endpoint connections on a server.
- *
- * @summary Gets all private endpoint connections on a server.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/PrivateEndpointConnectionList.json
- */
-
 import { PostgreSQLManagementFlexibleServerClient } from "@azure/arm-postgresql-flexible";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function getsListOfPrivateEndpointConnectionsOnAServer(): Promise<void> {
-  const subscriptionId =
-    process.env["POSTGRESQL_SUBSCRIPTION_ID"] || "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "Default";
-  const serverName = "test-svr";
+/**
+ * This sample demonstrates how to lists all private endpoint connections on a server.
+ *
+ * @summary lists all private endpoint connections on a server.
+ * x-ms-original-file: 2026-10-01/PrivateEndpointConnectionsList.json
+ */
+async function listAllPrivateEndpointConnectionsOnAServer(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const resArray = new Array();
   for await (const item of client.privateEndpointConnections.listByServer(
-    resourceGroupName,
-    serverName,
+    "exampleresourcegroup",
+    "exampleserver",
   )) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 
 async function main(): Promise<void> {
-  await getsListOfPrivateEndpointConnectionsOnAServer();
+  await listAllPrivateEndpointConnectionsOnAServer();
 }
 
 main().catch(console.error);

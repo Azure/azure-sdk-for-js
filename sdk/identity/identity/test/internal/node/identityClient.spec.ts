@@ -1,17 +1,23 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { IdentityClient, getIdentityClientAuthorityHost } from "$internal/client/identityClient.js";
+import { IdentityClient } from "$internal/client/identityClient.js";
+import { getAuthorityHost } from "$internal/util/authorityHost.js";
 import { IdentityTestContext } from "./httpRequests.js";
 import type { IdentityTestContextInterface } from "../../httpRequestsCommon.js";
 import { createResponse } from "../../httpRequestsCommon.js";
 import { ClientSecretCredential } from "@azure/identity";
 import { openIdConfigurationResponse, PlaybackTenantId } from "../../msalTestUtils.js";
 import { isExpectedError } from "../../authTestUtils.js";
-import { isNode } from "@azure/core-util";
+import { isNodeLike } from "@azure/core-util";
 import { describe, it, assert, beforeEach, afterEach, vi, expect } from "vitest";
 import type { HttpClient } from "@azure/core-rest-pipeline";
-import { createDefaultHttpClient, createHttpHeaders } from "@azure/core-rest-pipeline";
+import {
+  createDefaultHttpClient,
+  createHttpHeaders,
+  createPipelineRequest,
+  RestError,
+} from "@azure/core-rest-pipeline";
 
 describe("IdentityClient", function () {
   let testContext: IdentityTestContextInterface;
@@ -20,11 +26,86 @@ describe("IdentityClient", function () {
     testContext = new IdentityTestContext({ replaceLogger: true, logLevel: "verbose" });
   });
   afterEach(async function () {
-    if (isNode) {
+    if (isNodeLike) {
       delete process.env.AZURE_AUTHORITY_HOST;
     }
     await testContext.restore();
   });
+
+  for (const method of ["sendGetRequestAsync", "sendPostRequestAsync"] as const) {
+    describe(method, () => {
+      it.each([
+        [400, "client_error"],
+        [502, "server_error"],
+        [200, "unknown_error"],
+      ])("preserves HTTP status %i for malformed JSON responses", async (status, errorType) => {
+        const client = new IdentityClient({
+          retryOptions: { maxRetries: 0 },
+          httpClient: {
+            async sendRequest(request) {
+              return {
+                request,
+                status,
+                headers: createHttpHeaders({ "content-type": "application/json" }),
+                bodyAsText: "Invalid JSON",
+              };
+            },
+          },
+        });
+
+        const response = await client[method]<{ error: string; error_description: string }>(
+          "https://identity.test/token",
+        );
+
+        assert.strictEqual(response.status, status);
+        assert.strictEqual(response.headers["content-type"], "application/json");
+        assert.strictEqual(response.body.error, errorType);
+        assert.include(response.body.error_description, `Http status code: ${status}`);
+        assert.include(response.body.error_description, "Http status message: Invalid JSON");
+      });
+
+      it("preserves valid JSON error responses", async () => {
+        const body = { error: "test_error", error_description: "This is a test error" };
+        const client = new IdentityClient({
+          httpClient: {
+            async sendRequest(request) {
+              return {
+                request,
+                status: 400,
+                headers: createHttpHeaders({ "content-type": "application/json" }),
+                bodyAsText: JSON.stringify(body),
+              };
+            },
+          },
+        });
+
+        const response = await client[method]("https://identity.test/token");
+
+        assert.strictEqual(response.status, 400);
+        assert.deepEqual(response.body, body);
+      });
+
+      it("rethrows errors other than parse errors with a response", async () => {
+        const response = {
+          request: createPipelineRequest({ url: "https://identity.test/token" }),
+          status: 502,
+          headers: createHttpHeaders(),
+        };
+        const errors = [
+          new Error("Unexpected error"),
+          new RestError("Network error", { code: RestError.REQUEST_SEND_ERROR, response }),
+          new RestError("Parse error without a response", { code: RestError.PARSE_ERROR }),
+        ];
+        const client = new IdentityClient();
+        const sendRequest = vi.spyOn(client, "sendRequest");
+
+        for (const error of errors) {
+          sendRequest.mockRejectedValueOnce(error);
+          await expect(client[method]("https://identity.test/token")).rejects.toBe(error);
+        }
+      });
+    });
+  }
 
   it("throws an exception if the credential is not available (can't resolve discovery endpoint)", async () => {
     const { error } = await testContext.sendCredentialRequests({
@@ -40,7 +121,7 @@ describe("IdentityClient", function () {
         }),
       ],
     });
-    if (isNode) {
+    if (isNodeLike) {
       assert.strictEqual(error!.name, "CredentialUnavailableError");
     } else {
       // The browser version of this credential uses a legacy approach.
@@ -78,7 +159,7 @@ describe("IdentityClient", function () {
       httpClient: mockHttpClient,
     });
 
-    if (isNode) {
+    if (isNodeLike) {
       await expect(credential.getToken(["scope"])).rejects.toThrow("This is a test error");
     } else {
       // The browser version of this credential uses a legacy approach.
@@ -105,40 +186,37 @@ describe("IdentityClient", function () {
     );
   });
 
-  it("parses authority host environment variable as expected", function (ctx) {
-    if (!isNode) {
-      return ctx.skip();
-    }
+  it.skipIf(!isNodeLike)("parses authority host environment variable as expected", function () {
     process.env.AZURE_AUTHORITY_HOST = "http://totallyinsecure.lol";
-    assert.equal(getIdentityClientAuthorityHost({}), process.env.AZURE_AUTHORITY_HOST);
+    assert.equal(getAuthorityHost({}), process.env.AZURE_AUTHORITY_HOST);
     return;
   });
 
-  it("throws an exception when an Env AZURE_AUTHORITY_HOST using 'http' is provided", async function (ctx) {
-    if (!isNode) {
-      return ctx.skip();
-    }
-    process.env.AZURE_AUTHORITY_HOST = "http://totallyinsecure.lol";
-    assert.throws(
-      () => {
-        new IdentityClient();
-      },
-      Error,
-      "The authorityHost address must use the 'https' protocol.",
-    );
-    process.env.AZURE_AUTHORITY_HOST = "httpsomg.com";
-    assert.throws(
-      () => {
-        new IdentityClient();
-      },
-      Error,
-      "The authorityHost address must use the 'https' protocol.",
-    );
+  it.skipIf(!isNodeLike)(
+    "throws an exception when an Env AZURE_AUTHORITY_HOST using 'http' is provided",
+    async function () {
+      process.env.AZURE_AUTHORITY_HOST = "http://totallyinsecure.lol";
+      assert.throws(
+        () => {
+          new IdentityClient();
+        },
+        Error,
+        "The authorityHost address must use the 'https' protocol.",
+      );
+      process.env.AZURE_AUTHORITY_HOST = "httpsomg.com";
+      assert.throws(
+        () => {
+          new IdentityClient();
+        },
+        Error,
+        "The authorityHost address must use the 'https' protocol.",
+      );
 
-    // While we have the environment variable, ensure correct precedence
-    assert(new IdentityClient({ authorityHost: "https://correct.url" }));
-    return;
-  });
+      // While we have the environment variable, ensure correct precedence
+      assert(new IdentityClient({ authorityHost: "https://correct.url" }));
+      return;
+    },
+  );
 
   it("returns a usable error when the authentication response doesn't contain a body", async () => {
     const mockHttpClient: HttpClient = createDefaultHttpClient();
@@ -162,7 +240,7 @@ describe("IdentityClient", function () {
       httpClient: mockHttpClient,
     });
 
-    if (isNode) {
+    if (isNodeLike) {
       await expect(credential.getToken(["scope"])).rejects.toThrow(
         'Response had no "expiresOn" property.',
       );
@@ -174,12 +252,9 @@ describe("IdentityClient", function () {
     }
   });
 
-  it("parses authority host environment variable as expected", function (ctx) {
-    if (!isNode) {
-      return ctx.skip();
-    }
+  it.skipIf(!isNodeLike)("parses authority host environment variable as expected", function () {
     process.env.AZURE_AUTHORITY_HOST = "http://totallyinsecure.lol";
-    assert.equal(getIdentityClientAuthorityHost({}), process.env.AZURE_AUTHORITY_HOST);
+    assert.equal(getAuthorityHost({}), process.env.AZURE_AUTHORITY_HOST);
     return;
   });
 

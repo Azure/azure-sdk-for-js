@@ -1,34 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets all IpGroups in a resource group.
- *
- * @summary Gets all IpGroups in a resource group.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/IpGroupsListByResourceGroup.json
- */
-
 import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function listByResourceGroupIPGroups(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subId";
-  const resourceGroupName =
-    process.env["NETWORK_RESOURCE_GROUP"] || "myResourceGroup";
+/**
+ * This sample demonstrates how to gets all IpGroups in a resource group.
+ *
+ * @summary gets all IpGroups in a resource group.
+ * x-ms-original-file: 2026-05-01/IpGroupsListByResourceGroup.json
+ */
+async function listByResourceGroupIpGroups(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
   const resArray = new Array();
-  for await (const item of client.ipGroups.listByResourceGroup(
-    resourceGroupName,
-  )) {
+  for await (const item of client.ipGroups.listByResourceGroup("myResourceGroup")) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 
 async function main(): Promise<void> {
-  await listByResourceGroupIPGroups();
+  await listByResourceGroupIpGroups();
 }
 
 main().catch(console.error);

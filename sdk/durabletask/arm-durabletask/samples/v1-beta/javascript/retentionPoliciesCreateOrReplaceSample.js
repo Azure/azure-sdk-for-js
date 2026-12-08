@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create or Update a Retention Policy
  *
  * @summary create or Update a Retention Policy
- * x-ms-original-file: 2025-04-01-preview/RetentionPolicies_CreateOrReplace_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-07-01-preview/RetentionPolicies_CreateOrReplace_MaximumSet_Gen.json
  */
 async function retentionPoliciesCreateOrReplaceMaximumSet() {
   const credential = new DefaultAzureCredential();

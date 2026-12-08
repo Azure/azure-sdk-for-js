@@ -1,27 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Retrieves the details of a VpnServerConfiguration.
- *
- * @summary Retrieves the details of a VpnServerConfiguration.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/VpnServerConfigurationGet.json
- */
-
 import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to retrieves the details of a VpnServerConfiguration.
+ *
+ * @summary retrieves the details of a VpnServerConfiguration.
+ * x-ms-original-file: 2026-05-01/VpnServerConfigurationGet.json
+ */
 async function vpnServerConfigurationGet(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const vpnServerConfigurationName = "vpnServerConfiguration1";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.vpnServerConfigurations.get(
-    resourceGroupName,
-    vpnServerConfigurationName,
-  );
+  const result = await client.vpnServerConfigurations.get("rg1", "vpnServerConfiguration1");
   console.log(result);
 }
 

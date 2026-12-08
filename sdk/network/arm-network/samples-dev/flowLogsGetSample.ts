@@ -1,29 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets a flow log resource by name.
- *
- * @summary Gets a flow log resource by name.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/NetworkWatcherFlowLogGet.json
- */
-
 import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to gets a flow log resource by name.
+ *
+ * @summary gets a flow log resource by name.
+ * x-ms-original-file: 2026-05-01/NetworkWatcherFlowLogGet.json
+ */
 async function getFlowLog(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const networkWatcherName = "nw1";
-  const flowLogName = "flowLog1";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.flowLogs.get(
-    resourceGroupName,
-    networkWatcherName,
-    flowLogName,
-  );
+  const result = await client.flowLogs.get("rg1", "nw1", "flowLog1");
   console.log(result);
 }
 

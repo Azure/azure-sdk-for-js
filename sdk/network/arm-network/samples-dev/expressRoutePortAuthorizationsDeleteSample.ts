@@ -1,30 +1,24 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Deletes the specified authorization from the specified express route port.
- *
- * @summary Deletes the specified authorization from the specified express route port.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/ExpressRoutePortAuthorizationDelete.json
- */
-
 import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to deletes the specified authorization from the specified express route port.
+ *
+ * @summary deletes the specified authorization from the specified express route port.
+ * x-ms-original-file: 2026-05-01/ExpressRoutePortAuthorizationDelete.json
+ */
 async function deleteExpressRoutePortAuthorization(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const expressRoutePortName = "expressRoutePortName";
-  const authorizationName = "authorizationName";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.expressRoutePortAuthorizations.beginDeleteAndWait(
-    resourceGroupName,
-    expressRoutePortName,
-    authorizationName,
+  await client.expressRoutePortAuthorizations.delete(
+    "rg1",
+    "expressRoutePortName",
+    "authorizationName",
   );
-  console.log(result);
 }
 
 async function main(): Promise<void> {

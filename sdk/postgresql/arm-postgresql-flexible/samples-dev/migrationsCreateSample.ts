@@ -1,290 +1,282 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Creates a new migration.
- *
- * @summary Creates a new migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_Create_Other_SourceTypes_Validate_Migrate.json
- */
-
-import {
-  MigrationResource,
-  PostgreSQLManagementFlexibleServerClient,
-} from "@azure/arm-postgresql-flexible";
+import { PostgreSQLManagementFlexibleServerClient } from "@azure/arm-postgresql-flexible";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function createMigrationWithOtherSourceTypesForValidateAndMigrate(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigration";
-  const parameters: MigrationResource = {
-    dbsToMigrate: ["db1", "db2", "db3", "db4"],
-    location: "westus",
-    migrationMode: "Offline",
-    migrationOption: "ValidateAndMigrate",
-    overwriteDbsInTarget: "True",
-    secretParameters: {
-      adminCredentials: {
-        sourceServerPassword: "xxxxxxxx",
-        targetServerPassword: "xxxxxxxx",
-      },
-    },
-    sourceDbServerResourceId: "testsource:5432@pguser",
-    sourceType: "OnPremises",
-    sslMode: "Prefer",
-  };
+/**
+ * This sample demonstrates how to creates a new migration.
+ *
+ * @summary creates a new migration.
+ * x-ms-original-file: 2026-10-01/MigrationsCreate.json
+ */
+async function createAMigration(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.create(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
-    parameters,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
+    {
+      location: "eastus",
+      dbsToMigrate: [
+        "exampledatabase1",
+        "exampledatabase2",
+        "exampledatabase3",
+        "exampledatabase4",
+      ],
+      migrationMode: "Offline",
+      overwriteDbsInTarget: "True",
+      secretParameters: {
+        adminCredentials: {
+          sourceServerPassword: "examplesourcepassword",
+          targetServerPassword: "exampletargetpassword",
+        },
+      },
+      sourceDbServerResourceId:
+        "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/exampleresourcegroup/providers/Microsoft.DBForPostgreSql/servers/examplesource",
+    },
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Creates a new migration.
+ * This sample demonstrates how to creates a new migration.
  *
- * @summary Creates a new migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_Create_Validate_Only.json
+ * @summary creates a new migration.
+ * x-ms-original-file: 2026-10-01/MigrationsCreateOtherSourceTypesValidateMigrate.json
  */
-async function createPreMigrationValidation(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigration";
-  const parameters: MigrationResource = {
-    dbsToMigrate: ["db1", "db2", "db3", "db4"],
-    location: "westus",
-    migrationMode: "Offline",
-    migrationOption: "Validate",
-    overwriteDbsInTarget: "True",
-    secretParameters: {
-      adminCredentials: {
-        sourceServerPassword: "xxxxxxxx",
-        targetServerPassword: "xxxxxxxx",
-      },
-    },
-    sourceDbServerResourceId:
-      "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/testrg/providers/Microsoft.DBForPostgreSql/servers/testsource",
-  };
+async function createAMigrationWithOtherSourceTypeForValidatingAndMigrating(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.create(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
-    parameters,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
+    {
+      location: "eastus",
+      dbsToMigrate: [
+        "exampledatabase1",
+        "exampledatabase2",
+        "exampledatabase3",
+        "exampledatabase4",
+      ],
+      migrationMode: "Offline",
+      migrationOption: "ValidateAndMigrate",
+      overwriteDbsInTarget: "True",
+      secretParameters: {
+        adminCredentials: {
+          sourceServerPassword: "examplesourcepassword",
+          targetServerPassword: "exampletargetpassword",
+        },
+      },
+      sourceDbServerResourceId: "examplesource:5432@exampleuser",
+      sourceType: "OnPremises",
+      sslMode: "Prefer",
+    },
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Creates a new migration.
+ * This sample demonstrates how to creates a new migration.
  *
- * @summary Creates a new migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_Create_With_Other_Users.json
+ * @summary creates a new migration.
+ * x-ms-original-file: 2026-10-01/MigrationsCreateValidateOnly.json
  */
-async function migrationsCreateByPassingUserNames(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigration";
-  const parameters: MigrationResource = {
-    dbsToMigrate: ["db1", "db2", "db3", "db4"],
-    location: "westus",
-    migrationMode: "Offline",
-    secretParameters: {
-      adminCredentials: {
-        sourceServerPassword: "xxxxxxxx",
-        targetServerPassword: "xxxxxxxx",
-      },
-      sourceServerUsername: "newadmin@testsource",
-      targetServerUsername: "targetadmin",
-    },
-    sourceDbServerResourceId:
-      "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/testrg/providers/Microsoft.DBForPostgreSql/servers/testsource",
-  };
+async function createAMigrationForValidatingOnly(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.create(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
-    parameters,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
+    {
+      location: "eastus",
+      dbsToMigrate: [
+        "exampledatabase1",
+        "exampledatabase2",
+        "exampledatabase3",
+        "exampledatabase4",
+      ],
+      migrationMode: "Offline",
+      migrationOption: "Validate",
+      overwriteDbsInTarget: "True",
+      secretParameters: {
+        adminCredentials: {
+          sourceServerPassword: "examplesourcepassword",
+          targetServerPassword: "exampletargetpassword",
+        },
+      },
+      sourceDbServerResourceId:
+        "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/exampleresourcegroup/providers/Microsoft.DBForPostgreSql/servers/examplesource",
+    },
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Creates a new migration.
+ * This sample demonstrates how to creates a new migration.
  *
- * @summary Creates a new migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_Create_With_FullyQualifiedDomainName.json
+ * @summary creates a new migration.
+ * x-ms-original-file: 2026-10-01/MigrationsCreateWithFullyQualifiedDomainName.json
  */
-async function migrationsCreateWithFullyQualifiedDomainName(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigration";
-  const parameters: MigrationResource = {
-    dbsToMigrate: ["db1", "db2", "db3", "db4"],
-    location: "westus",
-    migrationMode: "Offline",
-    overwriteDbsInTarget: "True",
-    secretParameters: {
-      adminCredentials: {
-        sourceServerPassword: "xxxxxxxx",
-        targetServerPassword: "xxxxxxxx",
-      },
-    },
-    sourceDbServerFullyQualifiedDomainName: "testsourcefqdn.example.com",
-    sourceDbServerResourceId:
-      "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/testrg/providers/Microsoft.DBForPostgreSql/servers/testsource",
-    targetDbServerFullyQualifiedDomainName: "test-target-fqdn.example.com",
-  };
+async function createAMigrationWithFullyQualifiedDomainNamesForSourceAndTargetServers(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.create(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
-    parameters,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
+    {
+      location: "eastus",
+      dbsToMigrate: [
+        "exampledatabase1",
+        "exampledatabase2",
+        "exampledatabase3",
+        "exampledatabase4",
+      ],
+      migrationMode: "Offline",
+      overwriteDbsInTarget: "True",
+      secretParameters: {
+        adminCredentials: { sourceServerPassword: "xxxxxxxx", targetServerPassword: "xxxxxxxx" },
+      },
+      sourceDbServerFullyQualifiedDomainName: "examplesource.contoso.com",
+      sourceDbServerResourceId:
+        "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/exampleresourcegroup/providers/Microsoft.DBForPostgreSql/servers/examplesource",
+      targetDbServerFullyQualifiedDomainName: "exampletarget.contoso.com",
+    },
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Creates a new migration.
+ * This sample demonstrates how to creates a new migration.
  *
- * @summary Creates a new migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_Create_With_PrivateEndpoint_Servers.json
+ * @summary creates a new migration.
+ * x-ms-original-file: 2026-10-01/MigrationsCreateWithOtherUsers.json
  */
-async function migrationsCreateWithPrivateEndpoint(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigration";
-  const parameters: MigrationResource = {
-    dbsToMigrate: ["db1", "db2", "db3", "db4"],
-    location: "westus",
-    migrationInstanceResourceId:
-      "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/testrg/providers/Microsoft.DBForPostgreSql/flexibleServers/testsourcemigration",
-    migrationMode: "Offline",
-    overwriteDbsInTarget: "True",
-    secretParameters: {
-      adminCredentials: {
-        sourceServerPassword: "xxxxxxxx",
-        targetServerPassword: "xxxxxxxx",
-      },
-    },
-    sourceDbServerResourceId:
-      "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/testrg/providers/Microsoft.DBForPostgreSql/servers/testsource",
-  };
+async function createAMigrationSpecifyingUserNames(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.create(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
-    parameters,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
+    {
+      location: "eastus",
+      dbsToMigrate: [
+        "exampledatabase1",
+        "exampledatabase2",
+        "exampledatabase3",
+        "exampledatabase4",
+      ],
+      migrationMode: "Offline",
+      secretParameters: {
+        adminCredentials: {
+          sourceServerPassword: "examplesourcepassword",
+          targetServerPassword: "exampletargetpassword",
+        },
+        sourceServerUsername: "newadmin@examplesource",
+        targetServerUsername: "targetadmin",
+      },
+      sourceDbServerResourceId:
+        "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/exampleresourcegroup/providers/Microsoft.DBForPostgreSql/servers/examplesource",
+    },
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Creates a new migration.
+ * This sample demonstrates how to creates a new migration.
  *
- * @summary Creates a new migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_Create_With_Roles.json
+ * @summary creates a new migration.
+ * x-ms-original-file: 2026-10-01/MigrationsCreateWithPrivateEndpointServers.json
  */
-async function migrationsCreateWithRoles(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigration";
-  const parameters: MigrationResource = {
-    dbsToMigrate: ["db1", "db2", "db3", "db4"],
-    location: "westus",
-    migrateRoles: "True",
-    migrationMode: "Offline",
-    overwriteDbsInTarget: "True",
-    secretParameters: {
-      adminCredentials: {
-        sourceServerPassword: "xxxxxxxx",
-        targetServerPassword: "xxxxxxxx",
-      },
-    },
-    sourceDbServerResourceId:
-      "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/testrg/providers/Microsoft.DBForPostgreSql/servers/testsource",
-  };
+async function createAMigrationWithPrivateEndpoint(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.create(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
-    parameters,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
+    {
+      location: "eastus",
+      dbsToMigrate: [
+        "exampledatabase1",
+        "exampledatabase2",
+        "exampledatabase3",
+        "exampledatabase4",
+      ],
+      migrationInstanceResourceId:
+        "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/exampleresourcegroup/providers/Microsoft.DBForPostgreSql/flexibleServers/examplesourcemigration",
+      migrationMode: "Offline",
+      overwriteDbsInTarget: "True",
+      secretParameters: {
+        adminCredentials: {
+          sourceServerPassword: "examplesourcepassword",
+          targetServerPassword: "exampletargetpassword",
+        },
+      },
+      sourceDbServerResourceId:
+        "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/exampleresourcegroup/providers/Microsoft.DBForPostgreSql/servers/examplesource",
+    },
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Creates a new migration.
+ * This sample demonstrates how to creates a new migration.
  *
- * @summary Creates a new migration.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/Migrations_Create.json
+ * @summary creates a new migration.
+ * x-ms-original-file: 2026-10-01/MigrationsCreateWithRoles.json
  */
-async function migrationsCreate(): Promise<void> {
-  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const targetDbServerName = "testtarget";
-  const migrationName = "testmigration";
-  const parameters: MigrationResource = {
-    dbsToMigrate: ["db1", "db2", "db3", "db4"],
-    location: "westus",
-    migrationMode: "Offline",
-    overwriteDbsInTarget: "True",
-    secretParameters: {
-      adminCredentials: {
-        sourceServerPassword: "xxxxxxxx",
-        targetServerPassword: "xxxxxxxx",
-      },
-    },
-    sourceDbServerResourceId:
-      "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/testrg/providers/Microsoft.DBForPostgreSql/servers/testsource",
-  };
+async function createAMigrationWithRoles(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const client = new PostgreSQLManagementFlexibleServerClient(credential);
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const result = await client.migrations.create(
-    subscriptionId,
-    resourceGroupName,
-    targetDbServerName,
-    migrationName,
-    parameters,
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplemigration",
+    {
+      location: "eastus",
+      dbsToMigrate: [
+        "exampledatabase1",
+        "exampledatabase2",
+        "exampledatabase3",
+        "exampledatabase4",
+      ],
+      migrateRoles: "True",
+      migrationMode: "Offline",
+      overwriteDbsInTarget: "True",
+      secretParameters: {
+        adminCredentials: {
+          sourceServerPassword: "examplesourcepassword",
+          targetServerPassword: "exampletargetpassword",
+        },
+      },
+      sourceDbServerResourceId:
+        "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/exampleresourcegroup/providers/Microsoft.DBForPostgreSql/servers/examplesource",
+    },
   );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await createMigrationWithOtherSourceTypesForValidateAndMigrate();
-  await createPreMigrationValidation();
-  await migrationsCreateByPassingUserNames();
-  await migrationsCreateWithFullyQualifiedDomainName();
-  await migrationsCreateWithPrivateEndpoint();
-  await migrationsCreateWithRoles();
-  await migrationsCreate();
+  await createAMigration();
+  await createAMigrationWithOtherSourceTypeForValidatingAndMigrating();
+  await createAMigrationForValidatingOnly();
+  await createAMigrationWithFullyQualifiedDomainNamesForSourceAndTargetServers();
+  await createAMigrationSpecifyingUserNames();
+  await createAMigrationWithPrivateEndpoint();
+  await createAMigrationWithRoles();
 }
 
 main().catch(console.error);

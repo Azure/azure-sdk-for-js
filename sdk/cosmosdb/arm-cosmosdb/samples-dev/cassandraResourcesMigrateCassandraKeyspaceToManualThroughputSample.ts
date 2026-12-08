@@ -1,35 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Migrate an Azure Cosmos DB Cassandra Keyspace from autoscale to manual throughput
- *
- * @summary Migrate an Azure Cosmos DB Cassandra Keyspace from autoscale to manual throughput
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBCassandraKeyspaceMigrateToManualThroughput.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbCassandraKeyspaceMigrateToManualThroughput(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const keyspaceName = "keyspaceName";
+/**
+ * This sample demonstrates how to migrate an Azure Cosmos DB Cassandra Keyspace from autoscale to manual throughput
+ *
+ * @summary migrate an Azure Cosmos DB Cassandra Keyspace from autoscale to manual throughput
+ * x-ms-original-file: 2026-07-15/CosmosDBCassandraKeyspaceMigrateToManualThroughput.json
+ */
+async function cosmosDBCassandraKeyspaceMigrateToManualThroughput(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result =
-    await client.cassandraResources.beginMigrateCassandraKeyspaceToManualThroughputAndWait(
-      resourceGroupName,
-      accountName,
-      keyspaceName,
-    );
+  const result = await client.cassandraResources.migrateCassandraKeyspaceToManualThroughput(
+    "rg1",
+    "ddb1",
+    "keyspaceName",
+  );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbCassandraKeyspaceMigrateToManualThroughput();
+  await cosmosDBCassandraKeyspaceMigrateToManualThroughput();
 }
 
 main().catch(console.error);

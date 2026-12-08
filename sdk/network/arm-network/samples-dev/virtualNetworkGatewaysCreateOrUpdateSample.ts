@@ -1,26 +1,28 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Creates or updates a virtual network gateway in the specified resource group.
- *
- * @summary Creates or updates a virtual network gateway in the specified resource group.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/VirtualNetworkGatewayUpdate.json
- */
-
-import type {
-  VirtualNetworkGateway} from "@azure/arm-network";
-import {
-  NetworkManagementClient,
-} from "@azure/arm-network";
+import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to creates or updates a virtual network gateway in the specified resource group.
+ *
+ * @summary creates or updates a virtual network gateway in the specified resource group.
+ * x-ms-original-file: 2026-05-01/VirtualNetworkGatewayUpdate.json
+ */
 async function updateVirtualNetworkGateway(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const virtualNetworkGatewayName = "vpngw";
-  const parameters: VirtualNetworkGateway = {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new NetworkManagementClient(credential, subscriptionId);
+  const result = await client.virtualNetworkGateways.createOrUpdate("rg1", "vpngw", {
+    identity: {
+      type: "UserAssigned",
+      userAssignedIdentities: {
+        "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identity1":
+          {},
+      },
+    },
+    location: "centralus",
     active: false,
     allowRemoteVnetTraffic: false,
     allowVirtualWanTraffic: false,
@@ -37,29 +39,26 @@ async function updateVirtualNetworkGateway(): Promise<void> {
         name: "gwipconfig1",
         privateIPAllocationMethod: "Dynamic",
         publicIPAddress: {
-          id: "/subscriptions/subid/resourceGroups/rg1/providers/Microsoft.Network/publicIPAddresses/gwpip",
+          id: "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/publicIPAddresses/gwpip",
         },
         subnet: {
-          id: "/subscriptions/subid/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworks/vnet1/subnets/GatewaySubnet",
+          id: "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworks/vnet1/subnets/GatewaySubnet",
         },
       },
     ],
-    location: "centralus",
     natRules: [
       {
-        name: "natRule1",
+        id: "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworkGateways/vpngw/natRules/natRule1",
         typePropertiesType: "Static",
         externalMappings: [{ addressSpace: "50.0.0.0/24" }],
-        id: "/subscriptions/subid/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworkGateways/vpngw/natRules/natRule1",
         internalMappings: [{ addressSpace: "10.10.0.0/24" }],
         ipConfigurationId: "",
         mode: "EgressSnat",
       },
       {
-        name: "natRule2",
+        id: "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworkGateways/vpngw/natRules/natRule2",
         typePropertiesType: "Static",
         externalMappings: [{ addressSpace: "30.0.0.0/24" }],
-        id: "/subscriptions/subid/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworkGateways/vpngw/natRules/natRule2",
         internalMappings: [{ addressSpace: "20.10.0.0/24" }],
         ipConfigurationId: "",
         mode: "IngressSnat",
@@ -79,32 +78,27 @@ async function updateVirtualNetworkGateway(): Promise<void> {
       vpnClientRootCertificates: [],
     },
     vpnType: "RouteBased",
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.virtualNetworkGateways.beginCreateOrUpdateAndWait(
-    resourceGroupName,
-    virtualNetworkGatewayName,
-    parameters,
-  );
+  });
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Creates or updates a virtual network gateway in the specified resource group.
+ * This sample demonstrates how to creates or updates a virtual network gateway in the specified resource group.
  *
- * @summary Creates or updates a virtual network gateway in the specified resource group.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/VirtualNetworkScalableGatewayUpdate.json
+ * @summary creates or updates a virtual network gateway in the specified resource group.
+ * x-ms-original-file: 2026-05-01/VirtualNetworkScalableGatewayUpdate.json
  */
 async function updateVirtualNetworkScalableGateway(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const virtualNetworkGatewayName = "ergw";
-  const parameters: VirtualNetworkGateway = {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new NetworkManagementClient(credential, subscriptionId);
+  const result = await client.virtualNetworkGateways.createOrUpdate("rg1", "ergw", {
+    location: "centralus",
     active: false,
+    adminState: "Enabled",
     allowRemoteVnetTraffic: false,
     allowVirtualWanTraffic: false,
-    bgpSettings: {},
+    autoScaleConfiguration: { bounds: { max: 3, min: 2 } },
     disableIPSecReplayProtection: false,
     enableBgp: false,
     enableBgpRouteTranslationForNat: false,
@@ -112,47 +106,20 @@ async function updateVirtualNetworkScalableGateway(): Promise<void> {
     ipConfigurations: [
       {
         name: "gwipconfig1",
-        privateIPAllocationMethod: "Static",
+        privateIPAllocationMethod: "Dynamic",
         publicIPAddress: {
-          id: "/subscriptions/subid/resourceGroups/rg1/providers/Microsoft.Network/publicIPAddresses/gwpip",
+          id: "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/publicIPAddresses/gwpip",
         },
         subnet: {
-          id: "/subscriptions/subid/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworks/vnet1/subnets/GatewaySubnet",
+          id: "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworks/vnet1/subnets/GatewaySubnet",
         },
       },
     ],
-    location: "centralus",
-    natRules: [
-      {
-        name: "natRule1",
-        typePropertiesType: "Static",
-        externalMappings: [{ addressSpace: "50.0.0.0/24" }],
-        id: "/subscriptions/subid/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworkGateways/ergw/natRules/natRule1",
-        internalMappings: [{ addressSpace: "10.10.0.0/24" }],
-        ipConfigurationId: "",
-        mode: "EgressSnat",
-      },
-      {
-        name: "natRule2",
-        typePropertiesType: "Static",
-        externalMappings: [{ addressSpace: "30.0.0.0/24" }],
-        id: "/subscriptions/subid/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworkGateways/ergw/natRules/natRule2",
-        internalMappings: [{ addressSpace: "20.10.0.0/24" }],
-        ipConfigurationId: "",
-        mode: "IngressSnat",
-      },
-    ],
+    natRules: [],
     sku: { name: "ErGwScale", tier: "ErGwScale" },
-    vpnClientConfiguration: {},
+    virtualNetworkGatewayPolicyGroups: [],
     vpnType: "PolicyBased",
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.virtualNetworkGateways.beginCreateOrUpdateAndWait(
-    resourceGroupName,
-    virtualNetworkGatewayName,
-    parameters,
-  );
+  });
   console.log(result);
 }
 

@@ -1,34 +1,24 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Deletes the notebook workspace for a Cosmos DB account.
- *
- * @summary Deletes the notebook workspace for a Cosmos DB account.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBNotebookWorkspaceDelete.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbNotebookWorkspaceDelete(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const notebookWorkspaceName = "default";
+/**
+ * This sample demonstrates how to deletes the notebook workspace for a Cosmos DB account.
+ *
+ * @summary deletes the notebook workspace for a Cosmos DB account.
+ * x-ms-original-file: 2026-07-15/CosmosDBNotebookWorkspaceDelete.json
+ */
+async function cosmosDBNotebookWorkspaceDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.notebookWorkspaces.beginDeleteAndWait(
-    resourceGroupName,
-    accountName,
-    notebookWorkspaceName,
-  );
-  console.log(result);
+  await client.notebookWorkspaces.delete("rg1", "ddb1", "default");
 }
 
 async function main(): Promise<void> {
-  await cosmosDbNotebookWorkspaceDelete();
+  await cosmosDBNotebookWorkspaceDelete();
 }
 
 main().catch(console.error);

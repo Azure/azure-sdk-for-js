@@ -1,6 +1,7 @@
 {
   "name": "set-default-authentication-mechanism",
   "version": "1.0.0",
+  "type": "module",
   "main": "index.js",
   "scripts": {},
   "keywords": [],
@@ -8,8 +9,8 @@
   "license": "ISC",
   "description": "",
   "devDependencies": {
-    "@azure/playwright": "beta",
+    "@azure/playwright": "^1.0.0",
     "@playwright/test": "latest",
-    "@types/node": "^20.14.6"
+    "@types/node": "^22.0.0"
   }
 }

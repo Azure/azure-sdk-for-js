@@ -1,38 +1,23 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Migrate the backups under a NetApp account to backup vault
- *
- * @summary Migrate the backups under a NetApp account to backup vault
- * x-ms-original-file: specification/netapp/resource-manager/Microsoft.NetApp/stable/2025-06-01/examples/BackupsUnderAccount_Migrate.json
- */
-
-import {
-  BackupsMigrationRequest,
-  NetAppManagementClient,
-} from "@azure/arm-netapp";
+import { NetAppManagementClient } from "@azure/arm-netapp";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to migrate the backups under a NetApp account to backup vault
+ *
+ * @summary migrate the backups under a NetApp account to backup vault
+ * x-ms-original-file: 2026-09-15-preview/BackupsUnderAccount_Migrate.json
+ */
 async function backupsUnderAccountMigrate(): Promise<void> {
-  const subscriptionId =
-    process.env["NETAPP_SUBSCRIPTION_ID"] ||
-    "00000000-0000-0000-0000-000000000000";
-  const resourceGroupName = process.env["NETAPP_RESOURCE_GROUP"] || "myRG";
-  const accountName = "account1";
-  const body: BackupsMigrationRequest = {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new NetAppManagementClient(credential, subscriptionId);
+  await client.backupsUnderAccount.migrateBackups("myRG", "account1", {
     backupVaultId:
       "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myRG/providers/Microsoft.NetApp/netAppAccounts/account1/backupVaults/backupVault1",
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new NetAppManagementClient(credential, subscriptionId);
-  const result = await client.backupsUnderAccount.beginMigrateBackupsAndWait(
-    resourceGroupName,
-    accountName,
-    body,
-  );
-  console.log(result);
+  });
 }
 
 async function main(): Promise<void> {

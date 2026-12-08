@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete a Task Hub
  *
  * @summary delete a Task Hub
- * x-ms-original-file: 2025-04-01-preview/TaskHubs_Delete.json
+ * x-ms-original-file: 2026-07-01-preview/TaskHubs_Delete.json
  */
 async function taskHubsDelete() {
   const credential = new DefaultAzureCredential();

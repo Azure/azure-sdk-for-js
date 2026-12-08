@@ -1,31 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to List all the firewall rules in a given server.
- *
- * @summary List all the firewall rules in a given server.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/FirewallRuleGet.json
- */
-
 import { PostgreSQLManagementFlexibleServerClient } from "@azure/arm-postgresql-flexible";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function firewallRuleList(): Promise<void> {
-  const subscriptionId =
-    process.env["POSTGRESQL_SUBSCRIPTION_ID"] || "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const serverName = "testserver";
-  const firewallRuleName = "rule1";
+/**
+ * This sample demonstrates how to gets information about a firewall rule in a server.
+ *
+ * @summary gets information about a firewall rule in a server.
+ * x-ms-original-file: 2026-10-01/FirewallRulesGet.json
+ */
+async function getInformationAboutAFirewallRuleInAServer(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
-  const result = await client.firewallRules.get(resourceGroupName, serverName, firewallRuleName);
+  const result = await client.firewallRules.get(
+    "exampleresourcegroup",
+    "exampleserver",
+    "examplefirewallrule",
+  );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await firewallRuleList();
+  await getInformationAboutAFirewallRuleInAServer();
 }
 
 main().catch(console.error);

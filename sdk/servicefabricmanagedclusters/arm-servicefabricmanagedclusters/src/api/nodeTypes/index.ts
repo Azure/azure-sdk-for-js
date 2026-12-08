@@ -8,6 +8,7 @@ export {
   startFaultSimulation,
   start,
   restart,
+  reimageAllDisks,
   reimage,
   redeploy,
   deleteNode,
@@ -18,13 +19,14 @@ export {
   createOrUpdate,
   get,
 } from "./operations.js";
-export {
+export type {
   NodeTypesListFaultSimulationOptionalParams,
   NodeTypesGetFaultSimulationOptionalParams,
   NodeTypesStopFaultSimulationOptionalParams,
   NodeTypesStartFaultSimulationOptionalParams,
   NodeTypesStartOptionalParams,
   NodeTypesRestartOptionalParams,
+  NodeTypesReimageAllDisksOptionalParams,
   NodeTypesReimageOptionalParams,
   NodeTypesRedeployOptionalParams,
   NodeTypesDeleteNodeOptionalParams,

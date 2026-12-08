@@ -4,13 +4,13 @@ These sample programs show how to use the TypeScript client libraries for @azure
 
 | **File Name**                                                                                                 | **Description**                                                                                                                                       |
 | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [operationsListSample.ts][operationslistsample]                                                               | list the operations for the provider x-ms-original-file: 2025-06-01-preview/Operation_List.json                                                       |
-| [storageDiscoveryWorkspacesCreateOrUpdateSample.ts][storagediscoveryworkspacescreateorupdatesample]           | create a StorageDiscoveryWorkspace x-ms-original-file: 2025-06-01-preview/StorageDiscoveryWorkspaces_CreateOrUpdate.json                              |
-| [storageDiscoveryWorkspacesDeleteSample.ts][storagediscoveryworkspacesdeletesample]                           | delete a StorageDiscoveryWorkspace x-ms-original-file: 2025-06-01-preview/StorageDiscoveryWorkspaces_Delete.json                                      |
-| [storageDiscoveryWorkspacesGetSample.ts][storagediscoveryworkspacesgetsample]                                 | get a StorageDiscoveryWorkspace x-ms-original-file: 2025-06-01-preview/StorageDiscoveryWorkspaces_Get.json                                            |
-| [storageDiscoveryWorkspacesListByResourceGroupSample.ts][storagediscoveryworkspaceslistbyresourcegroupsample] | list StorageDiscoveryWorkspace resources by resource group x-ms-original-file: 2025-06-01-preview/StorageDiscoveryWorkspaces_ListByResourceGroup.json |
-| [storageDiscoveryWorkspacesListBySubscriptionSample.ts][storagediscoveryworkspaceslistbysubscriptionsample]   | list StorageDiscoveryWorkspace resources by subscription ID x-ms-original-file: 2025-06-01-preview/StorageDiscoveryWorkspaces_ListBySubscription.json |
-| [storageDiscoveryWorkspacesUpdateSample.ts][storagediscoveryworkspacesupdatesample]                           | update a StorageDiscoveryWorkspace x-ms-original-file: 2025-06-01-preview/StorageDiscoveryWorkspaces_Update.json                                      |
+| [operationsListSample.ts][operationslistsample]                                                               | list the operations for the provider x-ms-original-file: 2026-10-01-preview/Operation_List.json                                                       |
+| [storageDiscoveryWorkspacesCreateOrUpdateSample.ts][storagediscoveryworkspacescreateorupdatesample]           | create a StorageDiscoveryWorkspace x-ms-original-file: 2026-10-01-preview/StorageDiscoveryWorkspaces_CreateOrUpdate.json                              |
+| [storageDiscoveryWorkspacesDeleteSample.ts][storagediscoveryworkspacesdeletesample]                           | delete a StorageDiscoveryWorkspace x-ms-original-file: 2026-10-01-preview/StorageDiscoveryWorkspaces_Delete.json                                      |
+| [storageDiscoveryWorkspacesGetSample.ts][storagediscoveryworkspacesgetsample]                                 | get a StorageDiscoveryWorkspace x-ms-original-file: 2026-10-01-preview/StorageDiscoveryWorkspaces_Get.json                                            |
+| [storageDiscoveryWorkspacesListByResourceGroupSample.ts][storagediscoveryworkspaceslistbyresourcegroupsample] | list StorageDiscoveryWorkspace resources by resource group x-ms-original-file: 2026-10-01-preview/StorageDiscoveryWorkspaces_ListByResourceGroup.json |
+| [storageDiscoveryWorkspacesListBySubscriptionSample.ts][storagediscoveryworkspaceslistbysubscriptionsample]   | list StorageDiscoveryWorkspace resources by subscription ID x-ms-original-file: 2026-10-01-preview/StorageDiscoveryWorkspaces_ListBySubscription.json |
+| [storageDiscoveryWorkspacesUpdateSample.ts][storagediscoveryworkspacesupdatesample]                           | update a StorageDiscoveryWorkspace x-ms-original-file: 2026-10-01-preview/StorageDiscoveryWorkspaces_Update.json                                      |
 
 ## Prerequisites
 
@@ -52,10 +52,10 @@ npm run build
 node dist/operationsListSample.js
 ```
 
-Alternatively, run a single sample with the correct environment variables set (setting up the `.env` file is not required if you do this), for example (cross-platform):
+Alternatively, run a single sample with the required environment variables set (setting up the `.env` file is not required if you do this), for example (cross-platform):
 
 ```bash
-npx dev-tool run vendored cross-env  node dist/operationsListSample.js
+node dist/operationsListSample.js
 ```
 
 ## Next Steps

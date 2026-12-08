@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create or update a Experiment resource.
  *
  * @summary create or update a Experiment resource.
- * x-ms-original-file: 2025-01-01/Experiments_CreateOrUpdate.json
+ * x-ms-original-file: 2026-11-01/Experiments_CreateOrUpdate.json
  */
 async function createOrUpdateAExperimentInAResourceGroup(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -19,6 +19,11 @@ async function createOrUpdateAExperimentInAResourceGroup(): Promise<void> {
     tags: { key7131: "ryohwcoiccwsnewjigfmijz", key2138: "fjaeecgnvqd" },
     location: "eastus2euap",
     properties: {
+      customerDataStorage: {
+        blobContainerName: "azurechaosstudioexperiments",
+        storageAccountResourceId:
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/exampleRG/providers/Microsoft.Storage/storageAccounts/exampleStorage",
+      },
       selectors: [
         {
           type: "List",

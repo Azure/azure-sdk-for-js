@@ -1,112 +1,100 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets the specified Azure Firewall.
- *
- * @summary Gets the specified Azure Firewall.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/AzureFirewallGet.json
- */
-
 import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to gets the specified Azure Firewall.
+ *
+ * @summary gets the specified Azure Firewall.
+ * x-ms-original-file: 2026-05-01/AzureFirewallGet.json
+ */
 async function getAzureFirewall(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const azureFirewallName = "azurefirewall";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.azureFirewalls.get(
-    resourceGroupName,
-    azureFirewallName,
-  );
+  const result = await client.azureFirewalls.get("rg1", "azurefirewall");
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Gets the specified Azure Firewall.
+ * This sample demonstrates how to gets the specified Azure Firewall.
  *
- * @summary Gets the specified Azure Firewall.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/AzureFirewallGetWithAdditionalProperties.json
+ * @summary gets the specified Azure Firewall.
+ * x-ms-original-file: 2026-05-01/AzureFirewallGetWithAdditionalProperties.json
  */
 async function getAzureFirewallWithAdditionalProperties(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const azureFirewallName = "azurefirewall";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.azureFirewalls.get(
-    resourceGroupName,
-    azureFirewallName,
-  );
+  const result = await client.azureFirewalls.get("rg1", "azurefirewall");
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Gets the specified Azure Firewall.
+ * This sample demonstrates how to gets the specified Azure Firewall.
  *
- * @summary Gets the specified Azure Firewall.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/AzureFirewallGetWithIpGroups.json
+ * @summary gets the specified Azure Firewall.
+ * x-ms-original-file: 2026-05-01/AzureFirewallGetWithAfcConfiguration.json
  */
-async function getAzureFirewallWithIPGroups(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const azureFirewallName = "azurefirewall";
+async function getAzureFirewallWithAFCControlPlane(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.azureFirewalls.get(
-    resourceGroupName,
-    azureFirewallName,
-  );
+  const result = await client.azureFirewalls.get("rg1", "azurefirewall");
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Gets the specified Azure Firewall.
+ * This sample demonstrates how to gets the specified Azure Firewall.
  *
- * @summary Gets the specified Azure Firewall.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/AzureFirewallGetWithZones.json
+ * @summary gets the specified Azure Firewall.
+ * x-ms-original-file: 2026-05-01/AzureFirewallGetWithIpGroups.json
  */
-async function getAzureFirewallWithZones(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const azureFirewallName = "azurefirewall";
+async function getAzureFirewallWithIpGroups(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.azureFirewalls.get(
-    resourceGroupName,
-    azureFirewallName,
-  );
+  const result = await client.azureFirewalls.get("rg1", "azurefirewall");
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Gets the specified Azure Firewall.
+ * This sample demonstrates how to gets the specified Azure Firewall.
  *
- * @summary Gets the specified Azure Firewall.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/AzureFirewallGetWithMgmtSubnet.json
+ * @summary gets the specified Azure Firewall.
+ * x-ms-original-file: 2026-05-01/AzureFirewallGetWithMgmtSubnet.json
  */
 async function getAzureFirewallWithManagementSubnet(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const azureFirewallName = "azurefirewall";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.azureFirewalls.get(
-    resourceGroupName,
-    azureFirewallName,
-  );
+  const result = await client.azureFirewalls.get("rg1", "azurefirewall");
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to gets the specified Azure Firewall.
+ *
+ * @summary gets the specified Azure Firewall.
+ * x-ms-original-file: 2026-05-01/AzureFirewallGetWithZones.json
+ */
+async function getAzureFirewallWithZones(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new NetworkManagementClient(credential, subscriptionId);
+  const result = await client.azureFirewalls.get("rg1", "azurefirewall");
   console.log(result);
 }
 
 async function main(): Promise<void> {
   await getAzureFirewall();
   await getAzureFirewallWithAdditionalProperties();
-  await getAzureFirewallWithIPGroups();
-  await getAzureFirewallWithZones();
+  await getAzureFirewallWithAFCControlPlane();
+  await getAzureFirewallWithIpGroups();
   await getAzureFirewallWithManagementSubnet();
+  await getAzureFirewallWithZones();
 }
 
 main().catch(console.error);

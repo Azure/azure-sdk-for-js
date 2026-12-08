@@ -1,36 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets the private link resources for SQL server.
- *
- * @summary Gets the private link resources for SQL server.
- * x-ms-original-file: specification/sql/resource-manager/Microsoft.Sql/preview/2020-11-01-preview/examples/PrivateLinkResourcesList.json
- */
-
 import { SqlManagementClient } from "@azure/arm-sql";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function getsPrivateLinkResourcesForSql(): Promise<void> {
-  const subscriptionId =
-    process.env["SQL_SUBSCRIPTION_ID"] || "00000000-1111-2222-3333-444444444444";
-  const resourceGroupName = process.env["SQL_RESOURCE_GROUP"] || "Default";
-  const serverName = "test-svr";
+/**
+ * This sample demonstrates how to gets the private link resources for SQL server.
+ *
+ * @summary gets the private link resources for SQL server.
+ * x-ms-original-file: 2026-08-01-preview/PrivateLinkResourcesList.json
+ */
+async function getsPrivateLinkResourcesForSQL(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new SqlManagementClient(credential, subscriptionId);
   const resArray = new Array();
-  for await (const item of client.privateLinkResources.listByServer(
-    resourceGroupName,
-    serverName,
-  )) {
+  for await (const item of client.privateLinkResources.listByServer("Default", "test-svr")) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 
 async function main(): Promise<void> {
-  await getsPrivateLinkResourcesForSql();
+  await getsPrivateLinkResourcesForSQL();
 }
 
 main().catch(console.error);

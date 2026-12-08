@@ -1,40 +1,39 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Get the current usage of a resource.
- *
- * @summary Get the current usage of a resource.
- * x-ms-original-file: specification/quota/resource-manager/Microsoft.Quota/stable/2025-03-01/examples/getComputeOneSkuUsages.json
- */
-
 import { AzureQuotaExtensionAPI } from "@azure/arm-quota";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to get the current usage of a resource.
+ *
+ * @summary get the current usage of a resource.
+ * x-ms-original-file: 2025-09-01/getComputeOneSkuUsages.json
+ */
 async function quotasUsagesRequestForCompute(): Promise<void> {
-  const resourceName = "standardNDSFamily";
-  const scope =
-    "subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Compute/locations/eastus";
   const credential = new DefaultAzureCredential();
   const client = new AzureQuotaExtensionAPI(credential);
-  const result = await client.usages.get(resourceName, scope);
+  const result = await client.usages.get(
+    "subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Compute/locations/eastus",
+    "standardNDSFamily",
+  );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Get the current usage of a resource.
+ * This sample demonstrates how to get the current usage of a resource.
  *
- * @summary Get the current usage of a resource.
- * x-ms-original-file: specification/quota/resource-manager/Microsoft.Quota/stable/2025-03-01/examples/getNetworkOneSkuUsages.json
+ * @summary get the current usage of a resource.
+ * x-ms-original-file: 2025-09-01/getNetworkOneSkuUsages.json
  */
 async function quotasUsagesRequestForNetwork(): Promise<void> {
-  const resourceName = "MinPublicIpInterNetworkPrefixLength";
-  const scope =
-    "subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Network/locations/eastus";
   const credential = new DefaultAzureCredential();
-  const client = new AzureQuotaExtensionAPI(credential);
-  const result = await client.usages.get(resourceName, scope);
+  const subscriptionId = "00000000-0000-0000-0000-00000000000";
+  const client = new AzureQuotaExtensionAPI(credential, subscriptionId);
+  const result = await client.usages.get(
+    "subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Network/locations/eastus",
+    "MinPublicIpInterNetworkPrefixLength",
+  );
   console.log(result);
 }
 

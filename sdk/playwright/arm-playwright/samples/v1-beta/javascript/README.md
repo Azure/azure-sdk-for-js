@@ -2,16 +2,20 @@
 
 These sample programs show how to use the JavaScript client libraries for @azure/arm-playwright in some common scenarios.
 
-| **File Name**                                                                                                           | **Description**                                                                                                                                                 |
-| ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [operationsListSample.js][operationslistsample]                                                                         | list the operations for the provider x-ms-original-file: 2025-07-01-preview/Operations_List.json                                                                |
-| [playwrightQuotasGetSample.js][playwrightquotasgetsample]                                                               | get subscription-level location-based Playwright quota resource by name. x-ms-original-file: 2025-07-01-preview/PlaywrightQuotas_Get.json                       |
-| [playwrightQuotasListBySubscriptionSample.js][playwrightquotaslistbysubscriptionsample]                                 | list Playwright quota resources for a given subscription Id. x-ms-original-file: 2025-07-01-preview/PlaywrightQuotas_ListBySubscription.json                    |
-| [playwrightWorkspaceQuotasGetSample.js][playwrightworkspacequotasgetsample]                                             | get Playwright workspace quota resource by name. x-ms-original-file: 2025-07-01-preview/PlaywrightWorkspaceQuotas_Get.json                                      |
-| [playwrightWorkspaceQuotasListByPlaywrightWorkspaceSample.js][playwrightworkspacequotaslistbyplaywrightworkspacesample] | list quota resources for a given Playwright workspace resource. x-ms-original-file: 2025-07-01-preview/PlaywrightWorkspaceQuotas_ListByPlaywrightWorkspace.json |
-| [playwrightWorkspacesCheckNameAvailabilitySample.js][playwrightworkspaceschecknameavailabilitysample]                   | implements global CheckNameAvailability operations x-ms-original-file: 2025-07-01-preview/PlaywrightWorkspaces_CheckNameAvailability.json                       |
-| [playwrightWorkspacesDeleteSample.js][playwrightworkspacesdeletesample]                                                 | delete a PlaywrightWorkspace x-ms-original-file: 2025-07-01-preview/PlaywrightWorkspaces_Delete.json                                                            |
-| [playwrightWorkspacesUpdateSample.js][playwrightworkspacesupdatesample]                                                 | update a PlaywrightWorkspace x-ms-original-file: 2025-07-01-preview/PlaywrightWorkspaces_Update.json                                                            |
+| **File Name**                                                                                                           | **Description**                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [operationsListSample.js][operationslistsample]                                                                         | list the operations for the provider x-ms-original-file: 2026-02-01-preview/Operations_List.json                                                        |
+| [playwrightQuotasGetSample.js][playwrightquotasgetsample]                                                               | gets a subscription-level location-based Playwright quota resource by name. x-ms-original-file: 2026-02-01-preview/PlaywrightQuotas_Get.json            |
+| [playwrightQuotasListBySubscriptionSample.js][playwrightquotaslistbysubscriptionsample]                                 | lists Playwright quota resources for a given subscription ID. x-ms-original-file: 2026-02-01-preview/PlaywrightQuotas_ListBySubscription.json           |
+| [playwrightWorkspaceQuotasGetSample.js][playwrightworkspacequotasgetsample]                                             | gets a Playwright workspace quota resource by name. x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaceQuotas_Get.json                           |
+| [playwrightWorkspaceQuotasListByPlaywrightWorkspaceSample.js][playwrightworkspacequotaslistbyplaywrightworkspacesample] | lists quota resources for a given Playwright workspace. x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaceQuotas_ListByPlaywrightWorkspace.json |
+| [playwrightWorkspacesCheckNameAvailabilitySample.js][playwrightworkspaceschecknameavailabilitysample]                   | checks if a Playwright workspace name is available globally. x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_CheckNameAvailability.json     |
+| [playwrightWorkspacesCreateOrUpdateSample.js][playwrightworkspacescreateorupdatesample]                                 | create a PlaywrightWorkspace x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_CreateOrUpdate.json                                            |
+| [playwrightWorkspacesDeleteSample.js][playwrightworkspacesdeletesample]                                                 | deletes a Playwright workspace resource asynchronously. x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_Delete.json                         |
+| [playwrightWorkspacesGetSample.js][playwrightworkspacesgetsample]                                                       | get a PlaywrightWorkspace x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_Get.json                                                          |
+| [playwrightWorkspacesListByResourceGroupSample.js][playwrightworkspaceslistbyresourcegroupsample]                       | list PlaywrightWorkspace resources by resource group x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_ListByResourceGroup.json               |
+| [playwrightWorkspacesListBySubscriptionSample.js][playwrightworkspaceslistbysubscriptionsample]                         | list PlaywrightWorkspace resources by subscription ID x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_ListBySubscription.json               |
+| [playwrightWorkspacesUpdateSample.js][playwrightworkspacesupdatesample]                                                 | updates a Playwright workspace resource synchronously. x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_Update.json                          |
 
 ## Prerequisites
 
@@ -41,10 +45,10 @@ npm install
 node operationsListSample.js
 ```
 
-Alternatively, run a single sample with the correct environment variables set (setting up the `.env` file is not required if you do this), for example (cross-platform):
+Alternatively, run a single sample with the required environment variables set (setting up the `.env` file is not required if you do this), for example (cross-platform):
 
 ```bash
-npx dev-tool run vendored cross-env  node operationsListSample.js
+node operationsListSample.js
 ```
 
 ## Next Steps
@@ -57,7 +61,11 @@ Take a look at our [API Documentation][apiref] for more information about the AP
 [playwrightworkspacequotasgetsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/playwright/arm-playwright/samples/v1-beta/javascript/playwrightWorkspaceQuotasGetSample.js
 [playwrightworkspacequotaslistbyplaywrightworkspacesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/playwright/arm-playwright/samples/v1-beta/javascript/playwrightWorkspaceQuotasListByPlaywrightWorkspaceSample.js
 [playwrightworkspaceschecknameavailabilitysample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/playwright/arm-playwright/samples/v1-beta/javascript/playwrightWorkspacesCheckNameAvailabilitySample.js
+[playwrightworkspacescreateorupdatesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/playwright/arm-playwright/samples/v1-beta/javascript/playwrightWorkspacesCreateOrUpdateSample.js
 [playwrightworkspacesdeletesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/playwright/arm-playwright/samples/v1-beta/javascript/playwrightWorkspacesDeleteSample.js
+[playwrightworkspacesgetsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/playwright/arm-playwright/samples/v1-beta/javascript/playwrightWorkspacesGetSample.js
+[playwrightworkspaceslistbyresourcegroupsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/playwright/arm-playwright/samples/v1-beta/javascript/playwrightWorkspacesListByResourceGroupSample.js
+[playwrightworkspaceslistbysubscriptionsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/playwright/arm-playwright/samples/v1-beta/javascript/playwrightWorkspacesListBySubscriptionSample.js
 [playwrightworkspacesupdatesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/playwright/arm-playwright/samples/v1-beta/javascript/playwrightWorkspacesUpdateSample.js
 [apiref]: https://learn.microsoft.com/javascript/api/@azure/arm-playwright?view=azure-node-preview
 [freesub]: https://azure.microsoft.com/free/

@@ -3,7 +3,7 @@
 import type { ClientContext } from "../ClientContext.js";
 import { Constants } from "../common/constants.js";
 import type { DiagnosticNodeInternal } from "../diagnostics/DiagnosticNodeInternal.js";
-import { PartitionKeyRangeCache } from "./partitionKeyRangeCache.js";
+import type { PartitionKeyRangeCache } from "./partitionKeyRangeCache.js";
 import { QueryRange } from "./QueryRange.js";
 
 /** @hidden */
@@ -14,7 +14,9 @@ export class SmartRoutingMapProvider {
   private partitionKeyRangeCache: PartitionKeyRangeCache;
 
   constructor(clientContext: ClientContext) {
-    this.partitionKeyRangeCache = new PartitionKeyRangeCache(clientContext);
+    // Reuse the client-wide partition key range cache so routing map lookups are served from
+    // cache across queries instead of re-fetching pkranges on every query.
+    this.partitionKeyRangeCache = clientContext.partitionKeyRangeCache;
   }
   private static _secondRangeIsAfterFirstRange(range1: QueryRange, range2: QueryRange): boolean {
     if (typeof range1.max === "undefined") {
@@ -59,7 +61,8 @@ export class SmartRoutingMapProvider {
 
   private static _subtractRange(r: QueryRange, partitionKeyRange: any): QueryRange {
     const left = this._stringMax(partitionKeyRange[PARITIONKEYRANGE.MaxExclusive], r.min);
-    const leftInclusive = this._stringCompare(left, r.min) === 0 ? r.isMinInclusive : false;
+    // The previous partition excludes its maximum, so the remaining range includes it.
+    const leftInclusive = this._stringCompare(left, r.min) === 0 ? r.isMinInclusive : true;
     return new QueryRange(left, r.max, leftInclusive, r.isMaxInclusive);
   }
 
@@ -73,6 +76,7 @@ export class SmartRoutingMapProvider {
     collectionLink: string,
     sortedRanges: QueryRange[],
     diagnosticNode: DiagnosticNodeInternal,
+    forceRefresh: boolean = false,
   ): Promise<any[]> {
     // validate if the list is non- overlapping and sorted                             TODO: any PartitionKeyRanges
     if (!SmartRoutingMapProvider._isSortedAndNonOverlapping(sortedRanges)) {
@@ -88,6 +92,7 @@ export class SmartRoutingMapProvider {
     const collectionRoutingMap = await this.partitionKeyRangeCache.onCollectionRoutingMap(
       collectionLink,
       diagnosticNode,
+      forceRefresh,
     );
 
     let index = 0;
@@ -141,10 +146,10 @@ export class SmartRoutingMapProvider {
       currentProvidedRange = sortedRanges[index];
 
       while (
-        SmartRoutingMapProvider._stringCompare(
-          currentProvidedRange.max,
-          lastKnownTargetRange.max,
-        ) <= 0
+        SmartRoutingMapProvider._stringCompare(currentProvidedRange.max, lastKnownTargetRange.max) <
+          0 ||
+        (currentProvidedRange.max === lastKnownTargetRange.max &&
+          !currentProvidedRange.isMaxInclusive)
       ) {
         // the current range is covered too.just move forward
         if (++index >= sortedRanges.length) {

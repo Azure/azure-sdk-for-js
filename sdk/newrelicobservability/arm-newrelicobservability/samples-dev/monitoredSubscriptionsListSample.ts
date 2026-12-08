@@ -1,29 +1,24 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to List the subscriptions currently being monitored by the NewRelic monitor resource.
- *
- * @summary List the subscriptions currently being monitored by the NewRelic monitor resource.
- * x-ms-original-file: specification/newrelic/resource-manager/NewRelic.Observability/stable/2024-01-01/examples/MonitoredSubscriptions_List.json
- */
-
 import { NewRelicObservability } from "@azure/arm-newrelicobservability";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to list MonitoredSubscriptionProperties resources by NewRelicMonitorResource
+ *
+ * @summary list MonitoredSubscriptionProperties resources by NewRelicMonitorResource
+ * x-ms-original-file: 2026-06-01/MonitoredSubscriptions_List.json
+ */
 async function monitorsGetMonitoredSubscriptions(): Promise<void> {
-  const subscriptionId =
-    process.env["NEWRELICOBSERVABILITY_SUBSCRIPTION_ID"] || "00000000-0000-0000-0000-000000000000";
-  const resourceGroupName =
-    process.env["NEWRELICOBSERVABILITY_RESOURCE_GROUP"] || "myResourceGroup";
-  const monitorName = "myMonitor";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NewRelicObservability(credential, subscriptionId);
   const resArray = new Array();
-  for await (const item of client.monitoredSubscriptions.list(resourceGroupName, monitorName)) {
+  for await (const item of client.monitoredSubscriptions.list("myResourceGroup", "myMonitor")) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 

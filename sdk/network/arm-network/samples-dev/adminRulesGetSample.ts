@@ -1,61 +1,45 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets a network manager security configuration admin rule.
- *
- * @summary Gets a network manager security configuration admin rule.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/NetworkManagerAdminRuleGet.json
- */
-
 import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to gets a network manager security configuration admin rule.
+ *
+ * @summary gets a network manager security configuration admin rule.
+ * x-ms-original-file: 2026-05-01/NetworkManagerAdminRuleGet.json
+ */
 async function getsSecurityAdminRule(): Promise<void> {
-  const subscriptionId =
-    process.env["NETWORK_SUBSCRIPTION_ID"] ||
-    "00000000-0000-0000-0000-000000000000";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const networkManagerName = "testNetworkManager";
-  const configurationName = "myTestSecurityConfig";
-  const ruleCollectionName = "testRuleCollection";
-  const ruleName = "SampleAdminRule";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
   const result = await client.adminRules.get(
-    resourceGroupName,
-    networkManagerName,
-    configurationName,
-    ruleCollectionName,
-    ruleName,
+    "rg1",
+    "testNetworkManager",
+    "myTestSecurityConfig",
+    "testRuleCollection",
+    "SampleAdminRule",
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Gets a network manager security configuration admin rule.
+ * This sample demonstrates how to gets a network manager security configuration admin rule.
  *
- * @summary Gets a network manager security configuration admin rule.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/NetworkManagerDefaultAdminRuleGet.json
+ * @summary gets a network manager security configuration admin rule.
+ * x-ms-original-file: 2026-05-01/NetworkManagerDefaultAdminRuleGet.json
  */
 async function getsSecurityDefaultAdminRule(): Promise<void> {
-  const subscriptionId =
-    process.env["NETWORK_SUBSCRIPTION_ID"] ||
-    "00000000-0000-0000-0000-000000000000";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const networkManagerName = "testNetworkManager";
-  const configurationName = "myTestSecurityConfig";
-  const ruleCollectionName = "testRuleCollection";
-  const ruleName = "SampleDefaultAdminRule";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
   const result = await client.adminRules.get(
-    resourceGroupName,
-    networkManagerName,
-    configurationName,
-    ruleCollectionName,
-    ruleName,
+    "rg1",
+    "testNetworkManager",
+    "myTestSecurityConfig",
+    "testRuleCollection",
+    "SampleDefaultAdminRule",
   );
   console.log(result);
 }

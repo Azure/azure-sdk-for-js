@@ -1,24 +1,40 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
-/* eslint-disable tsdoc/syntax */
 
-import fs from "fs";
-import nodePath from "path";
-import { DatasetUploadInternalOptions, AIProjectContext as Client } from "../index.js";
+import type { AIProjectContext as Client } from "../index.js";
 import {
-  _PagedDatasetVersion,
+  apiErrorResponseDeserializer,
   _pagedDatasetVersionDeserializer,
   datasetVersionUnionSerializer,
   datasetVersionUnionDeserializer,
+  pendingUploadRequestSerializer,
+  pendingUploadResponseDeserializer,
+  datasetCredentialDeserializer,
+  dataGenerationJobUnionDeserializer,
+  dataGenerationJobResultDeserializer,
+  _agentsPagedResultDataGenerationJobDeserializer,
+  dataGenerationJobInputsUnionSerializer,
+} from "../../models/models.js";
+import type {
+  _PagedDatasetVersion,
   DatasetVersionUnion,
   PendingUploadRequest,
-  pendingUploadRequestSerializer,
   PendingUploadResponse,
-  pendingUploadResponseDeserializer,
-  AssetCredentialResponse,
-  assetCredentialResponseDeserializer,
+  DatasetCredential,
+  DataGenerationJobUnion,
+  DataGenerationJobResult,
+  _AgentsPagedResultDataGenerationJob,
+  DataGenerationJobInputsUnion,
 } from "../../models/models.js";
-import {
+import type { PagedAsyncIterableIterator } from "@azure/core-paging";
+import { buildPagedAsyncIterator } from "../../static-helpers/pagingHelpers.js";
+import { expandUrlTemplate } from "../../static-helpers/urlTemplate.js";
+import type {
+  DatasetsDeleteGenerationJobOptionalParams,
+  DatasetsCancelGenerationJobOptionalParams,
+  DatasetsCreateGenerationJobOptionalParams,
+  DatasetsListGenerationJobsOptionalParams,
+  DatasetsGetGenerationJobOptionalParams,
   DatasetsGetCredentialsOptionalParams,
   DatasetsPendingUploadOptionalParams,
   DatasetsCreateOrUpdateOptionalParams,
@@ -27,18 +43,304 @@ import {
   DatasetsListOptionalParams,
   DatasetsListVersionsOptionalParams,
 } from "./options.js";
-import { expandUrlTemplate } from "../../static-helpers/urlTemplate.js";
-import {
-  PagedAsyncIterableIterator,
-  buildPagedAsyncIterator,
-} from "../../static-helpers/pagingHelpers.js";
-import {
-  StreamableMethod,
-  PathUncheckedResponse,
-  createRestError,
-  operationOptionsToRequestParameters,
-} from "@azure-rest/core-client";
-import { ContainerClient } from "@azure/storage-blob";
+import type { StreamableMethod, PathUncheckedResponse } from "@azure-rest/core-client";
+import { createRestError, operationOptionsToRequestParameters } from "@azure-rest/core-client";
+import type { JobPoller } from "../../static-helpers/pollingHelpers.js";
+import { getJobPoller } from "../../static-helpers/pollingHelpers.js";
+
+export function _deleteGenerationJobSend(
+  context: Client,
+  jobId: string,
+  options: DatasetsDeleteGenerationJobOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/data_generation_jobs/{jobId}{?api-version}",
+    {
+      jobId: jobId,
+      "api-version": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).delete({
+    ...operationOptionsToRequestParameters(options),
+    headers: {
+      "foundry-features": "DataGenerationJobs=V1Preview",
+      ...options.requestOptions?.headers,
+    },
+  });
+}
+
+export async function _deleteGenerationJobDeserialize(
+  result: PathUncheckedResponse,
+): Promise<void> {
+  const expectedStatuses = ["204"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return;
+}
+
+/** Removes the specified data generation job and its associated output. */
+export async function deleteGenerationJob(
+  context: Client,
+  jobId: string,
+  options: DatasetsDeleteGenerationJobOptionalParams = { requestOptions: {} },
+): Promise<void> {
+  const result = await _deleteGenerationJobSend(context, jobId, options);
+  return _deleteGenerationJobDeserialize(result);
+}
+
+export function _cancelGenerationJobSend(
+  context: Client,
+  jobId: string,
+  options: DatasetsCancelGenerationJobOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/data_generation_jobs/{jobId}:cancel{?api-version}",
+    {
+      jobId: jobId,
+      "api-version": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    headers: {
+      "foundry-features": "DataGenerationJobs=V1Preview",
+      accept: "application/json",
+      ...options.requestOptions?.headers,
+    },
+  });
+}
+
+export async function _cancelGenerationJobDeserialize(
+  result: PathUncheckedResponse,
+): Promise<DataGenerationJobUnion> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return dataGenerationJobUnionDeserializer(result.body);
+}
+
+/** Cancels the specified data generation job if it is still in progress. */
+export async function cancelGenerationJob(
+  context: Client,
+  jobId: string,
+  options: DatasetsCancelGenerationJobOptionalParams = { requestOptions: {} },
+): Promise<DataGenerationJobUnion> {
+  const result = await _cancelGenerationJobSend(context, jobId, options);
+  return _cancelGenerationJobDeserialize(result);
+}
+
+export function _createGenerationJobSend(
+  context: Client,
+  job: DataGenerationJobInputsUnion,
+  options: DatasetsCreateGenerationJobOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/data_generation_jobs{?api-version}",
+    {
+      "api-version": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    contentType: "application/json",
+    headers: {
+      "foundry-features": "DataGenerationJobs=V1Preview",
+      ...(options?.operationId !== undefined ? { "operation-id": options?.operationId } : {}),
+      accept: "application/json",
+      ...options.requestOptions?.headers,
+    },
+    body: dataGenerationJobInputsUnionSerializer(job),
+  });
+}
+
+export async function _createGenerationJobDeserialize(
+  result: PathUncheckedResponse,
+): Promise<DataGenerationJobResult> {
+  const expectedStatuses = ["201", "200", "202"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  if (result?.body?.result === undefined) {
+    throw createRestError(
+      `Expected a result in the response at position "result.body.result"`,
+      result,
+    );
+  }
+
+  return dataGenerationJobResultDeserializer(result.body.result);
+}
+
+/** Submits a new data generation job for asynchronous execution. */
+export function createGenerationJob(
+  context: Client,
+  job: DataGenerationJobInputsUnion,
+  options: DatasetsCreateGenerationJobOptionalParams = { requestOptions: {} },
+): JobPoller<DataGenerationJobResult> {
+  // CUSTOMIZATION: SDK-IMPROVEMENT: `getJobPoller` exposes the queued job id on the poller state.
+  return getJobPoller(context, _createGenerationJobDeserialize, ["201", "200", "202"], {
+    updateIntervalInMs: options?.updateIntervalInMs,
+    abortSignal: options?.abortSignal,
+    getInitialResponse: () => _createGenerationJobSend(context, job, options),
+    resourceLocationConfig: "operation-location",
+    apiVersion: context.apiVersion ?? "v1",
+    pollHeaders: {
+      ...options?.requestOptions?.headers,
+      "foundry-features": "DataGenerationJobs=V1Preview",
+    },
+  });
+}
+
+export function _listGenerationJobsSend(
+  context: Client,
+  options: DatasetsListGenerationJobsOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const requestParameters = operationOptionsToRequestParameters(options);
+  const path = expandUrlTemplate(
+    "/data_generation_jobs{?after,api-version,before,limit,order}",
+    {
+      limit: options?.limit,
+      order: options?.order,
+      after: options?.after,
+      before: options?.before,
+      "api-version": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).get({
+    ...requestParameters,
+    headers: {
+      "foundry-features": "DataGenerationJobs=V1Preview",
+      accept: "application/json",
+      ...requestParameters.headers,
+    },
+  });
+}
+
+export async function _listGenerationJobsDeserialize(
+  result: PathUncheckedResponse,
+): Promise<_AgentsPagedResultDataGenerationJob> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return _agentsPagedResultDataGenerationJobDeserializer(result.body);
+}
+
+/** Returns a list of data generation jobs. */
+export function listGenerationJobs(
+  context: Client,
+  options: DatasetsListGenerationJobsOptionalParams = { requestOptions: {} },
+): PagedAsyncIterableIterator<DataGenerationJobUnion> {
+  const requestParameters = operationOptionsToRequestParameters(options);
+  return buildPagedAsyncIterator(
+    context,
+    () => _listGenerationJobsSend(context, options),
+    _listGenerationJobsDeserialize,
+    ["200"],
+    {
+      itemName: "data",
+      apiVersion: context.apiVersion ?? "v1",
+      cursorFieldName: "last_id",
+      hasMoreFieldName: "has_more",
+      nextPageRequestOptions: {
+        ...requestParameters,
+        headers: {
+          "foundry-features": "DataGenerationJobs=V1Preview",
+          accept: "application/json",
+          ...requestParameters.headers,
+        },
+      },
+    },
+  );
+}
+
+export function _getGenerationJobSend(
+  context: Client,
+  jobId: string,
+  options: DatasetsGetGenerationJobOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/data_generation_jobs/{jobId}{?api-version}",
+    {
+      jobId: jobId,
+      "api-version": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).get({
+    ...operationOptionsToRequestParameters(options),
+    headers: {
+      "foundry-features": "DataGenerationJobs=V1Preview",
+      accept: "application/json",
+      ...options.requestOptions?.headers,
+    },
+  });
+}
+
+export async function _getGenerationJobDeserialize(
+  result: PathUncheckedResponse,
+): Promise<DataGenerationJobUnion> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return dataGenerationJobUnionDeserializer(result.body);
+}
+
+/** Retrieves the specified data generation job and its current status. */
+export async function getGenerationJob(
+  context: Client,
+  jobId: string,
+  options: DatasetsGetGenerationJobOptionalParams = { requestOptions: {} },
+): Promise<DataGenerationJobUnion> {
+  const result = await _getGenerationJobSend(context, jobId, options);
+  return _getGenerationJobDeserialize(result);
+}
 
 export function _getCredentialsSend(
   context: Client,
@@ -68,13 +370,13 @@ export function _getCredentialsSend(
 
 export async function _getCredentialsDeserialize(
   result: PathUncheckedResponse,
-): Promise<AssetCredentialResponse> {
+): Promise<DatasetCredential> {
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     throw createRestError(result);
   }
 
-  return assetCredentialResponseDeserializer(result.body);
+  return datasetCredentialDeserializer(result.body);
 }
 
 /** Get the SAS credential to access the storage account associated with a Dataset version. */
@@ -83,7 +385,7 @@ export async function getCredentials(
   name: string,
   version: string,
   options: DatasetsGetCredentialsOptionalParams = { requestOptions: {} },
-): Promise<AssetCredentialResponse> {
+): Promise<DatasetCredential> {
   const result = await _getCredentialsSend(context, name, version, options);
   return _getCredentialsDeserialize(result);
 }
@@ -138,196 +440,6 @@ export async function pendingUpload(
 ): Promise<PendingUploadResponse> {
   const result = await _pendingUploadSend(context, name, version, pendingUploadRequest, options);
   return _pendingUploadDeserialize(result);
-}
-
-// Internal helper method to create a new dataset and return a ContainerClient from azure-storage-blob package, to the dataset's blob storage.
-async function createDatasetAndGetItsContainer(
-  context: Client,
-  name: string,
-  version: string,
-  options?: DatasetUploadInternalOptions,
-): Promise<{ containerClient: ContainerClient; version: string }> {
-  const { connectionName, projectOptions = {} } = options || {};
-  // Start a pending upload to get the container URL with SAS token
-  const pendingUploadResponse = await pendingUpload(context, name, version, {
-    pendingUploadType: "BlobReference",
-    connectionName,
-  } as PendingUploadRequest);
-
-  const blobReference = pendingUploadResponse.blobReference;
-  // Validate the response
-  if (!blobReference) {
-    throw new Error("Blob reference for consumption is not present");
-  }
-
-  if (!blobReference.credential?.type) {
-    throw new Error("Credential type is not present");
-  }
-
-  if (blobReference.credential.type !== "SAS") {
-    throw new Error("Credential type is not SAS");
-  }
-
-  if (!blobReference.blobUri) {
-    throw new Error("Blob URI is not present or empty");
-  }
-
-  // Optional debug logging
-  console.debug(
-    `[createDatasetAndGetItsContainer] pendingUploadResponse.pendingUploadId = ${pendingUploadResponse.pendingUploadId}`,
-  );
-  console.debug(
-    `[createDatasetAndGetItsContainer] pendingUploadResponse.pendingUploadType = ${pendingUploadResponse.pendingUploadType}`,
-  );
-  console.debug(
-    `[createDatasetAndGetItsContainer] blobReference.blobUri = ${blobReference.blobUri}`,
-  );
-  console.debug(
-    `[createDatasetAndGetItsContainer] blobReference.storageAccountArmId = ${blobReference.storageAccountArmId}`,
-  );
-  console.debug(
-    `[createDatasetAndGetItsContainer] blobReference.credential.sasUri = ${blobReference.credential.sasUri}`,
-  );
-  console.debug(
-    `[createDatasetAndGetItsContainer] blobReference.credential.type = ${blobReference.credential.type}`,
-  );
-
-  // Create container client from the blob URI (which includes the SAS token)
-  const containerClient = new ContainerClient(blobReference.credential.sasUri);
-
-  const pipeline = containerClient["storageClientContext"].pipeline;
-  for (const { policy } of projectOptions.additionalPolicies ?? []) {
-    pipeline.addPolicy(policy, { afterPhase: "Sign" });
-  }
-
-  return {
-    containerClient,
-    version,
-  };
-}
-
-export async function uploadFile(
-  context: Client,
-  name: string,
-  version: string,
-  filePath: string,
-  options?: DatasetUploadInternalOptions,
-): Promise<DatasetVersionUnion> {
-  // if file does not exist
-
-  const fileExists = fs.existsSync(filePath);
-  if (!fileExists) {
-    throw new Error(`File does not exist at path: ${filePath}`);
-  }
-  // Check if the file is a directory
-  const isDirectory = fs.lstatSync(filePath).isDirectory();
-  if (isDirectory) {
-    throw new Error(`The provided file is actually a folder. Use method uploadFolder instead`);
-  }
-
-  const { containerClient, version: outputVersion } = await createDatasetAndGetItsContainer(
-    context,
-    name,
-    version,
-    options,
-  );
-  // file name as blob name
-  const blobName = nodePath.basename(filePath);
-  const blockBlobClient = containerClient.getBlockBlobClient(blobName);
-  await blockBlobClient.uploadStream(fs.createReadStream(filePath));
-
-  const datasetVersion = await createOrUpdate(context, name, outputVersion, {
-    name: name,
-    version: outputVersion,
-    type: "uri_file",
-    dataUri: blockBlobClient.url,
-  });
-  return datasetVersion;
-}
-
-export async function uploadFolder(
-  context: Client,
-  name: string,
-  version: string,
-  folderPath: string,
-  options?: DatasetUploadInternalOptions,
-): Promise<DatasetVersionUnion> {
-  // Check if the folder exists
-  const folderExists = fs.existsSync(folderPath);
-  if (!folderExists) {
-    throw new Error(`Folder does not exist at path: ${folderPath}`);
-  }
-  // Check if the folder is a file
-  const isFile = fs.lstatSync(folderPath).isFile();
-  if (isFile) {
-    throw new Error(`The provided path is actually a file. Use method uploadFile instead`);
-  }
-
-  const { containerClient, version: outputVersion } = await createDatasetAndGetItsContainer(
-    context,
-    name,
-    version,
-    options,
-  );
-
-  // Helper function to recursively get all files in a directory
-  async function getAllFiles(dir: string, fileList: string[] = []): Promise<string[]> {
-    const files = await fs.promises.readdir(dir);
-
-    for (const file of files) {
-      const filePath = `${dir}/${file}`;
-      const stat = await fs.promises.lstat(filePath);
-
-      if (stat.isDirectory()) {
-        await getAllFiles(filePath, fileList);
-      } else {
-        fileList.push(filePath);
-      }
-    }
-
-    return fileList;
-  }
-
-  // Get all files in the folder
-  const allFiles = await getAllFiles(folderPath);
-  let filteredFiles = allFiles;
-  if (options?.filePattern) {
-    filteredFiles = allFiles.filter((file) => options.filePattern?.test(file));
-  }
-
-  if (filteredFiles.length === 0) {
-    throw new Error("The provided folder is empty.");
-  }
-
-  // Upload each file to blob storage while maintaining relative paths
-  for (const filePath of filteredFiles) {
-    // Create blob name as relative path from the base folder
-    const relativePath = nodePath.relative(folderPath, filePath).split(nodePath.sep).join("/");
-
-    console.debug(
-      `[uploadFolderAndCreate] Start uploading file '${filePath}' as blob '${relativePath}'`,
-    );
-
-    // Get a block blob client for the relative path
-    const blobClient = containerClient.getBlockBlobClient(relativePath);
-
-    // Upload the file using a readable stream for better performance
-    const fileStream = fs.createReadStream(filePath);
-    await blobClient.uploadStream(fileStream);
-    console.debug(
-      `[uploadFolderAndCreate] Done uploading file '${filePath}' as blob '${relativePath}'`,
-    );
-  }
-
-  // Create dataset version that references this folder
-  const datasetVersion = await createOrUpdate(context, name, outputVersion, {
-    name: name,
-    version: outputVersion,
-    type: "uri_folder",
-    dataUri: containerClient.url,
-  });
-
-  return datasetVersion;
 }
 
 export function _createOrUpdateSend(
@@ -399,13 +511,7 @@ export function _$deleteSend(
       allowReserved: options?.requestOptions?.skipUrlEncoding,
     },
   );
-  return context.path(path).delete({
-    ...operationOptionsToRequestParameters(options),
-    headers: {
-      accept: "application/json",
-      ...options.requestOptions?.headers,
-    },
-  });
+  return context.path(path).delete({ ...operationOptionsToRequestParameters(options) });
 }
 
 export async function _$deleteDeserialize(result: PathUncheckedResponse): Promise<void> {
@@ -417,12 +523,7 @@ export async function _$deleteDeserialize(result: PathUncheckedResponse): Promis
   return;
 }
 
-/** Delete the specific version of the DatasetVersion */
-/**
- *  @fixme delete is a reserved word that cannot be used as an operation name.
- *         Please add @clientName("clientName") or @clientName("<JS-Specific-Name>", "javascript")
- *         to the operation to override the generated name.
- */
+/** Delete the specific version of the DatasetVersion. The service returns 204 No Content if the DatasetVersion was deleted successfully or if the DatasetVersion does not exist. */
 export async function $delete(
   context: Client,
   name: string,
@@ -468,7 +569,7 @@ export async function _getDeserialize(result: PathUncheckedResponse): Promise<Da
   return datasetVersionUnionDeserializer(result.body);
 }
 
-/** Get the specific version of the DatasetVersion */
+/** Get the specific version of the DatasetVersion. The service returns 404 Not Found error if the DatasetVersion does not exist. */
 export async function get(
   context: Client,
   name: string,
@@ -522,7 +623,7 @@ export function list(
     () => _listSend(context, options),
     _listDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink" },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion },
   );
 }
 
@@ -572,6 +673,6 @@ export function listVersions(
     () => _listVersionsSend(context, name, options),
     _listVersionsDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink" },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion },
   );
 }

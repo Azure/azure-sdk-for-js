@@ -10,8 +10,10 @@ import {
   ContainerSASPermissions,
   generateBlobSASQueryParameters,
   SASProtocol,
+  StorageResponseFormat,
   StorageSharedKeyCredential,
 } from "../src/index.js";
+import { buffer } from "node:stream/consumers";
 import { describe, it } from "vitest";
 
 describe("snippets", () => {
@@ -151,6 +153,27 @@ describe("snippets", () => {
     // @ts-preserve-whitespace
     let i = 1;
     const blobs = containerClient.listBlobsFlat();
+    for await (const blob of blobs) {
+      console.log(`Blob ${i++}: ${blob.name}`);
+    }
+  });
+
+  it("ReadmeSampleListBlobs_ApacheArrow", async () => {
+    const account = "<account>";
+    const blobServiceClient = new BlobServiceClient(
+      `https://${account}.blob.core.windows.net`,
+      new DefaultAzureCredential(),
+    );
+    // @ts-preserve-whitespace
+    const containerName = "<container name>";
+    const containerClient = blobServiceClient.getContainerClient(containerName);
+    // @ts-preserve-whitespace
+    // Request the listing as Apache Arrow. The service falls back to XML for accounts
+    // that don't support Apache Arrow; the parsed blob items are identical either way.
+    let i = 1;
+    const blobs = containerClient.listBlobsFlat({
+      responseFormat: StorageResponseFormat.Arrow,
+    });
     for await (const blob of blobs) {
       console.log(`Blob ${i++}: ${blob.name}`);
     }
@@ -376,23 +399,49 @@ describe("snippets", () => {
     // In Node.js, get downloaded data by accessing downloadBlockBlobResponse.readableStreamBody
     const downloadBlockBlobResponse = await blobClient.download();
     if (downloadBlockBlobResponse.readableStreamBody) {
-      const downloaded = await streamToString(downloadBlockBlobResponse.readableStreamBody);
-      console.log(`Downloaded blob content: ${downloaded}`);
+      // Download the raw bytes of the blob. Use `text` from "node:stream/consumers"
+      // instead if you want to read the content as a string directly.
+      const downloaded = await buffer(downloadBlockBlobResponse.readableStreamBody);
+      console.log(`Downloaded blob content: ${downloaded.toString()}`);
     }
+  });
+
+  it("ReadmeSampleSessionAuthentication", async () => {
+    const account = "<account>";
     // @ts-preserve-whitespace
-    async function streamToString(stream: NodeJS.ReadableStream): Promise<string> {
-      const result = await new Promise<Buffer<ArrayBuffer>>((resolve, reject) => {
-        const chunks: Buffer[] = [];
-        stream.on("data", (data) => {
-          chunks.push(Buffer.isBuffer(data) ? data : Buffer.from(data));
-        });
-        stream.on("end", () => {
-          resolve(Buffer.concat(chunks));
-        });
-        stream.on("error", reject);
-      });
-      return result.toString();
+    // Session token authentication is only available in the Node.js runtime. In browsers and
+    // React Native these options are ignored and requests keep using a bearer token.
+    const blobServiceClient = new BlobServiceClient(
+      `https://${account}.blob.core.windows.net`,
+      new DefaultAzureCredential(),
+      { sessionOptions: { mode: "enabled" } },
+    );
+    // @ts-preserve-whitespace
+    // Only the download below is signed with a container-scoped session token. Container and
+    // service operations continue to use a bearer token.
+    const containerClient = blobServiceClient.getContainerClient("<container name>");
+    const blobClient = containerClient.getBlobClient("<blob name>");
+    const downloadBlockBlobResponse = await blobClient.download();
+    if (downloadBlockBlobResponse.readableStreamBody) {
+      const downloaded = await buffer(downloadBlockBlobResponse.readableStreamBody);
+      console.log(`Downloaded blob content: ${downloaded.toString()}`);
     }
+  });
+
+  it("ReadmeSampleLayoutAwareRouting", async () => {
+    const account = "<account>";
+    const blobServiceClient = new BlobServiceClient(
+      `https://${account}.blob.core.windows.net`,
+      new DefaultAzureCredential(),
+    );
+    const containerClient = blobServiceClient.getContainerClient("<container name>");
+    const blobClient = containerClient.getBlobClient("<blob name>");
+    // @ts-preserve-whitespace
+    // Routing is off by default. Opt in to read blocks from the endpoints that hold them.
+    const downloaded = await blobClient.downloadToBuffer(0, undefined, {
+      layoutAwareRouting: "enabled",
+    });
+    console.log(`Downloaded ${downloaded.length} bytes`);
   });
 
   it("ReadmeSampleDownloadBlob_Browser", async () => {
@@ -714,22 +763,10 @@ describe("snippets", () => {
     // Query and convert a blob to a string
     const queryBlockBlobResponse = await blockBlobClient.query("select from BlobStorage");
     if (queryBlockBlobResponse.readableStreamBody) {
-      const downloadedBuffer = await streamToBuffer(queryBlockBlobResponse.readableStreamBody);
-      const downloaded = downloadedBuffer.toString();
-      console.log(`Query blob content: ${downloaded}`);
-    }
-    // @ts-preserve-whitespace
-    async function streamToBuffer(readableStream: NodeJS.ReadableStream): Promise<Buffer> {
-      return new Promise((resolve, reject) => {
-        const chunks: Buffer[] = [];
-        readableStream.on("data", (data) => {
-          chunks.push(data instanceof Buffer ? data : Buffer.from(data));
-        });
-        readableStream.on("end", () => {
-          resolve(Buffer.concat(chunks));
-        });
-        readableStream.on("error", reject);
-      });
+      // Read the response bytes. Use `text` from "node:stream/consumers" instead
+      // if you want the response as a string directly.
+      const downloadedBuffer = await buffer(queryBlockBlobResponse.readableStreamBody);
+      console.log(`Query blob content: ${downloadedBuffer.toString()}`);
     }
   });
 

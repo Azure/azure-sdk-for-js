@@ -1,17 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to list all the firewall rules in a given mongo cluster.
- *
- * @summary list all the firewall rules in a given mongo cluster.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_FirewallRuleList.json
- */
-
 import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
 import { DefaultAzureCredential } from "@azure/identity";
 
-async function listTheFirewallRulesOnAMongoClusterResource(): Promise<void> {
+/**
+ * This sample demonstrates how to list all the firewall rules in a given DocumentDB cluster.
+ *
+ * @summary list all the firewall rules in a given DocumentDB cluster.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_FirewallRuleList.json
+ */
+async function listTheFirewallRulesOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -24,7 +23,7 @@ async function listTheFirewallRulesOnAMongoClusterResource(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  await listTheFirewallRulesOnAMongoClusterResource();
+  await listTheFirewallRulesOnADocumentDBClusterResource();
 }
 
 main().catch(console.error);

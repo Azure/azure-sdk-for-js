@@ -1,30 +1,24 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Starts a server.
- *
- * @summary Starts a server.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/ServerStart.json
- */
-
 import { PostgreSQLManagementFlexibleServerClient } from "@azure/arm-postgresql-flexible";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function serverStart(): Promise<void> {
-  const subscriptionId =
-    process.env["POSTGRESQL_SUBSCRIPTION_ID"] || "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const serverName = "testserver";
+/**
+ * This sample demonstrates how to starts a stopped server.
+ *
+ * @summary starts a stopped server.
+ * x-ms-original-file: 2026-10-01/ServersStart.json
+ */
+async function startAStoppedServer(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
-  const result = await client.servers.beginStartAndWait(resourceGroupName, serverName);
-  console.log(result);
+  await client.servers.start("exampleresourcegroup", "exampleserver");
 }
 
 async function main(): Promise<void> {
-  await serverStart();
+  await startAStoppedServer();
 }
 
 main().catch(console.error);

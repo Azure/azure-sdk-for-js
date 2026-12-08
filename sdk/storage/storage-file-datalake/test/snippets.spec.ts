@@ -10,6 +10,7 @@ import {
   SASProtocol,
   StorageSharedKeyCredential,
 } from "../src/index.js";
+import { buffer } from "node:stream/consumers";
 import { describe, it } from "vitest";
 
 describe("snippets", () => {
@@ -383,22 +384,10 @@ describe("snippets", () => {
     // In Node.js, get downloaded data by accessing downloadResponse.readableStreamBody
     const downloadResponse = await fileClient.read();
     if (downloadResponse.readableStreamBody) {
-      const downloaded = await streamToBuffer(downloadResponse.readableStreamBody);
+      // Download the raw bytes of the file. Use `text` from "node:stream/consumers"
+      // instead if you want to read the content as a string directly.
+      const downloaded = await buffer(downloadResponse.readableStreamBody);
       console.log("Downloaded file content:", downloaded.toString());
-    }
-    // @ts-preserve-whitespace
-    // [Node.js only] A helper method used to read a Node.js readable stream into a Buffer.
-    async function streamToBuffer(readableStream: NodeJS.ReadableStream): Promise<Buffer> {
-      return new Promise((resolve, reject) => {
-        const chunks: Buffer[] = [];
-        readableStream.on("data", (data) => {
-          chunks.push(data instanceof Buffer ? data : Buffer.from(data));
-        });
-        readableStream.on("end", () => {
-          resolve(Buffer.concat(chunks));
-        });
-        readableStream.on("error", reject);
-      });
     }
   });
 
@@ -424,6 +413,44 @@ describe("snippets", () => {
     }
   });
 
+  it("ReadmeSampleSessionAuthentication", async () => {
+    const account = "<account>";
+    // @ts-preserve-whitespace
+    // Session token authentication is only available in the Node.js runtime. In browsers and
+    // React Native these options are ignored and requests keep using a bearer token.
+    const datalakeServiceClient = new DataLakeServiceClient(
+      `https://${account}.dfs.core.windows.net`,
+      new DefaultAzureCredential(),
+      { sessionOptions: { mode: "enabled" } },
+    );
+    // @ts-preserve-whitespace
+    // A session can only sign file-download requests: `read`, `readToBuffer`, and `readToFile`.
+    // Every other Data Lake operation uses a bearer token.
+    const fileSystemClient = datalakeServiceClient.getFileSystemClient("<file system name>");
+    const fileClient = fileSystemClient.getFileClient("<file name>");
+    const downloadResponse = await fileClient.read();
+    if (downloadResponse.readableStreamBody) {
+      const downloaded = await buffer(downloadResponse.readableStreamBody);
+      console.log("Downloaded file content:", downloaded.toString());
+    }
+  });
+
+  it("ReadmeSampleLayoutAwareRouting", async () => {
+    const account = "<account>";
+    const datalakeServiceClient = new DataLakeServiceClient(
+      `https://${account}.dfs.core.windows.net`,
+      new DefaultAzureCredential(),
+    );
+    const fileSystemClient = datalakeServiceClient.getFileSystemClient("<file system name>");
+    const fileClient = fileSystemClient.getFileClient("<file name>");
+    // @ts-preserve-whitespace
+    // Routing is off by default. Opt in to read chunks from the endpoints that hold them.
+    const downloaded = await fileClient.readToBuffer(0, undefined, {
+      layoutAwareRouting: "enabled",
+    });
+    console.log(`Downloaded ${downloaded.length} bytes`);
+  });
+
   it("ReadmeSampleQueryFile_Node", async () => {
     const account = "<account>";
     const sas = "<sas token>";
@@ -439,22 +466,10 @@ describe("snippets", () => {
     // Query and convert a file to a string
     const queryResponse = await fileClient.query("select * from BlobStorage");
     if (queryResponse.readableStreamBody) {
-      const responseBuffer = await streamToBuffer(queryResponse.readableStreamBody);
-      const downloaded = responseBuffer.toString();
-      console.log(`Query file content: ${downloaded}`);
-    }
-    // @ts-preserve-whitespace
-    async function streamToBuffer(readableStream: NodeJS.ReadableStream): Promise<Buffer> {
-      return new Promise((resolve, reject) => {
-        const chunks: Buffer[] = [];
-        readableStream.on("data", (data) => {
-          chunks.push(data instanceof Buffer ? data : Buffer.from(data));
-        });
-        readableStream.on("end", () => {
-          resolve(Buffer.concat(chunks));
-        });
-        readableStream.on("error", reject);
-      });
+      // Read the response bytes. Use `text` from "node:stream/consumers" instead
+      // if you want the response as a string directly.
+      const responseBuffer = await buffer(queryResponse.readableStreamBody);
+      console.log(`Query file content: ${responseBuffer.toString()}`);
     }
   });
 

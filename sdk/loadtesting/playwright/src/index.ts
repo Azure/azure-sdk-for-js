@@ -12,20 +12,22 @@ import type {
   OsType,
   AuthenticationType,
   BrowserConnectOptions,
+  BrowserSessionSourceTypeValue,
   EndpointOptions,
   PlaywrightServiceAdditionalOptions,
 } from "./common/types.js";
-import { getServiceConfig, getConnectOptions } from "./core/playwrightService.js";
+import { createAzurePlaywrightConfig, getConnectOptions } from "./core/playwrightService.js";
 
 export {
-  getServiceConfig,
+  createAzurePlaywrightConfig,
   getConnectOptions,
   ServiceOS,
   ServiceAuth,
   ServiceEnvironmentVariable,
-  OsType,
-  AuthenticationType,
-  BrowserConnectOptions,
-  EndpointOptions,
-  PlaywrightServiceAdditionalOptions,
+  type OsType,
+  type AuthenticationType,
+  type BrowserConnectOptions,
+  type BrowserSessionSourceTypeValue,
+  type EndpointOptions,
+  type PlaywrightServiceAdditionalOptions,
 };

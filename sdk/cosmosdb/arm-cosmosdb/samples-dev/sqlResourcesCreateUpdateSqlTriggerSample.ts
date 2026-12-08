@@ -1,51 +1,40 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Create or update an Azure Cosmos DB SQL trigger
- *
- * @summary Create or update an Azure Cosmos DB SQL trigger
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBSqlTriggerCreateUpdate.json
- */
-
-import {
-  SqlTriggerCreateUpdateParameters,
-  CosmosDBManagementClient,
-} from "@azure/arm-cosmosdb";
+import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbSqlTriggerCreateUpdate(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const databaseName = "databaseName";
-  const containerName = "containerName";
-  const triggerName = "triggerName";
-  const createUpdateSqlTriggerParameters: SqlTriggerCreateUpdateParameters = {
-    options: {},
-    resource: {
-      body: "body",
-      id: "triggerName",
-      triggerOperation: "triggerOperation",
-      triggerType: "triggerType",
-    },
-  };
+/**
+ * This sample demonstrates how to create or update an Azure Cosmos DB SQL trigger
+ *
+ * @summary create or update an Azure Cosmos DB SQL trigger
+ * x-ms-original-file: 2026-07-15/CosmosDBSqlTriggerCreateUpdate.json
+ */
+async function cosmosDBSqlTriggerCreateUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.sqlResources.beginCreateUpdateSqlTriggerAndWait(
-    resourceGroupName,
-    accountName,
-    databaseName,
-    containerName,
-    triggerName,
-    createUpdateSqlTriggerParameters,
+  const result = await client.sqlResources.createUpdateSqlTrigger(
+    "rg1",
+    "ddb1",
+    "databaseName",
+    "containerName",
+    "triggerName",
+    {
+      resource: {
+        id: "triggerName",
+        body: "body",
+        triggerType: "triggerType",
+        triggerOperation: "triggerOperation",
+      },
+      options: {},
+    },
   );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbSqlTriggerCreateUpdate();
+  await cosmosDBSqlTriggerCreateUpdate();
 }
 
 main().catch(console.error);

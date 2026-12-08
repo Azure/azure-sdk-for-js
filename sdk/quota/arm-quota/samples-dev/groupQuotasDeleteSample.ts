@@ -1,27 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Deletes the GroupQuotas for the name passed. All the remaining shareQuota in the GroupQuotas will be lost.
- *
- * @summary Deletes the GroupQuotas for the name passed. All the remaining shareQuota in the GroupQuotas will be lost.
- * x-ms-original-file: specification/quota/resource-manager/Microsoft.Quota/stable/2025-03-01/examples/GroupQuotas/DeleteGroupQuotas.json
- */
-
 import { AzureQuotaExtensionAPI } from "@azure/arm-quota";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to deletes the GroupQuotas for the name passed. All the remaining shareQuota in the GroupQuotas will be lost.
+ *
+ * @summary deletes the GroupQuotas for the name passed. All the remaining shareQuota in the GroupQuotas will be lost.
+ * x-ms-original-file: 2025-09-01/GroupQuotas/DeleteGroupQuotas.json
+ */
 async function groupQuotasDeleteRequestForCompute(): Promise<void> {
-  const managementGroupId = "E7EC67B3-7657-4966-BFFC-41EFD36BAA09";
-  const groupQuotaName = "groupquota1";
   const credential = new DefaultAzureCredential();
-  const client = new AzureQuotaExtensionAPI(credential);
-  const result = await client.groupQuotas.beginDeleteAndWait(
-    managementGroupId,
-    groupQuotaName,
-  );
-  console.log(result);
+  const subscriptionId = "00000000-0000-0000-0000-00000000000";
+  const client = new AzureQuotaExtensionAPI(credential, subscriptionId);
+  await client.groupQuotas.delete("E7EC67B3-7657-4966-BFFC-41EFD36BAA09", "groupquota1");
 }
 
 async function main(): Promise<void> {

@@ -5,10 +5,10 @@ const { ChaosManagementClient } = require("@azure/arm-chaos");
 const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
- * This sample demonstrates how to the operation to update an experiment.
+ * This sample demonstrates how to update an experiment.
  *
- * @summary the operation to update an experiment.
- * x-ms-original-file: 2025-01-01/Experiments_Update.json
+ * @summary update an experiment.
+ * x-ms-original-file: 2026-11-01/Experiments_Update.json
  */
 async function updateAnExperimentInAResourceGroup() {
   const credential = new DefaultAzureCredential();

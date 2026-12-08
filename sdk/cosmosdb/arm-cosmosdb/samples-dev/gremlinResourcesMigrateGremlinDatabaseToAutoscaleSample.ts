@@ -1,35 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Migrate an Azure Cosmos DB Gremlin database from manual throughput to autoscale
- *
- * @summary Migrate an Azure Cosmos DB Gremlin database from manual throughput to autoscale
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBGremlinDatabaseMigrateToAutoscale.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbGremlinDatabaseMigrateToAutoscale(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const databaseName = "databaseName";
+/**
+ * This sample demonstrates how to migrate an Azure Cosmos DB Gremlin database from manual throughput to autoscale
+ *
+ * @summary migrate an Azure Cosmos DB Gremlin database from manual throughput to autoscale
+ * x-ms-original-file: 2026-07-15/CosmosDBGremlinDatabaseMigrateToAutoscale.json
+ */
+async function cosmosDBGremlinDatabaseMigrateToAutoscale(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result =
-    await client.gremlinResources.beginMigrateGremlinDatabaseToAutoscaleAndWait(
-      resourceGroupName,
-      accountName,
-      databaseName,
-    );
+  const result = await client.gremlinResources.migrateGremlinDatabaseToAutoscale(
+    "rg1",
+    "ddb1",
+    "databaseName",
+  );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbGremlinDatabaseMigrateToAutoscale();
+  await cosmosDBGremlinDatabaseMigrateToAutoscale();
 }
 
 main().catch(console.error);

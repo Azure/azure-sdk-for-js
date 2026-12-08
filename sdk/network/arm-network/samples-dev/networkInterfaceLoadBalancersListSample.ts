@@ -1,30 +1,24 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to List all load balancers in a network interface.
- *
- * @summary List all load balancers in a network interface.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/NetworkInterfaceLoadBalancerList.json
- */
-
 import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to list all load balancers in a network interface.
+ *
+ * @summary list all load balancers in a network interface.
+ * x-ms-original-file: 2026-05-01/NetworkInterfaceLoadBalancerList.json
+ */
 async function networkInterfaceLoadBalancerList(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "testrg";
-  const networkInterfaceName = "nic1";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
   const resArray = new Array();
-  for await (const item of client.networkInterfaceLoadBalancers.list(
-    resourceGroupName,
-    networkInterfaceName,
-  )) {
+  for await (const item of client.networkInterfaceLoadBalancers.list("testrg", "nic1")) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 

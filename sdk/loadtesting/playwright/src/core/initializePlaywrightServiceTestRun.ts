@@ -2,23 +2,21 @@
 // Licensed under the MIT License.
 
 import type { FullConfig } from "@playwright/test";
-import { PlaywrightServiceApiCall } from "../utils/playwrightServiceApicall.js";
+import { PlaywrightServiceClient } from "../utils/PlaywrightServiceClient.js";
 import { PlaywrightServiceConfig } from "../common/playwrightServiceConfig.js";
 import { getTestRunConfig } from "../utils/utils.js";
 import { CIInfoProvider } from "../utils/cIInfoProvider.js";
 
 /**
- * Initializes the Playwright service by setting up authentication and creating a test run.
+ * Initializes the Playwright workspaces by setting up authentication and creating a test run.
  *
  * @param config - The full Playwright configuration
  * @returns Promise that resolves when service initialization is complete
  */
 export async function initializePlaywrightServiceTestRun(config: FullConfig): Promise<void> {
-  const playwrightServiceApiClient = new PlaywrightServiceApiCall();
-
-  const ciConfigInfo = CIInfoProvider.getCIInfo();
-
+  const playwrightServiceApiClient = new PlaywrightServiceClient();
   const playwrightServiceConfig = PlaywrightServiceConfig.instance;
+  const ciConfigInfo = CIInfoProvider.getCIInfo();
 
   const testRunCreatePayload = {
     displayName:
@@ -29,6 +27,5 @@ export async function initializePlaywrightServiceTestRun(config: FullConfig): Pr
     ciConfig: ciConfigInfo,
   };
 
-  // Create/update test run in the service
-  await playwrightServiceApiClient.patchTestRunAPI(testRunCreatePayload);
+  await playwrightServiceApiClient.createOrUpdateTestRun(testRunCreatePayload);
 }

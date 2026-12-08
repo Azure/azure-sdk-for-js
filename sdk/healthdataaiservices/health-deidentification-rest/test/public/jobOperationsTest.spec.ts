@@ -1,11 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import {
-  createRecordedDeidentificationClient,
-  createRecorder,
-  getTestEnvironment,
-} from "./utils/recordedClient.js";
+import { createRecordedDeidentificationClient, createRecorder } from "./utils/recordedClient.js";
 import { assert, beforeEach, afterEach, it, describe } from "vitest";
 import type { DeidentificationClient } from "../../src/clientDefinitions.js";
 import { createTestCredential } from "@azure-tools/test-credential";
@@ -15,8 +11,9 @@ import type {
   DeidentificationDocumentDetailsOutput,
 } from "../../src/outputModels.js";
 import type { Recorder } from "@azure-tools/test-recorder";
-import { env, isPlaybackMode, isRecordMode } from "@azure-tools/test-recorder";
+import { env, isPlaybackMode } from "@azure-tools/test-recorder";
 import type { ErrorResponse } from "@azure-rest/core-client";
+import { delay } from "@azure/core-util";
 import { getLongRunningPoller } from "../../src/pollingHelper.js";
 import { paginate } from "../../src/paginateHelper.js";
 import { isUnexpected } from "../../src/isUnexpected.js";
@@ -27,25 +24,26 @@ const testPollingOptions = {
 
 const TEST_TIMEOUT_MS: number = 200000;
 const NUMBER_OF_DOCUMENTS = 3;
-
-const generateJobName = (testName?: string): string => {
-  let jobName = "js-sdk-job-" + Date.now();
-  if (isPlaybackMode() || isRecordMode()) {
-    jobName = `js-job-recorded-${testName}`;
-  }
-  return jobName;
-};
-
 const OUTPUT_FOLDER = "_output";
+const INPUT_PREFIX = "example_patient_1";
+const TERMINAL_JOB_STATUSES = ["Succeeded", "Failed", "Canceled"];
+// Bounds the wait for a newly created job to appear in list results to roughly 30 seconds.
+const LIST_VISIBILITY_MAX_ATTEMPTS = 6;
+const LIST_VISIBILITY_RETRY_DELAY_MS = isPlaybackMode() ? 0 : 5000;
+let jobName: string;
+
+function getErrorCode(body: unknown): string | undefined {
+  return (body as ErrorResponse | undefined)?.error?.code;
+}
 
 describe("Batch", () => {
   let recorder: Recorder;
   let client: DeidentificationClient;
   let storageAccountLocation: string;
-  const environment = getTestEnvironment();
 
   beforeEach(async (context) => {
     recorder = await createRecorder(context);
+    jobName = recorder.variable("jobName", "js-sdk-job-" + Date.now());
     storageAccountLocation = env["HEALTHDATAAISERVICES_STORAGE_ACCOUNT_LOCATION"] as string;
     const credential = createTestCredential();
     client = await createRecordedDeidentificationClient(recorder, credential);
@@ -59,14 +57,11 @@ describe("Batch", () => {
   it(
     "CreateJob returns expected",
     async function () {
-      const jobName = generateJobName(`001-${environment}`);
-      const inputPrefix = "example_patient_1";
-
       const job: DeidentificationJob = {
         operation: "Surrogate",
         sourceLocation: {
           location: storageAccountLocation,
-          prefix: inputPrefix,
+          prefix: INPUT_PREFIX,
           extensions: ["*"],
         },
         targetLocation: {
@@ -79,7 +74,7 @@ describe("Batch", () => {
       const jobOutput = await client.path("/jobs/{name}", jobName).put({ body: job });
 
       if (isUnexpected(jobOutput)) {
-        console.log(jobOutput["body"]);
+        console.log(JSON.stringify(jobOutput.body));
         throw new Error("Unexpected job result");
       }
 
@@ -88,7 +83,7 @@ describe("Batch", () => {
       assert.isNotNull(jobOutput.body.createdAt, "Job should have createdAt");
       assert.isNotNull(jobOutput.body.lastUpdatedAt, "Job should have lastUpdatedAt");
       assert.isUndefined(jobOutput.body.startedAt, "Job should not have startedAt");
-      assert.equal("NotStarted", jobOutput.body.status, "Job status should be NotStarted");
+      assert.equal(jobOutput.body.status, "NotStarted", "Job status should be NotStarted");
       assert.isUndefined(jobOutput.body.error, "Job should not have error");
       assert.isUndefined(
         jobOutput.body.customizations?.redactionFormat,
@@ -96,7 +91,7 @@ describe("Batch", () => {
       );
       assert.isUndefined(jobOutput.body.summary, "Job should not have summary");
       assert.equal(
-        inputPrefix,
+        INPUT_PREFIX,
         jobOutput.body.sourceLocation.prefix,
         "Job sourceLocation prefix should match",
       );
@@ -120,14 +115,11 @@ describe("Batch", () => {
   it(
     "CreateThenList returns expected",
     async function () {
-      const jobName = generateJobName(`002-${environment}`);
-      const inputPrefix = "example_patient_1";
-
       const job: DeidentificationJob = {
         operation: "Surrogate",
         sourceLocation: {
           location: storageAccountLocation,
-          prefix: inputPrefix,
+          prefix: INPUT_PREFIX,
           extensions: ["*"],
         },
         targetLocation: {
@@ -142,28 +134,49 @@ describe("Batch", () => {
       await poller.poll();
       assert.equal(poller.getOperationState().status, "running");
 
-      // Test list jobs with pagination
-      const jobs = await client.path("/jobs").get({ queryParameters: { maxpagesize: 2 } });
-      const items = [];
-      const iter = paginate(client, jobs);
-      for await (const item of iter) {
-        items.push(item);
+      // Test list jobs with pagination. A newly created job can briefly be missing from list
+      // results (eventual visibility across service instances), so re-list for a bounded time.
+      let foundJob: DeidentificationJobOutput | undefined;
+      for (let attempt = 1; attempt <= LIST_VISIBILITY_MAX_ATTEMPTS; attempt++) {
+        const jobs = await client.path("/jobs").get({ queryParameters: { maxpagesize: 2 } });
+        const items = [];
+        const iter = paginate(client, jobs);
+        for await (const item of iter) {
+          items.push(item);
+        }
+        foundJob = (items as DeidentificationJobOutput[]).find((j) => j.name === jobName);
+        if (foundJob !== undefined || attempt === LIST_VISIBILITY_MAX_ATTEMPTS) {
+          break;
+        }
+        await delay(LIST_VISIBILITY_RETRY_DELAY_MS);
       }
-      const foundJob = (items as DeidentificationJobOutput[]).find((j) => j.name === jobName);
 
       assert.isTrue(foundJob !== undefined, "Job should be found");
-      assert.isNotNull(foundJob!.createdAt, "Job should have createdAt");
-      assert.isNotNull(foundJob!.lastUpdatedAt, "Job should have lastUpdatedAt");
-      assert.isNotNull(foundJob!.startedAt, "Job should have startedAt");
-      assert.equal("NotStarted", foundJob!.status, "Job status should be NotStarted");
+      assert.isString(foundJob!.createdAt, "Job should have createdAt");
+      assert.isString(foundJob!.lastUpdatedAt, "Job should have lastUpdatedAt");
+      // The job may begin processing, or even finish while list visibility is retried, before it is
+      // listed, so it can be NotStarted, Running, or Succeeded, and a summary (with in-progress
+      // counts) can appear as soon as processing begins.
+      assert.include(
+        ["NotStarted", "Running", "Succeeded"],
+        foundJob!.status,
+        "Job status should be NotStarted, Running, or Succeeded",
+      );
       assert.isUndefined(foundJob!.error, "Job should not have error");
       assert.isUndefined(
         foundJob!.customizations?.redactionFormat,
         "Job should not have redactionFormat",
       );
-      assert.isUndefined(foundJob!.summary, "Job should not have summary");
+      if (foundJob!.summary !== undefined) {
+        const { successful, failed, canceled, total } = foundJob!.summary;
+        assert.isAtMost(
+          successful + failed + canceled,
+          total,
+          "Job summary completed counts should not exceed total",
+        );
+      }
       assert.equal(
-        inputPrefix,
+        INPUT_PREFIX,
         foundJob!.sourceLocation.prefix,
         "Job sourceLocation prefix should match",
       );
@@ -187,14 +200,11 @@ describe("Batch", () => {
   it(
     "JobE2E wait until success",
     async function () {
-      const jobName = generateJobName(`003-${environment}`);
-      const inputPrefix = "example_patient_1";
-
       const job: DeidentificationJob = {
         operation: "Surrogate",
         sourceLocation: {
           location: storageAccountLocation,
-          prefix: inputPrefix,
+          prefix: INPUT_PREFIX,
           extensions: ["*"],
         },
         targetLocation: {
@@ -275,14 +285,11 @@ describe("Batch", () => {
   it(
     "JobE2E cancel job then delete it deletes job",
     async function () {
-      const jobName = generateJobName(`004-${environment}`);
-      const inputPrefix = "example_patient_1";
-
       const job: DeidentificationJob = {
         operation: "Surrogate",
         sourceLocation: {
           location: storageAccountLocation,
-          prefix: inputPrefix,
+          prefix: INPUT_PREFIX,
           extensions: ["*"],
         },
         targetLocation: {
@@ -298,16 +305,49 @@ describe("Batch", () => {
       assert.equal(poller.getOperationState().status, "running", "Job should be running");
 
       const cancelledJob = await client.path("/jobs/{name}:cancel", jobName).post();
-      assert.equal(cancelledJob.status, "200", "Job should be canceled");
+      if (isUnexpected(cancelledJob)) {
+        // The service rejects cancel with 400 JobStatusMismatch when the job already reached a
+        // terminal state; any other cancel error is a real failure.
+        const cancelErrorCode = getErrorCode(cancelledJob.body);
+        if (cancelledJob.status !== "400" || cancelErrorCode !== "JobStatusMismatch") {
+          throw new Error(
+            `Cancel failed unexpectedly (status ${cancelledJob.status}, code ${cancelErrorCode})`,
+          );
+        }
+        const currentJob = await client.path("/jobs/{name}", jobName).get();
+        if (isUnexpected(currentJob)) {
+          throw new Error(
+            `Cancel failed (status ${cancelledJob.status}, code ${cancelErrorCode}) ` +
+              `and job could not be retrieved (status ${currentJob.status}, code ${getErrorCode(currentJob.body)})`,
+          );
+        }
+        assert.include(
+          TERMINAL_JOB_STATUSES,
+          currentJob.body.status,
+          `Cancel failed (status ${cancelledJob.status}, code ${cancelErrorCode}) ` +
+            `so job should already be in a terminal state; job status ${currentJob.body.status}`,
+        );
+      } else {
+        assert.equal(cancelledJob.body.status, "Canceled", "Job status should be Canceled");
+      }
 
-      const cancelledJobOutput = cancelledJob.body as DeidentificationJobOutput;
-      assert.equal("Canceled", cancelledJobOutput.status, "Job status should be Canceled");
-
-      const deleteRequest = await client.path("/jobs/{name}", jobName).delete();
-      assert.equal(deleteRequest.status, "204", "Job should be deleted");
+      const deleteResponse = await client.path("/jobs/{name}", jobName).delete();
+      assert.equal(
+        deleteResponse.status,
+        "204",
+        `Job should be deleted; status ${deleteResponse.status}, ` +
+          `code ${getErrorCode(deleteResponse.body)}`,
+      );
 
       const deletedJob = await client.path("/jobs/{name}", jobName).get();
-      assert.equal(deletedJob.status, "404", "Job should not be found");
+      assert.equal(
+        deletedJob.status,
+        "404",
+        `Job should not be found after delete; status ${deletedJob.status}, ` +
+          (isUnexpected(deletedJob)
+            ? `code ${getErrorCode(deletedJob.body)}`
+            : `job status ${deletedJob.body.status}`),
+      );
     },
     TEST_TIMEOUT_MS,
   );
@@ -315,15 +355,13 @@ describe("Batch", () => {
   it(
     "JobE2E cannot access storage create job returns 404",
     async function () {
-      const jobName = generateJobName(`005-${environment}`);
-      const inputPrefix = "example_patient_1";
       const badStorageAccountLocation = "FAKE_STORAGE_ACCOUNT";
 
       const job: DeidentificationJob = {
         operation: "Surrogate",
         sourceLocation: {
           location: badStorageAccountLocation,
-          prefix: inputPrefix,
+          prefix: INPUT_PREFIX,
           extensions: ["*"],
         },
         targetLocation: { location: badStorageAccountLocation, prefix: OUTPUT_FOLDER },
@@ -340,7 +378,7 @@ describe("Batch", () => {
       assert.equal(createdJob.status, "404", "Job should not be found");
       const createdJobOutput = createdJob.body as ErrorResponse;
       assert.isNotNull(createdJobOutput.error, "Job should have error");
-      assert.equal("JobNotFound", createdJobOutput.error.code, "Error code should be JobNotFound");
+      assert.equal(createdJobOutput.error.code, "JobNotFound", "Error code should be JobNotFound");
       assert.isTrue(
         createdJobOutput.error!.message.length > 10,
         "Error message should be descriptive",

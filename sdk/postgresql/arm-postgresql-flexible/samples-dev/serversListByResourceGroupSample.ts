@@ -1,32 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to List all the servers in a given resource group.
- *
- * @summary List all the servers in a given resource group.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/ServerListByResourceGroup.json
- */
-
 import { PostgreSQLManagementFlexibleServerClient } from "@azure/arm-postgresql-flexible";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function serverListByResourceGroup(): Promise<void> {
-  const subscriptionId =
-    process.env["POSTGRESQL_SUBSCRIPTION_ID"] || "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrgn";
+/**
+ * This sample demonstrates how to lists all servers in a resource group.
+ *
+ * @summary lists all servers in a resource group.
+ * x-ms-original-file: 2026-10-01/ServersListByResourceGroup.json
+ */
+async function listAllServersInAResourceGroup(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
   const resArray = new Array();
-  for await (const item of client.servers.listByResourceGroup(resourceGroupName)) {
+  for await (const item of client.servers.listByResourceGroup("exampleresourcegroup")) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 
 async function main(): Promise<void> {
-  await serverListByResourceGroup();
+  await listAllServersInAResourceGroup();
 }
 
 main().catch(console.error);

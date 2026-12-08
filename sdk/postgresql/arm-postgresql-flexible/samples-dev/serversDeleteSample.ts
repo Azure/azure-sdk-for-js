@@ -1,30 +1,24 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Deletes a server.
- *
- * @summary Deletes a server.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/ServerDelete.json
- */
-
 import { PostgreSQLManagementFlexibleServerClient } from "@azure/arm-postgresql-flexible";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function serverDelete(): Promise<void> {
-  const subscriptionId =
-    process.env["POSTGRESQL_SUBSCRIPTION_ID"] || "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const serverName = "testserver";
+/**
+ * This sample demonstrates how to deletes or drops an existing server.
+ *
+ * @summary deletes or drops an existing server.
+ * x-ms-original-file: 2026-10-01/ServersDelete.json
+ */
+async function deleteOrDropAnExistingServer(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
-  const result = await client.servers.beginDeleteAndWait(resourceGroupName, serverName);
-  console.log(result);
+  await client.servers.delete("exampleresourcegroup", "exampleserver");
 }
 
 async function main(): Promise<void> {
-  await serverDelete();
+  await deleteOrDropAnExistingServer();
 }
 
 main().catch(console.error);

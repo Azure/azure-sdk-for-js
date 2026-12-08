@@ -1,17 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to list all the mongo clusters in a given subscription.
- *
- * @summary list all the mongo clusters in a given subscription.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_List.json
- */
-
 import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
 import { DefaultAzureCredential } from "@azure/identity";
 
-async function listsTheMongoClusterResourcesInASubscription(): Promise<void> {
+/**
+ * This sample demonstrates how to list all the DocumentDB clusters in a given subscription.
+ *
+ * @summary list all the DocumentDB clusters in a given subscription.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_List.json
+ */
+async function listsTheDocumentDBClusterResourcesInASubscription(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -24,7 +23,7 @@ async function listsTheMongoClusterResourcesInASubscription(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  await listsTheMongoClusterResourcesInASubscription();
+  await listsTheDocumentDBClusterResourcesInASubscription();
 }
 
 main().catch(console.error);

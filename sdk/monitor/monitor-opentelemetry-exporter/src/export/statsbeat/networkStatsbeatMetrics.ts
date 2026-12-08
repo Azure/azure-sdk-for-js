@@ -12,21 +12,30 @@ import type { PeriodicExportingMetricReaderOptions } from "@opentelemetry/sdk-me
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import type { AzureMonitorExporterOptions } from "../../index.js";
 import * as ai from "../../utils/constants/applicationinsights.js";
-import { StatsbeatMetrics } from "./statsbeatMetrics.js";
+import {
+  type StatsbeatResource,
+  detectStatsbeatResource,
+  getStatsbeatConnectionString,
+} from "./statsbeatMetrics.js";
 import type {
   CommonStatsbeatProperties,
   NetworkStatsbeatProperties,
   StatsbeatOptions,
 } from "./types.js";
-import { StatsbeatCounter, STATSBEAT_LANGUAGE, NetworkStatsbeat } from "./types.js";
+import {
+  StatsbeatCounter,
+  STATSBEAT_LANGUAGE,
+  NetworkStatsbeat,
+  NETWORK_STATSBEAT_ENDPOINT,
+} from "./types.js";
 import { AzureMonitorStatsbeatExporter } from "./statsbeatExporter.js";
 import { ENV_DISABLE_STATSBEAT } from "../../Declarations/Constants.js";
 import { getAttachType } from "../../utils/metricUtils.js";
 
-export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
+export class NetworkStatsbeatMetrics {
   private static instance: NetworkStatsbeatMetrics | null = null;
   private disableNonEssentialStatsbeat: boolean = !!process.env[ENV_DISABLE_STATSBEAT];
-  private commonProperties: CommonStatsbeatProperties;
+  private commonProperties?: CommonStatsbeatProperties;
   private networkProperties: NetworkStatsbeatProperties;
   private isInitialized: boolean = false;
   private statsCollectionShortInterval: number = 900000; // 15 minutes
@@ -59,11 +68,11 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
   private endpointUrl: string;
   private host: string;
 
-  constructor(options: StatsbeatOptions) {
-    super();
-    this.connectionString = super.getConnectionString(options.endpointUrl);
+  constructor(options: StatsbeatOptions, resource = detectStatsbeatResource()) {
+    this.connectionString = getStatsbeatConnectionString(options.endpointUrl);
     const exporterConfig: AzureMonitorExporterOptions = {
       connectionString: this.connectionString,
+      disableOfflineStorage: options.disableOfflineStorage,
     };
 
     this.networkAzureExporter = new AzureMonitorStatsbeatExporter(exporterConfig);
@@ -114,32 +123,68 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
       );
     }
 
-    this.isInitialized = true;
-    this.initialize();
-
-    this.commonProperties = {
-      os: this.os,
-      rp: this.resourceProvider,
-      cikey: this.cikey,
-      runtimeVersion: this.runtimeVersion,
-      language: this.language,
-      version: this.version,
-      attach: this.attach,
-    };
-
     this.networkProperties = {
-      endpoint: this.endpointUrl,
+      endpoint: NETWORK_STATSBEAT_ENDPOINT,
       host: this.host,
     };
+    this.isInitialized = true;
+    this.initialize(resource);
   }
 
   public shutdown(): Promise<void> {
+    this.isInitialized = false;
+    if (NetworkStatsbeatMetrics.instance === this) {
+      NetworkStatsbeatMetrics.instance = null;
+    }
     return this.networkStatsbeatMeterProvider.shutdown();
   }
 
-  private async initialize(): Promise<void> {
+  /**
+   * Apply an accepted ingestion redirect to the Statsbeat route and network dimensions.
+   * Existing counters and the periodic metric reader are retained.
+   * @internal
+   */
+  public async updateEndpoint(endpointUrl: string): Promise<void> {
+    if (endpointUrl === this.endpointUrl) {
+      return;
+    }
+
+    const connectionString = getStatsbeatConnectionString(endpointUrl);
+    const host = this.getShortHost(endpointUrl);
+    await this.networkAzureExporter.updateConnectionString(connectionString, () => {
+      const currentCounter = this.networkStatsbeatCollection.find(
+        (counter) =>
+          counter.endpoint === this.networkProperties.endpoint && counter.host === this.host,
+      );
+      if (currentCounter) {
+        currentCounter.host = host;
+      }
+
+      this.connectionString = connectionString;
+      this.endpointUrl = endpointUrl;
+      this.host = host;
+      this.networkProperties = {
+        endpoint: this.networkProperties.endpoint,
+        host,
+      };
+    });
+  }
+
+  private async initialize(resource: Promise<StatsbeatResource>): Promise<void> {
     try {
-      await super.getResourceProvider();
+      const { resourceProvider, os } = await resource;
+      if (!this.isInitialized) {
+        return;
+      }
+      this.commonProperties = {
+        os,
+        rp: resourceProvider,
+        cikey: this.cikey,
+        runtimeVersion: this.runtimeVersion,
+        language: this.language,
+        version: this.version,
+        attach: this.attach,
+      };
 
       // Add network observable callbacks
       this.successCountGauge.addCallback(this.successCallback.bind(this));
@@ -167,7 +212,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
 
   // Observable gauge callbacks
   private successCallback(observableResult: ObservableResult): void {
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     // Only send metrics if count is greater than zero
     if (counter.totalSuccessfulRequestCount > 0) {
       const attributes = { ...this.commonProperties, ...this.networkProperties };
@@ -177,7 +222,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
   }
 
   private failureCallback(observableResult: BatchObservableResult): void {
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     /*
       Takes the failureCountGauge, value (of the counter), and attributes
       create a unqiue counter based on statusCode as well
@@ -199,7 +244,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
   }
 
   private retryCallback(observableResult: BatchObservableResult): void {
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     const attributes = { ...this.networkProperties, ...this.commonProperties, statusCode: 0 };
 
     for (let i = 0; i < counter.retryCount.length; i++) {
@@ -215,7 +260,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
   }
 
   private throttleCallback(observableResult: BatchObservableResult): void {
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     const attributes = { ...this.networkProperties, ...this.commonProperties, statusCode: 0 };
 
     for (let i = 0; i < counter.throttleCount.length; i++) {
@@ -231,7 +276,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
   }
 
   private exceptionCallback(observableResult: BatchObservableResult): void {
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     const attributes = { ...this.networkProperties, ...this.commonProperties, exceptionType: "" };
 
     for (let i = 0; i < counter.exceptionCount.length; i++) {
@@ -247,7 +292,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
   }
 
   private durationCallback(observableResult: ObservableResult): void {
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     const attributes = { ...this.networkProperties, ...this.commonProperties };
     for (let i = 0; i < this.networkStatsbeatCollection.length; i++) {
       const currentCounter = this.networkStatsbeatCollection[i];
@@ -278,7 +323,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
   }
 
   private readFailureCallback(observableResult: ObservableResult): void {
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     // Only send metrics if count is greater than zero
     if (counter.totalReadFailureCount > 0) {
       const attributes = { ...this.commonProperties, ...this.networkProperties };
@@ -288,7 +333,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
   }
 
   private writeFailureCallback(observableResult: ObservableResult): void {
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     // Only send metrics if count is greater than zero
     if (counter.totalWriteFailureCount > 0) {
       const attributes = { ...this.commonProperties, ...this.networkProperties };
@@ -302,7 +347,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     if (!this.isInitialized) {
       return;
     }
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     counter.totalRequestCount++;
     counter.totalSuccessfulRequestCount++;
     counter.intervalRequestExecutionTime += duration;
@@ -312,7 +357,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     if (!this.isInitialized) {
       return;
     }
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     const currentStatusCounter = counter.totalFailedRequestCount.find(
       (statusCounter) => statusCode === statusCounter.statusCode,
     );
@@ -331,7 +376,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     if (!this.isInitialized) {
       return;
     }
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     const currentStatusCounter = counter.retryCount.find(
       (statusCounter) => statusCode === statusCounter.statusCode,
     );
@@ -347,7 +392,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     if (!this.isInitialized) {
       return;
     }
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     const currentStatusCounter = counter.throttleCount.find(
       (statusCounter) => statusCode === statusCounter.statusCode,
     );
@@ -363,7 +408,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     if (!this.isInitialized || this.disableNonEssentialStatsbeat) {
       return;
     }
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     counter.totalReadFailureCount++;
   }
 
@@ -371,7 +416,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     if (!this.isInitialized || this.disableNonEssentialStatsbeat) {
       return;
     }
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     counter.totalWriteFailureCount++;
   }
 
@@ -379,7 +424,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     if (!this.isInitialized) {
       return;
     }
-    const counter: NetworkStatsbeat = this.getNetworkStatsbeatCounter(this.endpointUrl, this.host);
+    const counter = this.getActiveNetworkStatsbeatCounter();
     const currentErrorCounter = counter.exceptionCount.find(
       (exceptionCounter) => exceptionType.name === exceptionCounter.exceptionType,
     );
@@ -388,6 +433,10 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     } else {
       counter.exceptionCount.push({ exceptionType: exceptionType.name, count: 1 });
     }
+  }
+
+  private getActiveNetworkStatsbeatCounter(): NetworkStatsbeat {
+    return this.getNetworkStatsbeatCounter(this.networkProperties.endpoint, this.host);
   }
 
   // Gets a networkStatsbeat counter if one exists for the given endpoint
@@ -411,7 +460,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
   private getShortHost(originalHost: string): string {
     let shortHost = originalHost;
     try {
-      const hostRegex = new RegExp(/^https?:\/\/(?:www\.)?([^/.-]+)/);
+      const hostRegex = new RegExp(/^https?:\/\/(?:www\.)?([^/.]+)/);
       const res = hostRegex.exec(originalHost);
       if (res !== null && res.length > 1) {
         shortHost = res[1];
@@ -427,9 +476,12 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
    * Singleton Network Statsbeat Metrics instance.
    * @internal
    */
-  public static getInstance(options: StatsbeatOptions): NetworkStatsbeatMetrics {
+  public static getInstance(
+    options: StatsbeatOptions,
+    resource?: Promise<StatsbeatResource>,
+  ): NetworkStatsbeatMetrics {
     if (!NetworkStatsbeatMetrics.instance) {
-      NetworkStatsbeatMetrics.instance = new NetworkStatsbeatMetrics(options);
+      NetworkStatsbeatMetrics.instance = new NetworkStatsbeatMetrics(options, resource);
     }
     return NetworkStatsbeatMetrics.instance;
   }

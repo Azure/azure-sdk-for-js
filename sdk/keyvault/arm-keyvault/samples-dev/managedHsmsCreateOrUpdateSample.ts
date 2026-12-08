@@ -1,25 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Create or update a managed HSM Pool in the specified subscription.
- *
- * @summary Create or update a managed HSM Pool in the specified subscription.
- * x-ms-original-file: specification/keyvault/resource-manager/Microsoft.KeyVault/stable/2024-11-01/examples/ManagedHsm_CreateOrUpdate.json
- */
-
-import { ManagedHsm, KeyVaultManagementClient } from "@azure/arm-keyvault";
+import { KeyVaultManagementClient } from "@azure/arm-keyvault";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function createANewManagedHsmPoolOrUpdateAnExistingManagedHsmPool(): Promise<void> {
-  const subscriptionId =
-    process.env["KEYVAULT_SUBSCRIPTION_ID"] ||
-    "00000000-0000-0000-0000-000000000000";
-  const resourceGroupName =
-    process.env["KEYVAULT_RESOURCE_GROUP"] || "hsm-group";
-  const name = "hsm1";
-  const parameters: ManagedHsm = {
+/**
+ * This sample demonstrates how to create or update a managed HSM Pool in the specified subscription.
+ *
+ * @summary create or update a managed HSM Pool in the specified subscription.
+ * x-ms-original-file: 2026-10-01-preview/ManagedHsm_CreateOrUpdate.json
+ */
+async function createANewManagedHSMPoolOrUpdateAnExistingManagedHSMPool(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new KeyVaultManagementClient(credential, subscriptionId);
+  const result = await client.managedHsms.createOrUpdate("hsm-group", "hsm1", {
     location: "westus",
     properties: {
       enablePurgeProtection: false,
@@ -29,20 +24,13 @@ async function createANewManagedHsmPoolOrUpdateAnExistingManagedHsmPool(): Promi
       tenantId: "00000000-0000-0000-0000-000000000000",
     },
     sku: { name: "Standard_B1", family: "B" },
-    tags: { dept: "hsm", environment: "dogfood" },
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new KeyVaultManagementClient(credential, subscriptionId);
-  const result = await client.managedHsms.beginCreateOrUpdateAndWait(
-    resourceGroupName,
-    name,
-    parameters,
-  );
+    tags: { Dept: "hsm", Environment: "dogfood" },
+  });
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await createANewManagedHsmPoolOrUpdateAnExistingManagedHsmPool();
+  await createANewManagedHSMPoolOrUpdateAnExistingManagedHSMPool();
 }
 
 main().catch(console.error);

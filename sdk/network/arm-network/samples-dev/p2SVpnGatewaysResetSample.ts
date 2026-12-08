@@ -1,27 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Resets the primary of the p2s vpn gateway in the specified resource group.
- *
- * @summary Resets the primary of the p2s vpn gateway in the specified resource group.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/P2SVpnGatewayReset.json
- */
-
 import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to resets the primary of the p2s vpn gateway in the specified resource group.
+ *
+ * @summary resets the primary of the p2s vpn gateway in the specified resource group.
+ * x-ms-original-file: 2026-05-01/P2SVpnGatewayReset.json
+ */
 async function resetP2SVpnGateway(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const gatewayName = "p2sVpnGateway1";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.p2SVpnGateways.beginResetAndWait(
-    resourceGroupName,
-    gatewayName,
-  );
+  const result = await client.p2SVpnGateways.reset("rg1", "p2sVpnGateway1");
   console.log(result);
 }
 

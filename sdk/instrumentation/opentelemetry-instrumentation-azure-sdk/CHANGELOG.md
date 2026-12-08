@@ -1,14 +1,33 @@
 # Release History
 
-## 1.0.0-beta.10 (Unreleased)
-
-### Features Added
+## 2.0.0-beta.1 (Unreleased)
 
 ### Breaking Changes
 
-### Bugs Fixed
+- Require OpenTelemetry SDK 3.x, API 1.10.x, and Node.js >=22.15.0. Consumers using OpenTelemetry SDK 2 should stay on the 1.x line of this package. [#40577](https://github.com/Azure/azure-sdk-for-js/pull/40577)
 
 ### Other Changes
+
+- Align instrumentation dependencies with the SDK 3 loader generation and add native ESM/CommonJS Azure-operation regression coverage.
+- Remove the unused production dependency on `@opentelemetry/sdk-trace-web` and migrate test providers to `@opentelemetry/sdk-trace`.
+
+## 1.1.0-beta.1 (2026-05-28)
+
+### Features Added
+
+- Export `createOpenTelemetryInstrumenter` factory function from the package entry point.
+
+## 1.0.0 (2026-05-05)
+
+### Features Added
+
+- First stable release of the Azure SDK OpenTelemetry Instrumentation library.
+
+## 1.0.0-beta.10 (2026-03-04)
+
+### Other Changes
+
+- Updated `@opentelemetry/instrumentation` dependency to ^0.211.0.
 
 ## 1.0.0-beta.9 (2025-06-10)
 

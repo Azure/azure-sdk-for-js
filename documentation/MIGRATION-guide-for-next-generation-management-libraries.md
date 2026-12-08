@@ -41,7 +41,7 @@ into
 
 ```typescript
 import { ClientSecretCredential } from "@azure/identity";
-const credentials = new ClientSecretCredential(tenantId, clientId, clientSecrat);
+const credentials = new ClientSecretCredential(tenantId, clientId, clientSecret);
 ```
 
 Please refer to [@azure/identity](https://www.npmjs.com/package/@azure/identity) for more details about `@azure/identity` and [migration guide from @azure/ms-rest-nodeauth to @azure/identity](https://github.com/Azure/ms-rest-nodeauth/blob/master/migrate-to-identity-v2.md) on how to migrate from `@azure/ms-rest-nodeauth`.  
@@ -118,7 +118,7 @@ You may change it into a promise based
 const callback = function handle(...args) {
   // callback function body
 };
-getInstanceView(resourceGroupName, cloudServiceName).then(...(args) => handle(...args));
+getInstanceView(resourceGroupName, cloudServiceName).then((...args) => callback(...args));
 ```
 
 ## List Operations
@@ -227,8 +227,8 @@ Many operations may take a long time to finish before receiving the desired resp
 
 The following table compares `LROPoller` and `PollerLike`:
 
-| operation                                                                  | `LROPOller`                                  | `PollerLike`                                                                                                                                                                                                    |
-| -------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| operation                                                                  | `LROPoller`                                  | `PollerLike`                                                                                                                                                                                                    |
+|----------------------------------------------------------------------------|----------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | return final results                                                       | `pollUntilFinished()`                        | `pollUntilDone()`                                                                                                                                                                                               |
 | poll                                                                       | `poll()`                                     | `poll()`                                                                                                                                                                                                        |
 | access the current state after receiving the response of each poll request | N/A                                          | `onProgress()`                                                                                                                                                                                                  |
@@ -242,7 +242,7 @@ The following table compares `LROPoller` and `PollerLike`:
 | get the most recent response                                               | `getMostRecentResponse()`                    | can be accessed using the [`onResponse`](https://github.com/Azure/azure-sdk-for-js/blob/35f86a68def5022d4c03a32d4c8c0362a0158772/sdk/core/core-client/src/interfaces.ts#L115) callback in the operation options |
 | get the current operation status                                           | `getOperationStatus()`                       | can be accessed using the [`onResponse`](https://github.com/Azure/azure-sdk-for-js/blob/35f86a68def5022d4c03a32d4c8c0362a0158772/sdk/core/core-client/src/interfaces.ts#L115) callback in the operation options |
 
-And here are examples of how to commonly use one of the `beginCreateOrUpdateAndWait` LROs found in `@azure/compute`:
+And here are examples of how to commonly use one of the `beginCreateOrUpdateAndWait` LROs found in `@azure/arm-compute`:
 
 <!-- markdownlint-disable MD033 -->
 <table>
@@ -267,7 +267,7 @@ const poller = await computeClient.dedicatedHosts.beginCreateOrUpdate(
   hostName,
   parameter
 );
-console.log(`The current status? ${poller.getPollState().state"}`)
+console.log(`The current status? ${poller.getPollState().state}`)
 const result = await poller.pollUntilFinished().then((response) => {
   console.log(response);
 });
@@ -283,7 +283,7 @@ const poller = await computeClient.dedicatedHosts.beginCreateOrUpdate(
   parameter
 );
 poller.onProgress((state) => {
-  console.log(`Are we done yet? ${Boolean(state.isCompleted)});
+  console.log(`Current status: ${state.status}`);
 })
 const result = await poller.pollUntilDone().then((response) => {
   console.log(response);

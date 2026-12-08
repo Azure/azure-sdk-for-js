@@ -1,57 +1,40 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Restarts a server.
- *
- * @summary Restarts a server.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/ServerRestart.json
- */
-
-import {
-  RestartParameter,
-  ServersRestartOptionalParams,
-  PostgreSQLManagementFlexibleServerClient,
-} from "@azure/arm-postgresql-flexible";
+import { PostgreSQLManagementFlexibleServerClient } from "@azure/arm-postgresql-flexible";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function serverRestart(): Promise<void> {
-  const subscriptionId =
-    process.env["POSTGRESQL_SUBSCRIPTION_ID"] || "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const serverName = "testserver";
+/**
+ * This sample demonstrates how to restarts PostgreSQL database engine in a server.
+ *
+ * @summary restarts PostgreSQL database engine in a server.
+ * x-ms-original-file: 2026-10-01/ServersRestart.json
+ */
+async function restartPostgreSQLDatabaseEngineInAServer(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
-  const result = await client.servers.beginRestartAndWait(resourceGroupName, serverName);
-  console.log(result);
+  await client.servers.restart("exampleresourcegroup", "exampleserver");
 }
 
 /**
- * This sample demonstrates how to Restarts a server.
+ * This sample demonstrates how to restarts PostgreSQL database engine in a server.
  *
- * @summary Restarts a server.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/ServerRestartWithFailover.json
+ * @summary restarts PostgreSQL database engine in a server.
+ * x-ms-original-file: 2026-10-01/ServersRestartWithFailover.json
  */
-async function serverRestartWithFailover(): Promise<void> {
-  const subscriptionId =
-    process.env["POSTGRESQL_SUBSCRIPTION_ID"] || "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const serverName = "testserver";
-  const parameters: RestartParameter = {
-    failoverMode: "ForcedFailover",
-    restartWithFailover: true,
-  };
-  const options: ServersRestartOptionalParams = { parameters };
+async function restartPostgreSQLDatabaseEngineInAServerWithAForcedFailoverToStandbyServer(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
-  const result = await client.servers.beginRestartAndWait(resourceGroupName, serverName, options);
-  console.log(result);
+  await client.servers.restart("exampleresourcegroup", "exampleserver", {
+    parameters: { failoverMode: "ForcedFailover", restartWithFailover: true },
+  });
 }
 
 async function main(): Promise<void> {
-  await serverRestart();
-  await serverRestartWithFailover();
+  await restartPostgreSQLDatabaseEngineInAServer();
+  await restartPostgreSQLDatabaseEngineInAServerWithAForcedFailoverToStandbyServer();
 }
 
 main().catch(console.error);

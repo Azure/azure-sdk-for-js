@@ -1,15 +1,18 @@
 # NOTE: Please refer to https://aka.ms/azsdk/engsys/ci-yaml before editing this file.
-                
+
 trigger:
   branches:
     include:
       - main
       - release/*
       - hotfix/*
+    exclude:
+      - feature/v4
   paths:
     include:
       - sdk/operationalinsights/ci.mgmt.yml
       - sdk/operationalinsights/arm-operationalinsights
+      - sdk/operationalinsights/provisioning-operationalinsights
 pr:
   branches:
     include:
@@ -23,6 +26,7 @@ pr:
     include:
       - sdk/operationalinsights/ci.mgmt.yml
       - sdk/operationalinsights/arm-operationalinsights
+      - sdk/operationalinsights/provisioning-operationalinsights
 extends:
   template: /eng/pipelines/templates/stages/archetype-sdk-client.yml
   parameters:
@@ -30,3 +34,5 @@ extends:
     Artifacts:
       - name: azure-arm-operationalinsights
         safeName: azurearmoperationalinsights
+      - name: azure-provisioning-operationalinsights
+        safeName: azureprovisioningoperationalinsights

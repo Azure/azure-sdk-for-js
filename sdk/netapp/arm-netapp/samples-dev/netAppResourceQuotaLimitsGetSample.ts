@@ -1,28 +1,22 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Get the default and current subscription quota limit
- *
- * @summary Get the default and current subscription quota limit
- * x-ms-original-file: specification/netapp/resource-manager/Microsoft.NetApp/stable/2025-06-01/examples/QuotaLimits_Get.json
- */
-
 import { NetAppManagementClient } from "@azure/arm-netapp";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to get the default and current quota limit
+ *
+ * @summary get the default and current quota limit
+ * x-ms-original-file: 2026-09-15-preview/NetAppResourceQuotaLimits_Get.json
+ */
 async function quotaLimits(): Promise<void> {
-  const subscriptionId =
-    process.env["NETAPP_SUBSCRIPTION_ID"] ||
-    "00000000-0000-0000-0000-000000000000";
-  const location = "eastus";
-  const quotaLimitName = "totalCoolAccessVolumesPerSubscription";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetAppManagementClient(credential, subscriptionId);
   const result = await client.netAppResourceQuotaLimits.get(
-    location,
-    quotaLimitName,
+    "eastus",
+    "totalCoolAccessVolumesPerSubscription",
   );
   console.log(result);
 }

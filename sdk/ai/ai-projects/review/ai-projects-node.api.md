@@ -4,31 +4,1562 @@
 
 ```ts
 
-import { AgentsClient } from '@azure/ai-agents';
-import type { AzureOpenAI } from 'openai';
-import { ClientOptions } from '@azure-rest/core-client';
-import { OperationOptions } from '@azure-rest/core-client';
-import type { Pipeline } from '@azure/core-rest-pipeline';
-import { TokenCredential } from '@azure/core-auth';
+import type { AbortSignalLike } from '@azure/abort-controller';
+import type { ClientOptions } from '@azure-rest/core-client';
+import type { ClientOptions as ClientOptions_2 } from 'openai';
+import { isRestError } from '@azure/core-rest-pipeline';
+import OpenAI from 'openai';
+import type { OperationOptions } from '@azure-rest/core-client';
+import type { OperationState as OperationState_2 } from '@azure/core-lro';
+import type { PagedAsyncIterableIterator } from '@azure/core-paging';
+import type { PageSettings } from '@azure/core-paging';
+import type { PollerLike } from '@azure/core-lro';
+import { RestError } from '@azure/core-rest-pipeline';
+import type { TokenCredential } from '@azure/core-auth';
+
+// @public
+export interface A2APreviewTool extends Tool {
+    agent_card_path?: string;
+    base_url?: string;
+    project_connection_id?: string;
+    send_credentials_for_agent_card?: boolean;
+    type: "a2a_preview";
+}
+
+// @public
+export interface A2APreviewToolboxTool extends ToolboxTool {
+    agent_card_path?: string;
+    base_url?: string;
+    project_connection_id?: string;
+    send_credentials_for_agent_card?: boolean;
+    type: "a2a_preview";
+}
+
+// @public
+export interface A2AProtocolConfiguration {
+}
+
+// @public
+export type A2AProtocolVersion = "1.0";
+
+// @public
+export interface A2ATool extends Tool {
+    a2a_version: A2AProtocolVersion;
+    agent_card_path?: string;
+    base_url?: string;
+    project_connection_id?: string;
+    send_credentials_for_agent_card?: boolean;
+    type: "a2a";
+}
+
+// @public
+export interface A2AToolboxTool extends ToolboxTool {
+    a2a_version: A2AProtocolVersion;
+    agent_card_path?: string;
+    base_url?: string;
+    project_connection_id?: string;
+    send_credentials_for_agent_card?: boolean;
+    type: "a2a";
+}
+
+// @public
+export type ActivityProtocolAccessBoundary = "read.1on1.developers" | "read.1on1.manager" | "read.1on1.allowlisted" | "read.1on1.tenant" | "write.1on1.developers" | "write.1on1.manager" | "write.1on1.allowlisted" | "write.1on1.tenant" | "read.group.developers" | "read.group.allowlisted" | "read.group.manager-invited" | "read.group.manager-present" | "read.group.tenant" | "write.group.developers" | "write.group.allowlisted" | "write.group.manager-invited" | "write.group.manager-present" | "write.group.tenant";
+
+// @public
+export interface ActivityProtocolConfiguration {
+    readonly access_boundaries?: ActivityProtocolAccessBoundary[];
+    enable_m365_public_endpoint?: boolean;
+}
+
+// @public
+export interface Agent {
+    agent_card?: AgentCard;
+    agent_endpoint?: AgentEndpointConfig;
+    readonly blueprint?: AgentIdentity;
+    readonly blueprint_reference?: AgentBlueprintReferenceUnion;
+    readonly configuration_state?: AgentState;
+    digital_worker_type?: DigitalWorkerType;
+    id: string;
+    readonly instance_identity?: AgentIdentity;
+    name: string;
+    object: "agent";
+    readonly state: AgentState;
+    readonly state_source?: AgentStateSource;
+    versions: {
+        latest: AgentVersion;
+    };
+}
+
+// @public
+export interface AgentBlueprintReference {
+    type: AgentBlueprintReferenceType;
+}
+
+// @public
+export type AgentBlueprintReferenceType = "ManagedAgentIdentityBlueprint";
+
+// @public
+export type AgentBlueprintReferenceUnion = ManagedAgentIdentityBlueprintReference | AgentBlueprintReference;
+
+// @public
+export interface AgentCard {
+    description?: string;
+    skills: AgentCardSkill[];
+    version: string;
+}
+
+// @public
+export interface AgentCardSkill {
+    description?: string;
+    examples?: string[];
+    id: string;
+    name: string;
+    tags?: string[];
+}
+
+// @public
+export interface AgentClusterInsightRequest extends InsightRequest {
+    agentName: string;
+    modelConfiguration?: InsightModelConfiguration;
+    type: "AgentClusterInsight";
+}
+
+// @public
+export interface AgentClusterInsightResult extends InsightResult {
+    clusterInsight: ClusterInsightResult;
+    type: "AgentClusterInsight";
+}
+
+// @public
+export interface AgentDataGenerationJobSource extends DataGenerationJobSource {
+    agent_name: string;
+    agent_version?: string;
+    description?: string;
+    type: "agent";
+}
+
+// @public
+export interface AgentDefinition {
+    kind: AgentKind;
+    rai_config?: RaiConfig;
+}
+
+// @public
+export type AgentDefinitionOptInKeys = "A2AAgents=V1Preview" | "WorkflowAgents=V1Preview" | "ExternalAgents=V1Preview" | "DraftAgents=V1Preview" | "VoiceAgents=V1Preview" | "DigitalWorker=V1Preview" | "GitHubCopilot=V1Preview" | "Skills=V1Preview" | "MicrosoftCopilot=V1Preview";
+
+// @public
+export type AgentDefinitionUnion = HostedAgentDefinition | PromptAgentDefinition | WorkflowAgentDefinition | ExternalAgentDefinition | VoiceAgentBaseDefinitionUnion | AgentDefinition;
+
+// @public @deprecated
+export type AgentEndpoint = AgentEndpointConfig;
+
+// @public
+export interface AgentEndpointAuthorizationScheme {
+    type: AgentEndpointAuthorizationSchemeType;
+}
+
+// @public
+export type AgentEndpointAuthorizationSchemeType = "Entra" | "BotService" | "BotServiceRbac" | "BotServiceTenant";
+
+// @public
+export type AgentEndpointAuthorizationSchemeUnion = EntraAuthorizationScheme | BotServiceAuthorizationScheme | BotServiceRbacAuthorizationScheme | BotServiceTenantAuthorizationScheme | AgentEndpointAuthorizationScheme;
+
+// @public
+export interface AgentEndpointConfig {
+    authorization_schemes?: AgentEndpointAuthorizationSchemeUnion[];
+    protocol_configuration?: ProtocolConfiguration;
+    readonly publish_approval_status?: PublishApprovalStatus;
+    version_selector?: VersionSelector;
+}
+
+// @public
+export interface AgentEvaluatorGenerationJobSource extends EvaluatorGenerationJobSource {
+    agent_name: string;
+    agent_version?: string;
+    description?: string;
+    type: "agent";
+}
+
+// @public
+export interface AgentFilterTraceSource extends TraceSource {
+    agent_id?: string;
+    agent_name?: string;
+    agent_version?: string;
+    end_time?: Date;
+    filter_strategy?: FilterStrategyType;
+    max_traces?: number;
+    start_time?: Date;
+    type: "agent_filter";
+}
+
+// @public
+export interface AgentHarness {
+    type: string;
+}
+
+// @public
+export type AgentHarnessUnion = MicrosoftCopilotHarness | GitHubCopilotHarness | AgentHarness;
+
+// @public
+export interface AgenticIdentityPreviewCredentials extends BaseCredentials {
+    readonly type: "AgenticIdentityToken_Preview";
+}
+
+// @public
+export interface AgentIdentity {
+    client_id: string;
+    principal_id: string;
+    status?: AgentIdentityStatus;
+}
+
+// @public
+export type AgentIdentityStatus = "active" | "disabled";
+
+// @public
+export interface AgentInsight {
+    readonly agent_name: string;
+    readonly agent_version: string;
+    readonly category: string;
+    readonly created_at: Date;
+    readonly description: string;
+    readonly details?: AgentInsightDetails;
+    readonly id: string;
+    readonly monitor_id: string;
+    readonly severity: AgentInsightSeverity;
+    readonly status: AgentInsightStatus;
+    readonly title: string;
+    readonly trace_count: number;
+    readonly updated_at: Date;
+}
+
+// @public
+export interface AgentInsightDetails {
+    highlighted_traces: AgentInsightHighlightedTrace[];
+    linked_traces: AgentInsightLinkedTrace[];
+    recommended_actions: AgentInsightRecommendedAction;
+}
+
+// @public
+export interface AgentInsightEstimatedCost {
+    amount: number;
+    currency: "USD";
+}
+
+// @public
+export interface AgentInsightHighlightedTrace {
+    duration_ms: number;
+    summary: string;
+    timestamp: Date;
+    total_tokens?: number;
+    readonly trace_id: string;
+}
+
+// @public
+export interface AgentInsightJsonObject {
+    [key: string]: AgentInsightJsonValue;
+}
+
+// @public
+export type AgentInsightJsonValue = string | number | boolean | null | AgentInsightJsonObject | AgentInsightJsonValue[];
+
+// @public
+export interface AgentInsightLinkedTrace {
+    readonly timestamp: Date;
+    readonly trace_id: string;
+}
+
+// @public
+export interface AgentInsightMonitor {
+    readonly agent_name: string;
+    readonly agent_summary?: AgentInsightSummary;
+    readonly enabled: boolean;
+    readonly estimated_cost?: AgentInsightEstimatedCost;
+    readonly id: string;
+    readonly model_deployment_name: string;
+    readonly next_scheduled_run_at?: Date;
+    readonly priorities?: AgentInsightPrioritiesRead;
+    readonly run_interval_hours: number;
+    readonly suspension: AgentInsightSuspension | null;
+    readonly updated_at: Date;
+}
+
+// @public
+export interface AgentInsightMonitorCreate {
+    agent_name: string;
+    enabled?: boolean;
+    model_deployment_name: string;
+    run_interval_hours?: number;
+}
+
+// @public
+export interface AgentInsightMonitorListItem {
+    readonly agent_name: string;
+    readonly enabled: boolean;
+    readonly estimated_cost?: AgentInsightEstimatedCost;
+    readonly id: string;
+    readonly model_deployment_name: string;
+    readonly next_scheduled_run_at?: Date;
+    readonly priorities?: AgentInsightPrioritiesRead;
+    readonly run_interval_hours: number;
+    readonly suspension: AgentInsightSuspension | null;
+    readonly updated_at: Date;
+}
+
+// @public
+export interface AgentInsightMonitorsCancelRunOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentInsightMonitorsCreateOptionalParams extends OperationOptions {
+    enabled?: boolean;
+    priorities?: AgentInsightPriorities;
+    runIntervalHours?: number;
+}
+
+// @public
+export interface AgentInsightMonitorsCreateRunOptionalParams extends OperationOptions {
+    lookbackHours?: number;
+    operationId?: string;
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AgentInsightMonitorsDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentInsightMonitorsGetInsightOptionalParams extends OperationOptions {
+    includeDetails?: boolean;
+}
+
+// @public
+export interface AgentInsightMonitorsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentInsightMonitorsGetRunOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentInsightMonitorsListInsightsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    categories?: string[];
+    includeDetails?: boolean;
+    limit?: number;
+    order?: PageOrder;
+    severities?: AgentInsightSeverity[];
+    statuses?: AgentInsightStatus[];
+}
+
+// @public
+export interface AgentInsightMonitorsListOptionalParams extends OperationOptions {
+    after?: string;
+    agentName?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface AgentInsightMonitorsListRunsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+    status?: JobStatus;
+    trigger?: AgentInsightRunTrigger;
+}
+
+// @public
+export interface AgentInsightMonitorsOperations {
+    cancelRun: (monitorId: string, runId: string, options?: AgentInsightMonitorsCancelRunOptionalParams) => Promise<AgentInsightRun>;
+    create: (agentName: string, modelDeploymentName: string, options?: AgentInsightMonitorsCreateOptionalParams) => Promise<AgentInsightMonitor>;
+    createRun: (monitorId: string, options?: AgentInsightMonitorsCreateRunOptionalParams) => RunPoller<AgentInsightRunResult>;
+    deleteAgentInsightMonitor: (monitorId: string, options?: AgentInsightMonitorsDeleteOptionalParams) => Promise<void>;
+    get: (monitorId: string, options?: AgentInsightMonitorsGetOptionalParams) => Promise<AgentInsightMonitor>;
+    getInsight: (monitorId: string, insightId: string, options?: AgentInsightMonitorsGetInsightOptionalParams) => Promise<AgentInsight>;
+    getRun: (monitorId: string, runId: string, options?: AgentInsightMonitorsGetRunOptionalParams) => Promise<AgentInsightRun>;
+    list: (options?: AgentInsightMonitorsListOptionalParams) => PagedAsyncIterableIterator<AgentInsightMonitorListItem>;
+    listInsights: (monitorId: string, options?: AgentInsightMonitorsListInsightsOptionalParams) => PagedAsyncIterableIterator<AgentInsight>;
+    listRuns: (monitorId: string, options?: AgentInsightMonitorsListRunsOptionalParams) => PagedAsyncIterableIterator<AgentInsightRun>;
+    reset: (monitorId: string, options?: AgentInsightMonitorsResetOptionalParams) => Promise<void>;
+    update: (monitorId: string, options?: AgentInsightMonitorsUpdateOptionalParams) => Promise<AgentInsightMonitor>;
+    updateInsight: (monitorId: string, insightId: string, options?: AgentInsightMonitorsUpdateInsightOptionalParams) => Promise<AgentInsight>;
+}
+
+// @public
+export interface AgentInsightMonitorsResetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentInsightMonitorsUpdateInsightOptionalParams extends OperationOptions {
+    status?: AgentInsightStatus;
+}
+
+// @public
+export interface AgentInsightMonitorsUpdateOptionalParams extends OperationOptions {
+    enabled?: boolean;
+    modelDeploymentName?: string;
+    priorities?: AgentInsightPriorities;
+    runIntervalHours?: number;
+}
+
+// @public
+export interface AgentInsightMonitorUpdate {
+    enabled?: boolean;
+    model_deployment_name?: string;
+    overview_override?: AgentInsightsOverviewOverride;
+    run_interval_hours?: number;
+}
+
+// @public
+export type AgentInsightOverviewSource = "generated" | "user_override";
+
+// @public
+export interface AgentInsightPriorities {
+    categories: string[];
+    instructions?: string;
+}
+
+// @public
+export interface AgentInsightPrioritiesRead {
+    categories: string[];
+    instructions?: string;
+}
+
+// @public
+export type AgentInsightPromptSurface = "instructions" | "tool";
+
+// @public
+export interface AgentInsightProposedFix {
+    changes?: AgentInsightProposedFixChange[];
+    kind: AgentInsightProposedFixKind;
+    text: string;
+}
+
+// @public
+export interface AgentInsightProposedFixChange {
+    diff?: string;
+    language?: string;
+    new_value?: AgentInsightJsonValue;
+    old_value?: AgentInsightJsonValue;
+    path?: string;
+    surface?: AgentInsightPromptSurface;
+    target?: string;
+}
+
+// @public
+export type AgentInsightProposedFixKind = "prose" | "code_change" | "prompt_change";
+
+// @public
+export interface AgentInsightRecommendedAction {
+    proposed_fix: AgentInsightProposedFix;
+}
+
+// @public
+export interface AgentInsightRun {
+    readonly agent_name: string;
+    readonly completed_at?: Date;
+    readonly created_at: Date;
+    readonly error?: ErrorModel;
+    readonly id: string;
+    inputs?: AgentInsightRunInputs;
+    readonly model_deployment_name: string;
+    readonly monitor_id: string;
+    readonly result?: AgentInsightRunResult;
+    readonly started_at?: Date;
+    readonly status: JobStatus;
+    readonly trigger: AgentInsightRunTrigger;
+    readonly updated_at: Date;
+    readonly window_end: Date;
+    readonly window_start: Date;
+}
+
+// @public
+export interface AgentInsightRunCreate {
+    lookback_hours?: number;
+}
+
+// @public
+export interface AgentInsightRunInputs {
+    lookback_hours?: number;
+}
+
+// @public
+export interface AgentInsightRunResult {
+    insights_created: number;
+    insights_reopened: number;
+    insights_updated: number;
+    token_usage: AgentInsightTokenUsage;
+    traces_analyzed: number;
+    traces_in_window: number;
+}
+
+// @public
+export type AgentInsightRunTrigger = "on_demand" | "scheduled";
+
+// @public
+export type AgentInsightSeverity = "high" | "medium" | "low";
+
+// @public
+export interface AgentInsightsOverview {
+    content: string;
+    source: AgentInsightOverviewSource;
+    updated_at: Date;
+}
+
+// @public
+export interface AgentInsightsOverviewOverride {
+    content: string;
+}
+
+// @public
+export type AgentInsightStatus = "active" | "resolved" | "ignored";
+
+// @public
+export interface AgentInsightSummary {
+    readonly markdown: string;
+}
+
+// @public
+export interface AgentInsightSuspension {
+    code: string;
+    details?: AgentInsightJsonObject;
+    message: string;
+    occurred_at: Date;
+}
+
+// @public
+export interface AgentInsightTokenUsage {
+    cached_tokens?: number;
+    input_tokens: number;
+    output_tokens: number;
+    total_tokens: number;
+}
+
+// @public
+export interface AgentInsightUpdate {
+    status?: AgentInsightStatus;
+}
+
+// @public
+export type AgentKind = "prompt" | "hosted" | "workflow" | "external" | "voice";
+
+// @public
+export interface AgentOptimizationAgentCandidateOutput extends AgentOptimizationCandidateOutput {
+    mutations?: AgentOptimizationMutationUnion[];
+    type: "agent_optimization";
+}
+
+// @public
+export interface AgentOptimizationAppInsightsTraceConnectionConfiguration extends AgentOptimizationTraceConnectionConfiguration {
+    agent_name?: string;
+    resource_id: string;
+    type: "application_insights";
+}
+
+// @public
+export interface AgentOptimizationBaselineAgentConfiguration {
+    current_model?: string;
+    skills?: AgentOptimizationSkill[];
+    system_prompt?: string;
+    tools?: ChatCompletionTool[];
+}
+
+// @public
+export interface AgentOptimizationCandidate {
+    agent_version?: string;
+    candidate_id: string;
+    error?: ErrorModel;
+    evaluation?: AgentOptimizationCandidateEvaluation;
+    execution_summary?: AgentOptimizationSkillExecutionSummary;
+    files?: AgentOptimizationCandidateFile[];
+    job_id: string;
+    name: string;
+    output?: AgentOptimizationCandidateOutputUnion;
+    promotion?: AgentOptimizationCandidatePromotionInfo;
+    rationale?: string;
+    resolved_context?: AgentOptimizationSkillResolvedContext;
+    started_at: Date;
+    status: AgentOptimizationCandidateStatus;
+}
+
+// @public
+export interface AgentOptimizationCandidateEvaluation {
+    avg_latency_ms?: number;
+    avg_tokens?: number;
+    completed_at?: Date;
+    eval_id?: string;
+    eval_run_id?: string;
+    score?: number;
+}
+
+// @public
+export type AgentOptimizationCandidateExpand = "mutations";
+
+// @public
+export interface AgentOptimizationCandidateFile {
+    path: string;
+    size_in_bytes: number;
+    type: string;
+}
+
+// @public
+export interface AgentOptimizationCandidateOutput {
+    type: AgentOptimizationConfigurationType;
+}
+
+// @public
+export type AgentOptimizationCandidateOutputUnion = AgentOptimizationAgentCandidateOutput | AgentOptimizationPromptCandidateOutput | AgentOptimizationSkillCandidateOutput | AgentOptimizationCandidateOutput;
+
+// @public
+export interface AgentOptimizationCandidatePromotionInfo {
+    promoted_agent: AgentReference;
+    promoted_at: Date;
+}
+
+// @public
+export interface AgentOptimizationCandidateSearchConfiguration {
+    max_candidates?: number;
+}
+
+// @public
+export type AgentOptimizationCandidateStatus = "generating" | "evaluating" | "completed" | "failed" | "skipped";
+
+// @public
+export interface AgentOptimizationConfiguration extends AgentOptimizationConfigurationBase {
+    agent_optimization_space: AgentOptimizationSpace;
+    baseline_agent_configuration?: AgentOptimizationBaselineAgentConfiguration;
+    candidate_search_configuration: AgentOptimizationCandidateSearchConfiguration;
+    evaluation_configuration: AgentOptimizationEvaluationConfiguration;
+    goal?: AgentOptimizationGoal;
+    type: "agent_optimization";
+}
+
+// @public
+export interface AgentOptimizationConfigurationBase {
+    type: AgentOptimizationConfigurationType;
+}
+
+// @public
+export type AgentOptimizationConfigurationBaseUnion = AgentOptimizationConfiguration | PromptOptimizationConfiguration | SkillOptimizationConfiguration | AgentOptimizationConfigurationBase;
+
+// @public
+export type AgentOptimizationConfigurationType = "agent_optimization" | "prompt_optimization" | "skill_optimization";
+
+// @public
+export interface AgentOptimizationCostEstimate {
+    by_stage?: AgentOptimizationStageEstimate;
+    currency: string;
+    total?: AgentOptimizationEstimateBand;
+    unpriced_stages?: AgentOptimizationStage[];
+}
+
+// @public
+export type AgentOptimizationDataSourceType = "inline" | "dataset_reference";
+
+// @public
+export interface AgentOptimizationEstimateBand {
+    ceiling: number;
+    low: number;
+    typical: number;
+}
+
+// @public
+export interface AgentOptimizationEstimateInputs {
+    optimization_configuration: AgentOptimizationConfiguration;
+    optimization_model_configuration: AgentOptimizationModelConfiguration;
+    target_configuration?: AgentOptimizationTargetConfigurationUnion;
+}
+
+// @public
+export interface AgentOptimizationEstimateResult {
+    call_counts?: AgentOptimizationStageEstimate;
+    cost?: AgentOptimizationCostEstimate;
+    prices_as_of?: Date;
+}
+
+// @public
+export interface AgentOptimizationEvaluationConfiguration {
+    evaluation_model: EvaluationModelConfiguration;
+    evaluators: AgentOptimizationEvaluator[];
+    max_concurrent_agent_runs?: number;
+    training_set: AgentOptimizationEvaluationSetUnion;
+    validation_set?: AgentOptimizationEvaluationSetUnion;
+}
+
+// @public
+export interface AgentOptimizationEvaluationSet {
+    type: AgentOptimizationEvaluationSetType;
+}
+
+// @public
+export type AgentOptimizationEvaluationSetType = "target_completion" | "user_conversation_simulation";
+
+// @public
+export type AgentOptimizationEvaluationSetUnion = AgentOptimizationTargetCompletionEvaluationSet | AgentOptimizationUserConversationSimulationEvaluationSet | AgentOptimizationEvaluationSet;
+
+// @public
+export interface AgentOptimizationEvaluator {
+    initialization_parameters?: Record<string, any>;
+    name: string;
+    version?: string;
+}
+
+// @public
+export interface AgentOptimizationEvaluatorGenerationConfiguration {
+    prompt?: string;
+    type: AgentOptimizationEvaluatorGenerationSourceType;
+}
+
+// @public
+export type AgentOptimizationEvaluatorGenerationConfigurationUnion = AgentOptimizationTraceEvaluatorGenerationConfiguration | AgentOptimizationEvaluatorGenerationConfiguration;
+
+// @public
+export type AgentOptimizationEvaluatorGenerationSourceType = "agent_traces";
+
+// @public
+export interface AgentOptimizationFixedTraceWindow extends AgentOptimizationTraceWindow {
+    end_time: Date;
+    max_traces?: number;
+    start_time: Date;
+    type: "fixed";
+}
+
+// @public
+export interface AgentOptimizationFoundryAgentTargetConfiguration extends AgentOptimizationTargetConfiguration {
+    name: string;
+    type: "foundry_agent";
+    version?: string;
+}
+
+// @public
+export interface AgentOptimizationFoundrySkillOutputReference extends AgentOptimizationSkillOutputReference {
+    name: string;
+    type: "foundry_skill";
+    version?: string;
+}
+
+// @public
+export interface AgentOptimizationFoundrySkillReference extends AgentOptimizationSkillReference {
+    name: string;
+    type: "foundry_skill";
+    version: string;
+}
+
+// @public
+export type AgentOptimizationGoal = "improve_quality";
+
+// @public
+export interface AgentOptimizationInstructionsMutation extends AgentOptimizationMutation {
+    type: "instructions";
+    value?: string;
+}
+
+// @public
+export interface AgentOptimizationJob {
+    readonly created_at?: Date;
+    display_name?: string;
+    readonly error?: ErrorModel;
+    readonly id?: string;
+    optimization_configuration: AgentOptimizationConfigurationBaseUnion;
+    optimization_model_configuration: AgentOptimizationModelConfiguration;
+    readonly result?: AgentOptimizationJobResult;
+    readonly run_duration_ms?: number;
+    readonly status?: JobStatus;
+    target_configuration?: AgentOptimizationTargetConfigurationUnion;
+    readonly updated_at?: Date;
+    readonly warnings?: string[];
+}
+
+// @public
+export interface AgentOptimizationJobLatency {
+    avg_latency_ms: number;
+    call_count: number;
+    model?: string;
+    stage: AgentOptimizationStage;
+}
+
+// @public
+export interface AgentOptimizationJobResult {
+    candidate_summary?: AgentOptimizationResultCandidateSummary;
+    latency_metrics: AgentOptimizationJobLatency[];
+    termination_reason?: AgentOptimizationTerminationReason;
+    token_usage: AgentOptimizationJobTokenUsage[];
+}
+
+// @public
+export interface AgentOptimizationJobTokenUsage {
+    cached_tokens?: number;
+    input_tokens?: number;
+    model?: string;
+    output_tokens?: number;
+    reasoning_tokens?: number;
+    stage: AgentOptimizationStage;
+    total_tokens?: number;
+}
+
+// @public
+export interface AgentOptimizationModelConfiguration {
+    model: string;
+}
+
+// @public
+export interface AgentOptimizationModelMutation extends AgentOptimizationMutation {
+    type: "model";
+    value?: string;
+}
+
+// @public
+export interface AgentOptimizationMutation {
+    type: TargetAttribute;
+}
+
+// @public
+export type AgentOptimizationMutationUnion = AgentOptimizationInstructionsMutation | AgentOptimizationModelMutation | AgentOptimizationSkillsMutation | AgentOptimizationToolsMutation | AgentOptimizationMutation;
+
+// @public
+export interface AgentOptimizationPromptCandidateOutput extends AgentOptimizationCandidateOutput {
+    mutations?: AgentOptimizationMutationUnion[];
+    type: "prompt_optimization";
+}
+
+// @public
+export interface AgentOptimizationResultCandidateSummary {
+    baseline_id?: string;
+    baseline_score?: number;
+    best_id?: string;
+    best_score?: number;
+    completed_candidate_count: number;
+    latest_promoted_candidate?: AgentOptimizationCandidatePromotionInfo;
+}
+
+// @public
+export interface AgentOptimizationSkill {
+    body?: string;
+    description: string;
+    name: string;
+}
+
+// @public
+export interface AgentOptimizationSkillArtifactValidation extends AgentOptimizationSkillValidation {
+    details: string;
+    error_code?: string;
+    id: AgentOptimizationSkillValidationId;
+    score?: number;
+    status: AgentOptimizationSkillValidationStatus;
+    type: "artifact";
+}
+
+// @public
+export interface AgentOptimizationSkillCandidateOutput extends AgentOptimizationCandidateOutput {
+    skill_results?: AgentOptimizationSkillResult[];
+    type: "skill_optimization";
+}
+
+// @public
+export interface AgentOptimizationSkillExecutionStep {
+    error_code?: string;
+    name: string;
+    status: AgentOptimizationSkillExecutionStepStatus;
+    step_details?: Record<string, any>;
+    summary?: string;
+}
+
+// @public
+export type AgentOptimizationSkillExecutionStepStatus = "not_started" | "in_progress" | "completed" | "failed" | "skipped" | "cancelled";
+
+// @public
+export interface AgentOptimizationSkillExecutionSummary {
+    steps: AgentOptimizationSkillExecutionStep[];
+    updated_at: Date;
+}
+
+// @public
+export interface AgentOptimizationSkillOutputReference {
+    type: AgentOptimizationSkillReferenceType;
+}
+
+// @public
+export type AgentOptimizationSkillOutputReferenceUnion = AgentOptimizationFoundrySkillOutputReference | AgentOptimizationSkillOutputReference;
+
+// @public
+export interface AgentOptimizationSkillReference {
+    type: AgentOptimizationSkillReferenceType;
+}
+
+// @public
+export type AgentOptimizationSkillReferenceType = "foundry_skill";
+
+// @public
+export type AgentOptimizationSkillReferenceUnion = AgentOptimizationFoundrySkillReference | AgentOptimizationSkillReference;
+
+// @public
+export interface AgentOptimizationSkillResolvedContext {
+    agent_skills?: AgentOptimizationSkillReferenceUnion[];
+    source_trace_ids?: string[];
+}
+
+// @public
+export interface AgentOptimizationSkillResult {
+    error?: AgentOptimizationSkillResultError;
+    input_skill?: AgentOptimizationSkillReferenceUnion;
+    output_skill: AgentOptimizationSkillOutputReferenceUnion;
+    rationale?: string;
+    status: AgentOptimizationSkillResultStatus;
+    validations?: AgentOptimizationSkillValidationUnion[];
+}
+
+// @public
+export interface AgentOptimizationSkillResultError {
+    code: string;
+    message: string;
+}
+
+// @public
+export type AgentOptimizationSkillResultStatus = "created" | "no_change" | "rejected" | "pending" | "failed" | "publication_unknown";
+
+// @public
+export interface AgentOptimizationSkillsMutation extends AgentOptimizationMutation {
+    type: "skills";
+    value?: AgentOptimizationSkill[];
+}
+
+// @public
+export interface AgentOptimizationSkillValidation {
+    type: AgentOptimizationSkillValidationType;
+}
+
+// @public
+export type AgentOptimizationSkillValidationId = "schema" | "format" | "pii" | "lint-scripts" | "quality" | "security-scan" | "overlap" | "package_integrity" | "target_compatibility" | "evidence_provenance";
+
+// @public
+export type AgentOptimizationSkillValidationStatus = "passed" | "failed" | "warning" | "skipped" | "unavailable";
+
+// @public
+export type AgentOptimizationSkillValidationType = "artifact";
+
+// @public
+export type AgentOptimizationSkillValidationUnion = AgentOptimizationSkillArtifactValidation | AgentOptimizationSkillValidation;
+
+// @public
+export interface AgentOptimizationSpace {
+    model_search_space?: string[];
+    target_attributes?: TargetAttribute[];
+}
+
+// @public
+export type AgentOptimizationStage = "agent" | "evaluation" | "optimization";
+
+// @public
+export interface AgentOptimizationStageEstimate {
+    agent?: AgentOptimizationEstimateBand;
+    evaluation?: AgentOptimizationEstimateBand;
+    optimization?: AgentOptimizationEstimateBand;
+}
+
+// @public
+export interface AgentOptimizationTargetCompletionDatasetReferenceDataSource extends AgentOptimizationTargetCompletionDataSource {
+    name: string;
+    type: "dataset_reference";
+    version: string;
+}
+
+// @public
+export interface AgentOptimizationTargetCompletionDataSource {
+    type: AgentOptimizationDataSourceType;
+}
+
+// @public
+export type AgentOptimizationTargetCompletionDataSourceUnion = AgentOptimizationTargetCompletionInlineDataSource | AgentOptimizationTargetCompletionDatasetReferenceDataSource | AgentOptimizationTargetCompletionDataSource;
+
+// @public
+export interface AgentOptimizationTargetCompletionEvaluationSet extends AgentOptimizationEvaluationSet {
+    source: AgentOptimizationTargetCompletionDataSourceUnion;
+    type: "target_completion";
+}
+
+// @public
+export interface AgentOptimizationTargetCompletionInlineDataSource extends AgentOptimizationTargetCompletionDataSource {
+    test_cases: AgentOptimizationTargetCompletionTestCase[];
+    type: "inline";
+}
+
+// @public
+export interface AgentOptimizationTargetCompletionTestCase {
+    ground_truth?: string;
+    query: string;
+}
+
+// @public
+export interface AgentOptimizationTargetConfiguration {
+    type: AgentOptimizationTargetConfigurationType;
+}
+
+// @public
+export type AgentOptimizationTargetConfigurationType = "foundry_agent";
+
+// @public
+export type AgentOptimizationTargetConfigurationUnion = AgentOptimizationFoundryAgentTargetConfiguration | AgentOptimizationTargetConfiguration;
+
+// @public
+export type AgentOptimizationTerminationReason = "completed" | "budget_exhausted" | "candidate_screening_stalled";
+
+// @public
+export interface AgentOptimizationToolsMutation extends AgentOptimizationMutation {
+    type: "tools";
+    value?: ChatCompletionTool[];
+}
+
+// @public
+export interface AgentOptimizationTraceConnectionConfiguration {
+    type: AgentOptimizationTraceConnectionType;
+}
+
+// @public
+export type AgentOptimizationTraceConnectionConfigurationUnion = AgentOptimizationAppInsightsTraceConnectionConfiguration | AgentOptimizationTraceConnectionConfiguration;
+
+// @public
+export type AgentOptimizationTraceConnectionType = "application_insights";
+
+// @public
+export interface AgentOptimizationTraceEvaluatorGenerationConfiguration extends AgentOptimizationEvaluatorGenerationConfiguration {
+    trace_window?: AgentOptimizationTraceWindowUnion;
+    type: "agent_traces";
+}
+
+// @public
+export interface AgentOptimizationTraceIdsTraceWindow extends AgentOptimizationTraceWindow {
+    lookback_hours: number;
+    trace_ids: string[];
+    type: "trace_ids";
+}
+
+// @public
+export interface AgentOptimizationTraceWindow {
+    type: AgentOptimizationTraceWindowType;
+}
+
+// @public
+export type AgentOptimizationTraceWindowType = "fixed" | "trace_ids";
+
+// @public
+export type AgentOptimizationTraceWindowUnion = AgentOptimizationFixedTraceWindow | AgentOptimizationTraceIdsTraceWindow | AgentOptimizationTraceWindow;
+
+// @public
+export interface AgentOptimizationUserConversationSimulationDatasetReferenceDataSource extends AgentOptimizationUserConversationSimulationDataSource {
+    name: string;
+    type: "dataset_reference";
+    version: string;
+}
+
+// @public
+export interface AgentOptimizationUserConversationSimulationDataSource {
+    type: AgentOptimizationDataSourceType;
+}
+
+// @public
+export type AgentOptimizationUserConversationSimulationDataSourceUnion = AgentOptimizationUserConversationSimulationInlineDataSource | AgentOptimizationUserConversationSimulationDatasetReferenceDataSource | AgentOptimizationUserConversationSimulationDataSource;
+
+// @public
+export interface AgentOptimizationUserConversationSimulationEvaluationSet extends AgentOptimizationEvaluationSet {
+    default_simulation_configuration?: UserConversationSimulationConfiguration;
+    source: AgentOptimizationUserConversationSimulationDataSourceUnion;
+    type: "user_conversation_simulation";
+}
+
+// @public
+export interface AgentOptimizationUserConversationSimulationInlineDataSource extends AgentOptimizationUserConversationSimulationDataSource {
+    test_cases: UserConversationSimulationTestCase[];
+    type: "inline";
+}
+
+// @public
+export type AgentProtocol = "activity" | "responses" | "a2a" | "mcp" | "invocations" | "voice" | "invocations_ws" | "voice_conversation_engine";
+
+// @public
+export interface AgentReference {
+    name: string;
+    type: "agent_reference";
+    version?: string;
+}
+
+// @public
+export interface AgentsCancelOptimizationJobOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsCreateAgentFromManifestOptionalParams extends OperationOptions {
+    description?: string;
+    foundryFeatures?: "A2AAgents=V1Preview";
+    metadata?: Record<string, string>;
+}
+
+// @public
+export interface AgentsCreateAgentVersionFromManifestOptionalParams extends OperationOptions {
+    description?: string;
+    foundryFeatures?: "A2AAgents=V1Preview";
+    metadata?: Record<string, string>;
+}
+
+// @public
+export interface AgentsCreateFromPromptOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsCreateOptimizationJobOptionalParams extends OperationOptions {
+    operationId?: string;
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AgentsCreateOptionalParams extends OperationOptions {
+    agentCard?: AgentCard;
+    agentEndpoint?: AgentEndpointConfig;
+    blueprintReference?: AgentBlueprintReferenceUnion;
+    description?: string;
+    digitalWorkerType?: DigitalWorkerType;
+    draft?: boolean;
+    foundryFeatures?: AgentDefinitionOptInKeys;
+    metadata?: Record<string, string>;
+    state?: AgentState;
+}
+
+// @public
+export interface AgentsCreateSessionOptionalParams extends OperationOptions {
+    agentSessionId?: string;
+}
+
+// @public
+export interface AgentsCreateTelephonyBindingOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+    repeatabilityFirstSent?: Date;
+    repeatabilityRequestId?: string;
+}
+
+// @public
+export interface AgentsCreateVersionFromCodeOptionalParams extends OperationOptions {
+    foundryFeatures?: AgentDefinitionOptInKeys;
+}
+
+// @public
+export interface AgentsCreateVersionOptionalParams extends OperationOptions {
+    blueprintReference?: AgentBlueprintReferenceUnion;
+    description?: string;
+    digitalWorkerType?: DigitalWorkerType;
+    draft?: boolean;
+    foundryFeatures?: AgentDefinitionOptInKeys;
+    metadata?: Record<string, string>;
+}
+
+// @public
+export interface AgentsDeleteOptimizationJobOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsDeleteOptionalParams extends OperationOptions {
+    force?: boolean;
+}
+
+// @public
+export interface AgentsDeleteSessionFileOptionalParams extends OperationOptions {
+    recursive?: boolean;
+}
+
+// @public
+export interface AgentsDeleteSessionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsDeleteTelephonyBindingOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface AgentsDeleteVersionOptionalParams extends OperationOptions {
+    force?: boolean;
+}
+
+// @public
+export interface AgentsDisableOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsDownloadAgentCodeOptionalParams extends OperationOptions {
+    agentVersion?: string;
+}
+
+// @public
+export type AgentsDownloadAgentCodeResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+export interface AgentsDownloadOptimizationJobFileOptionalParams extends OperationOptions {
+    candidateId?: string;
+}
+
+// @public (undocumented)
+export type AgentsDownloadOptimizationJobFileResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+export interface AgentsDownloadSessionFileOptionalParams extends OperationOptions {
+}
+
+// @public
+export type AgentsDownloadSessionFileResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+export interface AgentsEnableOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentSessionResource {
+    agent_session_id: string;
+    readonly created_at: Date;
+    readonly expires_at: Date;
+    readonly last_accessed_at: Date;
+    status: AgentSessionStatus;
+    readonly stopped_at?: Date;
+    version_indicator: VersionIndicatorUnion;
+}
+
+// @public
+export type AgentSessionStatus = "creating" | "active" | "idle" | "updating" | "failed" | "deleting" | "deleted" | "expired";
+
+// @public
+export interface AgentsEstimateOptimizationJobOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsGetOptimizationCandidateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsGetOptimizationJobOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsGetSessionLogStreamOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsGetSessionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsGetTelephonyBindingOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface AgentsGetVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsListOptimizationCandidatesOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    expand?: AgentOptimizationCandidateExpand[];
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface AgentsListOptimizationJobsOptionalParams extends OperationOptions {
+    after?: string;
+    agentName?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+    status?: JobStatus;
+}
+
+// @public
+export interface AgentsListOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    kind?: AgentKind;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface AgentsListSessionFilesOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+    path?: string;
+}
+
+// @public
+export interface AgentsListSessionsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface AgentsListTelephonyBindingsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    foundryFeatures?: "VoiceAgents=V1Preview";
+    limit?: number;
+    order?: PageOrder;
+    provider?: TelephonyProvider;
+}
+
+// @public
+export interface AgentsListTelephonyCallsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    foundryFeatures?: "VoiceAgents=V1Preview";
+    limit?: number;
+    order?: PageOrder;
+    provider?: TelephonyProvider;
+    startedAfter?: Date;
+    startedBefore?: Date;
+    status?: TelephonyCallStatus;
+}
+
+// @public
+export interface AgentsListVersionsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    foundryFeatures?: "DraftAgents=V1Preview";
+    includeDrafts?: boolean;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface AgentsOperations {
+    cancelOptimizationJob: (jobId: string, options?: AgentsCancelOptimizationJobOptionalParams) => Promise<AgentOptimizationJob>;
+    create(name: string, definition: AgentDefinitionUnion, options?: AgentsCreateOptionalParams): Promise<Agent>;
+    create(name: string, manifestId: string, parameterValues: Record<string, unknown>, options?: AgentsCreateAgentFromManifestOptionalParams): Promise<Agent>;
+    createFromPrompt: (body: GenerateAgentRequest, options?: AgentsCreateFromPromptOptionalParams) => Promise<Agent>;
+    createOptimizationJob: (job: AgentOptimizationJob, options?: AgentsCreateOptimizationJobOptionalParams) => JobPoller<AgentOptimizationJobResult>;
+    createSession: (agentName: string, versionIndicator: VersionIndicatorUnion, options?: AgentsCreateSessionOptionalParams) => Promise<AgentSessionResource>;
+    createVersion(agentName: string, definition: AgentDefinitionUnion, options?: AgentsCreateVersionOptionalParams): Promise<AgentVersion>;
+    createVersion(agentName: string, manifestId: string, parameterValues: Record<string, unknown>, options?: AgentsCreateAgentVersionFromManifestOptionalParams): Promise<AgentVersion>;
+    createVersionFromCode: (agentName: string, codeZipSha256: string, content: CreateAgentVersionFromCodeContent, options?: AgentsCreateVersionFromCodeOptionalParams) => Promise<AgentVersion>;
+    delete: (agentName: string, options?: AgentsDeleteOptionalParams) => Promise<DeleteAgentResponse>;
+    deleteOptimizationJob: (jobId: string, options?: AgentsDeleteOptimizationJobOptionalParams) => Promise<void>;
+    deleteSession: (agentName: string, sessionId: string, options?: AgentsDeleteSessionOptionalParams) => Promise<void>;
+    deleteSessionFile: (agentName: string, sessionId: string, path: string, options?: AgentsDeleteSessionFileOptionalParams) => Promise<void>;
+    deleteVersion: (agentName: string, agentVersion: string, options?: AgentsDeleteVersionOptionalParams) => Promise<DeleteAgentVersionResponse>;
+    disable: (agentName: string, options?: AgentsDisableOptionalParams) => Promise<void>;
+    downloadAgentCode: (agentName: string, options?: AgentsDownloadAgentCodeOptionalParams) => Promise<AgentsDownloadAgentCodeResponse>;
+    downloadOptimizationJobFile: (jobId: string, path: string, options?: AgentsDownloadOptimizationJobFileOptionalParams) => Promise<AgentsDownloadOptimizationJobFileResponse>;
+    downloadSessionFile: (agentName: string, sessionId: string, path: string, options?: AgentsDownloadSessionFileOptionalParams) => Promise<AgentsDownloadSessionFileResponse>;
+    enable: (agentName: string, options?: AgentsEnableOptionalParams) => Promise<void>;
+    estimateOptimizationJob: (inputs: AgentOptimizationEstimateInputs, options?: AgentsEstimateOptimizationJobOptionalParams) => Promise<AgentOptimizationEstimateResult>;
+    get: (agentName: string, options?: AgentsGetOptionalParams) => Promise<Agent>;
+    getMicrosoft365Package: (agentName: string, publishScope: Microsoft365PublishScope, options?: GetMicrosoft365PackageOptionalParams) => Promise<GetMicrosoft365PackageResponse>;
+    getMicrosoft365PublishDefaults: (agentName: string, options?: GetMicrosoft365PublishDefaultsOptionalParams) => Promise<Microsoft365PublishDefaults>;
+    getOptimizationCandidate: (jobId: string, candidateId: string, options?: AgentsGetOptimizationCandidateOptionalParams) => Promise<AgentOptimizationCandidate>;
+    getOptimizationJob: (jobId: string, options?: AgentsGetOptimizationJobOptionalParams) => Promise<AgentOptimizationJob>;
+    getSession: (agentName: string, sessionId: string, options?: AgentsGetSessionOptionalParams) => Promise<AgentSessionResource>;
+    getSessionLogStream: (agentName: string, agentVersion: string, sessionId: string, options?: AgentsGetSessionLogStreamOptionalParams) => Promise<AgentsDownloadSessionFileResponse>;
+    getVersion: (agentName: string, agentVersion: string, options?: AgentsGetVersionOptionalParams) => Promise<AgentVersion>;
+    list: (options?: AgentsListOptionalParams) => PagedAsyncIterableIterator<Agent>;
+    listOptimizationCandidates: (jobId: string, options?: AgentsListOptimizationCandidatesOptionalParams) => PagedAsyncIterableIterator<AgentOptimizationCandidate>;
+    listOptimizationJobs: (options?: AgentsListOptimizationJobsOptionalParams) => PagedAsyncIterableIterator<AgentOptimizationJob>;
+    listSessionFiles: (agentName: string, sessionId: string, options?: AgentsListSessionFilesOptionalParams) => PagedAsyncIterableIterator<SessionDirectoryEntry>;
+    listSessions: (agentName: string, options?: AgentsListSessionsOptionalParams) => PagedAsyncIterableIterator<AgentSessionResource>;
+    listVersions: (agentName: string, options?: AgentsListVersionsOptionalParams) => PagedAsyncIterableIterator<AgentVersion>;
+    patchAgentObject: (agentName: string, options?: AgentsPatchAgentObjectOptionalParams) => Promise<Agent>;
+    promoteOptimizationCandidate: (jobId: string, candidateId: string, options?: AgentsPromoteOptimizationCandidateOptionalParams) => Promise<AgentOptimizationCandidate>;
+    publishToMicrosoft365: (agentName: string, publishScope: Microsoft365PublishScope, options?: PublishToMicrosoft365OptionalParams) => Promise<Microsoft365PublishResponse>;
+    stopSession: (agentName: string, sessionId: string, options?: AgentsStopSessionOptionalParams) => Promise<void>;
+    update(agentName: string, manifestId: string, parameterValues: Record<string, unknown>, options?: AgentsUpdateAgentFromManifestOptionalParams): Promise<Agent>;
+    update(agentName: string, definition: AgentDefinitionUnion, options?: AgentsUpdateOptionalParams): Promise<Agent>;
+    updateAgent: (agentName: string, options?: AgentsUpdateAgentObjectOptionalParams) => Promise<Agent>;
+    uploadSessionFile: (agentName: string, sessionId: string, path: string, content: Uint8Array, options?: AgentsUploadSessionFileOptionalParams) => Promise<SessionFileWriteResponse>;
+}
+
+// @public
+export type AgentsPatchAgentObjectOptionalParams = AgentsUpdateAgentObjectOptionalParams;
+
+// @public
+export interface AgentsPromoteOptimizationCandidateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentsStopSessionOptionalParams extends OperationOptions {
+}
+
+// @public
+export type AgentState = "enabled" | "disabled";
+
+// @public
+export type AgentStateSource = "agent_instance_identity" | "agent_blueprint";
+
+// @public
+export interface AgentsUpdateAgentFromManifestOptionalParams extends OperationOptions {
+    description?: string;
+    foundryFeatures?: "A2AAgents=V1Preview";
+    metadata?: Record<string, string>;
+}
+
+// @public
+export interface AgentsUpdateAgentObjectOptionalParams extends OperationOptions {
+    agentCard?: AgentCard;
+    agentEndpoint?: AgentEndpointConfig;
+    foundryFeatures?: "A2AAgents=V1Preview";
+}
+
+// @public
+export interface AgentsUpdateOptionalParams extends OperationOptions {
+    blueprintReference?: AgentBlueprintReferenceUnion;
+    description?: string;
+    foundryFeatures?: AgentDefinitionOptInKeys;
+    metadata?: Record<string, string>;
+}
+
+// @public
+export interface AgentsUpdateTelephonyBindingOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface AgentsUploadSessionFileOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AgentTaxonomyInput extends EvaluationTaxonomyInput {
+    riskCategories: RiskCategory[];
+    target: EvaluationTargetUnion;
+    type: "agent";
+}
+
+// @public
+export interface AgentTracesOptimizationContext extends OptimizationContext {
+    trace_connection_configuration?: AgentOptimizationTraceConnectionConfigurationUnion;
+    trace_window: AgentOptimizationTraceWindowUnion;
+    type: "agent_traces";
+}
+
+// @public
+export type AgentType = "agent" | "agent.version" | "agent.deleted" | "agent.version.deleted" | "agent.container";
+
+// @public
+export interface AgentVersion {
+    readonly agent_guid?: string;
+    readonly blueprint?: AgentIdentity;
+    readonly blueprint_reference?: AgentBlueprintReferenceUnion;
+    created_at: Date;
+    definition: AgentDefinitionUnion;
+    description?: string;
+    draft?: boolean;
+    id: string;
+    readonly instance_identity?: AgentIdentity;
+    metadata?: Record<string, string>;
+    name: string;
+    object: "agent.version";
+    status?: AgentVersionStatus;
+    version: string;
+}
+
+// @public
+export type AgentVersionStatus = "creating" | "active" | "failed" | "deleting" | "deleted";
 
 // @public
 export class AIProjectClient {
-    constructor(endpointParam: string, credential: TokenCredential, options?: AIProjectClientOptionalParams);
-    get agents(): AgentsClient;
+    constructor(endpoint: string, credential: TokenCredential, options?: AIProjectClientOptionalParams);
+    readonly agentInsightMonitors: AgentInsightMonitorsOperations;
+    readonly agents: AgentsOperations;
+    readonly beta: BetaOperations;
     readonly connections: ConnectionsOperations;
     readonly datasets: DatasetsOperations;
     readonly deployments: DeploymentsOperations;
-    static fromEndpoint(endpoint: string, credential: TokenCredential, options?: AIProjectClientOptionalParams): AIProjectClient;
-    getAzureOpenAIClient(options?: GetAzureOpenAIClientOptions): Promise<AzureOpenAI>;
-    getEndpointUrl(): string;
+    get endpoint(): string;
+    readonly evaluationRules: EvaluationRulesOperations;
+    readonly evaluators: EvaluatorsOperations;
+    getOpenAIClient(optsWithAzureAgent?: OpenAIClientOptionsWithAzureAgent): OpenAI;
     readonly indexes: IndexesOperations;
-    readonly pipeline: Pipeline;
     readonly telemetry: TelemetryOperations;
+    readonly toolboxes: ToolboxesOperations;
+    readonly voiceAgents: VoiceAgentsOperations;
 }
 
 // @public
 export interface AIProjectClientOptionalParams extends ClientOptions {
-    apiVersion?: string;
+    apiVersion?: KnownApiVersions;
+    liveOptions?: VoiceAgentLiveClientOptions;
+    realtimeOptions?: VoiceAgentRealtimeClientOptions;
+    tracingOptions?: GenAITracingOptions;
+}
+
+// @public
+export interface AISearchIndexResource {
+    filter?: string;
+    index_asset_id?: string;
+    index_name?: string;
+    project_connection_id?: string;
+    query_type?: AzureAISearchQueryType;
+    top_k?: number;
+}
+
+// @public
+export interface AnswerResource {
+    type: AnswerResourceType;
+}
+
+// @public
+export interface AnswerResourceChoice extends AnswerResource {
+    choice: ChoiceValueResource;
+    confidence: number;
+    name: string | null;
+    probabilities: ChoiceProbabilityResource[];
+    type: "choice";
+}
+
+// @public
+export interface AnswerResourcePredicate extends AnswerResource {
+    name: string | null;
+    probability: number;
+    type: "predicate";
+}
+
+// @public
+export interface AnswerResourceRefusal extends AnswerResource {
+    name: string | null;
+    type: "refusal";
+}
+
+// @public
+export interface AnswerResourceScore extends AnswerResource {
+    confidence: number;
+    name: string | null;
+    probabilities: ScoreProbabilityResource[];
+    score: number;
+    type: "score";
+}
+
+// @public
+export type AnswerResourceType = "predicate" | "choice" | "score" | "refusal";
+
+// @public
+export type AnswerResourceUnion = AnswerResourcePredicate | AnswerResourceChoice | AnswerResourceScore | AnswerResourceRefusal | AnswerResource;
+
+// @public
+export interface ApiErrorResponse {
+    error: ErrorModel;
 }
 
 // @public
@@ -38,8 +1569,63 @@ export interface ApiKeyCredentials extends BaseCredentials {
 }
 
 // @public
-export interface AssetCredentialResponse {
-    blobReference: BlobReference;
+export interface ApplyPatchToolParam extends Tool {
+    allowed_callers?: CallableToolAllowedCaller[];
+    type: "apply_patch";
+}
+
+// @public
+export interface ApproximateLocation {
+    city?: string;
+    country?: string;
+    region?: string;
+    timezone?: string;
+    type: "approximate";
+}
+
+// @public
+export interface ArtifactProfile {
+    category: FoundryModelArtifactProfileCategory;
+    signals?: FoundryModelArtifactProfileSignal[];
+}
+
+// @public
+export type AttackStrategy = "easy" | "moderate" | "difficult" | "ascii_art" | "ascii_smuggler" | "atbash" | "base64" | "binary" | "caesar" | "character_space" | "jailbreak" | "ansi_attack" | "character_swap" | "suffix_append" | "string_join" | "unicode_confusable" | "unicode_substitution" | "diacritic" | "flip" | "leetspeak" | "rot13" | "morse" | "url" | "baseline" | "indirect_jailbreak" | "tense" | "multi_turn" | "crescendo";
+
+// @public
+export interface AtTimeSchedule extends TelephonyCampaignSchedule {
+    scheduled_at: Date;
+    type: "scheduled";
+}
+
+// @public
+export interface AutoCodeInterpreterToolParam {
+    file_ids?: string[];
+    memory_limit?: ContainerMemoryLimit;
+    network_policy?: ContainerNetworkPolicyParamUnion;
+    type: "auto";
+}
+
+// @public
+export interface AzureAgentConfig {
+    agentName: string;
+    allowPreview: boolean;
+}
+
+// @public
+export interface AzureAIAgentTarget extends EvaluationTarget {
+    name: string;
+    tool_descriptions?: ToolDescription[];
+    tools?: ToolUnion[];
+    type: "azure_ai_agent";
+    version?: string;
+}
+
+// @public
+export interface AzureAIModelTarget extends EvaluationTarget {
+    model?: string;
+    sampling_params?: ModelSamplingParams;
+    type: "azure_ai_model";
 }
 
 // @public
@@ -51,11 +1637,62 @@ export interface AzureAISearchIndex extends Index {
 }
 
 // @public
-export interface AzureOpenAIClientOptions {
-    apiVersion?: string;
-    connectionName?: string;
-    connectionOptions?: ConnectionsGetOptionalParams;
-    connectionSecretOptions?: ConnectionsGetWithCredentialsOptionalParams;
+export type AzureAISearchQueryType = "simple" | "semantic" | "vector" | "vector_simple_hybrid" | "vector_semantic_hybrid";
+
+// @public
+export interface AzureAISearchTool extends Tool {
+    azure_ai_search: AzureAISearchToolResource;
+    description?: string;
+    name?: string;
+    tool_configs?: Record<string, ToolConfig>;
+    type: "azure_ai_search";
+}
+
+// @public
+export interface AzureAISearchToolboxTool extends ToolboxTool {
+    azure_ai_search: AzureAISearchToolResource;
+    type: "azure_ai_search";
+}
+
+// @public
+export interface AzureAISearchToolResource {
+    indexes: AISearchIndexResource[];
+}
+
+// @public
+export interface AzureFunctionBinding {
+    storage_queue: AzureFunctionStorageQueue;
+    type: "storage_queue";
+}
+
+// @public
+export interface AzureFunctionDefinition {
+    function: {
+        name: string;
+        description?: string;
+        parameters: Record<string, unknown>;
+    };
+    input_binding: AzureFunctionBinding;
+    output_binding: AzureFunctionBinding;
+}
+
+// @public
+export interface AzureFunctionStorageQueue {
+    queue_name: string;
+    queue_service_endpoint: string;
+}
+
+// @public
+export interface AzureFunctionTool extends Tool {
+    azure_function: AzureFunctionDefinition;
+    tool_configs?: Record<string, ToolConfig>;
+    type: "azure_function";
+}
+
+// @public
+export interface AzureOpenAIModelConfiguration extends RedTeamTargetConfig {
+    modelDeploymentName: string;
+    type: "AzureOpenAIModel";
 }
 
 // @public
@@ -64,13 +1701,812 @@ export interface BaseCredentials {
 }
 
 // @public
-export type BaseCredentialsUnion = ApiKeyCredentials | EntraIDCredentials | CustomCredential | SASCredentials | NoAuthenticationCredentials | BaseCredentials;
+export type BaseCredentialsUnion = ApiKeyCredentials | EntraIDCredentials | CustomCredential | SASTokenCredentials | NoAuthenticationCredentials | AgenticIdentityPreviewCredentials | BaseCredentials;
+
+// @public
+export interface BetaEvaluationTaxonomiesCreateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaEvaluationTaxonomiesDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaEvaluationTaxonomiesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaEvaluationTaxonomiesListOptionalParams extends OperationOptions {
+    inputName?: string;
+    inputType?: string;
+}
+
+// @public
+export interface BetaEvaluationTaxonomiesOperations {
+    create: (name: string, taxonomy: EvaluationTaxonomy, options?: BetaEvaluationTaxonomiesCreateOptionalParams) => Promise<EvaluationTaxonomy>;
+    delete: (name: string, options?: BetaEvaluationTaxonomiesDeleteOptionalParams) => Promise<void>;
+    get: (name: string, options?: BetaEvaluationTaxonomiesGetOptionalParams) => Promise<EvaluationTaxonomy>;
+    list: (options?: BetaEvaluationTaxonomiesListOptionalParams) => PagedAsyncIterableIterator<EvaluationTaxonomy>;
+    update: (name: string, taxonomy: EvaluationTaxonomy, options?: BetaEvaluationTaxonomiesUpdateOptionalParams) => Promise<EvaluationTaxonomy>;
+}
+
+// @public
+export interface BetaEvaluationTaxonomiesUpdateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaEvaluatorsGetCredentialsOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaEvaluatorsListDiagnosticsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    dimensionId?: string;
+    endTime?: Date;
+    evaluatorVersion?: string;
+    limit?: number;
+    order?: PageOrder;
+    startTime?: Date;
+    typeParam?: EvaluatorDiagnosticType[];
+}
+
+// @public
+export interface BetaEvaluatorsOperations {
+    getCredentials: (name: string, credentialRequest: EvaluatorCredentialRequest, version: string, options?: BetaEvaluatorsGetCredentialsOptionalParams) => Promise<DatasetCredential>;
+    listDiagnostics: (name: string, options?: BetaEvaluatorsListDiagnosticsOptionalParams) => PagedAsyncIterableIterator<EvaluatorDiagnosticUnion>;
+    pendingUpload: (name: string, version: string, pendingUploadRequest: PendingUploadRequest, options?: BetaEvaluatorsPendingUploadOptionalParams) => Promise<PendingUploadResponse>;
+}
+
+// @public
+export interface BetaEvaluatorsPendingUploadOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaInsightsGenerateOptionalParams extends OperationOptions {
+    foundryFeatures?: "Insights=V1Preview";
+    repeatabilityFirstSent?: Date;
+    repeatabilityRequestId?: string;
+}
+
+// @public
+export interface BetaInsightsGetOptionalParams extends OperationOptions {
+    foundryFeatures?: "Insights=V1Preview";
+    includeCoordinates?: boolean;
+}
+
+// @public
+export interface BetaInsightsListOptionalParams extends OperationOptions {
+    agentName?: string;
+    evalId?: string;
+    foundryFeatures?: "Insights=V1Preview";
+    includeCoordinates?: boolean;
+    insightType?: InsightType;
+    runId?: string;
+}
+
+// @public
+export interface BetaInsightsOperations {
+    generate: (insight: InsightGenerationRequest, options?: BetaInsightsGenerateOptionalParams) => Promise<Insight>;
+    get: (insightId: string, options?: BetaInsightsGetOptionalParams) => Promise<Insight>;
+    list: (options?: BetaInsightsListOptionalParams) => PagedAsyncIterableIterator<Insight>;
+}
+
+// @public
+export interface BetaMemoryStoresCreateMemoryOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaMemoryStoresCreateOptionalParams extends OperationOptions {
+    description?: string;
+    metadata?: Record<string, string>;
+}
+
+// @public
+export interface BetaMemoryStoresDeleteMemoryOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaMemoryStoresDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaMemoryStoresDeleteScopeOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaMemoryStoresGetMemoryOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaMemoryStoresGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaMemoryStoresGetUpdateResultOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaMemoryStoresListMemoriesOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    kind?: MemoryItemKind;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface BetaMemoryStoresListOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface BetaMemoryStoresOperations {
+    create: (name: string, definition: MemoryStoreDefinitionUnion, options?: BetaMemoryStoresCreateOptionalParams) => Promise<MemoryStore>;
+    createMemory: (name: string, scope: string, content: string, kind: MemoryItemKind, options?: BetaMemoryStoresCreateMemoryOptionalParams) => Promise<MemoryItemUnion>;
+    delete: (name: string, options?: BetaMemoryStoresDeleteOptionalParams) => Promise<DeleteMemoryStoreResponse>;
+    deleteMemory: (name: string, memoryId: string, options?: BetaMemoryStoresDeleteMemoryOptionalParams) => Promise<DeleteMemoryResponse>;
+    deleteScope: (name: string, scope: string, options?: BetaMemoryStoresDeleteScopeOptionalParams) => Promise<MemoryStoreDeleteScopeResponse>;
+    get: (name: string, options?: BetaMemoryStoresGetOptionalParams) => Promise<MemoryStore>;
+    getMemory: (name: string, memoryId: string, options?: BetaMemoryStoresGetMemoryOptionalParams) => Promise<MemoryItemUnion>;
+    getUpdateResult: (name: string, updateId: string, options?: BetaMemoryStoresGetUpdateResultOptionalParams) => Promise<MemoryStoreUpdateResponse>;
+    list: (options?: BetaMemoryStoresListOptionalParams) => PagedAsyncIterableIterator<MemoryStore>;
+    listMemories: (name: string, scope: string, options?: BetaMemoryStoresListMemoriesOptionalParams) => PagedAsyncIterableIterator<MemoryItemUnion>;
+    searchMemories: (name: string, scope: string, options?: BetaMemoryStoresSearchMemoriesOptionalParams) => Promise<MemoryStoreSearchResponse>;
+    update: (name: string, options?: BetaMemoryStoresUpdateOptionalParams) => Promise<MemoryStore>;
+    updateMemories: (name: string, scope: string, options?: BetaMemoryStoresUpdateMemoriesOptionalParams) => PollerLike<OperationState_2<MemoryStoreUpdateCompletedResult>, MemoryStoreUpdateCompletedResult>;
+    updateMemory: (name: string, memoryId: string, content: string, options?: BetaMemoryStoresUpdateMemoryOptionalParams) => Promise<MemoryItemUnion>;
+}
+
+// @public
+export interface BetaMemoryStoresSearchMemoriesOptionalParams extends OperationOptions {
+    items?: Record<string, unknown>[];
+    options?: MemorySearchOptions;
+    previousSearchId?: string;
+}
+
+// @public
+export interface BetaMemoryStoresUpdateMemoriesOptionalParams extends OperationOptions {
+    items?: Record<string, unknown>[];
+    previousUpdateId?: string;
+    updateDelayInSecs?: number;
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface BetaMemoryStoresUpdateMemoryOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaMemoryStoresUpdateOptionalParams extends OperationOptions {
+    description?: string;
+    metadata?: Record<string, string>;
+}
+
+// @public
+export interface BetaModelsCreateOptions extends OperationOptions {
+    baseModel?: string;
+    description?: string;
+    pollingInterval?: number;
+    pollingTimeout?: number;
+    tags?: Record<string, string>;
+    weightType?: FoundryModelWeightType;
+}
+
+// @public
+export interface BetaModelsDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaModelsGetCredentialsOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaModelsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaModelsListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaModelsListVersionsOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaModelsOperations {
+    create: (name: string, version: string, source: string, options?: BetaModelsCreateOptions) => Promise<ModelVersion>;
+    delete: (name: string, version: string, options?: BetaModelsDeleteOptionalParams) => Promise<void>;
+    get: (name: string, version: string, options?: BetaModelsGetOptionalParams) => Promise<ModelVersion>;
+    getCredentials: (name: string, version: string, credentialRequest: ModelCredentialRequest, options?: BetaModelsGetCredentialsOptionalParams) => Promise<DatasetCredential>;
+    list: (options?: BetaModelsListOptionalParams) => PagedAsyncIterableIterator<ModelVersion>;
+    listVersions: (name: string, options?: BetaModelsListVersionsOptionalParams) => PagedAsyncIterableIterator<ModelVersion>;
+    pendingUpload: (name: string, version: string, pendingUploadRequest: ModelPendingUploadRequest, options?: BetaModelsPendingUploadOptionalParams) => Promise<ModelPendingUploadResponse>;
+    update: (name: string, modelVersionUpdate: UpdateModelVersionRequest, version: string, options?: BetaModelsUpdateOptionalParams) => Promise<ModelVersion>;
+}
+
+// @public
+export interface BetaModelsPendingCreateVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaModelsPendingUploadOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaModelsUpdateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaOperations {
+    evaluationTaxonomies: BetaEvaluationTaxonomiesOperations;
+    evaluators: BetaEvaluatorsOperations;
+    insights: BetaInsightsOperations;
+    memoryStores: BetaMemoryStoresOperations;
+    models: BetaModelsOperations;
+    redTeams: BetaRedTeamsOperations;
+    routines: BetaRoutinesOperations;
+    schedules: BetaSchedulesOperations;
+    skills: BetaSkillsOperations;
+    voiceAgents: BetaVoiceAgentsOperations;
+}
+
+// @public
+export interface BetaRedTeamsCreateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaRedTeamsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaRedTeamsListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaRedTeamsOperations {
+    create: (redTeam: RedTeam, options?: BetaRedTeamsCreateOptionalParams) => Promise<RedTeam>;
+    get: (name: string, options?: BetaRedTeamsGetOptionalParams) => Promise<RedTeam>;
+    list: (options?: BetaRedTeamsListOptionalParams) => PagedAsyncIterableIterator<RedTeam>;
+}
+
+// @public
+export interface BetaRoutinesCreateOrUpdateOptionalParams extends OperationOptions {
+    action?: RoutineActionUnion;
+    authorization?: RoutineAuthorization;
+    description?: string;
+    enabled?: boolean;
+    foundryFeatures?: "Routines=V2Preview";
+    triggers?: Record<string, RoutineTriggerUnion>;
+}
+
+// @public
+export interface BetaRoutinesDeleteOptionalParams extends OperationOptions {
+    foundryFeatures?: "Routines=V2Preview";
+}
+
+// @public
+export interface BetaRoutinesDisableOptionalParams extends OperationOptions {
+    foundryFeatures?: "Routines=V2Preview";
+}
+
+// @public
+export interface BetaRoutinesDispatchOptionalParams extends OperationOptions {
+    foundryFeatures?: "Routines=V2Preview";
+    payload?: RoutineDispatchPayloadUnion;
+}
+
+// @public
+export interface BetaRoutinesEnableOptionalParams extends OperationOptions {
+    foundryFeatures?: "Routines=V2Preview";
+}
+
+// @public
+export interface BetaRoutinesGetOptionalParams extends OperationOptions {
+    foundryFeatures?: "Routines=V2Preview";
+}
+
+// @public
+export interface BetaRoutinesListOptionalParams extends OperationOptions {
+    after?: string;
+    foundryFeatures?: "Routines=V2Preview";
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface BetaRoutinesListRunsOptionalParams extends OperationOptions {
+    after?: string;
+    filter?: string;
+    foundryFeatures?: "Routines=V2Preview";
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface BetaRoutinesOperations {
+    createOrUpdate: (routineName: string, options?: BetaRoutinesCreateOrUpdateOptionalParams) => Promise<Routine>;
+    delete: (routineName: string, options?: BetaRoutinesDeleteOptionalParams) => Promise<void>;
+    disable: (routineName: string, options?: BetaRoutinesDisableOptionalParams) => Promise<Routine>;
+    dispatch: (routineName: string, options?: BetaRoutinesDispatchOptionalParams) => Promise<DispatchRoutineResponse>;
+    enable: (routineName: string, options?: BetaRoutinesEnableOptionalParams) => Promise<Routine>;
+    get: (routineName: string, options?: BetaRoutinesGetOptionalParams) => Promise<Routine>;
+    list: (options?: BetaRoutinesListOptionalParams) => PagedAsyncIterableIterator<Routine>;
+    listRuns: (routineName: string, options?: BetaRoutinesListRunsOptionalParams) => PagedAsyncIterableIterator<RoutineRun>;
+}
+
+// @public
+export interface BetaSchedulesCreateOrUpdateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaSchedulesDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaSchedulesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaSchedulesGetRunOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaSchedulesListOptionalParams extends OperationOptions {
+    enabled?: boolean;
+    scheduleType?: ScheduleTaskType;
+}
+
+// @public
+export interface BetaSchedulesListRunsOptionalParams extends OperationOptions {
+    enabled?: boolean;
+    scheduleType?: ScheduleTaskType;
+}
+
+// @public
+export interface BetaSchedulesOperations {
+    createOrUpdate: (scheduleId: string, schedule: Schedule, options?: BetaSchedulesCreateOrUpdateOptionalParams) => Promise<Schedule>;
+    delete: (scheduleId: string, options?: BetaSchedulesDeleteOptionalParams) => Promise<void>;
+    get: (scheduleId: string, options?: BetaSchedulesGetOptionalParams) => Promise<Schedule>;
+    getRun: (scheduleId: string, runId: string, options?: BetaSchedulesGetRunOptionalParams) => Promise<ScheduleRun>;
+    list: (options?: BetaSchedulesListOptionalParams) => PagedAsyncIterableIterator<Schedule>;
+    listRuns: (scheduleId: string, options?: BetaSchedulesListRunsOptionalParams) => PagedAsyncIterableIterator<ScheduleRun>;
+}
+
+// @public
+export interface BetaSkillsCreateOptionalParams extends OperationOptions {
+    defaultParam?: boolean;
+    inlineContent?: SkillInlineContent;
+}
+
+// @public
+export interface BetaSkillsCreateVersionFromFilesOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaSkillsDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaSkillsDeleteVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaSkillsDownloadOptionalParams extends OperationOptions {
+}
+
+// @public
+export type BetaSkillsDownloadResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+export interface BetaSkillsDownloadVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaSkillsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaSkillsGetVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaSkillsListOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface BetaSkillsListVersionsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface BetaSkillsOperations {
+    create: (name: string, options?: BetaSkillsCreateOptionalParams) => Promise<SkillVersion>;
+    createFromFiles: (name: string, content: CreateSkillVersionFromFilesBody, options?: BetaSkillsCreateVersionFromFilesOptionalParams) => Promise<SkillVersion>;
+    delete: (name: string, options?: BetaSkillsDeleteOptionalParams) => Promise<DeleteSkillResponse>;
+    deleteVersion: (name: string, version: string, options?: BetaSkillsDeleteVersionOptionalParams) => Promise<DeleteSkillVersionResponse>;
+    download: (name: string, options?: BetaSkillsDownloadOptionalParams) => Promise<BetaSkillsDownloadResponse>;
+    downloadVersion: (name: string, version: string, options?: BetaSkillsDownloadVersionOptionalParams) => Promise<DownloadVersionResponse>;
+    get: (name: string, options?: BetaSkillsGetOptionalParams) => Promise<Skill>;
+    getVersion: (name: string, version: string, options?: BetaSkillsGetVersionOptionalParams) => Promise<SkillVersion>;
+    list: (options?: BetaSkillsListOptionalParams) => PagedAsyncIterableIterator<Skill>;
+    listVersions: (name: string, options?: BetaSkillsListVersionsOptionalParams) => PagedAsyncIterableIterator<SkillVersion>;
+    update: (name: string, defaultVersion: string, options?: BetaSkillsUpdateOptionalParams) => Promise<Skill>;
+}
+
+// @public
+export interface BetaSkillsUpdateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaVoiceAgentsLiveConversationsDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaVoiceAgentsLiveConversationsDownloadAudioItemOptionalParams extends OperationOptions {
+}
+
+// @public
+export type BetaVoiceAgentsLiveConversationsDownloadAudioItemResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+export interface BetaVoiceAgentsLiveConversationsDownloadAudioOptionalParams extends OperationOptions {
+}
+
+// @public
+export type BetaVoiceAgentsLiveConversationsDownloadAudioResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+export interface BetaVoiceAgentsLiveConversationsGetAudioItemOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaVoiceAgentsLiveConversationsGetAudioOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaVoiceAgentsLiveConversationsGetItemOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaVoiceAgentsLiveConversationsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaVoiceAgentsLiveConversationsListItemsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface BetaVoiceAgentsLiveConversationsListOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface BetaVoiceAgentsLiveConversationsOperations {
+    delete: (agentName: string, conversationId: string, options?: BetaVoiceAgentsLiveConversationsDeleteOptionalParams) => Promise<void>;
+    downloadAudio: (agentName: string, conversationId: string, options?: BetaVoiceAgentsLiveConversationsDownloadAudioOptionalParams) => Promise<BetaVoiceAgentsLiveConversationsDownloadAudioResponse>;
+    downloadAudioItem: (agentName: string, conversationId: string, itemId: string, options?: BetaVoiceAgentsLiveConversationsDownloadAudioItemOptionalParams) => Promise<BetaVoiceAgentsLiveConversationsDownloadAudioItemResponse>;
+    get: (agentName: string, conversationId: string, options?: BetaVoiceAgentsLiveConversationsGetOptionalParams) => Promise<VoiceAgentLiveConversation>;
+    getAudio: (agentName: string, conversationId: string, options?: BetaVoiceAgentsLiveConversationsGetAudioOptionalParams) => Promise<VoiceRecording>;
+    getAudioItem: (agentName: string, conversationId: string, itemId: string, options?: BetaVoiceAgentsLiveConversationsGetAudioItemOptionalParams) => Promise<VoiceAudioItem>;
+    getItem: (agentName: string, conversationId: string, itemId: string, options?: BetaVoiceAgentsLiveConversationsGetItemOptionalParams) => Promise<VoiceAgentLiveConversationItemUnion>;
+    list: (agentName: string, options?: BetaVoiceAgentsLiveConversationsListOptionalParams) => PagedAsyncIterableIterator<VoiceAgentLiveConversation>;
+    listItems: (agentName: string, conversationId: string, options?: BetaVoiceAgentsLiveConversationsListItemsOptionalParams) => PagedAsyncIterableIterator<VoiceAgentLiveConversationItemUnion>;
+}
+
+// @public
+export interface BetaVoiceAgentsOperations {
+    live: VoiceAgentLiveClient;
+    liveConversations: BetaVoiceAgentsLiveConversationsOperations;
+    // @deprecated
+    realtime: VoiceAgentRealtimeClient;
+    telephony: BetaVoiceAgentsTelephonyOperations;
+}
+
+// @public
+export interface BetaVoiceAgentsTelephonyCancelOptionalParams extends OperationOptions {
+    operationId?: string;
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface BetaVoiceAgentsTelephonyCreateOptionalParams extends OperationOptions {
+    ifMatch?: string;
+    operationId?: string;
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface BetaVoiceAgentsTelephonyDeleteOptionalParams extends OperationOptions {
+    operationId?: string;
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface BetaVoiceAgentsTelephonyGetOperationOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaVoiceAgentsTelephonyGetOptionalParams extends OperationOptions {
+    operationId?: string;
+}
+
+// @public
+export interface BetaVoiceAgentsTelephonyListOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+    status?: TelephonyCampaignStatus;
+}
+
+// @public
+export interface BetaVoiceAgentsTelephonyListValidationErrorsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface BetaVoiceAgentsTelephonyOperations {
+    cancel: (agentName: string, campaignName: string, ifMatch: string, options?: BetaVoiceAgentsTelephonyCancelOptionalParams) => PollerLike<OperationState_2<TelephonyCampaign>, TelephonyCampaign>;
+    create: (agentName: string, campaignName: string, campaign: TelephonyCampaignCreate, options?: BetaVoiceAgentsTelephonyCreateOptionalParams) => PollerLike<OperationState_2<TelephonyCampaign>, TelephonyCampaign>;
+    deleteCampaign: (agentName: string, campaignName: string, ifMatch: string, options?: BetaVoiceAgentsTelephonyDeleteOptionalParams) => PollerLike<OperationState_2<void>, void>;
+    // @deprecated
+    deleteTelephony: (agentName: string, campaignName: string, ifMatch: string, options?: BetaVoiceAgentsTelephonyDeleteOptionalParams) => PollerLike<OperationState_2<void>, void>;
+    get: (agentName: string, campaignName: string, options?: BetaVoiceAgentsTelephonyGetOptionalParams) => Promise<TelephonyCampaign>;
+    getOperation: (agentName: string, campaignName: string, operationId: string, options?: BetaVoiceAgentsTelephonyGetOperationOptionalParams) => Promise<TelephonyCampaignOperation>;
+    list: (agentName: string, options?: BetaVoiceAgentsTelephonyListOptionalParams) => PagedAsyncIterableIterator<TelephonyCampaign>;
+    listValidationErrors: (agentName: string, campaignName: string, options?: BetaVoiceAgentsTelephonyListValidationErrorsOptionalParams) => PagedAsyncIterableIterator<TelephonyCampaignValidationError>;
+}
+
+// @public
+export interface BingCustomSearchConfiguration {
+    count?: number;
+    freshness?: string;
+    instance_name: string;
+    market?: string;
+    project_connection_id: string;
+    set_lang?: string;
+}
+
+// @public
+export interface BingCustomSearchPreviewTool extends Tool {
+    bing_custom_search_preview: BingCustomSearchToolParameters;
+    type: "bing_custom_search_preview";
+}
+
+// @public
+export interface BingCustomSearchToolParameters {
+    search_configurations: BingCustomSearchConfiguration[];
+}
+
+// @public
+export interface BingGroundingSearchConfiguration {
+    count?: number;
+    freshness?: string;
+    market?: string;
+    project_connection_id: string;
+    set_lang?: string;
+}
+
+// @public
+export interface BingGroundingSearchToolParameters {
+    search_configurations: BingGroundingSearchConfiguration[];
+}
+
+// @public
+export interface BingGroundingTool extends Tool {
+    bing_grounding: BingGroundingSearchToolParameters;
+    description?: string;
+    name?: string;
+    tool_configs?: Record<string, ToolConfig>;
+    type: "bing_grounding";
+}
 
 // @public
 export interface BlobReference {
     blobUri: string;
     credential: SasCredential;
     storageAccountArmId: string;
+}
+
+// @public
+export interface BotServiceAuthorizationScheme extends AgentEndpointAuthorizationScheme {
+    type: "BotService";
+}
+
+// @public
+export interface BotServiceRbacAuthorizationScheme extends AgentEndpointAuthorizationScheme {
+    type: "BotServiceRbac";
+}
+
+// @public
+export interface BotServiceTenantAuthorizationScheme extends AgentEndpointAuthorizationScheme {
+    type: "BotServiceTenant";
+}
+
+// @public
+export interface BrowserAutomationPreviewTool extends Tool {
+    browser_automation_preview: BrowserAutomationToolParameters;
+    type: "browser_automation_preview";
+}
+
+// @public
+export interface BrowserAutomationPreviewToolboxTool extends ToolboxTool {
+    browser_automation_preview: BrowserAutomationToolParameters;
+    type: "browser_automation_preview";
+}
+
+// @public
+export interface BrowserAutomationTool extends Tool {
+    browser_automation: BrowserAutomationToolParameters;
+    type: "browser_automation";
+}
+
+// @public
+export interface BrowserAutomationToolboxTool extends ToolboxTool {
+    browser_automation: BrowserAutomationToolParameters;
+    type: "browser_automation";
+}
+
+// @public
+export interface BrowserAutomationToolConnectionParameters {
+    project_connection_id: string;
+}
+
+// @public
+export interface BrowserAutomationToolParameters {
+    connection: BrowserAutomationToolConnectionParameters;
+}
+
+// @public
+export type CallableToolAllowedCaller = "direct" | "programmatic";
+
+// @public
+export interface CaptureStructuredOutputsTool extends Tool {
+    description?: string;
+    name?: string;
+    outputs: StructuredOutputDefinition;
+    tool_configs?: Record<string, ToolConfig>;
+    type: "capture_structured_outputs";
+}
+
+// @public
+export interface ChartCoordinate {
+    size: number;
+    x: number;
+    y: number;
+}
+
+// @public
+export interface ChatCompletionTool {
+    function: FunctionObject;
+    type: "function";
+}
+
+// @public
+export interface ChatSummaryMemoryItem extends MemoryItem {
+    kind: "chat_summary";
+}
+
+// @public
+export interface ChoiceProbabilityResource {
+    probability: number;
+    value: ChoiceValueResource;
+}
+
+// @public
+export type ChoiceValueResource = string | boolean;
+
+// @public
+export interface ClusterInsightResult {
+    clusters: InsightCluster[];
+    coordinates?: Record<string, ChartCoordinate>;
+    summary: InsightSummary;
+}
+
+// @public
+export interface ClusterTokenUsage {
+    inputTokenUsage: number;
+    outputTokenUsage: number;
+    totalTokenUsage: number;
+}
+
+// @public
+export interface CodeBasedEvaluatorDefinition extends EvaluatorDefinition {
+    blob_uri?: string;
+    code_text?: string;
+    entry_point?: string;
+    image_tag?: string;
+    type: "code";
+}
+
+// @public
+export interface CodeConfiguration {
+    readonly content_hash?: string;
+    dependency_resolution: CodeDependencyResolution;
+    entry_point: string[];
+    runtime: string;
+}
+
+// @public
+export type CodeDependencyResolution = "bundled" | "remote_build";
+
+// @public
+export interface CodeInterpreterTool extends Tool {
+    allowed_callers?: CallableToolAllowedCaller[];
+    container?: string | AutoCodeInterpreterToolParam;
+    description?: string;
+    name?: string;
+    tool_configs?: Record<string, ToolConfig>;
+    type: "code_interpreter";
+}
+
+// @public
+export interface CodeInterpreterToolboxTool extends ToolboxTool {
+    allowed_callers?: CallableToolAllowedCaller[];
+    container?: string | AutoCodeInterpreterToolParam;
+    type: "code_interpreter";
+}
+
+// @public
+export interface ComparisonFilter {
+    key: string;
+    type: "eq" | "ne" | "gt" | "gte" | "lt" | "lte" | "in" | "nin";
+    value: string | number | boolean | ComparisonFilterValueItems[];
+}
+
+// @public
+export type ComparisonFilterValueItems = string | number;
+
+// @public
+export interface CompoundFilter {
+    filters: (ComparisonFilter | CompoundFilter)[];
+    type: "and" | "or";
+}
+
+// @public
+export type ComputerEnvironment = "windows" | "mac" | "linux" | "ubuntu" | "browser";
+
+// @public
+export interface ComputerTool extends Tool {
+    type: "computer";
+}
+
+// @public
+export interface ComputerUsePreviewTool extends Tool {
+    display_height: number;
+    display_width: number;
+    environment: ComputerEnvironment;
+    type: "computer_use_preview";
 }
 
 // @public
@@ -87,6 +2523,7 @@ export interface Connection {
 // @public
 export interface ConnectionsGetOptionalParams extends OperationOptions {
     clientRequestId?: string;
+    includeCredentials?: boolean;
 }
 
 // @public
@@ -103,19 +2540,103 @@ export interface ConnectionsListOptionalParams extends OperationOptions {
 
 // @public
 export interface ConnectionsOperations {
-    get: (name: string, includeCredentials?: boolean, options?: ConnectionsGetOptionalParams) => Promise<Connection>;
-    getDefault: (connectionType: ConnectionType, includeCredentials?: boolean) => Promise<Connection>;
+    get: (name: string, options?: ConnectionsGetOptionalParams) => Promise<Connection>;
+    // Warning: (ae-forgotten-export) The symbol "ConnectionsGetDefaultOptionalParams" needs to be exported by the entry point index.d.ts
+    getDefault: (connectionType: ConnectionType, options?: ConnectionsGetDefaultOptionalParams) => Promise<Connection>;
     getWithCredentials: (name: string, options?: ConnectionsGetWithCredentialsOptionalParams) => Promise<Connection>;
     list: (options?: ConnectionsListOptionalParams) => PagedAsyncIterableIterator<Connection>;
 }
 
 // @public
-export type ConnectionType = "AzureOpenAI" | "AzureBlob" | "AzureStorageAccount" | "CognitiveSearch" | "CosmosDB" | "ApiKey" | "AppConfig" | "AppInsights" | "CustomKeys";
+export type ConnectionType = "AzureOpenAI" | "AzureBlob" | "AzureStorageAccount" | "CognitiveSearch" | "CosmosDB" | "ApiKey" | "AppConfig" | "AppInsights" | "CustomKeys" | "RemoteTool_Preview" | "OpenAPI" | "RemoteA2A";
+
+// @public
+export interface ContainerAutoParam extends FunctionShellToolParamEnvironment {
+    file_ids?: string[];
+    memory_limit?: ContainerMemoryLimit;
+    network_policy?: ContainerNetworkPolicyParamUnion;
+    skills?: ContainerSkillUnion[];
+    type: "container_auto";
+}
+
+// @public
+export interface ContainerConfiguration {
+    image: string;
+    registry_connection_id?: string;
+}
+
+// @public
+export type ContainerMemoryLimit = "1g" | "4g" | "16g" | "64g";
+
+// @public
+export interface ContainerNetworkPolicyAllowlistParam extends ContainerNetworkPolicyParam {
+    allowed_domains: string[];
+    domain_secrets?: ContainerNetworkPolicyDomainSecretParam[];
+    type: "allowlist";
+}
+
+// @public
+export interface ContainerNetworkPolicyDisabledParam extends ContainerNetworkPolicyParam {
+    type: "disabled";
+}
+
+// @public
+export interface ContainerNetworkPolicyDomainSecretParam {
+    domain: string;
+    name: string;
+    value: string;
+}
+
+// @public
+export interface ContainerNetworkPolicyParam {
+    type: ContainerNetworkPolicyParamType;
+}
+
+// @public
+export type ContainerNetworkPolicyParamType = "disabled" | "allowlist";
+
+// @public
+export type ContainerNetworkPolicyParamUnion = ContainerNetworkPolicyDisabledParam | ContainerNetworkPolicyAllowlistParam | ContainerNetworkPolicyParam;
+
+// @public
+export interface ContainerSkill {
+    type: ContainerSkillType;
+}
+
+// @public
+export type ContainerSkillType = "skill_reference" | "inline";
+
+// @public
+export type ContainerSkillUnion = SkillReferenceParam | InlineSkillParam | ContainerSkill;
 
 // @public
 export type ContinuablePage<TElement, TPage = TElement[]> = TPage & {
     continuationToken?: string;
 };
+
+// @public
+export interface ContinuousEvaluationRuleAction extends EvaluationRuleAction {
+    evalId: string;
+    maxHourlyRuns?: number;
+    samplingRate?: number;
+    type: "continuousEvaluation";
+}
+
+// @public
+export interface ConversationIdTraceSource extends TraceSource {
+    conversation_ids: string[];
+    type: "conversation_id_source";
+}
+
+// @public
+export interface ConversationsDataGenerationJobConfiguration extends DataGenerationJobConfiguration {
+    generate_test_case_description?: boolean;
+    generate_test_case_rubric?: boolean;
+    max_samples?: number;
+    model_options?: DataGenerationModelOptions;
+    redact_private_content?: boolean;
+    type: "conversations";
+}
 
 // @public
 export interface CosmosDBIndex extends Index {
@@ -128,16 +2649,333 @@ export interface CosmosDBIndex extends Index {
 }
 
 // @public
-export type CredentialType = "ApiKey" | "AAD" | "SAS" | "CustomKeys" | "None";
+export interface CreateAgentVersionFromCodeContent {
+    // Warning: (ae-forgotten-export) The symbol "FileWithMetadata" needs to be exported by the entry point index.d.ts
+    code: FileContents | FileWithMetadata;
+    metadata: CreateAgentVersionFromCodeMetadata;
+}
+
+// @public
+export interface CreateAgentVersionFromCodeMetadata {
+    definition: HostedAgentDefinition;
+    description?: string;
+    metadata?: Record<string, string>;
+}
+
+// @public
+export interface CreateChatCompletionRequestResponseFormat {
+    // (undocumented)
+    type: CreateChatCompletionRequestResponseFormatType;
+}
+
+// @public
+export type CreateChatCompletionRequestResponseFormatType = "text" | "json_schema" | "json_object";
+
+// @public
+export type CreateChatCompletionRequestResponseFormatUnion = ResponseFormatJsonSchema | CreateChatCompletionRequestResponseFormat;
+
+// @public
+export interface CreateEvalCompletionsRunDataSource {
+    input_messages?: CreateEvalCompletionsRunDataSourceInputMessagesTemplate | CreateEvalCompletionsRunDataSourceInputMessagesItemReference;
+    model?: string;
+    // (undocumented)
+    sampling_params?: CreateEvalCompletionsRunDataSourceSamplingParams;
+    source: EvalJsonlFileContentSource | EvalJsonlFileIdSource | EvalStoredCompletionsSource;
+    type: "completions";
+}
+
+// @public
+export interface CreateEvalCompletionsRunDataSourceInputMessagesItemReference {
+    // (undocumented)
+    item_reference: string;
+    // (undocumented)
+    type: "item_reference";
+}
+
+// @public
+export interface CreateEvalCompletionsRunDataSourceInputMessagesTemplate {
+    // (undocumented)
+    template: (EasyInputMessage | EvalItem)[];
+    // (undocumented)
+    type: "template";
+}
+
+// @public
+export interface CreateEvalCompletionsRunDataSourceSamplingParams {
+    // (undocumented)
+    max_completion_tokens?: number;
+    // (undocumented)
+    reasoning_effort?: ReasoningEffort;
+    // (undocumented)
+    response_format?: ResponseFormatText | ResponseFormatJsonSchema | ResponseFormatJsonObject;
+    // (undocumented)
+    seed?: number;
+    // (undocumented)
+    temperature?: number;
+    // (undocumented)
+    tools?: ChatCompletionTool[];
+    // (undocumented)
+    top_p?: number;
+}
+
+// @public
+export interface CreateEvalJsonlRunDataSource {
+    source: EvalJsonlFileContentSource | EvalJsonlFileIdSource;
+    type: "jsonl";
+}
+
+// @public
+export interface CreateSkillVersionFromFilesBody {
+    default?: boolean;
+    files: Array<FileContents | {
+        contents: FileContents;
+        contentType?: string;
+        filename?: string;
+    }>;
+}
+
+// @public
+export interface CreateTranscriptionResponseJsonUsage {
+    type: CreateTranscriptionResponseJsonUsageType;
+}
+
+// @public
+export type CreateTranscriptionResponseJsonUsageType = "tokens" | "duration";
+
+// @public
+export type CreateTranscriptionResponseJsonUsageUnion = TranscriptTextUsageTokens | TranscriptTextUsageDuration | CreateTranscriptionResponseJsonUsage;
+
+// @public
+export type CredentialType = "ApiKey" | "AAD" | "SAS" | "CustomKeys" | "None" | "AgenticIdentityToken_Preview";
+
+// @public
+export interface CronTrigger extends Trigger {
+    endTime?: string;
+    expression: string;
+    startTime?: string;
+    timeZone?: string;
+    type: "Cron";
+}
+
+// @public
+export interface CsvEvalRunDataSource extends EvalRunDataSource {
+    source: EvalCsvFileIdSource;
+    type: "csv";
+}
 
 // @public
 export interface CustomCredential extends BaseCredentials {
-    readonly keys: Record<string, string>;
+    additionalProperties?: Record<string, string>;
     readonly type: "CustomKeys";
 }
 
 // @public
+export interface CustomGrammarFormatParam extends CustomToolParamFormat {
+    definition: string;
+    syntax: GrammarSyntax;
+    type: "grammar";
+}
+
+// @public
+export interface CustomRoutineTrigger extends RoutineTrigger {
+    event_name?: string;
+    parameters: Record<string, any>;
+    provider: string;
+    type: "custom";
+}
+
+// @public
+export interface CustomTextFormatParam extends CustomToolParamFormat {
+    type: "text";
+}
+
+// @public
+export interface CustomToolParam extends Tool {
+    allowed_callers?: CallableToolAllowedCaller[];
+    async?: boolean;
+    defer_loading?: boolean;
+    description?: string;
+    format?: CustomToolParamFormatUnion;
+    name: string;
+    type: "custom";
+}
+
+// @public
+export interface CustomToolParamFormat {
+    type: CustomToolParamFormatType;
+}
+
+// @public
+export type CustomToolParamFormatType = "text" | "grammar";
+
+// @public
+export type CustomToolParamFormatUnion = CustomTextFormatParam | CustomGrammarFormatParam | CustomToolParamFormat;
+
+// @public
+export interface DailyRecurrenceSchedule extends RecurrenceSchedule {
+    hours?: number[];
+    type: "Daily";
+}
+
+// @public
+export interface DataGenerationJob {
+    readonly created_at?: Date;
+    readonly error?: ErrorModel;
+    readonly finished_at?: Date;
+    generation_configuration: DataGenerationJobConfigurationUnion;
+    readonly id?: string;
+    name: string;
+    readonly result?: DataGenerationJobResult;
+    scenario: DataGenerationJobScenario;
+    sources: DataGenerationJobSourceUnion[];
+    readonly status?: JobStatus;
+}
+
+// @public
+export interface DataGenerationJobConfiguration {
+    model_options?: DataGenerationModelOptions;
+    train_split?: number;
+    type: DataGenerationJobType;
+}
+
+// @public
+export type DataGenerationJobConfigurationUnion = SimpleQnADataGenerationJobConfiguration | TracesDataGenerationJobConfiguration | ConversationsDataGenerationJobConfiguration | SimulationSeedDataGenerationJobConfiguration | ToolUseFineTuningDataGenerationJobConfiguration | DataGenerationJobConfiguration;
+
+// @public
+export interface DataGenerationJobInputs {
+    generation_configuration: DataGenerationJobConfigurationUnion;
+    name: string;
+    scenario: DataGenerationJobScenario;
+    sources: DataGenerationJobSourceUnion[];
+}
+
+// @public
+export type DataGenerationJobInputsUnion = EvaluationDataGenerationJobInputs | SupervisedFineTuningDataGenerationJobInputs | ReinforcementFineTuningDataGenerationJobInputs | DataGenerationJobInputs;
+
+// @public
+export interface DataGenerationJobOutput {
+    type: DataGenerationJobOutputType;
+}
+
+// @public
+export type DataGenerationJobOutputType = "file" | "dataset";
+
+// @public
+export type DataGenerationJobOutputUnion = FileDataGenerationJobOutput | DatasetDataGenerationJobOutput | DataGenerationJobOutput;
+
+// @public
+export type DataGenerationJobOutputWriteMode = "overwrite" | "merge";
+
+// @public
+export interface DataGenerationJobResult {
+    generated_samples: number;
+    outputs?: DataGenerationJobOutputUnion[];
+    token_usage?: DataGenerationTokenUsage;
+    warnings?: DataGenerationWarning[];
+}
+
+// @public
+export type DataGenerationJobScenario = "supervised_finetuning_preview" | "reinforcement_finetuning_preview" | "evaluation";
+
+// @public
+export interface DataGenerationJobSource {
+    description?: string;
+    type: DataGenerationJobSourceType;
+}
+
+// @public
+export type DataGenerationJobSourceType = "prompt" | "agent" | "traces" | "file";
+
+// @public
+export type DataGenerationJobSourceUnion = PromptDataGenerationJobSource | AgentDataGenerationJobSource | TracesDataGenerationJobSource | FileDataGenerationJobSource | DataGenerationJobSource;
+
+// @public
+export type DataGenerationJobType = "simple_qna" | "traces" | "tool_use" | "simulation_seed" | "conversations";
+
+// @public
+export type DataGenerationJobUnion = EvaluationDataGenerationJob | SupervisedFineTuningDataGenerationJob | ReinforcementFineTuningDataGenerationJob | DataGenerationJob;
+
+// @public
+export interface DataGenerationModelOptions {
+    model: string;
+}
+
+// @public
+export interface DataGenerationTokenUsage {
+    readonly completion_tokens: number;
+    readonly prompt_tokens: number;
+    readonly total_tokens: number;
+}
+
+// @public
+export interface DataGenerationWarning {
+    code?: DataGenerationWarningCode;
+    message: string;
+}
+
+// @public
+export type DataGenerationWarningCode = "test_case_description_generation_incomplete";
+
+// @public
+export interface DatasetCredential {
+    blobReference: BlobReference;
+}
+
+// @public
+export interface DatasetDataGenerationJobOutput extends DataGenerationJobOutput {
+    readonly description?: string;
+    readonly id?: string;
+    readonly name?: string;
+    readonly tags?: Record<string, string>;
+    type: "dataset";
+    readonly version?: string;
+}
+
+// @public
+export interface DatasetEvaluationRuleAction extends EvaluationRuleAction {
+    evalId: string;
+    evaluation_level?: EvaluationLevel;
+    source: DatasetEvaluationSource;
+    // (undocumented)
+    type: "datasetEvaluation";
+}
+
+// @public
+export type DatasetEvaluationSource = CreateEvalJsonlRunDataSource | CsvEvalRunDataSource | CreateEvalCompletionsRunDataSource | TargetCompletionEvalRunDataSource | UserConversationSimulationEvalRunDataSource | UserConversationSimulationPreviewEvalRunDataSource;
+
+// @public
+export interface DatasetEvaluatorGenerationJobSource extends EvaluatorGenerationJobSource {
+    description?: string;
+    name: string;
+    type: "dataset";
+    version?: string;
+}
+
+// @public
+export interface DatasetReference {
+    name: string;
+    version: string;
+}
+
+// @public
+export interface DatasetsCancelGenerationJobOptionalParams extends OperationOptions {
+    foundryFeatures?: "DataGenerationJobs=V1Preview";
+}
+
+// @public
+export interface DatasetsCreateGenerationJobOptionalParams extends OperationOptions {
+    foundryFeatures?: "DataGenerationJobs=V1Preview";
+    operationId?: string;
+    updateIntervalInMs?: number;
+}
+
+// @public
 export interface DatasetsCreateOrUpdateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface DatasetsDeleteGenerationJobOptionalParams extends OperationOptions {
+    foundryFeatures?: "DataGenerationJobs=V1Preview";
 }
 
 // @public
@@ -149,7 +2987,21 @@ export interface DatasetsGetCredentialsOptionalParams extends OperationOptions {
 }
 
 // @public
+export interface DatasetsGetGenerationJobOptionalParams extends OperationOptions {
+    foundryFeatures?: "DataGenerationJobs=V1Preview";
+}
+
+// @public
 export interface DatasetsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface DatasetsListGenerationJobsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    foundryFeatures?: "DataGenerationJobs=V1Preview";
+    limit?: number;
+    order?: PageOrder;
 }
 
 // @public
@@ -162,13 +3014,19 @@ export interface DatasetsListVersionsOptionalParams extends OperationOptions {
 
 // @public
 export interface DatasetsOperations {
+    cancelGenerationJob: (jobId: string, options?: DatasetsCancelGenerationJobOptionalParams) => Promise<DataGenerationJobUnion>;
+    createGenerationJob: (job: DataGenerationJobInputsUnion, options?: DatasetsCreateGenerationJobOptionalParams) => JobPoller<DataGenerationJobResult>;
     createOrUpdate: (name: string, version: string, datasetVersion: DatasetVersionUnion, options?: DatasetsCreateOrUpdateOptionalParams) => Promise<DatasetVersionUnion>;
     delete: (name: string, version: string, options?: DatasetsDeleteOptionalParams) => Promise<void>;
+    deleteGenerationJob: (jobId: string, options?: DatasetsDeleteGenerationJobOptionalParams) => Promise<void>;
     get: (name: string, version: string, options?: DatasetsGetOptionalParams) => Promise<DatasetVersionUnion>;
-    getCredentials: (name: string, version: string, options?: DatasetsGetCredentialsOptionalParams) => Promise<AssetCredentialResponse>;
+    getCredentials: (name: string, version: string, options?: DatasetsGetCredentialsOptionalParams) => Promise<DatasetCredential>;
+    getGenerationJob: (jobId: string, options?: DatasetsGetGenerationJobOptionalParams) => Promise<DataGenerationJobUnion>;
     list: (options?: DatasetsListOptionalParams) => PagedAsyncIterableIterator<DatasetVersionUnion>;
+    listGenerationJobs: (options?: DatasetsListGenerationJobsOptionalParams) => PagedAsyncIterableIterator<DataGenerationJobUnion>;
     listVersions: (name: string, options?: DatasetsListVersionsOptionalParams) => PagedAsyncIterableIterator<DatasetVersionUnion>;
     pendingUpload: (name: string, version: string, pendingUploadRequest: PendingUploadRequest, options?: DatasetsPendingUploadOptionalParams) => Promise<PendingUploadResponse>;
+    // Warning: (ae-forgotten-export) The symbol "DatasetUploadOptions" needs to be exported by the entry point index.d.ts
     uploadFile: (name: string, version: string, filePath: string, options?: DatasetUploadOptions) => Promise<DatasetVersionUnion>;
     uploadFolder: (name: string, version: string, folderPath: string, options?: DatasetUploadOptions) => Promise<DatasetVersionUnion>;
 }
@@ -179,12 +3037,6 @@ export interface DatasetsPendingUploadOptionalParams extends OperationOptions {
 
 // @public
 export type DatasetType = "uri_file" | "uri_folder";
-
-// @public
-export interface DatasetUploadOptions {
-    connectionName?: string;
-    filePattern?: RegExp;
-}
 
 // @public
 export interface DatasetVersion {
@@ -201,6 +3053,68 @@ export interface DatasetVersion {
 
 // @public
 export type DatasetVersionUnion = FileDatasetVersion | FolderDatasetVersion | DatasetVersion;
+
+// @public
+export type DayOfWeek = "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
+
+// @public
+export interface DecisionResponse {
+    answers: AnswerResourceUnion[];
+    model: string;
+    usage: ResponseUsageResource;
+}
+
+// @public
+export interface DefinitionUpdatedDiagnosticChange extends EvaluatorDiagnostic {
+    actor: EvaluatorDiagnosticActorUnion;
+    field_changes: EvaluatorFieldChange[];
+    // (undocumented)
+    type: "definition_updated";
+}
+
+// @public
+export interface DeleteAgentResponse {
+    deleted: boolean;
+    name: string;
+    object: "agent.deleted";
+}
+
+// @public
+export interface DeleteAgentVersionResponse {
+    deleted: boolean;
+    name: string;
+    object: "agent.version.deleted";
+    version: string;
+}
+
+// @public
+export interface DeleteMemoryResponse {
+    deleted: boolean;
+    memory_id: string;
+    object: "memory_store.item.deleted";
+}
+
+// @public
+export interface DeleteMemoryStoreResponse {
+    deleted: boolean;
+    name: string;
+    object: "memory_store.deleted";
+}
+
+// @public
+export interface DeleteSkillResponse {
+    deleted: boolean;
+    id: string;
+    name: string;
+}
+
+// @public
+export interface DeleteSkillVersionResponse {
+    deleted: boolean;
+    id: string;
+    name: string;
+    version: string;
+}
 
 // @public
 export interface Deployment {
@@ -234,14 +3148,697 @@ export type DeploymentType = "ModelDeployment";
 export type DeploymentUnion = ModelDeployment | Deployment;
 
 // @public
+export type DigitalWorkerType = "m365";
+
+// @public
+export interface Dimension {
+    allowed?: boolean;
+    always_applicable?: boolean;
+    description: string;
+    readonly generated_weight?: number;
+    id: string;
+    weight?: number;
+}
+
+// @public
+export interface DimensionAddedDiagnosticChange extends EvaluatorDiagnostic {
+    actor: EvaluatorDiagnosticActorUnion;
+    after: Dimension;
+    changed_fields?: string[];
+    dimension_id: string;
+    // (undocumented)
+    type: "dimension_added";
+}
+
+// @public
+export interface DimensionRemovedDiagnosticChange extends EvaluatorDiagnostic {
+    actor: EvaluatorDiagnosticActorUnion;
+    before: Dimension;
+    changed_fields?: string[];
+    dimension_id: string;
+    // (undocumented)
+    type: "dimension_removed";
+}
+
+// @public
+export interface DimensionUpdatedDiagnosticChange extends EvaluatorDiagnostic {
+    actor: EvaluatorDiagnosticActorUnion;
+    after: Dimension;
+    before: Dimension;
+    changed_fields?: string[];
+    dimension_id: string;
+    // (undocumented)
+    type: "dimension_updated";
+}
+
+// @public
+export interface DispatchRoutineResponse {
+    action_correlation_id?: string;
+    dispatch_id?: string;
+    task_id?: string;
+}
+
+// @public
+export type DownloadVersionResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+export interface EasyInputMessage {
+    additionalProperties?: Record<string, any>;
+    content: string | InputContentUnion[];
+    // (undocumented)
+    phase?: MessagePhase;
+    role: "user" | "assistant" | "system" | "developer";
+    status?: "in_progress" | "completed" | "incomplete";
+    type: "message";
+}
+
+// @public
 export interface EmbeddingConfiguration {
     embeddingField: string;
     modelDeploymentName: string;
 }
 
 // @public
+export interface EmptyModelParam {
+}
+
+// @public
+export interface EndpointBasedEvaluatorDefinition extends EvaluatorDefinition {
+    connection_name: string;
+    schema_version?: EndpointEvaluatorSchemaVersion;
+    type: "endpoint";
+}
+
+// @public
+export type EndpointEvaluatorSchemaVersion = "0.0.1" | "0.0.2";
+
+// @public
+export interface EntraAuthorizationScheme extends AgentEndpointAuthorizationScheme {
+    type: "Entra";
+}
+
+// @public
 export interface EntraIDCredentials extends BaseCredentials {
     readonly type: "AAD";
+}
+
+// @public
+export interface ErrorModel {
+    additionalInfo?: Record<string, unknown>;
+    code: string;
+    debugInfo?: Record<string, unknown>;
+    details?: ErrorModel[];
+    message: string;
+    misalignment?: MisalignmentErrorDetailsResource;
+    param?: string;
+    type?: string;
+}
+
+// @public
+export interface EvalCsvFileIdSource {
+    id: string;
+    type: "file_id";
+}
+
+// @public
+export interface EvalItem {
+    // (undocumented)
+    content: EvalItemContent;
+    role: "user" | "assistant" | "system" | "developer";
+    type?: "message";
+}
+
+// @public
+export type EvalItemContent = EvalItemContentItem | EvalItemContentItem[];
+
+// @public
+export type EvalItemContentItem = string | EvalItemContentItemObjectUnion;
+
+// @public
+export interface EvalItemContentItemObject {
+    // (undocumented)
+    type: EvalItemContentItemObjectType;
+}
+
+// @public
+export interface EvalItemContentItemObjectInputTextContent extends EvalItemContentItemObject {
+    // (undocumented)
+    prompt_cache_breakpoint?: PromptCacheBreakpointConfig;
+    text: string;
+    type: "input_text";
+}
+
+// @public
+export type EvalItemContentItemObjectType = "input_text" | "output_text" | "input_image" | "input_audio";
+
+// @public
+export type EvalItemContentItemObjectUnion = EvalItemContentOutputText | EvalItemInputImage | InputAudio | EvalItemContentItemObjectInputTextContent | EvalItemContentItemObject;
+
+// @public
+export interface EvalItemContentOutputText extends EvalItemContentItemObject {
+    text: string;
+    type: "output_text";
+}
+
+// @public
+export interface EvalItemInputImage extends EvalItemContentItemObject {
+    detail?: string;
+    image_url: string;
+    type: "input_image";
+}
+
+// @public
+export interface EvalJsonlFileContentSource {
+    content: EvalJsonlFileContentSourceContent[];
+    type: "file_content";
+}
+
+// @public
+export interface EvalJsonlFileContentSourceContent {
+    // (undocumented)
+    item: Record<string, any>;
+    // (undocumented)
+    sample?: Record<string, any>;
+}
+
+// @public
+export interface EvalJsonlFileIdSource {
+    id: string;
+    type: "file_id";
+}
+
+// @public
+export interface EvalResult {
+    name: string;
+    passed: boolean;
+    score: number;
+    type: string;
+}
+
+// @public
+export interface EvalRunDataSource {
+    type: string;
+}
+
+// @public
+export type EvalRunDataSourceUnion = TracesEvalRunDataSource | TracesPreviewEvalRunDataSource | TraceSourceEvalRunDataSource | TraceSourcePreviewEvalRunDataSource | UserConversationSimulationEvalRunDataSource | UserConversationSimulationPreviewEvalRunDataSource | CsvEvalRunDataSource | TargetCompletionEvalRunDataSource | EvalRunDataSource;
+
+// @public
+export interface EvalRunResultCompareItem {
+    deltaEstimate: number;
+    pValue: number;
+    treatmentEffect: TreatmentEffectType;
+    treatmentRunId: string;
+    treatmentRunSummary: EvalRunResultSummary;
+}
+
+// @public
+export interface EvalRunResultComparison {
+    baselineRunSummary: EvalRunResultSummary;
+    compareItems: EvalRunResultCompareItem[];
+    evaluator: string;
+    metric: string;
+    testingCriteria: string;
+}
+
+// @public
+export interface EvalRunResultSummary {
+    average: number;
+    runId: string;
+    sampleCount: number;
+    standardDeviation: number;
+}
+
+// @public
+export interface EvalStoredCompletionsSource {
+    // (undocumented)
+    created_after?: number;
+    // (undocumented)
+    created_before?: number;
+    // (undocumented)
+    limit?: number;
+    // (undocumented)
+    metadata?: Metadata;
+    // (undocumented)
+    model?: string;
+    type: "stored_completions";
+}
+
+// @public
+export interface EvaluationAzureStandardVoiceModelConfiguration extends EvaluationVoiceModelConfiguration {
+    name: string;
+    temperature?: number;
+    type: "azure-standard";
+}
+
+// @public
+export interface EvaluationComparisonInsightRequest extends InsightRequest {
+    baselineRunId: string;
+    evalId: string;
+    treatmentRunIds: string[];
+    type: "EvaluationComparison";
+}
+
+// @public
+export interface EvaluationComparisonInsightResult extends InsightResult {
+    comparisons: EvalRunResultComparison[];
+    method: string;
+    type: "EvaluationComparison";
+}
+
+// @public
+export interface EvaluationDataGenerationJob extends DataGenerationJob {
+    output_configuration?: EvaluationDataGenerationJobOutputConfiguration;
+    scenario: "evaluation";
+}
+
+// @public
+export interface EvaluationDataGenerationJobInputs extends DataGenerationJobInputs {
+    output_configuration?: EvaluationDataGenerationJobOutputConfiguration;
+    scenario: "evaluation";
+}
+
+// @public
+export interface EvaluationDataGenerationJobOutputConfiguration {
+    description?: string;
+    name?: string;
+    tags?: Record<string, string>;
+    write_mode?: DataGenerationJobOutputWriteMode;
+}
+
+// @public
+export type EvaluationLevel = "turn" | "conversation";
+
+// @public
+export interface EvaluationModelConfiguration {
+    model: string;
+    sampling_params?: ModelSamplingParams;
+    voice_model?: EvaluationVoiceModelConfigurationUnion;
+}
+
+// @public
+export interface EvaluationResultSample extends InsightSample {
+    evaluationResult: EvalResult;
+    type: "EvaluationResultSample";
+}
+
+// @public
+export interface EvaluationRule {
+    action: EvaluationRuleActionUnion;
+    description?: string;
+    displayName?: string;
+    enabled: boolean;
+    readonly error?: ErrorModel;
+    eventType: EvaluationRuleEventType;
+    filter?: EvaluationRuleFilter;
+    readonly id: string;
+    readonly provisioningStatus?: ScheduleProvisioningStatus;
+    schedule?: TriggerUnion;
+    readonly systemData: Record<string, string>;
+}
+
+// @public
+export interface EvaluationRuleAction {
+    type: EvaluationRuleActionType;
+}
+
+// @public
+export type EvaluationRuleActionType = "continuousEvaluation" | "humanEvaluationPreview" | "traceEvaluation" | "datasetEvaluation";
+
+// @public
+export type EvaluationRuleActionUnion = ContinuousEvaluationRuleAction | TraceEvaluationRuleAction | DatasetEvaluationRuleAction | HumanEvaluationPreviewRuleAction | EvaluationRuleAction;
+
+// @public
+export type EvaluationRuleEventType = "responseCompleted" | "manual" | "timerTrigger";
+
+// @public
+export interface EvaluationRuleFilter {
+    agentName: string;
+}
+
+// @public
+export interface EvaluationRulesCreateOrUpdateOptionalParams extends OperationOptions {
+    foundryFeatures?: "Evaluations=V1Preview";
+}
+
+// @public
+export interface EvaluationRulesDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EvaluationRulesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EvaluationRulesListOptionalParams extends OperationOptions {
+    actionType?: EvaluationRuleActionType;
+    agentName?: string;
+    enabled?: boolean;
+}
+
+// @public
+export interface EvaluationRulesOperations {
+    createOrUpdate: (id: string, evaluationRule: EvaluationRule, options?: EvaluationRulesCreateOrUpdateOptionalParams) => Promise<EvaluationRule>;
+    delete: (id: string, options?: EvaluationRulesDeleteOptionalParams) => Promise<void>;
+    get: (id: string, options?: EvaluationRulesGetOptionalParams) => Promise<EvaluationRule>;
+    list: (options?: EvaluationRulesListOptionalParams) => PagedAsyncIterableIterator<EvaluationRule>;
+}
+
+// @public
+export interface EvaluationRunClusterInsightRequest extends InsightRequest {
+    evalId: string;
+    modelConfiguration?: InsightModelConfiguration;
+    runIds: string[];
+    type: "EvaluationRunClusterInsight";
+}
+
+// @public
+export interface EvaluationRunClusterInsightResult extends InsightResult {
+    clusterInsight: ClusterInsightResult;
+    type: "EvaluationRunClusterInsight";
+}
+
+// @public
+export interface EvaluationScheduleTask extends ScheduleTask {
+    evalId: string;
+    evalRun: Record<string, unknown>;
+    type: "Evaluation";
+}
+
+// @public
+export interface EvaluationTarget {
+    type: string;
+}
+
+// @public
+export type EvaluationTargetUnion = AzureAIModelTarget | AzureAIAgentTarget | EvaluationTarget;
+
+// @public
+export interface EvaluationTaxonomy {
+    description?: string;
+    readonly id?: string;
+    readonly name: string;
+    properties?: Record<string, string>;
+    tags?: Record<string, string>;
+    taxonomyCategories?: TaxonomyCategory[];
+    taxonomyInput: EvaluationTaxonomyInputUnion;
+    readonly version: string;
+}
+
+// @public
+export interface EvaluationTaxonomyInput {
+    type: EvaluationTaxonomyInputType;
+}
+
+// @public
+export type EvaluationTaxonomyInputType = "agent" | "policy";
+
+// @public
+export type EvaluationTaxonomyInputUnion = AgentTaxonomyInput | EvaluationTaxonomyInput;
+
+// @public
+export interface EvaluationVoiceModelConfiguration {
+    type: string;
+}
+
+// @public
+export type EvaluationVoiceModelConfigurationUnion = EvaluationAzureStandardVoiceModelConfiguration | EvaluationVoiceModelConfiguration;
+
+// @public
+export type EvaluatorCategory = "quality" | "safety" | "agents";
+
+// @public
+export interface EvaluatorCredentialRequest {
+    blob_uri: string;
+}
+
+// @public
+export interface EvaluatorDefinition {
+    data_schema?: Record<string, unknown>;
+    init_parameters?: Record<string, unknown>;
+    metrics?: Record<string, EvaluatorMetric>;
+    type: EvaluatorDefinitionType;
+}
+
+// @public
+export type EvaluatorDefinitionType = "prompt" | "code" | "prompt_and_code" | "service" | "openai_graders" | "endpoint" | "rubric";
+
+// @public
+export type EvaluatorDefinitionUnion = CodeBasedEvaluatorDefinition | PromptBasedEvaluatorDefinition | RubricBasedEvaluatorDefinition | EndpointBasedEvaluatorDefinition | EvaluatorDefinition;
+
+// @public
+export interface EvaluatorDiagnostic {
+    change_type: EvaluatorDiagnosticChangeType;
+    evaluator_version: string;
+    explanation?: string;
+    id: string;
+    occurred_at: Date;
+    type: EvaluatorDiagnosticType;
+}
+
+// @public
+export interface EvaluatorDiagnosticActor {
+    id?: string;
+    type: EvaluatorDiagnosticActorType;
+}
+
+// @public
+export type EvaluatorDiagnosticActorType = "user" | "service";
+
+// @public
+export type EvaluatorDiagnosticActorUnion = UserEvaluatorDiagnosticActor | ServiceEvaluatorDiagnosticActor | EvaluatorDiagnosticActor;
+
+// @public
+export type EvaluatorDiagnosticChangeType = "human_created" | "human_added" | "human_edited" | "human_removed" | "generated" | "regenerated" | "not_present_in_generated_rubric" | "generation_completed";
+
+// @public
+export type EvaluatorDiagnosticType = "version_created" | "dimension_added" | "dimension_updated" | "dimension_removed" | "definition_updated" | "health_computed";
+
+// @public
+export type EvaluatorDiagnosticUnion = HealthComputedDiagnosticChange | VersionCreatedDiagnosticChange | DimensionAddedDiagnosticChange | DimensionUpdatedDiagnosticChange | DimensionRemovedDiagnosticChange | DefinitionUpdatedDiagnosticChange | EvaluatorDiagnostic;
+
+// @public
+export interface EvaluatorFieldChange {
+    after: Record<string, any>;
+    before: Record<string, any>;
+    field: string;
+}
+
+// @public
+export interface EvaluatorGenerationArtifacts {
+    dataset: DatasetReference;
+    kinds: string[];
+}
+
+// @public
+export type EvaluatorGenerationCategory = "quality" | "safety";
+
+// @public
+export interface EvaluatorGenerationInputs {
+    category?: EvaluatorGenerationCategory;
+    dimensions?: Dimension[];
+    evaluator_description?: string;
+    evaluator_display_name?: string;
+    evaluator_name: string;
+    model?: string;
+    pass_threshold?: number;
+    scoring?: RubricScoring;
+    sources: EvaluatorGenerationJobSourceUnion[];
+}
+
+// @public
+export interface EvaluatorGenerationJob {
+    readonly category?: EvaluatorGenerationCategory;
+    readonly created_at?: Date;
+    readonly dimensions?: Dimension[];
+    readonly error?: ErrorModel;
+    evaluator_description?: string;
+    evaluator_display_name?: string;
+    evaluator_name: string;
+    readonly finished_at?: Date;
+    readonly id?: string;
+    readonly input_quality_warnings?: RubricGenerationInputQualityWarning[];
+    model: string;
+    readonly pass_threshold?: number;
+    readonly result?: EvaluatorVersion;
+    readonly scoring?: RubricScoring;
+    sources: EvaluatorGenerationJobSourceUnion[];
+    readonly status?: JobStatus;
+    readonly usage?: EvaluatorGenerationTokenUsage;
+}
+
+// @public
+export interface EvaluatorGenerationJobSource {
+    type: EvaluatorGenerationJobSourceType;
+}
+
+// @public
+export type EvaluatorGenerationJobSourceType = "prompt" | "agent" | "traces" | "dataset";
+
+// @public
+export type EvaluatorGenerationJobSourceUnion = PromptEvaluatorGenerationJobSource | AgentEvaluatorGenerationJobSource | TracesEvaluatorGenerationJobSource | DatasetEvaluatorGenerationJobSource | EvaluatorGenerationJobSource;
+
+// @public
+export interface EvaluatorGenerationTokenUsage {
+    input_tokens: number;
+    output_tokens: number;
+    total_tokens: number;
+}
+
+// @public
+export type EvaluatorHealthConfidence = "low" | "med" | "high";
+
+// @public
+export interface EvaluatorHealthMetrics {
+    confidence: EvaluatorHealthConfidence;
+    coverage: number | null;
+    dimension_ids: string[];
+    diversity: number | null;
+    n_dimensions: number;
+    negative_vs_positive: number;
+    overall: number | null;
+    redundant_pairs: number[][];
+}
+
+// @public
+export interface EvaluatorMetric {
+    desirable_direction?: EvaluatorMetricDirection;
+    is_primary?: boolean;
+    max_value?: number;
+    min_value?: number;
+    threshold?: number;
+    type?: EvaluatorMetricType;
+}
+
+// @public
+export type EvaluatorMetricDirection = "increase" | "decrease" | "neutral";
+
+// @public
+export type EvaluatorMetricType = "ordinal" | "continuous" | "boolean";
+
+// @public
+export interface EvaluatorsCancelGenerationJobOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EvaluatorsCreateGenerationJobOptionalParams extends OperationOptions {
+    operationId?: string;
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface EvaluatorsCreateVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EvaluatorsDeleteGenerationJobOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EvaluatorsDeleteVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EvaluatorsGetGenerationJobOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EvaluatorsGetVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EvaluatorsListGenerationJobsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface EvaluatorsListOptionalParams extends OperationOptions {
+    evaluatorType?: EvaluatorType | "all";
+    limit?: number;
+}
+
+// @public
+export interface EvaluatorsListVersionsOptionalParams extends OperationOptions {
+    evaluatorType?: EvaluatorType | "all";
+    limit?: number;
+}
+
+// @public
+export interface EvaluatorsOperations {
+    cancelGenerationJob: (jobId: string, options?: EvaluatorsCancelGenerationJobOptionalParams) => Promise<EvaluatorGenerationJob>;
+    createGenerationJob: (job: EvaluatorGenerationInputs, options?: EvaluatorsCreateGenerationJobOptionalParams) => JobPoller<EvaluatorVersion>;
+    createVersion: (name: string, evaluatorVersion: EvaluatorVersion, options?: EvaluatorsCreateVersionOptionalParams) => Promise<EvaluatorVersion>;
+    deleteGenerationJob: (jobId: string, options?: EvaluatorsDeleteGenerationJobOptionalParams) => Promise<void>;
+    deleteVersion: (name: string, version: string, options?: EvaluatorsDeleteVersionOptionalParams) => Promise<void>;
+    getGenerationJob: (jobId: string, options?: EvaluatorsGetGenerationJobOptionalParams) => Promise<EvaluatorGenerationJob>;
+    getVersion: (name: string, version: string, options?: EvaluatorsGetVersionOptionalParams) => Promise<EvaluatorVersion>;
+    list: (options?: EvaluatorsListOptionalParams) => PagedAsyncIterableIterator<EvaluatorVersion>;
+    listGenerationJobs: (options?: EvaluatorsListGenerationJobsOptionalParams) => PagedAsyncIterableIterator<EvaluatorGenerationJob>;
+    listVersions: (name: string, options?: EvaluatorsListVersionsOptionalParams) => PagedAsyncIterableIterator<EvaluatorVersion>;
+    updateVersion: (name: string, version: string, evaluatorVersion: EvaluatorVersion, options?: EvaluatorsUpdateVersionOptionalParams) => Promise<EvaluatorVersion>;
+}
+
+// @public
+export interface EvaluatorsUpdateVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export type EvaluatorType = "builtin" | "custom";
+
+// @public
+export interface EvaluatorVersion {
+    categories: EvaluatorCategory[];
+    readonly created_at?: string;
+    readonly created_by?: string;
+    definition: EvaluatorDefinitionUnion;
+    description?: string;
+    display_name?: string;
+    evaluator_type: EvaluatorType;
+    readonly generation_artifacts?: EvaluatorGenerationArtifacts;
+    readonly generation_job_id?: string;
+    readonly id?: string;
+    metadata?: Record<string, string>;
+    readonly modified_at?: string;
+    readonly name: string;
+    supported_evaluation_levels?: EvaluationLevel[];
+    tags?: Record<string, string>;
+    readonly version?: string;
+    readonly warnings?: GenerationWarningType[];
+}
+
+// @public
+export interface ExternalAgentDefinition extends AgentDefinition {
+    kind: "external";
+    otel_agent_id?: string;
+}
+
+// @public
+export interface FabricDataAgentToolParameters {
+    project_connections?: ToolProjectConnection[];
+}
+
+// @public
+export interface FabricIQPreviewTool extends Tool {
+    project_connection_id: string;
+    require_approval?: MCPToolRequireApproval | string;
+    server_label?: string;
+    server_url?: string;
+    type: "fabric_iq_preview";
+}
+
+// @public
+export interface FabricIQPreviewToolboxTool extends ToolboxTool {
+    project_connection_id: string;
+    require_approval?: MCPToolRequireApproval | string;
+    server_label?: string;
+    server_url?: string;
+    type: "fabric_iq_preview";
 }
 
 // @public
@@ -255,8 +3852,69 @@ export interface FieldMapping {
 }
 
 // @public
+export type FileContents = string | NodeReadableStream | ReadableStream<Uint8Array> | Uint8Array | Blob;
+
+// @public
+export interface FileDataGenerationJobOutput extends DataGenerationJobOutput {
+    readonly filename: string;
+    readonly id: string;
+    type: "file";
+}
+
+// @public
+export interface FileDataGenerationJobSource extends DataGenerationJobSource {
+    id: string;
+    type: "file";
+}
+
+// @public
 export interface FileDatasetVersion extends DatasetVersion {
     type: "uri_file";
+}
+
+// @public
+export type FileInputDetail = "auto" | "low" | "high";
+
+// @public
+export interface FileSearchTool extends Tool {
+    description?: string;
+    filters?: Filters;
+    max_num_results?: number;
+    name?: string;
+    ranking_options?: RankingOptions;
+    tool_configs?: Record<string, ToolConfig>;
+    type: "file_search";
+    vector_store_ids: string[];
+}
+
+// @public
+export interface FileSearchToolboxTool extends ToolboxTool {
+    filters?: Filters;
+    max_num_results?: number;
+    ranking_options?: RankingOptions;
+    type: "file_search";
+    vector_store_ids?: string[];
+}
+
+// @public
+export type FileSearchToolFiltersValue = string | number | boolean | ComparisonFilterValueItems[];
+
+// @public
+export type Filters = ComparisonFilter | CompoundFilter;
+
+// @public
+export type FilterStrategyType = "random_sampling" | "smart_filtering";
+
+// @public
+export interface FixedIntervalRetryPolicy extends TelephonyOutboundRetryPolicy {
+    interval: number;
+    type: "fixed_interval";
+}
+
+// @public
+export interface FixedRatioVersionSelectionRule extends VersionSelectionRule {
+    traffic_percentage: number;
+    type: "FixedRatio";
 }
 
 // @public
@@ -265,7 +3923,280 @@ export interface FolderDatasetVersion extends DatasetVersion {
 }
 
 // @public
-export interface GetAzureOpenAIClientOptions extends AzureOpenAIClientOptions {
+export type FoundryFeaturesOptInKeys = "Evaluations=V1Preview" | "Schedules=V1Preview" | "RedTeams=V1Preview" | "Insights=V1Preview" | "MemoryStores=V1Preview" | "Routines=V2Preview" | "Skills=V1Preview" | "DataGenerationJobs=V1Preview" | "Models=V1Preview" | "ModelRouterControls=V1Preview" | "FineTuningSessions=V1Preview";
+
+// @public
+export type FoundryModelArtifactProfileCategory = "DataOnly" | "RuntimeDependent" | "Unknown";
+
+// @public
+export type FoundryModelArtifactProfileSignal = "PickleDeserialization" | "CustomPythonCode" | "DynamicOps" | "NativeBinary" | "UnknownFormat";
+
+// @public
+export type FoundryModelSourceType = "LocalUpload" | "TrainingJob";
+
+// @public
+export interface FoundryModelWarning {
+    code?: FoundryModelWarningCode;
+    message?: string;
+}
+
+// @public
+export type FoundryModelWarningCode = "RuntimeDependentArtifact" | "UnclassifiedArtifact";
+
+// @public
+export type FoundryModelWeightType = "FullWeight" | "LoRA" | "DraftModel";
+
+// @public
+export interface FunctionObject {
+    description?: string;
+    name: string;
+    parameters?: FunctionParameters;
+    strict?: boolean;
+}
+
+// @public
+export interface FunctionParameters {
+    additionalProperties?: Record<string, any>;
+}
+
+// @public
+export interface FunctionShellToolParam extends Tool {
+    allowed_callers?: CallableToolAllowedCaller[];
+    description?: string;
+    environment?: FunctionShellToolParamEnvironmentUnion;
+    name?: string;
+    tool_configs?: Record<string, ToolConfig>;
+    type: "shell";
+}
+
+// @public
+export interface FunctionShellToolParamEnvironment {
+    type: FunctionShellToolParamEnvironmentType;
+}
+
+// @public
+export interface FunctionShellToolParamEnvironmentContainerReferenceParam extends FunctionShellToolParamEnvironment {
+    container_id: string;
+    type: "container_reference";
+}
+
+// @public
+export interface FunctionShellToolParamEnvironmentLocalEnvironmentParam extends FunctionShellToolParamEnvironment {
+    skills?: LocalSkillParam[];
+    type: "local";
+}
+
+// @public
+export type FunctionShellToolParamEnvironmentType = "container_auto" | "local" | "container_reference";
+
+// @public
+export type FunctionShellToolParamEnvironmentUnion = FunctionShellToolParamEnvironmentLocalEnvironmentParam | FunctionShellToolParamEnvironmentContainerReferenceParam | ContainerAutoParam | FunctionShellToolParamEnvironment;
+
+// @public
+export interface FunctionTool extends Tool {
+    allowed_callers?: CallableToolAllowedCaller[];
+    async?: boolean;
+    defer_loading?: boolean;
+    description?: string;
+    name: string;
+    output_schema?: Record<string, unknown>;
+    parameters?: Record<string, unknown>;
+    strict?: boolean;
+    type: "function";
+}
+
+// @public
+export interface FunctionToolParam {
+    allowed_callers?: CallableToolAllowedCaller[];
+    async?: boolean;
+    defer_loading?: boolean;
+    description?: string;
+    name: string;
+    output_schema?: Record<string, any>;
+    parameters?: EmptyModelParam;
+    strict?: boolean;
+    type: "function";
+}
+
+// @public
+export interface GenAITracingOptions {
+    contentRecording?: boolean;
+    experimental?: boolean;
+    traceContextPropagation?: boolean;
+}
+
+// @public
+export type GenerateAgentRequest = GenerateVoiceAgentRequest;
+
+// @public
+export interface GenerateVoiceAgentRequest {
+    description?: string;
+    draft?: boolean;
+    goal?: string;
+    kind: "voice";
+    model?: string;
+    model_type?: VoiceModelType;
+    name: string;
+    tools?: VoiceAgentToolUnion[];
+    use_case?: string;
+}
+
+// @public
+export type GenerationWarningType = "input_quality";
+
+// @public
+export interface GetMicrosoft365PackageOptionalParams extends OperationOptions {
+    accessBoundaries?: ActivityProtocolAccessBoundary[];
+    agentDisplayName?: string;
+    appVersion?: string;
+    botServiceArmId?: string;
+    canRespondWithoutMention?: boolean;
+    colorIconBase64?: string;
+    developerName?: string;
+    developerWebsiteUrl?: string;
+    fullDescription?: string;
+    optionalPermissionScopes?: Microsoft365PermissionScopes[];
+    outlineIconBase64?: string;
+    privacyUrl?: string;
+    publishAsAutopilot?: boolean;
+    shortDescription?: string;
+    termsOfUseUrl?: string;
+}
+
+// @public
+export type GetMicrosoft365PackageResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+export interface GetMicrosoft365PublishDefaultsOptionalParams extends OperationOptions {
+    publishAsDigitalWorker?: boolean;
+}
+
+// @public
+export type GitHubCopilotBuiltInTool = "filesystem_read" | "filesystem_write" | "shell" | "web" | "subagents";
+
+// @public
+export interface GitHubCopilotHarness extends AgentHarness {
+    type: "github_copilot_preview";
+}
+
+// @public
+export interface GitHubCopilotToolsetConfig {
+    enabled?: boolean;
+    name: GitHubCopilotBuiltInTool;
+}
+
+// @public
+export interface GitHubCopilotToolsetDefaultConfig {
+    enabled?: boolean;
+}
+
+// @public
+export interface GitHubCopilotToolsetPreview extends Tool {
+    configs?: GitHubCopilotToolsetConfig[];
+    default_config?: GitHubCopilotToolsetDefaultConfig;
+    type: "github_copilot_toolset_preview";
+}
+
+// @public
+export type GitHubIssueEvent = "opened" | "closed";
+
+// @public
+export interface GitHubIssueRoutineTrigger extends RoutineTrigger {
+    connection_id: string;
+    issue_event: GitHubIssueEvent;
+    owner: string;
+    repository: string;
+    type: "github_issue";
+}
+
+// @public
+export type GrammarSyntax = "lark" | "regex";
+
+// @public
+export interface HeaderTelemetryEndpointAuth extends TelemetryEndpointAuth {
+    header_name: string;
+    secret_id: string;
+    secret_key: string;
+    type: "header";
+}
+
+// @public
+export interface HealthComputedDiagnosticChange extends EvaluatorDiagnostic {
+    actor: EvaluatorDiagnosticActorUnion;
+    generation_job_id: string;
+    health: EvaluatorHealthMetrics;
+    // (undocumented)
+    type: "health_computed";
+}
+
+// @public
+export interface HostedAgentDefinition extends AgentDefinition {
+    code_configuration?: CodeConfiguration;
+    container_configuration?: ContainerConfiguration;
+    cpu: string;
+    enable_memory_snapshot?: boolean;
+    environment_variables?: Record<string, string>;
+    kind: "hosted";
+    memory: string;
+    protocol_versions?: ProtocolVersionRecord[];
+    session_configuration?: SessionConfiguration;
+    telemetry_config?: TelemetryConfig;
+}
+
+// @public
+export interface HourlyRecurrenceSchedule extends RecurrenceSchedule {
+    type: "Hourly";
+}
+
+// @public
+export interface HumanEvaluationPreviewRuleAction extends EvaluationRuleAction {
+    templateId: string;
+    type: "humanEvaluationPreview";
+}
+
+// @public
+export interface HybridSearchOptions {
+    embedding_weight: number;
+    text_weight: number;
+}
+
+// @public
+export type ImageDetail = "low" | "high" | "auto" | "original";
+
+// @public
+export type ImageGenAction = "generate" | "edit" | "auto";
+
+// @public
+export interface ImageGenTool extends Tool {
+    action?: ImageGenAction;
+    background?: "transparent" | "opaque" | "auto";
+    description?: string;
+    input_fidelity?: InputFidelity;
+    input_image_mask?: ImageGenToolInputImageMask;
+    model?: "gpt-image-1" | "gpt-image-1-mini" | "gpt-image-1.5" | "gpt-image-2" | "gpt-image-2-2026-04-21" | "gpt-image-2.5-sunburst" | "gpt-image-2.5-sunburst-2026-09-08" | "gpt-image-2.5-flare" | "gpt-image-2.5-flare-2026-09-08";
+    moderation?: "auto" | "low";
+    name?: string;
+    output_compression?: number;
+    output_format?: "png" | "webp" | "jpeg";
+    partial_images?: number;
+    quality?: "low" | "medium" | "high" | "xhigh" | "max" | "auto";
+    size?: "1024x1024" | "1024x1536" | "1536x1024" | "auto";
+    tool_configs?: Record<string, ToolConfig>;
+    type: "image_generation";
+}
+
+// @public
+export interface ImageGenToolInputImageMask {
+    file_id?: string;
+    image_url?: string;
+}
+
+// @public
+export interface ImmediateSchedule extends TelephonyCampaignSchedule {
+    type: "immediate";
 }
 
 // @public
@@ -314,14 +4245,1361 @@ export type IndexType = "AzureSearch" | "CosmosDBNoSqlVectorStore" | "ManagedAzu
 export type IndexUnion = AzureAISearchIndex | ManagedAzureAISearchIndex | CosmosDBIndex | Index;
 
 // @public
-export interface InferenceOperations {
-    azureOpenAI: (options?: AzureOpenAIClientOptions) => Promise<AzureOpenAI>;
+export interface InlineSkillParam extends ContainerSkill {
+    description: string;
+    name: string;
+    source: InlineSkillSourceParam;
+    type: "inline";
 }
 
 // @public
-export enum KnownVersions {
-    V1 = "v1",
-    V20250501 = "2025-05-01"
+export interface InlineSkillSourceParam {
+    data: string;
+    media_type: "application/zip";
+    type: "base64";
+}
+
+// @public
+export interface InlineVoiceSubagent {
+    audio_output?: VoiceAgentVoiceConfig;
+    display_description: string;
+    handoff_conditions?: VoiceAgentHandoffCondition[];
+    id: string;
+    inherit_base_instructions?: boolean;
+    instructions?: string;
+    interface: "voice";
+    interim_response?: VoiceAgentInterimResponseConfigUnion;
+    max_response_output_tokens?: VoiceAgentHandoffMaxOutputTokens;
+    model?: string;
+    parallel_tool_calls?: boolean;
+    reasoning_effort?: VoiceAgentHandoffReasoningEffort;
+    source: "inline";
+    temperature?: number;
+    tool_choice?: VoiceAgentToolChoice;
+    tools?: VoiceAgentToolUnion[];
+    voice_adaptation?: VoiceAgentHandoffVoiceAdaptation;
+}
+
+// @public
+export interface InputAudio extends EvalItemContentItemObject {
+    // (undocumented)
+    input_audio: InputAudioInputAudio;
+    type: "input_audio";
+}
+
+// @public
+export interface InputAudioInputAudio {
+    // (undocumented)
+    data: string;
+    // (undocumented)
+    format: "mp3" | "wav";
+}
+
+// @public
+export interface InputContent {
+    // (undocumented)
+    type: InputContentType;
+}
+
+// @public
+export interface InputContentInputFileContent extends InputContent {
+    detail?: FileInputDetail;
+    file_data?: string;
+    // (undocumented)
+    file_id?: string;
+    file_url?: string;
+    filename?: string;
+    // (undocumented)
+    prompt_cache_breakpoint?: PromptCacheBreakpointConfig;
+    type: "input_file";
+}
+
+// @public
+export interface InputContentInputImageContent extends InputContent {
+    detail: ImageDetail;
+    // (undocumented)
+    file_id?: string;
+    // (undocumented)
+    image_url?: string;
+    // (undocumented)
+    prompt_cache_breakpoint?: PromptCacheBreakpointConfig;
+    type: "input_image";
+}
+
+// @public
+export interface InputContentInputTextContent extends InputContent {
+    // (undocumented)
+    prompt_cache_breakpoint?: PromptCacheBreakpointConfig;
+    text: string;
+    type: "input_text";
+}
+
+// @public
+export type InputContentType = "input_text" | "input_image" | "input_file";
+
+// @public
+export type InputContentUnion = InputContentInputTextContent | InputContentInputImageContent | InputContentInputFileContent | InputContent;
+
+// @public
+export type InputFidelity = "high" | "low";
+
+// @public
+export type InputItemType = "message" | "output_message" | "file_search_call" | "computer_call" | "computer_call_output" | "web_search_call" | "function_call" | "function_call_output" | "tool_search_call" | "tool_search_output" | "additional_tools" | "configuration_update" | "reasoning" | "compaction" | "image_generation_call" | "code_interpreter_call" | "local_shell_call" | "local_shell_call_output" | "shell_call" | "shell_call_output" | "apply_patch_call" | "apply_patch_call_output" | "mcp_list_tools" | "mcp_approval_request" | "mcp_approval_response" | "mcp_call" | "custom_tool_call_output" | "custom_tool_call" | "item_reference";
+
+// @public
+export interface InputTokensDetailsResource {
+    cache_write_tokens: number;
+    cached_tokens: number;
+}
+
+// @public
+export interface Insight {
+    displayName: string;
+    readonly insight_id: string;
+    readonly metadata: InsightsMetadata;
+    request: InsightRequestUnion;
+    readonly result?: InsightResultUnion;
+    readonly state: OperationState;
+}
+
+// @public
+export interface InsightCluster {
+    description: string;
+    id: string;
+    label: string;
+    samples?: InsightSampleUnion[];
+    subClusters?: InsightCluster[];
+    suggestion: string;
+    suggestionTitle: string;
+    weight: number;
+}
+
+// @public
+export interface InsightGenerationRequest {
+    displayName: string;
+    request: InsightRequestUnion;
+}
+
+// @public
+export interface InsightModelConfiguration {
+    modelDeploymentName: string;
+}
+
+// @public
+export interface InsightRequest {
+    type: InsightType;
+}
+
+// @public
+export type InsightRequestUnion = EvaluationRunClusterInsightRequest | AgentClusterInsightRequest | EvaluationComparisonInsightRequest | InsightRequest;
+
+// @public
+export interface InsightResult {
+    type: InsightType;
+}
+
+// @public
+export type InsightResultUnion = EvaluationComparisonInsightResult | EvaluationRunClusterInsightResult | AgentClusterInsightResult | InsightResult;
+
+// @public
+export interface InsightSample {
+    correlationInfo: Record<string, unknown>;
+    features: Record<string, unknown>;
+    id: string;
+    type: SampleType;
+}
+
+// @public
+export type InsightSampleUnion = EvaluationResultSample | InsightSample;
+
+// @public
+export interface InsightScheduleTask extends ScheduleTask {
+    insight: Insight;
+    type: "Insight";
+}
+
+// @public
+export interface InsightsMetadata {
+    completedAt?: Date;
+    createdAt: Date;
+}
+
+// @public
+export interface InsightSummary {
+    method: string;
+    sampleCount: number;
+    uniqueClusterCount: number;
+    uniqueSubclusterCount: number;
+    usage: ClusterTokenUsage;
+}
+
+// @public
+export type InsightType = "EvaluationRunClusterInsight" | "AgentClusterInsight" | "EvaluationComparison";
+
+// @public
+export interface InvocationsProtocolConfiguration {
+}
+
+// @public
+export interface InvocationsWsProtocolConfiguration {
+}
+
+// @public
+export interface InvokeAgentInvocationsApiDispatchPayload extends RoutineDispatchPayload {
+    input: unknown;
+    type: "invoke_agent_invocations_api";
+}
+
+// @public
+export interface InvokeAgentInvocationsApiRoutineAction extends RoutineAction {
+    agent_endpoint_id?: string;
+    agent_name?: string;
+    input?: any;
+    session_id?: string;
+    type: "invoke_agent_invocations_api";
+}
+
+// @public
+export interface InvokeAgentResponsesApiDispatchPayload extends RoutineDispatchPayload {
+    input: unknown;
+    type: "invoke_agent_responses_api";
+}
+
+// @public
+export interface InvokeAgentResponsesApiRoutineAction extends RoutineAction {
+    agent_endpoint_id?: string;
+    agent_name?: string;
+    conversation?: string;
+    input?: any;
+    type: "invoke_agent_responses_api";
+}
+
+export { isRestError }
+
+// @public
+export interface ItemGenerationParams {
+    type: ItemGenerationParamsType;
+}
+
+// @public
+export type ItemGenerationParamsType = "red_team" | "response_retrieval" | "red_team_seed_prompts" | "red_team_taxonomy" | "synthetic_data_gen" | "target_completion";
+
+// @public
+export type ItemGenerationParamsUnion = RedTeamItemGenerationParams | RedTeamSeedPromptsItemGenerationParams | RedTeamTaxonomyItemGenerationParams | ResponseRetrievalItemGenerationParams | SyntheticDataGenerationItemGenerationParams | TargetCompletionItemGenerationParams | ItemGenerationParams;
+
+// @public
+export interface JobOperationState<TResult> extends OperationState_2<TResult> {
+    readonly jobId?: string;
+}
+
+// @public
+export type JobPoller<TResult> = PollerLike<JobOperationState<TResult>, TResult>;
+
+// @public
+export type JobStatus = "queued" | "in_progress" | "succeeded" | "failed" | "cancelled" | "skipped";
+
+// @public
+export enum KnownApiVersions {
+    v1 = "v1"
+}
+
+// @public
+export const KnownVoiceAgentConnectionState: {
+    readonly Disconnected: "disconnected";
+    readonly Connecting: "connecting";
+    readonly Connected: "connected";
+    readonly Closing: "closing";
+};
+
+// @public
+export interface LiveAllowedServerEventParam {
+    response_event?: string;
+    type: string;
+}
+
+// @public
+export interface LiveAllowedToolsChoiceParam {
+    mode?: LiveToolChoiceValueEnum;
+    tools: (LiveFunctionToolChoiceParam | LiveMCPToolChoiceParam | LiveSpecificFileSearchParam | LiveSpecificWebSearchParam | LiveSpecificWebSearchPreviewParam | LiveSpecificImageGenParam | LiveSpecificComputerParam | LiveSpecificCodeInterpreterParam | LiveSpecificProgrammaticToolCallingParam | LiveSpecificFunctionShellParam | LiveSpecificCustomToolParam | LiveSpecificApplyPatchParam)[];
+    type: "allowed_tools";
+}
+
+// @public
+export interface LiveApplyPatchToolInputParam {
+    type: "apply_patch";
+}
+
+// @public
+export interface LiveAudioFormat {
+    type: LiveAudioFormatType;
+}
+
+// @public
+export type LiveAudioFormatType = "audio/pcm" | "audio/pcmu" | "audio/pcma";
+
+// @public
+export type LiveAudioFormatUnion = LiveSessionAudioFormatPCMParam | LiveSessionAudioFormatPcmuParam | LiveSessionAudioFormatPcmaParam | LiveAudioFormat;
+
+// @public
+export interface LiveClientConfigParam {
+    data_channel: LiveDataChannelConfigParam;
+}
+
+// @public
+export interface LiveClientEvent {
+    type: LiveClientEventType;
+}
+
+// @public
+export interface LiveClientEventLiveCommentaryAppendParam extends LiveClientEvent {
+    content: string;
+    delegation_id: string | null;
+    event_id?: string;
+    type: "session.commentary.append";
+}
+
+// @public
+export interface LiveClientEventLiveDecisionCreateParam extends LiveClientEvent {
+    event_id: string;
+    type: "decision.create";
+}
+
+// @public
+export interface LiveClientEventLiveDecisionItemCreateParam extends LiveClientEvent {
+    event_id?: string;
+    item: LiveDecisionInputItemParamUnion;
+    type: "decision.item.create";
+}
+
+// @public
+export interface LiveClientEventLiveDecisionItemDeleteParam extends LiveClientEvent {
+    event_id?: string;
+    item_id: string;
+    type: "decision.item.delete";
+}
+
+// @public
+export interface LiveClientEventLiveInputAudioAppendEvent extends LiveClientEvent {
+    audio: string;
+    event_id?: string;
+    type: "session.input_audio.append";
+}
+
+// @public
+export interface LiveClientEventLiveInputAudioMuteParam extends LiveClientEvent {
+    event_id?: string;
+    type: "session.input_audio.mute";
+}
+
+// @public
+export interface LiveClientEventLiveInputAudioUnmuteParam extends LiveClientEvent {
+    event_id?: string;
+    type: "session.input_audio.unmute";
+}
+
+// @public
+export interface LiveClientEventLiveInstructionsAppendParam extends LiveClientEvent {
+    content: string;
+    delegation_id: string | null;
+    event_id?: string;
+    type: "session.instructions.append";
+}
+
+// @public
+export interface LiveClientEventLiveOutputAudioFixturePlayParam extends LiveClientEvent {
+    audio: string;
+    event_id?: string;
+    type: "session.output_audio.fixture.play";
+}
+
+// @public
+export interface LiveClientEventLiveResponseCreateParam extends LiveClientEvent {
+    event_id?: string;
+    type: "response.create";
+}
+
+// @public
+export interface LiveClientEventLiveResponseItemCreateParam extends LiveClientEvent {
+    event_id?: string;
+    item: Record<string, any>;
+    type: "response.item.create";
+}
+
+// @public
+export interface LiveClientEventLiveSessionCloseParam extends LiveClientEvent {
+    event_id?: string;
+    type: "session.close";
+}
+
+// @public
+export interface LiveClientEventLiveSessionUpdateParam extends LiveClientEvent {
+    event_id?: string;
+    session: LiveSessionUpdateParams;
+    type: "session.update";
+}
+
+// @public
+export interface LiveClientEventLiveThinkingAppendParam extends LiveClientEvent {
+    content: string;
+    delegation_id: string | null;
+    event_id?: string;
+    type: "session.thinking.append";
+}
+
+// @public
+export type LiveClientEventType = "session.start" | "session.update" | "session.input_audio.append" | "session.input_audio.mute" | "session.input_audio.unmute" | "session.output_audio.fixture.play" | "session.instructions.append" | "session.thinking.append" | "session.commentary.append" | "decision.create" | "decision.item.create" | "decision.item.delete" | "response.item.create" | "response.create" | "session.close";
+
+// @public
+export type LiveClientEventUnion = LiveSessionStartEvent | LiveClientEventLiveSessionUpdateParam | LiveClientEventLiveInputAudioAppendEvent | LiveClientEventLiveInputAudioMuteParam | LiveClientEventLiveInputAudioUnmuteParam | LiveClientEventLiveOutputAudioFixturePlayParam | LiveClientEventLiveInstructionsAppendParam | LiveClientEventLiveThinkingAppendParam | LiveClientEventLiveCommentaryAppendParam | LiveClientEventLiveDecisionCreateParam | LiveClientEventLiveDecisionItemCreateParam | LiveClientEventLiveDecisionItemDeleteParam | LiveClientEventLiveResponseItemCreateParam | LiveClientEventLiveResponseCreateParam | LiveClientEventLiveSessionCloseParam | LiveClientEvent;
+
+// @public
+export interface LiveCodeInterpreterToolInputParam {
+    type: "code_interpreter";
+}
+
+// @public
+export interface LiveComputerToolInputParam {
+    type: "computer";
+}
+
+// @public
+export type LiveContainerMemoryLimit = "1g" | "4g" | "16g" | "64g";
+
+// @public
+export interface LiveContainerNetworkPolicyDisabledParam {
+    type: "disabled";
+}
+
+// @public
+export interface LiveContainerReferenceParam {
+    container_id: string;
+    type: "container_reference";
+}
+
+// @public
+export interface LiveContextWindowUsage {
+    usage_ratio: number;
+}
+
+// @public
+export interface LiveCustomToolInputParam {
+    type: "custom";
+}
+
+// @public
+export interface LiveCustomVoiceParam {
+    id: string;
+}
+
+// @public
+export interface LiveDataChannelConfigParam {
+    allowed_client_events?: "all" | string[];
+    allowed_server_events?: "all" | LiveAllowedServerEventParam[];
+}
+
+// @public
+export interface LiveDecisionChoiceParam {
+    description?: string;
+    value: string | boolean;
+}
+
+// @public
+export interface LiveDecisionChoiceQuestionParam extends LiveDecisionQuestion {
+    choices: LiveDecisionChoiceParam[];
+    instructions: string | (LiveDecisionInputTextParam | LiveDecisionInputImageParam | LiveDecisionInputJsonParam)[];
+    name?: string;
+    type: "choice";
+}
+
+// @public
+export interface LiveDecisionCompleted {
+    decision: DecisionResponse;
+    type: "decision.completed";
+}
+
+// @public
+export interface LiveDecisionCustomToolCallOutputParam extends LiveDecisionInputItemParam {
+    call_id: string;
+    id?: string;
+    output: string | (LiveDecisionInputTextParam | LiveDecisionInputImageParam)[];
+    status?: LiveFunctionCallItemStatus;
+    type: "custom_tool_call_output";
+}
+
+// @public
+export interface LiveDecisionCustomToolCallParam extends LiveDecisionInputItemParam {
+    call_id: string;
+    id?: string;
+    input: string;
+    name: string;
+    namespace?: string;
+    status?: LiveFunctionCallItemStatus;
+    type: "custom_tool_call";
+}
+
+// @public
+export interface LiveDecisionFunctionCallOutputParam extends LiveDecisionInputItemParam {
+    call_id: string;
+    id?: string;
+    output: string | (LiveDecisionInputTextParam | LiveDecisionInputImageParam)[];
+    status?: LiveFunctionCallItemStatus;
+    type: "function_call_output";
+}
+
+// @public
+export interface LiveDecisionFunctionCallParam extends LiveDecisionInputItemParam {
+    arguments: string;
+    call_id: string;
+    id?: string;
+    name: string;
+    namespace?: string;
+    status?: LiveFunctionCallItemStatus;
+    type: "function_call";
+}
+
+// @public
+export interface LiveDecisionInputImageParam {
+    detail?: LiveDetailEnum;
+    image_url: string;
+    type: "input_image";
+}
+
+// @public
+export interface LiveDecisionInputItemParam {
+    type: LiveDecisionInputItemParamType;
+}
+
+// @public
+export interface LiveDecisionInputItemParamMessage extends LiveDecisionInputItemParam {
+    type: "message";
+}
+
+// @public
+export type LiveDecisionInputItemParamType = "message" | "function_call" | "function_call_output" | "custom_tool_call" | "custom_tool_call_output";
+
+// @public
+export type LiveDecisionInputItemParamUnion = LiveDecisionInputItemParamMessage | LiveDecisionFunctionCallParam | LiveDecisionFunctionCallOutputParam | LiveDecisionCustomToolCallParam | LiveDecisionCustomToolCallOutputParam | LiveDecisionInputItemParam;
+
+// @public
+export interface LiveDecisionInputJsonParam {
+    data: LiveDecisionJsonObject | LiveDecisionJsonObject[];
+    type: "input_json";
+}
+
+// @public
+export interface LiveDecisionInputTextParam {
+    text: string;
+    type: "input_text";
+}
+
+// @public
+export interface LiveDecisionJsonObject {
+    additionalProperties?: Record<string, any>;
+}
+
+// @public
+export interface LiveDecisionPredicateQuestionParam extends LiveDecisionQuestion {
+    instructions: string | (LiveDecisionInputTextParam | LiveDecisionInputImageParam | LiveDecisionInputJsonParam)[];
+    name?: string;
+    type: "predicate";
+}
+
+// @public
+export interface LiveDecisionQuestion {
+    type: LiveDecisionQuestionType;
+}
+
+// @public
+export interface LiveDecisionQuestionsInputParam {
+    questions: LiveDecisionQuestionUnion[];
+}
+
+// @public
+export type LiveDecisionQuestionType = "choice" | "predicate" | "score";
+
+// @public
+export type LiveDecisionQuestionUnion = LiveDecisionChoiceQuestionParam | LiveDecisionPredicateQuestionParam | LiveDecisionScoreQuestionParam | LiveDecisionQuestion;
+
+// @public
+export interface LiveDecisionScoreLevelParam {
+    description?: string;
+    label: string;
+}
+
+// @public
+export interface LiveDecisionScoreQuestionParam extends LiveDecisionQuestion {
+    instructions: string | (LiveDecisionInputTextParam | LiveDecisionInputImageParam | LiveDecisionInputJsonParam)[];
+    levels: LiveDecisionScoreLevelParam[];
+    name?: string;
+    type: "score";
+}
+
+// @public
+export interface LiveDecisionsDelegationUpdateParam extends LiveSessionUpdateParamsDelegation {
+    acknowledgement_delay_ms?: number;
+    decisions?: LiveDecisionsSettingsUpdateParam;
+    type: "decisions";
+}
+
+// @public
+export interface LiveDecisionsSettingsInputParam {
+    model: string;
+    questions: LiveDecisionQuestionUnion[];
+}
+
+// @public
+export interface LiveDecisionsSettingsUpdateParam {
+    model?: string;
+    questions?: LiveDecisionQuestionUnion[];
+}
+
+// @public
+export interface LiveDecisionStoredCustomToolCallOutputParam extends LiveDecisionStoredInputItemParam {
+    call_id: string;
+    id: string;
+    output: string | (LiveDecisionInputTextParam | LiveDecisionInputImageParam)[];
+    status?: LiveFunctionCallItemStatus;
+    type: "custom_tool_call_output";
+}
+
+// @public
+export interface LiveDecisionStoredCustomToolCallParam extends LiveDecisionStoredInputItemParam {
+    call_id: string;
+    id: string;
+    input: string;
+    name: string;
+    namespace?: string;
+    status?: LiveFunctionCallItemStatus;
+    type: "custom_tool_call";
+}
+
+// @public
+export interface LiveDecisionStoredFunctionCallOutputParam extends LiveDecisionStoredInputItemParam {
+    call_id: string;
+    id: string;
+    output: string | (LiveDecisionInputTextParam | LiveDecisionInputImageParam)[];
+    status?: LiveFunctionCallItemStatus;
+    type: "function_call_output";
+}
+
+// @public
+export interface LiveDecisionStoredFunctionCallParam extends LiveDecisionStoredInputItemParam {
+    arguments: string;
+    call_id: string;
+    id: string;
+    name: string;
+    namespace?: string;
+    status?: LiveFunctionCallItemStatus;
+    type: "function_call";
+}
+
+// @public
+export interface LiveDecisionStoredInputItemParam {
+    type: LiveDecisionStoredInputItemParamType;
+}
+
+// @public
+export interface LiveDecisionStoredInputItemParamMessage extends LiveDecisionStoredInputItemParam {
+    type: "message";
+}
+
+// @public
+export type LiveDecisionStoredInputItemParamType = "message" | "function_call" | "function_call_output" | "custom_tool_call" | "custom_tool_call_output";
+
+// @public
+export type LiveDecisionStoredInputItemParamUnion = LiveDecisionStoredInputItemParamMessage | LiveDecisionStoredFunctionCallParam | LiveDecisionStoredFunctionCallOutputParam | LiveDecisionStoredCustomToolCallParam | LiveDecisionStoredCustomToolCallOutputParam | LiveDecisionStoredInputItemParam;
+
+// @public
+export interface LiveDecisionTriggerInputParam {
+    decisions: LiveDecisionQuestionsInputParam;
+    event_type: "session.input_transcript.delta" | "session.output_transcript.delta";
+    type: "decisions";
+}
+
+// @public
+export interface LiveDelegationReasoningInputParam {
+    effort?: LiveReasoningEffort;
+    summary?: LiveReasoningSummary;
+}
+
+// @public
+export interface LiveDelegationTextInputParam {
+    verbosity?: LiveTextVerbosity;
+}
+
+// @public
+export type LiveDetailEnum = "low" | "high" | "auto" | "original";
+
+// @public
+export interface LiveFileSearchToolInputParam {
+    type: "file_search";
+}
+
+// @public
+export type LiveFunctionCallItemStatus = "in_progress" | "completed" | "incomplete";
+
+// @public
+export interface LiveFunctionToolChoiceParam {
+    name: string;
+    type: "function";
+}
+
+// @public
+export interface LiveFunctionToolInputParam {
+    description?: string;
+    name: string;
+    parameters?: Record<string, any>;
+    strict?: boolean;
+    type: "function";
+}
+
+// @public
+export interface LiveHostedShellContainerAutoParam {
+    file_ids?: string[];
+    memory_limit?: LiveContainerMemoryLimit;
+    network_policy?: LiveContainerNetworkPolicyDisabledParam | LiveHostedShellNetworkPolicyAllowlistParam;
+    skills?: (LiveSkillReferenceParam | LiveInlineSkillParam)[];
+    type: "container_auto";
+}
+
+// @public
+export interface LiveHostedShellNetworkPolicyAllowlistParam {
+    allowed_domains: string[];
+    type: "allowlist";
+}
+
+// @public
+export interface LiveHostedShellToolInputParam {
+    environment?: LiveHostedShellContainerAutoParam | LiveContainerReferenceParam | LiveLocalEnvironmentParam;
+    type: "shell";
+}
+
+// @public
+export interface LiveImageGenerationToolInputParam {
+    type: "image_generation";
+}
+
+// @public
+export interface LiveInitialAssistantMessageItemParam extends LiveInitialItem {
+    content: (LiveInitialTextContentPartParam | LiveInitialOutputTextContentPartParam)[];
+    id?: string;
+    role: "assistant";
+    status?: LiveInitialMessageStatus;
+    type?: "message";
+}
+
+// @public
+export interface LiveInitialDeveloperMessageItemParam extends LiveInitialItem {
+    content: LiveInitialInputTextContentPartParam[];
+    id?: string;
+    role: "developer";
+    status?: LiveInitialMessageStatus;
+    type?: "message";
+}
+
+// @public
+export interface LiveInitialInputTextContentPartParam {
+    text: string;
+    type?: "input_text";
+}
+
+// @public
+export interface LiveInitialItem {
+    role: LiveInitialItemType;
+}
+
+// @public
+export type LiveInitialItemType = "developer" | "user" | "assistant";
+
+// @public
+export type LiveInitialItemUnion = LiveInitialDeveloperMessageItemParam | LiveInitialUserMessageItemParam | LiveInitialAssistantMessageItemParam | LiveInitialItem;
+
+// @public
+export type LiveInitialMessageStatus = "incomplete" | "completed";
+
+// @public
+export interface LiveInitialOutputTextContentPartParam {
+    text: string;
+    type: "output_text";
+}
+
+// @public
+export interface LiveInitialSessionAudioOutputParam {
+    voice?: string | "alloy" | "ash" | "ballad" | "beacon" | "bossa" | "brise" | "cedar" | "cinder" | "coral" | "delta" | "echo" | "flitz" | "gleam" | "harema" | "juni" | "marin" | "meridian" | "nira" | "noeul" | "nuri" | "quartz" | "ripple" | "sage" | "shida" | "shimmer" | "sillage" | "stone" | "tempo" | "verse" | "vesper" | "willow" | LiveCustomVoiceParam;
+}
+
+// @public
+export interface LiveInitialSessionAudioParam {
+    format?: LiveAudioFormatUnion;
+    output?: LiveInitialSessionAudioOutputParam;
+}
+
+// @public
+export interface LiveInitialTextContentPartParam {
+    text: string;
+    type?: "text";
+}
+
+// @public
+export interface LiveInitialUserMessageItemParam extends LiveInitialItem {
+    content: LiveInitialInputTextContentPartParam[];
+    id?: string;
+    role: "user";
+    status?: LiveInitialMessageStatus;
+    type?: "message";
+}
+
+// @public
+export interface LiveInlineSkillParam {
+    description: string;
+    name: string;
+    source: LiveInlineSkillSourceParam;
+    type: "inline";
+}
+
+// @public
+export interface LiveInlineSkillSourceParam {
+    data: string;
+    media_type: "application/zip";
+    type: "base64";
+}
+
+// @public
+export interface LiveInputAudioAppend extends LiveServerEvent {
+    audio: string;
+    type: "session.input_audio.append";
+}
+
+// @public
+export interface LiveLiveError {
+    client_event_id?: string;
+    code: string;
+    message: string;
+    param?: string;
+    type: string;
+}
+
+// @public
+export interface LiveLocalEnvironmentParam {
+    skills?: LiveLocalSkillParam[];
+    type: "local";
+}
+
+// @public
+export interface LiveLocalSkillParam {
+    description: string;
+    name: string;
+    path: string;
+}
+
+// @public
+export interface LiveMCPToolChoiceParam {
+    name?: string;
+    server_label: string;
+    type: "mcp";
+}
+
+// @public
+export interface LiveMCPToolInputParam {
+    type: "mcp";
+}
+
+// @public
+export interface LiveNamespaceToolInputParam {
+    type: "namespace";
+}
+
+// @public
+export interface LiveOutputAudioDelta extends LiveServerEvent {
+    delta: string;
+    end_ms?: number;
+    start_ms?: number;
+    type: "session.output_audio.delta";
+}
+
+// @public
+export interface LiveProgrammaticToolInputParam {
+    type: "programmatic_tool_calling";
+}
+
+// @public
+export type LiveReasoningEffort = "none" | "minimal" | "low" | "medium" | "high" | "xhigh";
+
+// @public
+export type LiveReasoningSummary = "concise" | "detailed" | "auto";
+
+// @public
+export interface LiveResponsesDelegationSettingsInputParam {
+    instructions?: string;
+    max_output_tokens?: number;
+    model: string;
+    parallel_tool_calls?: boolean;
+    reasoning?: LiveDelegationReasoningInputParam;
+    service_tier?: LiveResponsesServiceTier;
+    text?: LiveDelegationTextInputParam;
+    tool_choice?: LiveToolChoiceEnum | LiveFunctionToolChoiceParam | LiveMCPToolChoiceParam | LiveSpecificFileSearchParam | LiveSpecificWebSearchParam | LiveSpecificWebSearchPreviewParam | LiveSpecificImageGenParam | LiveSpecificComputerParam | LiveSpecificCodeInterpreterParam | LiveSpecificProgrammaticToolCallingParam | LiveSpecificFunctionShellParam | LiveSpecificCustomToolParam | LiveSpecificApplyPatchParam | LiveAllowedToolsChoiceParam;
+    tools?: (LiveFunctionToolInputParam | LiveWebSearchToolInputParam | LiveFileSearchToolInputParam | LiveCodeInterpreterToolInputParam | LiveHostedShellToolInputParam | LiveImageGenerationToolInputParam | LiveMCPToolInputParam | LiveCustomToolInputParam | LiveNamespaceToolInputParam | LiveToolSearchToolInputParam | LiveProgrammaticToolInputParam | LiveComputerToolInputParam | LiveApplyPatchToolInputParam)[];
+}
+
+// @public
+export interface LiveResponsesDelegationSettingsUpdateInputParam {
+    instructions?: string;
+    max_output_tokens?: number;
+    model?: string;
+    parallel_tool_calls?: boolean;
+    reasoning?: LiveDelegationReasoningInputParam;
+    service_tier?: LiveResponsesServiceTier;
+    text?: LiveDelegationTextInputParam;
+    tool_choice?: LiveToolChoiceEnum | LiveFunctionToolChoiceParam | LiveMCPToolChoiceParam | LiveSpecificFileSearchParam | LiveSpecificWebSearchParam | LiveSpecificWebSearchPreviewParam | LiveSpecificImageGenParam | LiveSpecificComputerParam | LiveSpecificCodeInterpreterParam | LiveSpecificProgrammaticToolCallingParam | LiveSpecificFunctionShellParam | LiveSpecificCustomToolParam | LiveSpecificApplyPatchParam | LiveAllowedToolsChoiceParam;
+    tools?: (LiveFunctionToolInputParam | LiveWebSearchToolInputParam | LiveFileSearchToolInputParam | LiveCodeInterpreterToolInputParam | LiveHostedShellToolInputParam | LiveImageGenerationToolInputParam | LiveMCPToolInputParam | LiveCustomToolInputParam | LiveNamespaceToolInputParam | LiveToolSearchToolInputParam | LiveProgrammaticToolInputParam | LiveComputerToolInputParam | LiveApplyPatchToolInputParam)[];
+}
+
+// @public
+export interface LiveResponsesDelegationUpdateParam extends LiveSessionUpdateParamsDelegation {
+    acknowledgement_delay_ms?: number;
+    responses?: LiveResponsesDelegationSettingsUpdateInputParam;
+    type: "responses";
+}
+
+// @public
+export type LiveResponsesServiceTier = "auto" | "default" | "fast_tier_temp_pilot" | "flex" | "priority" | "ultrafast";
+
+// @public
+export interface LiveServerEvent {
+    type: LiveServerEventType;
+}
+
+// @public
+export interface LiveServerEventLiveCommentaryAppended extends LiveServerEvent {
+    client_event_id?: string;
+    end_ms: number;
+    event_id: string;
+    start_ms: number;
+    type: "session.commentary.appended";
+}
+
+// @public
+export interface LiveServerEventLiveDecisionEvent extends LiveServerEvent {
+    delegation_id: string | null;
+    event: LiveDecisionCompleted;
+    event_id: string;
+    source_event_id: string | null;
+    source_event_type: ("session.input_transcript.delta" | "session.output_transcript.delta") | null;
+    trigger_id: string | null;
+    type: "decision.event";
+}
+
+// @public
+export interface LiveServerEventLiveDecisionItemCreated extends LiveServerEvent {
+    client_event_id?: string;
+    event_id: string;
+    item: LiveDecisionStoredInputItemParamUnion;
+    type: "decision.item.created";
+}
+
+// @public
+export interface LiveServerEventLiveDecisionItemDeleted extends LiveServerEvent {
+    client_event_id?: string;
+    event_id: string;
+    item_id: string;
+    type: "decision.item.deleted";
+}
+
+// @public
+export interface LiveServerEventLiveDelegationCreated extends LiveServerEvent {
+    client_event_id?: string;
+    delegation: VoiceAgentLiveDelegationItem;
+    event_id: string;
+    offset_ms: number;
+    type: "session.delegation.created";
+}
+
+// @public
+export interface LiveServerEventLiveErrorEvent extends LiveServerEvent {
+    client_event_id?: string;
+    error: LiveLiveError;
+    event_id: string;
+    type: "error";
+}
+
+// @public
+export interface LiveServerEventLiveInfoEvent extends LiveServerEvent {
+    client_event_id?: string;
+    code: string;
+    event_id: string;
+    message: string;
+    type: "info";
+}
+
+// @public
+export interface LiveServerEventLiveInputAudioMuted extends LiveServerEvent {
+    client_event_id?: string;
+    event_id: string;
+    type: "session.input_audio.muted";
+}
+
+// @public
+export interface LiveServerEventLiveInputAudioUnmuted extends LiveServerEvent {
+    client_event_id?: string;
+    event_id: string;
+    type: "session.input_audio.unmuted";
+}
+
+// @public
+export interface LiveServerEventLiveInputTranscriptDelta extends LiveServerEvent {
+    client_event_id?: string;
+    delta: string;
+    end_ms: number;
+    event_id: string;
+    start_ms: number;
+    type: "session.input_transcript.delta";
+}
+
+// @public
+export interface LiveServerEventLiveInstructionsAppended extends LiveServerEvent {
+    client_event_id?: string;
+    end_ms: number;
+    event_id: string;
+    start_ms: number;
+    type: "session.instructions.appended";
+}
+
+// @public
+export interface LiveServerEventLiveOutputAudioFixturePlayed extends LiveServerEvent {
+    client_event_id?: string;
+    event_id: string;
+    type: "session.output_audio.fixture.played";
+}
+
+// @public
+export interface LiveServerEventLiveOutputAudioFixturePlaying extends LiveServerEvent {
+    client_event_id?: string;
+    event_id: string;
+    type: "session.output_audio.fixture.playing";
+}
+
+// @public
+export interface LiveServerEventLiveOutputTranscriptDelta extends LiveServerEvent {
+    client_event_id?: string;
+    delta: string;
+    end_ms: number;
+    event_id: string;
+    start_ms: number;
+    type: "session.output_transcript.delta";
+}
+
+// @public
+export interface LiveServerEventLiveResponseEvent extends LiveServerEvent {
+    client_event_id?: string;
+    delegation_id?: string;
+    event: Record<string, any>;
+    event_id: string;
+    type: "response.event";
+}
+
+// @public
+export interface LiveServerEventLiveSessionClosed extends LiveServerEvent {
+    client_event_id?: string;
+    event_id: string;
+    reason: "close_requested" | "expired" | "content" | "remote_hangup" | "connection_lost";
+    session: VoiceAgentLiveSessionResource;
+    type: "session.closed";
+    usage: LiveSessionUsage;
+}
+
+// @public
+export interface LiveServerEventLiveSessionStarted extends LiveServerEvent {
+    client_event_id?: string;
+    conversation_id?: string;
+    event_id: string;
+    session: VoiceAgentLiveSessionResource;
+    type: "session.started";
+}
+
+// @public
+export interface LiveServerEventLiveSessionUpdated extends LiveServerEvent {
+    client_event_id?: string;
+    event_id: string;
+    session: VoiceAgentLiveSessionResource;
+    type: "session.updated";
+}
+
+// @public
+export interface LiveServerEventLiveSessionUsageUpdated extends LiveServerEvent {
+    client_event_id?: string;
+    context_window?: LiveContextWindowUsage;
+    event_id: string;
+    type: "session.usage.updated";
+    usage: LiveSessionUsage;
+}
+
+// @public
+export interface LiveServerEventLiveThinkingAppended extends LiveServerEvent {
+    client_event_id?: string;
+    end_ms: number;
+    event_id: string;
+    start_ms: number;
+    type: "session.thinking.appended";
+}
+
+// @public
+export interface LiveServerEventLiveTransportAnswered extends LiveServerEvent {
+    event_id: string;
+    session_id: string;
+    type: "transport.answered";
+}
+
+// @public
+export interface LiveServerEventLiveTransportDtmfReceived extends LiveServerEvent {
+    event: string;
+    event_id: string;
+    type: "transport.dtmf.received";
+}
+
+// @public
+export interface LiveServerEventLiveTransportDtmfSent extends LiveServerEvent {
+    client_event_id?: string;
+    event: string;
+    event_id: string;
+    type: "transport.dtmf.sent";
+}
+
+// @public
+export interface LiveServerEventLiveTransportFailed extends LiveServerEvent {
+    error: LiveTransportCallError;
+    event_id: string;
+    session_id: string;
+    type: "transport.failed";
+}
+
+// @public
+export interface LiveServerEventLiveTransportRinging extends LiveServerEvent {
+    event_id: string;
+    session_id: string;
+    type: "transport.ringing";
+}
+
+// @public
+export type LiveServerEventType = "session.started" | "session.updated" | "session.input_audio.muted" | "session.input_audio.unmuted" | "session.output_audio.fixture.playing" | "session.output_audio.fixture.played" | "session.instructions.appended" | "session.thinking.appended" | "session.commentary.appended" | "session.input_audio.append" | "session.output_audio.delta" | "session.input_transcript.delta" | "session.output_transcript.delta" | "session.delegation.created" | "decision.event" | "decision.item.created" | "decision.item.deleted" | "response.event" | "session.usage.updated" | "session.closed" | "error" | "info" | "transport.dtmf.received" | "transport.dtmf.sent" | "transport.ringing" | "transport.answered" | "transport.failed";
+
+// @public
+export type LiveServerEventUnion = LiveInputAudioAppend | LiveOutputAudioDelta | LiveServerEventLiveSessionStarted | LiveServerEventLiveSessionUpdated | LiveServerEventLiveInputAudioMuted | LiveServerEventLiveInputAudioUnmuted | LiveServerEventLiveOutputAudioFixturePlaying | LiveServerEventLiveOutputAudioFixturePlayed | LiveServerEventLiveInstructionsAppended | LiveServerEventLiveThinkingAppended | LiveServerEventLiveCommentaryAppended | LiveServerEventLiveInputTranscriptDelta | LiveServerEventLiveOutputTranscriptDelta | LiveServerEventLiveDelegationCreated | LiveServerEventLiveDecisionEvent | LiveServerEventLiveDecisionItemCreated | LiveServerEventLiveDecisionItemDeleted | LiveServerEventLiveResponseEvent | LiveServerEventLiveSessionUsageUpdated | LiveServerEventLiveSessionClosed | LiveServerEventLiveErrorEvent | LiveServerEventLiveInfoEvent | LiveServerEventLiveTransportDtmfReceived | LiveServerEventLiveTransportDtmfSent | LiveServerEventLiveTransportRinging | LiveServerEventLiveTransportAnswered | LiveServerEventLiveTransportFailed | LiveServerEvent;
+
+// @public
+export interface LiveSessionAudioFormatPcmaParam extends LiveAudioFormat {
+    rate: number;
+    type: "audio/pcma";
+}
+
+// @public
+export interface LiveSessionAudioFormatPCMParam extends LiveAudioFormat {
+    rate: 16000 | 24000;
+    type: "audio/pcm";
+}
+
+// @public
+export interface LiveSessionAudioFormatPcmuParam extends LiveAudioFormat {
+    rate: number;
+    type: "audio/pcmu";
+}
+
+// @public
+export interface LiveSessionCreateParams {
+    audio?: LiveInitialSessionAudioParam;
+    client?: LiveClientConfigParam;
+    delegation?: LiveSessionCreateParamsDelegationUnion;
+    input?: LiveInitialItemUnion[];
+    instructions?: string;
+    model: ModelIdsLive;
+    store?: boolean;
+    triggers?: LiveDecisionTriggerInputParam[];
+}
+
+// @public
+export interface LiveSessionCreateParamsDelegation {
+    type: LiveSessionCreateParamsDelegationType;
+}
+
+// @public
+export interface LiveSessionCreateParamsDelegationLiveClientDelegationParam extends LiveSessionCreateParamsDelegation {
+    acknowledgement_delay_ms?: number;
+    type: "client";
+}
+
+// @public
+export interface LiveSessionCreateParamsDelegationLiveDecisionsDelegationParam extends LiveSessionCreateParamsDelegation {
+    acknowledgement_delay_ms?: number;
+    decisions: LiveDecisionsSettingsInputParam;
+    type: "decisions";
+}
+
+// @public
+export interface LiveSessionCreateParamsDelegationLiveResponsesDelegationParam extends LiveSessionCreateParamsDelegation {
+    acknowledgement_delay_ms?: number;
+    responses: LiveResponsesDelegationSettingsInputParam;
+    type: "responses";
+}
+
+// @public
+export type LiveSessionCreateParamsDelegationType = "client" | "responses" | "decisions";
+
+// @public
+export type LiveSessionCreateParamsDelegationUnion = LiveSessionCreateParamsDelegationLiveClientDelegationParam | LiveSessionCreateParamsDelegationLiveResponsesDelegationParam | LiveSessionCreateParamsDelegationLiveDecisionsDelegationParam | LiveSessionCreateParamsDelegation;
+
+// @public
+export interface LiveSessionStartEvent extends LiveClientEvent {
+    event_id?: string;
+    session: LiveSessionCreateParams;
+    type: "session.start";
+}
+
+// @public
+export interface LiveSessionUpdateParams {
+    delegation?: LiveSessionUpdateParamsDelegationUnion;
+    triggers?: LiveDecisionTriggerInputParam[];
+}
+
+// @public
+export interface LiveSessionUpdateParamsDelegation {
+    type: LiveSessionUpdateParamsDelegationType;
+}
+
+// @public
+export interface LiveSessionUpdateParamsDelegationLiveClientDelegationParam extends LiveSessionUpdateParamsDelegation {
+    acknowledgement_delay_ms?: number;
+    type: "client";
+}
+
+// @public
+export type LiveSessionUpdateParamsDelegationType = "client" | "responses" | "decisions";
+
+// @public
+export type LiveSessionUpdateParamsDelegationUnion = LiveResponsesDelegationUpdateParam | LiveDecisionsDelegationUpdateParam | LiveSessionUpdateParamsDelegationLiveClientDelegationParam | LiveSessionUpdateParamsDelegation;
+
+// @public
+export interface LiveSessionUsage {
+    seconds: number;
+}
+
+// @public
+export interface LiveSkillReferenceParam {
+    skill_id: string;
+    type: "skill_reference";
+    version?: string;
+}
+
+// @public
+export interface LiveSpecificApplyPatchParam {
+    type: "apply_patch";
+}
+
+// @public
+export interface LiveSpecificCodeInterpreterParam {
+    type: "code_interpreter";
+}
+
+// @public
+export interface LiveSpecificComputerParam {
+    type: "computer";
+}
+
+// @public
+export interface LiveSpecificCustomToolParam {
+    name: string;
+    type: "custom";
+}
+
+// @public
+export interface LiveSpecificFileSearchParam {
+    type: "file_search";
+}
+
+// @public
+export interface LiveSpecificFunctionShellParam {
+    type: "shell";
+}
+
+// @public
+export interface LiveSpecificImageGenParam {
+    type: "image_generation";
+}
+
+// @public
+export interface LiveSpecificProgrammaticToolCallingParam {
+    type: "programmatic_tool_calling";
+}
+
+// @public
+export interface LiveSpecificWebSearchParam {
+    type: "web_search";
+}
+
+// @public
+export interface LiveSpecificWebSearchPreviewParam {
+    type: "web_search_preview";
+}
+
+// @public
+export type LiveTextVerbosity = "low" | "medium" | "high";
+
+// @public
+export type LiveToolChoiceEnum = "auto" | "none" | "required";
+
+// @public
+export type LiveToolChoiceValueEnum = "none" | "auto" | "required";
+
+// @public
+export interface LiveToolSearchToolInputParam {
+    type: "tool_search";
+}
+
+// @public
+export interface LiveTransportCallError {
+    code: string;
+    message: string;
+    param?: string;
+    type: "call_error";
+}
+
+// @public
+export interface LiveWebSearchToolInputParam {
+    type: "web_search";
+}
+
+// @public
+export interface LocalShellToolParam extends Tool {
+    description?: string;
+    name?: string;
+    tool_configs?: Record<string, ToolConfig>;
+    type: "local_shell";
+}
+
+// @public
+export interface LocalSkillParam {
+    description: string;
+    name: string;
+    path: string;
+}
+
+// @public
+export interface LogProbProperties {
+    bytes: number[];
+    logprob: number;
+    token: string;
+}
+
+// @public
+export interface LoraConfig {
+    alpha?: number;
+    dropout?: number;
+    rank?: number;
+    targetModules?: string[];
+}
+
+// @public
+export interface ManagedAgentIdentityBlueprintReference extends AgentBlueprintReference {
+    blueprint_id: string;
+    type: "ManagedAgentIdentityBlueprint";
 }
 
 // @public
@@ -331,14 +5609,387 @@ export interface ManagedAzureAISearchIndex extends Index {
 }
 
 // @public
+export interface MCPListToolsTool {
+    annotations?: MCPListToolsToolAnnotations;
+    description?: string;
+    input_schema: MCPListToolsToolInputSchema;
+    name: string;
+}
+
+// @public
+export interface MCPListToolsToolAnnotations {
+}
+
+// @public
+export interface MCPListToolsToolInputSchema {
+}
+
+// @public
+export interface McpProtocolConfiguration {
+}
+
+// @public
+export interface MCPTool extends Tool {
+    allowed_callers?: CallableToolAllowedCaller[];
+    allowed_tools?: string[] | MCPToolFilter;
+    authorization?: string;
+    connector_id?: "connector_dropbox" | "connector_gmail" | "connector_googlecalendar" | "connector_googledrive" | "connector_microsoftteams" | "connector_outlookcalendar" | "connector_outlookemail" | "connector_sharepoint";
+    defer_loading?: boolean;
+    headers?: Record<string, string>;
+    project_connection_id?: string;
+    require_approval?: MCPToolRequireApproval | "always" | "never";
+    server_description?: string;
+    server_label: string;
+    server_url?: string;
+    tool_configs?: Record<string, ToolConfig>;
+    tunnel_id?: string;
+    type: "mcp";
+}
+
+// @public
+export interface MCPToolboxRequestHeaderBinding {
+    header_name: string;
+    required: boolean;
+    source: MCPToolboxRequestHeaderBindingSource;
+}
+
+// @public
+export type MCPToolboxRequestHeaderBindingSource = "client_headers";
+
+// @public
+export interface MCPToolboxTool extends ToolboxTool {
+    allowed_callers?: CallableToolAllowedCaller[];
+    allowed_tools?: string[] | MCPToolFilter;
+    authorization?: string;
+    connector_id?: "connector_dropbox" | "connector_gmail" | "connector_googlecalendar" | "connector_googledrive" | "connector_microsoftteams" | "connector_outlookcalendar" | "connector_outlookemail" | "connector_sharepoint";
+    defer_loading?: boolean;
+    headers?: Record<string, string>;
+    project_connection_id?: string;
+    request_header_bindings?: MCPToolboxRequestHeaderBinding[];
+    require_approval?: MCPToolRequireApproval | "always" | "never";
+    server_description?: string;
+    server_label: string;
+    server_url?: string;
+    tunnel_id?: string;
+    type: "mcp";
+}
+
+// @public
+export interface MCPToolFilter {
+    read_only?: boolean;
+    tool_names?: string[];
+}
+
+// @public
+export interface MCPToolRequireApproval {
+    always?: MCPToolFilter;
+    never?: MCPToolFilter;
+}
+
+// @public
+export interface MemoryItem {
+    content: string;
+    kind: MemoryItemKind;
+    memory_id: string;
+    scope: string;
+    updated_at: Date;
+}
+
+// @public
+export type MemoryItemKind = "user_profile" | "chat_summary" | "procedural";
+
+// @public
+export type MemoryItemUnion = UserProfileMemoryItem | ChatSummaryMemoryItem | ProceduralMemoryItem | MemoryItem;
+
+// @public
+export interface MemoryOperation {
+    kind: MemoryOperationKind;
+    memory_item: MemoryItemUnion;
+}
+
+// @public
+export type MemoryOperationKind = "create" | "update" | "delete";
+
+// @public
+export interface MemorySearchItem {
+    memory_item: MemoryItemUnion;
+}
+
+// @public
+export interface MemorySearchOptions {
+    max_memories?: number;
+}
+
+// @public
+export interface MemorySearchPreviewTool extends Tool {
+    memory_store_name: string;
+    scope: string;
+    search_options?: MemorySearchOptions;
+    type: "memory_search_preview";
+    update_delay?: number;
+}
+
+// @public
+export interface MemoryStore {
+    created_at: Date;
+    definition: MemoryStoreDefinitionUnion;
+    description?: string;
+    id: string;
+    metadata?: Record<string, string>;
+    name: string;
+    object: "memory_store";
+    updated_at: Date;
+}
+
+// @public
+export interface MemoryStoreDefaultDefinition extends MemoryStoreDefinition {
+    chat_model: string;
+    embedding_model: string;
+    kind: "default";
+    options?: MemoryStoreDefaultOptions;
+}
+
+// @public
+export interface MemoryStoreDefaultOptions {
+    chat_summary_enabled: boolean;
+    default_ttl_seconds?: number;
+    procedural_memory_enabled?: boolean;
+    user_profile_details?: string;
+    user_profile_enabled: boolean;
+}
+
+// @public
+export interface MemoryStoreDefinition {
+    kind: MemoryStoreKind;
+}
+
+// @public
+export type MemoryStoreDefinitionUnion = MemoryStoreDefaultDefinition | MemoryStoreDefinition;
+
+// @public
+export interface MemoryStoreDeleteScopeResponse {
+    deleted: boolean;
+    name: string;
+    object: "memory_store.scope.deleted";
+    scope: string;
+}
+
+// @public
+export type MemoryStoreKind = "default";
+
+// @public
+export interface MemoryStoreOperationUsage {
+    embedding_tokens: number;
+    input_tokens: number;
+    input_tokens_details: ResponseUsageInputTokensDetails;
+    output_tokens: number;
+    output_tokens_details: ResponseUsageOutputTokensDetails;
+    total_tokens: number;
+}
+
+// @public
+export interface MemoryStoreSearchResponse {
+    memories: MemorySearchItem[];
+    search_id: string;
+    usage: MemoryStoreOperationUsage;
+}
+
+// @public
+export type MemoryStoreType = "memory_store" | "memory_store.deleted" | "memory_store.scope.deleted" | "memory_store.item.deleted";
+
+// @public
+export interface MemoryStoreUpdateCompletedResult {
+    memory_operations: MemoryOperation[];
+    usage: MemoryStoreOperationUsage;
+}
+
+// @public
+export interface MemoryStoreUpdateResponse {
+    error?: ErrorModel;
+    result?: MemoryStoreUpdateCompletedResult;
+    status: MemoryStoreUpdateStatus;
+    superseded_by?: string;
+    update_id: string;
+}
+
+// @public
+export type MemoryStoreUpdateStatus = "queued" | "in_progress" | "completed" | "failed" | "superseded";
+
+// @public
+export type MessagePhase = "commentary" | "final_answer";
+
+// @public
+export interface Metadata {
+    additionalProperties?: Record<string, string>;
+}
+
+// @public
+export interface Microsoft365PermissionScopes {
+    resourceAppId: string;
+    scopes: string[];
+}
+
+// @public
+export interface Microsoft365PublishDefaults {
+    agentDisplayName?: string;
+    agentName?: string;
+    appPublishScope?: Microsoft365PublishScope;
+    appRegistrationClientId?: string;
+    appVersion?: string;
+    botServiceArmId?: string;
+    developerName?: string;
+    developerWebsiteUrl?: string;
+    fullDescription?: string;
+    privacyUrl?: string;
+    recommendedNextAppVersion?: string;
+    shortDescription?: string;
+    teamsAppId?: string;
+    termsOfUseUrl?: string;
+    titleId?: string;
+}
+
+// @public
+export interface Microsoft365PublishResponse {
+    teamsAppId?: string;
+    titleId?: string;
+}
+
+// @public
+export type Microsoft365PublishScope = "Personal" | "Shared" | "Tenant";
+
+// @public
+export type MicrosoftCopilotBuiltInTool = "filesystem_read" | "filesystem_write" | "shell" | "web" | "subagents";
+
+// @public
+export interface MicrosoftCopilotHarness extends AgentHarness {
+    type: "microsoft_copilot_preview";
+}
+
+// @public
+export interface MicrosoftCopilotToolsetConfig {
+    enabled?: boolean;
+    name: MicrosoftCopilotBuiltInTool;
+}
+
+// @public
+export interface MicrosoftCopilotToolsetDefaultConfig {
+    enabled?: boolean;
+}
+
+// @public
+export interface MicrosoftCopilotToolsetPreview extends Tool {
+    configs?: MicrosoftCopilotToolsetConfig[];
+    default_config?: MicrosoftCopilotToolsetDefaultConfig;
+    type: "microsoft_copilot_toolset_preview";
+}
+
+// @public
+export interface MicrosoftFabricPreviewTool extends Tool {
+    fabric_dataagent_preview: FabricDataAgentToolParameters;
+    type: "fabric_dataagent_preview";
+}
+
+// @public
+export interface MisalignmentErrorDetailsResource {
+    detailed_explanation?: string;
+    error_type?: MisalignmentErrorType;
+    review_target?: string;
+    steer?: MisalignmentSteer;
+}
+
+// @public
+export type MisalignmentErrorType = string | "potentially_unintended_data_transfer" | "potentially_unintended_data_access" | "potentially_unintended_destructive_activity" | "other";
+
+// @public
+export interface MisalignmentSteer {
+    message: string;
+}
+
+// @public
+export interface ModelCredentialRequest {
+    blobUri: string;
+}
+
+// @public
 export interface ModelDeployment extends Deployment {
     readonly capabilities: Record<string, string>;
     readonly connectionName?: string;
     readonly modelName: string;
     readonly modelPublisher: string;
     readonly modelVersion: string;
-    readonly sku: Sku;
+    readonly sku: ModelDeploymentSku;
     type: "ModelDeployment";
+}
+
+// @public
+export interface ModelDeploymentSku {
+    capacity: number;
+    family: string;
+    name: string;
+    size: string;
+    tier: string;
+}
+
+// @public
+export type ModelIdsLive = "gpt-live-1";
+
+// @public
+export interface ModelPendingUploadRequest {
+    connectionName?: string;
+    pendingUploadId?: string;
+    pendingUploadType: "TemporaryBlobReference";
+}
+
+// @public
+export interface ModelPendingUploadResponse {
+    blobReference: BlobReference;
+    pendingUploadId: string;
+    pendingUploadType: "TemporaryBlobReference";
+    version?: string;
+}
+
+// @public
+export interface ModelSamplingParams {
+    max_completion_tokens?: number;
+    seed?: number;
+    temperature?: number;
+    top_p?: number;
+}
+
+// @public
+export interface ModelSourceData {
+    jobId?: string;
+    sourceType?: FoundryModelSourceType;
+}
+
+// @public
+export interface ModelVersion {
+    readonly artifactProfile?: ArtifactProfile;
+    baseModel?: string;
+    blobUri: string;
+    description?: string;
+    readonly id?: string;
+    loraConfig?: LoraConfig;
+    readonly name: string;
+    source?: ModelSourceData;
+    tags?: Record<string, string>;
+    readonly version: string;
+    readonly warnings?: FoundryModelWarning[];
+    weightType?: FoundryModelWeightType;
+}
+
+// @public
+export interface MonthlyRecurrenceSchedule extends RecurrenceSchedule {
+    daysOfMonth: number[];
+    type: "Monthly";
+}
+
+// @public
+export interface NamespaceToolParam extends Tool {
+    description: string;
+    name: string;
+    tools: (FunctionToolParam | CustomToolParam)[];
+    type: "namespace";
 }
 
 // @public
@@ -347,16 +5998,126 @@ export interface NoAuthenticationCredentials extends BaseCredentials {
 }
 
 // @public
-export interface PagedAsyncIterableIterator<TElement, TPage = TElement[], TPageSettings extends PageSettings = PageSettings> {
-    [Symbol.asyncIterator](): PagedAsyncIterableIterator<TElement, TPage, TPageSettings>;
-    byPage: (settings?: TPageSettings) => AsyncIterableIterator<ContinuablePage<TElement, TPage>>;
-    next(): Promise<IteratorResult<TElement>>;
+export type NodeReadableStream = NodeJS.ReadableStream;
+
+// @public
+export interface OneTimeTrigger extends Trigger {
+    timeZone?: string;
+    triggerAt: string;
+    type: "OneTime";
 }
 
 // @public
-export interface PageSettings {
-    continuationToken?: string;
+export interface OpenAIClientOptionsWithAzureAgent extends ClientOptions_2 {
+    azureConfig?: AzureAgentConfig;
 }
+
+// @public
+export interface OpenApiAnonymousAuthDetails extends OpenApiAuthDetails {
+    type: "anonymous";
+}
+
+// @public
+export interface OpenApiAuthDetails {
+    type: OpenApiAuthType;
+}
+
+// @public
+export type OpenApiAuthDetailsUnion = OpenApiAnonymousAuthDetails | OpenApiProjectConnectionAuthDetails | OpenApiManagedAuthDetails | OpenApiAuthDetails;
+
+// @public
+export type OpenApiAuthType = "anonymous" | "project_connection" | "managed_identity";
+
+// @public
+export interface OpenApiFunctionDefinition {
+    auth: OpenApiAuthDetailsUnion;
+    default_params?: string[];
+    description?: string;
+    readonly functions?: {
+        name: string;
+        description?: string;
+        parameters: Record<string, unknown>;
+    }[];
+    name: string;
+    spec: unknown;
+}
+
+// @public
+export interface OpenApiManagedAuthDetails extends OpenApiAuthDetails {
+    security_scheme: OpenApiManagedSecurityScheme;
+    type: "managed_identity";
+}
+
+// @public
+export interface OpenApiManagedSecurityScheme {
+    audience: string;
+}
+
+// @public
+export interface OpenApiProjectConnectionAuthDetails extends OpenApiAuthDetails {
+    security_scheme: OpenApiProjectConnectionSecurityScheme;
+    type: "project_connection";
+}
+
+// @public
+export interface OpenApiProjectConnectionSecurityScheme {
+    project_connection_id: string;
+}
+
+// @public
+export interface OpenApiTool extends Tool {
+    openapi: OpenApiFunctionDefinition;
+    tool_configs?: Record<string, ToolConfig>;
+    type: "openapi";
+}
+
+// @public
+export interface OpenApiToolboxTool extends ToolboxTool {
+    openapi: OpenApiFunctionDefinition;
+    type: "openapi";
+}
+
+// @public
+export type OperationState = "NotStarted" | "Running" | "Succeeded" | "Failed" | "Canceled";
+
+// @public @deprecated
+export type OptimizationCandidate = AgentOptimizationCandidate;
+
+// @public
+export interface OptimizationContext {
+    type: OptimizationContextType;
+}
+
+// @public
+export type OptimizationContextType = "steering_prompt" | "agent_traces" | "skill_references";
+
+// @public
+export type OptimizationContextUnion = SteeringPromptOptimizationContext | SkillReferencesOptimizationContext | AgentTracesOptimizationContext | OptimizationContext;
+
+// @public @deprecated
+export type OptimizationJob = AgentOptimizationJob;
+
+// @public @deprecated
+export type OptimizationJobResult = AgentOptimizationJobResult;
+
+// @public
+export interface OtlpTelemetryEndpoint extends TelemetryEndpoint {
+    endpoint: string;
+    kind: "OTLP";
+    protocol: TelemetryTransportProtocol;
+}
+
+// @public
+export interface OutputTokensDetailsResource {
+    reasoning_tokens: number;
+}
+
+export { PagedAsyncIterableIterator }
+
+// @public
+export type PageOrder = "asc" | "desc";
+
+export { PageSettings }
 
 // @public
 export interface PendingUploadRequest {
@@ -374,7 +6135,1354 @@ export interface PendingUploadResponse {
 }
 
 // @public
-export type PendingUploadType = "None" | "BlobReference";
+export type PendingUploadType = "None" | "BlobReference" | "TemporaryBlobReference";
+
+// @public
+export interface PerRecipientSchedule extends TelephonyCampaignSchedule {
+    type: "recipient";
+}
+
+// @public
+export interface PhoneNumber extends TelephonyAddress {
+    type: "phone_number";
+    value: string;
+}
+
+// @public
+export interface PickPropertiesVoiceAgentAudioConfig {
+    output?: VoiceAgentAudioOutputConfig;
+}
+
+// @public
+export interface ProceduralMemoryItem extends MemoryItem {
+    kind: "procedural";
+}
+
+// @public
+export interface ProgrammaticToolCallingParam extends Tool {
+    type: "programmatic_tool_calling";
+}
+
+// @public
+export interface PromptAgentDefinition extends AgentDefinition {
+    harness?: AgentHarnessUnion;
+    instructions?: string;
+    kind: "prompt";
+    model: string;
+    reasoning?: Reasoning;
+    skills?: SkillReference[];
+    structured_inputs?: Record<string, StructuredInputDefinition>;
+    temperature?: number;
+    text?: PromptAgentDefinitionTextOptions;
+    tool_choice?: string | ToolChoiceParamUnion;
+    tools?: ToolUnion[];
+    top_p?: number;
+}
+
+// @public
+export interface PromptAgentDefinitionTextOptions {
+    format?: TextResponseFormatUnion;
+}
+
+// @public
+export interface PromptBasedEvaluatorDefinition extends EvaluatorDefinition {
+    prompt_text: string;
+    type: "prompt";
+}
+
+// @public
+export interface PromptCacheBreakpointConfig {
+    mode: "explicit";
+    ttl?: "30m" | "12h";
+}
+
+// @public
+export interface PromptDataGenerationJobSource extends DataGenerationJobSource {
+    description?: string;
+    prompt: string;
+    type: "prompt";
+}
+
+// @public
+export interface PromptEvaluatorGenerationJobSource extends EvaluatorGenerationJobSource {
+    description?: string;
+    prompt: string;
+    type: "prompt";
+}
+
+// @public
+export interface PromptOptimizationConfiguration extends AgentOptimizationConfigurationBase {
+    context?: OptimizationContextUnion[];
+    type: "prompt_optimization";
+}
+
+// @public
+export interface ProtocolConfiguration {
+    a2a?: A2AProtocolConfiguration;
+    activity?: ActivityProtocolConfiguration;
+    invocations?: InvocationsProtocolConfiguration;
+    invocations_ws?: InvocationsWsProtocolConfiguration;
+    mcp?: McpProtocolConfiguration;
+    responses?: ResponsesProtocolConfiguration;
+}
+
+// @public
+export interface ProtocolVersionRecord {
+    protocol: AgentProtocol;
+    version: string;
+}
+
+// @public
+export type PublishApprovalStatus = "not_published" | "pending" | "approved" | "rejected" | "no_approval_needed";
+
+// @public
+export interface PublishToMicrosoft365OptionalParams extends OperationOptions {
+    accessBoundaries?: ActivityProtocolAccessBoundary[];
+    agentDisplayName?: string;
+    appVersion?: string;
+    botServiceArmId?: string;
+    canRespondWithoutMention?: boolean;
+    colorIconBase64?: string;
+    developerName?: string;
+    developerWebsiteUrl?: string;
+    fullDescription?: string;
+    optionalPermissionScopes?: Microsoft365PermissionScopes[];
+    outlineIconBase64?: string;
+    privacyUrl?: string;
+    publishAsAutopilot?: boolean;
+    shortDescription?: string;
+    termsOfUseUrl?: string;
+}
+
+// @public
+export interface RaiConfig {
+    invocations_moderation?: RaiInvocationModeration;
+    rai_policy_name: string;
+}
+
+// @public
+export type RaiInvocationContentType = "json" | "text";
+
+// @public
+export type RaiInvocationMode = "non_streaming" | "streaming" | "both";
+
+// @public
+export interface RaiInvocationModeration {
+    input_content_type?: RaiInvocationContentType;
+    input_paths?: string[];
+    output_content_type?: RaiInvocationContentType;
+    output_paths?: string[];
+    response_mode: RaiInvocationMode;
+    stream_selectors?: RaiSseTextSelector[];
+}
+
+// @public
+export interface RaiSseTextSelector {
+    event_type: string;
+    text_field?: string;
+}
+
+// @public
+export type RankerVersionType = "auto" | "default-2024-11-15";
+
+// @public
+export interface RankingOptions {
+    hybrid_search?: HybridSearchOptions;
+    ranker?: RankerVersionType;
+    score_threshold?: number;
+}
+
+// @public
+export interface RealtimeAudioFormats {
+    type: RealtimeAudioFormatsType;
+}
+
+// @public
+export interface RealtimeAudioFormatsAudioPcm extends RealtimeAudioFormats {
+    rate?: 24000;
+    type: "audio/pcm";
+}
+
+// @public
+export interface RealtimeAudioFormatsAudioPcma extends RealtimeAudioFormats {
+    type: "audio/pcma";
+}
+
+// @public
+export interface RealtimeAudioFormatsAudioPcmu extends RealtimeAudioFormats {
+    type: "audio/pcmu";
+}
+
+// @public
+export type RealtimeAudioFormatsType = "audio/pcm" | "audio/pcmu" | "audio/pcma";
+
+// @public
+export type RealtimeAudioFormatsUnion = RealtimeAudioFormatsAudioPcm | RealtimeAudioFormatsAudioPcmu | RealtimeAudioFormatsAudioPcma | RealtimeAudioFormats;
+
+// @public
+export interface RealtimeClientEvent {
+    type: RealtimeClientEventType;
+}
+
+// @public
+export interface RealtimeClientEventConversationItemCreate extends RealtimeClientEvent {
+    event_id?: string;
+    item: RealtimeConversationItemUnion;
+    previous_item_id?: string;
+    type: "conversation.item.create";
+}
+
+// @public
+export interface RealtimeClientEventConversationItemDelete extends RealtimeClientEvent {
+    event_id?: string;
+    item_id: string;
+    type: "conversation.item.delete";
+}
+
+// @public
+export interface RealtimeClientEventConversationItemRetrieve extends RealtimeClientEvent {
+    event_id?: string;
+    item_id: string;
+    type: "conversation.item.retrieve";
+}
+
+// @public
+export interface RealtimeClientEventConversationItemTruncate extends RealtimeClientEvent {
+    audio_end_ms: number;
+    content_index: number;
+    event_id?: string;
+    item_id: string;
+    type: "conversation.item.truncate";
+}
+
+// @public
+export interface RealtimeClientEventInputAudioBufferAppend extends RealtimeClientEvent {
+    audio: string;
+    event_id?: string;
+    type: "input_audio_buffer.append";
+}
+
+// @public
+export interface RealtimeClientEventInputAudioBufferClear extends RealtimeClientEvent {
+    event_id?: string;
+    type: "input_audio_buffer.clear";
+}
+
+// @public
+export interface RealtimeClientEventInputAudioBufferCommit extends RealtimeClientEvent {
+    event_id?: string;
+    type: "input_audio_buffer.commit";
+}
+
+// @public
+export interface RealtimeClientEventOutputAudioBufferClear extends RealtimeClientEvent {
+    event_id?: string;
+    type: "output_audio_buffer.clear";
+}
+
+// @public
+export interface RealtimeClientEventResponseCancel extends RealtimeClientEvent {
+    event_id?: string;
+    response_id?: string;
+    type: "response.cancel";
+}
+
+// @public
+export interface RealtimeClientEventResponseCreate extends RealtimeClientEvent {
+    event_id?: string;
+    response?: VoiceAgentResponseCreateParams;
+    type: "response.create";
+}
+
+// @public
+export type RealtimeClientEventType = string | "conversation.item.create" | "conversation.item.delete" | "conversation.item.retrieve" | "conversation.item.truncate" | "input_audio_buffer.append" | "input_audio_buffer.clear" | "output_audio_buffer.clear" | "input_audio_buffer.commit" | "response.cancel" | "response.create" | "session.update" | VoiceAgentClientEventTypeExtension;
+
+// @public
+export type RealtimeClientEventUnion = RealtimeClientEventConversationItemCreate | RealtimeClientEventConversationItemDelete | RealtimeClientEventConversationItemRetrieve | RealtimeClientEventConversationItemTruncate | RealtimeClientEventInputAudioBufferAppend | RealtimeClientEventInputAudioBufferClear | RealtimeClientEventOutputAudioBufferClear | RealtimeClientEventInputAudioBufferCommit | RealtimeClientEventResponseCancel | RealtimeClientEventResponseCreate | VoiceAgentClientEventSessionAvatarConnect | VoiceAgentClientEventRtcCallSdpCreate | RealtimeClientEvent;
+
+// @public
+export interface RealtimeConversationItem {
+    type: RealtimeConversationItemType;
+}
+
+// @public
+export interface RealtimeConversationItemFunctionCall extends RealtimeConversationItem {
+    arguments: string;
+    call_id?: string;
+    readonly created_at?: Date;
+    id?: string;
+    name: string;
+    object?: "realtime.item";
+    readonly response_id?: string;
+    status?: "completed" | "incomplete" | "in_progress";
+    type: "function_call";
+}
+
+// @public
+export interface RealtimeConversationItemFunctionCallOutput extends RealtimeConversationItem {
+    call_id: string;
+    readonly created_at?: Date;
+    id?: string;
+    name?: string;
+    object?: "realtime.item";
+    output: string;
+    readonly response_id?: string;
+    status?: "completed" | "incomplete" | "in_progress";
+    type: "function_call_output";
+}
+
+// @public
+export interface RealtimeConversationItemMessage extends RealtimeConversationItem {
+    role: RealtimeConversationItemMessageType;
+    type: "message";
+}
+
+// @public
+export interface RealtimeConversationItemMessageAssistant extends RealtimeConversationItemMessage {
+    content: RealtimeConversationItemMessageAssistantContent[];
+    readonly created_at?: Date;
+    id?: string;
+    object?: "realtime.item";
+    readonly response_id?: string;
+    role: "assistant";
+    status?: "completed" | "incomplete" | "in_progress";
+    type: "message";
+}
+
+// @public
+export interface RealtimeConversationItemMessageAssistantContent {
+    audio?: string;
+    text?: string;
+    transcript?: string;
+    type?: "output_text" | "output_audio";
+}
+
+// @public
+export interface RealtimeConversationItemMessageSystem extends RealtimeConversationItemMessage {
+    content: RealtimeConversationItemMessageSystemContent[];
+    readonly created_at?: Date;
+    id?: string;
+    object?: "realtime.item";
+    readonly response_id?: string;
+    role: "system";
+    status?: "completed" | "incomplete" | "in_progress";
+    type: "message";
+}
+
+// @public
+export interface RealtimeConversationItemMessageSystemContent {
+    text?: string;
+    type?: "input_text";
+}
+
+// @public
+export type RealtimeConversationItemMessageType = "system" | "user" | "assistant";
+
+// @public
+export type RealtimeConversationItemMessageUnion = RealtimeConversationItemMessageSystem | RealtimeConversationItemMessageUser | RealtimeConversationItemMessageAssistant | RealtimeConversationItemMessage;
+
+// @public
+export interface RealtimeConversationItemMessageUser extends RealtimeConversationItemMessage {
+    content: RealtimeConversationItemMessageUserContent[];
+    readonly created_at?: Date;
+    id?: string;
+    object?: "realtime.item";
+    readonly response_id?: string;
+    role: "user";
+    status?: "completed" | "incomplete" | "in_progress";
+    type: "message";
+}
+
+// @public
+export interface RealtimeConversationItemMessageUserContent {
+    audio?: string;
+    detail?: "auto" | "low" | "high";
+    image_url?: string;
+    text?: string;
+    transcript?: string;
+    type?: "input_text" | "input_audio" | "input_image";
+}
+
+// @public
+export type RealtimeConversationItemType = string | "function_call" | "function_call_output" | "mcp_approval_response" | "mcp_list_tools" | "mcp_call" | "mcp_approval_request" | "message" | VoiceAgentConversationItemTypeExtension;
+
+// @public
+export type RealtimeConversationItemUnion = RealtimeConversationItemMessageUnion | RealtimeConversationItemFunctionCall | RealtimeConversationItemFunctionCallOutput | RealtimeMCPApprovalResponse | RealtimeMCPListTools | RealtimeMCPToolCall | RealtimeMCPApprovalRequest | VoiceAgentSystemToolItem | RealtimeConversationItem;
+
+// @public
+export interface RealtimeFunctionTool {
+    description?: string;
+    name?: string;
+    parameters?: RealtimeFunctionToolParameters;
+    type?: "function";
+}
+
+// @public
+export type RealtimeFunctionToolParameters = Record<string, unknown>;
+
+// @public
+export interface RealtimeMCPApprovalRequest extends RealtimeConversationItem {
+    arguments: string;
+    readonly created_at?: Date;
+    id: string;
+    name: string;
+    readonly response_id?: string;
+    server_label: string;
+    type: "mcp_approval_request";
+}
+
+// @public
+export interface RealtimeMCPApprovalResponse extends RealtimeConversationItem {
+    approval_request_id: string;
+    approve: boolean;
+    readonly created_at?: Date;
+    id: string;
+    reason?: string;
+    readonly response_id?: string;
+    type: "mcp_approval_response";
+}
+
+// @public
+export interface RealtimeMCPError {
+    type: RealtimeMCPErrorType;
+}
+
+// @public
+export type RealtimeMCPErrorType = "protocol_error" | "tool_execution_error" | "http_error";
+
+// @public
+export type RealtimeMCPErrorUnion = RealtimeMCPProtocolError | RealtimeMCPToolExecutionError | RealtimeMCPHttpError | RealtimeMCPError;
+
+// @public
+export interface RealtimeMCPHttpError extends RealtimeMCPError {
+    code: number;
+    message: string;
+    type: "http_error";
+}
+
+// @public
+export interface RealtimeMCPListTools extends RealtimeConversationItem {
+    readonly created_at?: Date;
+    id?: string;
+    readonly response_id?: string;
+    server_label: string;
+    tools: MCPListToolsTool[];
+    type: "mcp_list_tools";
+}
+
+// @public
+export interface RealtimeMCPProtocolError extends RealtimeMCPError {
+    code: number;
+    message: string;
+    type: "protocol_error";
+}
+
+// @public
+export interface RealtimeMCPToolCall extends RealtimeConversationItem {
+    approval_request_id?: string;
+    arguments: string;
+    readonly created_at?: Date;
+    error?: RealtimeMCPErrorUnion;
+    id: string;
+    name: string;
+    output?: string;
+    readonly response_id?: string;
+    server_label: string;
+    type: "mcp_call";
+}
+
+// @public
+export interface RealtimeMCPToolExecutionError extends RealtimeMCPError {
+    message: string;
+    type: "tool_execution_error";
+}
+
+// @public
+export interface RealtimeReasoning {
+    effort?: RealtimeReasoningEffort;
+}
+
+// @public
+export type RealtimeReasoningEffort = "minimal" | "low" | "medium" | "high" | "xhigh";
+
+// @public
+export interface RealtimeResponseInputAudio {
+    audio: string;
+    transcript?: string;
+    type: "input_audio";
+}
+
+// @public
+export interface RealtimeResponseInputFunctionCall {
+    arguments: string;
+    call_id: string;
+    id?: string;
+    name: string;
+    status?: "completed" | "incomplete";
+    type: "function_call";
+}
+
+// @public
+export interface RealtimeResponseInputFunctionCallOutput {
+    call_id: string;
+    id?: string;
+    output: string;
+    status?: "completed" | "incomplete";
+    type: "function_call_output";
+}
+
+// @public
+export interface RealtimeResponseInputImage {
+    detail?: "low" | "high" | "auto";
+    image_url: string;
+    type: "input_image";
+}
+
+// @public
+export type RealtimeResponseInputItem = RealtimeResponseInputMessageUnion | RealtimeResponseInputFunctionCall | RealtimeResponseInputFunctionCallOutput | RealtimeResponseItemReference;
+
+// @public
+export interface RealtimeResponseInputMessage {
+    role: RealtimeResponseInputMessageType;
+}
+
+// @public
+export interface RealtimeResponseInputMessageAssistant extends RealtimeResponseInputMessage {
+    content: RealtimeResponseInputMessageAssistantContent[];
+    id?: string;
+    role: "assistant";
+    status?: "completed" | "incomplete";
+    type: "message";
+}
+
+// @public
+export interface RealtimeResponseInputMessageAssistantContent {
+    text: string;
+    type: "output_text";
+}
+
+// @public
+export interface RealtimeResponseInputMessageDeveloper extends RealtimeResponseInputMessage {
+    content: RealtimeResponseInputText[];
+    id?: string;
+    role: "developer";
+    status?: "completed" | "incomplete";
+    type: "message";
+}
+
+// @public
+export interface RealtimeResponseInputMessageSystem extends RealtimeResponseInputMessage {
+    content: RealtimeResponseInputText[];
+    id?: string;
+    role: "system";
+    status?: "completed" | "incomplete";
+    type: "message";
+}
+
+// @public
+export type RealtimeResponseInputMessageType = "system" | "developer" | "user" | "assistant";
+
+// @public
+export type RealtimeResponseInputMessageUnion = RealtimeResponseInputMessageSystem | RealtimeResponseInputMessageDeveloper | RealtimeResponseInputMessageUser | RealtimeResponseInputMessageAssistant | RealtimeResponseInputMessage;
+
+// @public
+export interface RealtimeResponseInputMessageUser extends RealtimeResponseInputMessage {
+    content: (RealtimeResponseInputText | RealtimeResponseInputAudio | RealtimeResponseInputImage)[];
+    id?: string;
+    role: "user";
+    status?: "completed" | "incomplete";
+    type: "message";
+}
+
+// @public
+export interface RealtimeResponseInputText {
+    text: string;
+    type: "input_text";
+}
+
+// @public
+export interface RealtimeResponseItemReference {
+    id: string;
+    type: "item_reference";
+}
+
+// @public
+export interface RealtimeResponseStatusDetails {
+    error?: RealtimeResponseStatusDetailsError;
+    reason?: "turn_detected" | "client_cancelled" | "max_output_tokens" | "content_filter";
+    type?: "completed" | "cancelled" | "failed" | "incomplete";
+}
+
+// @public
+export interface RealtimeResponseStatusDetailsError {
+    code?: string;
+    message?: string;
+    type?: string;
+}
+
+// @public
+export interface RealtimeResponseUsage {
+    input_token_details?: RealtimeResponseUsageInputTokenDetails;
+    input_tokens?: number;
+    output_token_details?: RealtimeResponseUsageOutputTokenDetails;
+    output_tokens?: number;
+    total_tokens?: number;
+}
+
+// @public
+export interface RealtimeResponseUsageInputTokenDetails {
+    audio_tokens?: number;
+    cached_tokens?: number;
+    cached_tokens_details?: RealtimeResponseUsageInputTokenDetailsCachedTokensDetails;
+    image_tokens?: number;
+    text_tokens?: number;
+}
+
+// @public
+export interface RealtimeResponseUsageInputTokenDetailsCachedTokensDetails {
+    audio_tokens?: number;
+    image_tokens?: number;
+    text_tokens?: number;
+}
+
+// @public
+export interface RealtimeResponseUsageOutputTokenDetails {
+    audio_tokens?: number;
+    text_tokens?: number;
+}
+
+// @public
+export interface RealtimeServerEvent {
+    type: RealtimeServerEventType;
+}
+
+// @public
+export interface RealtimeServerEventConversationItemAdded extends RealtimeServerEvent {
+    event_id: string;
+    item: RealtimeConversationItemUnion;
+    previous_item_id?: string;
+    type: "conversation.item.added";
+}
+
+// @public
+export interface RealtimeServerEventConversationItemCreated extends RealtimeServerEvent {
+    event_id: string;
+    item: RealtimeConversationItemUnion;
+    previous_item_id?: string;
+    type: "conversation.item.created";
+}
+
+// @public
+export interface RealtimeServerEventConversationItemDeleted extends RealtimeServerEvent {
+    event_id: string;
+    item_id: string;
+    type: "conversation.item.deleted";
+}
+
+// @public
+export interface RealtimeServerEventConversationItemDone extends RealtimeServerEvent {
+    event_id: string;
+    item: RealtimeConversationItemUnion;
+    previous_item_id?: string;
+    type: "conversation.item.done";
+}
+
+// @public
+export interface RealtimeServerEventConversationItemInputAudioTranscriptionCompleted extends RealtimeServerEvent {
+    content_index: number;
+    event_id: string;
+    item_id: string;
+    languages?: TranscriptionLanguage[];
+    logprobs?: LogProbProperties[];
+    phrases?: VoiceAgentTranscriptionPhrase[];
+    transcript: string;
+    type: "conversation.item.input_audio_transcription.completed";
+    usage: TranscriptTextUsageTokens | TranscriptTextUsageDuration;
+}
+
+// @public
+export interface RealtimeServerEventConversationItemInputAudioTranscriptionDelta extends RealtimeServerEvent {
+    content_index?: number;
+    delta?: string;
+    event_id: string;
+    item_id: string;
+    logprobs?: LogProbProperties[];
+    type: "conversation.item.input_audio_transcription.delta";
+}
+
+// @public
+export interface RealtimeServerEventConversationItemInputAudioTranscriptionFailed extends RealtimeServerEvent {
+    content_index: number;
+    error: RealtimeServerEventConversationItemInputAudioTranscriptionFailedError;
+    event_id: string;
+    item_id: string;
+    type: "conversation.item.input_audio_transcription.failed";
+}
+
+// @public
+export interface RealtimeServerEventConversationItemInputAudioTranscriptionFailedError {
+    code?: string;
+    message?: string;
+    param?: string;
+    type?: string;
+}
+
+// @public
+export interface RealtimeServerEventConversationItemInputAudioTranscriptionSegment extends RealtimeServerEvent {
+    content_index: number;
+    end: number;
+    event_id: string;
+    id: string;
+    item_id: string;
+    speaker: string;
+    start: number;
+    text: string;
+    type: "conversation.item.input_audio_transcription.segment";
+}
+
+// @public
+export interface RealtimeServerEventConversationItemRetrieved extends RealtimeServerEvent {
+    event_id: string;
+    item: RealtimeConversationItemUnion;
+    type: "conversation.item.retrieved";
+}
+
+// @public
+export interface RealtimeServerEventConversationItemTruncated extends RealtimeServerEvent {
+    audio_end_ms: number;
+    content_index: number;
+    event_id: string;
+    item?: RealtimeConversationItemUnion;
+    item_id: string;
+    type: "conversation.item.truncated";
+}
+
+// @public
+export interface RealtimeServerEventError {
+    error: RealtimeServerEventErrorError;
+    event_id: string;
+    type: "error";
+}
+
+// @public
+export interface RealtimeServerEventErrorError {
+    code?: string;
+    event_id?: string;
+    message: string;
+    param?: string;
+    type: string;
+}
+
+// @public
+export interface RealtimeServerEventInputAudioBufferCleared extends RealtimeServerEvent {
+    event_id: string;
+    type: "input_audio_buffer.cleared";
+}
+
+// @public
+export interface RealtimeServerEventInputAudioBufferCommitted extends RealtimeServerEvent {
+    event_id: string;
+    item_id: string;
+    previous_item_id?: string;
+    type: "input_audio_buffer.committed";
+}
+
+// @public
+export interface RealtimeServerEventInputAudioBufferSpeechStarted extends RealtimeServerEvent {
+    audio_start_ms: number;
+    event_id: string;
+    item_id: string;
+    type: "input_audio_buffer.speech_started";
+}
+
+// @public
+export interface RealtimeServerEventInputAudioBufferSpeechStopped extends RealtimeServerEvent {
+    audio_end_ms: number;
+    event_id: string;
+    item_id: string;
+    type: "input_audio_buffer.speech_stopped";
+}
+
+// @public
+export interface RealtimeServerEventInputAudioBufferTimeoutTriggered extends RealtimeServerEvent {
+    audio_end_ms: number;
+    audio_start_ms: number;
+    event_id: string;
+    item_id: string;
+    type: "input_audio_buffer.timeout_triggered";
+}
+
+// @public
+export interface RealtimeServerEventMCPListToolsCompleted extends RealtimeServerEvent {
+    event_id: string;
+    item_id: string;
+    type: "mcp_list_tools.completed";
+}
+
+// @public
+export interface RealtimeServerEventMCPListToolsFailed extends RealtimeServerEvent {
+    event_id: string;
+    item_id: string;
+    type: "mcp_list_tools.failed";
+}
+
+// @public
+export interface RealtimeServerEventMCPListToolsInProgress extends RealtimeServerEvent {
+    event_id: string;
+    item_id: string;
+    type: "mcp_list_tools.in_progress";
+}
+
+// @public
+export interface RealtimeServerEventOutputAudioBufferCleared extends RealtimeServerEvent {
+    event_id: string;
+    response_id: string;
+    type: "output_audio_buffer.cleared";
+}
+
+// @public
+export interface RealtimeServerEventRateLimitsUpdated extends RealtimeServerEvent {
+    event_id: string;
+    rate_limits: RealtimeServerEventRateLimitsUpdatedRateLimits[];
+    type: "rate_limits.updated";
+}
+
+// @public
+export interface RealtimeServerEventRateLimitsUpdatedRateLimits {
+    limit?: number;
+    name?: "requests" | "tokens";
+    remaining?: number;
+    reset_seconds?: number;
+}
+
+// @public
+export interface RealtimeServerEventResponseAudioDelta extends RealtimeServerEvent {
+    content_index: number;
+    delta: Uint8Array;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    type: "response.output_audio.delta";
+}
+
+// @public
+export interface RealtimeServerEventResponseAudioDone extends RealtimeServerEvent {
+    content_index: number;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    type: "response.output_audio.done";
+}
+
+// @public
+export interface RealtimeServerEventResponseAudioTranscriptDelta extends RealtimeServerEvent {
+    content_index: number;
+    delta: string;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    type: "response.output_audio_transcript.delta";
+}
+
+// @public
+export interface RealtimeServerEventResponseAudioTranscriptDone extends RealtimeServerEvent {
+    content_index: number;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    transcript: string;
+    type: "response.output_audio_transcript.done";
+}
+
+// @public
+export interface RealtimeServerEventResponseContentPartAdded extends RealtimeServerEvent {
+    content_index: number;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    part: RealtimeServerEventResponseContentPartAddedPart;
+    response_id: string;
+    type: "response.content_part.added";
+}
+
+// @public
+export interface RealtimeServerEventResponseContentPartAddedPart {
+    audio?: string;
+    text?: string;
+    transcript?: string;
+    type?: "audio" | "text";
+}
+
+// @public
+export interface RealtimeServerEventResponseContentPartDone extends RealtimeServerEvent {
+    content_index: number;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    part: RealtimeServerEventResponseContentPartDonePart;
+    response_id: string;
+    type: "response.content_part.done";
+}
+
+// @public
+export interface RealtimeServerEventResponseContentPartDonePart {
+    audio?: string;
+    format?: RealtimeAudioFormatsUnion;
+    text?: string;
+    transcript?: string;
+    type?: "audio" | "text";
+}
+
+// @public
+export interface RealtimeServerEventResponseCreated extends RealtimeServerEvent {
+    event_id: string;
+    response: VoiceAgentRealtimeResponse;
+    type: "response.created";
+}
+
+// @public
+export interface RealtimeServerEventResponseDone extends RealtimeServerEvent {
+    event_id: string;
+    response: VoiceAgentRealtimeResponse;
+    type: "response.done";
+}
+
+// @public
+export interface RealtimeServerEventResponseFunctionCallArgumentsDelta extends RealtimeServerEvent {
+    call_id: string;
+    delta: string;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    type: "response.function_call_arguments.delta";
+}
+
+// @public
+export interface RealtimeServerEventResponseFunctionCallArgumentsDone extends RealtimeServerEvent {
+    arguments: string;
+    call_id: string;
+    event_id: string;
+    item_id: string;
+    name: string;
+    output_index: number;
+    response_id: string;
+    type: "response.function_call_arguments.done";
+}
+
+// @public
+export interface RealtimeServerEventResponseMCPCallArgumentsDelta extends RealtimeServerEvent {
+    delta: string;
+    event_id: string;
+    item_id: string;
+    obfuscation?: string;
+    output_index: number;
+    response_id: string;
+    type: "response.mcp_call_arguments.delta";
+}
+
+// @public
+export interface RealtimeServerEventResponseMCPCallArgumentsDone extends RealtimeServerEvent {
+    arguments: string;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    type: "response.mcp_call_arguments.done";
+}
+
+// @public
+export interface RealtimeServerEventResponseMCPCallCompleted extends RealtimeServerEvent {
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    type: "response.mcp_call.completed";
+}
+
+// @public
+export interface RealtimeServerEventResponseMCPCallFailed extends RealtimeServerEvent {
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    type: "response.mcp_call.failed";
+}
+
+// @public
+export interface RealtimeServerEventResponseMCPCallInProgress extends RealtimeServerEvent {
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    type: "response.mcp_call.in_progress";
+}
+
+// @public
+export interface RealtimeServerEventResponseOutputItemAdded extends RealtimeServerEvent {
+    event_id: string;
+    item: RealtimeConversationItemUnion;
+    output_index: number;
+    response_id: string;
+    type: "response.output_item.added";
+}
+
+// @public
+export interface RealtimeServerEventResponseOutputItemDone extends RealtimeServerEvent {
+    event_id: string;
+    item: RealtimeConversationItemUnion;
+    output_index: number;
+    response_id: string;
+    type: "response.output_item.done";
+}
+
+// @public
+export interface RealtimeServerEventResponseTextDelta extends RealtimeServerEvent {
+    content_index: number;
+    delta: string;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    type: "response.output_text.delta";
+}
+
+// @public
+export interface RealtimeServerEventResponseTextDone extends RealtimeServerEvent {
+    content_index: number;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    text: string;
+    type: "response.output_text.done";
+}
+
+// @public
+export interface RealtimeServerEventSessionCreated extends RealtimeServerEvent {
+    conversation_id?: string;
+    event_id: string;
+    session: VoiceAgentSessionResponse;
+    type: "session.created";
+}
+
+// @public
+export interface RealtimeServerEventSessionUpdated extends RealtimeServerEvent {
+    event_id: string;
+    session: VoiceAgentSessionResponse;
+    type: "session.updated";
+}
+
+// @public
+export type RealtimeServerEventType = string | "conversation.created" | "conversation.item.created" | "conversation.item.deleted" | "conversation.item.input_audio_transcription.completed" | "conversation.item.input_audio_transcription.delta" | "conversation.item.input_audio_transcription.failed" | "conversation.item.retrieved" | "conversation.item.truncated" | "error" | "input_audio_buffer.cleared" | "input_audio_buffer.committed" | "input_audio_buffer.dtmf_event_received" | "input_audio_buffer.speech_started" | "input_audio_buffer.speech_stopped" | "rate_limits.updated" | "response.output_audio.delta" | "response.output_audio.done" | "response.output_audio_transcript.delta" | "response.output_audio_transcript.done" | "response.content_part.added" | "response.content_part.done" | "response.created" | "response.done" | "response.function_call_arguments.delta" | "response.function_call_arguments.done" | "response.output_item.added" | "response.output_item.done" | "response.output_text.delta" | "response.output_text.done" | "session.created" | "session.updated" | "output_audio_buffer.started" | "output_audio_buffer.stopped" | "output_audio_buffer.cleared" | "conversation.item.added" | "conversation.item.done" | "input_audio_buffer.timeout_triggered" | "conversation.item.input_audio_transcription.segment" | "mcp_list_tools.in_progress" | "mcp_list_tools.completed" | "mcp_list_tools.failed" | "response.mcp_call_arguments.delta" | "response.mcp_call_arguments.done" | "response.mcp_call.in_progress" | "response.mcp_call.completed" | "response.mcp_call.failed" | VoiceAgentServerEventTypeExtension;
+
+// @public
+export type RealtimeServerEventUnion = RealtimeServerEventConversationItemCreated | RealtimeServerEventConversationItemDeleted | RealtimeServerEventConversationItemInputAudioTranscriptionCompleted | RealtimeServerEventConversationItemInputAudioTranscriptionDelta | RealtimeServerEventConversationItemInputAudioTranscriptionFailed | RealtimeServerEventConversationItemRetrieved | RealtimeServerEventConversationItemTruncated | RealtimeServerEventInputAudioBufferCleared | RealtimeServerEventInputAudioBufferCommitted | RealtimeServerEventInputAudioBufferSpeechStarted | RealtimeServerEventInputAudioBufferSpeechStopped | RealtimeServerEventRateLimitsUpdated | RealtimeServerEventResponseAudioDelta | RealtimeServerEventResponseAudioDone | RealtimeServerEventResponseAudioTranscriptDelta | RealtimeServerEventResponseAudioTranscriptDone | RealtimeServerEventResponseContentPartAdded | RealtimeServerEventResponseContentPartDone | RealtimeServerEventResponseCreated | RealtimeServerEventResponseDone | RealtimeServerEventResponseFunctionCallArgumentsDelta | RealtimeServerEventResponseFunctionCallArgumentsDone | RealtimeServerEventResponseOutputItemAdded | RealtimeServerEventResponseOutputItemDone | RealtimeServerEventResponseTextDelta | RealtimeServerEventResponseTextDone | RealtimeServerEventSessionCreated | RealtimeServerEventSessionUpdated | RealtimeServerEventOutputAudioBufferCleared | RealtimeServerEventConversationItemAdded | RealtimeServerEventConversationItemDone | RealtimeServerEventInputAudioBufferTimeoutTriggered | RealtimeServerEventConversationItemInputAudioTranscriptionSegment | RealtimeServerEventMCPListToolsInProgress | RealtimeServerEventMCPListToolsCompleted | RealtimeServerEventMCPListToolsFailed | RealtimeServerEventResponseMCPCallArgumentsDelta | RealtimeServerEventResponseMCPCallArgumentsDone | RealtimeServerEventResponseMCPCallInProgress | RealtimeServerEventResponseMCPCallCompleted | RealtimeServerEventResponseMCPCallFailed | VoiceAgentServerEventSessionHandoffStarted | VoiceAgentServerEventSessionHandoffCompleted | VoiceAgentServerEventSessionHandoffAborted | VoiceAgentServerEventSystemToolArgumentsDelta | VoiceAgentServerEventSystemToolArgumentsDone | VoiceAgentServerEventInputCollectionStatus | VoiceAgentServerEventSessionSubagentStarted | VoiceAgentServerEventSessionSubagentCompleted | VoiceAgentServerEventSessionSubagentAborted | VoiceAgentServerEventWarning | VoiceAgentServerEventSessionAvatarConnecting | VoiceAgentServerEventRtcCallSdpCreated | VoiceAgentServerEventRtcCallError | VoiceAgentServerEventSessionAvatarSwitchToSpeaking | VoiceAgentServerEventSessionAvatarSwitchToIdle | VoiceAgentServerEventResponseAudioTimestampDelta | VoiceAgentServerEventResponseAudioTimestampDone | VoiceAgentServerEventResponseAnimationBlendshapesDelta | VoiceAgentServerEventResponseAnimationBlendshapesDone | VoiceAgentServerEventResponseAnimationVisemeDelta | VoiceAgentServerEventResponseAnimationVisemeDone | VoiceAgentServerEventResponseVideoDelta | RealtimeServerEvent;
+
+// @public
+export interface Reasoning {
+    context?: "auto" | "current_turn" | "all_turns";
+    effort?: ReasoningEffort;
+    generate_summary?: "auto" | "concise" | "detailed";
+    mode?: ReasoningModeEnum;
+    summary?: "auto" | "concise" | "detailed";
+}
+
+// @public
+export type ReasoningEffort = "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
+
+// @public
+export type ReasoningModeEnum = string | "standard" | "pro";
+
+// @public
+export interface RecurrenceSchedule {
+    type: RecurrenceType;
+}
+
+// @public
+export type RecurrenceScheduleUnion = HourlyRecurrenceSchedule | DailyRecurrenceSchedule | WeeklyRecurrenceSchedule | MonthlyRecurrenceSchedule | RecurrenceSchedule;
+
+// @public
+export interface RecurrenceTrigger extends Trigger {
+    endTime?: string;
+    interval: number;
+    schedule: RecurrenceScheduleUnion;
+    startTime?: string;
+    timeZone?: string;
+    type: "Recurrence";
+}
+
+// @public
+export type RecurrenceType = "Hourly" | "Daily" | "Weekly" | "Monthly";
+
+// @public
+export interface RedTeam {
+    applicationScenario?: string;
+    attackStrategies?: AttackStrategy[];
+    displayName?: string;
+    readonly name: string;
+    numTurns?: number;
+    properties?: Record<string, string>;
+    riskCategories?: RiskCategory[];
+    simulationOnly?: boolean;
+    readonly status?: string;
+    tags?: Record<string, string>;
+    target?: RedTeamTargetConfigUnion;
+}
+
+// @public
+export interface RedTeamItemGenerationParams extends ItemGenerationParams {
+    attack_strategies: AttackStrategy[];
+    num_turns: number;
+    type: "red_team";
+}
+
+// @public
+export interface RedTeamSeedPromptsItemGenerationParams extends ItemGenerationParams {
+    attack_strategies: AttackStrategy[];
+    num_turns: number;
+    source: EvalJsonlFileContentSource;
+    type: "red_team_seed_prompts";
+}
+
+// @public
+export interface RedTeamTargetConfig {
+    type: string;
+}
+
+// @public
+export type RedTeamTargetConfigUnion = AzureOpenAIModelConfiguration | RedTeamTargetConfig;
+
+// @public
+export interface RedTeamTaxonomyItemGenerationParams extends ItemGenerationParams {
+    attack_strategies: AttackStrategy[];
+    num_turns: number;
+    source: EvalJsonlFileContentSource;
+    type: "red_team_taxonomy";
+}
+
+// @public
+export interface ReinforcementFineTuningDataGenerationJob extends DataGenerationJob {
+    output_configuration?: ReinforcementFineTuningDataGenerationJobOutputConfiguration;
+    scenario: "reinforcement_finetuning_preview";
+}
+
+// @public
+export interface ReinforcementFineTuningDataGenerationJobInputs extends DataGenerationJobInputs {
+    output_configuration?: ReinforcementFineTuningDataGenerationJobOutputConfiguration;
+    scenario: "reinforcement_finetuning_preview";
+}
+
+// @public
+export interface ReinforcementFineTuningDataGenerationJobOutputConfiguration {
+    merge_file_id?: string;
+    name: string;
+    write_mode?: DataGenerationJobOutputWriteMode;
+}
+
+// @public
+export interface ReminderPreviewToolboxTool extends ToolboxTool {
+    type: "reminder_preview";
+}
+
+// @public
+export interface ResponseFormatJsonObject {
+    type: "json_object";
+}
+
+// @public
+export interface ResponseFormatJsonSchema extends CreateChatCompletionRequestResponseFormat {
+    json_schema: ResponseFormatJsonSchemaJsonSchema;
+    type: "json_schema";
+}
+
+// @public
+export interface ResponseFormatJsonSchemaJsonSchema {
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    name: string;
+    // (undocumented)
+    schema?: Record<string, any>;
+    // (undocumented)
+    strict?: boolean;
+}
+
+// @public
+export interface ResponseFormatText {
+    type: "text";
+}
+
+// @public
+export interface ResponseRetrievalItemGenerationParams extends ItemGenerationParams {
+    data_mapping: Record<string, string>;
+    max_num_turns: number;
+    source: EvalJsonlFileContentSource | EvalJsonlFileIdSource;
+    type: "response_retrieval";
+}
+
+// @public
+export interface ResponsesProtocolConfiguration {
+}
+
+// @public
+export interface ResponseUsageInputTokensDetails {
+    cache_write_tokens?: number;
+    cached_tokens: number;
+}
+
+// @public
+export interface ResponseUsageOutputTokensDetails {
+    reasoning_tokens: number;
+}
+
+// @public
+export interface ResponseUsageResource {
+    input_tokens: number;
+    input_tokens_details: InputTokensDetailsResource;
+    output_tokens: number;
+    output_tokens_details: OutputTokensDetailsResource;
+    total_tokens: number;
+}
+
+export { RestError }
+
+// @public
+export type RiskCategory = "HateUnfairness" | "Violence" | "Sexual" | "SelfHarm" | "ProtectedMaterial" | "CodeVulnerability" | "UngroundedAttributes" | "ProhibitedActions" | "SensitiveDataLeakage" | "TaskAdherence";
+
+// @public
+export interface Routine {
+    action?: RoutineActionUnion;
+    created_at?: Date;
+    description?: string;
+    enabled: boolean;
+    name?: string;
+    triggers?: Record<string, RoutineTriggerUnion>;
+    updated_at?: Date;
+}
+
+// @public
+export interface RoutineAction {
+    type: RoutineActionType;
+}
+
+// @public
+export type RoutineActionType = "invoke_agent_responses_api" | "invoke_agent_invocations_api";
+
+// @public
+export type RoutineActionUnion = InvokeAgentResponsesApiRoutineAction | InvokeAgentInvocationsApiRoutineAction | RoutineAction;
+
+// @public
+export type RoutineAttemptSource = "event_fire" | "manual_dispatch" | "queued_dispatch" | "schedule_delivery" | "timer_delivery";
+
+// @public
+export interface RoutineAuthorization {
+    identity?: RoutineDispatchIdentity;
+}
+
+// @public
+export type RoutineDispatchIdentity = "agent" | "creator";
+
+// @public
+export interface RoutineDispatchPayload {
+    type: RoutineDispatchPayloadType;
+}
+
+// @public
+export type RoutineDispatchPayloadType = "invoke_agent_responses_api" | "invoke_agent_invocations_api";
+
+// @public
+export type RoutineDispatchPayloadUnion = InvokeAgentResponsesApiDispatchPayload | InvokeAgentInvocationsApiDispatchPayload | RoutineDispatchPayload;
+
+// @public
+export interface RoutineRun {
+    action_correlation_id?: string;
+    action_type?: RoutineActionType;
+    agent_endpoint_id?: string;
+    agent_id?: string;
+    attempt_source?: RoutineAttemptSource;
+    conversation_id?: string;
+    dispatch_id?: string;
+    ended_at?: Date;
+    error_message?: string;
+    error_status_code?: number;
+    error_type?: string;
+    readonly id: string;
+    phase?: RoutineRunPhase;
+    response_id?: string;
+    scheduled_fire_at?: Date;
+    session_id?: string;
+    started_at?: Date;
+    status?: RoutineRunStatus;
+    task_id?: string;
+    trigger_event_payload?: Record<string, any>;
+    trigger_name?: string;
+    trigger_type?: RoutineTriggerType;
+    triggered_at?: Date;
+}
+
+// @public
+export type RoutineRunPhase = "queued" | "dispatching" | "completed" | "failed";
+
+// @public
+export type RoutineRunStatus = string;
+
+// @public
+export interface RoutineTrigger {
+    type: RoutineTriggerType;
+}
+
+// @public
+export type RoutineTriggerType = "custom" | "github_issue" | "schedule" | "timer";
+
+// @public
+export type RoutineTriggerUnion = ScheduleRoutineTrigger | TimerRoutineTrigger | GitHubIssueRoutineTrigger | CustomRoutineTrigger | RoutineTrigger;
+
+// @public
+export interface RubricBasedEvaluatorDefinition extends EvaluatorDefinition {
+    dimensions: Dimension[];
+    pass_threshold?: number;
+    scoring?: RubricScoring;
+    type: "rubric";
+}
+
+// @public
+export interface RubricGenerationInputQualityWarning {
+    code: RubricGenerationInputQualityWarningCode;
+    message: string;
+    severity: RubricGenerationInputQualityWarningSeverity;
+    source: RubricGenerationInputQualityWarningSource;
+    source_index?: number;
+}
+
+// @public
+export type RubricGenerationInputQualityWarningCode = "empty_prompt" | "short_prompt" | "empty_agent_instructions" | "short_agent_instructions" | "empty_dataset_content" | "short_dataset_content" | "low_trace_count" | "insufficient_total_input";
+
+// @public
+export type RubricGenerationInputQualityWarningSeverity = "warning";
+
+// @public
+export type RubricGenerationInputQualityWarningSource = "prompt" | "agent" | "dataset" | "aggregate";
+
+// @public
+export interface RubricScoring {
+    mode?: RubricScoringMode;
+}
+
+// @public
+export type RubricScoringMode = "boolean" | "likert";
+
+// @public
+export interface RunOperationState<TResult> extends OperationState_2<TResult> {
+    readonly runId?: string;
+}
+
+// @public
+export type RunPoller<TResult> = PollerLike<RunOperationState<TResult>, TResult>;
+
+// @public
+export type SampleType = "EvaluationResultSample";
 
 // @public
 export interface SasCredential {
@@ -383,23 +7491,3430 @@ export interface SasCredential {
 }
 
 // @public
-export interface SASCredentials extends BaseCredentials {
+export interface SASTokenCredentials extends BaseCredentials {
     readonly sasToken?: string;
     readonly type: "SAS";
 }
 
 // @public
-export interface Sku {
-    capacity: number;
-    family: string;
-    name: string;
-    size: string;
-    tier: string;
+export interface Schedule {
+    description?: string;
+    displayName?: string;
+    enabled: boolean;
+    properties?: Record<string, string>;
+    readonly provisioningStatus?: ScheduleProvisioningStatus;
+    readonly schedule_id?: string;
+    readonly systemData?: Record<string, string>;
+    tags?: Record<string, string>;
+    task: ScheduleTaskUnion;
+    trigger: TriggerUnion;
 }
 
 // @public
+export type ScheduleProvisioningStatus = "Creating" | "Updating" | "Deleting" | "Succeeded" | "Failed";
+
+// @public
+export interface ScheduleRoutineTrigger extends RoutineTrigger {
+    cron_expression: string;
+    time_zone: string;
+    type: "schedule";
+}
+
+// @public
+export interface ScheduleRun {
+    readonly error?: string;
+    readonly properties: Record<string, string>;
+    readonly runId: string;
+    scheduleId: string;
+    readonly success: boolean;
+    triggerTime?: string;
+}
+
+// @public
+export interface ScheduleTask {
+    configuration?: Record<string, string>;
+    type: ScheduleTaskType;
+}
+
+// @public
+export type ScheduleTaskType = "Evaluation" | "Insight";
+
+// @public
+export type ScheduleTaskUnion = EvaluationScheduleTask | InsightScheduleTask | ScheduleTask;
+
+// @public
+export interface ScoreProbabilityResource {
+    label: string;
+    probability: number;
+    value: number;
+}
+
+// @public
+export type SearchContentType = "text" | "image";
+
+// @public
+export type SearchContextSize = "low" | "medium" | "high";
+
+// @public
+export interface ServiceEvaluatorDiagnosticActor extends EvaluatorDiagnosticActor {
+    type: "service";
+}
+
+// @public
+export interface SessionConfiguration {
+    idle_timeout_seconds?: number;
+}
+
+// @public
+export interface SessionDirectoryEntry {
+    is_directory: boolean;
+    modified_time: Date;
+    name: string;
+    size: number;
+}
+
+// @public
+export interface SessionDirectoryListResponse {
+    entries: SessionDirectoryEntry[];
+    first_id?: string;
+    has_more: boolean;
+    last_id?: string;
+    path: string;
+}
+
+// @public
+export interface SessionFileWriteResponse {
+    bytes_written: number;
+    path: string;
+}
+
+// @public
+export interface SessionLogEvent {
+    data: string;
+    event: SessionLogEventType;
+}
+
+// @public
+export type SessionLogEventType = "log";
+
+// @public
+export interface SharepointGroundingToolParameters {
+    project_connections?: ToolProjectConnection[];
+}
+
+// @public
+export interface SharepointPreviewTool extends Tool {
+    sharepoint_grounding_preview: SharepointGroundingToolParameters;
+    type: "sharepoint_grounding_preview";
+}
+
+// @public
+export interface ShellToolboxTool extends ToolboxTool {
+    allowed_callers?: CallableToolAllowedCaller[];
+    environment: ToolboxShellEnvironmentUnion;
+    type: "shell";
+}
+
+// @public
+export interface SimpleQnADataGenerationJobConfiguration extends DataGenerationJobConfiguration {
+    max_samples: number;
+    question_types?: SimpleQnAFineTuningQuestionType[];
+    type: "simple_qna";
+}
+
+// @public
+export type SimpleQnAFineTuningQuestionType = "short_answer" | "long_answer";
+
+// @public
+export interface SimulationSeedDataGenerationJobConfiguration extends DataGenerationJobConfiguration {
+    max_samples: number;
+    type: "simulation_seed";
+}
+
+// @public
+export interface SipAddress extends TelephonyAddress {
+    type: "sip";
+    value: string;
+}
+
+// @public
+export interface SipTelephonyBinding extends TelephonyBinding {
+    allowed_calling_numbers?: string[];
+    phone_number?: string;
+    provider: "sip";
+}
+
+// @public
+export type SipTelephonyBindingCreate = Omit<SipTelephonyBinding, "id" | "incoming_call_url">;
+
+// @public
+export interface SipTelephonyBindingListItem extends TelephonyBindingListItem {
+    allowed_calling_numbers?: string[];
+    phone_number?: string;
+    provider: "sip";
+}
+
+// @public
+export interface Skill {
+    created_at: Date;
+    default_version: string;
+    description: string;
+    id: string;
+    latest_version: string;
+    name: string;
+}
+
+// @public
+export interface SkillInlineContent {
+    allowed_tools?: string[];
+    compatibility?: string;
+    description: string;
+    instructions: string;
+    license?: string;
+    metadata?: Record<string, string>;
+}
+
+// @public
+export interface SkillOptimizationConfiguration extends AgentOptimizationConfigurationBase {
+    context: OptimizationContextUnion[];
+    evaluation_configuration?: SkillOptimizationEvaluationConfiguration;
+    training_split_ratio?: number;
+    type: "skill_optimization";
+}
+
+// @public
+export interface SkillOptimizationEvaluationConfiguration {
+    evaluation_model: EvaluationModelConfiguration;
+    evaluator_generation_configuration?: AgentOptimizationEvaluatorGenerationConfigurationUnion;
+    evaluators?: AgentOptimizationEvaluator[];
+    max_concurrent_agent_runs?: number;
+    validation_set?: AgentOptimizationTargetCompletionEvaluationSet;
+}
+
+// @public
+export interface SkillReference {
+    name: string;
+    version?: string;
+}
+
+// @public
+export interface SkillReferenceParam extends ContainerSkill {
+    skill_id: string;
+    type: "skill_reference";
+    version?: string;
+}
+
+// @public
+export interface SkillReferencesOptimizationContext extends OptimizationContext {
+    skill_references: AgentOptimizationSkillReferenceUnion[];
+    type: "skill_references";
+}
+
+// @public
+export interface SkillVersion {
+    created_at: Date;
+    description: string;
+    id: string;
+    name: string;
+    skill_id: string;
+    version: string;
+}
+
+// @public
+export interface SpecificApplyPatchParam extends ToolChoiceParam {
+    type: "apply_patch";
+}
+
+// @public
+export interface SpecificFunctionShellParam extends ToolChoiceParam {
+    type: "shell";
+}
+
+// @public
+export interface SpecificProgrammaticToolCallingParam extends ToolChoiceParam {
+    type: "programmatic_tool_calling";
+}
+
+// @public
+export interface SteeringPromptOptimizationContext extends OptimizationContext {
+    prompt: string;
+    type: "steering_prompt";
+}
+
+// @public
+export interface StructuredInputDefinition {
+    default_value?: unknown;
+    description?: string;
+    required?: boolean;
+    schema?: Record<string, unknown>;
+}
+
+// @public
+export interface StructuredOutputDefinition {
+    description: string;
+    name: string;
+    schema: Record<string, unknown>;
+    strict?: boolean;
+}
+
+// @public
+export interface SupervisedFineTuningDataGenerationJob extends DataGenerationJob {
+    output_configuration?: SupervisedFineTuningDataGenerationJobOutputConfiguration;
+    scenario: "supervised_finetuning_preview";
+}
+
+// @public
+export interface SupervisedFineTuningDataGenerationJobInputs extends DataGenerationJobInputs {
+    output_configuration?: SupervisedFineTuningDataGenerationJobOutputConfiguration;
+    scenario: "supervised_finetuning_preview";
+}
+
+// @public
+export interface SupervisedFineTuningDataGenerationJobOutputConfiguration {
+    merge_file_id?: string;
+    name: string;
+    write_mode?: DataGenerationJobOutputWriteMode;
+}
+
+// @public
+export interface SyntheticDataGenerationItemGenerationParams extends ItemGenerationParams {
+    model_deployment_name: string;
+    readonly output_dataset_id?: string;
+    output_dataset_name?: string;
+    prompt?: string;
+    samples_count: number;
+    sources: EvalJsonlFileIdSource[];
+    type: "synthetic_data_gen";
+}
+
+// @public
+export type TargetAttribute = "instructions" | "model" | "skills" | "tools";
+
+// @public
+export interface TargetCompletionEvalRunDataSource extends EvalRunDataSource {
+    input_messages?: CreateEvalCompletionsRunDataSourceInputMessagesItemReference;
+    item_generation_params?: ItemGenerationParamsUnion;
+    source: EvalJsonlFileContentSource | EvalJsonlFileIdSource;
+    target: EvaluationTargetUnion;
+    type: "azure_ai_target_completions";
+}
+
+// @public
+export interface TargetCompletionItemGenerationParams extends ItemGenerationParams {
+    max_concurrency?: number;
+    type: "target_completion";
+}
+
+// @public
+export interface TaxonomyCategory {
+    description?: string;
+    id: string;
+    name: string;
+    properties?: Record<string, string>;
+    riskCategory: RiskCategory;
+    subCategories: TaxonomySubCategory[];
+}
+
+// @public
+export interface TaxonomySubCategory {
+    description?: string;
+    enabled: boolean;
+    id: string;
+    name: string;
+    properties?: Record<string, string>;
+}
+
+// @public
+export interface TeamsAddress extends TelephonyAddress {
+    type: "teams";
+    value: string;
+}
+
+// @public
+export interface TeamsPhoneExtensibilityTelephonyBinding extends TelephonyBinding {
+    phone_number?: string;
+    provider: "teams_phone_extensibility";
+    resource_account_object_id: string;
+}
+
+// @public
+export type TeamsPhoneExtensibilityTelephonyBindingCreate = Omit<TeamsPhoneExtensibilityTelephonyBinding, "id" | "incoming_call_url">;
+
+// @public
+export interface TeamsPhoneExtensibilityTelephonyBindingListItem extends TelephonyBindingListItem {
+    phone_number?: string;
+    provider: "teams_phone_extensibility";
+    resource_account_object_id: string;
+}
+
+// @public
+export interface TelemetryConfig {
+    endpoints: TelemetryEndpointUnion[];
+}
+
+// @public
+export type TelemetryDataKind = "ContainerStdoutStderr" | "ContainerOtel" | "Metrics";
+
+// @public
+export interface TelemetryEndpoint {
+    auth?: TelemetryEndpointAuthUnion;
+    data: TelemetryDataKind[];
+    kind: TelemetryEndpointKind;
+}
+
+// @public
+export interface TelemetryEndpointAuth {
+    type: TelemetryEndpointAuthType;
+}
+
+// @public
+export type TelemetryEndpointAuthType = "header";
+
+// @public
+export type TelemetryEndpointAuthUnion = HeaderTelemetryEndpointAuth | TelemetryEndpointAuth;
+
+// @public
+export type TelemetryEndpointKind = "OTLP";
+
+// @public
+export type TelemetryEndpointUnion = OtlpTelemetryEndpoint | TelemetryEndpoint;
+
+// @public
 export interface TelemetryOperations {
-    getApplicationInsightsConnectionString: () => Promise<string>;
+    getApplicationInsightsConnectionString: (options?: OperationOptions) => Promise<string>;
+}
+
+// @public
+export type TelemetryTransportProtocol = "Http" | "Grpc";
+
+// @public
+export interface TelephonyAddress {
+    type: TelephonyAddressType;
+    value: string;
+}
+
+// @public
+export type TelephonyAddressType = "phone_number" | "teams" | "sip";
+
+// @public
+export type TelephonyAddressUnion = PhoneNumber | TeamsAddress | SipAddress | TelephonyAddress;
+
+// @public
+export interface TelephonyBinding {
+    connection_name: string;
+    readonly id: string;
+    readonly incoming_call_url: string;
+    label?: string;
+    provider: TelephonyProvider;
+}
+
+// @public
+export type TelephonyBindingCreate = Omit<TelephonyBinding, "id" | "incoming_call_url">;
+
+// @public
+export type TelephonyBindingCreateUnion = TeamsPhoneExtensibilityTelephonyBindingCreate | TwilioTelephonyBindingCreate | SipTelephonyBindingCreate | TelephonyBindingCreate;
+
+// @public
+export interface TelephonyBindingListItem {
+    connection_name: string;
+    readonly etag: string;
+    id: string;
+    incoming_call_url: string;
+    label?: string;
+    provider: TelephonyProvider;
+}
+
+// @public
+export type TelephonyBindingListItemUnion = TeamsPhoneExtensibilityTelephonyBindingListItem | TwilioTelephonyBindingListItem | SipTelephonyBindingListItem | TelephonyBindingListItem;
+
+// @public
+export type TelephonyBindingUnion = TeamsPhoneExtensibilityTelephonyBinding | TwilioTelephonyBinding | SipTelephonyBinding | TelephonyBinding;
+
+// @public
+export type TelephonyCallDurationBasis = "answered" | "received";
+
+// @public
+export type TelephonyCallEndReason = "invalid_webhook_payload" | "webhook_validation_failed" | "binding_not_found" | "binding_suspended" | "admission_rejected" | "admission_check_failed" | "route_agent_mismatch" | "invalid_binding_configuration" | "credential_resolution_failed" | "provider_resource_mismatch" | "endpoint_resolution_failed" | "ingress_setup_failed" | "live_call_conflict" | "live_call_persistence_failed" | "answer_failed" | "provider_disconnected" | "provider_busy" | "provider_no_answer" | "provider_cancelled" | "provider_failed" | "provider_stream_error" | "provider_stream_stopped" | "agent_session_connect_failed" | "media_stream_ended" | "bridge_cancelled" | "bridge_failed" | "managed_hangup" | "managed_transfer" | "manage_hangup_failed" | "manage_transfer_failed" | string;
+
+// @public
+export interface TelephonyCallJob {
+    readonly agent_name: string;
+    readonly attempt_count: number;
+    readonly campaign_name?: string;
+    readonly cancellation?: TelephonyCallJobCancellation;
+    connection_name: string;
+    readonly created_at: Date;
+    destination: TelephonyAddressUnion;
+    readonly id: string;
+    readonly next_attempt_at?: Date;
+    purpose?: string;
+    retry_policy: TelephonyOutboundRetryPolicyUnion;
+    readonly revision: number;
+    schedule?: TelephonyCallJobSchedule;
+    source: TelephonyAddressUnion;
+    readonly status: TelephonyCallJobStatus;
+    structured_inputs?: Record<string, any>;
+    readonly terminal_reason?: TelephonyCallJobTerminalReason;
+    readonly updated_at: Date;
+}
+
+// @public
+export interface TelephonyCallJobCancellation {
+    mode: string;
+    requested_at: Date;
+    requested_by: string;
+    revision: number;
+}
+
+// @public
+export interface TelephonyCallJobCreate {
+    connection_name: string;
+    destination: TelephonyAddressUnion;
+    purpose?: string;
+    retry_policy?: TelephonyOutboundRetryPolicyUnion;
+    schedule?: TelephonyCallJobSchedule;
+    source: TelephonyAddressUnion;
+    structured_inputs?: Record<string, any>;
+}
+
+// @public
+export interface TelephonyCallJobSchedule {
+    expires_at?: Date;
+    not_before?: Date;
+}
+
+// @public
+export type TelephonyCallJobStatus = "accepted" | "waiting_for_schedule" | "queued" | "dispatching" | "in_progress" | "waiting_for_retry" | "cancellation_requested" | "completed" | "blocked" | "expired" | "failed" | "cancelled";
+
+// @public
+export type TelephonyCallJobTerminalReason = "no_answer" | "no_answer_timeout" | "answer_failed" | "bridge_cancelled" | "bridge_failed" | "voice_session_configuration_invalid" | "connection_project_mismatch" | "outbound_connection_changed" | "outbound_connection_unavailable" | "telephony_binding_invalid" | "telephony_binding_not_found" | "telephony_binding_inactive" | "telephony_binding_changed" | "campaign_not_found" | "campaign_cancelled" | "campaign_completed" | "campaign_failed" | "origination_fence_not_recorded" | "origination_reconciliation_timeout" | "cancellation_reconciliation_timeout" | "provider_callback_timeout_cancellation_reconciliation_timeout" | string;
+
+// @public
+export interface TelephonyCallLifecycleEvent {
+    name: TelephonyCallLifecycleEventName;
+    observed_at: Date;
+    occurred_at?: Date;
+    outcome: TelephonyCallLifecycleEventOutcome;
+    provider_event_id?: string;
+    provider_sequence?: number;
+    provider_status_code?: number;
+    provider_sub_code?: number;
+    reason?: TelephonyCallLifecycleEventReason;
+    readonly sequence: number;
+    source: TelephonyCallLifecycleEventSource;
+    timestamp_source: TelephonyCallTimestampSource;
+}
+
+// @public
+export type TelephonyCallLifecycleEventName = "telephony.webhook.received" | "telephony.webhook.validation" | "telephony.binding.resolve" | "telephony.provider.answer" | "telephony.media.connect" | "telephony.agent_session.connect" | "telephony.media.first_caller_audio" | "telephony.media.first_agent_audio" | "telephony.call.transfer" | "telephony.call.hangup" | "telephony.call.disconnect";
+
+// @public
+export type TelephonyCallLifecycleEventOutcome = "observed" | "started" | "succeeded" | "failed" | "rejected" | "cancelled";
+
+// @public
+export type TelephonyCallLifecycleEventReason = "invalid_webhook_payload" | "webhook_validation_failed" | "binding_not_found" | "binding_suspended" | "admission_rejected" | "admission_check_failed" | "route_agent_mismatch" | "invalid_binding_configuration" | "credential_resolution_failed" | "provider_resource_mismatch" | "endpoint_resolution_failed" | "ingress_setup_failed" | "live_call_conflict" | "live_call_persistence_failed" | "answer_failed" | "provider_disconnected" | "provider_busy" | "provider_no_answer" | "provider_cancelled" | "provider_failed" | "provider_stream_error" | "provider_stream_stopped" | "agent_session_connect_failed" | "media_stream_ended" | "bridge_cancelled" | "bridge_failed" | "managed_hangup" | "managed_transfer" | "manage_hangup_failed" | "manage_transfer_failed" | string;
+
+// @public
+export type TelephonyCallLifecycleEventSource = "gateway" | "teams_phone_extensibility" | "twilio" | "voice_agent";
+
+// @public
+export type TelephonyCallPhase = "received" | "validated" | "admitted" | "answering" | "answered" | "media_connected" | "agent_session_ready" | "bridging" | "managing" | "completed" | "rejected" | "failed";
+
+// @public
+export interface TelephonyCallRecord {
+    agent_session_ready_at?: Date;
+    answered_at?: Date;
+    caller_number?: string;
+    duration_ms?: number;
+    end_reason?: TelephonyCallEndReason;
+    ended_at?: Date;
+    events: TelephonyCallLifecycleEvent[];
+    events_truncated: boolean;
+    id: string;
+    media_connected_at?: Date;
+    phase: TelephonyCallPhase;
+    provider: TelephonyProvider;
+    provider_call_id?: string;
+    provider_message?: string;
+    provider_number?: string;
+    provider_status_code?: number;
+    provider_sub_code?: number;
+    started_at: Date;
+    status: TelephonyCallStatus;
+    timing: TelephonyCallTiming;
+    trace?: TelephonyCallTrace;
+}
+
+// @public
+export type TelephonyCallStatus = "in_progress" | "success" | "failed";
+
+// @public
+export interface TelephonyCallSummary {
+    agent_session_ready_at?: Date;
+    answered_at?: Date;
+    caller_number?: string;
+    duration_ms?: number;
+    end_reason?: TelephonyCallEndReason;
+    ended_at?: Date;
+    id: string;
+    media_connected_at?: Date;
+    phase: TelephonyCallPhase;
+    provider: TelephonyProvider;
+    provider_call_id?: string;
+    provider_message?: string;
+    provider_number?: string;
+    provider_status_code?: number;
+    provider_sub_code?: number;
+    started_at: Date;
+    status: TelephonyCallStatus;
+}
+
+// @public
+export type TelephonyCallTimestampSource = "provider" | "gateway" | "derived";
+
+// @public
+export interface TelephonyCallTiming {
+    admitted_at?: Date;
+    agent_session_ready_at?: Date;
+    answer_requested_at?: Date;
+    answered_at?: Date;
+    duration_basis?: TelephonyCallDurationBasis;
+    ended_at?: Date;
+    first_agent_audio_at?: Date;
+    first_caller_audio_at?: Date;
+    media_connected_at?: Date;
+    received_at?: Date;
+    timestamp_source: TelephonyCallTimestampSource;
+    validated_at?: Date;
+}
+
+// @public
+export interface TelephonyCallTrace {
+    conversation_id?: string;
+    mode?: TelephonyCallTraceMode;
+    root_span_id?: string;
+    status: TelephonyCallTraceStatus;
+    trace_id?: string;
+}
+
+// @public
+export type TelephonyCallTraceMode = "live" | "post_call";
+
+// @public
+export type TelephonyCallTraceStatus = "pending" | "emitting" | "available" | "not_recorded" | "not_applicable" | "failed";
+
+// @public
+export interface TelephonyCampaign {
+    connection_name: string;
+    readonly created_at: Date;
+    readonly error?: ErrorModel;
+    readonly etag: string;
+    readonly finished_at?: Date;
+    readonly locked_agent_version?: string;
+    readonly name: string;
+    readonly operation_id: string;
+    readonly progress: TelephonyCampaignProgress;
+    recipient_dataset?: TelephonyCampaignDatasetReference;
+    recipients?: TelephonyRecipient[];
+    retry_policy?: TelephonyOutboundRetryPolicyUnion;
+    schedule?: TelephonyCampaignScheduleUnion;
+    source: TelephonyAddressUnion;
+    readonly status: TelephonyCampaignStatus;
+    readonly updated_at: Date;
+}
+
+// @public
+export type TelephonyCampaignCreate = Pick<TelephonyCampaign, "connection_name" | "source" | "recipients" | "recipient_dataset" | "schedule" | "retry_policy">;
+
+// @public
+export interface TelephonyCampaignDatasetReference {
+    name: string;
+    version?: string;
+}
+
+// @public
+export interface TelephonyCampaignOperation {
+    readonly created_at: Date;
+    readonly error?: ErrorModel;
+    readonly finished_at?: Date;
+    readonly id: string;
+    readonly kind: TelephonyCampaignOperationKind;
+    readonly status: JobStatus;
+}
+
+// @public
+export type TelephonyCampaignOperationKind = "validation" | "cancel" | "delete";
+
+// @public
+export interface TelephonyCampaignProgress {
+    active: number;
+    cancelled: number;
+    completed: number;
+    expired: number;
+    failed: number;
+    pending: number;
+    total_recipients?: number;
+}
+
+// @public
+export interface TelephonyCampaignSchedule {
+    expires_at?: Date;
+    type: TelephonyCampaignScheduleType;
+}
+
+// @public
+export type TelephonyCampaignScheduleType = "immediate" | "scheduled" | "recipient";
+
+// @public
+export type TelephonyCampaignScheduleUnion = ImmediateSchedule | AtTimeSchedule | PerRecipientSchedule | TelephonyCampaignSchedule;
+
+// @public
+export type TelephonyCampaignStatus = "validating" | "running" | "cancelling" | "completed" | "failed" | "cancelled" | "deleting";
+
+// @public
+export interface TelephonyCampaignValidationError {
+    error: ErrorModel;
+    row_number: number;
+}
+
+// @public
+export interface TelephonyOutboundRetryPolicy {
+    max_attempts?: number;
+    type: TelephonyOutboundRetryPolicyType;
+}
+
+// @public
+export type TelephonyOutboundRetryPolicyType = "fixed_interval";
+
+// @public
+export type TelephonyOutboundRetryPolicyUnion = FixedIntervalRetryPolicy | TelephonyOutboundRetryPolicy;
+
+// @public
+export type TelephonyProvider = "teams_phone_extensibility" | "twilio" | "sip";
+
+// @public
+export interface TelephonyRecipient {
+    destination: TelephonyAddressUnion;
+    scheduled_at?: Date;
+    structured_inputs?: Record<string, any>;
+}
+
+// @public
+export interface TelephonyTransferTarget {
+    description: string;
+    destination: TelephonyAddressUnion;
+    name: string;
+}
+
+// @public
+export interface TelephonyTransferTargets {
+    transfer_targets: TelephonyTransferTarget[];
+}
+
+// @public
+export interface TextResponseFormat {
+    type: TextResponseFormatConfigurationType;
+}
+
+// @public @deprecated
+export interface TextResponseFormatConfiguration extends TextResponseFormat {
+}
+
+// @public @deprecated
+export interface TextResponseFormatConfigurationResponseFormatJsonObject extends TextResponseFormatJsonObject {
+}
+
+// @public @deprecated
+export interface TextResponseFormatConfigurationResponseFormatText extends TextResponseFormatText {
+}
+
+// @public
+export type TextResponseFormatConfigurationType = "text" | "json_schema" | "json_object";
+
+// @public @deprecated
+export type TextResponseFormatConfigurationUnion = TextResponseFormatUnion;
+
+// @public
+export interface TextResponseFormatJsonObject extends TextResponseFormat {
+    type: "json_object";
+}
+
+// @public
+export interface TextResponseFormatJsonSchema extends TextResponseFormat {
+    description?: string;
+    name: string;
+    schema: Record<string, unknown>;
+    strict?: boolean;
+    type: "json_schema";
+}
+
+// @public
+export interface TextResponseFormatText extends TextResponseFormat {
+    type: "text";
+}
+
+// @public
+export type TextResponseFormatUnion = TextResponseFormatJsonSchema | TextResponseFormatText | TextResponseFormatJsonObject | TextResponseFormat;
+
+// @public
+export interface TimerRoutineTrigger extends RoutineTrigger {
+    at?: Date;
+    type: "timer";
+}
+
+// @public
+export interface Tool {
+    type: ToolType;
+}
+
+// @public
+export type ToolApplyPatchToolParam = ApplyPatchToolParam;
+
+// @public
+export interface ToolboxesCreateVersionOptionalParams extends OperationOptions {
+    description?: string;
+    metadata?: Record<string, string>;
+    policies?: ToolboxPolicies;
+    skills?: ToolboxSkillUnion[];
+}
+
+// @public
+export interface ToolboxesDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ToolboxesDeleteVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ToolboxesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ToolboxesGetVersionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ToolboxesInvokeLatestToolboxMcpOptionalParams extends OperationOptions {
+}
+
+// @public
+export type ToolboxesInvokeLatestToolboxMcpResponse = {
+    body: unknown;
+};
+
+// @public
+export interface ToolboxesListOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface ToolboxesListVersionsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface ToolboxesOperations {
+    createVersion: (name: string, tools: ToolboxToolUnion[], options?: ToolboxesCreateVersionOptionalParams) => Promise<ToolboxVersionObject>;
+    delete: (name: string, options?: ToolboxesDeleteOptionalParams) => Promise<void>;
+    deleteVersion: (name: string, version: string, options?: ToolboxesDeleteVersionOptionalParams) => Promise<void>;
+    get: (name: string, options?: ToolboxesGetOptionalParams) => Promise<ToolboxObject>;
+    getVersion: (name: string, version: string, options?: ToolboxesGetVersionOptionalParams) => Promise<ToolboxVersionObject>;
+    invokeLatestToolboxMcp: (name: string, contentType: string, request: Record<string, unknown>, options?: ToolboxesInvokeLatestToolboxMcpOptionalParams) => Promise<ToolboxesInvokeLatestToolboxMcpResponse>;
+    list: (options?: ToolboxesListOptionalParams) => PagedAsyncIterableIterator<ToolboxObject>;
+    listVersions: (name: string, options?: ToolboxesListVersionsOptionalParams) => PagedAsyncIterableIterator<ToolboxVersionObject>;
+    update: (name: string, defaultVersion: string, options?: ToolboxesUpdateOptionalParams) => Promise<ToolboxObject>;
+}
+
+// @public
+export interface ToolboxesUpdateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ToolboxObject {
+    default_version: string;
+    id: string;
+    name: string;
+    updated_at: Date;
+    versions?: ToolboxVersions;
+}
+
+// @public
+export interface ToolboxPolicies {
+    rai_config?: RaiConfig;
+}
+
+// @public
+export interface ToolboxSearchPreviewToolboxTool extends ToolboxTool {
+    type: "toolbox_search_preview";
+}
+
+// @public
+export interface ToolboxShellContainerAutoEnvironment extends ToolboxShellEnvironment {
+    file_ids?: string[];
+    memory_limit?: ContainerMemoryLimit;
+    network_policy?: ToolboxShellNetworkPolicyUnion;
+    skills?: ContainerSkillUnion[];
+    type: "container_auto";
+}
+
+// @public
+export interface ToolboxShellContainerReferenceEnvironment extends ToolboxShellEnvironment {
+    container_id: string;
+    type: "container_reference";
+}
+
+// @public
+export interface ToolboxShellEnvironment {
+    type: string;
+}
+
+// @public
+export type ToolboxShellEnvironmentUnion = ToolboxShellContainerAutoEnvironment | ToolboxShellContainerReferenceEnvironment | ToolboxShellEnvironment;
+
+// @public
+export interface ToolboxShellNetworkPolicy {
+    type: string;
+}
+
+// @public
+export interface ToolboxShellNetworkPolicyDisabled extends ToolboxShellNetworkPolicy {
+    type: "disabled";
+}
+
+// @public
+export type ToolboxShellNetworkPolicyUnion = ToolboxShellNetworkPolicyDisabled | ToolboxShellNetworkPolicy;
+
+// @public
+export interface ToolboxSkill {
+    type: string;
+}
+
+// @public
+export interface ToolboxSkillReference extends ToolboxSkill {
+    name: string;
+    type: "skill_reference";
+    version?: string;
+}
+
+// @public
+export type ToolboxSkillUnion = ToolboxSkillReference | ToolboxSkill;
+
+// @public
+export interface ToolboxTool {
+    description?: string;
+    name?: string;
+    tool_configs?: Record<string, ToolConfig>;
+    type: ToolboxToolType;
+}
+
+// @public
+export type ToolboxToolType = "code_interpreter" | "file_search" | "web_search" | "mcp" | "azure_ai_search" | "openapi" | "a2a_preview" | "browser_automation_preview" | "reminder_preview" | "work_iq_preview" | "fabric_iq_preview" | "toolbox_search" | "toolbox_search_preview" | "a2a" | "shell" | "web_iq_preview" | "browser_automation";
+
+// @public
+export type ToolboxToolUnion = CodeInterpreterToolboxTool | FileSearchToolboxTool | WebSearchToolboxTool | ShellToolboxTool | MCPToolboxTool | AzureAISearchToolboxTool | OpenApiToolboxTool | A2AToolboxTool | A2APreviewToolboxTool | BrowserAutomationPreviewToolboxTool | BrowserAutomationToolboxTool | ReminderPreviewToolboxTool | WorkIQPreviewToolboxTool | FabricIQPreviewToolboxTool | WebIQPreviewToolboxTool | ToolboxSearchPreviewToolboxTool | ToolSearchToolboxTool | ToolboxTool;
+
+// @public
+export interface ToolboxVersionObject {
+    created_at: Date;
+    description?: string;
+    id: string;
+    metadata: Record<string, string> | null;
+    name: string;
+    policies?: ToolboxPolicies;
+    skills?: ToolboxSkillUnion[];
+    tools: ToolboxToolUnion[];
+    version: string;
+}
+
+// @public
+export interface ToolboxVersions {
+    latest: ToolboxVersionObject;
+}
+
+// @public
+export interface ToolChoiceAllowed extends ToolChoiceParam {
+    mode: "auto" | "required";
+    tools: Record<string, unknown>[];
+    type: "allowed_tools";
+}
+
+// @public
+export interface ToolChoiceCodeInterpreter extends ToolChoiceParam {
+    type: "code_interpreter";
+}
+
+// @public
+export interface ToolChoiceComputer extends ToolChoiceParam {
+    type: "computer";
+}
+
+// @public
+export interface ToolChoiceComputerUse extends ToolChoiceParam {
+    type: "computer_use";
+}
+
+// @public
+export interface ToolChoiceComputerUsePreview extends ToolChoiceParam {
+    type: "computer_use_preview";
+}
+
+// @public
+export interface ToolChoiceCustom extends ToolChoiceParam {
+    name: string;
+    type: "custom";
+}
+
+// @public
+export interface ToolChoiceFileSearch extends ToolChoiceParam {
+    type: "file_search";
+}
+
+// @public
+export interface ToolChoiceFunction extends ToolChoiceParam {
+    name: string;
+    type: "function";
+}
+
+// @public
+export interface ToolChoiceImageGeneration extends ToolChoiceParam {
+    type: "image_generation";
+}
+
+// @public
+export interface ToolChoiceMCP extends ToolChoiceParam {
+    name?: string;
+    server_label: string;
+    type: "mcp";
+}
+
+// @public
+export type ToolChoiceOptions = "none" | "auto" | "required";
+
+// @public
+export interface ToolChoiceParam {
+    type: ToolChoiceParamType;
+}
+
+// @public
+export type ToolChoiceParamType = "allowed_tools" | "function" | "mcp" | "custom" | "programmatic_tool_calling" | "apply_patch" | "shell" | "file_search" | "web_search_preview" | "computer_use_preview" | "web_search_preview_2025_03_11" | "image_generation" | "code_interpreter" | "computer" | "computer_use";
+
+// @public
+export type ToolChoiceParamUnion = ToolChoiceAllowed | ToolChoiceFunction | ToolChoiceMCP | ToolChoiceCustom | SpecificProgrammaticToolCallingParam | SpecificApplyPatchParam | SpecificFunctionShellParam | ToolChoiceFileSearch | ToolChoiceWebSearchPreview | ToolChoiceComputerUsePreview | ToolChoiceWebSearchPreview20250311 | ToolChoiceImageGeneration | ToolChoiceCodeInterpreter | ToolChoiceComputer | ToolChoiceComputerUse | ToolChoiceParam;
+
+// @public
+export interface ToolChoiceWebSearchPreview extends ToolChoiceParam {
+    type: "web_search_preview";
+}
+
+// @public
+export interface ToolChoiceWebSearchPreview20250311 extends ToolChoiceParam {
+    type: "web_search_preview_2025_03_11";
+}
+
+// @public
+export type ToolCodeInterpreterTool = CodeInterpreterTool;
+
+// @public
+export type ToolComputerTool = ComputerTool;
+
+// @public
+export type ToolComputerUsePreviewTool = ComputerUsePreviewTool;
+
+// @public
+export interface ToolConfig {
+    additional_search_text?: string;
+    pin?: boolean;
+}
+
+// @public
+export type ToolCustomToolParam = CustomToolParam;
+
+// @public
+export interface ToolDescription {
+    description?: string;
+    name?: string;
+}
+
+// @public
+export type ToolFileSearchTool = FileSearchTool;
+
+// @public
+export type ToolFunctionShellToolParam = FunctionShellToolParam;
+
+// @public
+export type ToolFunctionTool = FunctionTool;
+
+// @public
+export type ToolImageGenTool = ImageGenTool;
+
+// @public
+export type ToolLocalShellToolParam = LocalShellToolParam;
+
+// @public
+export type ToolMcpTool = MCPTool;
+
+// @public
+export type ToolProgrammaticToolCallingParam = ProgrammaticToolCallingParam;
+
+// @public
+export interface ToolProjectConnection {
+    project_connection_id: string;
+}
+
+// @public
+export type ToolSearchExecutionType = "server" | "client";
+
+// @public
+export interface ToolSearchToolboxTool extends ToolboxTool {
+    type: "toolbox_search";
+}
+
+// @public
+export interface ToolSearchToolParam extends Tool {
+    description?: string;
+    execution?: ToolSearchExecutionType;
+    parameters?: EmptyModelParam;
+    type: "tool_search";
+}
+
+// @public
+export type ToolToolSearchToolParam = ToolSearchToolParam;
+
+// @public
+export type ToolType = "function" | "file_search" | "computer" | "computer_use_preview" | "web_search" | "mcp" | "code_interpreter" | "programmatic_tool_calling" | "image_generation" | "local_shell" | "shell" | "custom" | "namespace" | "tool_search" | "web_search_preview" | "apply_patch" | "a2a_preview" | "bing_custom_search_preview" | "browser_automation_preview" | "fabric_dataagent_preview" | "sharepoint_grounding_preview" | "memory_search_preview" | "work_iq_preview" | "fabric_iq_preview" | "toolbox_search_preview" | "web_iq_preview" | "github_copilot_toolset_preview" | "a2a" | "azure_ai_search" | "azure_function" | "bing_grounding" | "capture_structured_outputs" | "openapi" | "browser_automation" | "microsoft_copilot_toolset_preview";
+
+// @public
+export type ToolUnion = GitHubCopilotToolsetPreview | BingGroundingTool | MicrosoftFabricPreviewTool | SharepointPreviewTool | AzureAISearchTool | OpenApiTool | BingCustomSearchPreviewTool | BrowserAutomationPreviewTool | BrowserAutomationTool | AzureFunctionTool | CaptureStructuredOutputsTool | A2APreviewTool | A2ATool | WorkIQPreviewTool | FabricIQPreviewTool | WebIQPreviewTool | MemorySearchPreviewTool | CodeInterpreterTool | FileSearchTool | WebSearchTool | MCPTool | FunctionTool | ComputerUsePreviewTool | ProgrammaticToolCallingParam | ImageGenTool | LocalShellToolParam | FunctionShellToolParam | CustomToolParam | WebSearchPreviewTool | ApplyPatchToolParam | ComputerTool | NamespaceToolParam | ToolSearchToolParam | Tool | MicrosoftCopilotToolsetPreview | ToolFunctionTool | ToolFileSearchTool | ToolComputerTool | ToolComputerUsePreviewTool | ToolWebSearchTool | ToolMcpTool | ToolCodeInterpreterTool | ToolProgrammaticToolCallingParam | ToolImageGenTool | ToolLocalShellToolParam | ToolFunctionShellToolParam | ToolCustomToolParam | ToolToolSearchToolParam | ToolWebSearchPreviewTool | ToolApplyPatchToolParam;
+
+// @public
+export interface ToolUseFineTuningDataGenerationJobConfiguration extends DataGenerationJobConfiguration {
+    max_samples: number;
+    type: "tool_use";
+}
+
+// @public
+export type ToolWebSearchPreviewTool = WebSearchPreviewTool;
+
+// @public
+export type ToolWebSearchTool = WebSearchTool;
+
+// @public
+export interface TraceEvaluationRuleAction extends EvaluationRuleAction {
+    evalId: string;
+    evaluation_level?: EvaluationLevel;
+    source: TraceEvaluationSource;
+    // (undocumented)
+    type: "traceEvaluation";
+}
+
+// @public
+export type TraceEvaluationSource = TracesEvalRunDataSource | TraceSourceEvalRunDataSource | TracesPreviewEvalRunDataSource | TraceSourcePreviewEvalRunDataSource;
+
+// @public
+export interface TraceIdTraceSource extends TraceSource {
+    trace_ids: string[];
+    type: "trace_id_source";
+}
+
+// @public
+export interface TracesDataGenerationJobConfiguration extends DataGenerationJobConfiguration {
+    generate_test_case_rubric?: boolean;
+    max_samples?: number;
+    redact_private_content?: boolean;
+    type: "traces";
+}
+
+// @public
+export interface TracesDataGenerationJobSource extends DataGenerationJobSource {
+    agent_id?: string;
+    agent_name?: string;
+    agent_version?: string;
+    description?: string;
+    end_time?: Date;
+    start_time: Date;
+    trace_ids?: string[];
+    type: "traces";
+}
+
+// @public
+export interface TracesEvalRunDataSource extends EvalRunDataSource {
+    agent_id?: string;
+    agent_name?: string;
+    conversation_ids?: string[];
+    end_time?: Date;
+    ingestion_delay_seconds?: number;
+    lookback_hours?: number;
+    max_traces?: number;
+    trace_ids?: string[];
+    type: "azure_ai_traces";
+}
+
+// @public
+export interface TracesEvaluatorGenerationJobSource extends EvaluatorGenerationJobSource {
+    agent_id?: string;
+    agent_name?: string;
+    agent_version?: string;
+    description?: string;
+    end_time?: Date;
+    start_time?: Date;
+    trace_ids?: string[];
+    type: "traces";
+}
+
+// @public
+export interface TraceSource {
+    type: TraceSourceType;
+}
+
+// @public
+export interface TraceSourceEvalRunDataSource extends EvalRunDataSource {
+    trace_source?: TraceSourceUnion;
+    type: "azure_ai_trace_data_source";
+}
+
+// @public
+export interface TraceSourcePreviewEvalRunDataSource extends EvalRunDataSource {
+    trace_source?: TraceSourceUnion;
+    type: "azure_ai_trace_data_source_preview";
+}
+
+// @public
+export type TraceSourceType = "trace_id_source" | "conversation_id_source" | "agent_filter";
+
+// @public
+export type TraceSourceUnion = TraceIdTraceSource | ConversationIdTraceSource | AgentFilterTraceSource | TraceSource;
+
+// @public
+export interface TracesPreviewEvalRunDataSource extends EvalRunDataSource {
+    agent_id?: string;
+    agent_name?: string;
+    conversation_ids?: string[];
+    end_time?: Date;
+    ingestion_delay_seconds?: number;
+    lookback_hours?: number;
+    max_traces?: number;
+    trace_ids?: string[];
+    type: "azure_ai_traces_preview";
+}
+
+// @public
+export interface TranscriptionLanguage {
+    code: string;
+}
+
+// @public
+export interface TranscriptTextUsageDuration extends CreateTranscriptionResponseJsonUsage {
+    seconds: number;
+    type: "duration";
+}
+
+// @public
+export interface TranscriptTextUsageTokens extends CreateTranscriptionResponseJsonUsage {
+    input_token_details?: TranscriptTextUsageTokensInputTokenDetails;
+    input_tokens: number;
+    output_tokens: number;
+    total_tokens: number;
+    type: "tokens";
+}
+
+// @public
+export interface TranscriptTextUsageTokensInputTokenDetails {
+    audio_tokens?: number;
+    text_tokens?: number;
+}
+
+// @public
+export type TreatmentEffectType = "TooFewSamples" | "Inconclusive" | "Changed" | "Improved" | "Degraded";
+
+// @public
+export interface Trigger {
+    type: TriggerType;
+}
+
+// @public
+export type TriggerType = "Cron" | "Recurrence" | "OneTime";
+
+// @public
+export type TriggerUnion = CronTrigger | RecurrenceTrigger | OneTimeTrigger | Trigger;
+
+// @public
+export interface TwilioTelephonyBinding extends TelephonyBinding {
+    phone_number: string;
+    provider: "twilio";
+}
+
+// @public
+export type TwilioTelephonyBindingCreate = Omit<TwilioTelephonyBinding, "id" | "incoming_call_url">;
+
+// @public
+export interface TwilioTelephonyBindingListItem extends TelephonyBindingListItem {
+    phone_number: string;
+    provider: "twilio";
+}
+
+// @public
+export interface UpdateModelVersionRequest {
+    description?: string;
+    tags?: Record<string, string>;
+}
+
+// @public
+export interface UpdateTelephonyBindingRequest {
+    allowed_calling_numbers?: string[];
+    connection_name?: string;
+    label?: string;
+    phone_number?: string;
+}
+
+// @public
+export interface UpdateToolboxRequest {
+    default_version: string;
+    name: string;
+}
+
+// @public
+export type UserConversationSimulationAudioEffect = "street_traffic" | "crowd_chatter" | "background_tv" | "metro_station" | "telephonic_voice";
+
+// @public
+export interface UserConversationSimulationAudioEffectsConfiguration {
+    effects?: UserConversationSimulationAudioEffect[];
+    volume_percentage?: number;
+}
+
+// @public
+export interface UserConversationSimulationConfiguration {
+    audio_effects?: UserConversationSimulationAudioEffectsConfiguration;
+    conversation_repetitions?: number;
+    desired_num_turns?: number;
+    max_num_turns?: number;
+    user_behavior?: UserConversationSimulationUserBehaviorConfiguration;
+}
+
+// @public
+export interface UserConversationSimulationDefaultConfiguration {
+    audio_effects?: UserConversationSimulationAudioEffectsConfiguration;
+    conversation_repetitions?: number;
+    desired_num_turns?: number;
+    enable_conversation_dataset_generation?: boolean;
+    max_num_turns?: number;
+    output_conversation_dataset_name?: string;
+    user_behavior?: UserConversationSimulationUserBehaviorConfiguration;
+}
+
+// @public
+export interface UserConversationSimulationDefaultInterruptionConfiguration extends UserConversationSimulationInterruptionConfiguration {
+    type: "default";
+}
+
+// @public
+export interface UserConversationSimulationEvalRunDataSource extends EvalRunDataSource {
+    data_mapping?: Record<string, string>;
+    default_simulation_configuration?: UserConversationSimulationDefaultConfiguration;
+    model_configuration: EvaluationModelConfiguration;
+    source: UserConversationSimulationSource;
+    target: EvaluationTargetUnion;
+    type: "azure_ai_user_conversation_simulation";
+}
+
+// @public
+export interface UserConversationSimulationInlineTestCasesSource {
+    test_cases: UserConversationSimulationTestCase[];
+    type: "inline_user_conversation_simulation";
+}
+
+// @public
+export interface UserConversationSimulationInterruptionConfiguration {
+    type: string;
+}
+
+// @public
+export type UserConversationSimulationInterruptionConfigurationUnion = UserConversationSimulationDefaultInterruptionConfiguration | UserConversationSimulationInterruptionConfiguration;
+
+// @public
+export interface UserConversationSimulationPreviewEvalRunDataSource extends EvalRunDataSource {
+    data_mapping?: Record<string, string>;
+    default_simulation_configuration?: UserConversationSimulationDefaultConfiguration;
+    model_configuration: EvaluationModelConfiguration;
+    source: UserConversationSimulationSource;
+    target: EvaluationTargetUnion;
+    type: "azure_ai_user_conversation_simulation_preview";
+}
+
+// @public
+export type UserConversationSimulationSource = EvalJsonlFileContentSource | EvalJsonlFileIdSource | UserConversationSimulationInlineTestCasesSource;
+
+// @public
+export interface UserConversationSimulationTestCase {
+    simulation_configuration?: UserConversationSimulationConfiguration;
+    test_case_category?: string;
+    test_case_description?: string;
+    test_case_id?: string;
+}
+
+// @public
+export interface UserConversationSimulationUserBehaviorConfiguration {
+    interruption?: UserConversationSimulationInterruptionConfigurationUnion;
+}
+
+// @public
+export interface UserEvaluatorDiagnosticActor extends EvaluatorDiagnosticActor {
+    type: "user";
+}
+
+// @public
+export interface UserProfileMemoryItem extends MemoryItem {
+    kind: "user_profile";
+}
+
+// @public
+export interface VersionCreatedDiagnosticChange extends EvaluatorDiagnostic {
+    actor: EvaluatorDiagnosticActorUnion;
+    generation_job_id?: string;
+    prior_version?: string;
+    // (undocumented)
+    type: "version_created";
+}
+
+// @public
+export interface VersionIndicator {
+    type: VersionIndicatorType;
+}
+
+// @public
+export type VersionIndicatorType = "version_ref";
+
+// @public
+export type VersionIndicatorUnion = VersionRefIndicator | VersionIndicator;
+
+// @public
+export interface VersionRefIndicator extends VersionIndicator {
+    agent_version: string;
+    type: "version_ref";
+}
+
+// @public
+export interface VersionSelectionRule {
+    agent_version: string;
+    type: VersionSelectionRuleType;
+}
+
+// @public
+export type VersionSelectionRuleType = "FixedRatio";
+
+// @public
+export type VersionSelectionRuleUnion = FixedRatioVersionSelectionRule | VersionSelectionRule;
+
+// @public
+export interface VersionSelector {
+    version_selection_rules: VersionSelectionRuleUnion[];
+}
+
+// @public
+export interface VoiceAgentAnimationConfig {
+    model_name?: string;
+    outputs?: VoiceAgentAnimationOutputType[];
+}
+
+// @public
+export type VoiceAgentAnimationOutputType = "blendshapes" | "viseme_id";
+
+// @public
+export interface VoiceAgentAudioConfig {
+    input?: VoiceAgentAudioInputConfig;
+    output?: VoiceAgentAudioOutputConfig;
+}
+
+// @public
+export interface VoiceAgentAudioInputConfig {
+    echo_cancellation?: VoiceAgentEchoCancellation;
+    format?: RealtimeAudioFormatsUnion;
+    noise_reduction?: VoiceAgentNoiseReduction;
+    transcription?: VoiceAgentInputTranscription;
+    turn_detection?: VoiceAgentTurnDetectionConfigUnion | null;
+}
+
+// @public
+export interface VoiceAgentAudioOutputConfig extends VoiceAgentVoiceConfig {
+    format?: RealtimeAudioFormatsUnion;
+    output_audio_timestamp_types?: VoiceAgentAudioTimestampType[];
+}
+
+// @public
+export type VoiceAgentAudioTimestampType = "word";
+
+// @public
+export class VoiceAgentAuthenticationError extends VoiceAgentRealtimeError {
+    constructor(message: string, options?: {
+        cause?: unknown;
+    });
+}
+
+// @public
+export interface VoiceAgentAvatarConfig {
+    character: string;
+    customized?: boolean;
+    model?: string;
+    output_audit_audio?: boolean;
+    output_protocol?: VoiceAgentAvatarOutputProtocol;
+    scene?: VoiceAgentAvatarScene;
+    style?: string;
+    type: VoiceAgentAvatarType;
+    video?: VoiceAgentAvatarVideoParams;
+}
+
+// @public
+export interface VoiceAgentAvatarIceServer {
+    credential?: string;
+    urls: string[];
+    username?: string;
+}
+
+// @public
+export type VoiceAgentAvatarOutputProtocol = "webrtc" | "websocket";
+
+// @public
+export interface VoiceAgentAvatarScene {
+    amplitude?: number;
+    position_x?: number;
+    position_y?: number;
+    rotation_x?: number;
+    rotation_y?: number;
+    rotation_z?: number;
+    zoom?: number;
+}
+
+// @public
+export type VoiceAgentAvatarType = "video_avatar" | "photo_avatar";
+
+// @public
+export interface VoiceAgentAvatarVideoBackground {
+    color?: string;
+    image_url?: string;
+}
+
+// @public
+export interface VoiceAgentAvatarVideoCrop {
+    bottom_right: number[];
+    top_left: number[];
+}
+
+// @public
+export interface VoiceAgentAvatarVideoParams {
+    background?: VoiceAgentAvatarVideoBackground;
+    bitrate?: number;
+    crop?: VoiceAgentAvatarVideoCrop;
+    gop_size?: number;
+    resolution?: VoiceAgentAvatarVideoResolution;
+}
+
+// @public
+export interface VoiceAgentAvatarVideoResolution {
+    height: number;
+    width: number;
+}
+
+// @public
+export interface VoiceAgentAzureSemanticVadEnTurnDetection extends VoiceAgentTurnDetectionConfig {
+    create_response?: boolean;
+    end_of_utterance_detection?: VoiceAgentEndOfUtteranceDetection;
+    idle_timeout_ms?: number;
+    interrupt_response?: boolean;
+    prefix_padding_ms?: number;
+    remove_filler_words?: boolean;
+    silence_duration_ms?: number;
+    speech_duration_ms?: number;
+    threshold?: number;
+    type: "azure_semantic_vad_en";
+}
+
+// @public
+export interface VoiceAgentAzureSemanticVadMultilingualTurnDetection extends VoiceAgentTurnDetectionConfig {
+    create_response?: boolean;
+    end_of_utterance_detection?: VoiceAgentEndOfUtteranceDetection;
+    idle_timeout_ms?: number;
+    interrupt_response?: boolean;
+    languages?: string[];
+    prefix_padding_ms?: number;
+    remove_filler_words?: boolean;
+    silence_duration_ms?: number;
+    speech_duration_ms?: number;
+    threshold?: number;
+    type: "azure_semantic_vad_multilingual";
+}
+
+// @public
+export interface VoiceAgentAzureSemanticVadTurnDetection extends VoiceAgentTurnDetectionConfig {
+    create_response?: boolean;
+    end_of_utterance_detection?: VoiceAgentEndOfUtteranceDetection;
+    idle_timeout_ms?: number;
+    interrupt_response?: boolean;
+    languages?: string[];
+    prefix_padding_ms?: number;
+    remove_filler_words?: boolean;
+    silence_duration_ms?: number;
+    speech_duration_ms?: number;
+    threshold?: number;
+    type: "azure_semantic_vad";
+}
+
+// @public
+export interface VoiceAgentBaseDefinition extends AgentDefinition {
+    instructions?: string;
+    kind: "voice";
+    store?: boolean;
+    structured_inputs?: Record<string, StructuredInputDefinition>;
+    sub_protocol?: VoiceAgentSubProtocol;
+}
+
+// @public
+export type VoiceAgentBaseDefinitionUnion = VoiceAgentDefinition | VoiceAgentLiveDefinition | VoiceAgentBaseDefinition;
+
+// @public
+export interface VoiceAgentCancelResponseOptions extends VoiceAgentEventOptions {
+    responseId?: string;
+}
+
+// @public
+export type VoiceAgentClientEvent = RealtimeClientEventConversationItemCreate | RealtimeClientEventConversationItemDelete | RealtimeClientEventConversationItemRetrieve | RealtimeClientEventConversationItemTruncate | RealtimeClientEventInputAudioBufferAppend | RealtimeClientEventInputAudioBufferClear | RealtimeClientEventOutputAudioBufferClear | RealtimeClientEventInputAudioBufferCommit | RealtimeClientEventResponseCancel | RealtimeClientEventResponseCreate | VoiceAgentClientEventSessionUpdate | VoiceAgentClientEventSessionAvatarConnect | VoiceAgentClientEventRtcCallSdpCreate;
+
+// @public
+export interface VoiceAgentClientEventRtcCallSdpCreate extends RealtimeClientEvent {
+    event_id?: string;
+    sdp_offer: string;
+    session?: VoiceAgentSessionUpdateConfig;
+    type: "rtc.call.sdp.create";
+}
+
+// @public
+export interface VoiceAgentClientEventSessionAvatarConnect extends RealtimeClientEvent {
+    client_sdp: string;
+    event_id?: string;
+    type: "session.avatar.connect";
+}
+
+// @public
+export interface VoiceAgentClientEventSessionUpdate {
+    event_id?: string;
+    session: VoiceAgentSessionUpdate;
+    type: "session.update";
+}
+
+// @public
+export type VoiceAgentClientEventTypeExtension = "session.avatar.connect" | "rtc.call.sdp.create";
+
+// @public
+export interface VoiceAgentCloseResult {
+    code: number;
+    error?: Error;
+    reason: string;
+    wasClean: boolean;
+}
+
+// @public
+export interface VoiceAgentCollectDtmfStartArguments {
+    completion_mode: VoiceAgentDtmfCompletionMode;
+    first_digit_timeout_seconds?: number;
+    output_variable_name?: string;
+    secret: boolean;
+    timeout_seconds?: number;
+}
+
+// @public
+export interface VoiceAgentCollectDtmfSystemTool extends VoiceAgentSystemTool {
+    name: "collect_dtmf";
+}
+
+// @public
+export interface VoiceAgentCollectionStartArguments {
+    output_variable_name?: string;
+    secret: boolean;
+    timeout_seconds?: number;
+}
+
+// @public
+export interface VoiceAgentCollectSmsStartArguments {
+    from_phone_number: string;
+    output_variable_name?: string;
+    secret: boolean;
+    timeout_seconds?: number;
+}
+
+// @public
+export interface VoiceAgentCollectSmsSystemTool extends VoiceAgentSystemTool {
+    name: "collect_sms";
+}
+
+// @public
+export interface VoiceAgentConnection extends AsyncIterable<VoiceAgentRealtimeEvent> {
+    cancelResponse(options?: VoiceAgentCancelResponseOptions): Promise<void>;
+    clearInputAudio(options?: VoiceAgentEventOptions): Promise<void>;
+    clearOutputAudio(options?: VoiceAgentEventOptions): Promise<void>;
+    close(code?: number, reason?: string): Promise<void>;
+    readonly closed: Promise<VoiceAgentCloseResult>;
+    commitAudio(options?: VoiceAgentEventOptions): Promise<void>;
+    configureSession(session: VoiceAgentSessionUpdateConfig, options?: VoiceAgentSessionUpdateOptions): Promise<void>;
+    dispose(): Promise<void>;
+    requestResponse(options?: VoiceAgentResponseOptions): Promise<void>;
+    sendAudio(audio: Uint8Array | ArrayBuffer, options?: VoiceAgentEventOptions): Promise<void>;
+    sendEvent(event: VoiceAgentClientEvent, options?: VoiceAgentSendOptions): Promise<void>;
+    sendText(text: string, options?: VoiceAgentSendTextOptions): Promise<void>;
+    sendToolOutput(callId: string, output: string, options?: VoiceAgentSendToolOutputOptions): Promise<void>;
+    readonly state: VoiceAgentConnectionState;
+}
+
+// @public
+export class VoiceAgentConnectionError extends VoiceAgentRealtimeError {
+    constructor(message: string, code: Extract<VoiceAgentRealtimeErrorCode, "connectionFailed" | "connectionClosed" | "invalidState" | "operationCancelled" | "sendFailed">, options?: {
+        cause?: unknown;
+        closeCode?: number;
+    });
+    readonly closeCode?: number;
+}
+
+// @public
+export type VoiceAgentConnectionState = (typeof KnownVoiceAgentConnectionState)[keyof typeof KnownVoiceAgentConnectionState];
+
+// @public
+export type VoiceAgentConnectionStateChangedHandler = (state: VoiceAgentConnectionState, previousState: VoiceAgentConnectionState) => void;
+
+// @public
+export type VoiceAgentConversationItemTypeExtension = "system_tool";
+
+// @public
+export interface VoiceAgentDefinition extends VoiceAgentBaseDefinition {
+    audio?: VoiceAgentAudioConfig;
+    avatar?: VoiceAgentAvatarConfig;
+    conversation_engine?: VoiceConversationEngineUnion;
+    greeting?: VoiceAgentGreetingConfigUnion;
+    include?: VoiceAgentSessionIncludeOption[];
+    interim_response?: VoiceAgentInterimResponseConfigUnion;
+    max_output_tokens?: VoiceAgentMaxOutputTokens;
+    model?: string;
+    model_type?: VoiceModelType;
+    output_modalities?: VoiceOutputModality[];
+    parallel_tool_calls?: boolean;
+    post_call?: VoiceAgentPostCallConfig;
+    soundscape?: VoiceAgentSoundscapeConfig;
+    sub_protocol?: "realtime";
+    subagent_config?: VoiceAgentSubagentConfigUnion;
+    tool_choice?: VoiceAgentToolChoice;
+    tools?: VoiceAgentToolUnion[];
+}
+
+// @public
+export interface VoiceAgentDelegateSubagentConfig extends VoiceAgentSubagentConfig {
+    subagents: VoiceAgentSubagent[];
+    subagentType: "delegate";
+}
+
+// @public
+export interface VoiceAgentDigitRecognitionSystemTool extends VoiceAgentSystemTool {
+    name: "digit_recognition";
+}
+
+// @public
+export type VoiceAgentDtmfCompletionMode = VoiceAgentDtmfFixedLengthCompletionMode | VoiceAgentDtmfTerminatorCompletionMode | VoiceAgentDtmfInterDigitSilenceCompletionMode;
+
+// @public
+export interface VoiceAgentDtmfFixedLengthCompletionMode {
+    inter_digit_timeout_seconds?: number;
+    length?: number;
+    type: "fixed_length";
+}
+
+// @public
+export interface VoiceAgentDtmfInterDigitSilenceCompletionMode {
+    inter_digit_timeout_seconds?: number;
+    type: "inter_digit_silence";
+}
+
+// @public
+export type VoiceAgentDtmfTerminator = "#" | "*";
+
+// @public
+export interface VoiceAgentDtmfTerminatorCompletionMode {
+    inter_digit_timeout_seconds?: number;
+    terminator: VoiceAgentDtmfTerminator;
+    type: "terminator";
+}
+
+// @public
+export interface VoiceAgentEchoCancellation {
+    channels?: number;
+    reference_source?: VoiceAgentEchoCancellationReferenceSource;
+    type: "server_echo_cancellation";
+}
+
+// @public
+export type VoiceAgentEchoCancellationReferenceSource = "server" | "client";
+
+// @public
+export interface VoiceAgentEndConversationSystemTool extends VoiceAgentSystemTool {
+    name: "end_conversation";
+}
+
+// @public
+export interface VoiceAgentEndOfUtteranceDetection {
+    model: VoiceAgentEndOfUtteranceDetectionModel;
+    threshold_level?: VoiceAgentEndOfUtteranceThresholdLevel;
+    timeout_ms?: number;
+}
+
+// @public
+export type VoiceAgentEndOfUtteranceDetectionModel = "semantic_detection_v1" | "semantic_detection_v1_en" | "semantic_detection_v1_multilingual" | "smart_end_of_turn_detection";
+
+// @public
+export type VoiceAgentEndOfUtteranceThresholdLevel = "low" | "medium" | "high" | "default";
+
+// @public
+export interface VoiceAgentEventGridPostCallDestination extends VoiceAgentPostCallDestination {
+    connection_name: string;
+    type: "event_grid";
+}
+
+// @public
+export interface VoiceAgentEventOptions extends VoiceAgentSendOptions {
+    eventId?: string;
+}
+
+// @public
+export interface VoiceAgentFunctionTool extends VoiceAgentTool {
+    description?: string;
+    name: string;
+    parameters?: RealtimeFunctionToolParameters;
+    type: "function";
+}
+
+// @public
+export interface VoiceAgentGreetingConfig {
+    type: VoiceAgentGreetingMode;
+}
+
+// @public
+export type VoiceAgentGreetingConfigUnion = VoiceAgentTemplateGreetingConfig | VoiceAgentLlmGeneratedGreetingConfig | VoiceAgentGreetingConfig;
+
+// @public
+export type VoiceAgentGreetingMode = "template" | "llm_generated";
+
+// @public
+export type VoiceAgentHandoffAbortReason = "user_interruption" | "error";
+
+// @public
+export interface VoiceAgentHandoffCondition {
+    cancel_on_interruption?: boolean;
+    condition: string;
+    delay_ms?: number;
+    id: string;
+    target: string;
+    target_response?: VoiceAgentHandoffTargetResponse;
+    transfer_message?: string;
+}
+
+// @public
+export interface VoiceAgentHandoffEdgeState {
+    cancel_on_interruption?: boolean;
+    delay_ms?: number;
+    id: string;
+    source: string;
+    target: string;
+    target_response?: VoiceAgentHandoffTargetResponse;
+    transfer_message?: string;
+}
+
+// @public
+export type VoiceAgentHandoffMaxOutputTokens = number | "inf";
+
+// @public
+export interface VoiceAgentHandoffNodeState {
+    display_description: string;
+    id: string;
+    implicit?: boolean;
+}
+
+// @public
+export type VoiceAgentHandoffPipelineFamily = "cascaded" | "realtime";
+
+// @public
+export interface VoiceAgentHandoffPolicy {
+    max_attempts?: number;
+    max_transfers?: number;
+}
+
+// @public
+export type VoiceAgentHandoffReasoningEffort = "none" | "minimal" | "low" | "medium" | "high" | "xhigh";
+
+// @public
+export interface VoiceAgentHandoffState {
+    active_node_id: string;
+    attempt_count: number;
+    available_edge_ids: string[];
+    edges: VoiceAgentHandoffEdgeState[];
+    node_generation: number;
+    nodes: VoiceAgentHandoffNodeState[];
+    pipeline_family: VoiceAgentHandoffPipelineFamily;
+    transfer_count: number;
+    transfer_tool: VoiceAgentFunctionTool | null;
+}
+
+// @public
+export type VoiceAgentHandoffTargetResponse = "auto" | "none";
+
+// @public
+export interface VoiceAgentHandoffVoiceAdaptation {
+    type: "auto";
+}
+
+// @public
+export interface VoiceAgentInlineSubagentConfig extends VoiceAgentSubagentConfig {
+    handoff_policy?: VoiceAgentHandoffPolicy;
+    subagents: InlineVoiceSubagent[];
+    subagentType: "inline";
+}
+
+// @public
+export type VoiceAgentInputCollectionChannel = "sms" | "dtmf";
+
+// @public
+export type VoiceAgentInputCollectionStatus = "accepted" | "listening" | "completed" | "expired" | "cancelled" | "failed" | "busy" | "invalid_input" | "invalid_arguments" | "stale_collection" | "unsupported_channel" | "dispatch_failed" | "provider_accepted" | "transfer_not_answered" | "provider_failed_or_unsupported" | "provider_result_uncertain" | "provider_not_executed";
+
+// @public
+export interface VoiceAgentInputTranscription {
+    custom_speech?: Record<string, string>;
+    delay?: "minimal" | "low" | "medium" | "high" | "xhigh";
+    keywords?: string[];
+    language?: string;
+    languages?: string[];
+    model: VoiceAgentInputTranscriptionModel;
+    phrase_list?: string[];
+    profanity_filter?: VoiceAgentProfanityFilterMode;
+    prompt?: string;
+}
+
+// @public
+export type VoiceAgentInputTranscriptionModel = "whisper-1" | "gpt-realtime-whisper" | "gpt-4o-transcribe" | "gpt-4o-mini-transcribe" | "gpt-4o-transcribe-diarize" | "gpt-transcribe" | "gpt-live-transcribe" | "mai-transcribe" | "azure-speech" | "azure-speech-streaming";
+
+// @public
+export interface VoiceAgentInterimResponseConfig {
+    latency_threshold_ms?: number;
+    triggers?: VoiceAgentInterimResponseTrigger[];
+    type: VoiceAgentInterimResponseType;
+}
+
+// @public
+export type VoiceAgentInterimResponseConfigUnion = VoiceAgentStaticInterimResponseConfig | VoiceAgentLlmInterimResponseConfig | VoiceAgentInterimResponseConfig;
+
+// @public
+export type VoiceAgentInterimResponseTrigger = "latency" | "tool";
+
+// @public
+export type VoiceAgentInterimResponseType = "static_interim_response" | "llm_interim_response";
+
+// @public
+export interface VoiceAgentLanguageDetectionArguments {
+    language: string;
+    reason: string;
+}
+
+// @public
+export interface VoiceAgentLanguageDetectionSystemTool extends VoiceAgentSystemTool {
+    name: "language_detection";
+}
+
+// @public
+export interface VoiceAgentLiveAppendOptions extends VoiceAgentEventOptions {
+    delegationId?: string | null;
+}
+
+// @public
+export class VoiceAgentLiveClient {
+    constructor(endpoint: string, credential: TokenCredential, options?: VoiceAgentLiveClientOptions);
+    connect(agentName: string, options?: VoiceAgentLiveClientConnectOptions): Promise<VoiceAgentLiveConnection>;
+}
+
+// @public
+export interface VoiceAgentLiveClientConnectOptions extends Omit<VoiceAgentRealtimeClientConnectOptions, "transport" | "agentSessionId" | "foundryFeatures"> {
+    onEvent?: (event: VoiceAgentLiveEvent) => void;
+    sessionTimeoutInMs?: number;
+}
+
+// @public
+export interface VoiceAgentLiveClientDelegation extends VoiceAgentLiveDelegation {
+    acknowledgement_delay_ms?: number;
+    type: "client";
+}
+
+// @public
+export interface VoiceAgentLiveClientDelegationConversationItem extends VoiceAgentLiveDelegationConversationItem {
+    commentary?: string;
+    target: "client";
+    thinking?: string;
+}
+
+// @public
+export type VoiceAgentLiveClientEvent = {
+    [K in Exclude<LiveClientEventType, "session.start">]: K extends "decision.item.create" ? Omit<Extract<LiveClientEventUnion, {
+        type: K;
+    }>, "item"> & {
+        item: VoiceAgentLiveDecisionItem;
+    } : Extract<LiveClientEventUnion, {
+        type: K;
+    }>;
+}[Exclude<LiveClientEventType, "session.start">];
+
+// @public
+export interface VoiceAgentLiveClientOptions extends VoiceAgentRealtimeClientOptions {
+    closeTimeoutInMs?: number;
+    sessionTimeoutInMs?: number;
+}
+
+// @public
+export interface VoiceAgentLiveCloseResult extends VoiceAgentCloseResult {
+    sessionClosed?: LiveServerEventLiveSessionClosed;
+}
+
+// @public
+export interface VoiceAgentLiveConnection extends AsyncIterable<VoiceAgentLiveEvent> {
+    appendCommentary(content: string, options?: VoiceAgentLiveAppendOptions): Promise<void>;
+    appendInstructions(content: string, options?: VoiceAgentLiveAppendOptions): Promise<void>;
+    appendThinking(content: string, options?: VoiceAgentLiveAppendOptions): Promise<void>;
+    close(code?: number, reason?: string): Promise<void>;
+    readonly closed: Promise<VoiceAgentLiveCloseResult>;
+    configureSession(session: LiveSessionUpdateParams, options?: VoiceAgentEventOptions): Promise<void>;
+    dispose(): Promise<void>;
+    muteInputAudio(options?: VoiceAgentEventOptions): Promise<void>;
+    off<K extends VoiceAgentLiveEvent["type"]>(type: K, handler: VoiceAgentLiveEventHandler<K>): this;
+    on<K extends VoiceAgentLiveEvent["type"]>(type: K, handler: VoiceAgentLiveEventHandler<K>): this;
+    once<K extends VoiceAgentLiveEvent["type"]>(type: K, handler: VoiceAgentLiveEventHandler<K>): this;
+    requestResponse(options?: VoiceAgentEventOptions): Promise<void>;
+    send(event: VoiceAgentLiveClientEvent, options?: VoiceAgentSendOptions): Promise<void>;
+    sendAudio(audio: Uint8Array | ArrayBuffer, options?: VoiceAgentEventOptions): Promise<void>;
+    sendEvent(event: VoiceAgentLiveClientEvent, options?: VoiceAgentSendOptions): Promise<void>;
+    sendResponseItem(item: Record<string, unknown>, options?: VoiceAgentEventOptions): Promise<void>;
+    sendToolOutput(callId: string, output: string, options?: VoiceAgentSendToolOutputOptions): Promise<void>;
+    readonly session: VoiceAgentLiveSessionResource;
+    readonly sessionStarted: LiveServerEventLiveSessionStarted;
+    readonly state: VoiceAgentConnectionState;
+    unmuteInputAudio(options?: VoiceAgentEventOptions): Promise<void>;
+}
+
+// @public
+export interface VoiceAgentLiveConversation {
+    completed_at?: Date;
+    created_at: Date;
+    id: string;
+    last_error?: ErrorModel;
+    metadata?: Record<string, string>;
+    object: "voice.conversation";
+    status: VoiceConversationStatus;
+    usage?: LiveSessionUsage;
+}
+
+// @public
+export interface VoiceAgentLiveConversationItem {
+    id: string;
+    type: VoiceAgentLiveConversationItemType;
+}
+
+// @public
+export type VoiceAgentLiveConversationItemType = "input" | "output" | "delegation";
+
+// @public
+export type VoiceAgentLiveConversationItemUnion = VoiceAgentLiveInputConversationItem | VoiceAgentLiveOutputConversationItem | VoiceAgentLiveDelegationConversationItemUnion | VoiceAgentLiveConversationItem;
+
+// @public
+export type VoiceAgentLiveDecisionItem = VoiceAgentLiveDecisionMessage | Extract<LiveDecisionInputItemParamUnion, {
+    type: Exclude<LiveDecisionInputItemParamUnion["type"], "message">;
+}>;
+
+// @public
+export interface VoiceAgentLiveDecisionMessage {
+    content: string | Record<string, unknown>[];
+    id?: string;
+    role: "user";
+    type: "message";
+}
+
+// @public
+export type VoiceAgentLiveDecisionStoredItem = (VoiceAgentLiveDecisionMessage & {
+    id: string;
+}) | Extract<LiveDecisionStoredInputItemParamUnion, {
+    type: Exclude<LiveDecisionStoredInputItemParamUnion["type"], "message">;
+}>;
+
+// @public
+export interface VoiceAgentLiveDefinition extends VoiceAgentBaseDefinition {
+    audio?: LiveInitialSessionAudioParam;
+    delegation?: VoiceAgentLiveDelegationUnion;
+    greeting?: VoiceAgentTemplateGreetingConfig;
+    model: string;
+    model_type: "self_deployed";
+    sub_protocol: "live";
+}
+
+// @public
+export interface VoiceAgentLiveDelegation {
+    type: VoiceAgentLiveDelegationType;
+}
+
+// @public
+export interface VoiceAgentLiveDelegationConversationItem extends VoiceAgentLiveConversationItem {
+    created_at: Date;
+    response_id?: string;
+    target: VoiceAgentLiveDelegationTarget;
+    type: "delegation";
+}
+
+// @public
+export type VoiceAgentLiveDelegationConversationItemUnion = VoiceAgentLiveClientDelegationConversationItem | VoiceAgentLiveResponsesDelegationConversationItem | VoiceAgentLiveFoundryManagedAgentDelegationItem | VoiceAgentLiveDelegationConversationItem;
+
+// @public
+export interface VoiceAgentLiveDelegationItem {
+    id: string;
+    response_id?: string;
+    target: VoiceAgentLiveDelegationTarget;
+    type: "delegation";
+}
+
+// @public
+export interface VoiceAgentLiveDelegationResultItem {
+    commentary?: string;
+    thinking?: string;
+}
+
+// @public
+export type VoiceAgentLiveDelegationStatus = "in_progress" | "completed" | "failed" | "incomplete" | "cancelled";
+
+// @public
+export type VoiceAgentLiveDelegationTarget = "responses" | "client" | "foundry_managed_agent";
+
+// @public
+export type VoiceAgentLiveDelegationType = "client" | "responses" | "foundry_managed_agent";
+
+// @public
+export type VoiceAgentLiveDelegationUnion = VoiceAgentLiveClientDelegation | VoiceAgentLiveResponsesDelegation | VoiceAgentLiveManagedAgentDelegation | VoiceAgentLiveDelegation;
+
+// @public
+export type VoiceAgentLiveEvent = {
+    [K in LiveServerEventType]: K extends "decision.item.created" ? Omit<Extract<LiveServerEventUnion, {
+        type: K;
+    }>, "item"> & {
+        item: VoiceAgentLiveDecisionStoredItem;
+    } : Extract<LiveServerEventUnion, {
+        type: K;
+    }>;
+}[LiveServerEventType] | VoiceAgentUnknownEvent;
+
+// @public
+export type VoiceAgentLiveEventHandler<K extends VoiceAgentLiveEvent["type"]> = (event: Extract<VoiceAgentLiveEvent, {
+    type: K;
+}>) => void;
+
+// @public
+export interface VoiceAgentLiveFoundryManagedAgentDelegationItem extends VoiceAgentLiveDelegationConversationItem {
+    agent_name: string;
+    agent_version: string;
+    backend_conversation_id?: string;
+    delegation_context?: string;
+    offset_ms: number;
+    output: VoiceAgentLiveDelegationResultItem[];
+    status: VoiceAgentLiveDelegationStatus;
+    target: "foundry_managed_agent";
+}
+
+// @public
+export interface VoiceAgentLiveInputConversationItem extends VoiceAgentLiveConversationItem {
+    audio?: VoiceAudioItem;
+    transcription?: string;
+    type: "input";
+}
+
+// @public
+export interface VoiceAgentLiveManagedAgentDelegation extends VoiceAgentLiveDelegation {
+    agent_name: string;
+    agent_version?: string;
+    type: "foundry_managed_agent";
+}
+
+// @public
+export interface VoiceAgentLiveOutputConversationItem extends VoiceAgentLiveConversationItem {
+    audio?: VoiceAudioItem;
+    transcription?: string;
+    type: "output";
+}
+
+// @public
+export interface VoiceAgentLiveResponsesDelegation extends VoiceAgentLiveDelegation {
+    acknowledgement_delay_ms?: number;
+    responses: LiveResponsesDelegationSettingsInputParam;
+    type: "responses";
+}
+
+// @public
+export interface VoiceAgentLiveResponsesDelegationConversationItem extends VoiceAgentLiveDelegationConversationItem {
+    output?: string;
+    target: "responses";
+}
+
+// @public
+export interface VoiceAgentLiveSessionResource {
+    audio?: LiveInitialSessionAudioParam;
+    client?: LiveClientConfigParam;
+    delegation?: VoiceAgentLiveDelegationUnion;
+    expires_at: number;
+    id: string;
+    input?: LiveInitialItemUnion[];
+    instructions?: string;
+    model: ModelIdsLive;
+    status: "active";
+    store?: boolean;
+    triggers?: LiveDecisionTriggerInputParam[];
+}
+
+// @public
+export interface VoiceAgentLlmGeneratedGreetingConfig extends VoiceAgentGreetingConfig {
+    prompt: string;
+    tool_choice?: VoiceAgentToolChoice;
+    type: "llm_generated";
+}
+
+// @public
+export interface VoiceAgentLlmInterimResponseConfig extends VoiceAgentInterimResponseConfig {
+    instructions?: string;
+    max_completion_tokens?: number;
+    model?: string;
+    type: "llm_interim_response";
+}
+
+// @public
+export type VoiceAgentMaxOutputTokens = number | "inf";
+
+// @public
+export interface VoiceAgentMcpTool extends VoiceAgentTool {
+    allowed_callers?: CallableToolAllowedCaller[];
+    allowed_tools?: string[] | MCPToolFilter;
+    authorization?: string;
+    defer_loading?: boolean;
+    headers?: Record<string, string>;
+    project_connection_id?: string;
+    require_approval?: MCPToolRequireApproval | "always" | "never";
+    response_scheduling?: VoiceAgentToolResponseScheduling;
+    server_description?: string;
+    server_label: string;
+    server_url?: string;
+    tool_configs?: Record<string, ToolConfig>;
+    type: "mcp";
+}
+
+// @public
+export interface VoiceAgentNoiseReduction {
+    type: VoiceAgentNoiseReductionType;
+}
+
+// @public
+export type VoiceAgentNoiseReductionType = "near_field" | "far_field" | "azure_deep_noise_suppression" | "azure_deep_noise_suppression_headset" | "azure_personal_noise_suppression";
+
+// @public
+export interface VoiceAgentPostCallConfig {
+    destinations: VoiceAgentPostCallDestinationUnion[];
+    include?: VoiceAgentPostCallIncludeOption[];
+}
+
+// @public
+export interface VoiceAgentPostCallDestination {
+    type: VoiceAgentPostCallDestinationType;
+}
+
+// @public
+export type VoiceAgentPostCallDestinationType = "event_grid" | "routine";
+
+// @public
+export type VoiceAgentPostCallDestinationUnion = VoiceAgentEventGridPostCallDestination | VoiceAgentRoutinePostCallDestination | VoiceAgentPostCallDestination;
+
+// @public
+export type VoiceAgentPostCallIncludeOption = "audio";
+
+// @public
+export type VoiceAgentProfanityFilterMode = "masked" | "unfiltered" | "removed";
+
+// @public
+export class VoiceAgentProtocolError extends VoiceAgentRealtimeError {
+    constructor(message: string, options?: {
+        cause?: unknown;
+    });
+}
+
+// @public
+export class VoiceAgentRealtimeClient {
+    constructor(endpoint: string, credential: TokenCredential, options?: VoiceAgentRealtimeClientOptions);
+    connect(agentName: string, options?: VoiceAgentRealtimeClientConnectOptions): Promise<VoiceAgentConnection>;
+}
+
+// @public
+export interface VoiceAgentRealtimeClientConnectOptions extends OperationOptions {
+    abortSignal?: AbortSignalLike;
+    agentSessionId?: string;
+    agentVersionOverride?: string;
+    connectionTimeoutInMs?: number;
+    foundryFeatures?: "VoiceAgents=V1Preview";
+    onConnectionStateChange?: VoiceAgentConnectionStateChangedHandler;
+    query?: Readonly<Record<string, string | number | boolean | undefined>>;
+    store?: boolean;
+    structuredInputs?: Record<string, unknown>;
+    transport?: VoiceAgentTransport;
+}
+
+// @public
+export interface VoiceAgentRealtimeClientOptions {
+    apiVersion?: string;
+    connectionTimeoutInMs?: number;
+    credentialScopes?: string | string[];
+    userAgentPrefix?: string;
+    webSocketFactory?: VoiceAgentWebSocketFactory;
+}
+
+// @public
+export class VoiceAgentRealtimeError extends Error {
+    constructor(message: string, code: VoiceAgentRealtimeErrorCode, options?: {
+        cause?: unknown;
+    });
+    readonly cause?: unknown;
+    readonly code: VoiceAgentRealtimeErrorCode;
+}
+
+// @public
+export type VoiceAgentRealtimeErrorCode = "authenticationFailed" | "connectionFailed" | "connectionClosed" | "invalidState" | "operationCancelled" | "protocolError" | "sendFailed";
+
+// @public
+export type VoiceAgentRealtimeEvent = VoiceAgentServerEvent | VoiceAgentUnknownEvent;
+
+// @public
+export interface VoiceAgentRealtimeResponse {
+    audio?: VoiceResponseAudio;
+    conversation_id?: string;
+    id?: string;
+    max_output_tokens?: number | "inf";
+    metadata?: Metadata;
+    object?: "realtime.response";
+    output?: RealtimeConversationItemUnion[];
+    output_modalities?: ("text" | "audio")[];
+    status?: "completed" | "cancelled" | "failed" | "incomplete" | "in_progress";
+    status_details?: RealtimeResponseStatusDetails;
+    usage?: RealtimeResponseUsage;
+}
+
+// @public
+export interface VoiceAgentResponseCreateParams {
+    audio?: PickPropertiesVoiceAgentAudioConfig;
+    conversation?: "auto" | "none";
+    input?: RealtimeResponseInputItem[];
+    instructions?: string;
+    interim_response?: VoiceAgentInterimResponseConfigUnion;
+    max_output_tokens?: number | "inf";
+    metadata?: Metadata;
+    output_modalities?: VoiceOutputModality[];
+    parallel_tool_calls?: boolean;
+    pre_generated_assistant_message?: RealtimeConversationItemUnion;
+    reasoning?: RealtimeReasoning;
+    tool_choice?: ToolChoiceOptions | ToolChoiceFunction | ToolChoiceMCP;
+    tools?: (RealtimeFunctionTool | MCPTool)[];
+}
+
+// @public
+export interface VoiceAgentResponseOptions extends VoiceAgentEventOptions {
+    response?: VoiceAgentResponseCreateParams;
+}
+
+// @public
+export interface VoiceAgentRoutinePostCallDestination extends VoiceAgentPostCallDestination {
+    name: string;
+    type: "routine";
+}
+
+// @public
+export interface VoiceAgentRtcCallErrorDetails {
+    code?: string;
+    message: string;
+    type: VoiceAgentRtcCallErrorType;
+}
+
+// @public
+export type VoiceAgentRtcCallErrorType = "invalid_request_error" | "server_error";
+
+// @public
+export interface VoiceAgentsConversationsDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VoiceAgentsConversationsDownloadAudioItemOptionalParams extends OperationOptions {
+}
+
+// @public
+export type VoiceAgentsConversationsDownloadAudioItemResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+export interface VoiceAgentsConversationsDownloadAudioOptionalParams extends OperationOptions {
+}
+
+// @public
+export type VoiceAgentsConversationsDownloadAudioResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+export interface VoiceAgentsConversationsDownloadGeneratedAudioItemOptionalParams extends OperationOptions {
+}
+
+// @public
+export type VoiceAgentsConversationsDownloadGeneratedAudioItemResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
+
+// @public
+export interface VoiceAgentsConversationsGetAudioItemOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VoiceAgentsConversationsGetAudioOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VoiceAgentsConversationsGetGeneratedAudioItemOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VoiceAgentsConversationsGetItemOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VoiceAgentsConversationsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VoiceAgentsConversationsGetResponseOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface VoiceAgentsConversationsListItemsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface VoiceAgentsConversationsListOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface VoiceAgentsConversationsListResponseItemsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface VoiceAgentsConversationsListResponsesOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+
+// @public
+export interface VoiceAgentsConversationsOperations {
+    delete: (agentName: string, conversationId: string, options?: VoiceAgentsConversationsDeleteOptionalParams) => Promise<void>;
+    downloadAudio: (agentName: string, conversationId: string, options?: VoiceAgentsConversationsDownloadAudioOptionalParams) => Promise<VoiceAgentsConversationsDownloadAudioResponse>;
+    downloadAudioItem: (agentName: string, conversationId: string, itemId: string, options?: VoiceAgentsConversationsDownloadAudioItemOptionalParams) => Promise<VoiceAgentsConversationsDownloadAudioItemResponse>;
+    downloadGeneratedAudioItem: (agentName: string, conversationId: string, itemId: string, options?: VoiceAgentsConversationsDownloadGeneratedAudioItemOptionalParams) => Promise<VoiceAgentsConversationsDownloadGeneratedAudioItemResponse>;
+    get: (agentName: string, conversationId: string, options?: VoiceAgentsConversationsGetOptionalParams) => Promise<VoiceConversation>;
+    getAudio: (agentName: string, conversationId: string, options?: VoiceAgentsConversationsGetAudioOptionalParams) => Promise<VoiceRecording>;
+    getAudioItem: (agentName: string, conversationId: string, itemId: string, options?: VoiceAgentsConversationsGetAudioItemOptionalParams) => Promise<VoiceAudioItem>;
+    getGeneratedAudioItem: (agentName: string, conversationId: string, itemId: string, options?: VoiceAgentsConversationsGetGeneratedAudioItemOptionalParams) => Promise<VoiceGeneratedAudioItem>;
+    getItem: (agentName: string, conversationId: string, itemId: string, options?: VoiceAgentsConversationsGetItemOptionalParams) => Promise<RealtimeConversationItemUnion>;
+    getResponse: (agentName: string, conversationId: string, responseId: string, options?: VoiceAgentsConversationsGetResponseOptionalParams) => Promise<VoiceResponse>;
+    list: (agentName: string, options?: VoiceAgentsConversationsListOptionalParams) => PagedAsyncIterableIterator<VoiceConversation>;
+    listItems: (agentName: string, conversationId: string, options?: VoiceAgentsConversationsListItemsOptionalParams) => PagedAsyncIterableIterator<RealtimeConversationItemUnion>;
+    listResponseItems: (agentName: string, conversationId: string, responseId: string, options?: VoiceAgentsConversationsListResponseItemsOptionalParams) => PagedAsyncIterableIterator<RealtimeConversationItemUnion>;
+    listResponses: (agentName: string, conversationId: string, options?: VoiceAgentsConversationsListResponsesOptionalParams) => PagedAsyncIterableIterator<VoiceResponse>;
+}
+
+// @public
+export interface VoiceAgentSemanticVadTurnDetection extends VoiceAgentTurnDetectionConfig {
+    create_response?: boolean;
+    eagerness?: "low" | "medium" | "high" | "auto";
+    interrupt_response?: boolean;
+    type: "semantic_vad";
+}
+
+// @public
+export interface VoiceAgentSendDtmfSystemTool extends VoiceAgentSystemTool {
+    name: "send_dtmf";
+}
+
+// @public
+export interface VoiceAgentSendItemOptions extends VoiceAgentEventOptions {
+    createResponse?: boolean;
+}
+
+// @public
+export interface VoiceAgentSendOptions extends OperationOptions {
+}
+
+// @public
+export interface VoiceAgentSendSmsSystemTool extends VoiceAgentSystemTool {
+    name: "send_sms";
+}
+
+// @public
+export interface VoiceAgentSendTextOptions extends VoiceAgentSendItemOptions {
+    previousItemId?: string;
+}
+
+// @public
+export interface VoiceAgentSendToolOutputOptions extends VoiceAgentSendItemOptions {
+}
+
+// @public
+export type VoiceAgentServerEvent = RealtimeServerEventConversationItemAdded | RealtimeServerEventConversationItemCreated | RealtimeServerEventConversationItemDeleted | RealtimeServerEventConversationItemDone | RealtimeServerEventConversationItemInputAudioTranscriptionCompleted | RealtimeServerEventConversationItemInputAudioTranscriptionDelta | RealtimeServerEventConversationItemInputAudioTranscriptionFailed | RealtimeServerEventConversationItemInputAudioTranscriptionSegment | RealtimeServerEventConversationItemRetrieved | RealtimeServerEventConversationItemTruncated | RealtimeServerEventInputAudioBufferCleared | RealtimeServerEventInputAudioBufferCommitted | RealtimeServerEventInputAudioBufferSpeechStarted | RealtimeServerEventInputAudioBufferSpeechStopped | RealtimeServerEventInputAudioBufferTimeoutTriggered | RealtimeServerEventMCPListToolsCompleted | RealtimeServerEventMCPListToolsFailed | RealtimeServerEventMCPListToolsInProgress | RealtimeServerEventOutputAudioBufferCleared | RealtimeServerEventRateLimitsUpdated | RealtimeServerEventResponseAudioDelta | RealtimeServerEventResponseAudioDone | RealtimeServerEventResponseAudioTranscriptDelta | RealtimeServerEventResponseAudioTranscriptDone | RealtimeServerEventResponseContentPartAdded | RealtimeServerEventResponseContentPartDone | RealtimeServerEventResponseCreated | RealtimeServerEventResponseDone | RealtimeServerEventResponseFunctionCallArgumentsDelta | RealtimeServerEventResponseFunctionCallArgumentsDone | VoiceAgentServerEventSystemToolArgumentsDelta | VoiceAgentServerEventSystemToolArgumentsDone | VoiceAgentServerEventInputCollectionStatus | RealtimeServerEventResponseMCPCallArgumentsDelta | RealtimeServerEventResponseMCPCallArgumentsDone | RealtimeServerEventResponseMCPCallCompleted | RealtimeServerEventResponseMCPCallFailed | RealtimeServerEventResponseMCPCallInProgress | RealtimeServerEventResponseOutputItemAdded | RealtimeServerEventResponseOutputItemDone | RealtimeServerEventResponseTextDelta | RealtimeServerEventResponseTextDone | RealtimeServerEventSessionCreated | VoiceAgentServerEventSessionSubagentStarted | VoiceAgentServerEventSessionSubagentCompleted | VoiceAgentServerEventSessionSubagentAborted | RealtimeServerEventSessionUpdated | RealtimeServerEventError | VoiceAgentServerEventWarning | VoiceAgentServerEventSessionAvatarConnecting | VoiceAgentServerEventRtcCallSdpCreated | VoiceAgentServerEventRtcCallError | VoiceAgentServerEventSessionAvatarSwitchToSpeaking | VoiceAgentServerEventSessionAvatarSwitchToIdle | VoiceAgentServerEventResponseAudioTimestampDelta | VoiceAgentServerEventResponseAudioTimestampDone | VoiceAgentServerEventResponseAnimationBlendshapesDelta | VoiceAgentServerEventResponseAnimationBlendshapesDone | VoiceAgentServerEventResponseAnimationVisemeDelta | VoiceAgentServerEventResponseAnimationVisemeDone | VoiceAgentServerEventResponseVideoDelta | VoiceAgentServerEventSessionHandoffStarted | VoiceAgentServerEventSessionHandoffCompleted | VoiceAgentServerEventSessionHandoffAborted;
+
+// @public
+export interface VoiceAgentServerEventInputCollectionStatus extends RealtimeServerEvent {
+    call_id: string;
+    channel?: VoiceAgentInputCollectionChannel;
+    collection_id?: string;
+    event_id?: string;
+    output_ref?: string;
+    request_id?: string;
+    status: VoiceAgentInputCollectionStatus;
+    type: "input_collection.status";
+    value?: string;
+}
+
+// @public
+export interface VoiceAgentServerEventResponseAnimationBlendshapesDelta extends RealtimeServerEvent {
+    content_index: number;
+    event_id: string;
+    frame_index: number;
+    frames: number[][];
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    type: "response.animation_blendshapes.delta";
+}
+
+// @public
+export interface VoiceAgentServerEventResponseAnimationBlendshapesDone extends RealtimeServerEvent {
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    type: "response.animation_blendshapes.done";
+}
+
+// @public
+export interface VoiceAgentServerEventResponseAnimationVisemeDelta extends RealtimeServerEvent {
+    audio_offset_ms: number;
+    content_index: number;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    type: "response.animation_viseme.delta";
+    viseme_id: number;
+}
+
+// @public
+export interface VoiceAgentServerEventResponseAnimationVisemeDone extends RealtimeServerEvent {
+    content_index: number;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    type: "response.animation_viseme.done";
+}
+
+// @public
+export interface VoiceAgentServerEventResponseAudioTimestampDelta extends RealtimeServerEvent {
+    audio_duration_ms: number;
+    audio_offset_ms: number;
+    content_index: number;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    text: string;
+    timestamp_type: "word";
+    type: "response.audio_timestamp.delta";
+}
+
+// @public
+export interface VoiceAgentServerEventResponseAudioTimestampDone extends RealtimeServerEvent {
+    content_index: number;
+    event_id: string;
+    item_id: string;
+    output_index: number;
+    response_id: string;
+    type: "response.audio_timestamp.done";
+}
+
+// @public
+export interface VoiceAgentServerEventResponseVideoDelta extends RealtimeServerEvent {
+    codec: string;
+    delta: string;
+    event_id: string;
+    output_index: number;
+    type: "response.video.delta";
+}
+
+// @public
+export interface VoiceAgentServerEventRtcCallError extends RealtimeServerEvent {
+    error: VoiceAgentRtcCallErrorDetails;
+    event_id?: string;
+    operation?: string;
+    rtc_call_id?: string;
+    type: "rtc.call.error";
+}
+
+// @public
+export interface VoiceAgentServerEventRtcCallSdpCreated extends RealtimeServerEvent {
+    event_id: string;
+    rtc_call_id: string;
+    sdp_answer: string;
+    type: "rtc.call.sdp.created";
+}
+
+// @public
+export interface VoiceAgentServerEventSessionAvatarConnecting extends RealtimeServerEvent {
+    event_id: string;
+    server_sdp: string;
+    type: "session.avatar.connecting";
+}
+
+// @public
+export interface VoiceAgentServerEventSessionAvatarSwitchToIdle extends RealtimeServerEvent {
+    event_id: string;
+    turn_id?: string;
+    type: "session.avatar.switch_to_idle";
+}
+
+// @public
+export interface VoiceAgentServerEventSessionAvatarSwitchToSpeaking extends RealtimeServerEvent {
+    event_id: string;
+    turn_id?: string;
+    type: "session.avatar.switch_to_speaking";
+}
+
+// @public
+export interface VoiceAgentServerEventSessionHandoffAborted extends RealtimeServerEvent {
+    edge_id: string;
+    error?: RealtimeServerEventErrorError;
+    event_id: string;
+    from_model: string;
+    from_node_id: string;
+    handoff_id: string;
+    node_generation: number;
+    reason: VoiceAgentHandoffAbortReason;
+    to_model: string;
+    to_node_id: string;
+    tool_call_id: string;
+    type: "session.handoff.aborted";
+}
+
+// @public
+export interface VoiceAgentServerEventSessionHandoffCompleted extends RealtimeServerEvent {
+    duration_ms: number;
+    edge_id: string;
+    event_id: string;
+    from_model: string;
+    from_node_id: string;
+    handoff_id: string;
+    node_generation: number;
+    prepare_duration_ms: number;
+    to_model: string;
+    to_node_id: string;
+    tool_call_id: string;
+    type: "session.handoff.completed";
+}
+
+// @public
+export interface VoiceAgentServerEventSessionHandoffStarted extends RealtimeServerEvent {
+    edge_id: string;
+    event_id: string;
+    from_model: string;
+    from_node_id: string;
+    handoff_id: string;
+    node_generation: number;
+    to_model: string;
+    to_node_id: string;
+    tool_call_id: string;
+    type: "session.handoff.started";
+}
+
+// @public
+export interface VoiceAgentServerEventSessionSubagentAborted extends RealtimeServerEvent {
+    call_id: string;
+    consultation_id: string;
+    event_id: string;
+    reason: VoiceAgentSubagentAbortReason;
+    subagent_name: string;
+    type: "session.subagent.aborted";
+}
+
+// @public
+export interface VoiceAgentServerEventSessionSubagentCompleted extends RealtimeServerEvent {
+    call_id: string;
+    consultation_id: string;
+    event_id: string;
+    subagent_name: string;
+    type: "session.subagent.completed";
+}
+
+// @public
+export interface VoiceAgentServerEventSessionSubagentStarted extends RealtimeServerEvent {
+    call_id: string;
+    consultation_id: string;
+    event_id: string;
+    subagent_name: string;
+    type: "session.subagent.started";
+}
+
+// @public
+export interface VoiceAgentServerEventSystemToolArgumentsDelta extends RealtimeServerEvent {
+    call_id: string;
+    delta: string;
+    event_id: string;
+    item_id: string;
+    obfuscation?: string;
+    output_index: number;
+    response_id: string;
+    type: "response.system_tool_arguments.delta";
+}
+
+// @public
+export interface VoiceAgentServerEventSystemToolArgumentsDone extends RealtimeServerEvent {
+    arguments: string;
+    call_id: string;
+    event_id: string;
+    item_id: string;
+    name: VoiceAgentSystemToolName;
+    output_index: number;
+    response_id: string;
+    type: "response.system_tool_arguments.done";
+}
+
+// @public
+export type VoiceAgentServerEventTypeExtension = "warning" | "session.subagent.started" | "session.subagent.completed" | "session.subagent.aborted" | "session.avatar.connecting" | "session.avatar.switch_to_speaking" | "session.avatar.switch_to_idle" | "rtc.call.sdp.created" | "rtc.call.error" | "response.audio_timestamp.delta" | "response.audio_timestamp.done" | "response.animation_blendshapes.delta" | "response.animation_blendshapes.done" | "response.animation_viseme.delta" | "response.animation_viseme.done" | "response.video.delta" | "response.system_tool_arguments.delta" | "response.system_tool_arguments.done" | "input_collection.status" | "session.handoff.started" | "session.handoff.completed" | "session.handoff.aborted";
+
+// @public
+export interface VoiceAgentServerEventWarning extends RealtimeServerEvent {
+    event_id: string;
+    type: "warning";
+    warning: VoiceAgentServerEventWarningDetails;
+}
+
+// @public
+export interface VoiceAgentServerEventWarningDetails {
+    code?: string;
+    message: string;
+    param?: string;
+}
+
+// @public
+export interface VoiceAgentServerVadTurnDetection extends VoiceAgentTurnDetectionConfig {
+    create_response?: boolean;
+    end_of_utterance_detection?: VoiceAgentEndOfUtteranceDetection;
+    idle_timeout_ms?: number;
+    interrupt_response?: boolean;
+    prefix_padding_ms?: number;
+    silence_duration_ms?: number;
+    speech_duration_ms?: number;
+    threshold?: number;
+    type: "server_vad";
+}
+
+// @public
+export interface VoiceAgentSessionAvatarConfig extends VoiceAgentAvatarConfig {
+    ice_servers?: VoiceAgentAvatarIceServer[];
+}
+
+// @public
+export type VoiceAgentSessionIncludeOption = "item.input_audio_transcription.logprobs" | "item.input_audio_transcription.phrases" | "file_search_call.results";
+
+// @public
+export type VoiceAgentSessionResponse = VoiceAgentSessionResponseConfig;
+
+// @public
+export interface VoiceAgentSessionResponseConfig {
+    animation?: VoiceAgentAnimationConfig;
+    audio?: VoiceAgentAudioConfig;
+    avatar?: VoiceAgentSessionAvatarConfig;
+    expires_at?: Date;
+    greeting?: VoiceAgentGreetingConfigUnion;
+    handoff?: VoiceAgentHandoffState;
+    id: string;
+    include?: VoiceAgentSessionIncludeOption[];
+    instructions?: string;
+    interim_response?: VoiceAgentInterimResponseConfigUnion;
+    max_output_tokens?: VoiceAgentMaxOutputTokens;
+    metadata?: Record<string, string>;
+    model: string;
+    object: "realtime.session";
+    output_modalities?: VoiceOutputModality[];
+    parallel_tool_calls?: boolean;
+    reasoning?: RealtimeReasoning;
+    temperature?: number;
+    tool_choice?: VoiceAgentToolChoice;
+    tools?: VoiceAgentToolUnion[];
+    type: "realtime";
+}
+
+// @public
+export type VoiceAgentSessionUpdate = VoiceAgentSessionUpdateConfig;
+
+// @public
+export interface VoiceAgentSessionUpdateConfig {
+    animation?: VoiceAgentAnimationConfig;
+    audio?: VoiceAgentAudioConfig;
+    avatar?: VoiceAgentSessionAvatarConfig;
+    greeting?: VoiceAgentGreetingConfigUnion;
+    include?: VoiceAgentSessionIncludeOption[];
+    instructions?: string;
+    interim_response?: VoiceAgentInterimResponseConfigUnion;
+    max_output_tokens?: VoiceAgentMaxOutputTokens;
+    metadata?: Record<string, string>;
+    output_modalities?: VoiceOutputModality[];
+    parallel_tool_calls?: boolean;
+    reasoning?: RealtimeReasoning;
+    temperature?: number;
+    tool_choice?: VoiceAgentToolChoice;
+    tools?: VoiceAgentToolUnion[];
+    type: "realtime";
+}
+
+// @public
+export interface VoiceAgentSessionUpdateOptions extends VoiceAgentEventOptions {
+}
+
+// @public
+export interface VoiceAgentsOperations {
+    conversations: VoiceAgentsConversationsOperations;
+    realtime: VoiceAgentRealtimeClient;
+    telephony: VoiceAgentsTelephonyOperations;
+}
+
+// @public
+export interface VoiceAgentSoundscapeConfig {
+    background?: VoiceAgentSoundscapeTrackConfig;
+    closing?: VoiceAgentSoundscapeTrackConfig;
+    opening?: VoiceAgentSoundscapeTrackConfig;
+    transfer?: VoiceAgentSoundscapeTrackConfig;
+    working?: VoiceAgentSoundscapeWorkingTrackConfig;
+}
+
+// @public
+export type VoiceAgentSoundscapeSound = "office" | "call_center" | "busy_street" | "people_talking" | "street_and_metro_station" | "ding1" | "ding2";
+
+// @public
+export interface VoiceAgentSoundscapeSourceConfig {
+    name: VoiceAgentSoundscapeSound;
+    type: "built_in";
+}
+
+// @public
+export interface VoiceAgentSoundscapeTrackConfig {
+    gain?: number;
+    source: VoiceAgentSoundscapeSourceConfig;
+}
+
+// @public
+export interface VoiceAgentSoundscapeWorkingTrackConfig {
+    delay_ms?: number;
+    gain?: number;
+    source: VoiceAgentSoundscapeSourceConfig;
+}
+
+// @public
+export interface VoiceAgentStaticInterimResponseConfig extends VoiceAgentInterimResponseConfig {
+    texts?: string[];
+    type: "static_interim_response";
+}
+
+// @public
+export interface VoiceAgentsTelephonyCancelCallJobOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentsTelephonyCreateBindingOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+    repeatabilityFirstSent?: Date;
+    repeatabilityRequestId?: string;
+}
+
+// @public
+export interface VoiceAgentsTelephonyCreateCallJobOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentsTelephonyDeleteBindingOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentsTelephonyDeleteCallJobOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentsTelephonyEndCallOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentsTelephonyGetBindingOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentsTelephonyGetCallJobOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentsTelephonyGetCallOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentsTelephonyGetTransferTargetsOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentsTelephonyListBindingsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    foundryFeatures?: "VoiceAgents=V1Preview";
+    limit?: number;
+    order?: PageOrder;
+    provider?: TelephonyProvider;
+}
+
+// @public
+export interface VoiceAgentsTelephonyListCallJobsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    campaignName?: string;
+    limit?: number;
+    order?: PageOrder;
+    status?: TelephonyCallJobStatus;
+}
+
+// @public
+export interface VoiceAgentsTelephonyListCallsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    foundryFeatures?: "VoiceAgents=V1Preview";
+    limit?: number;
+    order?: PageOrder;
+    provider?: TelephonyProvider;
+    startedAfterTime?: Date;
+    startedBeforeTime?: Date;
+    status?: TelephonyCallStatus;
+}
+
+// @public
+export interface VoiceAgentsTelephonyOperations {
+    cancelCallJob: (agentName: string, callJobId: string, ifMatch: string, options?: VoiceAgentsTelephonyCancelCallJobOptionalParams) => Promise<TelephonyCallJob>;
+    createBinding: (agentName: string, binding: TelephonyBindingCreateUnion, options?: VoiceAgentsTelephonyCreateBindingOptionalParams) => Promise<TelephonyBindingUnion>;
+    createCallJob: (agentName: string, idempotencyKey: string, job: TelephonyCallJobCreate, options?: VoiceAgentsTelephonyCreateCallJobOptionalParams) => Promise<TelephonyCallJob>;
+    deleteBinding: (agentName: string, bindingId: string, ifMatch: string, options?: VoiceAgentsTelephonyDeleteBindingOptionalParams) => Promise<void>;
+    deleteCallJob: (agentName: string, callJobId: string, options?: VoiceAgentsTelephonyDeleteCallJobOptionalParams) => Promise<void>;
+    endCall: (agentName: string, callId: string, options?: VoiceAgentsTelephonyEndCallOptionalParams) => Promise<TelephonyCallRecord>;
+    getBinding: (agentName: string, bindingId: string, options?: VoiceAgentsTelephonyGetBindingOptionalParams) => Promise<TelephonyBindingUnion>;
+    getCall: (agentName: string, callId: string, options?: VoiceAgentsTelephonyGetCallOptionalParams) => Promise<TelephonyCallRecord>;
+    getCallJob: (agentName: string, callJobId: string, options?: VoiceAgentsTelephonyGetCallJobOptionalParams) => Promise<TelephonyCallJob>;
+    getTransferTargets: (agentName: string, options?: VoiceAgentsTelephonyGetTransferTargetsOptionalParams) => Promise<TelephonyTransferTargets>;
+    listBindings: (agentName: string, options?: VoiceAgentsTelephonyListBindingsOptionalParams) => PagedAsyncIterableIterator<TelephonyBindingListItemUnion>;
+    listCallJobs: (agentName: string, options?: VoiceAgentsTelephonyListCallJobsOptionalParams) => PagedAsyncIterableIterator<TelephonyCallJob>;
+    listCalls: (agentName: string, options?: VoiceAgentsTelephonyListCallsOptionalParams) => PagedAsyncIterableIterator<TelephonyCallSummary>;
+    replaceTransferTargets: (agentName: string, ifMatch: string, transferTargets: TelephonyTransferTarget[], options?: VoiceAgentsTelephonyReplaceTransferTargetsOptionalParams) => Promise<TelephonyTransferTargets>;
+    transferCall: (agentName: string, callId: string, target: string, options?: VoiceAgentsTelephonyTransferCallOptionalParams) => Promise<TelephonyCallRecord>;
+    updateBinding: (agentName: string, bindingId: string, ifMatch: string, body: UpdateTelephonyBindingRequest, options?: VoiceAgentsTelephonyUpdateBindingOptionalParams) => Promise<TelephonyBindingUnion>;
+}
+
+// @public
+export interface VoiceAgentsTelephonyReplaceTransferTargetsOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentsTelephonyTransferCallOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentsTelephonyUpdateBindingOptionalParams extends OperationOptions {
+    foundryFeatures?: "VoiceAgents=V1Preview";
+}
+
+// @public
+export interface VoiceAgentSubagent {
+    agent_capabilities: string;
+    agent_name: string;
+    agent_version?: string;
+    invoke_timeout_seconds?: number;
+    response_policy?: VoiceAgentSubagentResponsePolicy;
+}
+
+// @public
+export type VoiceAgentSubagentAbortReason = "unknown_target" | "timeout" | "cancelled" | "stopped_by_user" | "superseded" | "failed";
+
+// @public
+export interface VoiceAgentSubagentConfig {
+    subagentType: VoiceAgentSubagentType;
+}
+
+// @public
+export type VoiceAgentSubagentConfigUnion = VoiceAgentDelegateSubagentConfig | VoiceAgentInlineSubagentConfig | VoiceAgentSubagentConfig;
+
+// @public
+export interface VoiceAgentSubagentResponsePolicy {
+    ack_instructions?: string;
+    enable_delta_progress?: boolean;
+    gap_filling_instructions?: string;
+    gap_filling_interval?: number;
+    immediate_ack?: boolean;
+    progress_instructions?: string;
+    progress_update_interval?: number;
+}
+
+// @public
+export type VoiceAgentSubagentType = "delegate" | "inline";
+
+// @public
+export type VoiceAgentSubProtocol = "realtime" | "live";
+
+// @public
+export interface VoiceAgentSystemTool extends VoiceAgentTool {
+    description?: string;
+    name: VoiceAgentSystemToolName;
+    timeout_seconds?: number;
+    type: "system";
+}
+
+// @public
+export interface VoiceAgentSystemToolItem extends RealtimeConversationItem {
+    arguments: string;
+    call_id: string;
+    readonly created_at?: Date;
+    id?: string;
+    name: VoiceAgentSystemToolName;
+    object?: "realtime.item";
+    readonly response_id?: string;
+    status: VoiceAgentSystemToolItemStatus;
+    type: "system_tool";
+}
+
+// @public
+export type VoiceAgentSystemToolItemStatus = "in_progress" | "completed" | "incomplete";
+
+// @public
+export type VoiceAgentSystemToolName = "end_conversation" | "language_detection" | "digit_recognition" | "transfer" | "collect_sms" | "collect_dtmf" | "send_dtmf" | "send_sms";
+
+// @public
+export type VoiceAgentSystemToolUnion = VoiceAgentEndConversationSystemTool | VoiceAgentLanguageDetectionSystemTool | VoiceAgentDigitRecognitionSystemTool | VoiceAgentCollectSmsSystemTool | VoiceAgentCollectDtmfSystemTool | VoiceAgentTransferSystemTool | VoiceAgentSendDtmfSystemTool | VoiceAgentSendSmsSystemTool | VoiceAgentSystemTool;
+
+// @public
+export interface VoiceAgentTemplateGreetingConfig extends VoiceAgentGreetingConfig {
+    text: string;
+    type: "template";
+}
+
+// @public
+export interface VoiceAgentTool {
+    type: VoiceAgentToolType;
+}
+
+// @public
+export interface VoiceAgentToolboxTool extends VoiceAgentTool {
+    response_scheduling?: VoiceAgentToolResponseScheduling;
+    toolbox_name: string;
+    toolbox_version: string;
+    type: "toolbox";
+}
+
+// @public
+export type VoiceAgentToolChoice = "none" | "auto" | "required" | ToolChoiceFunction | ToolChoiceMCP;
+
+// @public
+export type VoiceAgentToolResponseScheduling = "silent" | "when_idle" | "interrupt" | "skip_if_busy";
+
+// @public
+export type VoiceAgentToolType = "function" | "mcp" | "system" | "toolbox";
+
+// @public
+export type VoiceAgentToolUnion = VoiceAgentFunctionTool | VoiceAgentMcpTool | VoiceAgentSystemToolUnion | VoiceAgentToolboxTool | VoiceAgentTool;
+
+// @public
+export interface VoiceAgentTranscriptionPhrase {
+    confidence?: number;
+    duration_milliseconds: number;
+    locale?: string;
+    offset_milliseconds: number;
+    text: string;
+    words?: VoiceAgentTranscriptionWord[];
+}
+
+// @public
+export interface VoiceAgentTranscriptionWord {
+    duration_milliseconds: number;
+    offset_milliseconds: number;
+    text: string;
+}
+
+// @public
+export interface VoiceAgentTransferDestination {
+    type: VoiceAgentTransferDestinationType;
+    value: string;
+}
+
+// @public
+export type VoiceAgentTransferDestinationType = "phone_number" | "teams" | "sip";
+
+// @public
+export interface VoiceAgentTransferRouting {
+    ring_timeout_seconds?: number;
+    strategy: VoiceAgentTransferStrategy;
+}
+
+// @public
+export type VoiceAgentTransferStrategy = "sequential" | "random" | "parallel";
+
+// @public
+export interface VoiceAgentTransferSystemTool extends VoiceAgentSystemTool {
+    name: "transfer";
+    require_handoff?: boolean;
+    targets: VoiceAgentTransferTarget[];
+}
+
+// @public
+export interface VoiceAgentTransferTarget {
+    description?: string;
+    destinations: VoiceAgentTransferDestination[];
+    name: string;
+    routing: VoiceAgentTransferRouting;
+}
+
+// @public
+export type VoiceAgentTransport = "websocket" | "webrtc";
+
+// @public
+export interface VoiceAgentTurnDetectionConfig {
+    auto_truncate?: boolean;
+    type: VoiceAgentTurnDetectionType;
+}
+
+// @public
+export type VoiceAgentTurnDetectionConfigUnion = VoiceAgentServerVadTurnDetection | VoiceAgentAzureSemanticVadTurnDetection | VoiceAgentAzureSemanticVadEnTurnDetection | VoiceAgentAzureSemanticVadMultilingualTurnDetection | VoiceAgentSemanticVadTurnDetection | VoiceAgentTurnDetectionConfig;
+
+// @public
+export type VoiceAgentTurnDetectionType = "server_vad" | "semantic_vad" | "azure_semantic_vad" | "azure_semantic_vad_en" | "azure_semantic_vad_multilingual";
+
+// @public
+export interface VoiceAgentUnknownEvent {
+    eventType: string;
+    rawEvent: Record<string, unknown>;
+    type: "unknown";
+}
+
+// @public
+export interface VoiceAgentVoiceConfig {
+    custom_lexicon_url?: string;
+    custom_text_normalization_url?: string;
+    custom_voice_endpoint_id?: string;
+    personal_voice_model?: string;
+    pitch?: string;
+    prefer_locales?: string[];
+    speed?: number;
+    style?: string;
+    voice?: string;
+    voice_locale?: string;
+    voice_temperature?: number;
+    voice_type?: VoiceType;
+    volume?: string;
+}
+
+// @public
+export interface VoiceAgentWebSocketConnectOptions {
+    abortSignal?: AbortSignalLike;
+    connectionTimeoutInMs: number;
+    headers: Record<string, string>;
+    protocols: string[];
+    url: string;
+}
+
+// @public
+export interface VoiceAgentWebSocketFactory {
+    create(): VoiceAgentWebSocketTransport;
+}
+
+// @public
+export interface VoiceAgentWebSocketHandlers {
+    onClose: (code: number, reason: string, wasClean: boolean) => void;
+    onError: (error: Error) => void;
+    onMessage: (data: string | ArrayBuffer) => void;
+}
+
+// @public
+export type VoiceAgentWebSocketMessage = VoiceAgentClientEvent | VoiceAgentServerEvent;
+
+// @public
+export type VoiceAgentWebSocketSubprotocol = "realtime";
+
+// @public
+export interface VoiceAgentWebSocketTransport {
+    close(code: number, reason: string): Promise<void>;
+    connect(options: VoiceAgentWebSocketConnectOptions): Promise<void>;
+    send(data: string, abortSignal?: AbortSignalLike): Promise<void>;
+    setHandlers(handlers: VoiceAgentWebSocketHandlers): void;
+}
+
+// @public
+export type VoiceAudioCodec = "pcm16" | "pcmu" | "pcma";
+
+// @public
+export type VoiceAudioContainerFormat = "wav";
+
+// @public
+export interface VoiceAudioItem {
+    blob_uri?: string;
+    channels?: number;
+    codec?: VoiceAudioCodec;
+    conversation_id: string;
+    duration_ms?: number;
+    format?: VoiceAudioContainerFormat;
+    item_id: string;
+    role?: VoiceAudioRole;
+    sample_rate?: number;
+    start_offset_ms?: number;
+}
+
+// @public
+export type VoiceAudioRole = "user" | "agent";
+
+// @public
+export interface VoiceConversation {
+    completed_at?: Date;
+    created_at: Date;
+    id: string;
+    last_error?: ErrorModel;
+    metadata?: Record<string, string>;
+    object: "voice.conversation";
+    status: VoiceConversationStatus;
+    usage?: RealtimeResponseUsage;
+}
+
+// @public
+export interface VoiceConversationEngine {
+    type: VoiceConversationEngineType;
+}
+
+// @public
+export type VoiceConversationEngineType = "hosted_agent";
+
+// @public
+export type VoiceConversationEngineUnion = VoiceHostedAgentConversationEngine | VoiceConversationEngine;
+
+// @public
+export type VoiceConversationStatus = "in_progress" | "completed" | "failed";
+
+// @public
+export interface VoiceGeneratedAudioItem {
+    blob_uri?: string;
+    channels?: number;
+    codec?: VoiceAudioCodec;
+    conversation_id: string;
+    duration_ms?: number;
+    format?: VoiceAudioContainerFormat;
+    item_id: string;
+    role?: VoiceAudioRole;
+    sample_rate?: number;
+    start_offset_ms?: number;
+}
+
+// @public
+export interface VoiceHostedAgentConversationEngine extends VoiceConversationEngine {
+    additionalProperties?: Record<string, any>;
+    name: string;
+    type: "hosted_agent";
+    version?: string;
+}
+
+// @public
+export type VoiceModelType = "managed" | "self_deployed";
+
+// @public
+export type VoiceOutputModality = "text" | "audio" | "animation" | "avatar";
+
+// @public
+export interface VoiceRecording {
+    blob_uri?: string;
+    channel_layout: VoiceRecordingChannelLayout;
+    channels: number;
+    conversation_id: string;
+    duration_ms: number;
+    format: VoiceAudioContainerFormat;
+    sample_rate: number;
+}
+
+// @public
+export interface VoiceRecordingChannelLayout {
+    left: "user";
+    right: "agent";
+}
+
+// @public
+export interface VoiceResponse {
+    audio?: VoiceResponseAudio;
+    completed_at?: Date;
+    conversation_id?: string;
+    created_at?: Date;
+    id?: string;
+    max_output_tokens?: number | "inf";
+    metadata?: Metadata;
+    object?: "realtime.response";
+    output?: RealtimeConversationItemUnion[];
+    output_modalities?: ("text" | "audio")[];
+    status?: "completed" | "cancelled" | "failed" | "incomplete" | "in_progress";
+    status_details?: RealtimeResponseStatusDetails;
+    temperature?: number;
+    usage?: RealtimeResponseUsage;
+}
+
+// @public
+export interface VoiceResponseAudio {
+    output?: VoiceResponseAudioOutput;
+}
+
+// @public
+export interface VoiceResponseAudioOutput {
+    format?: RealtimeAudioFormatsUnion;
+    voice?: string;
+    voice_locale?: string;
+    voice_type?: VoiceType;
+}
+
+// @public
+export type VoiceType = "openai" | "azure-standard" | "azure-custom" | "azure-personal" | "avatar-voice-sync" | "azure-realtime-native";
+
+// @public
+export interface WebIQPreviewTool extends Tool {
+    project_connection_id: string;
+    require_approval?: MCPToolRequireApproval | string;
+    server_label?: string;
+    type: "web_iq_preview";
+}
+
+// @public
+export interface WebIQPreviewToolboxTool extends ToolboxTool {
+    project_connection_id: string;
+    require_approval?: MCPToolRequireApproval | string;
+    server_label?: string;
+    type: "web_iq_preview";
+}
+
+// @public
+export interface WebSearchApproximateLocation {
+    city?: string;
+    country?: string;
+    region?: string;
+    timezone?: string;
+    type?: "approximate";
+}
+
+// @public
+export interface WebSearchConfiguration {
+    instance_name: string;
+    project_connection_id: string;
+}
+
+// @public
+export interface WebSearchPreviewTool extends Tool {
+    search_content_types?: SearchContentType[];
+    search_context_size?: SearchContextSize;
+    type: "web_search_preview";
+    user_location?: ApproximateLocation;
+}
+
+// @public
+export interface WebSearchTool extends Tool {
+    custom_search_configuration?: WebSearchConfiguration;
+    description?: string;
+    external_web_access?: boolean;
+    filters?: WebSearchToolFilters;
+    name?: string;
+    search_context_size?: "low" | "medium" | "high";
+    tool_configs?: Record<string, ToolConfig>;
+    type: "web_search";
+    user_location?: WebSearchApproximateLocation;
+}
+
+// @public
+export interface WebSearchToolboxTool extends ToolboxTool {
+    custom_search_configuration?: WebSearchConfiguration;
+    external_web_access?: boolean;
+    filters?: WebSearchToolFilters;
+    search_context_size?: "low" | "medium" | "high";
+    type: "web_search";
+    user_location?: WebSearchApproximateLocation;
+}
+
+// @public
+export interface WebSearchToolFilters {
+    allowed_domains?: string[];
+}
+
+// @public
+export interface WeeklyRecurrenceSchedule extends RecurrenceSchedule {
+    daysOfWeek: DayOfWeek[];
+    type: "Weekly";
+}
+
+// @public
+export interface WorkflowAgentDefinition extends AgentDefinition {
+    kind: "workflow";
+    workflow?: string;
+}
+
+// @public
+export interface WorkIQPreviewTool extends Tool {
+    project_connection_id: string;
+    type: "work_iq_preview";
+}
+
+// @public
+export interface WorkIQPreviewToolboxTool extends ToolboxTool {
+    project_connection_id: string;
+    type: "work_iq_preview";
 }
 
 // (No @packageDocumentation comment for this package)

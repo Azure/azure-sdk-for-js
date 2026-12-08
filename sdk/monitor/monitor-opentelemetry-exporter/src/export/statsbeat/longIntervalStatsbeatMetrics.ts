@@ -14,7 +14,11 @@ import type { PeriodicExportingMetricReaderOptions } from "@opentelemetry/sdk-me
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import type { AzureMonitorExporterOptions } from "../../index.js";
 import * as ai from "../../utils/constants/applicationinsights.js";
-import { StatsbeatMetrics } from "./statsbeatMetrics.js";
+import {
+  type StatsbeatResource,
+  detectStatsbeatResource,
+  getStatsbeatConnectionString,
+} from "./statsbeatMetrics.js";
 import type {
   CommonStatsbeatProperties,
   AttachStatsbeatProperties,
@@ -28,7 +32,7 @@ import { getAttachType } from "../../utils/metricUtils.js";
  * Long Interval Statsbeat Metrics
  * @internal
  */
-export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
+export class LongIntervalStatsbeatMetrics {
   private static instance: LongIntervalStatsbeatMetrics | null = null;
   private statsCollectionLongInterval: number = 86400000; // 1 day
   // Custom dimensions
@@ -38,8 +42,8 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
   private version: string;
   private attach: string = getAttachType();
 
-  private commonProperties: CommonStatsbeatProperties;
-  private attachProperties: AttachStatsbeatProperties;
+  private commonProperties?: CommonStatsbeatProperties;
+  private attachProperties?: AttachStatsbeatProperties;
 
   private feature: number = 0;
   private instrumentation: number = 0;
@@ -48,6 +52,8 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
   private longIntervalAzureExporter: AzureMonitorStatsbeatExporter;
   private longIntervalMetricReader: PeriodicExportingMetricReader;
   private longIntervalStatsbeatMeter: Meter;
+  private initialExportTimer: NodeJS.Timeout | undefined;
+  private initialExportPromise: Promise<void> | undefined;
 
   // Network Attributes
   private connectionString: string;
@@ -58,9 +64,8 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
 
   public isInitialized: boolean = false;
 
-  constructor(options: StatsbeatOptions) {
-    super();
-    this.connectionString = super.getConnectionString(options.endpointUrl);
+  constructor(options: StatsbeatOptions, resource = detectStatsbeatResource()) {
+    this.connectionString = getStatsbeatConnectionString(options.endpointUrl);
     const exporterConfig: AzureMonitorExporterOptions = {
       connectionString: this.connectionString,
       disableOfflineStorage: options.disableOfflineStorage,
@@ -99,26 +104,25 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
       StatsbeatCounter.ATTACH,
     );
     this.isInitialized = true;
-    this.initialize();
-
-    this.commonProperties = {
-      os: this.os,
-      rp: this.resourceProvider,
-      cikey: this.cikey,
-      runtimeVersion: this.runtimeVersion,
-      language: this.language,
-      version: this.version,
-      attach: this.attach,
-    };
-
-    this.attachProperties = {
-      rpId: this.resourceIdentifier,
-    };
+    this.initialize(resource);
   }
 
-  private async initialize(): Promise<void> {
+  private async initialize(resource: Promise<StatsbeatResource>): Promise<void> {
     try {
-      await this.getResourceProvider();
+      const { resourceProvider, os, resourceIdentifier } = await resource;
+      if (!this.isInitialized) {
+        return;
+      }
+      this.commonProperties = {
+        os,
+        rp: resourceProvider,
+        cikey: this.cikey,
+        runtimeVersion: this.runtimeVersion,
+        language: this.language,
+        version: this.version,
+        attach: this.attach,
+      };
+      this.attachProperties = { rpId: resourceIdentifier };
 
       // Add long interval observable callbacks
       this.attachStatsbeatGauge.addCallback(this.attachCallback.bind(this));
@@ -128,27 +132,16 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
       );
 
       // Export Feature/Attach Statsbeat once upon app initialization after 15 second delay
-      setTimeout(async () => {
-        try {
-          const collectionResult = await this.longIntervalMetricReader.collect();
-          if (collectionResult) {
-            this.longIntervalAzureExporter.export(
-              collectionResult.resourceMetrics,
-              (result: ExportResult) => {
-                if (result.code !== ExportResultCode.SUCCESS) {
-                  diag.debug(
-                    `LongIntervalStatsbeat: metrics export failed (error ${result.error})`,
-                  );
-                }
-              },
-            );
-          } else {
-            diag.debug("LongIntervalStatsbeat: No metrics collected");
+      this.initialExportTimer = setTimeout(() => {
+        this.initialExportTimer = undefined;
+        const initialExportPromise = this.exportInitialStatsbeat().finally(() => {
+          if (this.initialExportPromise === initialExportPromise) {
+            this.initialExportPromise = undefined;
           }
-        } catch (error) {
-          diag.debug(`LongIntervalStatsbeat: Error collecting metrics: ${error}`);
-        }
+        });
+        this.initialExportPromise = initialExportPromise;
       }, 15000); // 15 seconds
+      this.initialExportTimer.unref();
     } catch (error) {
       diag.debug("Call to get the resource provider failed.");
     }
@@ -197,16 +190,66 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
     observableResult.observe(1, attributes);
   }
 
-  public shutdown(): Promise<void> {
-    return this.longIntervalStatsbeatMeterProvider.shutdown();
+  private async exportInitialStatsbeat(): Promise<void> {
+    if (!this.isInitialized) {
+      return;
+    }
+    try {
+      const collectionResult = await this.longIntervalMetricReader.collect();
+      if (!this.isInitialized) {
+        return;
+      }
+      if (collectionResult) {
+        await this.longIntervalAzureExporter.export(
+          collectionResult.resourceMetrics,
+          (result: ExportResult) => {
+            if (result.code !== ExportResultCode.SUCCESS) {
+              diag.debug(`LongIntervalStatsbeat: metrics export failed (error ${result.error})`);
+            }
+          },
+        );
+      } else {
+        diag.debug("LongIntervalStatsbeat: No metrics collected");
+      }
+    } catch (error) {
+      diag.debug(`LongIntervalStatsbeat: Error collecting metrics: ${error}`);
+    }
   }
+
+  public async shutdown(): Promise<void> {
+    this.isInitialized = false;
+    if (this.initialExportTimer) {
+      clearTimeout(this.initialExportTimer);
+      this.initialExportTimer = undefined;
+    }
+    if (LongIntervalStatsbeatMetrics.instance === this) {
+      LongIntervalStatsbeatMetrics.instance = null;
+    }
+    await this.initialExportPromise;
+    await this.longIntervalStatsbeatMeterProvider.shutdown();
+  }
+
+  /**
+   * Apply an accepted ingestion redirect without replacing the periodic metric reader.
+   * @internal
+   */
+  public async updateEndpoint(endpointUrl: string): Promise<void> {
+    const connectionString = getStatsbeatConnectionString(endpointUrl);
+    await this.longIntervalAzureExporter.updateConnectionString(connectionString, () => {
+      this.connectionString = connectionString;
+    });
+  }
+
   /**
    * Singleton LongIntervalStatsbeatMetrics instance.
    * @internal
    */
-  public static getInstance(options: StatsbeatOptions): LongIntervalStatsbeatMetrics {
+  public static getInstance(
+    options: StatsbeatOptions,
+    resource?: Promise<StatsbeatResource>,
+  ): LongIntervalStatsbeatMetrics {
     if (!LongIntervalStatsbeatMetrics.instance) {
-      LongIntervalStatsbeatMetrics.instance = new LongIntervalStatsbeatMetrics(options);
+      LongIntervalStatsbeatMetrics.instance = new LongIntervalStatsbeatMetrics(options, resource);
     }
     return LongIntervalStatsbeatMetrics.instance;
   }

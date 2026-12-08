@@ -5,12 +5,12 @@ import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
 import { DefaultAzureCredential } from "@azure/identity";
 
 /**
- * This sample demonstrates how to check if mongo cluster name is available for use.
+ * This sample demonstrates how to check if DocumentDB cluster name is available for use.
  *
- * @summary check if mongo cluster name is available for use.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_NameAvailability.json
+ * @summary check if DocumentDB cluster name is available for use.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_NameAvailability.json
  */
-async function checksAndConfirmsTheMongoClusterNameIsAvailabilityForUse(): Promise<void> {
+async function checksAndConfirmsTheDocumentDBClusterNameIsAvailableForUse(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -22,12 +22,12 @@ async function checksAndConfirmsTheMongoClusterNameIsAvailabilityForUse(): Promi
 }
 
 /**
- * This sample demonstrates how to check if mongo cluster name is available for use.
+ * This sample demonstrates how to check if DocumentDB cluster name is available for use.
  *
- * @summary check if mongo cluster name is available for use.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_NameAvailability_AlreadyExists.json
+ * @summary check if DocumentDB cluster name is available for use.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_NameAvailability_AlreadyExists.json
  */
-async function checksAndReturnsThatTheMongoClusterNameIsAlreadyInUse(): Promise<void> {
+async function checksAndReturnsThatTheDocumentDBClusterNameIsAlreadyInUse(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -39,8 +39,8 @@ async function checksAndReturnsThatTheMongoClusterNameIsAlreadyInUse(): Promise<
 }
 
 async function main(): Promise<void> {
-  await checksAndConfirmsTheMongoClusterNameIsAvailabilityForUse();
-  await checksAndReturnsThatTheMongoClusterNameIsAlreadyInUse();
+  await checksAndConfirmsTheDocumentDBClusterNameIsAvailableForUse();
+  await checksAndReturnsThatTheDocumentDBClusterNameIsAlreadyInUse();
 }
 
 main().catch(console.error);

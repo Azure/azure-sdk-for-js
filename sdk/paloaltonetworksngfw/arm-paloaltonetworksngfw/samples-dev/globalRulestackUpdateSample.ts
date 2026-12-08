@@ -1,26 +1,22 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Update a GlobalRulestackResource
- *
- * @summary Update a GlobalRulestackResource
- * x-ms-original-file: specification/paloaltonetworks/resource-manager/PaloAltoNetworks.Cloudngfw/stable/2023-09-01/examples/GlobalRulestack_Update_MaximumSet_Gen.json
- */
-
-import type { GlobalRulestackResourceUpdate } from "@azure/arm-paloaltonetworksngfw";
 import { PaloAltoNetworksCloudngfw } from "@azure/arm-paloaltonetworksngfw";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to update a GlobalRulestackResource
+ *
+ * @summary update a GlobalRulestackResource
+ * x-ms-original-file: 2026-05-11-preview/GlobalRulestack_Update_MaximumSet_Gen.json
+ */
 async function globalRulestackUpdateMaximumSetGen(): Promise<void> {
-  const globalRulestackName = "praval";
-  const properties: GlobalRulestackResourceUpdate = {
+  const credential = new DefaultAzureCredential();
+  const client = new PaloAltoNetworksCloudngfw(credential);
+  const result = await client.globalRulestack.update("praval", {
     identity: {
       type: "None",
-      userAssignedIdentities: {
-        key16: { clientId: "aaaa", principalId: "aaaaaaaaaaaaaaa" },
-      },
+      userAssignedIdentities: { key16: { clientId: "aaaa", principalId: "aaaaaaaaaaaaaaa" } },
     },
     location: "eastus",
     properties: {
@@ -42,25 +38,20 @@ async function globalRulestackUpdateMaximumSetGen(): Promise<void> {
         vulnerabilityProfile: "default",
       },
     },
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new PaloAltoNetworksCloudngfw(credential);
-  const result = await client.globalRulestack.update(globalRulestackName, properties);
+  });
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Update a GlobalRulestackResource
+ * This sample demonstrates how to update a GlobalRulestackResource
  *
- * @summary Update a GlobalRulestackResource
- * x-ms-original-file: specification/paloaltonetworks/resource-manager/PaloAltoNetworks.Cloudngfw/stable/2023-09-01/examples/GlobalRulestack_Update_MinimumSet_Gen.json
+ * @summary update a GlobalRulestackResource
+ * x-ms-original-file: 2026-05-11-preview/GlobalRulestack_Update_MinimumSet_Gen.json
  */
 async function globalRulestackUpdateMinimumSetGen(): Promise<void> {
-  const globalRulestackName = "praval";
-  const properties: GlobalRulestackResourceUpdate = {};
   const credential = new DefaultAzureCredential();
   const client = new PaloAltoNetworksCloudngfw(credential);
-  const result = await client.globalRulestack.update(globalRulestackName, properties);
+  const result = await client.globalRulestack.update("praval", {});
   console.log(result);
 }
 

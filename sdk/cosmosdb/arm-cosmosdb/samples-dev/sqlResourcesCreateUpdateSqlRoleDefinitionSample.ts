@@ -1,29 +1,25 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Creates or updates an Azure Cosmos DB SQL Role Definition.
- *
- * @summary Creates or updates an Azure Cosmos DB SQL Role Definition.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBSqlRoleDefinitionCreateUpdate.json
- */
-
-import {
-  SqlRoleDefinitionCreateUpdateParameters,
-  CosmosDBManagementClient,
-} from "@azure/arm-cosmosdb";
+import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbSqlRoleDefinitionCreateUpdate(): Promise<void> {
-  const subscriptionId =
-    process.env["COSMOSDB_SUBSCRIPTION_ID"] || "mySubscriptionId";
-  const roleDefinitionId = "myRoleDefinitionId";
-  const resourceGroupName =
-    process.env["COSMOSDB_RESOURCE_GROUP"] || "myResourceGroupName";
-  const accountName = "myAccountName";
-  const createUpdateSqlRoleDefinitionParameters: SqlRoleDefinitionCreateUpdateParameters =
+/**
+ * This sample demonstrates how to creates or updates an Azure Cosmos DB SQL Role Definition.
+ *
+ * @summary creates or updates an Azure Cosmos DB SQL Role Definition.
+ * x-ms-original-file: 2026-07-15/CosmosDBSqlRoleDefinitionCreateUpdate.json
+ */
+async function cosmosDBSqlRoleDefinitionCreateUpdate(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
+  const client = new CosmosDBManagementClient(credential, subscriptionId);
+  const result = await client.sqlResources.createUpdateSqlRoleDefinition(
+    "myResourceGroupName",
+    "myAccountName",
+    "myRoleDefinitionId",
     {
+      roleName: "myRoleName",
       type: "CustomRole",
       assignableScopes: [
         "/subscriptions/mySubscriptionId/resourceGroups/myResourceGroupName/providers/Microsoft.DocumentDB/databaseAccounts/myAccountName/dbs/sales",
@@ -38,22 +34,13 @@ async function cosmosDbSqlRoleDefinitionCreateUpdate(): Promise<void> {
           notDataActions: [],
         },
       ],
-      roleName: "myRoleName",
-    };
-  const credential = new DefaultAzureCredential();
-  const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result =
-    await client.sqlResources.beginCreateUpdateSqlRoleDefinitionAndWait(
-      roleDefinitionId,
-      resourceGroupName,
-      accountName,
-      createUpdateSqlRoleDefinitionParameters,
-    );
+    },
+  );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbSqlRoleDefinitionCreateUpdate();
+  await cosmosDBSqlRoleDefinitionCreateUpdate();
 }
 
 main().catch(console.error);

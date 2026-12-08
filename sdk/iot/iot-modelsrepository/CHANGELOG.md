@@ -1,18 +1,24 @@
 # Release History
 
-## 1.0.0-beta.3 (Unreleased)
+## 1.0.0-beta.4 (Unreleased)
 
 ### Features Added
 
 ### Breaking Changes
 
-### Key Bugs Fixed
+### Bugs Fixed
 
-### Fixed
+- Fixed dependency resolution fallback so that a `RestError` is recognized even when the consuming application
+  resolves more than one copy of `@azure/core-rest-pipeline`. The check now uses the `isRestError` type guard
+  rather than an `instanceof` check, which compares constructor identity.
 
 ### Other Changes
 
-- Updated our `@azure/core-tracing` dependency to the latest version (1.0.0).
+## 1.0.0-beta.3 (2021-06-22)
+
+### Other Changes
+
+  - Other fixes
 
 ## 1.0.0-beta.2 (2021-05-28)
 

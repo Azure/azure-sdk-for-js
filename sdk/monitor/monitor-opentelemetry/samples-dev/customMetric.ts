@@ -2,44 +2,32 @@
 // Licensed under the MIT License.
 
 /**
- * @summary Demonstrates how to run generate custom metrics that will be sent to Azure Monitor
+ * @summary Demonstrates how to generate custom metrics that will be sent to Azure Monitor.
  */
 
-import { useAzureMonitor, AzureMonitorOpenTelemetryOptions } from "@azure/monitor-opentelemetry";
+import { useAzureMonitor, shutdownAzureMonitor } from "@azure/monitor-opentelemetry";
 import { metrics } from "@opentelemetry/api";
-
-// Load the .env file if it exists
 import "dotenv/config";
-const options: AzureMonitorOpenTelemetryOptions = {
-  azureMonitorExporterOptions: {
-    connectionString:
-      process.env["APPLICATIONINSIGHTS_CONNECTION_STRING"] || "<your connection string>",
-  },
-};
 
-useAzureMonitor(options);
+async function main(): Promise<void> {
+  const options = {
+    azureMonitorExporterOptions: {
+      connectionString:
+        process.env.APPLICATIONINSIGHTS_CONNECTION_STRING || "<your connection string>",
+    },
+  };
 
-const express = require("express");
-const app = express();
-const PORT = 8080;
+  useAzureMonitor(options);
 
-async function metricExport(): Promise<void> {
   const meter = metrics.getMeter("testMeter");
   const customCounter = meter.createCounter("TestCounter");
-  await customCounter.add(1);
-  await customCounter.add(2);
-  await customCounter.add(3);
+  customCounter.add(1);
+  customCounter.add(2);
+  customCounter.add(3);
+
+  console.log("Custom metrics sent to Azure Monitor");
+
+  await shutdownAzureMonitor();
 }
 
-async function setupRoutes(): Promise<void> {
-  await app.get("/", async (_req: any, res: any) => {
-    await metricExport().then(() => {
-      res.send("Metrics sent to Azure Monitor");
-    });
-  });
-}
-
-setupRoutes().then(() => {
-  app.listen(PORT);
-  console.log(`Listening on http://localhost:${PORT}`);
-});
+main().catch(console.error);

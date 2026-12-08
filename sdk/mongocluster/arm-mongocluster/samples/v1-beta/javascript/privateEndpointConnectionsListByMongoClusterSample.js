@@ -8,9 +8,9 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list existing private connections
  *
  * @summary list existing private connections
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_PrivateEndpointConnectionList.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PrivateEndpointConnectionList.json
  */
-async function listsThePrivateEndpointConnectionResourcesOnAMongoClusterResource() {
+async function listsThePrivateEndpointConnectionResourcesOnADocumentDBClusterResource() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -26,7 +26,7 @@ async function listsThePrivateEndpointConnectionResourcesOnAMongoClusterResource
 }
 
 async function main() {
-  await listsThePrivateEndpointConnectionResourcesOnAMongoClusterResource();
+  await listsThePrivateEndpointConnectionResourcesOnADocumentDBClusterResource();
 }
 
 main().catch(console.error);

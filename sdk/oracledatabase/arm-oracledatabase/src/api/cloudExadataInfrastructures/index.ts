@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 export {
+  configureExascale,
   addStorageCapacity,
   listByResourceGroup,
   $delete,
@@ -10,7 +11,8 @@ export {
   createOrUpdate,
   listBySubscription,
 } from "./operations.js";
-export {
+export type {
+  CloudExadataInfrastructuresConfigureExascaleOptionalParams,
   CloudExadataInfrastructuresAddStorageCapacityOptionalParams,
   CloudExadataInfrastructuresListByResourceGroupOptionalParams,
   CloudExadataInfrastructuresDeleteOptionalParams,

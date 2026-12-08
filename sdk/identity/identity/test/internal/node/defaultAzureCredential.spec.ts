@@ -1,30 +1,153 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
-import { DefaultAzureCredential } from "@azure/identity";
+import { AggregateAuthenticationError, DefaultAzureCredential } from "@azure/identity";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import * as createFunctionsDac from "$internal/credentials/defaultAzureCredentialFunctions.js";
+import type { PipelineRequest } from "@azure/core-rest-pipeline";
+import { createHttpHeaders } from "@azure/core-rest-pipeline";
+
+/**
+ * Uses the `prod` chain (keeping the IMDS probe) while clearing ambient credential variables,
+ * such as those set on CI agents, so Environment and Workload Identity credentials are unavailable.
+ */
+function stubProdChainEnvForImds(): void {
+  vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "prod");
+  for (const name of [
+    "AZURE_TENANT_ID",
+    "AZURE_CLIENT_ID",
+    "AZURE_CLIENT_SECRET",
+    "AZURE_CLIENT_CERTIFICATE_PATH",
+    "AZURE_USERNAME",
+    "AZURE_PASSWORD",
+    "AZURE_FEDERATED_TOKEN_FILE",
+  ]) {
+    vi.stubEnv(name, undefined);
+  }
+}
 
 describe("DefaultAzureCredential", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
     delete process.env.AZURE_TOKEN_CREDENTIALS;
+  });
+
+  it("should not throw if requiredEnvVars is an empty array", () => {
+    expect(() => new DefaultAzureCredential({ requiredEnvVars: [] })).not.toThrowError();
   });
 
   it("should create a DefaultAzureCredential instance", () => {
     const credential = new DefaultAzureCredential();
     expect(credential).toBeInstanceOf(DefaultAzureCredential);
   });
+
+  it("reports the malformed JSON token response status after a valid JSON IMDS probe response", async () => {
+    stubProdChainEnvForImds();
+    const sendRequest = vi.fn(async (request: PipelineRequest) => ({
+      request,
+      status: request.headers.has("Metadata") ? 502 : 400,
+      headers: createHttpHeaders({ "content-type": "application/json" }),
+      bodyAsText: request.headers.has("Metadata") ? "Invalid JSON" : "{}",
+    }));
+    const credential = new DefaultAzureCredential({
+      retryOptions: { maxRetries: 0 },
+      httpClient: { sendRequest },
+    });
+
+    const tokenPromise = credential.getToken("https://vault.azure.net/.default");
+    await expect(tokenPromise).rejects.toThrow(AggregateAuthenticationError);
+    await expect(tokenPromise).rejects.toThrow("ManagedIdentityCredential: Authentication failed");
+    await expect(tokenPromise).rejects.toThrow("Http status code: 502");
+    await expect(tokenPromise).rejects.not.toThrow("Http status code: 400");
+    expect(sendRequest).toHaveBeenCalledTimes(2);
+  });
+
+  it("treats a Docker Desktop unreachable response as unavailable", async () => {
+    stubProdChainEnvForImds();
+    const sendRequest = vi.fn(async (request: PipelineRequest) => ({
+      request,
+      status: 403,
+      headers: createHttpHeaders({ "content-type": "application/json" }),
+      bodyAsText: "A socket operation was attempted to an unreachable network",
+    }));
+    const credential = new DefaultAzureCredential({
+      retryOptions: { maxRetries: 0 },
+      httpClient: { sendRequest },
+    });
+
+    await expect(credential.getToken("https://vault.azure.net/.default")).rejects.toThrow(
+      "Attempted to use the IMDS endpoint, but it is not available.",
+    );
+    expect(sendRequest).toHaveBeenCalledTimes(1);
+  });
+
   it("should throw an error if AZURE_TOKEN_CREDENTIALS is set to an unsupported value", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "randomValue";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "randomValue");
     expect(() => new DefaultAzureCredential()).toThrowError(
       `Invalid value for AZURE_TOKEN_CREDENTIALS = randomValue. Valid values are 'prod' or 'dev' or any of these credentials - EnvironmentCredential, WorkloadIdentityCredential, ManagedIdentityCredential, VisualStudioCodeCredential, AzureCliCredential, AzurePowerShellCredential, AzureDeveloperCliCredential.`,
     );
   });
+
   it("should not throw an error if AZURE_TOKEN_CREDENTIALS is set to a supported value", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "prod";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "prod");
     expect(() => new DefaultAzureCredential()).not.toThrowError();
-    process.env.AZURE_TOKEN_CREDENTIALS = "dev";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "dev");
     expect(() => new DefaultAzureCredential()).not.toThrowError();
+  });
+
+  it("should throw if env var in requiredEnvVars is missing (single)", () => {
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", undefined);
+    expect(
+      () => new DefaultAzureCredential({ requiredEnvVars: "AZURE_TOKEN_CREDENTIALS" }),
+    ).toThrowError(
+      /Required environment variable 'AZURE_TOKEN_CREDENTIALS' for DefaultAzureCredential is not set or empty\./,
+    );
+  });
+
+  it("should not throw if env var in requiredEnvVars is present (single)", () => {
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "ManagedIdentityCredential");
+    expect(
+      () => new DefaultAzureCredential({ requiredEnvVars: "AZURE_TOKEN_CREDENTIALS" }),
+    ).not.toThrowError();
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", undefined);
+  });
+
+  it("should throw if any env vars in requiredEnvVars are missing (array)", () => {
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "ManagedIdentityCredential");
+    vi.stubEnv("AZURE_CLIENT_ID", undefined);
+    expect(
+      () =>
+        new DefaultAzureCredential({
+          requiredEnvVars: ["AZURE_TOKEN_CREDENTIALS", "AZURE_CLIENT_ID"],
+        }),
+    ).toThrowError(
+      /Required environment variable 'AZURE_CLIENT_ID' for DefaultAzureCredential is not set or empty\./,
+    );
+  });
+
+  it("should throw if multiple env vars in requiredEnvVars are missing (array)", () => {
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", undefined);
+    vi.stubEnv("AZURE_CLIENT_ID", "");
+    expect(
+      () =>
+        new DefaultAzureCredential({
+          requiredEnvVars: ["AZURE_TOKEN_CREDENTIALS", "AZURE_CLIENT_ID"],
+        }),
+    ).toThrowError(
+      /Required environment variables 'AZURE_TOKEN_CREDENTIALS, AZURE_CLIENT_ID' for DefaultAzureCredential are not set or empty\./,
+    );
+  });
+
+  it("should not throw if all env vars in requiredEnvVars are present (array)", () => {
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "ManagedIdentityCredential");
+    vi.stubEnv("AZURE_CLIENT_ID", "test-client-id");
+    expect(
+      () =>
+        new DefaultAzureCredential({
+          requiredEnvVars: ["AZURE_TOKEN_CREDENTIALS", "AZURE_CLIENT_ID"],
+        }),
+    ).not.toThrowError();
+    vi.unstubAllEnvs();
   });
 });
 
@@ -35,7 +158,7 @@ describe("create functions", () => {
   });
 
   it("calls only createEnvironmentCredential when AZURE_TOKEN_CREDENTIALS is 'EnvironmentCredential'", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "EnvironmentCredential";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "EnvironmentCredential");
     const { envSpy, miSpy, wiSpy, vscSpy, cliSpy, devCliSpy, psSpy } = createFunctionSpies();
 
     new DefaultAzureCredential();
@@ -50,9 +173,9 @@ describe("create functions", () => {
   });
 
   it("calls only createDefaultManagedIdentityCredential when AZURE_TOKEN_CREDENTIALS is 'ManagedIdentityCredential'", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "ManagedIdentityCredential";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "ManagedIdentityCredential");
     const { envSpy, miSpy, wiSpy, vscSpy, cliSpy, devCliSpy, psSpy } = createFunctionSpies();
-    new DefaultAzureCredential();
+    new DefaultAzureCredential({ managedIdentityClientId: "client-id" });
 
     expect(miSpy).toHaveBeenCalled();
     expect(envSpy).not.toHaveBeenCalled();
@@ -61,10 +184,31 @@ describe("create functions", () => {
     expect(cliSpy).not.toHaveBeenCalled();
     expect(devCliSpy).not.toHaveBeenCalled();
     expect(psSpy).not.toHaveBeenCalled();
+
+    expect(miSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        managedIdentityClientId: "client-id",
+        sendProbeRequest: false,
+      }),
+    );
+  });
+
+  it("passes the managed identity resource ID when only ManagedIdentityCredential is enabled", () => {
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "ManagedIdentityCredential");
+    const { miSpy } = createFunctionSpies();
+
+    new DefaultAzureCredential({ managedIdentityResourceId: "resource-id" });
+
+    expect(miSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        managedIdentityResourceId: "resource-id",
+        sendProbeRequest: false,
+      }),
+    );
   });
 
   it("calls only createDefaultWorkloadIdentityCredential when AZURE_TOKEN_CREDENTIALS is 'WorkloadIdentityCredential'", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "WorkloadIdentityCredential";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "WorkloadIdentityCredential");
     const { envSpy, miSpy, wiSpy, vscSpy, cliSpy, devCliSpy, psSpy } = createFunctionSpies();
     new DefaultAzureCredential();
 
@@ -78,7 +222,7 @@ describe("create functions", () => {
   });
 
   it("calls only createDefaultVisualStudioCodeCredential when AZURE_TOKEN_CREDENTIALS is 'VisualStudioCodeCredential'", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "VisualStudioCodeCredential";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "VisualStudioCodeCredential");
     const { envSpy, miSpy, wiSpy, vscSpy, cliSpy, devCliSpy, psSpy } = createFunctionSpies();
     new DefaultAzureCredential();
 
@@ -92,7 +236,7 @@ describe("create functions", () => {
   });
 
   it("calls only createDefaultAzureCliCredential when AZURE_TOKEN_CREDENTIALS is 'AzureCliCredential'", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "AzureCliCredential";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "AzureCliCredential");
     const { envSpy, miSpy, wiSpy, vscSpy, cliSpy, devCliSpy, psSpy } = createFunctionSpies();
     new DefaultAzureCredential();
 
@@ -106,7 +250,7 @@ describe("create functions", () => {
   });
 
   it("calls only createDefaultAzurePowershellCredential when AZURE_TOKEN_CREDENTIALS is 'AzurePowerShellCredential'", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "AzurePowerShellCredential";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "AzurePowerShellCredential");
     const { envSpy, miSpy, wiSpy, vscSpy, cliSpy, devCliSpy, psSpy } = createFunctionSpies();
     new DefaultAzureCredential();
 
@@ -120,7 +264,7 @@ describe("create functions", () => {
   });
 
   it("calls only createDefaultAzureDeveloperCliCredential when AZURE_TOKEN_CREDENTIALS is 'AzureDeveloperCliCredential'", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "AzureDeveloperCliCredential";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "AzureDeveloperCliCredential");
     const { envSpy, miSpy, wiSpy, vscSpy, cliSpy, devCliSpy, psSpy } = createFunctionSpies();
     new DefaultAzureCredential();
 
@@ -134,12 +278,18 @@ describe("create functions", () => {
   });
 
   it("calls only prod credential functions when AZURE_TOKEN_CREDENTIALS is 'prod'", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "prod";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "prod");
     const { envSpy, miSpy, wiSpy, vscSpy, cliSpy, devCliSpy, psSpy } = createFunctionSpies();
     new DefaultAzureCredential();
 
     expect(envSpy).toHaveBeenCalled();
     expect(miSpy).toHaveBeenCalled();
+    // Ensure default MI behavior is passed in correctly to send probe request
+    expect(miSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sendProbeRequest: true,
+      }),
+    );
     expect(wiSpy).toHaveBeenCalled();
     expect(vscSpy).not.toHaveBeenCalled();
     expect(cliSpy).not.toHaveBeenCalled();
@@ -148,7 +298,7 @@ describe("create functions", () => {
   });
 
   it("calls only dev credential functions when AZURE_TOKEN_CREDENTIALS is 'dev'", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "dev";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "dev");
     const { envSpy, miSpy, wiSpy, vscSpy, cliSpy, devCliSpy, psSpy } = createFunctionSpies();
     new DefaultAzureCredential();
 
@@ -162,7 +312,7 @@ describe("create functions", () => {
   });
 
   it("handles case-insensitive credential names (lowercase)", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "managedidentitycredential";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "managedidentitycredential");
     const { envSpy, miSpy, wiSpy, vscSpy, cliSpy, devCliSpy, psSpy } = createFunctionSpies();
     new DefaultAzureCredential();
 
@@ -176,7 +326,7 @@ describe("create functions", () => {
   });
 
   it("handles case-insensitive credential names (mixed case)", () => {
-    process.env.AZURE_TOKEN_CREDENTIALS = "AzuReCLIcredential";
+    vi.stubEnv("AZURE_TOKEN_CREDENTIALS", "AzuReCLIcredential");
     const { envSpy, miSpy, wiSpy, vscSpy, cliSpy, devCliSpy, psSpy } = createFunctionSpies();
     new DefaultAzureCredential();
 

@@ -2,9 +2,11 @@
 // Licensed under the MIT License.
 import type { AzureMonitorExporterOptions } from "@azure/monitor-opentelemetry-exporter";
 import type { InstrumentationConfig } from "@opentelemetry/instrumentation";
+import type { SeverityNumber } from "@opentelemetry/api";
 import type { Resource } from "@opentelemetry/resources";
 import type { LogRecordProcessor } from "@opentelemetry/sdk-logs";
-import type { SpanProcessor } from "@opentelemetry/sdk-trace-base";
+import type { MetricReader, ViewOptions } from "@opentelemetry/sdk-metrics";
+import type { SpanProcessor } from "@opentelemetry/sdk-trace";
 
 /**
  * Azure Monitor OpenTelemetry Options
@@ -16,7 +18,7 @@ export interface AzureMonitorOpenTelemetryOptions {
   resource?: Resource;
   /** The rate of telemetry items tracked that should be transmitted (Default 1.0) */
   samplingRatio?: number;
-  /** The maximum number of traces to sample per second (Default undefined) */
+  /** The maximum number of traces to sample per second (Default 5). Set to 0 to use samplingRatio instead. */
   tracesPerSecond?: number;
   /** Enable Live Metrics feature (Default false)*/
   enableLiveMetrics?: boolean;
@@ -26,7 +28,7 @@ export interface AzureMonitorOpenTelemetryOptions {
   enableTraceBasedSamplingForLogs?: boolean;
   /** Enable Performance Counter feature */
   enablePerformanceCounters?: boolean;
-  /** OpenTelemetry Instrumentations options included as part of Azure Monitor (azureSdk, http, mongoDb, mySql, postgreSql, redis, redis4) */
+  /** OpenTelemetry Instrumentations options included as part of Azure Monitor. See {@link InstrumentationOptions} for the full set of supported instrumentations. */
   instrumentationOptions?: InstrumentationOptions;
   /** Application Insights Web Instrumentation options (enabled, connectionString, src, config)*/
   browserSdkLoaderOptions?: BrowserSdkLoaderOptions;
@@ -34,6 +36,10 @@ export interface AzureMonitorOpenTelemetryOptions {
   logRecordProcessors?: LogRecordProcessor[];
   /** An array of span processors to register to the tracer provider.*/
   spanProcessors?: SpanProcessor[];
+  /** An array of metric readers to register to the meter provider.*/
+  metricReaders?: MetricReader[];
+  /** An array of metric views to register to the meter provider.*/
+  views?: ViewOptions[];
 }
 
 /**
@@ -58,6 +64,17 @@ export interface InstrumentationOptions {
   bunyan?: InstrumentationConfig;
   /** Winston Instrumentation Config */
   winston?: InstrumentationConfig;
+  /** Console Instrumentation Config */
+  console?: ConsoleInstrumentationOptions;
+}
+
+/**
+ * Console Instrumentation Configuration interface
+ */
+export interface ConsoleInstrumentationOptions extends InstrumentationConfig {
+  /** The minimum severity of `console` calls to collect. Defaults to the value derived from the
+   * `APPLICATIONINSIGHTS_INSTRUMENTATION_LOGGING_LEVEL` environment variable. */
+  logSeverity?: SeverityNumber;
 }
 
 /**
@@ -73,7 +90,9 @@ export interface StatsbeatFeatures {
   shim?: boolean;
   customerSdkStats?: boolean;
   multiIkey?: boolean;
-  rateLimitedSampler?: boolean;
+  aksResourceDetectorPopulation?: boolean;
+  genAiInputOutputLimitIncrease?: boolean;
+  multiEndpointRouting?: boolean;
 }
 
 /**
@@ -89,7 +108,9 @@ export const StatsbeatFeaturesMap = new Map<string, number>([
   ["shim", 32],
   ["customerSdkStats", 64],
   ["multiIkey", 128],
-  ["rateLimitedSampler", 256],
+  ["aksResourceDetectorPopulation", 256],
+  ["genAiInputOutputLimitIncrease", 16384],
+  ["multiEndpointRouting", 32768],
 ]);
 
 /**
@@ -105,6 +126,7 @@ export interface StatsbeatInstrumentations {
   redis?: boolean;
   bunyan?: boolean;
   winston?: boolean;
+  console?: boolean;
   /** OpenTelemetry Community Instrumentations */
   amqplib?: boolean;
   cucumber?: boolean;
@@ -155,11 +177,13 @@ export interface BrowserSdkLoaderOptions {
   connectionString?: string;
 }
 
-export const AZURE_MONITOR_OPENTELEMETRY_VERSION = "1.12.0";
+export const AZURE_MONITOR_OPENTELEMETRY_VERSION = "2.0.0";
 export const AZURE_MONITOR_STATSBEAT_FEATURES = "AZURE_MONITOR_STATSBEAT_FEATURES";
 export const AZURE_MONITOR_PREFIX = "AZURE_MONITOR_PREFIX";
 export const AZURE_MONITOR_AUTO_ATTACH = "AZURE_MONITOR_AUTO_ATTACH";
 export const APPLICATION_INSIGHTS_SHIM_VERSION = "APPLICATION_INSIGHTS_SHIM_VERSION";
+export const APPLICATIONINSIGHTS_AUTHENTICATION_STRING =
+  "APPLICATIONINSIGHTS_AUTHENTICATION_STRING";
 
 export enum AttachTypePrefix {
   INTEGRATED_AUTO = "i",
@@ -189,12 +213,14 @@ export const DEFAULT_LIVEMETRICS_ENDPOINT = "https://global.livediagnostics.moni
  */
 export const AzureMonitorSampleRate = "microsoft.sample_rate";
 
+// Shared with the exporter without consuming an OpenTelemetry log attribute slot.
+export const logSampleRateKey = Symbol.for(AzureMonitorSampleRate);
+
 /**
- * Enables the preview version of customer-facing SDK Stats.
+ * Disables customer-facing SDK Stats.
  * @internal
  */
-export const APPLICATIONINSIGHTS_SDKSTATS_ENABLED_PREVIEW =
-  "APPLICATIONINSIGHTS_SDKSTATS_ENABLED_PREVIEW";
+export const APPLICATIONINSIGHTS_SDKSTATS_DISABLED = "APPLICATIONINSIGHTS_SDKSTATS_DISABLED";
 
 export enum StatsbeatFeature {
   NONE = 0,
@@ -206,6 +232,10 @@ export enum StatsbeatFeature {
   SHIM = 32,
   CUSTOMER_SDKSTATS = 64,
   MULTI_IKEY = 128,
+  AKS_RESOURCE_DETECTOR_POPULATION = 256,
+  // Bits 9-13 are reserved for other SDK features in the microsoft distro.
+  GEN_AI_INPUT_OUTPUT_LIMIT_INCREASE = 16384,
+  MULTI_ENDPOINT_ROUTING = 32768,
 }
 
 export enum StatsbeatInstrumentation {
@@ -218,8 +248,8 @@ export enum StatsbeatInstrumentation {
   POSTGRES = 16,
   BUNYAN = 32,
   WINSTON = 64,
+  CONSOLE = 128,
   /** OpenTelemetry Supported Instrumentations */
-  // Console instrumentation is not supported here - occupies 128
   CUCUMBER = 256,
   DATALOADER = 512,
   FS = 1024,
@@ -255,6 +285,7 @@ export enum StatsbeatInstrumentation {
  * @internal
  */
 export const StatsbeatInstrumentationMap = new Map<string, number>([
+  ["@opentelemetry/instrumentation-console", StatsbeatInstrumentation.CONSOLE],
   ["@opentelemetry/instrumentation-amqplib", StatsbeatInstrumentation.AMQPLIB],
   ["@opentelemetry/instrumentation-cucumber", StatsbeatInstrumentation.CUCUMBER],
   ["@opentelemetry/instrumentation-dataloader", StatsbeatInstrumentation.DATALOADER],
@@ -283,6 +314,49 @@ export const StatsbeatInstrumentationMap = new Map<string, number>([
   ["@opentelemetry/instrumentation-pino", StatsbeatInstrumentation.PINO],
   ["@opentelemetry/instrumentation-restify", StatsbeatInstrumentation.RESTIFY],
   ["@opentelemetry/instrumentation-router", StatsbeatInstrumentation.ROUTER],
+]);
+
+/**
+ * Maps Statsbeat instrumentation option names to their assigned bits.
+ * @internal
+ */
+export const StatsbeatInstrumentationsMap = new Map<string, number>([
+  ["azureSdk", StatsbeatInstrumentation.AZURE_CORE_TRACING],
+  ["mongoDb", StatsbeatInstrumentation.MONGODB],
+  ["mySql", StatsbeatInstrumentation.MYSQL],
+  ["postgreSql", StatsbeatInstrumentation.POSTGRES],
+  ["redis", StatsbeatInstrumentation.REDIS],
+  ["bunyan", StatsbeatInstrumentation.BUNYAN],
+  ["winston", StatsbeatInstrumentation.WINSTON],
+  ["console", StatsbeatInstrumentation.CONSOLE],
+  ["amqplib", StatsbeatInstrumentation.AMQPLIB],
+  ["cucumber", StatsbeatInstrumentation.CUCUMBER],
+  ["dataloader", StatsbeatInstrumentation.DATALOADER],
+  ["fs", StatsbeatInstrumentation.FS],
+  ["lruMemoizer", StatsbeatInstrumentation.LRU_MEMOIZER],
+  ["mongoose", StatsbeatInstrumentation.MONGOOSE],
+  ["runtimeNode", StatsbeatInstrumentation.RUNTIME_NODE],
+  ["socketIo", StatsbeatInstrumentation.SOCKET_IO],
+  ["tedious", StatsbeatInstrumentation.TEDIOUS],
+  ["undici", StatsbeatInstrumentation.UNDICI],
+  ["cassandra", StatsbeatInstrumentation.CASSANDRA],
+  ["connect", StatsbeatInstrumentation.CONNECT],
+  ["dns", StatsbeatInstrumentation.DNS],
+  ["express", StatsbeatInstrumentation.EXPRESS],
+  ["fastify", StatsbeatInstrumentation.FASTIFY],
+  ["genericPool", StatsbeatInstrumentation.GENERIC_POOL],
+  ["graphql", StatsbeatInstrumentation.GRAPHQL],
+  ["hapi", StatsbeatInstrumentation.HAPI],
+  ["ioredis", StatsbeatInstrumentation.IOREDIS],
+  ["knex", StatsbeatInstrumentation.KNEX],
+  ["koa", StatsbeatInstrumentation.KOA],
+  ["memcached", StatsbeatInstrumentation.MEMCACHED],
+  ["mysql2", StatsbeatInstrumentation.MYSQL2],
+  ["nestjsCore", StatsbeatInstrumentation.NESTJS_CORE],
+  ["net", StatsbeatInstrumentation.NET],
+  ["pino", StatsbeatInstrumentation.PINO],
+  ["restify", StatsbeatInstrumentation.RESTIFY],
+  ["router", StatsbeatInstrumentation.ROUTER],
 ]);
 
 export interface StatsbeatEnvironmentConfig {

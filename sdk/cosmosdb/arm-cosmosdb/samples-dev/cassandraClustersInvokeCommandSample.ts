@@ -1,40 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Invoke a command like nodetool for cassandra maintenance
- *
- * @summary Invoke a command like nodetool for cassandra maintenance
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBManagedCassandraCommand.json
- */
-
-import { CommandPostBody, CosmosDBManagementClient } from "@azure/arm-cosmosdb";
+import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbManagedCassandraCommand(): Promise<void> {
-  const subscriptionId =
-    process.env["COSMOSDB_SUBSCRIPTION_ID"] ||
-    "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName =
-    process.env["COSMOSDB_RESOURCE_GROUP"] || "cassandra-prod-rg";
-  const clusterName = "cassandra-prod";
-  const body: CommandPostBody = {
-    command: "nodetool status",
-    host: "10.0.1.12",
-  };
+/**
+ * This sample demonstrates how to invoke a command like nodetool for cassandra maintenance
+ *
+ * @summary invoke a command like nodetool for cassandra maintenance
+ * x-ms-original-file: 2026-07-15/CosmosDBManagedCassandraCommand.json
+ */
+async function cosmosDBManagedCassandraCommand(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.cassandraClusters.beginInvokeCommandAndWait(
-    resourceGroupName,
-    clusterName,
-    body,
+  const result = await client.cassandraClusters.invokeCommand(
+    "cassandra-prod-rg",
+    "cassandra-prod",
+    { command: "nodetool status", host: "10.0.1.12" },
   );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbManagedCassandraCommand();
+  await cosmosDBManagedCassandraCommand();
 }
 
 main().catch(console.error);

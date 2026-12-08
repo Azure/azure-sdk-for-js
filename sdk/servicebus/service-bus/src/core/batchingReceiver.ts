@@ -373,8 +373,14 @@ export class BatchingReceiverLite {
         `${loggingPrefix} Time out after ${timeToWaitInMs} milliseconds when draining credits. Closing receiver...`,
       );
       // Close the receiver link since we have not received the receiver drain event
-      // to prevent out-of-sync state between local and remote
-      await receiver.close();
+      // to prevent out-of-sync state between local and remote.
+      // tryDrainReceiver is reached via _finalAction, which is invoked without being awaited, so a
+      // rejection from close() would surface as an unhandled promise rejection. Guard it. See #39348.
+      try {
+        await receiver.close();
+      } catch (err: any) {
+        logger.logError(err, `${loggingPrefix} Error closing the receiver after a drain timeout.`);
+      }
     }
 
     // Turn off draining.
@@ -554,7 +560,12 @@ export class BatchingReceiverLite {
       if (receiver.drain) {
         // If a drain is already in process and we cancel, the link state may be out of sync
         // with remote. Reset the link so that we will have fresh start.
-        receiver.close();
+        receiver.close().catch((closeErr) => {
+          logger.logError(
+            closeErr,
+            `${loggingPrefix} Error occurred while closing receiver during abort cleanup`,
+          );
+        });
       }
       rejectAfterCleanup(err);
     }, args.abortSignal);

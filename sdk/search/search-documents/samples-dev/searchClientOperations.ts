@@ -2,15 +2,15 @@
 // Licensed under the MIT License.
 
 /**
- * @summary Demonstrates the SearchClient.
+ * @summary Demonstrates keyword search and finding similar documents with moreLikeThis.
  */
 
 import { DefaultAzureCredential } from "@azure/identity";
 import type { SelectFields } from "@azure/search-documents";
 import { GeographyPoint, SearchClient, SearchIndexClient } from "@azure/search-documents";
+import "dotenv/config";
 import type { Hotel } from "./interfaces.js";
 import { createIndex, delay, WAIT_TIME } from "./setup.js";
-import "dotenv/config";
 
 /**
  * This sample is to demonstrate the use of SearchClient.
@@ -64,6 +64,11 @@ async function main(): Promise<void> {
           latitude: 47.678581,
         }),
       },
+      {
+        hotelId: "2",
+        hotelName: "Contoso Luxury Hotel",
+        description: "A luxury hotel with a pool, spa, and concierge near downtown attractions.",
+      },
     ]);
 
     const uploadsSucceeded = uploadResult.results.every((result) => result.succeeded);
@@ -97,9 +102,20 @@ async function main(): Promise<void> {
       const name = result.document.hotelName;
       console.log(name);
     }
+    const similarDocuments = await searchClient.search(undefined, {
+      moreLikeThis: "1",
+      searchFields: ["hotelName", "description"],
+      select: ["hotelId", "hotelName"],
+      top: 5,
+    });
+    for await (const result of similarDocuments.results) {
+      console.log(`Similar hotel: ${result.document.hotelId}: ${result.document.hotelName}`);
+    }
   } finally {
     await indexClient.deleteIndex(TEST_INDEX_NAME);
   }
 }
 
-main();
+main().catch((err) => {
+  console.error("The sample encountered an error:", err);
+});

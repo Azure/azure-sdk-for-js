@@ -1,17 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to creates a new user or updates an existing user on a mongo cluster.
- *
- * @summary creates a new user or updates an existing user on a mongo cluster.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_UserCreateOrUpdate.json
- */
-
 import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
 import { DefaultAzureCredential } from "@azure/identity";
 
-async function createsAUserOnAMongoClusterResource(): Promise<void> {
+/**
+ * This sample demonstrates how to creates a new user or updates an existing user on a DocumentDB cluster.
+ *
+ * @summary creates a new user or updates an existing user on a DocumentDB cluster.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_UserCreateOrUpdate.json
+ */
+async function createsAUserOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -22,10 +21,7 @@ async function createsAUserOnAMongoClusterResource(): Promise<void> {
     {
       properties: {
         roles: [{ role: "root", db: "admin" }],
-        identityProvider: {
-          type: "MicrosoftEntraID",
-          properties: { principalType: "user" },
-        },
+        identityProvider: { type: "MicrosoftEntraID", properties: { principalType: "user" } },
       },
     },
   );
@@ -33,7 +29,7 @@ async function createsAUserOnAMongoClusterResource(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  await createsAUserOnAMongoClusterResource();
+  await createsAUserOnADocumentDBClusterResource();
 }
 
 main().catch(console.error);

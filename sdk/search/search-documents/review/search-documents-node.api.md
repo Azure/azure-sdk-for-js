@@ -5,13 +5,73 @@
 ```ts
 
 import { AzureKeyCredential } from '@azure/core-auth';
-import type { ExtendedCommonClientOptions } from '@azure/core-http-compat';
+import type { ClientOptions } from '@azure-rest/core-client';
+import { isRestError } from '@azure/core-rest-pipeline';
 import type { KeyCredential } from '@azure/core-auth';
-import type { OperationOptions } from '@azure/core-client';
-import type { PagedAsyncIterableIterator } from '@azure/core-paging';
-import type { Pipeline } from '@azure/core-rest-pipeline';
-import type { RestError } from '@azure/core-rest-pipeline';
+import { NodeReadableStream } from '@azure/core-rest-pipeline';
+import type { OperationOptions } from '@azure-rest/core-client';
+import type { OperationState as OperationState_2 } from '@azure/core-lro';
+import { Pipeline } from '@azure/core-rest-pipeline';
+import type { PollerLike } from '@azure/core-lro';
+import { RestError } from '@azure/core-rest-pipeline';
 import type { TokenCredential } from '@azure/core-auth';
+
+// @public
+export type AdditionalKnowledgeSourceInput = RemoteSharePointKnowledgeSourceInput | FabricDataAgentKnowledgeSourceInput | FabricOntologyKnowledgeSourceInput | WorkIQKnowledgeSourceInput | McpServerKnowledgeSourceInput;
+
+// @public
+export interface AgenticSearchDebugInfo {
+    readonly subQueries?: AgenticSearchSubQuery[];
+    readonly terminationReason?: AgenticSearchTerminationReason;
+    readonly usage?: AgenticSearchUsage;
+}
+
+// @public
+export interface AgenticSearchOptions {
+    maxRuntimeInSeconds?: number;
+}
+
+// @public
+export interface AgenticSearchSubQuery {
+    readonly iteration: number;
+    readonly search: string;
+}
+
+// @public
+export type AgenticSearchTerminationReason = string;
+
+// @public
+export interface AgenticSearchUsage {
+    readonly agenticPlanningTokens: number;
+    readonly reasoningTokens: number;
+}
+
+// @public
+export interface AgentRuntimeGraphHydrateDocumentsParams {
+    select?: string;
+    top?: number;
+}
+
+// @public
+export interface AgentRuntimeGraphParams {
+    includeQuery?: boolean;
+    provenance?: AgentRuntimeGraphProvenanceParams;
+}
+
+// @public
+export interface AgentRuntimeGraphProvenanceParams {
+    hydrateDocuments?: AgentRuntimeGraphHydrateDocumentsParams;
+    kind?: KnowledgeSourceGraphProvenanceKind;
+}
+
+// @public
+export type AIFoundryModelCatalogName = string;
+
+// @public
+export interface AIServices {
+    apiKey?: string;
+    uri: string;
+}
 
 // @public
 export interface AIServicesAccountIdentity extends BaseCognitiveServicesAccount {
@@ -30,19 +90,16 @@ export interface AIServicesAccountKey extends BaseCognitiveServicesAccount {
 // @public
 export interface AIServicesVisionParameters {
     apiKey?: string;
-    authIdentity?: SearchIndexerDataIdentity;
-    modelVersion?: string;
+    authIdentity?: SearchIndexerDataIdentityUnion;
+    modelVersion: string | null;
     resourceUri: string;
 }
 
 // @public
-export interface AIServicesVisionVectorizer extends BaseVectorSearchVectorizer {
+export interface AIServicesVisionVectorizerInput extends Omit<BaseVectorSearchVectorizer, "kind"> {
+    aiServicesVisionParameters?: AIServicesVisionParameters;
     kind: "aiServicesVision";
-    parameters?: AIServicesVisionParameters;
 }
-
-// @public
-export type AIStudioModelCatalogName = string;
 
 // @public
 export type AliasIterator = PagedAsyncIterableIterator<SearchIndexAlias, SearchIndexAlias[], {}>;
@@ -77,6 +134,12 @@ export type AnalyzeTextOptions = OperationOptions & AnalyzeRequest;
 export interface AsciiFoldingTokenFilter extends BaseTokenFilter {
     odatatype: "#Microsoft.Azure.Search.AsciiFoldingTokenFilter";
     preserveOriginal?: boolean;
+}
+
+// @public
+export interface AssetStore {
+    connectionString: string;
+    containerName: string;
 }
 
 // @public
@@ -115,18 +178,43 @@ export interface AzureActiveDirectoryApplicationCredentials {
     applicationSecret?: string;
 }
 
-export { AzureKeyCredential }
+// @public
+export interface AzureBlobKnowledgeSource extends BaseKnowledgeSource {
+    azureBlobParameters: AzureBlobKnowledgeSourceParameters;
+    kind: "azureBlob";
+}
 
 // @public
-export interface AzureMachineLearningSkill extends BaseSearchIndexerSkill {
-    authenticationKey?: string;
-    degreeOfParallelism?: number;
-    odatatype: "#Microsoft.Skills.Custom.AmlSkill";
-    region?: string;
-    resourceId?: string;
-    scoringUri?: string;
-    timeout?: string;
+export interface AzureBlobKnowledgeSourceInput extends Omit<AzureBlobKnowledgeSource, "azureBlobParameters"> {
+    azureBlobParameters: Omit<AzureBlobKnowledgeSource["azureBlobParameters"], "ingestionParameters"> & {
+        ingestionParameters?: KnowledgeSourceIngestionParametersInput;
+    };
 }
+
+// @public
+export interface AzureBlobKnowledgeSourceParameters {
+    connectionString: string;
+    containerName: string;
+    readonly createdResources?: {
+        [propertyName: string]: string;
+    };
+    folderPath?: string;
+    graphExtraction?: KnowledgeSourceGraphExtractionParameters;
+    ingestionParameters?: KnowledgeSourceIngestionParameters;
+    isAdlsGen2?: boolean;
+    queryHints?: SearchIndexKnowledgeSourceQueryHints;
+    topicGraph?: VectorQueryTopicGraphUnion;
+}
+
+// @public
+export interface AzureBlobKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    graphParameters?: AgentRuntimeGraphParams;
+    kind: "azureBlob";
+    queryHintOverrides?: SearchIndexKnowledgeSourceQueryHints;
+    topicGraph?: VectorQueryTopicGraphUnion;
+}
+
+export { AzureKeyCredential }
 
 // @public
 export interface AzureMachineLearningVectorizer extends BaseVectorSearchVectorizer {
@@ -155,7 +243,7 @@ export interface AzureOpenAIParameters {
     resourceUrl?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface AzureOpenAITokenizerParameters {
     allowedSpecialTokens?: string[];
     encoderModelName?: SplitSkillEncoderModelName;
@@ -168,49 +256,124 @@ export interface AzureOpenAIVectorizer extends BaseVectorSearchVectorizer {
 }
 
 // @public
+export interface BalancedVectorQueryTopicGraph extends VectorQueryTopicGraph {
+    kind: "balanced";
+    minDiversityPoolSize?: number;
+}
+
+// @public
 export interface BaseAzureMachineLearningVectorizerParameters {
-    modelName?: AIStudioModelCatalogName;
+    modelName?: AIFoundryModelCatalogName;
     timeout?: string;
 }
 
 // @public
 export interface BaseCharFilter {
     name: string;
-    odatatype: "#Microsoft.Azure.Search.MappingCharFilter" | "#Microsoft.Azure.Search.PatternReplaceCharFilter";
+    odatatype: string;
 }
 
 // @public
 export interface BaseCognitiveServicesAccount {
     description?: string;
-    odatatype: "#Microsoft.Azure.Search.DefaultCognitiveServices" | "#Microsoft.Azure.Search.CognitiveServicesByKey" | "#Microsoft.Azure.Search.AIServicesByKey" | "#Microsoft.Azure.Search.AIServicesByIdentity";
+    odatatype: string;
 }
 
 // @public
 export interface BaseDataChangeDetectionPolicy {
-    odatatype: "#Microsoft.Azure.Search.HighWaterMarkChangeDetectionPolicy" | "#Microsoft.Azure.Search.SqlIntegratedChangeTrackingPolicy";
+    odatatype: string;
 }
 
 // @public
 export interface BaseDataDeletionDetectionPolicy {
-    odatatype: "#Microsoft.Azure.Search.SoftDeleteColumnDeletionDetectionPolicy" | "#Microsoft.Azure.Search.NativeBlobSoftDeleteDeletionDetectionPolicy";
+    odatatype: string;
+}
+
+// @public
+export interface BaseKnowledgeBaseActivityRecord {
+    completedAt?: Date;
+    elapsedInMs?: number;
+    elapsedMs?: number;
+    error?: KnowledgeBaseErrorDetail;
+    id: number;
+    startedAt?: Date;
+    type: KnowledgeBaseActivityRecordType;
+    warning?: string;
+}
+
+// @public
+export interface BaseKnowledgeBaseMessageContent {
+    type: KnowledgeBaseMessageContentType;
+}
+
+// @public
+export interface BaseKnowledgeBaseModel {
+    kind: KnowledgeBaseModelKind;
+}
+
+// @public
+export interface BaseKnowledgeBaseReference {
+    activitySource: number;
+    id: string;
+    rerankerScore?: number;
+    sourceData?: Record<string, unknown>;
+    type: KnowledgeBaseReferenceType;
+}
+
+// @public
+export type BaseKnowledgeRetrievalIntent = KnowledgeRetrievalSemanticIntent | KnowledgeRetrievalIntent;
+
+// @public
+export interface BaseKnowledgeRetrievalReasoningEffort {
+    kind: KnowledgeRetrievalReasoningEffortKind;
+}
+
+// @public
+export interface BaseKnowledgeSource {
+    description?: string;
+    encryptionKey?: SearchResourceEncryptionKey;
+    etag?: string;
+    kind: "searchIndex" | "azureBlob" | "indexedSharePoint" | "indexedOneLake" | "indexedSql" | "file" | "web";
+    name: string;
+    resultsProcessing?: KnowledgeSourceResultsProcessing;
+}
+
+// @public
+export interface BaseKnowledgeSourceParams {
+    alwaysQuerySource?: boolean;
+    enableImageServing?: boolean;
+    failOnError?: boolean;
+    includeReferences?: boolean;
+    includeReferenceSourceData?: boolean;
+    kind: KnowledgeSourceKind;
+    knowledgeSourceName: string;
+    maxOutputDocuments?: number;
+    neverQuerySource?: boolean;
+    rerankerThreshold?: number;
+    resultsProcessing?: KnowledgeSourceResultsProcessing;
+}
+
+// @public
+export interface BaseKnowledgeSourceVectorizer {
+    kind: VectorSearchVectorizerKind;
 }
 
 // @public
 export interface BaseLexicalAnalyzer {
     name: string;
-    odatatype: "#Microsoft.Azure.Search.CustomAnalyzer" | "#Microsoft.Azure.Search.PatternAnalyzer" | "#Microsoft.Azure.Search.StandardAnalyzer" | "#Microsoft.Azure.Search.StopAnalyzer";
+    odatatype: string;
 }
 
 // @public
 export interface BaseLexicalNormalizer {
     name: string;
-    odatatype: "#Microsoft.Azure.Search.CustomNormalizer";
+    odatatype: string;
 }
 
 // @public
 export interface BaseLexicalTokenizer {
     name: string;
-    odatatype: "#Microsoft.Azure.Search.ClassicTokenizer" | "#Microsoft.Azure.Search.EdgeNGramTokenizer" | "#Microsoft.Azure.Search.KeywordTokenizer" | "#Microsoft.Azure.Search.KeywordTokenizerV2" | "#Microsoft.Azure.Search.MicrosoftLanguageTokenizer" | "#Microsoft.Azure.Search.MicrosoftLanguageStemmingTokenizer" | "#Microsoft.Azure.Search.NGramTokenizer" | "#Microsoft.Azure.Search.PathHierarchyTokenizerV2" | "#Microsoft.Azure.Search.PatternTokenizer" | "#Microsoft.Azure.Search.StandardTokenizer" | "#Microsoft.Azure.Search.StandardTokenizerV2" | "#Microsoft.Azure.Search.UaxUrlEmailTokenizer";
+    odatatype: string;
 }
 
 // @public
@@ -218,12 +381,12 @@ export interface BaseScoringFunction {
     boost: number;
     fieldName: string;
     interpolation?: ScoringFunctionInterpolation;
-    type: "distance" | "freshness" | "magnitude" | "tag";
+    type: string;
 }
 
 // @public
 export interface BaseSearchIndexerDataIdentity {
-    odatatype: "#Microsoft.Azure.Search.DataNoneIdentity" | "#Microsoft.Azure.Search.DataUserAssignedIdentity";
+    odatatype: string;
 }
 
 // @public
@@ -232,40 +395,48 @@ export interface BaseSearchIndexerSkill {
     description?: string;
     inputs: InputFieldMappingEntry[];
     name?: string;
-    odatatype: "#Microsoft.Skills.Util.ConditionalSkill" | "#Microsoft.Skills.Text.KeyPhraseExtractionSkill" | "#Microsoft.Skills.Vision.OcrSkill" | "#Microsoft.Skills.Vision.ImageAnalysisSkill" | "#Microsoft.Skills.Text.LanguageDetectionSkill" | "#Microsoft.Skills.Util.ShaperSkill" | "#Microsoft.Skills.Text.MergeSkill" | "#Microsoft.Skills.Text.EntityRecognitionSkill" | "#Microsoft.Skills.Text.SentimentSkill" | "#Microsoft.Skills.Text.V3.SentimentSkill" | "#Microsoft.Skills.Text.V3.EntityLinkingSkill" | "#Microsoft.Skills.Text.V3.EntityRecognitionSkill" | "#Microsoft.Skills.Text.PIIDetectionSkill" | "#Microsoft.Skills.Text.SplitSkill" | "#Microsoft.Skills.Text.CustomEntityLookupSkill" | "#Microsoft.Skills.Text.TranslationSkill" | "#Microsoft.Skills.Util.DocumentExtractionSkill" | "#Microsoft.Skills.Util.DocumentIntelligenceLayoutSkill" | "#Microsoft.Skills.Custom.WebApiSkill" | "#Microsoft.Skills.Custom.AmlSkill" | "#Microsoft.Skills.Text.AzureOpenAIEmbeddingSkill" | "#Microsoft.Skills.Vision.VectorizeSkill";
+    odatatype: string;
     outputs: OutputFieldMappingEntry[];
 }
 
 // @public
 export interface BaseSearchRequestOptions<TModel extends object, TFields extends SelectFields<TModel> = SelectFields<TModel>> {
+    agenticOptions?: AgenticSearchOptions;
+    debug?: QueryDebugMode;
+    enableElevatedRead?: boolean;
     facets?: string[];
     filter?: string;
     highlightFields?: string;
     highlightPostTag?: string;
     highlightPreTag?: string;
-    hybridSearch?: HybridSearchOptions;
+    hybridSearch?: HybridSearch;
     includeTotalCount?: boolean;
     minimumCoverage?: number;
+    moreLikeThis?: string;
     orderBy?: string[];
-    queryLanguage?: QueryLanguage;
+    querySourceAuthorization?: string;
     queryType?: QueryType;
     scoringParameters?: string[];
     scoringProfile?: string;
     scoringStatistics?: ScoringStatistics;
     searchFields?: SearchFieldArray<TModel>;
     searchMode?: SearchMode;
-    select?: SelectArray<TFields>;
+    select?: readonly TFields[];
     sessionId?: string;
     skip?: number;
-    speller?: QuerySpeller;
     top?: number;
     vectorSearchOptions?: VectorSearchOptions<TModel>;
 }
 
 // @public
+export interface BaseSimilarityAlgorithm {
+    odatatype: string;
+}
+
+// @public
 export interface BaseTokenFilter {
     name: string;
-    odatatype: "#Microsoft.Azure.Search.AsciiFoldingTokenFilter" | "#Microsoft.Azure.Search.CjkBigramTokenFilter" | "#Microsoft.Azure.Search.CommonGramTokenFilter" | "#Microsoft.Azure.Search.DictionaryDecompounderTokenFilter" | "#Microsoft.Azure.Search.EdgeNGramTokenFilter" | "#Microsoft.Azure.Search.EdgeNGramTokenFilterV2" | "#Microsoft.Azure.Search.ElisionTokenFilter" | "#Microsoft.Azure.Search.KeepTokenFilter" | "#Microsoft.Azure.Search.KeywordMarkerTokenFilter" | "#Microsoft.Azure.Search.LengthTokenFilter" | "#Microsoft.Azure.Search.LimitTokenFilter" | "#Microsoft.Azure.Search.NGramTokenFilter" | "#Microsoft.Azure.Search.NGramTokenFilterV2" | "#Microsoft.Azure.Search.PatternCaptureTokenFilter" | "#Microsoft.Azure.Search.PatternReplaceTokenFilter" | "#Microsoft.Azure.Search.PhoneticTokenFilter" | "#Microsoft.Azure.Search.ShingleTokenFilter" | "#Microsoft.Azure.Search.SnowballTokenFilter" | "#Microsoft.Azure.Search.StemmerTokenFilter" | "#Microsoft.Azure.Search.StemmerOverrideTokenFilter" | "#Microsoft.Azure.Search.StopwordsTokenFilter" | "#Microsoft.Azure.Search.SynonymTokenFilter" | "#Microsoft.Azure.Search.TruncateTokenFilter" | "#Microsoft.Azure.Search.UniqueTokenFilter" | "#Microsoft.Azure.Search.WordDelimiterTokenFilter";
+    odatatype: string;
 }
 
 // @public
@@ -276,7 +447,8 @@ export interface BaseVectorQuery<TModel extends object> {
     kind: VectorQueryKind;
     kNearestNeighborsCount?: number;
     oversampling?: number;
-    threshold?: VectorThreshold;
+    perDocumentVectorLimit?: number;
+    topicGraph?: VectorQueryTopicGraphUnion;
     weight?: number;
 }
 
@@ -289,9 +461,7 @@ export interface BaseVectorSearchAlgorithmConfiguration {
 // @public
 export interface BaseVectorSearchCompression {
     compressionName: string;
-    defaultOversampling?: number;
-    kind: "scalarQuantization" | "binaryQuantization";
-    rerankWithOriginalVectors?: boolean;
+    kind: VectorSearchCompressionKind;
     rescoringOptions?: RescoringOptions;
     truncationDimension?: number;
 }
@@ -303,9 +473,10 @@ export interface BaseVectorSearchVectorizer {
 }
 
 // @public
-export interface BaseVectorThreshold {
-    kind: "vectorSimilarity" | "searchScore";
-}
+export type BeginIngestKnowledgeSourceFileOptions = IngestKnowledgeSourceFileOptions;
+
+// @public
+export type BeginReplaceKnowledgeSourceFileOptions = IngestKnowledgeSourceFileOptions;
 
 // @public
 export interface BinaryQuantizationCompression extends BaseVectorSearchCompression {
@@ -318,14 +489,14 @@ export type BlobIndexerDataToExtract = `${KnownBlobIndexerDataToExtract}`;
 // @public (undocumented)
 export type BlobIndexerImageAction = `${KnownBlobIndexerImageAction}`;
 
-// @public (undocumented)
+// @public
 export type BlobIndexerParsingMode = `${KnownBlobIndexerParsingMode}`;
 
 // @public (undocumented)
 export type BlobIndexerPDFTextRotationAlgorithm = `${KnownBlobIndexerPDFTextRotationAlgorithm}`;
 
 // @public
-export interface BM25Similarity extends Similarity {
+export interface BM25Similarity extends BaseSimilarityAlgorithm {
     b?: number;
     k1?: number;
     odatatype: "#Microsoft.Azure.Search.BM25Similarity";
@@ -338,6 +509,46 @@ export type CharFilter = MappingCharFilter | PatternReplaceCharFilter;
 export type CharFilterName = string;
 
 // @public
+export type ChatCompletionExtraParametersBehavior = string;
+
+// @public
+export interface ChatCompletionResponseFormat {
+    chatCompletionSchemaProperties?: ChatCompletionResponseFormatJsonSchemaProperties;
+    type?: ChatCompletionResponseFormatType;
+}
+
+// @public
+export interface ChatCompletionResponseFormatJsonSchemaProperties {
+    description?: string;
+    name?: string;
+    schema?: ChatCompletionSchema;
+    strict?: boolean;
+}
+
+// @public
+export type ChatCompletionResponseFormatType = string;
+
+// @public
+export interface ChatCompletionSchema {
+    additionalProperties?: boolean;
+    properties?: string;
+    required?: string[];
+    type?: string;
+}
+
+// @public
+export interface ChatCompletionSkill extends WebApiSkill {
+    apiKey?: string;
+    commonModelParameters?: CommonModelParameters;
+    extraParameters?: {
+        [propertyName: string]: unknown;
+    };
+    extraParametersBehavior?: ChatCompletionExtraParametersBehavior;
+    odatatype: "#Microsoft.Skills.Custom.ChatCompletionSkill";
+    responseFormat?: ChatCompletionResponseFormat;
+}
+
+// @public
 export interface CjkBigramTokenFilter extends BaseTokenFilter {
     ignoreScripts?: CjkBigramTokenFilterScripts[];
     odatatype: "#Microsoft.Azure.Search.CjkBigramTokenFilter";
@@ -348,7 +559,7 @@ export interface CjkBigramTokenFilter extends BaseTokenFilter {
 export type CjkBigramTokenFilterScripts = "han" | "hiragana" | "katakana" | "hangul";
 
 // @public
-export interface ClassicSimilarity extends Similarity {
+export interface ClassicSimilarity extends BaseSimilarityAlgorithm {
     odatatype: "#Microsoft.Azure.Search.ClassicSimilarity";
 }
 
@@ -376,6 +587,27 @@ export interface CommonGramTokenFilter extends BaseTokenFilter {
 }
 
 // @public
+export interface CommonModelParameters {
+    frequencyPenalty?: number;
+    maxTokens?: number;
+    model?: string;
+    presencePenalty?: number;
+    seed?: number;
+    stop?: string[];
+    temperature?: number;
+}
+
+// @public
+export interface CompletedSynchronizationState {
+    endTime: Date;
+    readonly graphStatistics?: KnowledgeSourceGraphStatistics;
+    itemsSkipped: number;
+    itemsUpdatesFailed: number;
+    itemsUpdatesProcessed: number;
+    startTime: Date;
+}
+
+// @public
 export type ComplexDataType = "Edm.ComplexType" | "Collection(Edm.ComplexType)";
 
 // @public
@@ -389,6 +621,44 @@ export interface ComplexField {
 export interface ConditionalSkill extends BaseSearchIndexerSkill {
     odatatype: "#Microsoft.Skills.Util.ConditionalSkill";
 }
+
+// @public
+export interface ContentColumnMapping {
+    name: string;
+    searchFieldType: string;
+    sourceField: string;
+}
+
+// @public
+export interface ContentUnderstandingSkill extends BaseSearchIndexerSkill {
+    chunkingProperties?: ContentUnderstandingSkillChunkingProperties;
+    extractionOptions?: ContentUnderstandingSkillExtractionOptions[];
+    modelDeployment?: string;
+    modelName?: string;
+    odatatype: "#Microsoft.Skills.Util.ContentUnderstandingSkill";
+}
+
+// @public
+export type ContentUnderstandingSkillChunkingMethod = string;
+
+// @public
+export interface ContentUnderstandingSkillChunkingProperties {
+    maximumLength?: number;
+    method?: ContentUnderstandingSkillChunkingMethod;
+    overlapLength?: number;
+    unit?: ContentUnderstandingSkillChunkingUnit;
+}
+
+// @public
+export type ContentUnderstandingSkillChunkingUnit = string;
+
+// @public
+export type ContentUnderstandingSkillExtractionOptions = string;
+
+// @public
+export type ContinuablePage<TElement, TPage = TElement[]> = TPage & {
+    continuationToken?: string;
+};
 
 // @public
 export interface CorsOptions {
@@ -412,26 +682,50 @@ export type CreateIndexerOptions = OperationOptions;
 export type CreateIndexOptions = OperationOptions;
 
 // @public
+export interface CreateKnowledgeBaseOptions extends OperationOptions {
+}
+
+// @public
+export interface CreateKnowledgeSourceOptions extends OperationOptions {
+}
+
+// @public
 export interface CreateOrUpdateAliasOptions extends OperationOptions {
     onlyIfUnchanged?: boolean;
 }
 
 // @public
-export interface CreateorUpdateDataSourceConnectionOptions extends OperationOptions {
+export interface CreateOrUpdateDataSourceConnectionOptions extends OperationOptions {
     onlyIfUnchanged?: boolean;
     skipIndexerResetRequirementForCache?: boolean;
 }
 
+// @public @deprecated (undocumented)
+export type CreateorUpdateDataSourceConnectionOptions = CreateOrUpdateDataSourceConnectionOptions;
+
 // @public
-export interface CreateorUpdateIndexerOptions extends OperationOptions {
+export interface CreateOrUpdateIndexerOptions extends OperationOptions {
     disableCacheReprocessingChangeDetection?: boolean;
     onlyIfUnchanged?: boolean;
     skipIndexerResetRequirementForCache?: boolean;
 }
 
+// @public @deprecated (undocumented)
+export type CreateorUpdateIndexerOptions = CreateOrUpdateIndexerOptions;
+
 // @public
 export interface CreateOrUpdateIndexOptions extends OperationOptions {
     allowIndexDowntime?: boolean;
+    onlyIfUnchanged?: boolean;
+}
+
+// @public (undocumented)
+export interface CreateOrUpdateKnowledgeBaseOptions extends OperationOptions {
+    onlyIfUnchanged?: boolean;
+}
+
+// @public (undocumented)
+export interface CreateOrUpdateKnowledgeSourceOptions extends OperationOptions {
     onlyIfUnchanged?: boolean;
 }
 
@@ -504,7 +798,7 @@ export interface CustomEntityLookupSkill extends BaseSearchIndexerSkill {
 export type CustomEntityLookupSkillLanguage = `${KnownCustomEntityLookupSkillLanguage}`;
 
 // @public
-export interface CustomNormalizer extends BaseLexicalNormalizer {
+export interface CustomLexicalNormalizer extends BaseLexicalNormalizer {
     charFilters?: CharFilterName[];
     odatatype: "#Microsoft.Azure.Search.CustomNormalizer";
     tokenFilters?: TokenFilterName[];
@@ -515,11 +809,6 @@ export type DataChangeDetectionPolicy = HighWaterMarkChangeDetectionPolicy | Sql
 
 // @public
 export type DataDeletionDetectionPolicy = SoftDeleteColumnDeletionDetectionPolicy | NativeBlobSoftDeleteDeletionDetectionPolicy;
-
-// @public
-export interface DebugInfo {
-    readonly queryRewrites?: QueryRewritesDebugInfo;
-}
 
 // @public
 export const DEFAULT_BATCH_SIZE: number;
@@ -558,6 +847,20 @@ export interface DeleteIndexOptions extends OperationOptions {
     onlyIfUnchanged?: boolean;
 }
 
+// @public (undocumented)
+export interface DeleteKnowledgeBaseOptions extends OperationOptions {
+    onlyIfUnchanged?: boolean;
+}
+
+// @public
+export interface DeleteKnowledgeSourceFileOptions extends OperationOptions {
+}
+
+// @public (undocumented)
+export interface DeleteKnowledgeSourceOptions extends OperationOptions {
+    onlyIfUnchanged?: boolean;
+}
+
 // @public
 export interface DeleteSkillsetOptions extends OperationOptions {
     onlyIfUnchanged?: boolean;
@@ -579,7 +882,9 @@ export interface DictionaryDecompounderTokenFilter extends BaseTokenFilter {
 }
 
 // @public
-export interface DistanceScoringFunction extends BaseScoringFunction {
+export interface DistanceScoringFunction extends ScoringFunctionBase {
+    boost: number;
+    fieldName: string;
     parameters: DistanceScoringParameters;
     type: "distance";
 }
@@ -591,6 +896,13 @@ export interface DistanceScoringParameters {
 }
 
 // @public
+export interface DiverseVectorQueryTopicGraph extends VectorQueryTopicGraph {
+    diversityFactor?: number;
+    kind: "diverse";
+    minDiversityPoolSize?: number;
+}
+
+// @public
 export interface DocumentDebugInfo {
     readonly semantic?: SemanticDebugInfo;
     readonly vectors?: VectorsDebugInfo;
@@ -598,9 +910,7 @@ export interface DocumentDebugInfo {
 
 // @public
 export interface DocumentExtractionSkill extends BaseSearchIndexerSkill {
-    configuration?: {
-        [propertyName: string]: any;
-    };
+    configuration?: Record<string, any>;
     dataToExtract?: string;
     odatatype: "#Microsoft.Skills.Util.DocumentExtractionSkill";
     parsingMode?: string;
@@ -608,13 +918,32 @@ export interface DocumentExtractionSkill extends BaseSearchIndexerSkill {
 
 // @public
 export interface DocumentIntelligenceLayoutSkill extends BaseSearchIndexerSkill {
+    chunkingProperties?: DocumentIntelligenceLayoutSkillChunkingProperties;
+    extractionOptions?: DocumentIntelligenceLayoutSkillExtractionOptions[];
     markdownHeaderDepth?: DocumentIntelligenceLayoutSkillMarkdownHeaderDepth;
     odatatype: "#Microsoft.Skills.Util.DocumentIntelligenceLayoutSkill";
+    outputFormat?: DocumentIntelligenceLayoutSkillOutputFormat;
     outputMode?: DocumentIntelligenceLayoutSkillOutputMode;
 }
 
 // @public
+export interface DocumentIntelligenceLayoutSkillChunkingProperties {
+    maximumLength?: number;
+    overlapLength?: number;
+    unit?: DocumentIntelligenceLayoutSkillChunkingUnit;
+}
+
+// @public
+export type DocumentIntelligenceLayoutSkillChunkingUnit = string;
+
+// @public
+export type DocumentIntelligenceLayoutSkillExtractionOptions = string;
+
+// @public
 export type DocumentIntelligenceLayoutSkillMarkdownHeaderDepth = string;
+
+// @public
+export type DocumentIntelligenceLayoutSkillOutputFormat = string;
 
 // @public
 export type DocumentIntelligenceLayoutSkillOutputMode = string;
@@ -645,8 +974,14 @@ export interface ElisionTokenFilter extends BaseTokenFilter {
     odatatype: "#Microsoft.Azure.Search.ElisionTokenFilter";
 }
 
-// @public (undocumented)
-export type EntityCategory = `${KnownEntityCategory}`;
+// @public
+export interface EmbeddingColumnMapping {
+    name: string;
+    sourceField: string;
+}
+
+// @public
+export type EntityCategory = string;
 
 // @public
 export interface EntityLinkingSkill extends BaseSearchIndexerSkill {
@@ -658,23 +993,50 @@ export interface EntityLinkingSkill extends BaseSearchIndexerSkill {
 
 // @public @deprecated
 export interface EntityRecognitionSkill extends BaseSearchIndexerSkill {
-    categories?: EntityCategory[];
-    defaultLanguageCode?: EntityRecognitionSkillLanguage;
+    categories?: string[];
+    defaultLanguageCode?: string;
     includeTypelessEntities?: boolean;
     minimumPrecision?: number;
     odatatype: "#Microsoft.Skills.Text.EntityRecognitionSkill";
 }
 
-// @public (undocumented)
-export type EntityRecognitionSkillLanguage = `${KnownEntityRecognitionSkillLanguage}`;
+// @public
+export type EntityRecognitionSkillLanguage = string;
 
 // @public
 export interface EntityRecognitionSkillV3 extends BaseSearchIndexerSkill {
-    categories?: string[];
-    defaultLanguageCode?: string;
+    categories?: EntityCategory[];
+    defaultLanguageCode?: EntityRecognitionSkillLanguage;
     minimumPrecision?: number;
     modelVersion?: string;
     odatatype: "#Microsoft.Skills.Text.V3.EntityRecognitionSkill";
+}
+
+// @public
+export interface EntraAppAuthentication {
+    applicationId: string;
+    federatedCredentialId: string;
+    tenantId?: string;
+}
+
+// @public
+export interface ErrorAdditionalInfo {
+    readonly info?: Record<string, unknown>;
+    readonly type?: string;
+}
+
+// @public
+export interface ErrorDetail {
+    readonly additionalInfo?: ErrorAdditionalInfo[];
+    readonly code?: string;
+    readonly details?: ErrorDetail[];
+    readonly message?: string;
+    readonly target?: string;
+}
+
+// @public
+export interface ErrorResponse {
+    error?: ErrorDetail;
 }
 
 // @public (undocumented)
@@ -715,12 +1077,51 @@ export interface ExtractiveQueryCaption {
 }
 
 // @public
+export interface FabricDataAgentKnowledgeSourceInput extends Omit<BaseKnowledgeSource, "kind"> {
+    fabricDataAgentParameters: FabricDataAgentKnowledgeSourceParameters;
+    kind: "fabricDataAgent";
+}
+
+// @public
+export interface FabricDataAgentKnowledgeSourceParameters {
+    dataAgentId: string;
+    workspaceId: string;
+}
+
+// @public
+export interface FabricDataAgentKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    kind: "fabricDataAgent";
+}
+
+// @public
+export interface FabricOntologyKnowledgeSourceInput extends Omit<BaseKnowledgeSource, "kind"> {
+    fabricOntologyParameters: FabricOntologyKnowledgeSourceParameters;
+    kind: "fabricOntology";
+}
+
+// @public
+export interface FabricOntologyKnowledgeSourceParameters {
+    ontologyId: string;
+    workspaceId: string;
+}
+
+// @public
+export interface FabricOntologyKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    kind: "fabricOntology";
+}
+
+// @public
 export interface FacetResult {
+    // @deprecated
     [property: string]: any;
+    additionalProperties?: Record<string, any>;
+    readonly avg?: number;
+    readonly cardinality?: number;
     readonly count?: number;
-    readonly facets?: {
-        [propertyName: string]: FacetResult[];
-    };
+    readonly facets?: Record<string, FacetResult[]>;
+    readonly max?: number;
+    readonly min?: number;
+    readonly sum?: number;
 }
 
 // @public
@@ -733,13 +1134,57 @@ export interface FieldMapping {
 // @public
 export interface FieldMappingFunction {
     name: string;
-    parameters?: {
-        [propertyName: string]: any;
+    parameters?: Record<string, any>;
+}
+
+// @public
+export type FileContents = string | NodeReadableStream | ReadableStream<Uint8Array> | Uint8Array | Blob;
+
+// @public
+export interface FileKnowledgeSource extends BaseKnowledgeSource {
+    corsOptions?: CorsOptions;
+    fileParameters: FileKnowledgeSourceParameters;
+    kind: "file";
+}
+
+// @public
+export type FileKnowledgeSourceExtractionMode = string;
+
+// @public
+export interface FileKnowledgeSourceInput extends Omit<FileKnowledgeSource, "fileParameters"> {
+    fileParameters: Omit<FileKnowledgeSource["fileParameters"], "ingestionParameters"> & {
+        ingestionParameters?: KnowledgeSourceIngestionParametersInput;
     };
 }
 
 // @public
-export interface FreshnessScoringFunction extends BaseScoringFunction {
+export interface FileKnowledgeSourceParameters {
+    readonly createdResources?: Record<string, string>;
+    ingestionParameters?: KnowledgeSourceIngestionParameters;
+    queryHints?: SearchIndexKnowledgeSourceQueryHints;
+}
+
+// @public
+export interface FileKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    kind: "file";
+    queryHintOverrides?: SearchIndexKnowledgeSourceQueryHints;
+}
+
+// @public
+export interface FileUploadMetadata {
+    fileName?: string;
+    metadata?: Record<string, string>;
+}
+
+// @public
+export interface FreshnessPolicy {
+    boostingDuration?: string;
+}
+
+// @public
+export interface FreshnessScoringFunction extends ScoringFunctionBase {
+    boost: number;
+    fieldName: string;
     parameters: FreshnessScoringParameters;
     type: "freshness";
 }
@@ -774,7 +1219,9 @@ export type GetDataSourceConnectionOptions = OperationOptions;
 
 // @public
 export interface GetDocumentOptions<TModel extends object, TFields extends SelectFields<TModel> = SelectFields<TModel>> extends OperationOptions {
-    selectedFields?: SelectArray<TFields>;
+    enableElevatedRead?: boolean;
+    querySourceAuthorization?: string;
+    selectedFields?: readonly TFields[];
 }
 
 // @public
@@ -789,6 +1236,21 @@ export type GetIndexOptions = OperationOptions;
 // @public
 export type GetIndexStatisticsOptions = OperationOptions;
 
+// @public (undocumented)
+export interface GetKnowledgeBaseOptions extends OperationOptions {
+}
+
+// @public
+export type GetKnowledgeSourceFileIngestionOperationOptions = OperationOptions;
+
+// @public (undocumented)
+export interface GetKnowledgeSourceOptions extends OperationOptions {
+}
+
+// @public
+export interface GetKnowledgeSourceStatusOptions extends OperationOptions {
+}
+
 // @public
 export type GetServiceStatisticsOptions = OperationOptions;
 
@@ -797,6 +1259,177 @@ export type GetSkillSetOptions = OperationOptions;
 
 // @public
 export type GetSynonymMapsOptions = OperationOptions;
+
+// @public
+export interface GraphFieldMappings {
+    assertionIdField: string;
+    confidenceField: string;
+    factIdField: string;
+    graphNameField: string;
+    objectBoolField: string;
+    objectConfidenceField: string;
+    objectDateTimeField: string;
+    objectDoubleField: string;
+    objectField: string;
+    objectIdDisplayNameField: string;
+    objectIdField: string;
+    objectStringField: string;
+    objectTypeField: string;
+    predicateConfidenceField: string;
+    predicateField: string;
+    sourceChunkIdField: string;
+    sourceParentIdField: string;
+    subjectConfidenceField: string;
+    subjectField: string;
+    subjectIdDisplayNameField: string;
+    subjectIdField: string;
+    subjectTypeField: string;
+}
+
+// @public
+export interface GraphOptions<TModel extends object = object> extends OperationOptions {
+    enableElevatedRead?: boolean;
+    executionMode?: GraphQueryExecutionMode;
+    explain?: GraphQueryExplainStage[];
+    filter?: string;
+    includeDiagnostics?: boolean;
+    includeStatistics?: boolean;
+    provenance?: GraphQueryProvenanceParameters;
+    querySourceAuthorization?: string;
+    search?: string;
+    vectorQueries?: VectorQuery<TModel>[];
+}
+
+// @public
+export interface GraphOptionsInput<TModel extends object = object> extends Omit<GraphOptions<TModel>, "vectorQueries"> {
+    vectorQueries?: VectorQueryInput<TModel>[];
+}
+
+// @public
+export interface GraphProfile {
+    fields: GraphFieldMappings;
+    kind: GraphProfileKind;
+    provenanceIndexName?: string;
+}
+
+// @public
+export type GraphProfileKind = string;
+
+// @public
+export interface GraphQueryDiagnostic {
+    code?: string;
+    message?: string;
+    phase?: GraphQueryDiagnosticPhase;
+    severity?: GraphQueryDiagnosticSeverity;
+    span?: string;
+    suggestions?: string[];
+}
+
+// @public
+export type GraphQueryDiagnosticPhase = string;
+
+// @public
+export type GraphQueryDiagnosticSeverity = string;
+
+// @public
+export interface GraphQueryError extends Partial<GraphQueryResult> {
+    error: ErrorDetail;
+}
+
+// @public
+export interface GraphQueryEvidence {
+    chunkId?: string;
+    confidence?: GraphQueryEvidenceConfidence;
+    edgeId?: string;
+    parentId?: string;
+}
+
+// @public
+export interface GraphQueryEvidenceConfidence {
+    edge?: number;
+    object?: number;
+    predicate?: number;
+    subject?: number;
+}
+
+// @public
+export interface GraphQueryEvidenceCount {
+    relation?: GraphQueryEvidenceCountRelation;
+    value?: number;
+}
+
+// @public
+export type GraphQueryEvidenceCountRelation = string;
+
+// @public
+export type GraphQueryExecutionMode = string;
+
+// @public
+export interface GraphQueryExplain {
+    additionalProperties?: Record<string, any>;
+}
+
+// @public
+export type GraphQueryExplainStage = string;
+
+// @public
+export interface GraphQueryProvenanceDocument {
+    additionalProperties?: Record<string, any>;
+}
+
+// @public
+export interface GraphQueryProvenanceDocuments {
+    additionalProperties?: Record<string, GraphQueryProvenanceDocument>;
+}
+
+// @public
+export interface GraphQueryProvenanceHydrateDocumentsParameters {
+    select?: string;
+}
+
+// @public
+export type GraphQueryProvenanceKind = string;
+
+// @public
+export interface GraphQueryProvenanceParameters {
+    hydrateDocuments?: GraphQueryProvenanceHydrateDocumentsParameters;
+    kind: GraphQueryProvenanceKind;
+    maxEvidencePerRow?: number;
+}
+
+// @public
+export interface GraphQueryResult {
+    readonly count?: number;
+    readonly diagnostics?: GraphQueryDiagnostic[];
+    readonly explain?: GraphQueryExplain;
+    readonly provenanceDocuments?: GraphQueryProvenanceDocuments;
+    readonly statistics?: GraphQueryStatistics;
+    readonly value: GraphQueryRow[];
+}
+
+// @public
+export interface GraphQueryRow {
+    additionalProperties?: Record<string, any>;
+    readonly provenance?: GraphQueryRowProvenance;
+}
+
+// @public
+export interface GraphQueryRowProvenance {
+    evidence?: GraphQueryEvidence[];
+    evidenceCount?: GraphQueryEvidenceCount;
+    kind?: GraphQueryProvenanceKind;
+}
+
+// @public
+export interface GraphQueryStatistics {
+    documentsFetched?: number;
+    executionMode?: GraphQueryExecutionMode;
+    isEstimated?: boolean;
+    planningMs?: number;
+    queryCount?: number;
+    searchMs?: number;
+    totalMs?: number;
+}
 
 // @public
 export interface HighWaterMarkChangeDetectionPolicy extends BaseDataChangeDetectionPolicy {
@@ -822,17 +1455,9 @@ export interface HnswParameters {
 export type HybridCountAndFacetMode = string;
 
 // @public
-export interface HybridSearchOptions {
+export interface HybridSearch {
     countAndFacetMode?: HybridCountAndFacetMode;
     maxTextRecallSize?: number;
-}
-
-// @public
-export interface ImageAnalysisSkill extends BaseSearchIndexerSkill {
-    defaultLanguageCode?: ImageAnalysisSkillLanguage;
-    details?: ImageDetail[];
-    odatatype: "#Microsoft.Skills.Vision.ImageAnalysisSkill";
-    visualFeatures?: VisualFeature[];
 }
 
 // @public
@@ -848,6 +1473,15 @@ export type ImageAnalysisSkillLanguage = `${KnownImageAnalysisSkillLanguage}`;
 
 // @public (undocumented)
 export type ImageDetail = `${KnownImageDetail}`;
+
+// @public
+export interface ImageServingStatistics {
+    imagesRetrieved?: number;
+    imagesSentToModel?: number;
+    servedImages?: ServedImage[];
+    totalImageSizeBytes?: number;
+    verbalizationUsed?: boolean;
+}
 
 // @public
 export type IndexActionType = "upload" | "merge" | "mergeOrUpload" | "delete";
@@ -883,12 +1517,128 @@ export interface IndexDocumentsResult {
     readonly results: IndexingResult[];
 }
 
+// @public
+export interface IndexedOneLakeKnowledgeSource extends BaseKnowledgeSource {
+    indexedOneLakeParameters: IndexedOneLakeKnowledgeSourceParameters;
+    kind: "indexedOneLake";
+}
+
+// @public
+export interface IndexedOneLakeKnowledgeSourceInput extends Omit<IndexedOneLakeKnowledgeSource, "indexedOneLakeParameters"> {
+    indexedOneLakeParameters: Omit<IndexedOneLakeKnowledgeSource["indexedOneLakeParameters"], "ingestionParameters"> & {
+        ingestionParameters?: KnowledgeSourceIngestionParametersInput;
+    };
+}
+
+// @public
+export interface IndexedOneLakeKnowledgeSourceParameters {
+    readonly createdResources?: {
+        [propertyName: string]: string;
+    };
+    fabricWorkspaceId: string;
+    ingestionParameters?: KnowledgeSourceIngestionParameters;
+    lakehouseId: string;
+    queryHints?: SearchIndexKnowledgeSourceQueryHints;
+    targetPath?: string;
+}
+
+// @public
+export interface IndexedOneLakeKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    kind: "indexedOneLake";
+    queryHintOverrides?: SearchIndexKnowledgeSourceQueryHints;
+}
+
+// @public
+export type IndexedSharePointContainerName = string;
+
+// @public
+export interface IndexedSharePointKnowledgeSource extends BaseKnowledgeSource {
+    indexedSharePointParameters: IndexedSharePointKnowledgeSourceParameters;
+    kind: "indexedSharePoint";
+}
+
+// @public
+export interface IndexedSharePointKnowledgeSourceInput extends Omit<IndexedSharePointKnowledgeSource, "indexedSharePointParameters"> {
+    indexedSharePointParameters: Omit<IndexedSharePointKnowledgeSource["indexedSharePointParameters"], "ingestionParameters"> & {
+        ingestionParameters?: KnowledgeSourceIngestionParametersInput;
+    };
+}
+
+// @public
+export interface IndexedSharePointKnowledgeSourceParameters {
+    connectionString: string;
+    containerName: IndexedSharePointContainerName;
+    readonly createdResources?: {
+        [propertyName: string]: string;
+    };
+    ingestionParameters?: KnowledgeSourceIngestionParameters;
+    query?: string;
+    queryHints?: SearchIndexKnowledgeSourceQueryHints;
+}
+
+// @public
+export interface IndexedSharePointKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    kind: "indexedSharePoint";
+    queryHintOverrides?: SearchIndexKnowledgeSourceQueryHints;
+}
+
+// @public
+export interface IndexedSqlKnowledgeSource extends BaseKnowledgeSource {
+    indexedSqlParameters: IndexedSqlKnowledgeSourceParameters;
+    kind: "indexedSql";
+}
+
+// @public
+export interface IndexedSqlKnowledgeSourceInput extends Omit<IndexedSqlKnowledgeSource, "indexedSqlParameters"> {
+    indexedSqlParameters: Omit<IndexedSqlKnowledgeSource["indexedSqlParameters"], "ingestionParameters"> & {
+        ingestionParameters?: KnowledgeSourceIngestionParametersInput;
+    };
+}
+
+// @public
+export interface IndexedSqlKnowledgeSourceParameters {
+    // (undocumented)
+    connectionString: string;
+    // (undocumented)
+    contentColumns?: ContentColumnMapping[];
+    // (undocumented)
+    readonly createdResources?: Record<string, string>;
+    // (undocumented)
+    embeddingColumns?: EmbeddingColumnMapping[];
+    // (undocumented)
+    highWaterMarkColumnName?: string;
+    // (undocumented)
+    ingestionParameters?: KnowledgeSourceIngestionParameters;
+    // (undocumented)
+    queryHints?: SearchIndexKnowledgeSourceQueryHints;
+    // (undocumented)
+    tableOrView: string;
+}
+
+// @public
+export interface IndexedSqlKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    kind: "indexedSql";
+    queryHintOverrides?: SearchIndexKnowledgeSourceQueryHints;
+}
+
+// @public
+export interface IndexerCurrentState {
+    readonly allDocsFinalTrackingState?: string;
+    readonly allDocsInitialTrackingState?: string;
+    readonly mode?: IndexingMode;
+    readonly resetDatasourceDocumentIds?: string[];
+    readonly resetDocsFinalTrackingState?: string;
+    readonly resetDocsInitialTrackingState?: string;
+    readonly resetDocumentKeys?: string[];
+    readonly resyncFinalTrackingState?: string;
+    readonly resyncInitialTrackingState?: string;
+}
+
 // @public (undocumented)
 export type IndexerExecutionEnvironment = `${KnownIndexerExecutionEnvironment}`;
 
 // @public
 export interface IndexerExecutionResult {
-    readonly currentState?: IndexerState;
     readonly endTime?: Date;
     readonly errorMessage?: string;
     readonly errors: SearchIndexerError[];
@@ -896,6 +1646,7 @@ export interface IndexerExecutionResult {
     readonly finalTrackingState?: string;
     readonly initialTrackingState?: string;
     readonly itemCount: number;
+    readonly mode?: IndexingMode;
     readonly startTime?: Date;
     readonly status: IndexerExecutionStatus;
     readonly statusDetail?: IndexerExecutionStatusDetail;
@@ -909,14 +1660,17 @@ export type IndexerExecutionStatus = "transientFailure" | "success" | "inProgres
 export type IndexerExecutionStatusDetail = string;
 
 // @public
-export interface IndexerState {
-    readonly allDocumentsFinalChangeTrackingState?: string;
-    readonly allDocumentsInitialChangeTrackingState?: string;
-    readonly mode?: IndexingMode;
-    readonly resetDatasourceDocumentIds?: string[];
-    readonly resetDocumentKeys?: string[];
-    readonly resetDocumentsFinalChangeTrackingState?: string;
-    readonly resetDocumentsInitialChangeTrackingState?: string;
+export type IndexerPermissionOption = string;
+
+// @public
+export type IndexerResyncOption = string;
+
+// @public
+export interface IndexerRuntime {
+    beginningTime: Date;
+    endingTime: Date;
+    remainingSeconds?: number;
+    usedSeconds: number;
 }
 
 // @public
@@ -954,6 +1708,7 @@ export interface IndexingParametersConfiguration {
     parsingMode?: BlobIndexerParsingMode;
     pdfTextRotationAlgorithm?: BlobIndexerPDFTextRotationAlgorithm;
     queryTimeout?: string;
+    refreshAllAcls?: boolean;
 }
 
 // @public
@@ -980,12 +1735,28 @@ export type IndexNameIterator = PagedAsyncIterableIterator<string, string[], {}>
 export type IndexProjectionMode = string;
 
 // @public
+export interface IndexStatisticsSummary {
+    readonly documentCount: number;
+    name: string;
+    readonly storageSize: number;
+    readonly vectorIndexSize: number;
+}
+
+// @public
+export interface IngestKnowledgeSourceFileOptions extends OperationOptions {
+    resumeFrom?: string;
+    updateIntervalInMs?: number;
+}
+
+// @public
 export interface InputFieldMappingEntry {
     inputs?: InputFieldMappingEntry[];
     name: string;
     source?: string;
     sourceContext?: string;
 }
+
+export { isRestError }
 
 // @public
 export interface KeepTokenFilter extends BaseTokenFilter {
@@ -996,7 +1767,7 @@ export interface KeepTokenFilter extends BaseTokenFilter {
 
 // @public
 export interface KeyAuthAzureMachineLearningVectorizerParameters extends BaseAzureMachineLearningVectorizerParameters {
-    authenticationKey: string;
+    apiKey: string;
     authKind: "key";
     scoringUri: string;
 }
@@ -1021,15 +1792,862 @@ export interface KeywordMarkerTokenFilter extends BaseTokenFilter {
 
 // @public
 export interface KeywordTokenizer {
+    bufferSize?: number;
     maxTokenLength?: number;
     name: string;
     odatatype: "#Microsoft.Azure.Search.KeywordTokenizerV2" | "#Microsoft.Azure.Search.KeywordTokenizer";
 }
 
 // @public
-export enum KnownAIStudioModelCatalogName {
+export interface KnowledgeBase {
+    answerInstructions?: string;
+    corsOptions?: CorsOptions;
+    description?: string;
+    encryptionKey?: SearchResourceEncryptionKey;
+    etag?: string;
+    knowledgeSources: KnowledgeSourceReference[];
+    models?: KnowledgeBaseModel[];
+    name: string;
+    outputMode?: KnowledgeRetrievalOutputMode;
+    retrievalInstructions?: string;
+    retrievalReasoningEffort?: KnowledgeRetrievalReasoningEffortUnion;
+    retrieveDefaults?: KnowledgeBaseRetrieveDefaults;
+    tags?: Record<string, string>;
+    tools?: KnowledgeBaseTool[];
+}
+
+// @public
+export type KnowledgeBaseActivityRecord = KnowledgeBaseGraphSearchActivityRecord | KnowledgeBaseSearchIndexActivityRecord | KnowledgeBaseAzureBlobActivityRecord | KnowledgeBaseIndexedSharePointActivityRecord | KnowledgeBaseIndexedOneLakeActivityRecord | KnowledgeBaseWebActivityRecord | KnowledgeBaseRemoteSharePointActivityRecord | KnowledgeBaseWorkIQActivityRecord | KnowledgeBaseFabricDataAgentActivityRecord | KnowledgeBaseFabricOntologyActivityRecord | KnowledgeBaseMcpServerActivityRecord | KnowledgeBaseFileActivityRecord | KnowledgeBaseIndexedSqlActivityRecord | KnowledgeBaseModelQueryPlanningActivityRecord | KnowledgeBaseModelAnswerSynthesisActivityRecord | KnowledgeBaseModelWebSummarizationActivityRecord | KnowledgeBaseAgenticReasoningActivityRecord | BaseKnowledgeBaseActivityRecord;
+
+// @public
+export interface KnowledgeBaseActivityRecordModel {
+    deploymentId?: string;
+    elapsedInMs?: number;
+    modelName: string;
+}
+
+// @public
+export type KnowledgeBaseActivityRecordType = string;
+
+// @public
+export interface KnowledgeBaseActivityStartedEvent {
+    id: number;
+    knowledgeSourceName?: string;
+    startedAt: Date;
+    type: KnowledgeBaseActivityRecordType;
+}
+
+// @public
+export interface KnowledgeBaseAgenticReasoningActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    logicalReasoningEffort?: KnowledgeRetrievalReasoningEffortUnion;
+    reasoningTokens?: number;
+    retrievalReasoningEffort?: KnowledgeRetrievalReasoningEffortUnion;
+    type: "agenticReasoning";
+}
+
+// @public
+export interface KnowledgeBaseAnswerCompletedEvent {
+    message: KnowledgeBaseMessage;
+    messageIndex: number;
+}
+
+// @public
+export interface KnowledgeBaseAzureBlobActivityArguments {
+    search?: string;
+}
+
+// @public
+export interface KnowledgeBaseAzureBlobActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    azureBlobArguments?: KnowledgeBaseAzureBlobActivityArguments;
+    count?: number;
+    imageServing?: ImageServingStatistics;
+    knowledgeSourceName?: string;
+    queryHintProcessing?: KnowledgeBaseQueryHintProcessing;
+    queryTime?: Date;
+    type: "azureBlob";
+}
+
+// @public
+export interface KnowledgeBaseAzureBlobReference extends BaseKnowledgeBaseReference {
+    blobUrl?: string;
+    citationUrl?: string;
+    searchSensitivityLabelInfo?: PurviewSensitivityLabelInfo;
+    type: "azureBlob";
+}
+
+// @public
+export interface KnowledgeBaseAzureOpenAIModel extends BaseKnowledgeBaseModel {
+    azureOpenAIParameters: AzureOpenAIParameters;
+    kind: "azureOpenAI";
+}
+
+// @public
+export interface KnowledgeBaseErrorAdditionalInfo {
+    readonly info?: Record<string, unknown>;
+    readonly type?: string;
+}
+
+// @public
+export interface KnowledgeBaseErrorDetail {
+    readonly additionalInfo?: KnowledgeBaseErrorAdditionalInfo[];
+    readonly code?: string;
+    readonly details?: KnowledgeBaseErrorDetail[];
+    readonly message?: string;
+    readonly target?: string;
+}
+
+// @public
+export interface KnowledgeBaseFabricDataAgentActivityArguments {
+    search?: string;
+}
+
+// @public
+export interface KnowledgeBaseFabricDataAgentActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    fabricDataAgentArguments?: KnowledgeBaseFabricDataAgentActivityArguments;
+    imageServing?: ImageServingStatistics;
+    knowledgeSourceName?: string;
+    queryTime?: Date;
+    type: "fabricDataAgent";
+}
+
+// @public
+export interface KnowledgeBaseFabricDataAgentReference extends BaseKnowledgeBaseReference {
+    dataAgentId?: string;
+    type: "fabricDataAgent";
+    workspaceId?: string;
+}
+
+// @public
+export interface KnowledgeBaseFabricOntologyActivityArguments {
+    search?: string;
+}
+
+// @public
+export interface KnowledgeBaseFabricOntologyActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    fabricOntologyArguments?: KnowledgeBaseFabricOntologyActivityArguments;
+    imageServing?: ImageServingStatistics;
+    knowledgeSourceName?: string;
+    queryTime?: Date;
+    type: "fabricOntology";
+}
+
+// @public
+export interface KnowledgeBaseFabricOntologyReference extends BaseKnowledgeBaseReference {
+    ontologyId?: string;
+    type: "fabricOntology";
+    workspaceId?: string;
+}
+
+// @public
+export interface KnowledgeBaseFileActivityArguments {
+    search?: string;
+}
+
+// @public
+export interface KnowledgeBaseFileActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    fileArguments?: KnowledgeBaseFileActivityArguments;
+    imageServing?: ImageServingStatistics;
+    knowledgeSourceName?: string;
+    queryHintProcessing?: KnowledgeBaseQueryHintProcessing;
+    queryTime?: Date;
+    type: "file";
+}
+
+// @public
+export interface KnowledgeBaseFileReference extends BaseKnowledgeBaseReference {
+    citationUrl?: string;
+    docName?: string;
+    type: "file";
+}
+
+// @public
+export interface KnowledgeBaseGraphSearchActivityArguments {
+    attempts?: number;
+    gql?: string;
+    graphIndexName?: string;
+    inputTokens?: number;
+    modelElapsedMs?: number;
+    modelName?: string;
+    naturalLanguageQuery?: string;
+    outcome?: string;
+    outputTokens?: number;
+}
+
+// @public
+export interface KnowledgeBaseGraphSearchActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    graphSearchArguments?: KnowledgeBaseGraphSearchActivityArguments;
+    imageServing?: ImageServingStatistics;
+    knowledgeSourceName?: string;
+    queryTime?: Date;
+    type: "graphSearch";
+}
+
+// @public
+export interface KnowledgeBaseGraphSearchReference extends BaseKnowledgeBaseReference {
+    graphIndexName?: string;
+    type: "graphSearch";
+}
+
+// @public
+export interface KnowledgeBaseIndexedOneLakeActivityArguments {
+    search?: string;
+}
+
+// @public
+export interface KnowledgeBaseIndexedOneLakeActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    imageServing?: ImageServingStatistics;
+    indexedOneLakeArguments?: KnowledgeBaseIndexedOneLakeActivityArguments;
+    knowledgeSourceName?: string;
+    queryHintProcessing?: KnowledgeBaseQueryHintProcessing;
+    queryTime?: Date;
+    type: "indexedOneLake";
+}
+
+// @public
+export interface KnowledgeBaseIndexedOneLakeReference extends BaseKnowledgeBaseReference {
+    citationUrl?: string;
+    docUrl?: string;
+    searchSensitivityLabelInfo?: PurviewSensitivityLabelInfo;
+    type: "indexedOneLake";
+}
+
+// @public
+export interface KnowledgeBaseIndexedSharePointActivityArguments {
+    search?: string;
+}
+
+// @public
+export interface KnowledgeBaseIndexedSharePointActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    imageServing?: ImageServingStatistics;
+    indexedSharePointArguments?: KnowledgeBaseIndexedSharePointActivityArguments;
+    knowledgeSourceName?: string;
+    queryHintProcessing?: KnowledgeBaseQueryHintProcessing;
+    queryTime?: Date;
+    type: "indexedSharePoint";
+}
+
+// @public
+export interface KnowledgeBaseIndexedSharePointReference extends BaseKnowledgeBaseReference {
+    citationUrl?: string;
+    docUrl?: string;
+    searchSensitivityLabelInfo?: PurviewSensitivityLabelInfo;
+    type: "indexedSharePoint";
+}
+
+// @public
+export interface KnowledgeBaseIndexedSqlActivityArguments {
+    search?: string;
+}
+
+// @public
+export interface KnowledgeBaseIndexedSqlActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    imageServing?: ImageServingStatistics;
+    indexedSqlArguments?: KnowledgeBaseIndexedSqlActivityArguments;
+    knowledgeSourceName?: string;
+    queryHintProcessing?: KnowledgeBaseQueryHintProcessing;
+    queryTime?: Date;
+    type: "indexedSql";
+}
+
+// @public
+export interface KnowledgeBaseIndexedSqlReference extends BaseKnowledgeBaseReference {
+    citationUrl?: string;
+    docUrl?: string;
+    type: "indexedSql";
+}
+
+// @public
+export interface KnowledgeBaseInput extends Omit<KnowledgeBase, "models"> {
+    models?: KnowledgeBaseModelInput[];
+}
+
+// @public
+export type KnowledgeBaseIterator = PagedAsyncIterableIterator<KnowledgeBase, KnowledgeBase[], {}>;
+
+// @public
+export interface KnowledgeBaseMcpServerActivityArguments {
+    toolArguments?: Record<string, any>;
+    toolName?: string;
+}
+
+// @public
+export interface KnowledgeBaseMcpServerActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    imageServing?: ImageServingStatistics;
+    knowledgeSourceName?: string;
+    mcpServerArguments?: KnowledgeBaseMcpServerActivityArguments;
+    queryTime?: Date;
+    type: "mcpServer";
+}
+
+// @public
+export interface KnowledgeBaseMcpServerReference extends BaseKnowledgeBaseReference {
+    title?: string;
+    toolName?: string;
+    type: "mcpServer";
+}
+
+// @public
+export interface KnowledgeBaseMessage {
+    content: KnowledgeBaseMessageContent[];
+    role?: string;
+}
+
+// @public
+export type KnowledgeBaseMessageContent = KnowledgeBaseMessageTextContent | KnowledgeBaseMessageImageContent | BaseKnowledgeBaseMessageContent;
+
+// @public
+export type KnowledgeBaseMessageContentType = string;
+
+// @public
+export interface KnowledgeBaseMessageImageContent extends BaseKnowledgeBaseMessageContent {
+    image: KnowledgeBaseMessageImageContentImage;
+    type: "image";
+}
+
+// @public
+export interface KnowledgeBaseMessageImageContentImage {
+    url: string;
+}
+
+// @public
+export interface KnowledgeBaseMessageTextContent extends BaseKnowledgeBaseMessageContent {
+    text: string;
+    type: "text";
+}
+
+// @public
+export interface KnowledgeBaseMicrosoftRetriever1Model extends BaseKnowledgeBaseModel {
+    kind: "microsoftRetriever1";
+}
+
+// @public (undocumented)
+export type KnowledgeBaseModel = KnowledgeBaseAzureOpenAIModel;
+
+// @public
+export interface KnowledgeBaseModelAnswerSynthesisActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    inputTokens?: number;
+    model?: KnowledgeBaseActivityRecordModel;
+    outputTokens?: number;
+    type: "modelAnswerSynthesis";
+}
+
+// @public
+export type KnowledgeBaseModelInput = KnowledgeBaseModel | KnowledgeBaseMicrosoftRetriever1Model | KnowledgeBaseOpenAICompatibleModel;
+
+// @public
+export type KnowledgeBaseModelKind = string;
+
+// @public
+export interface KnowledgeBaseModelQueryPlanningActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    inputTokens?: number;
+    model?: KnowledgeBaseActivityRecordModel;
+    outputTokens?: number;
+    type: "modelQueryPlanning";
+}
+
+// @public
+export interface KnowledgeBaseModelWebSummarizationActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    inputTokensCount?: number;
+    model?: KnowledgeBaseActivityRecordModel;
+    outputTokensCount?: number;
+    type: "modelWebSummarization";
+}
+
+// @public
+export interface KnowledgeBaseOpenAICompatibleModel extends BaseKnowledgeBaseModel {
+    kind: "openAICompatible";
+    openAICompatibleParameters: KnowledgeBaseOpenAICompatibleParameters;
+}
+
+// @public
+export interface KnowledgeBaseOpenAICompatibleParameters {
+    authIdentity?: SearchIndexerDataIdentityUnion;
+    headers?: Record<string, string>;
+    managedIdentityAudience?: string;
+    modelName: AzureOpenAIModelName;
+    uri: string;
+}
+
+// @public
+export interface KnowledgeBaseQueryHintProcessing {
+    generatedBoost?: string;
+    generatedFilter?: string;
+}
+
+// @public
+export type KnowledgeBaseReference = KnowledgeBaseGraphSearchReference | KnowledgeBaseSearchIndexReference | KnowledgeBaseAzureBlobReference | KnowledgeBaseIndexedSharePointReference | KnowledgeBaseIndexedOneLakeReference | KnowledgeBaseWebReference | KnowledgeBaseRemoteSharePointReference | KnowledgeBaseWorkIQReference | KnowledgeBaseFabricDataAgentReference | KnowledgeBaseFabricOntologyReference | KnowledgeBaseMcpServerReference | KnowledgeBaseFileReference | KnowledgeBaseIndexedSqlReference | BaseKnowledgeBaseReference;
+
+// @public
+export type KnowledgeBaseReferenceType = string;
+
+// @public
+export interface KnowledgeBaseRemoteSharePointActivityArguments {
+    filterExpressionAddOn?: string;
+    search?: string;
+}
+
+// @public
+export interface KnowledgeBaseRemoteSharePointActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    imageServing?: ImageServingStatistics;
+    knowledgeSourceName?: string;
+    queryTime?: Date;
+    remoteSharePointArguments?: KnowledgeBaseRemoteSharePointActivityArguments;
+    type: "remoteSharePoint";
+}
+
+// @public
+export interface KnowledgeBaseRemoteSharePointReference extends BaseKnowledgeBaseReference {
+    searchSensitivityLabelInfo?: PurviewSensitivityLabelInfo;
+    type: "remoteSharePoint";
+    webUrl?: string;
+}
+
+// @public
+export interface KnowledgeBaseResponseCompletedEvent {
+    response: KnowledgeBaseRetrievalResponse;
+    statusCode: KnowledgeBaseRetrievalStatusCode;
+}
+
+// @public
+export interface KnowledgeBaseRetrievalRequest {
+    includeActivity?: boolean;
+    intents?: BaseKnowledgeRetrievalIntent[];
+    knowledgeSourceParams?: KnowledgeSourceParams[];
+    maxOutputDocuments?: number;
+    maxOutputSize?: number;
+    maxOutputSizeInTokens?: number;
+    maxRuntimeInSeconds?: number;
+    messages?: KnowledgeBaseMessage[];
+    outputMode?: KnowledgeRetrievalOutputMode;
+    retrievalReasoningEffort?: KnowledgeRetrievalReasoningEffortUnion;
+    toolName?: string;
+}
+
+// @public
+export interface KnowledgeBaseRetrievalResponse {
+    activity?: KnowledgeBaseActivityRecord[];
+    references?: KnowledgeBaseReference[];
+    response?: KnowledgeBaseMessage[];
+    responseSensitivityLabelInfo?: PurviewSensitivityLabelInfo;
+}
+
+// @public
+export interface KnowledgeBaseRetrievalStartedEvent {
+    knowledgeBaseName: string;
+    outputMode: KnowledgeRetrievalOutputMode;
+    reasoningEffort: KnowledgeRetrievalReasoningEffortUnion;
+    requestId: string;
+}
+
+// @public
+export type KnowledgeBaseRetrievalStatusCode = number;
+
+// @public
+export type KnowledgeBaseRetrievalStreamEvent = {
+    event: "retrieval.started";
+    data: KnowledgeBaseRetrievalStartedEvent;
+} | {
+    event: "activity.started";
+    data: KnowledgeBaseActivityStartedEvent;
+} | {
+    event: "activity.completed";
+    data: KnowledgeBaseActivityRecord;
+} | {
+    event: "answer.completed";
+    data: KnowledgeBaseAnswerCompletedEvent;
+} | {
+    event: "references.completed";
+    data: KnowledgeBaseReference[];
+} | {
+    event: "error";
+    data: KnowledgeBaseStreamErrorEvent;
+} | {
+    event: "response.completed";
+    data: KnowledgeBaseResponseCompletedEvent;
+};
+
+// @public
+export interface KnowledgeBaseRetrieveDefaults {
+    maxOutputDocuments?: number;
+    maxOutputSizeInTokens?: number;
+    maxRuntimeInSeconds?: number;
+}
+
+// @public
+export interface KnowledgeBaseSearchIndexActivityArguments {
+    filter?: string;
+    queryType?: QueryType;
+    search?: string;
+    searchFields?: SearchIndexFieldReference[];
+    semanticConfigurationName?: string;
+    sourceDataFields?: SearchIndexFieldReference[];
+}
+
+// @public
+export interface KnowledgeBaseSearchIndexActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    imageServing?: ImageServingStatistics;
+    knowledgeSourceName?: string;
+    queryHintProcessing?: KnowledgeBaseQueryHintProcessing;
+    queryTime?: Date;
+    searchIndexArguments?: KnowledgeBaseSearchIndexActivityArguments;
+    type: "searchIndex";
+}
+
+// @public
+export interface KnowledgeBaseSearchIndexReference extends BaseKnowledgeBaseReference {
+    citationUrl?: string;
+    docKey?: string;
+    searchSensitivityLabelInfo?: PurviewSensitivityLabelInfo;
+    type: "searchIndex";
+}
+
+// @public
+export interface KnowledgeBaseStreamErrorEvent {
+    activity?: KnowledgeBaseActivityRecord[];
+    error: KnowledgeBaseErrorDetail;
+}
+
+// @public
+export interface KnowledgeBaseTool {
+    description: string;
+    knowledgeSources: KnowledgeBaseToolKnowledgeSourceReference[];
+    name: string;
+    retrievalReasoningEffort?: KnowledgeRetrievalReasoningEffortUnion;
+    retrieveDefaults?: KnowledgeBaseRetrieveDefaults;
+}
+
+// @public
+export interface KnowledgeBaseToolKnowledgeSourceReference {
+    alwaysQuerySource?: boolean;
+    failOnError?: boolean;
+    filterAddOn?: string;
+    maxOutputDocuments?: number;
+    name: string;
+    rerankerThreshold?: number;
+}
+
+// @public
+export interface KnowledgeBaseWebActivityArguments {
+    count?: number;
+    freshness?: string;
+    language?: string;
+    market?: string;
+    search?: string;
+}
+
+// @public
+export interface KnowledgeBaseWebActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    imageServing?: ImageServingStatistics;
+    knowledgeSourceName?: string;
+    queryTime?: Date;
+    type: "web";
+    webArguments?: KnowledgeBaseWebActivityArguments;
+}
+
+// @public
+export interface KnowledgeBaseWebReference extends BaseKnowledgeBaseReference {
+    title?: string;
+    type: "web";
+    url?: string;
+}
+
+// @public
+export interface KnowledgeBaseWorkIQActivityArguments {
+    search?: string;
+}
+
+// @public
+export interface KnowledgeBaseWorkIQActivityRecord extends BaseKnowledgeBaseActivityRecord {
+    count?: number;
+    imageServing?: ImageServingStatistics;
+    knowledgeSourceName?: string;
+    queryTime?: Date;
+    type: "workIQ";
+    workIQArguments?: KnowledgeBaseWorkIQActivityArguments;
+}
+
+// @public
+export interface KnowledgeBaseWorkIQReference extends BaseKnowledgeBaseReference {
+    searchSensitivityLabelInfo?: PurviewSensitivityLabelInfo;
+    type: "workIQ";
+}
+
+// @public
+export interface KnowledgeRetrievalAutoReasoningEffort extends BaseKnowledgeRetrievalReasoningEffort {
+    kind: "auto";
+}
+
+// @public
+export class KnowledgeRetrievalClient {
+    constructor(endpoint: string, knowledgeBaseName: string, credential: KeyCredential | TokenCredential, options?: KnowledgeRetrievalClientOptions);
+    readonly endpoint: string;
+    readonly knowledgeBaseName: string;
+    readonly pipeline: Pipeline;
+    retrieve(retrievalRequest: KnowledgeBaseRetrievalRequest, options?: RetrieveOptions): Promise<KnowledgeBaseRetrievalResponse>;
+    retrieveStream(retrievalRequest: KnowledgeBaseRetrievalRequest, options?: RetrieveStreamOptions): Promise<AsyncIterable<KnowledgeBaseRetrievalStreamEvent>>;
+    readonly serviceVersion: string;
+}
+
+// @public
+export interface KnowledgeRetrievalClientOptions extends ClientOptions {
+    audience?: string;
+    serviceVersion?: string;
+}
+
+// @public
+export interface KnowledgeRetrievalIntent {
+    type: KnowledgeRetrievalIntentType;
+}
+
+// @public
+export type KnowledgeRetrievalIntentType = string;
+
+// @public
+export interface KnowledgeRetrievalLowReasoningEffort extends BaseKnowledgeRetrievalReasoningEffort {
+    kind: "low";
+}
+
+// @public
+export interface KnowledgeRetrievalMediumReasoningEffort extends BaseKnowledgeRetrievalReasoningEffort {
+    kind: "medium";
+}
+
+// @public
+export interface KnowledgeRetrievalMinimalReasoningEffort extends BaseKnowledgeRetrievalReasoningEffort {
+    kind: "minimal";
+}
+
+// @public
+export type KnowledgeRetrievalOutputMode = string;
+
+// @public
+export type KnowledgeRetrievalReasoningEffortKind = string;
+
+// @public
+export type KnowledgeRetrievalReasoningEffortUnion = KnowledgeRetrievalMinimalReasoningEffort | KnowledgeRetrievalLowReasoningEffort | KnowledgeRetrievalMediumReasoningEffort | KnowledgeRetrievalAutoReasoningEffort | BaseKnowledgeRetrievalReasoningEffort;
+
+// @public
+export interface KnowledgeRetrievalSemanticIntent extends KnowledgeRetrievalIntent {
+    search: string;
+    type: "semantic";
+}
+
+// @public (undocumented)
+export type KnowledgeSource = BaseKnowledgeSource | SearchIndexKnowledgeSource | AzureBlobKnowledgeSource | IndexedSharePointKnowledgeSource | IndexedOneLakeKnowledgeSource | IndexedSqlKnowledgeSource | FileKnowledgeSource | WebKnowledgeSource;
+
+// @public
+export interface KnowledgeSourceAzureOpenAIVectorizer extends BaseKnowledgeSourceVectorizer {
+    azureOpenAIParameters?: AzureOpenAIParameters;
+    kind: "azureOpenAI";
+}
+
+// @public
+export interface KnowledgeSourceCache {
+    enableReprocessing?: boolean;
+    identity?: SearchIndexerDataIdentityUnion;
+    storageConnectionString: string;
+}
+
+// @public
+export type KnowledgeSourceContentExtractionMode = string;
+
+// @public
+export interface KnowledgeSourceFile {
+    readonly createdAt?: Date;
+    readonly errorMessage?: string;
+    readonly extractionMode?: FileKnowledgeSourceExtractionMode;
+    readonly fileId?: string;
+    readonly fileName?: string;
+    readonly fileSizeBytes?: number;
+    readonly lastUpdatedAt?: Date;
+    readonly metadata?: Record<string, string>;
+    readonly parsingMode?: BlobIndexerParsingMode;
+    readonly prefix?: string;
+}
+
+// @public
+export interface KnowledgeSourceFileCapacity {
+    readonly maxFileCount: number;
+    readonly maxFileSizeBytes: number;
+    readonly remainingFileCount: number;
+}
+
+// @public
+export interface KnowledgeSourceFileIngestionError {
+    code: string;
+    message: string;
+}
+
+// @public
+export interface KnowledgeSourceFileIngestionOperation {
+    error?: KnowledgeSourceFileIngestionError;
+    id: string;
+    kind: "knowledgeSourceFileIngestion";
+    result?: KnowledgeSourceFile;
+    status: OperationState;
+}
+
+// @public
+export type KnowledgeSourceFileIngestionPoller = PollerLike<OperationState_2<KnowledgeSourceFile>, KnowledgeSourceFile>;
+
+// @public
+export interface KnowledgeSourceGraphExtractionParameters {
+    graphName: string;
+    grounding?: KnowledgeSourceGraphGrounding;
+    ontology?: KnowledgeSourceGraphOntology;
+    pageDegreeOfParallelism?: number;
+}
+
+// @public
+export interface KnowledgeSourceGraphGrounding {
+    index?: KnowledgeSourceGraphGroundingIndex;
+    kind?: KnowledgeSourceGraphGroundingSourceKind;
+}
+
+// @public
+export interface KnowledgeSourceGraphGroundingIndex {
+    indexName: string;
+    vectorFieldName?: string;
+}
+
+// @public
+export type KnowledgeSourceGraphGroundingSourceKind = string;
+
+// @public
+export interface KnowledgeSourceGraphOntology {
+    kind: KnowledgeSourceGraphOntologySourceKind;
+    name?: string;
+    value: string;
+}
+
+// @public
+export type KnowledgeSourceGraphOntologySourceKind = string;
+
+// @public
+export type KnowledgeSourceGraphProvenanceKind = string;
+
+// @public
+export interface KnowledgeSourceGraphStatistics {
+    readonly ontologyName?: string;
+    readonly triplesWritten: number;
+}
+
+// @public
+export interface KnowledgeSourceIngestionParameters {
+    aiServices?: AIServices;
+    assetStore?: AssetStore;
+    cache?: KnowledgeSourceCache;
+    chatCompletionModel?: KnowledgeBaseModel;
+    contentExtractionMode?: KnowledgeSourceContentExtractionMode;
+    disableImageVerbalization?: boolean;
+    embeddingModel?: KnowledgeSourceVectorizer;
+    freshnessPolicy?: FreshnessPolicy;
+    identity?: SearchIndexerDataIdentity;
+    ingestionPermissionOptions?: KnowledgeSourceIngestionPermissionOption[];
+    ingestionSchedule?: IndexingSchedule;
+    networkAccessMode?: KnowledgeSourceNetworkAccessMode;
+}
+
+// @public
+export interface KnowledgeSourceIngestionParametersInput extends Omit<KnowledgeSourceIngestionParameters, "embeddingModel" | "chatCompletionModel"> {
+    chatCompletionModel?: KnowledgeBaseModelInput;
+    embeddingModel?: KnowledgeSourceVectorizerInput;
+}
+
+// @public
+export type KnowledgeSourceIngestionPermissionOption = string;
+
+// @public
+export type KnowledgeSourceInput = KnowledgeSource | AzureBlobKnowledgeSourceInput | IndexedOneLakeKnowledgeSourceInput | IndexedSharePointKnowledgeSourceInput | IndexedSqlKnowledgeSourceInput | FileKnowledgeSourceInput | AdditionalKnowledgeSourceInput;
+
+// @public
+export type KnowledgeSourceIterator = PagedAsyncIterableIterator<KnowledgeSource, KnowledgeSource[], {}>;
+
+// @public
+export type KnowledgeSourceKind = string;
+
+// @public
+export type KnowledgeSourceNetworkAccessMode = string;
+
+// @public
+export interface KnowledgeSourceOpenAICompatibleVectorizer extends BaseKnowledgeSourceVectorizer {
+    kind: "openAICompatible";
+    openAICompatibleParameters: OpenAICompatibleVectorizerParameters;
+}
+
+// @public
+export type KnowledgeSourceParams = SearchIndexKnowledgeSourceParams | AzureBlobKnowledgeSourceParams | IndexedSharePointKnowledgeSourceParams | IndexedOneLakeKnowledgeSourceParams | WebKnowledgeSourceParams | RemoteSharePointKnowledgeSourceParams | WorkIQKnowledgeSourceParams | FabricDataAgentKnowledgeSourceParams | FabricOntologyKnowledgeSourceParams | McpServerKnowledgeSourceParams | FileKnowledgeSourceParams | IndexedSqlKnowledgeSourceParams | BaseKnowledgeSourceParams;
+
+// @public
+export interface KnowledgeSourceReference {
+    enableFreshness?: boolean;
+    enableImageServing?: boolean;
+    name: string;
+}
+
+// @public
+export type KnowledgeSourceResultsProcessing = string;
+
+// @public
+export interface KnowledgeSourceStatistics {
+    averageItemsProcessedPerSynchronization: number;
+    averageSynchronizationDuration: string;
+    totalSynchronization: number;
+}
+
+// @public
+export interface KnowledgeSourceStatus {
+    currentSynchronizationState?: SynchronizationState;
+    readonly fileCapacity?: KnowledgeSourceFileCapacity;
+    kind?: KnowledgeSourceKind;
+    lastSynchronizationState?: CompletedSynchronizationState;
+    statistics?: KnowledgeSourceStatistics;
+    synchronizationInterval?: string;
+    synchronizationStatus: KnowledgeSourceSynchronizationStatus;
+}
+
+// @public
+export interface KnowledgeSourceSynchronizationError {
+    details?: string;
+    docId?: string;
+    documentationLink?: string;
+    errorMessage: string;
+    name?: string;
+    statusCode?: number;
+}
+
+// @public
+export type KnowledgeSourceSynchronizationStatus = string;
+
+// @public (undocumented)
+export type KnowledgeSourceVectorizer = KnowledgeSourceAzureOpenAIVectorizer;
+
+// @public
+export type KnowledgeSourceVectorizerInput = KnowledgeSourceVectorizer | KnowledgeSourceOpenAICompatibleVectorizer;
+
+// @public
+export enum KnownAgenticSearchTerminationReason {
+    MaxRuntimeExceeded = "maxRuntimeExceeded",
+    ModelFailed = "modelFailed",
+    ModelStopped = "modelStopped"
+}
+
+// @public
+export enum KnownAIFoundryModelCatalogName {
     CohereEmbedV3English = "Cohere-embed-v3-english",
     CohereEmbedV3Multilingual = "Cohere-embed-v3-multilingual",
+    CohereEmbedV4 = "Cohere-embed-v4",
     FacebookDinoV2ImageEmbeddingsViTBase = "Facebook-DinoV2-Image-Embeddings-ViT-Base",
     FacebookDinoV2ImageEmbeddingsViTGiant = "Facebook-DinoV2-Image-Embeddings-ViT-Giant",
     OpenAIClipImageTextEmbeddingsVitBasePatch32 = "OpenAI-CLIP-Image-Text-Embeddings-vit-base-patch32",
@@ -1135,6 +2753,27 @@ export enum KnownAnalyzerNames {
 
 // @public
 export enum KnownAzureOpenAIModelName {
+    Gpt41 = "gpt-4.1",
+    Gpt41Mini = "gpt-4.1-mini",
+    Gpt41Nano = "gpt-4.1-nano",
+    Gpt4O = "gpt-4o",
+    Gpt4OMini = "gpt-4o-mini",
+    Gpt5 = "gpt-5",
+    Gpt51 = "gpt-5.1",
+    Gpt52 = "gpt-5.2",
+    Gpt54 = "gpt-5.4",
+    Gpt54Mini = "gpt-5.4-mini",
+    Gpt54Nano = "gpt-5.4-nano",
+    Gpt55 = "gpt-5.5",
+    Gpt56Luna = "gpt-5.6-luna",
+    Gpt56Sol = "gpt-5.6-sol",
+    Gpt56Terra = "gpt-5.6-terra",
+    Gpt5Mini = "gpt-5-mini",
+    Gpt5Nano = "gpt-5-nano",
+    Gpt61Sol = "gpt-6.1-sol",
+    Gpt6Astra = "gpt-6-astra",
+    Gpt6Luna = "gpt-6-luna",
+    Gpt6Sol = "gpt-6-sol",
     TextEmbedding3Large = "text-embedding-3-large",
     TextEmbedding3Small = "text-embedding-3-small",
     TextEmbeddingAda002 = "text-embedding-ada-002"
@@ -1177,6 +2816,38 @@ export enum KnownCharFilterNames {
 }
 
 // @public
+export enum KnownChatCompletionExtraParametersBehavior {
+    Drop = "drop",
+    Error = "error",
+    PassThrough = "passThrough"
+}
+
+// @public
+export enum KnownChatCompletionResponseFormatType {
+    JsonObject = "jsonObject",
+    JsonSchema = "jsonSchema",
+    Text = "text"
+}
+
+// @public
+export enum KnownContentUnderstandingSkillChunkingMethod {
+    FixedSize = "fixedSize",
+    Semantic = "semantic"
+}
+
+// @public
+export enum KnownContentUnderstandingSkillChunkingUnit {
+    Characters = "characters",
+    Tokens = "tokens"
+}
+
+// @public
+export enum KnownContentUnderstandingSkillExtractionOptions {
+    Images = "images",
+    LocationMetadata = "locationMetadata"
+}
+
+// @public
 export enum KnownCustomEntityLookupSkillLanguage {
     Da = "da",
     De = "de",
@@ -1190,6 +2861,17 @@ export enum KnownCustomEntityLookupSkillLanguage {
 }
 
 // @public
+export enum KnownDocumentIntelligenceLayoutSkillChunkingUnit {
+    Characters = "characters"
+}
+
+// @public
+export enum KnownDocumentIntelligenceLayoutSkillExtractionOptions {
+    Images = "images",
+    LocationMetadata = "locationMetadata"
+}
+
+// @public
 export enum KnownDocumentIntelligenceLayoutSkillMarkdownHeaderDepth {
     H1 = "h1",
     H2 = "h2",
@@ -1197,6 +2879,12 @@ export enum KnownDocumentIntelligenceLayoutSkillMarkdownHeaderDepth {
     H4 = "h4",
     H5 = "h5",
     H6 = "h6"
+}
+
+// @public
+export enum KnownDocumentIntelligenceLayoutSkillOutputFormat {
+    Markdown = "markdown",
+    Text = "text"
 }
 
 // @public
@@ -1240,6 +2928,62 @@ export enum KnownEntityRecognitionSkillLanguage {
     Tr = "tr",
     ZhHans = "zh-Hans",
     ZhHant = "zh-Hant"
+}
+
+// @public
+export enum KnownFileKnowledgeSourceExtractionMode {
+    Minimal = "minimal",
+    Standard = "standard"
+}
+
+// @public
+export enum KnownGraphProfileKind {
+    EdgeList = "edgeList"
+}
+
+// @public
+export enum KnownGraphQueryDiagnosticPhase {
+    Bind = "bind",
+    Execution = "execution",
+    Parse = "parse",
+    Planning = "planning",
+    Validation = "validation"
+}
+
+// @public
+export enum KnownGraphQueryDiagnosticSeverity {
+    Error = "error",
+    Info = "info",
+    Warning = "warning"
+}
+
+// @public
+export enum KnownGraphQueryEvidenceCountRelation {
+    Exact = "exact",
+    LowerBound = "lowerBound"
+}
+
+// @public
+export enum KnownGraphQueryExecutionMode {
+    Execute = "execute",
+    PlanOnly = "planOnly"
+}
+
+// @public
+export enum KnownGraphQueryExplainStage {
+    Full = "full",
+    LogicalPlan = "logicalPlan",
+    OptimizedLogicalPlan = "optimizedLogicalPlan",
+    PhysicalPlan = "physicalPlan",
+    RequestAttributions = "requestAttributions",
+    SemanticIr = "semanticIr",
+    Syntax = "syntax"
+}
+
+// @public
+export enum KnownGraphQueryProvenanceKind {
+    Hydrate = "hydrate",
+    Ids = "ids"
 }
 
 // @public
@@ -1311,20 +3055,33 @@ export enum KnownImageDetail {
 }
 
 // @public
+export enum KnownIndexedSharePointContainerName {
+    AllSiteContent = "allSiteContent",
+    AllSiteLibraries = "allSiteLibraries",
+    AllSiteLists = "allSiteLists",
+    AllSitePages = "allSitePages",
+    DefaultSiteLibrary = "defaultSiteLibrary",
+    UseQuery = "useQuery"
+}
+
+// @public
 export enum KnownIndexerExecutionEnvironment {
     Private = "private",
     Standard = "standard"
 }
 
 // @public
-export enum KnownIndexerExecutionStatusDetail {
-    ResetDocs = "resetDocs"
+export enum KnownIndexerPermissionOption {
+    GroupIds = "groupIds",
+    OneLakeLakehouseId = "oneLakeLakehouseId",
+    OneLakeParentFolders = "oneLakeParentFolders",
+    RbacScope = "rbacScope",
+    UserIds = "userIds"
 }
 
 // @public
-export enum KnownIndexingMode {
-    IndexingAllDocs = "indexingAllDocs",
-    IndexingResetDocs = "indexingResetDocs"
+export enum KnownIndexerResyncOption {
+    Permissions = "permissions"
 }
 
 // @public
@@ -1351,6 +3108,125 @@ export enum KnownKeyPhraseExtractionSkillLanguage {
     PtPT = "pt-PT",
     Ru = "ru",
     Sv = "sv"
+}
+
+// @public
+export enum KnownKnowledgeBaseActivityRecordType {
+    AgenticReasoning = "agenticReasoning",
+    AzureBlob = "azureBlob",
+    FabricDataAgent = "fabricDataAgent",
+    FabricOntology = "fabricOntology",
+    File = "file",
+    GraphSearch = "graphSearch",
+    IndexedOneLake = "indexedOneLake",
+    IndexedSharePoint = "indexedSharePoint",
+    IndexedSql = "indexedSql",
+    McpServer = "mcpServer",
+    ModelAnswerSynthesis = "modelAnswerSynthesis",
+    ModelQueryPlanning = "modelQueryPlanning",
+    ModelWebSummarization = "modelWebSummarization",
+    RemoteSharePoint = "remoteSharePoint",
+    SearchIndex = "searchIndex",
+    Web = "web",
+    WorkIQ = "workIQ"
+}
+
+// @public
+export enum KnownKnowledgeBaseModelKind {
+    AzureOpenAI = "azureOpenAI",
+    MicrosoftRetriever1 = "microsoftRetriever1",
+    OpenAICompatible = "openAICompatible"
+}
+
+// @public
+export enum KnownKnowledgeBaseReferenceType {
+    AzureBlob = "azureBlob",
+    FabricDataAgent = "fabricDataAgent",
+    FabricOntology = "fabricOntology",
+    File = "file",
+    GraphSearch = "graphSearch",
+    IndexedOneLake = "indexedOneLake",
+    IndexedSharePoint = "indexedSharePoint",
+    IndexedSql = "indexedSql",
+    McpServer = "mcpServer",
+    RemoteSharePoint = "remoteSharePoint",
+    SearchIndex = "searchIndex",
+    Web = "web",
+    WorkIQ = "workIQ"
+}
+
+// @public
+export enum KnownKnowledgeBaseRetrievalStatusCode {
+    OK = 200,
+    PartialContent = 206
+}
+
+// @public
+export enum KnownKnowledgeRetrievalOutputMode {
+    AnswerSynthesis = "answerSynthesis",
+    ExtractiveData = "extractiveData"
+}
+
+// @public
+export enum KnownKnowledgeRetrievalReasoningEffortKind {
+    Auto = "auto",
+    Low = "low",
+    Medium = "medium",
+    Minimal = "minimal"
+}
+
+// @public
+export enum KnownKnowledgeSourceGraphGroundingSourceKind {
+    SearchIndex = "searchIndex"
+}
+
+// @public
+export enum KnownKnowledgeSourceGraphOntologySourceKind {
+    Inline = "inline"
+}
+
+// @public
+export enum KnownKnowledgeSourceGraphProvenanceKind {
+    Hydrate = "hydrate",
+    None = "none"
+}
+
+// @public
+export enum KnownKnowledgeSourceIngestionPermissionOption {
+    GroupIds = "groupIds",
+    OneLakeLakehouseId = "oneLakeLakehouseId",
+    OneLakeParentFolders = "oneLakeParentFolders",
+    RbacScope = "rbacScope",
+    SensitivityLabels = "sensitivityLabels",
+    UserIds = "userIds"
+}
+
+// @public
+export enum KnownKnowledgeSourceKind {
+    AzureBlob = "azureBlob",
+    FabricDataAgent = "fabricDataAgent",
+    FabricOntology = "fabricOntology",
+    File = "file",
+    IndexedOneLake = "indexedOneLake",
+    IndexedSharePoint = "indexedSharePoint",
+    IndexedSql = "indexedSql",
+    McpServer = "mcpServer",
+    RemoteSharePoint = "remoteSharePoint",
+    SearchIndex = "searchIndex",
+    Web = "web",
+    WorkIQ = "workIQ"
+}
+
+// @public
+export enum KnownKnowledgeSourceNetworkAccessMode {
+    Private = "private",
+    Public = "public"
+}
+
+// @public
+export enum KnownKnowledgeSourceResultsProcessing {
+    None = "none",
+    Rerank = "rerank"
 }
 
 // @public
@@ -1462,6 +3338,11 @@ export { KnownLexicalNormalizerName }
 export { KnownLexicalNormalizerName as KnownNormalizerNames }
 
 // @public
+export enum KnownListingSearchType {
+    Prefix = "prefix"
+}
+
+// @public
 export enum KnownMarkdownHeaderDepth {
     H1 = "h1",
     H2 = "h2",
@@ -1475,6 +3356,20 @@ export enum KnownMarkdownHeaderDepth {
 export enum KnownMarkdownParsingSubmode {
     OneToMany = "oneToMany",
     OneToOne = "oneToOne"
+}
+
+// @public
+export enum KnownMcpServerAuthenticationKind {
+    FoundryConnection = "foundryConnection",
+    StoredHeaders = "storedHeaders"
+}
+
+// @public
+export enum KnownMcpServerOutputParsingKind {
+    Auto = "auto",
+    Json = "json",
+    None = "none",
+    Split = "split"
 }
 
 // @public
@@ -1660,6 +3555,24 @@ export enum KnownOcrSkillLanguage {
 }
 
 // @public
+export enum KnownOperationState {
+    Canceled = "Canceled",
+    Failed = "Failed",
+    NotStarted = "NotStarted",
+    Running = "Running",
+    Succeeded = "Succeeded"
+}
+
+// @public
+export enum KnownPermissionFilter {
+    GroupIds = "groupIds",
+    OneLakeLakehouseId = "oneLakeLakehouseId",
+    OneLakeParentFolders = "oneLakeParentFolders",
+    RbacScope = "rbacScope",
+    UserIds = "userIds"
+}
+
+// @public
 export enum KnownPIIDetectionSkillMaskingMode {
     None = "none",
     Replace = "replace"
@@ -1667,93 +3580,27 @@ export enum KnownPIIDetectionSkillMaskingMode {
 
 // @public
 export enum KnownQueryDebugMode {
+    Agentic = "agentic",
     All = "all",
     Disabled = "disabled",
+    InnerHits = "innerHits",
     QueryRewrites = "queryRewrites",
     Semantic = "semantic",
     Vector = "vector"
 }
 
 // @public
-export enum KnownQueryLanguage {
-    ArEg = "ar-eg",
-    ArJo = "ar-jo",
-    ArKw = "ar-kw",
-    ArMa = "ar-ma",
-    ArSa = "ar-sa",
-    BgBg = "bg-bg",
-    BnIn = "bn-in",
-    CaEs = "ca-es",
-    CsCz = "cs-cz",
-    DaDk = "da-dk",
-    DeDe = "de-de",
-    ElGr = "el-gr",
-    EnAu = "en-au",
-    EnCa = "en-ca",
-    EnGb = "en-gb",
-    EnIn = "en-in",
-    EnUs = "en-us",
-    EsEs = "es-es",
-    EsMx = "es-mx",
-    EtEe = "et-ee",
-    EuEs = "eu-es",
-    FaAe = "fa-ae",
-    FiFi = "fi-fi",
-    FrCa = "fr-ca",
-    FrFr = "fr-fr",
-    GaIe = "ga-ie",
-    GlEs = "gl-es",
-    GuIn = "gu-in",
-    HeIl = "he-il",
-    HiIn = "hi-in",
-    HrBa = "hr-ba",
-    HrHr = "hr-hr",
-    HuHu = "hu-hu",
-    HyAm = "hy-am",
-    IdId = "id-id",
-    IsIs = "is-is",
-    ItIt = "it-it",
-    JaJp = "ja-jp",
-    KnIn = "kn-in",
-    KoKr = "ko-kr",
-    LtLt = "lt-lt",
-    LvLv = "lv-lv",
-    MlIn = "ml-in",
-    MrIn = "mr-in",
-    MsBn = "ms-bn",
-    MsMy = "ms-my",
-    NbNo = "nb-no",
-    NlBe = "nl-be",
-    NlNl = "nl-nl",
-    None = "none",
-    NoNo = "no-no",
-    PaIn = "pa-in",
-    PlPl = "pl-pl",
-    PtBr = "pt-br",
-    PtPt = "pt-pt",
-    RoRo = "ro-ro",
-    RuRu = "ru-ru",
-    SkSk = "sk-sk",
-    SlSl = "sl-sl",
-    SrBa = "sr-ba",
-    SrMe = "sr-me",
-    SrRs = "sr-rs",
-    SvSe = "sv-se",
-    TaIn = "ta-in",
-    TeIn = "te-in",
-    ThTh = "th-th",
-    TrTr = "tr-tr",
-    UkUa = "uk-ua",
-    UrPk = "ur-pk",
-    ViVn = "vi-vn",
-    ZhCn = "zh-cn",
-    ZhTw = "zh-tw"
+export enum KnownQueryType {
+    Agentic = "agentic",
+    Full = "full",
+    Semantic = "semantic",
+    Simple = "simple"
 }
 
 // @public
-export enum KnownQuerySpeller {
-    Lexicon = "lexicon",
-    None = "none"
+export enum KnownRankingOrder {
+    BoostedRerankerScore = "BoostedRerankerScore",
+    RerankerScore = "RerankerScore"
 }
 
 // @public
@@ -1800,7 +3647,20 @@ export enum KnownSearchIndexerDataSourceType {
     AzureTable = "azuretable",
     CosmosDb = "cosmosdb",
     MySql = "mysql",
-    OneLake = "onelake"
+    OneLake = "onelake",
+    SharePoint = "sharepoint"
+}
+
+// @public
+export enum KnownSearchIndexKnowledgeSourceBoostKind {
+    FieldValue = "fieldValue",
+    MultiWordExpression = "multiWordExpression"
+}
+
+// @public
+export enum KnownSearchIndexPermissionFilterOption {
+    Disabled = "disabled",
+    Enabled = "enabled"
 }
 
 // @public
@@ -1821,11 +3681,6 @@ export enum KnownSemanticFieldState {
     Partial = "partial",
     Unused = "unused",
     Used = "used"
-}
-
-// @public
-export enum KnownSemanticQueryRewritesResultType {
-    OriginalQueryOnly = "originalQueryOnly"
 }
 
 // @public
@@ -2049,7 +3904,8 @@ export enum KnownVectorEncodingFormat {
 // @public
 export enum KnownVectorFilterMode {
     PostFilter = "postFilter",
-    PreFilter = "preFilter"
+    PreFilter = "preFilter",
+    StrictPostFilter = "strictPostFilter"
 }
 
 // @public
@@ -2092,17 +3948,19 @@ export enum KnownVectorSearchCompressionTarget {
 }
 
 // @public
+export enum KnownVectorSearchTopicGraphKind {
+    Balanced = "balanced",
+    Diverse = "diverse",
+    None = "none"
+}
+
+// @public
 export enum KnownVectorSearchVectorizerKind {
     AIServicesVision = "aiServicesVision",
     AML = "aml",
     AzureOpenAI = "azureOpenAI",
-    CustomWebApi = "customWebApi"
-}
-
-// @public
-export enum KnownVectorThresholdKind {
-    SearchScore = "searchScore",
-    VectorSimilarity = "vectorSimilarity"
+    CustomWebApi = "customWebApi",
+    OpenAICompatible = "openAICompatible"
 }
 
 // @public
@@ -2137,7 +3995,7 @@ export type LexicalAnalyzer = CustomAnalyzer | PatternAnalyzer | LuceneStandardA
 export type LexicalAnalyzerName = string;
 
 // @public
-export type LexicalNormalizer = CustomNormalizer;
+export type LexicalNormalizer = CustomLexicalNormalizer;
 
 // @public
 export type LexicalNormalizerName = string;
@@ -2156,16 +4014,55 @@ export interface LimitTokenFilter extends BaseTokenFilter {
 }
 
 // @public
-export type ListAliasesOptions = OperationOptions;
+export interface ListAliasesOptions extends OperationOptions {
+    pageSize?: number;
+    search?: string;
+    searchType?: ListingSearchType;
+}
 
 // @public
-export type ListDataSourceConnectionsOptions = OperationOptions;
+export type ListDataSourceConnectionsOptions = ResourceListingOptions;
 
 // @public
-export type ListIndexersOptions = OperationOptions;
+export type ListIndexersOptions = ResourceListingOptions;
 
 // @public
-export type ListIndexesOptions = OperationOptions;
+export type ListIndexesOptions = ResourceListingOptions;
+
+// @public
+export interface ListIndexStatsSummaryOptions extends OperationOptions {
+    pageSize?: number;
+    search?: string;
+    searchType?: ListingSearchType;
+}
+
+// @public
+export type ListingSearchType = string;
+
+// @public
+export interface ListKnowledgeBasesOptions extends OperationOptions {
+    pageSize?: number;
+    search?: string;
+    searchType?: ListingSearchType;
+}
+
+// @public
+export type ListKnowledgeSourceFileIngestionOperationsOptions = OperationOptions;
+
+// @public
+export interface ListKnowledgeSourceFilesOptions extends OperationOptions {
+    pageSize?: number;
+    prefix?: string;
+    search?: string;
+    searchType?: ListingSearchType;
+}
+
+// @public
+export interface ListKnowledgeSourcesOptions extends OperationOptions {
+    pageSize?: number;
+    search?: string;
+    searchType?: ListingSearchType;
+}
 
 // @public
 export interface ListSearchResultsPageSettings {
@@ -2173,10 +4070,10 @@ export interface ListSearchResultsPageSettings {
 }
 
 // @public
-export type ListSkillsetsOptions = OperationOptions;
+export type ListSkillsetsOptions = ResourceListingOptions;
 
 // @public
-export type ListSynonymMapsOptions = OperationOptions;
+export type ListSynonymMapsOptions = ResourceListingOptions;
 
 // @public
 export interface LuceneStandardAnalyzer extends BaseLexicalAnalyzer {
@@ -2193,7 +4090,9 @@ export interface LuceneStandardTokenizer {
 }
 
 // @public
-export interface MagnitudeScoringFunction extends BaseScoringFunction {
+export interface MagnitudeScoringFunction extends ScoringFunctionBase {
+    boost: number;
+    fieldName: string;
     parameters: MagnitudeScoringParameters;
     type: "magnitude";
 }
@@ -2216,6 +4115,118 @@ export type MarkdownHeaderDepth = string;
 
 // @public
 export type MarkdownParsingSubmode = string;
+
+// @public
+export interface McpServerAuthentication {
+    kind: McpServerAuthenticationKind;
+}
+
+// @public
+export type McpServerAuthenticationKind = string;
+
+// @public
+export type McpServerAuthenticationUnion = McpServerFoundryConnectionAuthentication | McpServerStoredHeadersAuthentication | McpServerAuthentication;
+
+// @public
+export interface McpServerAutoOutputParsing extends McpServerOutputParsing {
+    kind: "auto";
+}
+
+// @public
+export interface McpServerFoundryConnectionAuthentication extends McpServerAuthentication {
+    foundryConnectionParameters: McpServerFoundryConnectionParameters;
+    kind: "foundryConnection";
+}
+
+// @public
+export interface McpServerFoundryConnectionParameters {
+    connectionId?: string;
+}
+
+// @public
+export interface McpServerHeaders {
+    additionalProperties?: Record<string, string>;
+}
+
+// @public
+export interface McpServerJsonOutputParsing extends McpServerOutputParsing {
+    jsonParameters: McpServerOutputParsingJsonParameters;
+    kind: "json";
+}
+
+// @public
+export interface McpServerKnowledgeSourceInput extends Omit<BaseKnowledgeSource, "kind"> {
+    kind: "mcpServer";
+    mcpServerParameters: McpServerKnowledgeSourceParameters;
+}
+
+// @public
+export interface McpServerKnowledgeSourceParameters {
+    authentication?: McpServerAuthenticationUnion;
+    serverUrl: string;
+    tools: McpServerTool[];
+}
+
+// @public
+export interface McpServerKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    kind: "mcpServer";
+}
+
+// @public
+export interface McpServerNoneOutputParsing extends McpServerOutputParsing {
+    kind: "none";
+}
+
+// @public
+export interface McpServerOutputParsing {
+    kind: McpServerOutputParsingKind;
+}
+
+// @public
+export interface McpServerOutputParsingJsonParameters {
+    documentsPath: string;
+    includeContext?: boolean;
+}
+
+// @public
+export type McpServerOutputParsingKind = string;
+
+// @public
+export interface McpServerOutputParsingSplitParameters {
+    defaultLanguageCode?: SplitSkillLanguage;
+    maximumPageLength?: number;
+    maximumPagesToTake?: number;
+    pageOverlapLength?: number;
+    textSplitMode?: TextSplitMode;
+}
+
+// @public
+export type McpServerOutputParsingUnion = McpServerAutoOutputParsing | McpServerJsonOutputParsing | McpServerSplitOutputParsing | McpServerNoneOutputParsing | McpServerOutputParsing;
+
+// @public
+export interface McpServerSplitOutputParsing extends McpServerOutputParsing {
+    kind: "split";
+    splitParameters?: McpServerOutputParsingSplitParameters;
+}
+
+// @public
+export interface McpServerStoredHeadersAuthentication extends McpServerAuthentication {
+    kind: "storedHeaders";
+    storedHeadersParameters: McpServerStoredHeadersParameters;
+}
+
+// @public
+export interface McpServerStoredHeadersParameters {
+    headers?: McpServerHeaders;
+}
+
+// @public
+export interface McpServerTool {
+    maxOutputTokens?: number;
+    name?: string;
+    outputParsing?: McpServerOutputParsingUnion;
+    resultsProcessing?: KnowledgeSourceResultsProcessing;
+}
 
 // @public
 export type MergeDocumentsOptions = IndexDocumentsOptions;
@@ -2282,6 +4293,13 @@ export interface NoAuthAzureMachineLearningVectorizerParameters extends BaseAzur
     scoringUri: string;
 }
 
+export { NodeReadableStream }
+
+// @public
+export interface NoneVectorQueryTopicGraph extends VectorQueryTopicGraph {
+    kind: "none";
+}
+
 // @public
 export type OcrLineEnding = string;
 
@@ -2300,9 +4318,46 @@ export type OcrSkillLanguage = `${KnownOcrSkillLanguage}`;
 export function odata(strings: TemplateStringsArray, ...values: unknown[]): string;
 
 // @public
+export interface OneLakeSecuritySource {
+    fabricWorkspaceId: string;
+    lakehouseId: string;
+}
+
+// @public
+export interface OpenAICompatibleVectorizerInput extends Omit<BaseVectorSearchVectorizer, "kind"> {
+    kind: "openAICompatible";
+    openAICompatibleParameters: OpenAICompatibleVectorizerParameters;
+}
+
+// @public
+export interface OpenAICompatibleVectorizerParameters {
+    authIdentity?: SearchIndexerDataIdentityUnion;
+    dimensions?: number;
+    headers?: Record<string, string>;
+    managedIdentityAudience?: string;
+    modelName: AzureOpenAIModelName;
+    uri: string;
+}
+
+// @public
+export type OperationState = string;
+
+// @public
 export interface OutputFieldMappingEntry {
     name: string;
     targetName?: string;
+}
+
+// @public
+export interface PagedAsyncIterableIterator<TElement, TPage = TElement[], TPageSettings extends PageSettings = PageSettings> {
+    [Symbol.asyncIterator](): PagedAsyncIterableIterator<TElement, TPage, TPageSettings>;
+    byPage: (settings?: TPageSettings) => AsyncIterableIterator<ContinuablePage<TElement, TPage>>;
+    next(): Promise<IteratorResult<TElement>>;
+}
+
+// @public
+export interface PageSettings {
+    continuationToken?: string;
 }
 
 // @public
@@ -2356,6 +4411,9 @@ export interface PatternTokenizer {
 }
 
 // @public
+export type PermissionFilter = string;
+
+// @public
 export type PhoneticEncoder = "metaphone" | "doubleMetaphone" | "soundex" | "refinedSoundex" | "caverphone1" | "caverphone2" | "cologne" | "nysiis" | "koelnerPhonetik" | "haasePhonetik" | "beiderMorse";
 
 // @public
@@ -2381,15 +4439,27 @@ export interface PIIDetectionSkill extends BaseSearchIndexerSkill {
 export type PIIDetectionSkillMaskingMode = `${KnownPIIDetectionSkillMaskingMode}`;
 
 // @public
+export interface PurviewSensitivityLabelInfo {
+    color?: string;
+    displayName?: string;
+    isEncrypted?: boolean;
+    priority?: number;
+    sensitivityLabelId?: string;
+    toolTip?: string;
+}
+
+// @public
 export type QueryAnswer = ExtractiveQueryAnswer;
 
 // @public
 export interface QueryAnswerResult {
+    // @deprecated
     [property: string]: any;
+    additionalProperties?: Record<string, any>;
     readonly highlights?: string;
-    readonly key: string;
-    readonly score: number;
-    readonly text: string;
+    readonly key?: string;
+    readonly score?: number;
+    readonly text?: string;
 }
 
 // @public
@@ -2397,16 +4467,15 @@ export type QueryCaption = ExtractiveQueryCaption;
 
 // @public
 export interface QueryCaptionResult {
+    // @deprecated
     [property: string]: any;
+    additionalProperties?: Record<string, any>;
     readonly highlights?: string;
     readonly text?: string;
 }
 
 // @public
 export type QueryDebugMode = string;
-
-// @public
-export type QueryLanguage = string;
 
 // @public
 export interface QueryResultDocumentRerankerInput {
@@ -2425,9 +4494,7 @@ export interface QueryResultDocumentSemanticField {
 export interface QueryResultDocumentSubscores {
     readonly documentBoost?: number;
     readonly text?: TextResult;
-    readonly vectors?: {
-        [propertyName: string]: SingleVectorFieldResult;
-    }[];
+    readonly vectors?: Record<string, SingleVectorFieldResult>[];
 }
 
 // @public
@@ -2446,13 +4513,44 @@ export interface QueryRewritesValuesDebugInfo {
 }
 
 // @public
-export type QuerySpeller = string;
+export type QueryType = string;
 
 // @public
-export type QueryType = "simple" | "full" | "semantic";
+export interface RandomScoringFunction {
+    interpolation?: ScoringFunctionInterpolation;
+    parameters?: RandomScoringParameters;
+    type: "random";
+}
+
+// @public
+export interface RandomScoringParameters {
+    seedParameter: string;
+}
+
+// @public
+export type RankingOrder = string;
 
 // @public (undocumented)
 export type RegexFlags = `${KnownRegexFlags}`;
+
+// @public
+export interface RemoteSharePointKnowledgeSourceInput extends Omit<BaseKnowledgeSource, "kind"> {
+    kind: "remoteSharePoint";
+    remoteSharePointParameters: RemoteSharePointKnowledgeSourceParameters;
+}
+
+// @public
+export interface RemoteSharePointKnowledgeSourceParameters {
+    containerTypeId?: string;
+    filterExpression?: string;
+    resourceMetadata?: string[];
+}
+
+// @public
+export interface RemoteSharePointKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    filterExpressionAddOn?: string;
+    kind: "remoteSharePoint";
+}
 
 // @public
 export interface RescoringOptions {
@@ -2463,7 +4561,7 @@ export interface RescoringOptions {
 
 // @public
 export interface ResetDocumentsOptions extends OperationOptions {
-    datasourceDocumentIds?: string[];
+    dataSourceDocumentIds?: string[];
     documentKeys?: string[];
     overwrite?: boolean;
 }
@@ -2472,14 +4570,38 @@ export interface ResetDocumentsOptions extends OperationOptions {
 export type ResetIndexerOptions = OperationOptions;
 
 // @public
-export interface ResetSkillsOptions extends OperationOptions {
-    skillNames?: string[];
-}
+export type ResetSkillsOptions = OperationOptions;
 
 // @public
 export interface ResourceCounter {
     quota?: number;
     usage: number;
+}
+
+// @public
+export interface ResourceListingOptions extends OperationOptions {
+    pageSize?: number;
+    search?: string;
+    searchType?: ListingSearchType;
+}
+
+export { RestError }
+
+// @public
+export interface ResyncIndexerOptions extends OperationOptions {
+    resyncOptions?: IndexerResyncOption[];
+}
+
+// @public
+export interface RetrieveOptions extends OperationOptions {
+    querySourceAuthorization?: string;
+    queryWorkIQSourceAuthorization?: string;
+}
+
+// @public
+export interface RetrieveStreamOptions extends OperationOptions {
+    querySourceAuthorization?: string;
+    queryWorkIQSourceAuthorization?: string;
 }
 
 // @public
@@ -2500,7 +4622,18 @@ export interface ScalarQuantizationParameters {
 export type ScoringFunction = DistanceScoringFunction | FreshnessScoringFunction | MagnitudeScoringFunction | TagScoringFunction;
 
 // @public
-export type ScoringFunctionAggregation = "sum" | "average" | "minimum" | "maximum" | "firstMatching";
+export type ScoringFunctionAggregation = "sum" | "average" | "minimum" | "maximum" | "firstMatching" | "product";
+
+// @public
+export interface ScoringFunctionBase {
+    boost: number;
+    fieldName: string;
+    interpolation?: ScoringFunctionInterpolation;
+    type: string;
+}
+
+// @public
+export type ScoringFunctionInput = ScoringFunction | RandomScoringFunction;
 
 // @public
 export type ScoringFunctionInterpolation = "linear" | "constant" | "quadratic" | "logarithmic";
@@ -2511,6 +4644,11 @@ export interface ScoringProfile {
     functions?: ScoringFunction[];
     name: string;
     textWeights?: TextWeights;
+}
+
+// @public
+export interface ScoringProfileInput extends Omit<ScoringProfile, "functions"> {
+    functions?: ScoringFunctionInput[];
 }
 
 // @public
@@ -2534,23 +4672,30 @@ export class SearchClient<TModel extends object> implements IndexDocumentsClient
     readonly endpoint: string;
     getDocument<TFields extends SelectFields<TModel>>(key: string, options?: GetDocumentOptions<TModel, TFields>): Promise<NarrowedModel<TModel, TFields>>;
     getDocumentsCount(options?: CountDocumentsOptions): Promise<number>;
+    graph(gql: string, options?: GraphOptions<TModel> | GraphOptionsInput<TModel>): Promise<GraphQueryResult>;
     indexDocuments(batch: IndexDocumentsBatch<TModel>, options?: IndexDocumentsOptions): Promise<IndexDocumentsResult>;
     readonly indexName: string;
     mergeDocuments(documents: TModel[], options?: MergeDocumentsOptions): Promise<IndexDocumentsResult>;
     mergeOrUploadDocuments(documents: TModel[], options?: MergeOrUploadDocumentsOptions): Promise<IndexDocumentsResult>;
     readonly pipeline: Pipeline;
-    search<TFields extends SelectFields<TModel>>(searchText?: string, options?: SearchOptions<TModel, TFields>): Promise<SearchDocumentsResult<TModel, TFields>>;
+    search<TFields extends SelectFields<TModel>>(searchText?: string, options?: SearchOptions<TModel, TFields> | SearchOptionsInput<TModel, TFields>): Promise<SearchDocumentsResult<TModel, TFields>>;
     readonly serviceVersion: string;
     suggest<TFields extends SelectFields<TModel> = never>(searchText: string, suggesterName: string, options?: SuggestOptions<TModel, TFields>): Promise<SuggestDocumentsResult<TModel, TFields>>;
     uploadDocuments(documents: TModel[], options?: UploadDocumentsOptions): Promise<IndexDocumentsResult>;
 }
 
 // @public
-export interface SearchClientOptions extends ExtendedCommonClientOptions {
+export interface SearchClientOptions extends ClientOptions {
     // @deprecated
     apiVersion?: string;
     audience?: string;
     serviceVersion?: string;
+}
+
+// @public
+export interface SearchDebugInfo {
+    readonly agentic?: AgenticSearchDebugInfo;
+    readonly queryRewrites?: QueryRewritesDebugInfo;
 }
 
 // @public
@@ -2569,12 +4714,11 @@ export interface SearchDocumentsResultBase {
     readonly answers?: QueryAnswerResult[];
     readonly count?: number;
     readonly coverage?: number;
-    readonly debugInfo?: DebugInfo;
+    readonly debugInfo?: SearchDebugInfo;
     readonly facets?: {
         [propertyName: string]: FacetResult[];
     };
     readonly semanticErrorReason?: SemanticErrorReason;
-    readonly semanticQueryRewritesResultType?: SemanticQueryRewritesResultType;
     readonly semanticSearchResultsType?: SemanticSearchResultsType;
 }
 
@@ -2593,15 +4737,21 @@ export interface SearchIndex {
     charFilters?: CharFilter[];
     corsOptions?: CorsOptions;
     defaultScoringProfile?: string;
+    description?: string;
     encryptionKey?: SearchResourceEncryptionKey;
     etag?: string;
     fields: SearchField[];
+    graphProfile?: GraphProfile;
     name: string;
     normalizers?: LexicalNormalizer[];
+    oneLakeSecuritySource?: OneLakeSecuritySource;
+    permissionFilterOption?: SearchIndexPermissionFilterOption;
+    purviewEnabled?: boolean;
     scoringProfiles?: ScoringProfile[];
     semanticSearch?: SemanticSearch;
+    sharePointConnectorAppRegistration?: SharePointConnectorAppRegistration;
     similarity?: SimilarityAlgorithm;
-    suggesters?: SearchSuggester[];
+    suggesters?: Suggester[];
     tokenFilters?: TokenFilter[];
     tokenizers?: LexicalTokenizer[];
     vectorSearch?: VectorSearch;
@@ -2616,33 +4766,62 @@ export class SearchIndexClient {
     analyzeText(indexName: string, options: AnalyzeTextOptions): Promise<AnalyzeResult>;
     // @deprecated
     readonly apiVersion: string;
+    beginIngestKnowledgeSourceFile(name: string, body: UploadKnowledgeSourceFileMultipartRequest, options?: BeginIngestKnowledgeSourceFileOptions): KnowledgeSourceFileIngestionPoller;
+    beginReplaceKnowledgeSourceFile(name: string, fileId: string, body: UpdateKnowledgeSourceFileRequest, options?: BeginReplaceKnowledgeSourceFileOptions): KnowledgeSourceFileIngestionPoller;
     createAlias(alias: SearchIndexAlias, options?: CreateAliasOptions): Promise<SearchIndexAlias>;
-    createIndex(index: SearchIndex, options?: CreateIndexOptions): Promise<SearchIndex>;
+    createIndex(index: SearchIndex | SearchIndexInput, options?: CreateIndexOptions): Promise<SearchIndex>;
+    createKnowledgeBase(knowledgeBase: KnowledgeBase | KnowledgeBaseInput, options?: CreateKnowledgeBaseOptions): Promise<KnowledgeBase>;
+    createKnowledgeSource(knowledgeSource: KnowledgeSource | KnowledgeSourceInput, options?: CreateKnowledgeSourceOptions): Promise<KnowledgeSource>;
     createOrUpdateAlias(alias: SearchIndexAlias, options?: CreateOrUpdateAliasOptions): Promise<SearchIndexAlias>;
-    createOrUpdateIndex(index: SearchIndex, options?: CreateOrUpdateIndexOptions): Promise<SearchIndex>;
+    createOrUpdateIndex(index: SearchIndex | SearchIndexInput, options?: CreateOrUpdateIndexOptions): Promise<SearchIndex>;
+    createOrUpdateKnowledgeBase(knowledgeBase: KnowledgeBase | KnowledgeBaseInput, options?: CreateOrUpdateKnowledgeBaseOptions): Promise<KnowledgeBase>;
+    // @deprecated
+    createOrUpdateKnowledgeBase(knowledgeBaseName: string, knowledgeBase: KnowledgeBase | KnowledgeBaseInput, options?: CreateOrUpdateKnowledgeBaseOptions): Promise<KnowledgeBase>;
+    // (undocumented)
+    createOrUpdateKnowledgeSource(knowledgeSource: KnowledgeSource | KnowledgeSourceInput, options?: CreateOrUpdateKnowledgeSourceOptions): Promise<KnowledgeSource>;
     createOrUpdateSynonymMap(synonymMap: SynonymMap, options?: CreateOrUpdateSynonymMapOptions): Promise<SynonymMap>;
     createSynonymMap(synonymMap: SynonymMap, options?: CreateSynonymMapOptions): Promise<SynonymMap>;
-    deleteAlias(alias: string | SearchIndexAlias, options?: DeleteAliasOptions): Promise<void>;
-    deleteIndex(index: string | SearchIndex, options?: DeleteIndexOptions): Promise<void>;
+    deleteAlias(aliasName: string, options?: DeleteAliasOptions): Promise<void>;
+    deleteAlias(alias: SearchIndexAlias, options?: DeleteAliasOptions): Promise<void>;
+    deleteIndex(indexName: string, options?: DeleteIndexOptions): Promise<void>;
+    deleteIndex(index: SearchIndex, options?: DeleteIndexOptions): Promise<void>;
+    deleteKnowledgeBase(knowledgeBaseName: string, options?: DeleteKnowledgeBaseOptions): Promise<void>;
+    deleteKnowledgeBase(knowledgeBase: KnowledgeBase, options?: DeleteKnowledgeBaseOptions): Promise<void>;
+    deleteKnowledgeSource(sourceName: string, options?: DeleteKnowledgeSourceOptions): Promise<void>;
+    deleteKnowledgeSource(source: KnowledgeSource, options?: DeleteKnowledgeSourceOptions): Promise<void>;
+    deleteKnowledgeSourceFile(name: string, fileId: string, options?: DeleteKnowledgeSourceFileOptions): Promise<void>;
     deleteSynonymMap(synonymMap: string | SynonymMap, options?: DeleteSynonymMapOptions): Promise<void>;
     readonly endpoint: string;
     getAlias(aliasName: string, options?: GetAliasOptions): Promise<SearchIndexAlias>;
     getIndex(indexName: string, options?: GetIndexOptions): Promise<SearchIndex>;
     getIndexStatistics(indexName: string, options?: GetIndexStatisticsOptions): Promise<SearchIndexStatistics>;
+    getKnowledgeBase(knowledgeBaseName: string, options?: GetKnowledgeBaseOptions): Promise<KnowledgeBase>;
+    getKnowledgeRetrievalClient(knowledgeBaseName: string, options?: KnowledgeRetrievalClientOptions): KnowledgeRetrievalClient;
+    getKnowledgeSource(sourceName: string, options?: GetKnowledgeSourceOptions): Promise<KnowledgeSource>;
+    getKnowledgeSourceFileIngestionOperation(name: string, operationId: string, options?: GetKnowledgeSourceFileIngestionOperationOptions): Promise<KnowledgeSourceFileIngestionOperation>;
+    getKnowledgeSourceStatus(sourceName: string, options?: GetKnowledgeSourceStatusOptions): Promise<KnowledgeSourceStatus>;
     getSearchClient<TModel extends object>(indexName: string, options?: SearchClientOptions): SearchClient<TModel>;
     getServiceStatistics(options?: GetServiceStatisticsOptions): Promise<SearchServiceStatistics>;
     getSynonymMap(synonymMapName: string, options?: GetSynonymMapsOptions): Promise<SynonymMap>;
     listAliases(options?: ListAliasesOptions): AliasIterator;
     listIndexes(options?: ListIndexesOptions): IndexIterator;
     listIndexesNames(options?: ListIndexesOptions): IndexNameIterator;
+    listIndexStatsSummary(options?: ListIndexStatsSummaryOptions): PagedAsyncIterableIterator<IndexStatisticsSummary>;
+    listKnowledgeBases(options?: ListKnowledgeBasesOptions): KnowledgeBaseIterator;
+    listKnowledgeSourceFileIngestionOperations(name: string, options?: ListKnowledgeSourceFileIngestionOperationsOptions): PagedAsyncIterableIterator<KnowledgeSourceFileIngestionOperation>;
+    listKnowledgeSourceFiles(name: string, options?: ListKnowledgeSourceFilesOptions): PagedAsyncIterableIterator<KnowledgeSourceFile>;
+    listKnowledgeSources(options?: ListKnowledgeSourcesOptions): KnowledgeSourceIterator;
     listSynonymMaps(options?: ListSynonymMapsOptions): Promise<Array<SynonymMap>>;
     listSynonymMapsNames(options?: ListSynonymMapsOptions): Promise<Array<string>>;
     readonly pipeline: Pipeline;
     readonly serviceVersion: string;
+    updateKnowledgeSourceFile(name: string, fileId: string, body: UpdateKnowledgeSourceFileRequest, options?: UpdateKnowledgeSourceFileOptions): Promise<KnowledgeSourceFile>;
+    uploadKnowledgeSourceFile(name: string, file: Uint8Array, contentDisposition: string, options?: UploadKnowledgeSourceFileOptions): Promise<KnowledgeSourceFile>;
+    uploadKnowledgeSourceFileMultipart(name: string, body: UploadKnowledgeSourceFileMultipartRequest, options?: UploadKnowledgeSourceFileMultipartOptions): Promise<KnowledgeSourceFile>;
 }
 
 // @public
-export interface SearchIndexClientOptions extends ExtendedCommonClientOptions {
+export interface SearchIndexClientOptions extends ClientOptions {
     // @deprecated
     apiVersion?: string;
     audience?: string;
@@ -2666,10 +4845,11 @@ export interface SearchIndexer {
     targetIndexName: string;
 }
 
-// @public (undocumented)
+// @public
 export interface SearchIndexerCache {
     enableReprocessing?: boolean;
-    identity?: SearchIndexerDataIdentity;
+    id?: string;
+    identity?: SearchIndexerDataIdentityUnion;
     storageConnectionString?: string;
 }
 
@@ -2680,8 +4860,8 @@ export class SearchIndexerClient {
     readonly apiVersion: string;
     createDataSourceConnection(dataSourceConnection: SearchIndexerDataSourceConnection, options?: CreateDataSourceConnectionOptions): Promise<SearchIndexerDataSourceConnection>;
     createIndexer(indexer: SearchIndexer, options?: CreateIndexerOptions): Promise<SearchIndexer>;
-    createOrUpdateDataSourceConnection(dataSourceConnection: SearchIndexerDataSourceConnection, options?: CreateorUpdateDataSourceConnectionOptions): Promise<SearchIndexerDataSourceConnection>;
-    createOrUpdateIndexer(indexer: SearchIndexer, options?: CreateorUpdateIndexerOptions): Promise<SearchIndexer>;
+    createOrUpdateDataSourceConnection(dataSourceConnection: SearchIndexerDataSourceConnection, options?: CreateOrUpdateDataSourceConnectionOptions): Promise<SearchIndexerDataSourceConnection>;
+    createOrUpdateIndexer(indexer: SearchIndexer, options?: CreateOrUpdateIndexerOptions): Promise<SearchIndexer>;
     createOrUpdateSkillset(skillset: SearchIndexerSkillset, options?: CreateOrUpdateSkillsetOptions): Promise<SearchIndexerSkillset>;
     createSkillset(skillset: SearchIndexerSkillset, options?: CreateSkillsetOptions): Promise<SearchIndexerSkillset>;
     deleteDataSourceConnection(dataSourceConnection: string | SearchIndexerDataSourceConnection, options?: DeleteDataSourceConnectionOptions): Promise<void>;
@@ -2701,13 +4881,14 @@ export class SearchIndexerClient {
     readonly pipeline: Pipeline;
     resetDocuments(indexerName: string, options?: ResetDocumentsOptions): Promise<void>;
     resetIndexer(indexerName: string, options?: ResetIndexerOptions): Promise<void>;
-    resetSkills(skillsetName: string, options?: ResetSkillsOptions): Promise<void>;
+    resetSkills(skillsetName: string, skillNames: string[], options?: ResetSkillsOptions): Promise<void>;
+    resyncIndexer(indexerName: string, options?: ResyncIndexerOptions): Promise<void>;
     runIndexer(indexerName: string, options?: RunIndexerOptions): Promise<void>;
     readonly serviceVersion: string;
 }
 
 // @public
-export interface SearchIndexerClientOptions extends ExtendedCommonClientOptions {
+export interface SearchIndexerClientOptions extends ClientOptions {
     // @deprecated
     apiVersion?: string;
     audience?: string;
@@ -2724,6 +4905,9 @@ export interface SearchIndexerDataContainer {
 export type SearchIndexerDataIdentity = SearchIndexerDataNoneIdentity | SearchIndexerDataUserAssignedIdentity;
 
 // @public
+export type SearchIndexerDataIdentityUnion = SearchIndexerDataNoneIdentity | SearchIndexerDataUserAssignedIdentity | BaseSearchIndexerDataIdentity;
+
+// @public
 export interface SearchIndexerDataNoneIdentity extends BaseSearchIndexerDataIdentity {
     odatatype: "#Microsoft.Azure.Search.DataNoneIdentity";
 }
@@ -2738,7 +4922,9 @@ export interface SearchIndexerDataSourceConnection {
     encryptionKey?: SearchResourceEncryptionKey;
     etag?: string;
     identity?: SearchIndexerDataIdentity;
+    indexerPermissionOptions?: IndexerPermissionOption[];
     name: string;
+    readonly subType?: string;
     type: SearchIndexerDataSourceType;
 }
 
@@ -2747,6 +4933,7 @@ export type SearchIndexerDataSourceType = `${KnownSearchIndexerDataSourceType}`;
 
 // @public
 export interface SearchIndexerDataUserAssignedIdentity extends BaseSearchIndexerDataIdentity {
+    federatedIdentityClientId?: string;
     odatatype: "#Microsoft.Azure.Search.DataUserAssignedIdentity";
     resourceId: string;
 }
@@ -2784,6 +4971,7 @@ export interface SearchIndexerIndexProjectionSelector {
 // @public
 export interface SearchIndexerKnowledgeStore {
     identity?: SearchIndexerDataIdentity;
+    parameters?: SearchIndexerKnowledgeStoreParameters;
     projections: SearchIndexerKnowledgeStoreProjection[];
     storageConnectionString: string;
 }
@@ -2825,10 +5013,11 @@ export interface SearchIndexerKnowledgeStoreProjectionSelector {
 
 // @public
 export interface SearchIndexerKnowledgeStoreTableProjectionSelector extends SearchIndexerKnowledgeStoreProjectionSelector {
+    generatedKeyName: string;
     tableName: string;
 }
 
-// @public (undocumented)
+// @public
 export interface SearchIndexerLimits {
     readonly maxDocumentContentCharactersToExtract?: number;
     readonly maxDocumentExtractionSize?: number;
@@ -2836,7 +5025,7 @@ export interface SearchIndexerLimits {
 }
 
 // @public
-export type SearchIndexerSkill = AzureMachineLearningSkill | AzureOpenAIEmbeddingSkill | ConditionalSkill | CustomEntityLookupSkill | DocumentExtractionSkill | DocumentIntelligenceLayoutSkill | EntityLinkingSkill | EntityRecognitionSkill | EntityRecognitionSkillV3 | ImageAnalysisSkill | KeyPhraseExtractionSkill | LanguageDetectionSkill | MergeSkill | OcrSkill | PIIDetectionSkill | SentimentSkill | SentimentSkillV3 | ShaperSkill | SplitSkill | TextTranslationSkill | VisionVectorizeSkill | WebApiSkill;
+export type SearchIndexerSkill = AzureOpenAIEmbeddingSkill | ConditionalSkill | CustomEntityLookupSkill | DocumentExtractionSkill | DocumentIntelligenceLayoutSkill | ContentUnderstandingSkill | EntityLinkingSkill | EntityRecognitionSkill | EntityRecognitionSkillV3 | ImageAnalysisSkill | KeyPhraseExtractionSkill | LanguageDetectionSkill | MergeSkill | OcrSkill | PIIDetectionSkill | SentimentSkill | SentimentSkillV3 | ShaperSkill | SplitSkill | TextTranslationSkill | WebApiSkills;
 
 // @public
 export interface SearchIndexerSkillset {
@@ -2852,9 +5041,12 @@ export interface SearchIndexerSkillset {
 
 // @public
 export interface SearchIndexerStatus {
+    readonly currentState?: IndexerCurrentState;
     readonly executionHistory: IndexerExecutionResult[];
     readonly lastResult?: IndexerExecutionResult;
     readonly limits: SearchIndexerLimits;
+    readonly name: string;
+    readonly runtime?: IndexerRuntime;
     readonly status: IndexerStatus;
 }
 
@@ -2865,6 +5057,11 @@ export interface SearchIndexerWarning {
     readonly key?: string;
     readonly message: string;
     readonly name?: string;
+}
+
+// @public
+export interface SearchIndexFieldReference {
+    name: string;
 }
 
 // @public
@@ -2918,6 +5115,87 @@ export interface SearchIndexingBufferedSenderOptions {
 export type SearchIndexingBufferedSenderUploadDocumentsOptions = OperationOptions;
 
 // @public
+export interface SearchIndexInput extends Omit<SearchIndex, "scoringProfiles" | "vectorSearch"> {
+    scoringProfiles?: ScoringProfileInput[];
+    vectorSearch?: VectorSearchInput;
+}
+
+// @public
+export interface SearchIndexKnowledgeSource extends BaseKnowledgeSource {
+    kind: "searchIndex";
+    searchIndexParameters: SearchIndexKnowledgeSourceParameters;
+}
+
+// @public
+export interface SearchIndexKnowledgeSourceBoost {
+    boostInstructions?: string;
+    kind: SearchIndexKnowledgeSourceBoostKind;
+}
+
+// @public
+export type SearchIndexKnowledgeSourceBoostKind = string;
+
+// @public
+export type SearchIndexKnowledgeSourceBoostUnion = SearchIndexKnowledgeSourceFieldValueBoost | SearchIndexKnowledgeSourceMultiWordExpressionBoost | SearchIndexKnowledgeSourceBoost;
+
+// @public
+export interface SearchIndexKnowledgeSourceFieldValueBoost extends SearchIndexKnowledgeSourceBoost {
+    boost: number;
+    field: string;
+    fieldValues?: string[];
+    kind: "fieldValue";
+}
+
+// @public
+export interface SearchIndexKnowledgeSourceFilterHint {
+    autoConfiguration?: SearchIndexKnowledgeSourceFilterHintAutoConfiguration;
+    field: string;
+    fieldValues?: string[];
+    filterInstructions?: string;
+}
+
+// @public
+export interface SearchIndexKnowledgeSourceFilterHintAutoConfiguration {
+    cacheTtl?: number;
+    maxFacetValueCount?: number;
+}
+
+// @public
+export interface SearchIndexKnowledgeSourceMultiWordExpressionBoost extends SearchIndexKnowledgeSourceBoost {
+    boost: number;
+    fieldValues?: string[];
+    kind: "multiWordExpression";
+}
+
+// @public
+export interface SearchIndexKnowledgeSourceParameters {
+    baseFilter?: string;
+    queryHints?: SearchIndexKnowledgeSourceQueryHints;
+    searchFields?: SearchIndexFieldReference[];
+    searchIndexName: string;
+    semanticConfigurationName?: string;
+    sourceDataFields?: SearchIndexFieldReference[];
+    topicGraph?: VectorQueryTopicGraphUnion;
+}
+
+// @public
+export interface SearchIndexKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    filterAddOn?: string;
+    kind: "searchIndex";
+    queryHintOverrides?: SearchIndexKnowledgeSourceQueryHints;
+    topicGraph?: VectorQueryTopicGraphUnion;
+}
+
+// @public
+export interface SearchIndexKnowledgeSourceQueryHints {
+    boosts?: SearchIndexKnowledgeSourceBoostUnion[];
+    filters?: SearchIndexKnowledgeSourceFilterHint[];
+}
+
+// @public
+export type SearchIndexPermissionFilterOption = string;
+
+// @public
 export interface SearchIndexStatistics {
     readonly documentCount: number;
     readonly storageSize: number;
@@ -2932,6 +5210,13 @@ export type SearchMode = "any" | "all";
 
 // @public
 export type SearchOptions<TModel extends object, TFields extends SelectFields<TModel> = SelectFields<TModel>> = OperationOptions & SearchRequestOptions<TModel, TFields>;
+
+// @public
+export type SearchOptionsInput<TModel extends object, TFields extends SelectFields<TModel> = SelectFields<TModel>> = OperationOptions & Omit<BaseSearchRequestOptions<TModel, TFields>, "queryType" | "vectorSearchOptions"> & (SearchRequestQueryTypeOptions | {
+    queryType: "agentic";
+}) & {
+    vectorSearchOptions?: VectorSearchOptionsInput<TModel>;
+};
 
 // @public
 export type SearchPick<TModel extends object, TFields extends SelectFields<TModel>> = (<T>() => T extends TModel ? true : false) extends <T>() => T extends object ? true : false ? TModel : (<T>() => T extends TFields ? true : false) extends <T>() => T extends any ? true : false ? TModel : (<T>() => T extends TFields ? true : false) extends <T>() => T extends never ? true : false ? TModel : // We're going to get a union of individual interfaces for each field in T that's selected, so convert that to an intersection.
@@ -2957,8 +5242,9 @@ export interface SearchResourceEncryptionKey {
     applicationId?: string;
     applicationSecret?: string;
     identity?: SearchIndexerDataIdentity;
+    isServiceLevelKey?: boolean;
     keyName: string;
-    keyVersion: string;
+    keyVersion?: string;
     vaultUrl: string;
 }
 
@@ -2966,6 +5252,7 @@ export interface SearchResourceEncryptionKey {
 export type SearchResult<TModel extends object, TFields extends SelectFields<TModel> = SelectFields<TModel>> = {
     readonly score: number;
     readonly rerankerScore?: number;
+    readonly rerankerBoostedScore?: number;
     readonly highlights?: {
         [k in SelectFields<TModel>]?: string[];
     };
@@ -2975,26 +5262,11 @@ export type SearchResult<TModel extends object, TFields extends SelectFields<TMo
 };
 
 // @public
-export interface SearchScoreThreshold extends BaseVectorThreshold {
-    kind: "searchScore";
-    value: number;
-}
-
-// @public
 export interface SearchServiceStatistics {
     counters: ServiceCounters;
+    indexersRuntime?: ServiceIndexersRuntime;
     limits: ServiceLimits;
 }
-
-// @public
-export interface SearchSuggester {
-    name: string;
-    searchMode: "analyzingInfixMatching";
-    sourceFields: string[];
-}
-
-// @public
-export type SelectArray<TFields = never> = [string] extends [TFields] ? readonly TFields[] : (<T>() => T extends TFields ? true : false) extends <T>() => T extends never ? true : false ? readonly string[] : readonly TFields[];
 
 // @public
 export type SelectFields<TModel extends object> = (<T>() => T extends TModel ? true : false) extends <T>() => T extends never ? true : false ? string : (<T>() => T extends TModel ? true : false) extends <T>() => T extends any ? true : false ? string : (<T>() => T extends TModel ? true : false) extends <T>() => T extends object ? true : false ? string : TModel extends Array<infer Elem> ? Elem extends object ? SelectFields<Elem> : never : {
@@ -3003,8 +5275,10 @@ export type SelectFields<TModel extends object> = (<T>() => T extends TModel ? t
 
 // @public
 export interface SemanticConfiguration {
+    flightingOptIn?: boolean;
     name: string;
     prioritizedFields: SemanticPrioritizedFields;
+    rankingOrder?: RankingOrder;
 }
 
 // @public
@@ -3023,7 +5297,6 @@ export type SemanticErrorReason = `${KnownSemanticErrorReason}`;
 
 // @public
 export interface SemanticField {
-    // (undocumented)
     name: string;
 }
 
@@ -3036,9 +5309,6 @@ export interface SemanticPrioritizedFields {
     keywordsFields?: SemanticField[];
     titleField?: SemanticField;
 }
-
-// @public
-export type SemanticQueryRewritesResultType = string;
 
 // @public
 export interface SemanticSearch {
@@ -3059,24 +5329,31 @@ export interface SemanticSearchOptions {
     semanticQuery?: string;
 }
 
-// @public (undocumented)
-export type SemanticSearchResultsType = `${KnownSemanticSearchResultsType}`;
+// @public
+export type SemanticSearchResultsType = string;
 
 // @public @deprecated
 export interface SentimentSkill extends BaseSearchIndexerSkill {
-    defaultLanguageCode?: SentimentSkillLanguage;
+    defaultLanguageCode?: string;
     odatatype: "#Microsoft.Skills.Text.SentimentSkill";
 }
 
-// @public (undocumented)
-export type SentimentSkillLanguage = `${KnownSentimentSkillLanguage}`;
+// @public
+export type SentimentSkillLanguage = string;
 
 // @public
 export interface SentimentSkillV3 extends BaseSearchIndexerSkill {
-    defaultLanguageCode?: string;
+    defaultLanguageCode?: SentimentSkillLanguage;
     includeOpinionMining?: boolean;
     modelVersion?: string;
     odatatype: "#Microsoft.Skills.Text.V3.SentimentSkill";
+}
+
+// @public
+export interface ServedImage {
+    imageId?: string;
+    imagePath: string;
+    sizeBytes: number;
 }
 
 // @public
@@ -3086,6 +5363,8 @@ export interface ServiceCounters {
     documentCounter: ResourceCounter;
     indexCounter: ResourceCounter;
     indexerCounter: ResourceCounter;
+    knowledgeBaseCounter?: ResourceCounter;
+    knowledgeSourceCounter?: ResourceCounter;
     skillsetCounter: ResourceCounter;
     storageSizeCounter: ResourceCounter;
     synonymMapCounter: ResourceCounter;
@@ -3093,17 +5372,34 @@ export interface ServiceCounters {
 }
 
 // @public
+export interface ServiceIndexersRuntime {
+    beginningTime: Date;
+    endingTime: Date;
+    remainingSeconds?: number;
+    usedSeconds: number;
+}
+
+// @public
 export interface ServiceLimits {
     maxComplexCollectionFieldsPerIndex?: number;
     maxComplexObjectsInCollectionsPerDocument?: number;
+    maxCumulativeIndexerRuntimeSeconds?: number;
     maxFieldNestingDepthPerIndex?: number;
     maxFieldsPerIndex?: number;
     maxStoragePerIndexInBytes?: number;
+    maxVectorIndexSizePerIndexInBytes?: number;
 }
 
 // @public
 export interface ShaperSkill extends BaseSearchIndexerSkill {
     odatatype: "#Microsoft.Skills.Util.ShaperSkill";
+}
+
+// @public
+export interface SharePointConnectorAppRegistration {
+    applicationId: string;
+    federatedCredentialId: string;
+    tenantId?: string;
 }
 
 // @public
@@ -3118,9 +5414,7 @@ export interface ShingleTokenFilter extends BaseTokenFilter {
 }
 
 // @public
-export interface Similarity {
-    odatatype: "#Microsoft.Azure.Search.ClassicSimilarity" | "#Microsoft.Azure.Search.BM25Similarity";
-}
+export type Similarity = ClassicSimilarity | BM25Similarity | BaseSimilarityAlgorithm;
 
 // @public
 export type SimilarityAlgorithm = ClassicSimilarity | BM25Similarity;
@@ -3130,16 +5424,23 @@ export interface SimpleField {
     analyzerName?: LexicalAnalyzerName;
     facetable?: boolean;
     filterable?: boolean;
+    hasSensitivityLabel?: boolean;
     hidden?: boolean;
     indexAnalyzerName?: LexicalAnalyzerName;
     key?: boolean;
     name: string;
     normalizerName?: LexicalNormalizerName;
+    organizationAccessExpiration?: boolean;
+    permissionFilter?: PermissionFilter;
     searchable?: boolean;
     searchAnalyzerName?: LexicalAnalyzerName;
+    sensitivityLabelName?: boolean;
+    sharepointSiteUrl?: boolean;
     sortable?: boolean;
+    sourceDocumentId?: boolean;
     stored?: boolean;
     synonymMapNames?: string[];
+    topicGraphProfile?: string;
     type: SearchFieldDataType;
     vectorEncodingFormat?: VectorEncodingFormat;
     vectorSearchDimensions?: number;
@@ -3233,6 +5534,13 @@ export interface SuggestDocumentsResult<TModel extends object, TFields extends S
     readonly results: SuggestResult<TModel, TFields>[];
 }
 
+// @public
+export interface Suggester {
+    name: string;
+    searchMode: "analyzingInfixMatching";
+    sourceFields: string[];
+}
+
 // @public (undocumented)
 export type SuggestNarrowedModel<TModel extends object, TFields extends SelectFields<TModel> = SelectFields<TModel>> = (<T>() => T extends TModel ? true : false) extends <T>() => T extends never ? true : false ? TModel : (<T>() => T extends TModel ? true : false) extends <T>() => T extends object ? true : false ? TModel : (<T>() => T extends TFields ? true : false) extends <T>() => T extends never ? true : false ? keyof ExtractDocumentKey<TModel> extends never ? TModel : ExtractDocumentKey<TModel> : TFields extends SelectFields<TModel> ? NarrowedModel<TModel, TFields> : never;
 
@@ -3247,7 +5555,7 @@ export interface SuggestRequest<TModel extends object, TFields extends SelectFie
     minimumCoverage?: number;
     orderBy?: string[];
     searchFields?: SearchFieldArray<TModel>;
-    select?: SelectArray<TFields>;
+    select?: readonly TFields[];
     top?: number;
     useFuzzyMatching?: boolean;
 }
@@ -3257,6 +5565,16 @@ export type SuggestResult<TModel extends object, TFields extends SelectFields<TM
     readonly text: string;
     document: SuggestNarrowedModel<TModel, TFields>;
 };
+
+// @public
+export interface SynchronizationState {
+    errors?: KnowledgeSourceSynchronizationError[];
+    readonly graphStatistics?: KnowledgeSourceGraphStatistics;
+    itemsSkipped: number;
+    itemsUpdatesFailed: number;
+    itemsUpdatesProcessed: number;
+    startTime: Date;
+}
 
 // @public
 export interface SynonymMap {
@@ -3275,7 +5593,9 @@ export interface SynonymTokenFilter extends BaseTokenFilter {
 }
 
 // @public
-export interface TagScoringFunction extends BaseScoringFunction {
+export interface TagScoringFunction extends ScoringFunctionBase {
+    boost: number;
+    fieldName: string;
     parameters: TagScoringParameters;
     type: "tag";
 }
@@ -3306,9 +5626,7 @@ export type TextTranslationSkillLanguage = `${KnownTextTranslationSkillLanguage}
 
 // @public
 export interface TextWeights {
-    weights: {
-        [propertyName: string]: number;
-    };
+    weights: Record<string, number>;
 }
 
 // @public
@@ -3349,22 +5667,57 @@ export interface UniqueTokenFilter extends BaseTokenFilter {
 }
 
 // @public
+export interface UpdateKnowledgeSourceFileOptions extends OperationOptions {
+}
+
+// @public
+export interface UpdateKnowledgeSourceFileRequest {
+    content: FileContents | {
+        contents: FileContents;
+        contentType?: string;
+        filename?: string;
+    };
+    metadata: FileUploadMetadata;
+}
+
+// @public
 export type UploadDocumentsOptions = IndexDocumentsOptions;
+
+// @public
+export interface UploadKnowledgeSourceFileMultipartOptions extends OperationOptions {
+}
+
+// @public
+export interface UploadKnowledgeSourceFileMultipartRequest {
+    content: FileContents | {
+        contents: FileContents;
+        contentType?: string;
+        filename?: string;
+    };
+    metadata: FileUploadMetadata;
+}
+
+// @public
+export interface UploadKnowledgeSourceFileOptions extends OperationOptions {
+}
 
 // @public
 export type VectorEncodingFormat = string;
 
 // @public (undocumented)
-export type VectorFilterMode = `${KnownVectorFilterMode}`;
+export type VectorFilterMode = "postFilter" | "preFilter";
 
 // @public
-export interface VectorizableImageBinaryQuery<TModel extends object> extends BaseVectorQuery<TModel> {
+export type VectorFilterModeInput = VectorFilterMode | "strictPostFilter";
+
+// @public
+export interface VectorizableImageBinaryQuery<TModel extends object> extends Omit<BaseVectorQuery<TModel>, "kind"> {
     binaryImage: string;
     kind: "imageBinary";
 }
 
 // @public
-export interface VectorizableImageUrlQuery<TModel extends object> extends BaseVectorQuery<TModel> {
+export interface VectorizableImageUrlQuery<TModel extends object> extends Omit<BaseVectorQuery<TModel>, "kind"> {
     kind: "imageUrl";
     url: string;
 }
@@ -3383,12 +5736,23 @@ export interface VectorizedQuery<TModel extends object> extends BaseVectorQuery<
 }
 
 // @public
-export type VectorQuery<TModel extends object> = VectorizedQuery<TModel> | VectorizableTextQuery<TModel> | VectorizableImageUrlQuery<TModel> | VectorizableImageBinaryQuery<TModel>;
+export type VectorQuery<TModel extends object> = VectorizedQuery<TModel> | VectorizableTextQuery<TModel>;
+
+// @public
+export type VectorQueryInput<TModel extends object> = VectorQuery<TModel> | VectorizableImageUrlQuery<TModel> | VectorizableImageBinaryQuery<TModel>;
 
 // @public (undocumented)
-export type VectorQueryKind = `${KnownVectorQueryKind}`;
+export type VectorQueryKind = "vector" | "text";
 
-// @public (undocumented)
+// @public
+export interface VectorQueryTopicGraph {
+    kind: VectorSearchTopicGraphKind;
+}
+
+// @public
+export type VectorQueryTopicGraphUnion = NoneVectorQueryTopicGraph | DiverseVectorQueryTopicGraph | BalancedVectorQueryTopicGraph | VectorQueryTopicGraph;
+
+// @public
 export interface VectorsDebugInfo {
     readonly subscores?: QueryResultDocumentSubscores;
 }
@@ -3398,6 +5762,7 @@ export interface VectorSearch {
     algorithms?: VectorSearchAlgorithmConfiguration[];
     compressions?: VectorSearchCompression[];
     profiles?: VectorSearchProfile[];
+    topicGraphProfiles?: VectorSearchTopicGraphProfile[];
     vectorizers?: VectorSearchVectorizer[];
 }
 
@@ -3423,9 +5788,20 @@ export type VectorSearchCompressionRescoreStorageMethod = string;
 export type VectorSearchCompressionTarget = string;
 
 // @public
+export interface VectorSearchInput extends Omit<VectorSearch, "vectorizers"> {
+    vectorizers?: VectorSearchVectorizerInput[];
+}
+
+// @public
 export interface VectorSearchOptions<TModel extends object> {
     filterMode?: VectorFilterMode;
     queries: VectorQuery<TModel>[];
+}
+
+// @public
+export interface VectorSearchOptionsInput<TModel extends object> extends Omit<VectorSearchOptions<TModel>, "queries" | "filterMode"> {
+    filterMode?: VectorFilterModeInput;
+    queries: VectorQueryInput<TModel>[];
 }
 
 // @public
@@ -3437,25 +5813,25 @@ export interface VectorSearchProfile {
 }
 
 // @public
-export type VectorSearchVectorizer = AIServicesVisionVectorizer | AzureMachineLearningVectorizer | AzureOpenAIVectorizer | WebApiVectorizer;
+export type VectorSearchTopicGraphKind = string;
+
+// @public
+export interface VectorSearchTopicGraphProfile {
+    defaultDiversityFactor?: number;
+    defaultKind: VectorSearchTopicGraphKind;
+    defaultMinDiversityPoolSize?: number;
+    indexName: string;
+    name: string;
+}
+
+// @public
+export type VectorSearchVectorizer = AzureOpenAIVectorizer | WebApiVectorizer;
+
+// @public
+export type VectorSearchVectorizerInput = VectorSearchVectorizer | OpenAICompatibleVectorizerInput | AIServicesVisionVectorizerInput | AzureMachineLearningVectorizer;
 
 // @public
 export type VectorSearchVectorizerKind = string;
-
-// @public
-export interface VectorSimilarityThreshold extends BaseVectorThreshold {
-    kind: "vectorSimilarity";
-    value: number;
-}
-
-// @public
-export type VectorThreshold = VectorSimilarityThreshold | SearchScoreThreshold;
-
-// @public
-export interface VisionVectorizeSkill extends BaseSearchIndexerSkill {
-    modelVersion?: string;
-    odatatype: "#Microsoft.Skills.Vision.VectorizeSkill";
-}
 
 // @public (undocumented)
 export type VisualFeature = `${KnownVisualFeature}`;
@@ -3482,15 +5858,54 @@ export interface WebApiSkill extends BaseSearchIndexerSkill {
         [propertyName: string]: string;
     };
     httpMethod?: string;
-    odatatype: "#Microsoft.Skills.Custom.WebApiSkill";
+    odatatype: "#Microsoft.Skills.Custom.WebApiSkill" | "#Microsoft.Skills.Custom.ChatCompletionSkill";
     timeout?: string;
     uri: string;
 }
+
+// @public (undocumented)
+export type WebApiSkills = WebApiSkill | ChatCompletionSkill;
 
 // @public
 export interface WebApiVectorizer extends BaseVectorSearchVectorizer {
     kind: "customWebApi";
     parameters?: WebApiParameters;
+}
+
+// @public
+export interface WebKnowledgeSource extends BaseKnowledgeSource {
+    kind: "web";
+    webParameters?: WebKnowledgeSourceParameters;
+}
+
+// @public
+export interface WebKnowledgeSourceDomain {
+    address: string;
+    includeSubpages?: boolean;
+}
+
+// @public
+export interface WebKnowledgeSourceDomains {
+    allowedDomains?: WebKnowledgeSourceDomain[];
+    blockedDomains?: WebKnowledgeSourceDomain[];
+}
+
+// @public
+export interface WebKnowledgeSourceParameters {
+    count?: number;
+    domains?: WebKnowledgeSourceDomains;
+    freshness?: string;
+    language?: string;
+    market?: string;
+}
+
+// @public
+export interface WebKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    count?: number;
+    freshness?: string;
+    kind: "web";
+    language?: string;
+    market?: string;
 }
 
 // @public
@@ -3506,6 +5921,22 @@ export interface WordDelimiterTokenFilter extends BaseTokenFilter {
     splitOnCaseChange?: boolean;
     splitOnNumerics?: boolean;
     stemEnglishPossessive?: boolean;
+}
+
+// @public
+export interface WorkIQKnowledgeSourceInput extends Omit<BaseKnowledgeSource, "kind"> {
+    kind: "workIQ";
+    workIQParameters: WorkIQKnowledgeSourceParameters;
+}
+
+// @public
+export interface WorkIQKnowledgeSourceParameters {
+    entraAppAuthentication: EntraAppAuthentication;
+}
+
+// @public
+export interface WorkIQKnowledgeSourceParams extends BaseKnowledgeSourceParams {
+    kind: "workIQ";
 }
 
 // (No @packageDocumentation comment for this package)

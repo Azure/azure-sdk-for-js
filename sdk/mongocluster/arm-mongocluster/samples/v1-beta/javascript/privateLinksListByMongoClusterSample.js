@@ -8,9 +8,9 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list private links on the given resource
  *
  * @summary list private links on the given resource
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_PrivateLinkResourceList.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PrivateLinkResourceList.json
  */
-async function listsThePrivateLinkResourcesAvailableOnAMongoClusterResource() {
+async function listsThePrivateLinkResourcesAvailableOnADocumentDBClusterResource() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -23,7 +23,7 @@ async function listsThePrivateLinkResourcesAvailableOnAMongoClusterResource() {
 }
 
 async function main() {
-  await listsThePrivateLinkResourcesAvailableOnAMongoClusterResource();
+  await listsThePrivateLinkResourcesAvailableOnADocumentDBClusterResource();
 }
 
 main().catch(console.error);

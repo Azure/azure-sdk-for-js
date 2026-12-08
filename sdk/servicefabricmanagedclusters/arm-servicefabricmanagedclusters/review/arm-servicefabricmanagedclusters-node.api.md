@@ -4,14 +4,16 @@
 
 ```ts
 
-import { AbortSignalLike } from '@azure/abort-controller';
-import { ClientOptions } from '@azure-rest/core-client';
-import { OperationOptions } from '@azure-rest/core-client';
-import { OperationState } from '@azure/core-lro';
-import { PathUncheckedResponse } from '@azure-rest/core-client';
-import { Pipeline } from '@azure/core-rest-pipeline';
-import { PollerLike } from '@azure/core-lro';
-import { TokenCredential } from '@azure/core-auth';
+import type { AbortSignalLike } from '@azure/abort-controller';
+import type { ClientOptions } from '@azure-rest/core-client';
+import { isRestError } from '@azure/core-rest-pipeline';
+import type { OperationOptions } from '@azure-rest/core-client';
+import type { OperationState } from '@azure/core-lro';
+import type { PathUncheckedResponse } from '@azure-rest/core-client';
+import type { Pipeline } from '@azure/core-rest-pipeline';
+import type { PollerLike } from '@azure/core-lro';
+import { RestError } from '@azure/core-rest-pipeline';
+import type { TokenCredential } from '@azure/core-auth';
 
 // @public
 export type Access = string;
@@ -33,6 +35,18 @@ export interface AddRemoveIncrementalNamedPartitionScalingMechanism extends Scal
 }
 
 // @public
+export type AllocationStrategy = string;
+
+// @public
+export interface ApplicationFetchHealthRequest {
+    deployedApplicationsHealthStateFilter?: HealthFilter;
+    eventsHealthStateFilter?: HealthFilter;
+    excludeHealthStatistics?: boolean;
+    servicesHealthStateFilter?: HealthFilter;
+    timeout?: number;
+}
+
+// @public
 export interface ApplicationHealthPolicy {
     considerWarningAsError: boolean;
     defaultServiceTypeHealthPolicy?: ServiceTypeHealthPolicy;
@@ -44,8 +58,12 @@ export interface ApplicationHealthPolicy {
 export interface ApplicationResource extends ProxyResource {
     identity?: ManagedIdentity;
     location?: string;
-    properties?: ApplicationResourceProperties;
+    managedIdentities?: ApplicationUserAssignedIdentity[];
+    parameters?: Record<string, string>;
+    readonly provisioningState?: string;
     tags?: Record<string, string>;
+    upgradePolicy?: ApplicationUpgradePolicy;
+    version?: string;
 }
 
 // @public
@@ -68,6 +86,11 @@ export interface ApplicationsDeleteOptionalParams extends OperationOptions {
 }
 
 // @public
+export interface ApplicationsFetchHealthOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
 export interface ApplicationsGetOptionalParams extends OperationOptions {
 }
 
@@ -79,16 +102,24 @@ export interface ApplicationsListOptionalParams extends OperationOptions {
 export interface ApplicationsOperations {
     createOrUpdate: (resourceGroupName: string, clusterName: string, applicationName: string, parameters: ApplicationResource, options?: ApplicationsCreateOrUpdateOptionalParams) => PollerLike<OperationState<ApplicationResource>, ApplicationResource>;
     delete: (resourceGroupName: string, clusterName: string, applicationName: string, options?: ApplicationsDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    fetchHealth: (resourceGroupName: string, clusterName: string, applicationName: string, parameters: ApplicationFetchHealthRequest, options?: ApplicationsFetchHealthOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, clusterName: string, applicationName: string, options?: ApplicationsGetOptionalParams) => Promise<ApplicationResource>;
     list: (resourceGroupName: string, clusterName: string, options?: ApplicationsListOptionalParams) => PagedAsyncIterableIterator<ApplicationResource>;
     readUpgrade: (resourceGroupName: string, clusterName: string, applicationName: string, options?: ApplicationsReadUpgradeOptionalParams) => PollerLike<OperationState<void>, void>;
+    restartDeployedCodePackage: (resourceGroupName: string, clusterName: string, applicationName: string, parameters: RestartDeployedCodePackageRequest, options?: ApplicationsRestartDeployedCodePackageOptionalParams) => PollerLike<OperationState<void>, void>;
     resumeUpgrade: (resourceGroupName: string, clusterName: string, applicationName: string, parameters: RuntimeResumeApplicationUpgradeParameters, options?: ApplicationsResumeUpgradeOptionalParams) => PollerLike<OperationState<void>, void>;
     startRollback: (resourceGroupName: string, clusterName: string, applicationName: string, options?: ApplicationsStartRollbackOptionalParams) => PollerLike<OperationState<void>, void>;
-    update: (resourceGroupName: string, clusterName: string, applicationName: string, parameters: ApplicationUpdateParameters, options?: ApplicationsUpdateOptionalParams) => Promise<ApplicationResource>;
+    update: (resourceGroupName: string, clusterName: string, applicationName: string, parameters: ApplicationUpdateParameters, options?: ApplicationsUpdateOptionalParams) => PollerLike<OperationState<ApplicationResource>, ApplicationResource>;
+    updateUpgrade: (resourceGroupName: string, clusterName: string, applicationName: string, parameters: RuntimeUpdateApplicationUpgradeParameters, options?: ApplicationsUpdateUpgradeOptionalParams) => PollerLike<OperationState<void>, void>;
 }
 
 // @public
 export interface ApplicationsReadUpgradeOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ApplicationsRestartDeployedCodePackageOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
 }
 
@@ -104,12 +135,18 @@ export interface ApplicationsStartRollbackOptionalParams extends OperationOption
 
 // @public
 export interface ApplicationsUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ApplicationsUpdateUpgradeOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
 }
 
 // @public
 export interface ApplicationTypeResource extends ProxyResource {
     location?: string;
-    properties?: ApplicationTypeResourceProperties;
+    readonly provisioningState?: string;
     tags?: Record<string, string>;
 }
 
@@ -155,8 +192,9 @@ export interface ApplicationTypeUpdateParameters {
 
 // @public
 export interface ApplicationTypeVersionResource extends ProxyResource {
+    appPackageUrl?: string;
     location?: string;
-    properties?: ApplicationTypeVersionResourceProperties;
+    readonly provisioningState?: string;
     tags?: Record<string, string>;
 }
 
@@ -209,7 +247,13 @@ export interface ApplicationTypeVersionUpdateParameters {
 
 // @public
 export interface ApplicationUpdateParameters {
+    properties?: ApplicationUpdateParametersProperties;
     tags?: Record<string, string>;
+}
+
+// @public
+export interface ApplicationUpdateParametersProperties {
+    parameters?: Record<string, string>;
 }
 
 // @public
@@ -227,6 +271,13 @@ export interface ApplicationUpgradePolicy {
 export interface ApplicationUserAssignedIdentity {
     name: string;
     principalId: string;
+}
+
+// @public
+export interface ApplyMaintenanceWindowRequest {
+    duration?: string;
+    startDateTime?: string;
+    timeZone?: string;
 }
 
 // @public
@@ -265,6 +316,16 @@ export interface AzureActiveDirectory {
     clusterApplication?: string;
     tenantId?: string;
 }
+
+// @public
+export enum AzureClouds {
+    AZURE_CHINA_CLOUD = "AZURE_CHINA_CLOUD",
+    AZURE_PUBLIC_CLOUD = "AZURE_PUBLIC_CLOUD",
+    AZURE_US_GOVERNMENT = "AZURE_US_GOVERNMENT"
+}
+
+// @public
+export type AzureSupportedClouds = `${AzureClouds}`;
 
 // @public
 export interface ClientCertificate {
@@ -324,6 +385,9 @@ export type CreatedByType = string;
 
 // @public
 export type Direction = string;
+
+// @public
+export type DiskCachingType = string;
 
 // @public
 export type DiskType = string;
@@ -423,6 +487,15 @@ export interface FrontendConfiguration {
 }
 
 // @public
+export type HealthFilter = string;
+
+// @public
+export interface HostEndpointSettings {
+    inVMAccessControlProfileReferenceId?: string;
+    mode?: string;
+}
+
+// @public
 export type IPAddressType = string;
 
 // @public
@@ -449,10 +522,19 @@ export interface IpTag {
     tag: string;
 }
 
+export { isRestError }
+
 // @public
 export enum KnownAccess {
     Allow = "allow",
     Deny = "deny"
+}
+
+// @public
+export enum KnownAllocationStrategy {
+    CapacityOptimized = "CapacityOptimized",
+    LowestPrice = "LowestPrice",
+    Prioritized = "Prioritized"
 }
 
 // @public
@@ -501,6 +583,13 @@ export enum KnownDirection {
 }
 
 // @public
+export enum KnownDiskCachingType {
+    None = "None",
+    ReadOnly = "ReadOnly",
+    ReadWrite = "ReadWrite"
+}
+
+// @public
 export enum KnownDiskType {
     PremiumLRS = "Premium_LRS",
     PremiumV2LRS = "PremiumV2_LRS",
@@ -535,6 +624,16 @@ export enum KnownFaultSimulationStatus {
     Starting = "Starting",
     StopFailed = "StopFailed",
     Stopping = "Stopping"
+}
+
+// @public
+export enum KnownHealthFilter {
+    All = "All",
+    Default = "Default",
+    Error = "Error",
+    None = "None",
+    Ok = "Ok",
+    Warning = "Warning"
 }
 
 // @public
@@ -645,9 +744,39 @@ export enum KnownPublicIPAddressVersion {
 }
 
 // @public
+export enum KnownRestartKind {
+    Simultaneous = "Simultaneous"
+}
+
+// @public
 export enum KnownRollingUpgradeMode {
     Monitored = "Monitored",
     UnmonitoredAuto = "UnmonitoredAuto"
+}
+
+// @public
+export enum KnownRuntimeFailureAction {
+    Manual = "Manual",
+    Rollback = "Rollback"
+}
+
+// @public
+export enum KnownRuntimeRollingUpgradeMode {
+    Monitored = "Monitored",
+    UnmonitoredAuto = "UnmonitoredAuto",
+    UnmonitoredManual = "UnmonitoredManual"
+}
+
+// @public
+export enum KnownRuntimeUpgradeKind {
+    Rolling = "Rolling"
+}
+
+// @public
+export enum KnownScaleInPolicyMode {
+    Default = "Default",
+    NewestNodeFirst = "NewestNodeFirst",
+    OldestNodeFirst = "OldestNodeFirst"
 }
 
 // @public
@@ -735,8 +864,12 @@ export enum KnownUpdateType {
 // @public
 export enum KnownVersions {
     V20241101Preview = "2024-11-01-preview",
-    // (undocumented)
-    V20250301Preview = "2025-03-01-preview"
+    V20250301Preview = "2025-03-01-preview",
+    V20250601Preview = "2025-06-01-preview",
+    V20251001Preview = "2025-10-01-preview",
+    V20260201 = "2026-02-01",
+    V20260501Preview = "2026-05-01-preview",
+    V20260901Preview = "2026-09-01-preview"
 }
 
 // @public
@@ -784,6 +917,7 @@ export interface ManagedApplyMaintenanceWindowOperations {
 
 // @public
 export interface ManagedApplyMaintenanceWindowPostOptionalParams extends OperationOptions {
+    body?: ApplyMaintenanceWindowRequest;
 }
 
 // @public
@@ -803,9 +937,52 @@ export interface ManagedAzResiliencyStatusOperations {
 
 // @public
 export interface ManagedCluster extends TrackedResource {
+    addonFeatures?: ManagedClusterAddOnFeature[];
+    adminPassword?: string;
+    adminUserName?: string;
+    allocatedOutboundPorts?: number;
+    allowRdpAccess?: boolean;
+    applicationTypeVersionsCleanupPolicy?: ApplicationTypeVersionsCleanupPolicy;
+    autoGeneratedDomainNameLabelScope?: AutoGeneratedDomainNameLabelScope;
+    auxiliarySubnets?: Subnet[];
+    azureActiveDirectory?: AzureActiveDirectory;
+    clientConnectionPort?: number;
+    clients?: ClientCertificate[];
+    readonly clusterCertificateThumbprints?: string[];
+    clusterCodeVersion?: string;
+    readonly clusterId?: string;
+    readonly clusterState?: ClusterState;
+    clusterUpgradeCadence?: ClusterUpgradeCadence;
+    clusterUpgradeMode?: ClusterUpgradeMode;
+    ddosProtectionPlanId?: string;
+    dnsName?: string;
+    enableAutoOSUpgrade?: boolean;
+    enableHttpGatewayExclusiveAuthMode?: boolean;
+    enableIpv6?: boolean;
+    enableOutboundOnlyNodeTypes?: boolean;
+    enableServicePublicIP?: boolean;
     readonly etag?: string;
-    properties?: ManagedClusterProperties;
+    fabricSettings?: SettingsSectionDescription[];
+    readonly fqdn?: string;
+    httpGatewayConnectionPort?: number;
+    httpGatewayTokenAuthConnectionPort?: number;
+    ipTags?: IpTag[];
+    readonly ipv4Address?: string;
+    readonly ipv6Address?: string;
+    loadBalancingRules?: LoadBalancingRule[];
+    networkSecurityRules?: NetworkSecurityRule[];
+    readonly provisioningState?: ManagedResourceProvisioningState;
+    publicIPPrefixId?: string;
+    publicIPv6PrefixId?: string;
+    serviceEndpoints?: ServiceEndpoint[];
+    skipManagedNsgAssignment?: boolean;
     sku: Sku;
+    subnetId?: string;
+    upgradeDescription?: ClusterUpgradePolicy;
+    useCustomVnet?: boolean;
+    vmImage?: string;
+    zonalResiliency?: boolean;
+    zonalUpdateMode?: ZonalUpdateMode;
 }
 
 // @public
@@ -813,9 +990,11 @@ export type ManagedClusterAddOnFeature = string;
 
 // @public
 export interface ManagedClusterCodeVersionResult {
+    clusterCodeVersion?: string;
     id?: string;
     name?: string;
-    properties?: ManagedClusterVersionDetails;
+    osType?: OsType;
+    supportExpiryUtc?: Date;
     type?: string;
 }
 
@@ -843,6 +1022,7 @@ export interface ManagedClusterProperties {
     enableAutoOSUpgrade?: boolean;
     enableHttpGatewayExclusiveAuthMode?: boolean;
     enableIpv6?: boolean;
+    enableOutboundOnlyNodeTypes?: boolean;
     enableServicePublicIP?: boolean;
     fabricSettings?: SettingsSectionDescription[];
     readonly fqdn?: string;
@@ -857,6 +1037,7 @@ export interface ManagedClusterProperties {
     publicIPPrefixId?: string;
     publicIPv6PrefixId?: string;
     serviceEndpoints?: ServiceEndpoint[];
+    skipManagedNsgAssignment?: boolean;
     subnetId?: string;
     upgradeDescription?: ClusterUpgradePolicy;
     useCustomVnet?: boolean;
@@ -906,7 +1087,7 @@ export interface ManagedClustersOperations {
     listFaultSimulation: (resourceGroupName: string, clusterName: string, options?: ManagedClustersListFaultSimulationOptionalParams) => PagedAsyncIterableIterator<FaultSimulation>;
     startFaultSimulation: (resourceGroupName: string, clusterName: string, parameters: FaultSimulationContentWrapper, options?: ManagedClustersStartFaultSimulationOptionalParams) => PollerLike<OperationState<FaultSimulation>, FaultSimulation>;
     stopFaultSimulation: (resourceGroupName: string, clusterName: string, parameters: FaultSimulationIdContent, options?: ManagedClustersStopFaultSimulationOptionalParams) => PollerLike<OperationState<FaultSimulation>, FaultSimulation>;
-    update: (resourceGroupName: string, clusterName: string, parameters: ManagedClusterUpdateParameters, options?: ManagedClustersUpdateOptionalParams) => Promise<ManagedCluster>;
+    update: (resourceGroupName: string, clusterName: string, parameters: ManagedClusterUpdateParameters, options?: ManagedClustersUpdateOptionalParams) => PollerLike<OperationState<ManagedCluster>, ManagedCluster>;
 }
 
 // @public
@@ -921,6 +1102,7 @@ export interface ManagedClustersStopFaultSimulationOptionalParams extends Operat
 
 // @public
 export interface ManagedClustersUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
 }
 
 // @public
@@ -1047,9 +1229,69 @@ export interface NetworkSecurityRule {
 
 // @public
 export interface NodeType extends ProxyResource {
-    properties?: NodeTypeProperties;
+    additionalDataDisks?: VmssDataDisk[];
+    additionalNetworkInterfaceConfigurations?: AdditionalNetworkInterfaceConfiguration[];
+    applicationPorts?: EndpointRangeDescription;
+    capacities?: Record<string, string>;
+    computerNamePrefix?: string;
+    dataDiskCaching?: DiskCachingType;
+    dataDiskIopsReadWrite?: number;
+    dataDiskLetter?: string;
+    dataDiskMBpsReadWrite?: number;
+    dataDiskSizeGB?: number;
+    dataDiskType?: DiskType;
+    dataDiskWriteAcceleratorEnabled?: boolean;
+    dscpConfigurationId?: string;
+    enableAcceleratedNetworking?: boolean;
+    enableEncryptionAtHost?: boolean;
+    enableNodePublicIP?: boolean;
+    enableNodePublicIPv6?: boolean;
+    enableOverProvisioning?: boolean;
+    enableResilientEphemeralOsDisk?: boolean;
+    ephemeralPorts?: EndpointRangeDescription;
+    evictionPolicy?: EvictionPolicyType;
+    frontendConfigurations?: FrontendConfiguration[];
+    hostGroupId?: string;
+    isOutboundOnly?: boolean;
+    isPrimary?: boolean;
+    isSpotVM?: boolean;
+    isStateless?: boolean;
+    multiplePlacementGroups?: boolean;
+    natConfigurations?: NodeTypeNatConfig[];
+    natGatewayId?: string;
+    networkSecurityRules?: NetworkSecurityRule[];
+    placementProperties?: Record<string, string>;
+    readonly provisioningState?: ManagedResourceProvisioningState;
+    proxyAgentSettings?: ProxyAgentSettings;
+    scaleInPolicy?: ScaleInPolicy;
+    secureBootEnabled?: boolean;
+    securityEncryptionType?: SecurityEncryptionType;
+    securityType?: SecurityType;
+    serviceArtifactReferenceId?: string;
     sku?: NodeTypeSku;
+    skuProfile?: SkuProfile;
+    spotRestoreTimeout?: string;
+    subnetId?: string;
     tags?: Record<string, string>;
+    useDefaultPublicLoadBalancer?: boolean;
+    useEphemeralOSDisk?: boolean;
+    useTempDataDisk?: boolean;
+    vmApplications?: VmApplication[];
+    vmExtensions?: VmssExtension[];
+    vmImageOffer?: string;
+    vmImagePlan?: VmImagePlan;
+    vmImagePublisher?: string;
+    vmImageResourceId?: string;
+    vmImageSku?: string;
+    vmImageVersion?: string;
+    vmInstanceCount?: number;
+    vmManagedIdentity?: VmManagedIdentity;
+    vmSecrets?: VaultSecretGroup[];
+    vmSetupActions?: VmSetupAction[];
+    vmSharedGalleryImageId?: string;
+    vmSize?: string;
+    zoneBalance?: boolean;
+    zones?: string[];
 }
 
 // @public
@@ -1088,19 +1330,25 @@ export interface NodeTypeProperties {
     applicationPorts?: EndpointRangeDescription;
     capacities?: Record<string, string>;
     computerNamePrefix?: string;
+    dataDiskCaching?: DiskCachingType;
+    dataDiskIopsReadWrite?: number;
     dataDiskLetter?: string;
+    dataDiskMBpsReadWrite?: number;
     dataDiskSizeGB?: number;
     dataDiskType?: DiskType;
+    dataDiskWriteAcceleratorEnabled?: boolean;
     dscpConfigurationId?: string;
     enableAcceleratedNetworking?: boolean;
     enableEncryptionAtHost?: boolean;
     enableNodePublicIP?: boolean;
     enableNodePublicIPv6?: boolean;
     enableOverProvisioning?: boolean;
+    enableResilientEphemeralOsDisk?: boolean;
     ephemeralPorts?: EndpointRangeDescription;
     evictionPolicy?: EvictionPolicyType;
     frontendConfigurations?: FrontendConfiguration[];
     hostGroupId?: string;
+    isOutboundOnly?: boolean;
     isPrimary: boolean;
     isSpotVM?: boolean;
     isStateless?: boolean;
@@ -1110,10 +1358,13 @@ export interface NodeTypeProperties {
     networkSecurityRules?: NetworkSecurityRule[];
     placementProperties?: Record<string, string>;
     readonly provisioningState?: ManagedResourceProvisioningState;
+    proxyAgentSettings?: ProxyAgentSettings;
+    scaleInPolicy?: ScaleInPolicy;
     secureBootEnabled?: boolean;
     securityEncryptionType?: SecurityEncryptionType;
     securityType?: SecurityType;
     serviceArtifactReferenceId?: string;
+    skuProfile?: SkuProfile;
     spotRestoreTimeout?: string;
     subnetId?: string;
     useDefaultPublicLoadBalancer?: boolean;
@@ -1212,6 +1463,7 @@ export interface NodeTypesOperations {
     listFaultSimulation: (resourceGroupName: string, clusterName: string, nodeTypeName: string, options?: NodeTypesListFaultSimulationOptionalParams) => PagedAsyncIterableIterator<FaultSimulation>;
     redeploy: (resourceGroupName: string, clusterName: string, nodeTypeName: string, parameters: NodeTypeActionParameters, options?: NodeTypesRedeployOptionalParams) => PollerLike<OperationState<void>, void>;
     reimage: (resourceGroupName: string, clusterName: string, nodeTypeName: string, parameters: NodeTypeActionParameters, options?: NodeTypesReimageOptionalParams) => PollerLike<OperationState<void>, void>;
+    reimageAllDisks: (resourceGroupName: string, clusterName: string, nodeTypeName: string, parameters: ReimageAllDisksParameters, options?: NodeTypesReimageAllDisksOptionalParams) => PollerLike<OperationState<void>, void>;
     restart: (resourceGroupName: string, clusterName: string, nodeTypeName: string, parameters: NodeTypeActionParameters, options?: NodeTypesRestartOptionalParams) => PollerLike<OperationState<void>, void>;
     start: (resourceGroupName: string, clusterName: string, nodeTypeName: string, parameters: NodeTypeActionParameters, options?: NodeTypesStartOptionalParams) => PollerLike<OperationState<void>, void>;
     startFaultSimulation: (resourceGroupName: string, clusterName: string, nodeTypeName: string, parameters: FaultSimulationContentWrapper, options?: NodeTypesStartFaultSimulationOptionalParams) => PollerLike<OperationState<FaultSimulation>, FaultSimulation>;
@@ -1221,6 +1473,11 @@ export interface NodeTypesOperations {
 
 // @public
 export interface NodeTypesRedeployOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface NodeTypesReimageAllDisksOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
 }
 
@@ -1356,11 +1613,26 @@ export type ProbeProtocol = string;
 export type Protocol = string;
 
 // @public
+export interface ProxyAgentSettings {
+    addProxyAgentExtension?: boolean;
+    enabled?: boolean;
+    imds?: HostEndpointSettings;
+    keyIncarnationId?: number;
+    wireServer?: HostEndpointSettings;
+}
+
+// @public
 export interface ProxyResource extends Resource {
 }
 
 // @public
 export type PublicIPAddressVersion = string;
+
+// @public
+export interface ReimageAllDisksParameters {
+    force?: boolean;
+    nodes: string[];
+}
 
 // @public
 export interface Resource {
@@ -1377,6 +1649,29 @@ export interface ResourceAzStatus {
     readonly resourceName?: string;
     readonly resourceType?: string;
 }
+
+// @public
+export interface RestartDeployedCodePackageRequest {
+    codePackageInstanceId: string;
+    codePackageName: string;
+    nodeName: string;
+    serviceManifestName: string;
+    servicePackageActivationId?: string;
+}
+
+// @public
+export type RestartKind = string;
+
+// @public
+export interface RestartReplicaRequest {
+    forceRestart?: boolean;
+    partitionId: string;
+    replicaIds: number[];
+    restartKind: RestartKind;
+    timeout?: number;
+}
+
+export { RestError }
 
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: ServiceFabricManagedClustersManagementClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
@@ -1402,9 +1697,63 @@ export interface RollingUpgradeMonitoringPolicy {
 }
 
 // @public
+export interface RuntimeApplicationHealthPolicy {
+    considerWarningAsError: boolean;
+    defaultServiceTypeHealthPolicy?: RuntimeServiceTypeHealthPolicy;
+    maxPercentUnhealthyDeployedApplications: number;
+    serviceTypeHealthPolicyMap?: Record<string, RuntimeServiceTypeHealthPolicy>;
+}
+
+// @public
+export type RuntimeFailureAction = string;
+
+// @public
 export interface RuntimeResumeApplicationUpgradeParameters {
     upgradeDomainName?: string;
 }
+
+// @public
+export type RuntimeRollingUpgradeMode = string;
+
+// @public
+export interface RuntimeRollingUpgradeUpdateMonitoringPolicy {
+    failureAction?: RuntimeFailureAction;
+    forceRestart?: boolean;
+    healthCheckRetryTimeoutInMilliseconds?: string;
+    healthCheckStableDurationInMilliseconds?: string;
+    healthCheckWaitDurationInMilliseconds?: string;
+    instanceCloseDelayDurationInSeconds?: number;
+    replicaSetCheckTimeoutInMilliseconds?: number;
+    rollingUpgradeMode: RuntimeRollingUpgradeMode;
+    upgradeDomainTimeoutInMilliseconds?: string;
+    upgradeTimeoutInMilliseconds?: string;
+}
+
+// @public
+export interface RuntimeServiceTypeHealthPolicy {
+    maxPercentUnhealthyPartitionsPerService: number;
+    maxPercentUnhealthyReplicasPerPartition: number;
+    maxPercentUnhealthyServices: number;
+}
+
+// @public
+export interface RuntimeUpdateApplicationUpgradeParameters {
+    applicationHealthPolicy?: RuntimeApplicationHealthPolicy;
+    name: string;
+    updateDescription?: RuntimeRollingUpgradeUpdateMonitoringPolicy;
+    upgradeKind: RuntimeUpgradeKind;
+}
+
+// @public
+export type RuntimeUpgradeKind = string;
+
+// @public
+export interface ScaleInPolicy {
+    mode?: ScaleInPolicyMode;
+}
+
+// @public
+export type ScaleInPolicyMode = string;
 
 // @public
 export interface ScalingMechanism {
@@ -1448,11 +1797,13 @@ export type ServiceCorrelationScheme = string;
 // @public
 export interface ServiceEndpoint {
     locations?: string[];
+    networkIdentifier?: string;
     service: string;
 }
 
 // @public (undocumented)
 export class ServiceFabricManagedClustersManagementClient {
+    constructor(credential: TokenCredential, options?: ServiceFabricManagedClustersManagementClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: ServiceFabricManagedClustersManagementClientOptionalParams);
     readonly applications: ApplicationsOperations;
     readonly applicationTypes: ApplicationTypesOperations;
@@ -1475,6 +1826,7 @@ export class ServiceFabricManagedClustersManagementClient {
 // @public
 export interface ServiceFabricManagedClustersManagementClientOptionalParams extends ClientOptions {
     apiVersion?: string;
+    cloudSetting?: AzureSupportedClouds;
 }
 
 // @public
@@ -1597,7 +1949,13 @@ export interface ServicesOperations {
     delete: (resourceGroupName: string, clusterName: string, applicationName: string, serviceName: string, options?: ServicesDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, clusterName: string, applicationName: string, serviceName: string, options?: ServicesGetOptionalParams) => Promise<ServiceResource>;
     listByApplications: (resourceGroupName: string, clusterName: string, applicationName: string, options?: ServicesListByApplicationsOptionalParams) => PagedAsyncIterableIterator<ServiceResource>;
+    restartReplica: (resourceGroupName: string, clusterName: string, applicationName: string, serviceName: string, parameters: RestartReplicaRequest, options?: ServicesRestartReplicaOptionalParams) => PollerLike<OperationState<void>, void>;
     update: (resourceGroupName: string, clusterName: string, applicationName: string, serviceName: string, parameters: ServiceUpdateParameters, options?: ServicesUpdateOptionalParams) => Promise<ServiceResource>;
+}
+
+// @public
+export interface ServicesRestartReplicaOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
 }
 
 // @public
@@ -1643,6 +2001,18 @@ export interface Sku {
 
 // @public
 export type SkuName = string;
+
+// @public
+export interface SkuProfile {
+    allocationStrategy?: AllocationStrategy;
+    vmSizes: SkuProfileVmSize[];
+}
+
+// @public
+export interface SkuProfileVmSize {
+    name: string;
+    rank?: number;
+}
 
 // @public
 export interface StatefulServiceProperties extends ServiceResourceProperties {
@@ -1756,16 +2126,30 @@ export interface VMSize {
 
 // @public
 export interface VmssDataDisk {
+    caching?: DiskCachingType;
+    diskIopsReadWrite?: number;
     diskLetter: string;
+    diskMBpsReadWrite?: number;
     diskSizeGB: number;
     diskType: DiskType;
     lun: number;
+    writeAcceleratorEnabled?: boolean;
 }
 
 // @public
 export interface VmssExtension {
+    autoUpgradeMinorVersion?: boolean;
+    enableAutomaticUpgrade?: boolean;
+    forceUpdateTag?: string;
     name: string;
-    properties: VmssExtensionProperties;
+    protectedSettings?: any;
+    provisionAfterExtensions?: string[];
+    readonly provisioningState?: string;
+    publisher: string;
+    settings?: any;
+    setupOrder?: VmssExtensionSetupOrder[];
+    type: string;
+    typeHandlerVersion: string;
 }
 
 // @public

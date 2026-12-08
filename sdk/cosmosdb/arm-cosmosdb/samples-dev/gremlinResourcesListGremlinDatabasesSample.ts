@@ -1,35 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Lists the Gremlin databases under an existing Azure Cosmos DB database account.
- *
- * @summary Lists the Gremlin databases under an existing Azure Cosmos DB database account.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBGremlinDatabaseList.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbGremlinDatabaseList(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rgName";
-  const accountName = "ddb1";
+/**
+ * This sample demonstrates how to lists the Gremlin databases under an existing Azure Cosmos DB database account.
+ *
+ * @summary lists the Gremlin databases under an existing Azure Cosmos DB database account.
+ * x-ms-original-file: 2026-07-15/CosmosDBGremlinDatabaseList.json
+ */
+async function cosmosDBGremlinDatabaseList(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
   const resArray = new Array();
-  for await (const item of client.gremlinResources.listGremlinDatabases(
-    resourceGroupName,
-    accountName,
-  )) {
+  for await (const item of client.gremlinResources.listGremlinDatabases("rgName", "ddb1")) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbGremlinDatabaseList();
+  await cosmosDBGremlinDatabaseList();
 }
 
 main().catch(console.error);

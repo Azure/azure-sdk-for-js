@@ -1,30 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to This operation retrieves a list of routes the virtual network gateway is advertising to the specified peer.
- *
- * @summary This operation retrieves a list of routes the virtual network gateway is advertising to the specified peer.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/VirtualNetworkGatewayGetAdvertisedRoutes.json
- */
-
 import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to this operation retrieves a list of routes the virtual network gateway is advertising to the specified peer.
+ *
+ * @summary this operation retrieves a list of routes the virtual network gateway is advertising to the specified peer.
+ * x-ms-original-file: 2026-05-01/VirtualNetworkGatewayGetAdvertisedRoutes.json
+ */
 async function getVirtualNetworkGatewayAdvertisedRoutes(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const virtualNetworkGatewayName = "vpngw";
-  const peer = "test";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result =
-    await client.virtualNetworkGateways.beginGetAdvertisedRoutesAndWait(
-      resourceGroupName,
-      virtualNetworkGatewayName,
-      peer,
-    );
+  const result = await client.virtualNetworkGateways.getAdvertisedRoutes("rg1", "vpngw", "test");
   console.log(result);
 }
 

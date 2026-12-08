@@ -1,35 +1,25 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets managed instance DTC settings.
- *
- * @summary Gets managed instance DTC settings.
- * x-ms-original-file: specification/sql/resource-manager/Microsoft.Sql/preview/2022-05-01-preview/examples/ManagedInstanceDtcGet.json
- */
-
 import { SqlManagementClient } from "@azure/arm-sql";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function getsManagedInstanceDtcSettings(): Promise<void> {
-  const subscriptionId =
-    process.env["SQL_SUBSCRIPTION_ID"] || "00000000-1111-2222-3333-444444444444";
-  const resourceGroupName = process.env["SQL_RESOURCE_GROUP"] || "testrg";
-  const managedInstanceName = "testinstance";
-  const dtcName = "current";
+/**
+ * This sample demonstrates how to gets managed instance DTC settings.
+ *
+ * @summary gets managed instance DTC settings.
+ * x-ms-original-file: 2026-08-01-preview/ManagedInstanceDtcGet.json
+ */
+async function getsManagedInstanceDTCSettings(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new SqlManagementClient(credential, subscriptionId);
-  const result = await client.managedInstanceDtcs.get(
-    resourceGroupName,
-    managedInstanceName,
-    dtcName,
-  );
+  const result = await client.managedInstanceDtcs.get("testrg", "testinstance", "current");
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await getsManagedInstanceDtcSettings();
+  await getsManagedInstanceDTCSettings();
 }
 
 main().catch(console.error);

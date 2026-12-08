@@ -1,70 +1,52 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Description for Get Detector
- *
- * @summary Description for Get Detector
- * x-ms-original-file: specification/web/resource-manager/Microsoft.Web/stable/2024-11-01/examples/Diagnostics_GetSiteDetector.json
- */
-
 import { WebSiteManagementClient } from "@azure/arm-appservice";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function getAppDetector(): Promise<void> {
-  const subscriptionId =
-    process.env["APPSERVICE_SUBSCRIPTION_ID"] ||
-    "34adfa4f-cedf-4dc0-ba29-b6d1a69ab345";
-  const resourceGroupName =
-    process.env["APPSERVICE_RESOURCE_GROUP"] || "Sample-WestUSResourceGroup";
-  const siteName = "SampleApp";
-  const diagnosticCategory = "availability";
-  const detectorName = "sitecrashes";
-  const slot = "Production";
+/**
+ * This sample demonstrates how to description for Get Detector
+ *
+ * @summary description for Get Detector
+ * x-ms-original-file: 2025-05-01/Diagnostics_GetSiteDetectorSlot_Slot.json
+ */
+async function getAppSlotDetector(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "34adfa4f-cedf-4dc0-ba29-b6d1a69ab345";
   const client = new WebSiteManagementClient(credential, subscriptionId);
   const result = await client.diagnostics.getSiteDetectorSlot(
-    resourceGroupName,
-    siteName,
-    diagnosticCategory,
-    detectorName,
-    slot,
+    "Sample-WestUSResourceGroup",
+    "SampleApp",
+    "availability",
+    "sitecrashes",
+    "staging",
   );
   console.log(result);
 }
 
 /**
- * This sample demonstrates how to Description for Get Detector
+ * This sample demonstrates how to description for Get Detector
  *
- * @summary Description for Get Detector
- * x-ms-original-file: specification/web/resource-manager/Microsoft.Web/stable/2024-11-01/examples/Diagnostics_GetSiteDetectorSlot.json
+ * @summary description for Get Detector
+ * x-ms-original-file: 2025-05-01/Diagnostics_GetSiteDetector_Slot.json
  */
-async function getAppSlotDetector(): Promise<void> {
-  const subscriptionId =
-    process.env["APPSERVICE_SUBSCRIPTION_ID"] ||
-    "34adfa4f-cedf-4dc0-ba29-b6d1a69ab345";
-  const resourceGroupName =
-    process.env["APPSERVICE_RESOURCE_GROUP"] || "Sample-WestUSResourceGroup";
-  const siteName = "SampleApp";
-  const diagnosticCategory = "availability";
-  const detectorName = "sitecrashes";
-  const slot = "staging";
+async function getAppDetector(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "34adfa4f-cedf-4dc0-ba29-b6d1a69ab345";
   const client = new WebSiteManagementClient(credential, subscriptionId);
   const result = await client.diagnostics.getSiteDetectorSlot(
-    resourceGroupName,
-    siteName,
-    diagnosticCategory,
-    detectorName,
-    slot,
+    "Sample-WestUSResourceGroup",
+    "SampleApp",
+    "availability",
+    "sitecrashes",
+    "Production",
   );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await getAppDetector();
   await getAppSlotDetector();
+  await getAppDetector();
 }
 
 main().catch(console.error);

@@ -1,5 +1,5 @@
-directory: specification/oracle/Oracle.Database.Management
-commit: 48f770303e835ddc4861b27b07f2b74b9c69503e
+directory: specification/oracle/resource-manager/Oracle.Database/OracleDatabase
+commit: a2f49345c468d01d902e440468e7464943cace70
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 
-- specification/oracle/Oracle.Database.Management/models
+- specification/oracle/resource-manager/Oracle.Database/OracleDatabase/models

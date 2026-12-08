@@ -1,34 +1,24 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Deletes an existing Azure Cosmos DB Table.
- *
- * @summary Deletes an existing Azure Cosmos DB Table.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBTableDelete.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbTableDelete(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const tableName = "tableName";
+/**
+ * This sample demonstrates how to deletes an existing Azure Cosmos DB Table.
+ *
+ * @summary deletes an existing Azure Cosmos DB Table.
+ * x-ms-original-file: 2026-07-15/CosmosDBTableDelete.json
+ */
+async function cosmosDBTableDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.tableResources.beginDeleteTableAndWait(
-    resourceGroupName,
-    accountName,
-    tableName,
-  );
-  console.log(result);
+  await client.tableResources.deleteTable("rg1", "ddb1", "tableName");
 }
 
 async function main(): Promise<void> {
-  await cosmosDbTableDelete();
+  await cosmosDBTableDelete();
 }
 
 main().catch(console.error);

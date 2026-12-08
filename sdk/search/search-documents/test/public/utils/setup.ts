@@ -1,9 +1,9 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { assertEnvironmentVariable, isLiveMode, isPlaybackMode } from "@azure-tools/test-recorder";
-import { computeSha256Hash, delay, isDefined } from "@azure/core-util";
-import type { OpenAIClient } from "@azure/openai";
+import { isPlaybackMode } from "@azure-tools/test-recorder";
+import { computeSha256Hash, delay, randomUUID } from "@azure/core-util";
+import { assert } from "vitest";
 import type {
   SearchClient,
   SearchField,
@@ -13,11 +13,10 @@ import type {
   VectorSearchAlgorithmConfiguration,
   VectorSearchCompression,
   VectorSearchProfile,
-  VectorSearchVectorizer,
 } from "../../../src/index.js";
 import { GeographyPoint, KnownAnalyzerNames } from "../../../src/index.js";
 import type { Hotel } from "./interfaces.js";
-import { assert } from "vitest";
+import { mockEmbeddingsData } from "./mockEmbeddings.js";
 
 export const WAIT_TIME = isPlaybackMode() ? 0 : 4000;
 
@@ -28,28 +27,14 @@ export async function createIndex(
 ): Promise<SearchIndex> {
   const isPreview = serviceVersion.toLowerCase().includes("preview");
 
-  const vectorizers: VectorSearchVectorizer[] = [
-    {
-      kind: "azureOpenAI",
-      vectorizerName: "vector-search-vectorizer",
-      parameters: {
-        deploymentId: assertEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME"),
-        resourceUrl: assertEnvironmentVariable("AZURE_OPENAI_ENDPOINT"),
-        modelName: "text-embedding-ada-002",
-      },
-    },
-  ];
-  await Promise.all(vectorizers.map((v) => renameUniquelyInPlace("vectorizerName", v)));
-  const [azureOpenAiVectorizerName] = vectorizers.map((v) => v.vectorizerName);
-
   const algorithmConfigurations: VectorSearchAlgorithmConfiguration[] = [
     {
-      name: "vector-search-algorithm-configuration",
+      name: "vector-search-algorithm-configuration-1",
       kind: "hnsw",
       parameters: { metric: "dotProduct" },
     },
     {
-      name: "vector-search-algorithm-configuration",
+      name: "vector-search-algorithm-configuration-2",
       kind: "exhaustiveKnn",
       parameters: { metric: "euclidean" },
     },
@@ -63,7 +48,6 @@ export async function createIndex(
       compressionName: "vector-search-compression-configuration",
       kind: "scalarQuantization",
       parameters: { quantizedDataType: "int8" },
-      rerankWithOriginalVectors: true,
     },
   ];
   await Promise.all(
@@ -75,20 +59,19 @@ export async function createIndex(
 
   const vectorSearchProfiles: VectorSearchProfile[] = [
     {
-      name: "vector-search-profile",
-      vectorizerName: isPreview ? azureOpenAiVectorizerName : undefined,
+      name: "vector-search-profile-1",
       algorithmConfigurationName: exhaustiveKnnAlgorithmConfigurationName,
     },
     {
-      name: "vector-search-profile",
-      vectorizerName: isPreview ? azureOpenAiVectorizerName : undefined,
+      name: "vector-search-profile-2",
       algorithmConfigurationName: hnswAlgorithmConfigurationName,
       compressionName: isPreview ? scalarQuantizationCompressionConfigurationName : undefined,
     },
   ];
   await Promise.all(vectorSearchProfiles.map((p) => renameUniquelyInPlace("name", p)));
-  const [azureOpenAiVectorSearchProfileName, azureOpenAiCompressedVectorSearchProfileName] =
-    vectorSearchProfiles.map((p) => p.name);
+  const [vectorSearchProfileName, compressedVectorSearchProfileName] = vectorSearchProfiles.map(
+    (p) => p.name,
+  );
 
   const vectorFields: SearchField[] = [
     {
@@ -97,7 +80,7 @@ export async function createIndex(
       searchable: true,
       vectorSearchDimensions: 1536,
       hidden: true,
-      vectorSearchProfileName: azureOpenAiVectorSearchProfileName,
+      vectorSearchProfileName: vectorSearchProfileName,
     },
     {
       type: "Collection(Edm.Half)",
@@ -105,7 +88,7 @@ export async function createIndex(
       searchable: true,
       hidden: true,
       vectorSearchDimensions: 1536,
-      vectorSearchProfileName: azureOpenAiCompressedVectorSearchProfileName,
+      vectorSearchProfileName: compressedVectorSearchProfileName,
       stored: false,
     },
   ];
@@ -322,11 +305,11 @@ export async function createIndex(
     },
     vectorSearch: {
       algorithms: algorithmConfigurations,
-      vectorizers: isPreview ? vectorizers : undefined,
       compressions: isPreview ? compressionConfigurations : undefined,
       profiles: vectorSearchProfiles,
     },
     semanticSearch: {
+      defaultConfigurationName: "semantic-configuration",
       configurations: [
         {
           name: "semantic-configuration",
@@ -343,10 +326,7 @@ export async function createIndex(
   return client.createIndex(hotelIndex);
 }
 
-export async function populateIndex(
-  client: SearchClient<Hotel>,
-  openAIClient: OpenAIClient,
-): Promise<void> {
+export async function populateIndex(client: SearchClient<Hotel>): Promise<void> {
   // test data from https://github.com/Azure/azure-sdk-for-net/blob/master/sdk/search/Azure.Search.Documents/tests/Utilities/SearchResources.Data.cs
   const testDocuments: Hotel[] = [
     {
@@ -550,37 +530,35 @@ export async function populateIndex(
     },
   ];
 
-  if (!isLiveMode()) {
-    await addVectorDescriptions(testDocuments, openAIClient);
-  }
+  addVectorDescriptions(testDocuments);
 
   await client.uploadDocuments(testDocuments);
 
-  let count = await client.getDocumentsCount();
-  while (count !== testDocuments.length) {
+  while ((await client.getDocumentsCount()) !== testDocuments.length) {
     await delay(WAIT_TIME);
-    count = await client.getDocumentsCount();
   }
-
-  await delay(WAIT_TIME);
 }
 
-async function addVectorDescriptions(
-  documents: Hotel[],
-  openAIClient: OpenAIClient,
-): Promise<void> {
-  const deploymentName = process.env.AZURE_OPENAI_DEPLOYMENT_NAME ?? "deployment-name";
+function addVectorDescriptions(documents: Hotel[]): void {
+  // Use mock embeddings data for vector descriptions
+  const embeddingsMap = new Map(
+    mockEmbeddingsData.embeddings.hotelDescriptions.map((item) => [item.hotelId, item.embedding]),
+  );
 
-  const descriptions = documents.map(({ description }) => description).filter(isDefined);
+  for (const document of documents) {
+    const embedding = embeddingsMap.get(document.hotelId!);
+    if (embedding) {
+      document.vectorDescription = embedding;
+      document.compressedVectorDescription = embedding;
+    }
+  }
+}
 
-  const embeddingsArray = await openAIClient.getEmbeddings(deploymentName, descriptions);
-
-  embeddingsArray.data.forEach((embeddingItem) => {
-    const { embedding, index } = embeddingItem;
-    const document = documents[index];
-    document.vectorDescription = embedding;
-    document.compressedVectorDescription = embedding;
-  });
+/**
+ * Gets the mock query embedding for vector search tests
+ */
+export function getMockQueryEmbedding(): number[] {
+  return mockEmbeddingsData.embeddings.queryEmbedding.embedding;
 }
 
 export async function deleteDataSourceConnections(client: SearchIndexerClient): Promise<void> {
@@ -684,36 +662,33 @@ export async function deleteIndexers(client: SearchIndexerClient): Promise<void>
   }
 }
 
-export async function createSynonymMaps(client: SearchIndexClient): Promise<void> {
-  const testCaseNames: string[] = ["my-azure-synonymmap-1", "my-azure-synonymmap-2"];
-  const synonymMapNames: string[] = await client.listSynonymMapsNames();
-  const unCommonElements: string[] = synonymMapNames.filter(
-    (element) => !testCaseNames.includes(element),
-  );
-  if (unCommonElements.length > 0) {
-    // There are synonym maps which are already existing in this subscription.
-    // We do not want to delete them by accident. So, we are returning without further
-    // action. The test cases will fail. Please do not use a subscription which already
-    // has synonym maps for testing.
-    assert.fail("Subscription has other synonymmaps not related to this testing.");
+export async function createSynonymMaps(
+  client: SearchIndexClient,
+  names: readonly string[],
+): Promise<string[]> {
+  const createdNames: string[] = [];
+  try {
+    for (const name of names) {
+      await client.createSynonymMap({
+        name,
+        synonyms: ["United States, United States of America => USA", "Washington, Wash. => WA"],
+      });
+      createdNames.push(name);
+    }
+  } catch (error) {
+    await deleteSynonymMaps(client, createdNames).catch(() => {});
+    throw error;
   }
-
-  for (const synonymMap of synonymMapNames) {
-    await client.deleteSynonymMap(synonymMap);
-  }
-
-  for (let i = 1; i <= 2; i++) {
-    await client.createSynonymMap({
-      name: `my-azure-synonymmap-${i}`,
-      synonyms: ["United States, United States of America => USA", "Washington, Wash. => WA"],
-    });
-  }
+  return createdNames;
 }
 
-export async function deleteSynonymMaps(client: SearchIndexClient): Promise<void> {
-  for (let i = 1; i <= 2; i++) {
-    await client.deleteSynonymMap(`my-azure-synonymmap-${i}`);
-  }
+export async function deleteSynonymMaps(
+  client: SearchIndexClient,
+  names: readonly string[],
+): Promise<void> {
+  const results = await Promise.allSettled(names.map((name) => client.deleteSynonymMap(name)));
+  const failure = results.find((result) => result.status === "rejected");
+  if (failure?.status === "rejected") throw failure.reason;
 }
 
 export async function createSimpleIndex(client: SearchIndexClient, name: string): Promise<void> {
@@ -759,7 +734,7 @@ export async function createSimpleIndex(client: SearchIndexClient, name: string)
 }
 
 export function createRandomIndexName(): string {
-  return `hotel-live-test-${Math.floor(Math.random() * 100000) + 1000000}`;
+  return `hotel-live-test-${randomUUID()}`;
 }
 
 async function renameUniquelyInPlace<T extends string>(

@@ -1,21 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { AzureFleetClient } from "@azure/arm-computefleet";
+import { DefaultAzureCredential } from "@azure/identity";
+
 /**
  * This sample demonstrates how to create a Fleet
  *
  * @summary create a Fleet
- * x-ms-original-file: 2024-11-01/Fleets_CreateOrUpdate.json
+ * x-ms-original-file: 2026-08-01/Fleets_CreateOrUpdate_MaximumSet_Gen.json
  */
-
-import { AzureFleetClient } from "@azure/arm-computefleet";
-import { DefaultAzureCredential } from "@azure/identity";
-
-async function fleetsCreateOrUpdate(): Promise<void> {
+async function fleetsCreateOrUpdateMaximumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "1DC2F28C-A625-4B0E-9748-9885A3C9E9EB";
   const client = new AzureFleetClient(credential, subscriptionId);
-  const result = await client.fleets.createOrUpdate("rgazurefleet", "testFleet", {
+  const result = await client.fleets.createOrUpdate("rgazurefleet", "myFleet", {
     properties: {
       spotPriorityProfile: {
         capacity: 20,
@@ -25,12 +24,11 @@ async function fleetsCreateOrUpdate(): Promise<void> {
         allocationStrategy: "PriceCapacityOptimized",
         maintain: true,
       },
-      regularPriorityProfile: {
-        capacity: 20,
-        minCapacity: 10,
-        allocationStrategy: "LowestPrice",
-      },
-      vmSizesProfile: [{ name: "Standard_d1_v2", rank: 19225 }],
+      regularPriorityProfile: { capacity: 20, minCapacity: 10, allocationStrategy: "Prioritized" },
+      vmSizesProfile: [
+        { name: "Standard_D1_v2", rank: 0 },
+        { name: "Standard_D2_v2", rank: 1 },
+      ],
       computeProfile: {
         baseVirtualMachineProfile: {
           osProfile: {
@@ -71,9 +69,7 @@ async function fleetsCreateOrUpdate(): Promise<void> {
             },
             linuxConfiguration: {
               disablePasswordAuthentication: true,
-              ssh: {
-                publicKeys: [{ path: "kmqz", keyData: "kivgsubusvpprwqaqpjcmhsv" }],
-              },
+              ssh: { publicKeys: [{ path: "kmqz", keyData: "kivgsubusvpprwqaqpjcmhsv" }] },
               provisionVMAgent: true,
               patchSettings: {
                 patchMode: "ImageDefault",
@@ -157,11 +153,12 @@ async function fleetsCreateOrUpdate(): Promise<void> {
                     },
                   },
                 },
-                diskIOPSReadWrite: 27,
+                diskIopsReadWrite: 27,
                 diskMBpsReadWrite: 2,
                 deleteOption: "Delete",
               },
             ],
+            diskControllerType: "uzb",
           },
           networkProfile: {
             healthProbe: {
@@ -196,10 +193,7 @@ async function fleetsCreateOrUpdate(): Promise<void> {
                               domainNameLabelScope: "TenantReuse",
                             },
                             ipTags: [
-                              {
-                                ipTagType: "sddgsoemnzgqizale",
-                                tag: "wufmhrjsakbiaetyara",
-                              },
+                              { ipTagType: "sddgsoemnzgqizale", tag: "wufmhrjsakbiaetyara" },
                             ],
                             publicIPPrefix: {
                               id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/publicIPPrefixes/{publicIPPrefixName}",
@@ -250,11 +244,7 @@ async function fleetsCreateOrUpdate(): Promise<void> {
               userAssignedIdentityResourceId:
                 "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{userAssignedIdentityName}",
             },
-            proxyAgentSettings: {
-              enabled: true,
-              mode: "Audit",
-              keyIncarnationId: 20,
-            },
+            proxyAgentSettings: { enabled: true, mode: "Audit", keyIncarnationId: 20 },
           },
           diagnosticsProfile: {
             bootDiagnostics: {
@@ -290,10 +280,7 @@ async function fleetsCreateOrUpdate(): Promise<void> {
           },
           licenseType: "v",
           scheduledEventsProfile: {
-            terminateNotificationProfile: {
-              notBeforeTimeout: "iljppmmw",
-              enable: true,
-            },
+            terminateNotificationProfile: { notBeforeTimeout: "iljppmmw", enable: true },
             osImageNotificationProfile: {
               notBeforeTimeout: "olbpadmevekyczfokodtfprxti",
               enable: true,
@@ -318,9 +305,7 @@ async function fleetsCreateOrUpdate(): Promise<void> {
               },
             ],
           },
-          hardwareProfile: {
-            vmSizeProperties: { vCPUsAvailable: 16, vCPUsPerCore: 23 },
-          },
+          hardwareProfile: { vmSizeProperties: { vCPUsAvailable: 16, vCPUsPerCore: 23 } },
           serviceArtifactReference: {
             id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/galleries/{galleryName}/serviceArtifacts/{serviceArtifactsName}/vmArtifactsProfiles/{vmArtifactsProfileName}",
           },
@@ -332,14 +317,321 @@ async function fleetsCreateOrUpdate(): Promise<void> {
         },
         computeApiVersion: "2023-07-01",
         platformFaultDomainCount: 1,
+        additionalVirtualMachineCapabilities: { ultraSSDEnabled: true, hibernationEnabled: true },
+      },
+      mode: "Launch",
+      capacityType: "VM",
+      vmAttributes: {
+        vCpuCount: { min: 2, max: 4 },
+        memoryInGiB: { min: 2, max: 4 },
+        memoryInGiBPerVCpu: { min: 2, max: 4 },
+        localStorageSupport: "Excluded",
+        localStorageInGiB: { min: 2, max: 4 },
+        localStorageDiskTypes: ["HDD"],
+        dataDiskCount: { min: 2, max: 4 },
+        networkInterfaceCount: { min: 2, max: 4 },
+        networkBandwidthInMbps: { min: 2, max: 4 },
+        rdmaSupport: "Excluded",
+        rdmaNetworkInterfaceCount: { min: 2, max: 4 },
+        acceleratorSupport: "Excluded",
+        acceleratorManufacturers: ["AMD"],
+        acceleratorTypes: ["GPU"],
+        acceleratorCount: { min: 2, max: 4 },
+        vmCategories: ["GpuAccelerated"],
+        architectureTypes: ["ARM64"],
+        cpuManufacturers: ["Intel"],
+        burstableSupport: "Excluded",
+        excludedVMSizes: ["Standard_A1"],
+      },
+      additionalLocationsProfile: {
+        locationProfiles: [
+          {
+            location: "ekbzgzhs",
+            virtualMachineProfileOverride: {
+              osProfile: {
+                computerNamePrefix: "xoxwfnjjuqibzxldgxu",
+                adminUsername: "wwjyuhblwecni",
+                adminPassword: "<a-password-goes-here>",
+                customData: "gvyvbgcgutteiivwjn",
+                windowsConfiguration: {
+                  provisionVMAgent: true,
+                  enableAutomaticUpdates: true,
+                  timeZone: "oqpoladmchkkugpxocrynztkok",
+                  additionalUnattendContent: [
+                    {
+                      passName: "OobeSystem",
+                      componentName: "Microsoft-Windows-Shell-Setup",
+                      settingName: "AutoLogon",
+                      content: "ynkrgbreqtuxgftjgeuvozzypzx",
+                    },
+                  ],
+                  patchSettings: {
+                    patchMode: "Manual",
+                    enableHotpatching: true,
+                    assessmentMode: "ImageDefault",
+                    automaticByPlatformSettings: {
+                      rebootSetting: "Unknown",
+                      bypassPlatformSafetyChecksOnUserSchedule: true,
+                    },
+                  },
+                  winRM: {
+                    listeners: [{ protocol: "Http", certificateUrl: "https://microsoft.com/a" }],
+                  },
+                  enableVMAgentPlatformUpdates: true,
+                },
+                linuxConfiguration: {
+                  disablePasswordAuthentication: true,
+                  ssh: { publicKeys: [{ path: "bci", keyData: "meokrrrddgnyxyhg" }] },
+                  provisionVMAgent: true,
+                  patchSettings: {
+                    patchMode: "ImageDefault",
+                    assessmentMode: "ImageDefault",
+                    automaticByPlatformSettings: {
+                      rebootSetting: "Unknown",
+                      bypassPlatformSafetyChecksOnUserSchedule: true,
+                    },
+                  },
+                  enableVMAgentPlatformUpdates: true,
+                },
+                secrets: [
+                  {
+                    sourceVault: {
+                      id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}",
+                    },
+                    vaultCertificates: [
+                      { certificateUrl: "https://microsoft.com/a", certificateStore: "hdts" },
+                    ],
+                  },
+                ],
+                allowExtensionOperations: true,
+                requireGuestProvisionSignal: true,
+              },
+              storageProfile: {
+                imageReference: {
+                  publisher: "mqxgwbiyjzmxavhbkd",
+                  offer: "isxgumkarlkomp",
+                  sku: "eojmppqcrnpmxirtp",
+                  version: "wvpcqefgtmqdgltiuz",
+                  sharedGalleryImageId: "kmkgihoxwlawuuhcinfirktdwkmx",
+                  communityGalleryImageId: "vlqe",
+                  id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/galleries/{galleryName}/images/{imageName}/versions/{versionName}",
+                },
+                osDisk: {
+                  name: "xhwnqpqigoymwwetvhjuuhiu",
+                  caching: "None",
+                  writeAcceleratorEnabled: true,
+                  createOption: "FromImage",
+                  diffDiskSettings: { option: "Local", placement: "CacheDisk" },
+                  diskSizeGB: 21,
+                  osType: "Windows",
+                  image: { uri: "https://microsoft.com/a" },
+                  vhdContainers: ["mgyqnavpb"],
+                  managedDisk: {
+                    storageAccountType: "Standard_LRS",
+                    diskEncryptionSet: {
+                      id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/diskEncryptionSets/{diskEncryptionSetName}",
+                    },
+                    securityProfile: {
+                      securityEncryptionType: "VMGuestStateOnly",
+                      diskEncryptionSet: {
+                        id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/diskEncryptionSets/{diskEncryptionSetName}",
+                      },
+                    },
+                  },
+                  deleteOption: "Delete",
+                },
+                dataDisks: [
+                  {
+                    name: "nqblcowgig",
+                    lun: 14,
+                    caching: "None",
+                    writeAcceleratorEnabled: true,
+                    createOption: "FromImage",
+                    diskSizeGB: 11,
+                    managedDisk: {
+                      storageAccountType: "Standard_LRS",
+                      diskEncryptionSet: {
+                        id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/diskEncryptionSets/{diskEncryptionSetName}",
+                      },
+                      securityProfile: {
+                        securityEncryptionType: "VMGuestStateOnly",
+                        diskEncryptionSet: {
+                          id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/diskEncryptionSets/{diskEncryptionSetName}",
+                        },
+                      },
+                    },
+                    diskIopsReadWrite: 5,
+                    diskMBpsReadWrite: 4,
+                    deleteOption: "Delete",
+                  },
+                ],
+                diskControllerType: "SCSI",
+              },
+              networkProfile: {
+                healthProbe: {
+                  id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/loadBalancers/{loadBalancerName}/probes/{probeName}",
+                },
+                networkInterfaceConfigurations: [
+                  {
+                    name: "uyemquurltujhbjkhm",
+                    properties: {
+                      primary: true,
+                      enableAcceleratedNetworking: true,
+                      disableTcpStateTracking: true,
+                      enableFpga: true,
+                      networkSecurityGroup: {
+                        id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkSecurityGroups/{networkSecurityGroupName}",
+                      },
+                      dnsSettings: { dnsServers: ["ajcsckebabrus"] },
+                      ipConfigurations: [
+                        {
+                          name: "xpwuwsvkuml",
+                          properties: {
+                            subnet: {
+                              id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/virtualNetworks/{virtualNetworkName}/subnets/{subnetName}",
+                            },
+                            primary: true,
+                            publicIPAddressConfiguration: {
+                              name: "wbpdlbxflssopphq",
+                              properties: {
+                                idleTimeoutInMinutes: 9,
+                                dnsSettings: {
+                                  domainNameLabel: "uwjtwqgwalsctypszcbnxo",
+                                  domainNameLabelScope: "TenantReuse",
+                                },
+                                ipTags: [
+                                  {
+                                    ipTagType: "hxkbmbisknggtfdqoaqagjhipdkd",
+                                    tag: "vzxhyyrzieaocbxyxieivj",
+                                  },
+                                ],
+                                publicIPPrefix: {
+                                  id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/publicIPPrefixes/{publicIPPrefixName}",
+                                },
+                                publicIPAddressVersion: "IPv4",
+                                deleteOption: "Delete",
+                              },
+                              sku: { name: "Basic", tier: "Regional" },
+                            },
+                            privateIPAddressVersion: "IPv4",
+                            applicationGatewayBackendAddressPools: [
+                              {
+                                id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/applicationGateways/{applicationGatewayName}/backendAddressPools/{backendAddressPoolName}",
+                              },
+                            ],
+                            applicationSecurityGroups: [
+                              {
+                                id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/applicationSecurityGroups/{applicationSecurityGroupName}",
+                              },
+                            ],
+                            loadBalancerBackendAddressPools: [
+                              {
+                                id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/loadBalancers/{loadBalancerName}/backendAddressPools/{backendAddressPoolName}",
+                              },
+                            ],
+                            loadBalancerInboundNatPools: [
+                              {
+                                id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/loadBalancers/{loadBalancerName}/inboundNatPools/{inboundNatPoolName}",
+                              },
+                            ],
+                          },
+                        },
+                      ],
+                      enableIPForwarding: true,
+                      deleteOption: "Delete",
+                      auxiliaryMode: "None",
+                      auxiliarySku: "None",
+                    },
+                  },
+                ],
+                networkApiVersion: "2020-11-01",
+              },
+              securityProfile: {
+                uefiSettings: { secureBootEnabled: true, vTpmEnabled: true },
+                encryptionAtHost: true,
+                securityType: "TrustedLaunch",
+                encryptionIdentity: {
+                  userAssignedIdentityResourceId:
+                    "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{userAssignedIdentityName}",
+                },
+                proxyAgentSettings: { enabled: true, mode: "Audit", keyIncarnationId: 22 },
+              },
+              diagnosticsProfile: {
+                bootDiagnostics: { enabled: true, storageUri: "https://microsoft.com/a" },
+              },
+              extensionProfile: {
+                extensions: [
+                  {
+                    name: "dockglmmvl",
+                    properties: {
+                      forceUpdateTag: "wzyqlpszoiewqbhlnzckfshdtpwkbd",
+                      publisher: "iikgjziralgrfsrxrlrdigqyfhuqg",
+                      type: "xzhgosms",
+                      typeHandlerVersion: "mfzdzdwucagkogmxoosyjpej",
+                      autoUpgradeMinorVersion: true,
+                      enableAutomaticUpgrade: true,
+                      settings: {},
+                      protectedSettings: {},
+                      provisionAfterExtensions: ["rqrycujrpdodllirebkfg"],
+                      suppressFailures: true,
+                      protectedSettingsFromKeyVault: {
+                        secretUrl: "https://microsoft.com/ahygahgb",
+                        sourceVault: {
+                          id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}",
+                        },
+                      },
+                    },
+                  },
+                ],
+                extensionsTimeBudget: "srxtwxrc",
+              },
+              licenseType: "hilutelnuqxtpdznq",
+              scheduledEventsProfile: {
+                terminateNotificationProfile: {
+                  notBeforeTimeout: "jgycfvgxpzvgsdylbcspkrxwhgxkyd",
+                  enable: true,
+                },
+                osImageNotificationProfile: {
+                  notBeforeTimeout: "nbgfbvisxveyywfyjgcfb",
+                  enable: true,
+                },
+              },
+              userData: "ezhyl",
+              capacityReservation: {
+                capacityReservationGroup: {
+                  id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/capacityReservationGroups/{capacityReservationGroupName}",
+                },
+              },
+              applicationProfile: {
+                galleryApplications: [
+                  {
+                    tags: "fronuehbtzhxaoijmdmjzwaswgevh",
+                    order: 19,
+                    packageReferenceId:
+                      "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/galleries/{galleryName}/applications/{applicationName}/versions/{versionName}",
+                    configurationReference: "gqxsvizquzglpsgqaundtyh",
+                    treatFailureAsDeploymentFailure: true,
+                    enableAutomaticUpgrade: true,
+                  },
+                ],
+              },
+              hardwareProfile: { vmSizeProperties: { vCPUsAvailable: 1, vCPUsPerCore: 4 } },
+              serviceArtifactReference: {
+                id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/galleries/{galleryName}/serviceArtifacts/{serviceArtifactsName}/vmArtifactsProfiles/{vmArtifactsProfileName}",
+              },
+              securityPostureReference: {
+                id: "/CommunityGalleries/{communityGalleryName}/securityPostures/{securityPostureName}/versions/{major.minor.patch}|{major.*}|latest",
+                excludeExtensions: ["zagiokiwvg"],
+                isOverridable: true,
+              },
+            },
+          },
+        ],
       },
     },
-    zones: ["zone1", "zone2"],
-    identity: {
-      type: "UserAssigned",
-      userAssignedIdentities: { key9851: {} },
-    },
-    tags: { key3518: "luvrnuvsgdpbuofdskkcoqhfh" },
+    zones: ["1", "2"],
+    identity: { type: "UserAssigned", userAssignedIdentities: {} },
+    tags: {},
     location: "westus",
     plan: {
       name: "jwgrcrnrtfoxn",
@@ -352,99 +644,8 @@ async function fleetsCreateOrUpdate(): Promise<void> {
   console.log(result);
 }
 
-/**
- * This sample demonstrates how to create a Fleet
- *
- * @summary create a Fleet
- * x-ms-original-file: 2024-11-01/Fleets_CreateOrUpdate_MinimumSet.json
- */
-async function fleetsCreateOrUpdateMinimumSet(): Promise<void> {
-  const credential = new DefaultAzureCredential();
-  const subscriptionId = "1DC2F28C-A625-4B0E-9748-9885A3C9E9EB";
-  const client = new AzureFleetClient(credential, subscriptionId);
-  const result = await client.fleets.createOrUpdate("rgazurefleet", "testFleet", {
-    properties: {
-      spotPriorityProfile: {
-        capacity: 2,
-        minCapacity: 1,
-        evictionPolicy: "Delete",
-        allocationStrategy: "PriceCapacityOptimized",
-        maintain: true,
-      },
-      regularPriorityProfile: {
-        capacity: 2,
-        minCapacity: 1,
-        allocationStrategy: "LowestPrice",
-      },
-      vmSizesProfile: [
-        { name: "Standard_D2s_v3" },
-        { name: "Standard_D4s_v3" },
-        { name: "Standard_E2s_v3" },
-      ],
-      computeProfile: {
-        baseVirtualMachineProfile: {
-          storageProfile: {
-            imageReference: {
-              publisher: "canonical",
-              offer: "0001-com-ubuntu-server-focal",
-              sku: "20_04-lts-gen2",
-              version: "latest",
-            },
-            osDisk: {
-              caching: "ReadWrite",
-              createOption: "FromImage",
-              osType: "Linux",
-              managedDisk: { storageAccountType: "Standard_LRS" },
-            },
-          },
-          osProfile: {
-            computerNamePrefix: "prefix",
-            adminUsername: "azureuser",
-            adminPassword: "TestPassword$0",
-            linuxConfiguration: { disablePasswordAuthentication: false },
-          },
-          networkProfile: {
-            networkInterfaceConfigurations: [
-              {
-                name: "vmNameTest",
-                properties: {
-                  primary: true,
-                  enableAcceleratedNetworking: false,
-                  ipConfigurations: [
-                    {
-                      name: "vmNameTest",
-                      properties: {
-                        subnet: {
-                          id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/virtualNetworks/{virtualNetworkName}/subnets/{subnetName}",
-                        },
-                        primary: true,
-                        loadBalancerBackendAddressPools: [
-                          {
-                            id: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/loadBalancers/{loadBalancerName}/backendAddressPools/{backendAddressPoolName}",
-                          },
-                        ],
-                      },
-                    },
-                  ],
-                  enableIPForwarding: true,
-                },
-              },
-            ],
-          },
-        },
-        computeApiVersion: "2023-09-01",
-        platformFaultDomainCount: 1,
-      },
-    },
-    tags: { key: "fleets-test" },
-    location: "eastus2euap",
-  });
-  console.log(result);
-}
-
 async function main(): Promise<void> {
-  await fleetsCreateOrUpdate();
-  await fleetsCreateOrUpdateMinimumSet();
+  await fleetsCreateOrUpdateMaximumSetGen();
 }
 
 main().catch(console.error);

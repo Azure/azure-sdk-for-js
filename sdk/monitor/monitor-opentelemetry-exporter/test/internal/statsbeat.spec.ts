@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import { ExportResultCode } from "@opentelemetry/core";
+import { azureVmDetector } from "@opentelemetry/resource-detector-azure";
 import { failedBreezeResponse, successfulBreezeResponse } from "../utils/breezeTestUtils.js";
 import {
   DEFAULT_BREEZE_ENDPOINT,
@@ -10,8 +11,17 @@ import {
 } from "../../src/Declarations/Constants.js";
 import nock from "nock";
 import { NetworkStatsbeatMetrics } from "../../src/export/statsbeat/networkStatsbeatMetrics.js";
-import { AZURE_MONITOR_AUTO_ATTACH, StatsbeatCounter } from "../../src/export/statsbeat/types.js";
+import {
+  AZURE_MONITOR_AUTO_ATTACH,
+  EU_CONNECTION_STRING,
+  NETWORK_STATSBEAT_ENDPOINT,
+  NON_EU_CONNECTION_STRING,
+  StatsbeatCounter,
+} from "../../src/export/statsbeat/types.js";
 import { LongIntervalStatsbeatMetrics } from "../../src/export/statsbeat/longIntervalStatsbeatMetrics.js";
+import { StatsbeatManager } from "../../src/export/statsbeat/statsbeatManager.js";
+import { detectStatsbeatResource } from "../../src/export/statsbeat/statsbeatMetrics.js";
+import { ConfigurationManager } from "../../src/_configuration/configurationManager.js";
 import { getInstance as getContext } from "../../src/platform/nodejs/context/context.js";
 import { AzureMonitorTraceExporter } from "../../src/export/trace.js";
 import { diag } from "@opentelemetry/api";
@@ -58,12 +68,22 @@ describe("#AzureMonitorStatsbeatExporter", () => {
     };
 
     beforeAll(() => {
+      nock.disableNetConnect();
+      vi.spyOn(ConfigurationManager.getInstance(), "initialize").mockImplementation(() => {});
+      for (const endpoint of [
+        "https://westus-0.in.applicationinsights.azure.com",
+        "https://westeurope-5.in.applicationinsights.azure.com",
+      ]) {
+        nock(endpoint)
+          .post("/v2.1/track")
+          .reply(200, JSON.stringify(successfulBreezeResponse(1)))
+          .persist();
+      }
       scope = nock(DEFAULT_BREEZE_ENDPOINT).post("/v2.1/track");
 
       it("should wait 15 seconds from startup to export long interval statsbeat", async () => {
         const longIntervalStatsbeat = LongIntervalStatsbeatMetrics.getInstance(options);
         const mockExport = vi.spyOn(longIntervalStatsbeat["longIntervalAzureExporter"], "export");
-        longIntervalStatsbeat["initialize"]();
         expect(mockExport).not.toHaveBeenCalled();
         setTimeout(async () => {
           expect(mockExport).toHaveBeenCalled();
@@ -71,16 +91,21 @@ describe("#AzureMonitorStatsbeatExporter", () => {
       });
     });
 
-    afterAll(() => {
-      vi.restoreAllMocks();
-      nock.cleanAll();
+    afterAll(async () => {
+      try {
+        await StatsbeatManager.getInstance().shutdown();
+      } finally {
+        vi.restoreAllMocks();
+        nock.cleanAll();
+        nock.enableNetConnect();
+      }
     });
 
     describe("Initialization, shutdown, and connection string functions", () => {
       it("should pass the options to the exporter and create an HTTP sender", () => {
         const exporter = new AzureMonitorTraceExporter(exportOptions);
-        assert.ok(exporter["sender"]);
-        assert.ok(exporter["options"]);
+        assert.isDefined(exporter["sender"]);
+        assert.isDefined(exporter["options"]);
       });
       it("should initialize statsbeat by default", async () => {
         const exporter = new AzureMonitorTraceExporter(exportOptions);
@@ -89,45 +114,160 @@ describe("#AzureMonitorStatsbeatExporter", () => {
 
         const result = await exporter["sender"]["exportEnvelopes"]([envelope]);
         assert.strictEqual(result.code, ExportResultCode.SUCCESS);
-        assert.ok(exporter["sender"]["networkStatsbeatMetrics"]);
+        assert.isDefined(exporter["sender"]["statsbeatManager"].networkStatsbeatMetrics);
         assert.strictEqual(
-          exporter?.["sender"]?.["networkStatsbeatMetrics"]?.["isInitialized"],
+          exporter["sender"]["statsbeatManager"].networkStatsbeatMetrics?.["isInitialized"],
           true,
         );
       });
 
-      it("should use non EU connection string", () => {
-        // Reset singleton to test with different options
+      it.each([
+        ["westus-0", "https://westus-0.in.applicationinsights.azure.com", NON_EU_CONNECTION_STRING],
+        ["westeurope-5", options.endpointUrl, EU_CONNECTION_STRING],
+        [
+          "GermanyNorth-42",
+          "https://GermanyNorth-42.in.applicationinsights.azure.com",
+          EU_CONNECTION_STRING,
+        ],
+      ])(
+        "should route %s to the expected Statsbeat backend",
+        async (host, endpointUrl, expected) => {
+          (NetworkStatsbeatMetrics as any).instance = null;
+          const statsbeat = NetworkStatsbeatMetrics.getInstance({
+            instrumentationKey: "1aa11111-bbbb-1ccc-8ddd-eeeeffff3333",
+            endpointUrl,
+          });
+          assert.strictEqual(statsbeat["host"], host);
+          assert.strictEqual(statsbeat["connectionString"], expected);
+          await statsbeat.shutdown();
+        },
+      );
+
+      it("should retain Network Statsbeat state and dimensions after an EU redirect", async () => {
         (NetworkStatsbeatMetrics as any).instance = null;
         const statsbeat = NetworkStatsbeatMetrics.getInstance({
           instrumentationKey: "1aa11111-bbbb-1ccc-8ddd-eeeeffff3333",
-          endpointUrl: "https://westus-0.in.applicationinsights.azure.com",
+          endpointUrl: DEFAULT_BREEZE_ENDPOINT,
         });
-        assert.strictEqual(statsbeat["host"], "westus");
+        try {
+          statsbeat["networkStatsbeatCollection"] = [];
+          statsbeat.countSuccess(100);
+          statsbeat.countFailure(20, 500);
+          statsbeat.countRetry(503);
+          statsbeat.countThrottle(429);
+          statsbeat.countException(new Error("network failure"));
+
+          const collection = statsbeat["networkStatsbeatCollection"];
+          const counter = collection[0];
+          const provider = statsbeat["networkStatsbeatMeterProvider"];
+          const reader = (provider as any)["_sharedState"].metricCollectors[0]["_metricReader"];
+          const timer = reader["_interval"];
+          const meter = statsbeat["networkStatsbeatMeter"];
+          const exporter = statsbeat["networkAzureExporter"];
+          const interval = statsbeat["statsCollectionShortInterval"];
+          const lastTime = counter.lastTime;
+
+          await statsbeat.updateEndpoint(
+            "https://northeurope-0.in.applicationinsights.azure.com/v2.1/track",
+          );
+
+          assert.strictEqual(statsbeat["connectionString"], EU_CONNECTION_STRING);
+          assert.strictEqual(
+            statsbeat["networkAzureExporter"]["endpointUrl"],
+            "https://westeurope-5.in.applicationinsights.azure.com",
+          );
+          assert.strictEqual(
+            statsbeat["networkAzureExporter"]["instrumentationKey"],
+            "7dc56bab-3c0c-4e9f-9ebb-d1acadee8d0f",
+          );
+          assert.strictEqual(statsbeat["networkStatsbeatCollection"], collection);
+          assert.strictEqual(statsbeat["networkStatsbeatCollection"][0], counter);
+          assert.strictEqual(statsbeat["networkStatsbeatMeterProvider"], provider);
+          assert.strictEqual(
+            (statsbeat["networkStatsbeatMeterProvider"] as any)["_sharedState"].metricCollectors[0][
+              "_metricReader"
+            ],
+            reader,
+          );
+          assert.strictEqual(reader["_interval"], timer);
+          assert.strictEqual(statsbeat["networkStatsbeatMeter"], meter);
+          assert.strictEqual(statsbeat["networkAzureExporter"], exporter);
+          assert.strictEqual(statsbeat["statsCollectionShortInterval"], interval);
+          assert.strictEqual(counter.endpoint, NETWORK_STATSBEAT_ENDPOINT);
+          assert.strictEqual(counter.host, "northeurope-0");
+          assert.strictEqual(counter.totalRequestCount, 2);
+          assert.strictEqual(counter.totalSuccessfulRequestCount, 1);
+          assert.deepEqual(counter.totalFailedRequestCount, [{ statusCode: 500, count: 1 }]);
+          assert.deepEqual(counter.retryCount, [{ statusCode: 503, count: 1 }]);
+          assert.deepEqual(counter.throttleCount, [{ statusCode: 429, count: 1 }]);
+          assert.deepEqual(counter.exceptionCount, [{ exceptionType: "Error", count: 1 }]);
+          assert.strictEqual(counter.intervalRequestExecutionTime, 120);
+          assert.strictEqual(counter.lastTime, lastTime);
+          assert.deepEqual(statsbeat["networkProperties"], {
+            endpoint: NETWORK_STATSBEAT_ENDPOINT,
+            host: "northeurope-0",
+          });
+
+          statsbeat.countSuccess(30);
+          assert.lengthOf(statsbeat["networkStatsbeatCollection"], 1);
+          assert.strictEqual(counter.totalRequestCount, 3);
+          assert.strictEqual(counter.totalSuccessfulRequestCount, 2);
+          assert.strictEqual(counter.intervalRequestExecutionTime, 150);
+        } finally {
+          await statsbeat.shutdown();
+          (NetworkStatsbeatMetrics as any).instance = null;
+        }
       });
 
-      it("should use EU connection string", () => {
-        // Reset singleton to test with different options
-        (NetworkStatsbeatMetrics as any).instance = null;
-        const statsbeat = NetworkStatsbeatMetrics.getInstance(options);
-        assert.strictEqual(statsbeat["host"], "westeurope");
+      it("should retain Long Interval Statsbeat infrastructure after a route change", async () => {
+        (LongIntervalStatsbeatMetrics as any).instance = null;
+        const statsbeat = LongIntervalStatsbeatMetrics.getInstance({
+          instrumentationKey: "1aa11111-bbbb-1ccc-8ddd-eeeeffff3333",
+          endpointUrl: DEFAULT_BREEZE_ENDPOINT,
+        });
+        const provider = statsbeat["longIntervalStatsbeatMeterProvider"];
+        const reader = statsbeat["longIntervalMetricReader"];
+        const timer = (reader as any)["_interval"];
+        const meter = statsbeat["longIntervalStatsbeatMeter"];
+        const exporter = statsbeat["longIntervalAzureExporter"];
+        const featureGauge = statsbeat["featureStatsbeatGauge"];
+        const attachGauge = statsbeat["attachStatsbeatGauge"];
+
+        try {
+          await statsbeat.updateEndpoint(
+            "https://germanynorth-0.in.applicationinsights.azure.com/v2.1/track",
+          );
+
+          assert.strictEqual(statsbeat["connectionString"], EU_CONNECTION_STRING);
+          assert.strictEqual(statsbeat["longIntervalStatsbeatMeterProvider"], provider);
+          assert.strictEqual(statsbeat["longIntervalMetricReader"], reader);
+          assert.strictEqual((statsbeat["longIntervalMetricReader"] as any)["_interval"], timer);
+          assert.strictEqual(statsbeat["longIntervalStatsbeatMeter"], meter);
+          assert.strictEqual(statsbeat["longIntervalAzureExporter"], exporter);
+          assert.strictEqual(statsbeat["featureStatsbeatGauge"], featureGauge);
+          assert.strictEqual(statsbeat["attachStatsbeatGauge"], attachGauge);
+        } finally {
+          await statsbeat.shutdown();
+          (LongIntervalStatsbeatMetrics as any).instance = null;
+        }
       });
 
       it("getShortHost", () => {
         const statsbeat = NetworkStatsbeatMetrics.getInstance(options);
         assert.strictEqual(
           statsbeat["getShortHost"]("http://westus02-1.in.applicationinsights.azure.com"),
-          "westus02",
+          "westus02-1",
         );
         assert.strictEqual(
           statsbeat["getShortHost"]("https://westus02-1.in.applicationinsights.azure.com"),
-          "westus02",
+          "westus02-1",
         );
         assert.strictEqual(statsbeat["getShortHost"]("https://dc.services.visualstudio.com"), "dc");
         assert.strictEqual(statsbeat["getShortHost"]("https://www.test.com"), "test");
       });
 
-      it("should add correct network properties to the custom metric", () => {
+      it("should add correct network properties to the custom metric", async () => {
+        (NetworkStatsbeatMetrics as any).instance = null;
         const statsbeat = NetworkStatsbeatMetrics.getInstance(options);
         // Clear any existing state
         statsbeat["networkStatsbeatCollection"] = [];
@@ -142,14 +282,15 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         assert.strictEqual(statsbeat["attach"], "Manual");
         assert.strictEqual(statsbeat["cikey"], "1aa11111-bbbb-1ccc-8ddd-eeeeffff3333");
         assert.strictEqual(statsbeat["language"], "node");
-        assert.strictEqual(statsbeat["resourceProvider"], "unknown");
+        await vi.waitFor(() => expect(statsbeat["commonProperties"]?.rp).toBe("unknown"));
         assert.strictEqual(
           statsbeat["endpointUrl"],
           "https://westeurope-5.in.applicationinsights.azure.com",
         );
-        assert.ok(statsbeat["os"]);
-        assert.ok(statsbeat["runtimeVersion"]);
-        assert.ok(statsbeat["version"]);
+        assert.strictEqual(statsbeat["networkProperties"].endpoint, NETWORK_STATSBEAT_ENDPOINT);
+        assert.isDefined(statsbeat["commonProperties"]?.os);
+        assert.isDefined(statsbeat["runtimeVersion"]);
+        assert.isDefined(statsbeat["version"]);
       });
 
       it("should add correct attach value to the attach metric", async () => {
@@ -172,7 +313,7 @@ describe("#AzureMonitorStatsbeatExporter", () => {
 
           // Ensure network statsbeat attributes are populated
           assert.strictEqual(statsbeat["attach"], "IntegratedAuto");
-          assert.ok(getContext().tags["ai.internal.sdkVersion"]);
+          assert.isDefined(getContext().tags["ai.internal.sdkVersion"]);
         } finally {
           process.env = originalEnv;
           await statsbeat.shutdown();
@@ -188,7 +329,7 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         (NetworkStatsbeatMetrics as any).instance = null;
         const statsbeat = NetworkStatsbeatMetrics.getInstance(options);
         try {
-          assert.strictEqual(statsbeat["commonProperties"]["rp"], "appsvc");
+          await vi.waitFor(() => expect(statsbeat["commonProperties"]?.rp).toBe("appsvc"));
         } finally {
           process.env = originalEnv;
           // Reset singleton again for clean state
@@ -197,14 +338,16 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         }
       });
 
-      it("should add correct long interval properties to the custom metric", () => {
+      it("should add correct long interval properties to the custom metric", async () => {
         const longIntervalStatsbeatMetrics = LongIntervalStatsbeatMetrics.getInstance(options);
-        assert.ok(longIntervalStatsbeatMetrics);
+        assert.isDefined(longIntervalStatsbeatMetrics);
         // Represents the bitwise OR of NONE and AADHANDLING features
         assert.strictEqual(longIntervalStatsbeatMetrics["feature"], 3);
         // Represents the bitwise OR of MONGODB and REDIS instrumentations
         assert.strictEqual(longIntervalStatsbeatMetrics["instrumentation"], 10);
-        assert.strictEqual(longIntervalStatsbeatMetrics["attachProperties"].rpId, "");
+        await vi.waitFor(() =>
+          expect(longIntervalStatsbeatMetrics["attachProperties"]?.rpId).toBe(""),
+        );
       });
 
       it("should turn off statsbeat after max failures", async () => {
@@ -224,7 +367,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         scope.reply(500, JSON.stringify(response));
         exporter["sender"]["isStatsbeatSender"] = true;
         await exporter["sender"]["exportEnvelopes"]([envelope]);
-        expect(mockExport).not.toHaveBeenCalled();
+        // Filter out timeout errors which come from unrelated background timers
+        const nonTimeoutCalls = mockExport.mock.calls.filter(
+          (call) => !String(call[0]).includes("timed out"),
+        );
+        expect(nonTimeoutCalls.length).toBe(0);
       });
     });
 
@@ -239,19 +386,9 @@ describe("#AzureMonitorStatsbeatExporter", () => {
     });
 
     describe("Resource provider function", () => {
-      let statsbeat: NetworkStatsbeatMetrics;
-
-      beforeEach(() => {
-        statsbeat = NetworkStatsbeatMetrics.getInstance(options);
-      });
-
-      afterEach(async () => {
-        await statsbeat.shutdown();
-      });
-
       it("it should determine if the rp is unknown", async () => {
-        await statsbeat["getResourceProvider"]();
-        assert.strictEqual(statsbeat["resourceProvider"], "unknown");
+        const resource = await detectStatsbeatResource();
+        assert.strictEqual(resource.resourceProvider, "unknown");
       });
 
       it("it should determine if the rp is an app service", async () => {
@@ -260,10 +397,10 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         newEnv["WEBSITE_HOME_STAMPNAME"] = "testhome";
         const originalEnv = process.env;
         process.env = newEnv;
-        await statsbeat["getResourceProvider"]();
+        const resource = await detectStatsbeatResource();
         process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "appsvc");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "Test Website/testhome");
+        assert.strictEqual(resource.resourceProvider, "appsvc");
+        assert.strictEqual(resource.resourceIdentifier, "Test Website/testhome");
       });
 
       it("should determine if the rp is an Azure Function", async () => {
@@ -272,65 +409,97 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         newEnv["WEBSITE_HOSTNAME"] = "testhost";
         const originalEnv = process.env;
         process.env = newEnv;
-        await statsbeat["getResourceProvider"]();
+        const resource = await detectStatsbeatResource();
         process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "functions");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "testhost");
+        assert.strictEqual(resource.resourceProvider, "functions");
+        assert.strictEqual(resource.resourceIdentifier, "testhost");
       });
 
-      it("should determine if the rp is an Azure VM", async () => {
-        const getAzureComputeStub = vi.spyOn(statsbeat, "getAzureComputeMetadata");
-        getAzureComputeStub.mockResolvedValue(true);
-
-        const newEnv = <{ [id: string]: string }>{};
+      it("uses a single VM lookup for network and attach metrics", async () => {
+        const detector = vi.spyOn(azureVmDetector, "detect").mockReturnValue({
+          attributes: {
+            "cloud.platform": Promise.resolve("azure.vm"),
+            "host.id": Promise.resolve("vm-123"),
+            "os.type": Promise.resolve("linux"),
+            "cloud.resource_id": Promise.resolve(
+              "/subscriptions/sub-123/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/my-vm",
+            ),
+          },
+        });
         const originalEnv = process.env;
-        process.env = newEnv;
-
-        await statsbeat["getResourceProvider"]();
-        process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "vm");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "undefined/undefined");
+        process.env = {};
+        const resource = detectStatsbeatResource();
+        const network = new NetworkStatsbeatMetrics(options, resource);
+        const attach = new LongIntervalStatsbeatMetrics(options, resource);
+        try {
+          await vi.waitFor(() => {
+            expect(network["commonProperties"]).toMatchObject({ rp: "vm", os: "linux" });
+            expect(attach["commonProperties"]).toMatchObject({ rp: "vm", os: "linux" });
+            expect(attach["attachProperties"]?.rpId).toBe("vm-123/sub-123");
+          });
+          expect(detector).toHaveBeenCalledOnce();
+        } finally {
+          detector.mockRestore();
+          process.env = originalEnv;
+          await Promise.all([network.shutdown(), attach.shutdown()]);
+        }
       });
 
-      it("should determine if the rp is AKS", async () => {
+      it("should determine if the rp is AKS with AKS_ARM_NAMESPACE_ID", async () => {
         const newEnv = <{ [id: string]: string }>{};
         newEnv["AKS_ARM_NAMESPACE_ID"] = "testaks";
         const originalEnv = process.env;
         process.env = newEnv;
 
-        await statsbeat["getResourceProvider"]();
+        const resource = await detectStatsbeatResource();
         process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "aks");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "testaks");
+        assert.strictEqual(resource.resourceProvider, "aks");
+        assert.strictEqual(resource.resourceIdentifier, "testaks");
       });
 
-      it("should override OS and VM info", async () => {
-        const getAzureComputeStub = vi.spyOn(statsbeat, "getAzureComputeMetadata");
-        getAzureComputeStub.mockResolvedValue(true);
-        statsbeat["vmInfo"]["osType"] = "test";
-
+      it("should determine if the rp is AKS with KUBERNETES_SERVICE_HOST", async () => {
         const newEnv = <{ [id: string]: string }>{};
+        newEnv["KUBERNETES_SERVICE_HOST"] = "10.0.0.1";
         const originalEnv = process.env;
         process.env = newEnv;
 
-        await statsbeat["getResourceProvider"]();
+        const resource = await detectStatsbeatResource();
         process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "vm");
-        assert.strictEqual(statsbeat["os"], "test");
+        assert.strictEqual(resource.resourceProvider, "aks");
+        assert.strictEqual(resource.resourceIdentifier, "10.0.0.1");
+      });
+
+      it("should prioritize AKS_ARM_NAMESPACE_ID over KUBERNETES_SERVICE_HOST when both are present", async () => {
+        const newEnv = <{ [id: string]: string }>{};
+        newEnv["AKS_ARM_NAMESPACE_ID"] = "testaks";
+        newEnv["KUBERNETES_SERVICE_HOST"] = "10.0.0.1";
+        const originalEnv = process.env;
+        process.env = newEnv;
+
+        const resource = await detectStatsbeatResource();
+        process.env = originalEnv;
+        assert.strictEqual(resource.resourceProvider, "aks");
+        assert.strictEqual(resource.resourceIdentifier, "testaks");
+      });
+
+      it("leaves the VM identifier empty if IMDS omits the subscription", async () => {
+        const detector = vi.spyOn(azureVmDetector, "detect").mockReturnValue({
+          attributes: { "cloud.platform": "azure.vm", "host.id": "vm-123" },
+        });
+        const originalEnv = process.env;
+        process.env = {};
+        try {
+          const resource = await detectStatsbeatResource();
+          expect(resource.resourceProvider).toBe("vm");
+          expect(resource.resourceIdentifier).toBe("");
+        } finally {
+          detector.mockRestore();
+          process.env = originalEnv;
+        }
       });
     });
 
     describe("App Service and Azure Functions Detection", () => {
-      let statsbeat: NetworkStatsbeatMetrics;
-
-      beforeEach(() => {
-        statsbeat = NetworkStatsbeatMetrics.getInstance(options);
-      });
-
-      afterEach(async () => {
-        await statsbeat.shutdown();
-      });
-
       describe("isAppService() detection", () => {
         it("should detect App Service with WEBSITE_SITE_NAME but no FUNCTIONS_WORKER_RUNTIME", async () => {
           const newEnv = <{ [id: string]: string }>{};
@@ -339,11 +508,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "appsvc");
-          assert.strictEqual(statsbeat["resourceIdentifier"], "my-test-webapp");
+          assert.strictEqual(resource.resourceProvider, "appsvc");
+          assert.strictEqual(resource.resourceIdentifier, "my-test-webapp");
         });
 
         it("should include home stamp name in resource identifier when available", async () => {
@@ -353,11 +522,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "appsvc");
-          assert.strictEqual(statsbeat["resourceIdentifier"], "my-test-webapp/waws-prod-test-001");
+          assert.strictEqual(resource.resourceProvider, "appsvc");
+          assert.strictEqual(resource.resourceIdentifier, "my-test-webapp/waws-prod-test-001");
         });
 
         it("should not detect App Service when WEBSITE_SITE_NAME is missing", async () => {
@@ -367,11 +536,10 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          // When no specific environment variables are set, it falls back to VM detection
-          assert.strictEqual(statsbeat["resourceProvider"], "vm");
+          assert.strictEqual(resource.resourceProvider, "unknown");
         });
       });
 
@@ -384,11 +552,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "functions");
-          assert.strictEqual(statsbeat["resourceIdentifier"], "my-function-app.azurewebsites.net");
+          assert.strictEqual(resource.resourceProvider, "functions");
+          assert.strictEqual(resource.resourceIdentifier, "my-function-app.azurewebsites.net");
         });
 
         it("should detect Azure Functions with different worker runtimes", async () => {
@@ -402,18 +570,14 @@ describe("#AzureMonitorStatsbeatExporter", () => {
             const originalEnv = process.env;
             process.env = newEnv;
 
-            // Create a new instance for each test to avoid state pollution
-            const testStatsbeat = NetworkStatsbeatMetrics.getInstance(options);
-            await testStatsbeat["getResourceProvider"]();
+            const resource = await detectStatsbeatResource();
 
             process.env = originalEnv;
-            assert.strictEqual(testStatsbeat["resourceProvider"], "functions");
+            assert.strictEqual(resource.resourceProvider, "functions");
             assert.strictEqual(
-              testStatsbeat["resourceIdentifier"],
+              resource.resourceIdentifier,
               `my-${runtime}-function.azurewebsites.net`,
             );
-
-            await testStatsbeat.shutdown();
           }
         });
 
@@ -425,11 +589,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
           // Should be detected as App Service instead
-          assert.strictEqual(statsbeat["resourceProvider"], "appsvc");
+          assert.strictEqual(resource.resourceProvider, "appsvc");
         });
 
         it("should handle missing WEBSITE_HOSTNAME gracefully", async () => {
@@ -442,24 +606,16 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           // Explicitly delete WEBSITE_HOSTNAME to ensure it's not set
           delete process.env.WEBSITE_HOSTNAME;
 
-          // Create a fresh instance to avoid any caching issues
-          const testOptions = {
-            instrumentationKey: "1bb22222-cccc-2ddd-9eee-ffffff4444",
-            endpointUrl: "https://westeurope-5.in.applicationinsights.azure.com",
-          };
-          const testStatsbeat = NetworkStatsbeatMetrics.getInstance(testOptions);
-          await testStatsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(testStatsbeat["resourceProvider"], "functions");
-          assert.strictEqual(testStatsbeat["resourceIdentifier"], "my-function-app");
-
-          await testStatsbeat.shutdown();
+          assert.strictEqual(resource.resourceProvider, "functions");
+          assert.strictEqual(resource.resourceIdentifier, "");
         });
       });
 
       describe("Priority and edge cases", () => {
-        it("should prioritize AKS detection over App Service", async () => {
+        it("should prioritize AKS detection with AKS_ARM_NAMESPACE_ID over App Service", async () => {
           const newEnv = <{ [id: string]: string }>{};
           newEnv["AKS_ARM_NAMESPACE_ID"] =
             "/subscriptions/test/resourceGroups/test/providers/Microsoft.ContainerService/managedClusters/test-aks";
@@ -467,14 +623,44 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "aks");
+          assert.strictEqual(resource.resourceProvider, "aks");
           assert.strictEqual(
-            statsbeat["resourceIdentifier"],
+            resource.resourceIdentifier,
             "/subscriptions/test/resourceGroups/test/providers/Microsoft.ContainerService/managedClusters/test-aks",
           );
+        });
+
+        it("should prioritize AKS detection with KUBERNETES_SERVICE_HOST over App Service", async () => {
+          const newEnv = <{ [id: string]: string }>{};
+          newEnv["KUBERNETES_SERVICE_HOST"] = "10.0.0.1";
+          newEnv["WEBSITE_SITE_NAME"] = "my-webapp";
+          const originalEnv = process.env;
+          process.env = newEnv;
+
+          const resource = await detectStatsbeatResource();
+
+          process.env = originalEnv;
+          assert.strictEqual(resource.resourceProvider, "aks");
+          assert.strictEqual(resource.resourceIdentifier, "10.0.0.1");
+        });
+
+        it("should prioritize AKS detection with KUBERNETES_SERVICE_HOST over Functions", async () => {
+          const newEnv = <{ [id: string]: string }>{};
+          newEnv["KUBERNETES_SERVICE_HOST"] = "10.0.0.1";
+          newEnv["WEBSITE_SITE_NAME"] = "my-function-app";
+          newEnv["FUNCTIONS_WORKER_RUNTIME"] = "node";
+          newEnv["WEBSITE_HOSTNAME"] = "my-function-app.azurewebsites.net";
+          const originalEnv = process.env;
+          process.env = newEnv;
+
+          const resource = await detectStatsbeatResource();
+
+          process.env = originalEnv;
+          assert.strictEqual(resource.resourceProvider, "aks");
+          assert.strictEqual(resource.resourceIdentifier, "10.0.0.1");
         });
 
         it("should prioritize Functions detection over App Service when both conditions are met", async () => {
@@ -486,12 +672,12 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
           // Should be detected as Functions, not App Service
-          assert.strictEqual(statsbeat["resourceProvider"], "functions");
-          assert.strictEqual(statsbeat["resourceIdentifier"], "my-function-app.azurewebsites.net");
+          assert.strictEqual(resource.resourceProvider, "functions");
+          assert.strictEqual(resource.resourceIdentifier, "my-function-app.azurewebsites.net");
         });
 
         it("should handle empty environment variables gracefully", async () => {
@@ -501,11 +687,10 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          // With empty environment variables, it falls through to VM detection
-          assert.strictEqual(statsbeat["resourceProvider"], "vm");
+          assert.strictEqual(resource.resourceProvider, "unknown");
         });
       });
     });
@@ -581,7 +766,7 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         const scopeMetrics = resourceMetrics.scopeMetrics;
         const metrics = scopeMetrics[0].metrics;
 
-        assert.ok(metrics, "Statsbeat metrics not properly initialized");
+        assert.isDefined(metrics, "Statsbeat metrics not properly initialized");
         assert.strictEqual(metrics.length, 8);
         // Represents the last observation called for each callback
         // Successful
@@ -632,8 +817,12 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         const longIntervalStatsbeat = LongIntervalStatsbeatMetrics.getInstance(options);
         const mockExport = vi.spyOn(longIntervalStatsbeat["longIntervalAzureExporter"], "export");
 
-        await new Promise((resolve) => setTimeout(resolve, 120));
-        expect(mockExport).toHaveBeenCalled();
+        // The periodic reader exports on a ~100ms interval; poll rather than waiting a fixed
+        // window so the assertion isn't racy under CI load.
+        await vi.waitFor(() => expect(mockExport).toHaveBeenCalled(), {
+          timeout: 5000,
+          interval: 50,
+        });
         const resourceMetrics = mockExport.mock.calls[0][0];
         const scopeMetrics = resourceMetrics.scopeMetrics;
         assert.strictEqual(scopeMetrics.length, 1, "Scope Metrics count");
@@ -698,31 +887,154 @@ describe("#AzureMonitorStatsbeatExporter", () => {
     });
 
     describe("Disable Non-Essential Statsbeat", () => {
-      it("should disable statsbeat when the environment variable is set", () => {
-        process.env[ENV_DISABLE_STATSBEAT] = "true";
-        // Reset singletons to pick up environment variable
-        (NetworkStatsbeatMetrics as any).instance = null;
-        (LongIntervalStatsbeatMetrics as any).instance = null;
-        const exporter = new AzureMonitorTraceExporter(exportOptions);
-        assert.ok(exporter["sender"]["networkStatsbeatMetrics"]);
-        assert.ok(!exporter["sender"]["networkStatsbeatMetrics"]?.["readFailureGauge"]);
-        assert.ok(!exporter["sender"]["networkStatsbeatMetrics"]?.["writeFailureGauge"]);
-        delete process.env[ENV_DISABLE_STATSBEAT];
-        // Reset singletons again for clean state
-        (NetworkStatsbeatMetrics as any).instance = null;
-        (LongIntervalStatsbeatMetrics as any).instance = null;
+      let originalEnv: NodeJS.ProcessEnv;
+
+      beforeEach(() => {
+        originalEnv = process.env;
+        process.env = { ...originalEnv };
       });
 
-      it("should disable all statsbeat when the legacy environment variable is set", () => {
-        process.env[LEGACY_ENV_DISABLE_STATSBEAT] = "true";
+      afterEach(async () => {
+        try {
+          await StatsbeatManager.getInstance().shutdown();
+        } finally {
+          process.env = originalEnv;
+        }
+      });
+
+      it("should disable statsbeat when the environment variable is set", async () => {
+        // Shutdown can recreate metrics when a pending OneSettings callback enables Statsbeat.
+        process.env[ENV_DISABLE_STATSBEAT] = "true";
+        await StatsbeatManager.getInstance().shutdown();
         const exporter = new AzureMonitorTraceExporter(exportOptions);
-        assert.ok(!exporter["sender"]["networkStatsbeatMetrics"]);
-        assert.ok(!exporter["sender"]["longIntervalStatsbeatMetrics"]);
-        delete process.env[LEGACY_ENV_DISABLE_STATSBEAT];
+        try {
+          const networkStatsbeat = exporter["sender"]["statsbeatManager"].networkStatsbeatMetrics;
+          assert.isDefined(networkStatsbeat);
+          assert.isUndefined(networkStatsbeat["readFailureGauge"]);
+          assert.isUndefined(networkStatsbeat["writeFailureGauge"]);
+        } finally {
+          await exporter.shutdown();
+        }
+      });
+
+      it("should disable all statsbeat when the legacy environment variable is set", async () => {
+        process.env[LEGACY_ENV_DISABLE_STATSBEAT] = "true";
+        await StatsbeatManager.getInstance().shutdown();
+        const exporter = new AzureMonitorTraceExporter(exportOptions);
+        try {
+          assert.isUndefined(exporter["sender"]["statsbeatManager"].networkStatsbeatMetrics);
+          assert.isUndefined(exporter["sender"]["statsbeatManager"].longIntervalStatsbeatMetrics);
+        } finally {
+          await exporter.shutdown();
+        }
       });
     });
 
     describe("Long Interval Statsbeat Metrics", () => {
+      it.each([0, 16384, 32768, 49152])(
+        "exports experimental bitmap %s supplied by the distro without changing other bits",
+        async (experimentalBits) => {
+          vi.stubEnv("WEBSITE_SITE_NAME", "statsbeat-test");
+          vi.stubEnv("LONG_INTERVAL_EXPORT_MILLIS", "86400000");
+          vi.stubEnv(
+            "AZURE_MONITOR_STATSBEAT_FEATURES",
+            JSON.stringify({ feature: 16383 | experimentalBits, instrumentation: 10 }),
+          );
+          const statsbeat = new LongIntervalStatsbeatMetrics(options);
+
+          try {
+            await vi.waitFor(() => expect(statsbeat["initialExportTimer"]).toBeDefined());
+            const { resourceMetrics } = await statsbeat["longIntervalMetricReader"].collect();
+            const featureMetric = resourceMetrics.scopeMetrics
+              .flatMap((scopeMetric) => scopeMetric.metrics)
+              .find((entry) => entry.descriptor.name === StatsbeatCounter.FEATURE);
+
+            expect(featureMetric?.dataPoints).toEqual([
+              expect.objectContaining({
+                value: 1,
+                attributes: expect.objectContaining({ feature: 10, type: 1 }),
+              }),
+              expect.objectContaining({
+                value: 1,
+                attributes: expect.objectContaining({
+                  feature: 16383 | experimentalBits,
+                  type: 0,
+                }),
+              }),
+            ]);
+          } finally {
+            await statsbeat.shutdown();
+            vi.unstubAllEnvs();
+          }
+        },
+      );
+
+      it("unrefs and cancels the delayed initial export during shutdown", async () => {
+        const originalWebsiteSiteName = process.env.WEBSITE_SITE_NAME;
+        process.env.WEBSITE_SITE_NAME = "statsbeat-test";
+        (LongIntervalStatsbeatMetrics as any).instance = null;
+        const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
+        const longIntervalStatsbeat = LongIntervalStatsbeatMetrics.getInstance(options);
+        let isShutdown = false;
+
+        try {
+          await vi.waitFor(() => expect(longIntervalStatsbeat["initialExportTimer"]).toBeDefined());
+          const initialExportTimer = longIntervalStatsbeat["initialExportTimer"];
+          expect(initialExportTimer?.hasRef()).toBe(false);
+
+          await longIntervalStatsbeat.shutdown();
+          isShutdown = true;
+
+          expect(clearTimeoutSpy).toHaveBeenCalledWith(initialExportTimer);
+          expect(longIntervalStatsbeat["initialExportTimer"]).toBeUndefined();
+        } finally {
+          clearTimeoutSpy.mockRestore();
+          if (originalWebsiteSiteName === undefined) {
+            delete process.env.WEBSITE_SITE_NAME;
+          } else {
+            process.env.WEBSITE_SITE_NAME = originalWebsiteSiteName;
+          }
+          if (!isShutdown) {
+            await longIntervalStatsbeat.shutdown();
+          }
+        }
+      });
+
+      it("does not export an initial collection after shutdown begins", async () => {
+        const originalWebsiteSiteName = process.env.WEBSITE_SITE_NAME;
+        process.env.WEBSITE_SITE_NAME = "statsbeat-test";
+        (LongIntervalStatsbeatMetrics as any).instance = null;
+        const longIntervalStatsbeat = LongIntervalStatsbeatMetrics.getInstance(options);
+        let resolveCollection!: (value: any) => void;
+        const collectionPromise = new Promise<any>((resolve) => {
+          resolveCollection = resolve;
+        });
+
+        try {
+          await vi.waitFor(() => expect(longIntervalStatsbeat["initialExportTimer"]).toBeDefined());
+          const collectSpy = vi
+            .spyOn(longIntervalStatsbeat["longIntervalMetricReader"], "collect")
+            .mockReturnValue(collectionPromise);
+          const exportSpy = vi.spyOn(longIntervalStatsbeat["longIntervalAzureExporter"], "export");
+          const initialExportPromise = longIntervalStatsbeat["exportInitialStatsbeat"]();
+          longIntervalStatsbeat["initialExportPromise"] = initialExportPromise;
+          await vi.waitFor(() => expect(collectSpy).toHaveBeenCalledOnce());
+
+          const shutdownPromise = longIntervalStatsbeat.shutdown();
+          resolveCollection({ resourceMetrics: {} });
+          await shutdownPromise;
+
+          expect(exportSpy).not.toHaveBeenCalled();
+        } finally {
+          if (originalWebsiteSiteName === undefined) {
+            delete process.env.WEBSITE_SITE_NAME;
+          } else {
+            process.env.WEBSITE_SITE_NAME = originalWebsiteSiteName;
+          }
+          await longIntervalStatsbeat.shutdown();
+        }
+      });
+
       it("should properly bind the metric reader to a metric producer", async () => {
         // Get an instance of LongIntervalStatsbeatMetrics
         const longIntervalStatsbeat = LongIntervalStatsbeatMetrics.getInstance(options);
@@ -735,7 +1047,6 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         try {
           await longIntervalStatsbeat["longIntervalMetricReader"].collect();
           // If we get here without an error, the test passes
-          assert.ok(true, "Metric reader collect method executed without errors");
         } catch (error) {
           // If an error occurs, the test should fail
           assert.fail(

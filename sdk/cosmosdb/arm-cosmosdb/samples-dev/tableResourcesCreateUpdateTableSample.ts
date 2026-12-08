@@ -1,44 +1,30 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Create or update an Azure Cosmos DB Table
- *
- * @summary Create or update an Azure Cosmos DB Table
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBTableCreateUpdate.json
- */
-
-import {
-  TableCreateUpdateParameters,
-  CosmosDBManagementClient,
-} from "@azure/arm-cosmosdb";
+import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbTableReplace(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const tableName = "tableName";
-  const createUpdateTableParameters: TableCreateUpdateParameters = {
-    location: "West US",
-    options: {},
-    resource: { id: "tableName" },
-    tags: {},
-  };
+/**
+ * This sample demonstrates how to create or update an Azure Cosmos DB Table
+ *
+ * @summary create or update an Azure Cosmos DB Table
+ * x-ms-original-file: 2026-07-15/CosmosDBTableCreateUpdate.json
+ */
+async function cosmosDBTableReplace(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.tableResources.beginCreateUpdateTableAndWait(
-    resourceGroupName,
-    accountName,
-    tableName,
-    createUpdateTableParameters,
-  );
+  const result = await client.tableResources.createUpdateTable("rg1", "ddb1", "tableName", {
+    location: "West US",
+    tags: {},
+    resource: { id: "tableName" },
+    options: {},
+  });
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbTableReplace();
+  await cosmosDBTableReplace();
 }
 
 main().catch(console.error);

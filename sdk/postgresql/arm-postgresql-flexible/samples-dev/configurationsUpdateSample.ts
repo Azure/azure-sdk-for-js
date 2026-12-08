@@ -1,43 +1,30 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Updates a configuration of a server.
- *
- * @summary Updates a configuration of a server.
- * x-ms-original-file: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/preview/2025-01-01-preview/examples/ConfigurationUpdate.json
- */
-
-import {
-  ConfigurationForUpdate,
-  PostgreSQLManagementFlexibleServerClient,
-} from "@azure/arm-postgresql-flexible";
+import { PostgreSQLManagementFlexibleServerClient } from "@azure/arm-postgresql-flexible";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function updateAUserConfiguration(): Promise<void> {
-  const subscriptionId =
-    process.env["POSTGRESQL_SUBSCRIPTION_ID"] || "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName = process.env["POSTGRESQL_RESOURCE_GROUP"] || "testrg";
-  const serverName = "testserver";
-  const configurationName = "constraint_exclusion";
-  const parameters: ConfigurationForUpdate = {
-    source: "user-override",
-    value: "on",
-  };
+/**
+ * This sample demonstrates how to updates the value assigned to a specific modifiable configuration (also known as server parameter) of a server.
+ *
+ * @summary updates the value assigned to a specific modifiable configuration (also known as server parameter) of a server.
+ * x-ms-original-file: 2026-10-01/ConfigurationsUpdate.json
+ */
+async function updateTheValueAssignedToASpecificModifiableConfigurationAlsoKnownAsServerParameterOfAServer(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new PostgreSQLManagementFlexibleServerClient(credential, subscriptionId);
-  const result = await client.configurations.beginUpdateAndWait(
-    resourceGroupName,
-    serverName,
-    configurationName,
-    parameters,
+  const result = await client.configurations.update(
+    "exampleresourcegroup",
+    "exampleserver",
+    "constraint_exclusion",
+    { source: "user-override", value: "on" },
   );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await updateAUserConfiguration();
+  await updateTheValueAssignedToASpecificModifiableConfigurationAlsoKnownAsServerParameterOfAServer();
 }
 
 main().catch(console.error);

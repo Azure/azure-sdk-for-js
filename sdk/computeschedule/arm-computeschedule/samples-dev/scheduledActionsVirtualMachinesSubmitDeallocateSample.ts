@@ -1,38 +1,37 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { ComputeScheduleClient } from "@azure/arm-computeschedule";
+import { DefaultAzureCredential } from "@azure/identity";
+
 /**
  * This sample demonstrates how to virtualMachinesSubmitDeallocate: Schedule deallocate operation for a batch of virtual machines at datetime in future.
  *
  * @summary virtualMachinesSubmitDeallocate: Schedule deallocate operation for a batch of virtual machines at datetime in future.
- * x-ms-original-file: 2025-05-01/ScheduledActions_VirtualMachinesSubmitDeallocate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-04-15-preview/ScheduledActions_VirtualMachinesSubmitDeallocate_MaximumSet_Gen.json
  */
-
-import { ComputeScheduleClient } from "@azure/arm-computeschedule";
-import { DefaultAzureCredential } from "@azure/identity";
-
-async function scheduledActionsVirtualMachinesSubmitDeallocateMaximumSetGenGeneratedByMaximumSetRule(): Promise<void> {
+async function scheduledActionsVirtualMachinesSubmitDeallocateMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const subscriptionId = "0505D8E4-D41A-48FB-9CA5-4AF8D93BE75F";
+  const subscriptionId = "732116BD-AF31-4E74-9283-B387C44B4A44";
   const client = new ComputeScheduleClient(credential, subscriptionId);
-  const result = await client.scheduledActions.virtualMachinesSubmitDeallocate("smdt", {
+  const result = await client.scheduledActions.virtualMachinesSubmitDeallocate("eastus2", {
     schedule: {
-      deadline: "2025-04-15T19:47:04.403Z",
-      userRequestDeadline: "2025-04-15T19:47:04.403Z",
-      timezone: "qacufsmctpgjozovlsihrzoctatcsj",
-      userRequestTimezone: "upnmayfebiadztdktxzq",
+      deadline: "2026-03-12T02:39:44.444Z",
+      userRequestDeadline: "2026-03-12T02:39:44.444Z",
+      timezone: "America/Los_Angeles",
+      userRequestTimezone: "America/Los_Angeles",
       deadlineType: "Unknown",
     },
     executionParameters: {
       optimizationPreference: "Cost",
-      retryPolicy: { retryCount: 25, retryWindowInMinutes: 4 },
+      retryPolicy: { retryCount: 3, retryWindowInMinutes: 30, onFailureAction: "Unknown" },
     },
     resources: {
       ids: [
-        "/subscriptions/YourSubscriptionId/resourceGroups/YourResourceGroupName/providers/Microsoft.Compute/virtualMachines/testResource3",
+        "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rgcomputeschedule/providers/Microsoft.Compute/virtualMachines/vm1",
       ],
     },
-    correlationId: "evmwonebfzxenjdpucgcwdjdya",
+    correlationId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
   });
   console.log(result);
 }
@@ -41,31 +40,28 @@ async function scheduledActionsVirtualMachinesSubmitDeallocateMaximumSetGenGener
  * This sample demonstrates how to virtualMachinesSubmitDeallocate: Schedule deallocate operation for a batch of virtual machines at datetime in future.
  *
  * @summary virtualMachinesSubmitDeallocate: Schedule deallocate operation for a batch of virtual machines at datetime in future.
- * x-ms-original-file: 2025-05-01/ScheduledActions_VirtualMachinesSubmitDeallocate_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-04-15-preview/ScheduledActions_VirtualMachinesSubmitDeallocate_MinimumSet_Gen.json
  */
-async function scheduledActionsVirtualMachinesSubmitDeallocateMinimumSetGenGeneratedByMinimumSetRule(): Promise<void> {
+async function scheduledActionsVirtualMachinesSubmitDeallocateMaximumSetGeneratedByMinimumSetRule(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const subscriptionId = "0505D8E4-D41A-48FB-9CA5-4AF8D93BE75F";
+  const subscriptionId = "732116BD-AF31-4E74-9283-B387C44B4A44";
   const client = new ComputeScheduleClient(credential, subscriptionId);
-  const result = await client.scheduledActions.virtualMachinesSubmitDeallocate(
-    "ccrsyfkiakaxblrddurmxbju",
-    {
-      schedule: { deadlineType: "Unknown" },
-      executionParameters: {},
-      resources: {
-        ids: [
-          "/subscriptions/YourSubscriptionId/resourceGroups/YourResourceGroupName/providers/Microsoft.Compute/virtualMachines/testResource3",
-        ],
-      },
-      correlationId: "evmwonebfzxenjdpucgcwdjdya",
+  const result = await client.scheduledActions.virtualMachinesSubmitDeallocate("eastus2", {
+    schedule: { deadlineType: "Unknown" },
+    executionParameters: {},
+    resources: {
+      ids: [
+        "/subscriptions/732116BD-AF31-4E74-9283-B387C44B4A44/resourceGroups/rgcomputeschedule/providers/Microsoft.Compute/virtualMachines/vm1",
+      ],
     },
-  );
+    correlationId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  });
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await scheduledActionsVirtualMachinesSubmitDeallocateMaximumSetGenGeneratedByMaximumSetRule();
-  await scheduledActionsVirtualMachinesSubmitDeallocateMinimumSetGenGeneratedByMinimumSetRule();
+  await scheduledActionsVirtualMachinesSubmitDeallocateMaximumSet();
+  await scheduledActionsVirtualMachinesSubmitDeallocateMaximumSetGeneratedByMinimumSetRule();
 }
 
 main().catch(console.error);

@@ -1,32 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to List all managed Cassandra clusters in this subscription.
- *
- * @summary List all managed Cassandra clusters in this subscription.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBManagedCassandraClusterListBySubscription.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbManagedCassandraClusterListBySubscription(): Promise<void> {
-  const subscriptionId =
-    process.env["COSMOSDB_SUBSCRIPTION_ID"] ||
-    "00000000-0000-0000-0000-000000000000";
+/**
+ * This sample demonstrates how to list all managed Cassandra clusters in this subscription.
+ *
+ * @summary list all managed Cassandra clusters in this subscription.
+ * x-ms-original-file: 2026-07-15/CosmosDBManagedCassandraClusterListBySubscription.json
+ */
+async function cosmosDBManagedCassandraClusterListBySubscription(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
   const resArray = new Array();
   for await (const item of client.cassandraClusters.listBySubscription()) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbManagedCassandraClusterListBySubscription();
+  await cosmosDBManagedCassandraClusterListBySubscription();
 }
 
 main().catch(console.error);

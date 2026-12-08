@@ -1,15 +1,86 @@
 # Release History
 
-## 3.3.1 (Unreleased)
+## 4.1.0-beta.1 (2026-11-11)
+Compared with version 4.0.0
 
 ### Features Added
+  - Added operation group PrivateDnsResourceReferenceOperations
+  - Added Interface PrivateDnsResourceReference
+  - Added Interface PrivateDnsResourceReferenceGetByTargetResourcesOptionalParams
+  - Added Interface PrivateDnsResourceReferenceRequest
+  - Added Interface PrivateDnsResourceReferenceRequestProperties
+  - Added Interface PrivateDnsResourceReferenceResult
+  - Added Interface PrivateDnsResourceReferenceResultProperties
+  - Interface RecordSet has a new optional parameter provisioningState
+  - Interface RecordSet has a new optional parameter trafficManagementProfile
+  - Interface RecordSetProperties has a new optional parameter provisioningState
+  - Interface RecordSetProperties has a new optional parameter trafficManagementProfile
+  - Enum KnownVersions has a new value V20260601Preview
+
+## 4.0.0 (2026-07-16)
+
+### Features Added
+  - Added operation PrivateZonesOperations.createOrUpdate
+  - Added operation PrivateZonesOperations.delete
+  - Added operation PrivateZonesOperations.update
+  - Added operation VirtualNetworkLinksOperations.createOrUpdate
+  - Added operation VirtualNetworkLinksOperations.delete
+  - Added operation VirtualNetworkLinksOperations.update
+  - Added Interface PagedAsyncIterableIterator
+  - Added Interface PageSettings
+  - Added Interface PrivateZoneProperties
+  - Added Interface RecordSetProperties
+  - Added Interface RestorePollerOptions
+  - Added Interface SimplePollerLike
+  - Added Interface SystemData
+  - Added Interface VirtualNetworkLinkProperties
+  - Interface PrivateZone has a new optional parameter systemData
+  - Interface ProxyResource has a new optional parameter systemData
+  - Interface RecordSet has a new optional parameter systemData
+  - Interface Resource has a new optional parameter systemData
+  - Interface VirtualNetworkLink has a new optional parameter systemData
+  - Added Type Alias AzureSupportedClouds
+  - Added Type Alias CreatedByType
+  - Added Enum AzureClouds
+  - Added Enum KnownCreatedByType
+  - Added Enum KnownVersions
 
 ### Breaking Changes
+  - Removed Interface TrackedResource
 
-### Bugs Fixed
+## 4.0.0-beta.1 (2026-06-10)
+Compared with version 3.3.0
 
-### Other Changes
+### Features Added
+  - Added operation PrivateZonesOperations.createOrUpdate
+  - Added operation PrivateZonesOperations.delete
+  - Added operation PrivateZonesOperations.update
+  - Added operation VirtualNetworkLinksOperations.createOrUpdate
+  - Added operation VirtualNetworkLinksOperations.delete
+  - Added operation VirtualNetworkLinksOperations.update
+  - Added Interface PagedAsyncIterableIterator
+  - Added Interface PageSettings
+  - Added Interface PrivateZoneProperties
+  - Added Interface RecordSetProperties
+  - Added Interface RestorePollerOptions
+  - Added Interface SimplePollerLike
+  - Added Interface SystemData
+  - Added Interface VirtualNetworkLinkProperties
+  - Interface PrivateZone has a new optional parameter systemData
+  - Interface ProxyResource has a new optional parameter systemData
+  - Interface RecordSet has a new optional parameter systemData
+  - Interface Resource has a new optional parameter systemData
+  - Interface VirtualNetworkLink has a new optional parameter systemData
+  - Added Type Alias AzureSupportedClouds
+  - Added Type Alias CreatedByType
+  - Added Enum AzureClouds
+  - Added Enum KnownCreatedByType
+  - Added Enum KnownVersions
 
+### Breaking Changes
+  - Removed Interface TrackedResource
+
+    
 ## 3.3.0 (2024-09-12)
     
 ### Features Added

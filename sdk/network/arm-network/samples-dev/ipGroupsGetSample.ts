@@ -1,30 +1,25 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets the specified ipGroups.
- *
- * @summary Gets the specified ipGroups.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/IpGroupsGet.json
- */
-
 import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function getIPGroups(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subId";
-  const resourceGroupName =
-    process.env["NETWORK_RESOURCE_GROUP"] || "myResourceGroup";
-  const ipGroupsName = "ipGroups1";
+/**
+ * This sample demonstrates how to gets the specified ipGroups.
+ *
+ * @summary gets the specified ipGroups.
+ * x-ms-original-file: 2026-05-01/IpGroupsGet.json
+ */
+async function getIpGroups(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new NetworkManagementClient(credential, subscriptionId);
-  const result = await client.ipGroups.get(resourceGroupName, ipGroupsName);
+  const result = await client.ipGroups.get("myResourceGroup", "ipGroups1");
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await getIPGroups();
+  await getIpGroups();
 }
 
 main().catch(console.error);

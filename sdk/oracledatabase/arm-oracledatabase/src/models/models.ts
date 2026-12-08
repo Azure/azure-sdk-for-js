@@ -1,6 +1,13 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+/*
+ * This file contains only generated model types and their (de)serializers.
+ * Disable the following rules for internal models with '_' prefix and deserializers which require 'any' for raw JSON input.
+ */
+/* eslint-disable @typescript-eslint/naming-convention */
+/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+
 /** A list of REST API operations supported by an Azure Resource Provider. It contains an URL link to get the next set of results. */
 export interface _OperationListResult {
   /** The Operation items on this page */
@@ -46,7 +53,7 @@ export function operationDeserializer(item: any): Operation {
   };
 }
 
-/** Localized display information for and operation. */
+/** Localized display information for an operation. */
 export interface OperationDisplay {
   /** The localized friendly form of the resource provider name, e.g. "Microsoft Monitoring Insights" or "Microsoft Compute". */
   readonly provider?: string;
@@ -224,7 +231,9 @@ export function cloudExadataInfrastructureSerializer(item: CloudExadataInfrastru
 
 export function cloudExadataInfrastructureDeserializer(item: any): CloudExadataInfrastructure {
   return {
-    tags: item["tags"],
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
     location: item["location"],
     id: item["id"],
     name: item["name"],
@@ -247,6 +256,8 @@ export interface CloudExadataInfrastructureProperties {
   readonly definedFileSystemConfiguration?: DefinedFileSystemConfiguration[];
   /** Exadata infra ocid */
   readonly ocid?: string;
+  /** Azure Resource Anchor ID */
+  resourceAnchorId?: string;
   /** The number of compute servers for the cloud Exadata infrastructure. */
   computeCount?: number;
   /** The number of storage servers for the cloud Exadata infrastructure. */
@@ -271,6 +282,8 @@ export interface CloudExadataInfrastructureProperties {
   readonly lifecycleState?: CloudExadataInfrastructureLifecycleState;
   /** The model name of the cloud Exadata infrastructure resource. */
   shape: string;
+  /** Proximity placement group settings */
+  proximityPlacementGroup?: ProximityPlacementGroup;
   /** HTTPS link to OCI resources exposed to Azure Customer via Azure Interface. */
   readonly ociUrl?: string;
   /** The total number of CPU cores allocated. */
@@ -313,12 +326,15 @@ export interface CloudExadataInfrastructureProperties {
   storageServerType?: string;
   /** The compute model of the Exadata Infrastructure */
   readonly computeModel?: ComputeModel;
+  /** The exascale config details for the cloud Exadata infrastructure */
+  readonly exascaleConfig?: ExascaleConfigDetails;
 }
 
 export function cloudExadataInfrastructurePropertiesSerializer(
   item: CloudExadataInfrastructureProperties,
 ): any {
   return {
+    resourceAnchorId: item["resourceAnchorId"],
     computeCount: item["computeCount"],
     storageCount: item["storageCount"],
     maintenanceWindow: !item["maintenanceWindow"]
@@ -328,6 +344,9 @@ export function cloudExadataInfrastructurePropertiesSerializer(
       ? item["customerContacts"]
       : customerContactArraySerializer(item["customerContacts"]),
     shape: item["shape"],
+    proximityPlacementGroup: !item["proximityPlacementGroup"]
+      ? item["proximityPlacementGroup"]
+      : proximityPlacementGroupSerializer(item["proximityPlacementGroup"]),
     displayName: item["displayName"],
     databaseServerType: item["databaseServerType"],
     storageServerType: item["storageServerType"],
@@ -342,6 +361,7 @@ export function cloudExadataInfrastructurePropertiesDeserializer(
       ? item["definedFileSystemConfiguration"]
       : definedFileSystemConfigurationArrayDeserializer(item["definedFileSystemConfiguration"]),
     ocid: item["ocid"],
+    resourceAnchorId: item["resourceAnchorId"],
     computeCount: item["computeCount"],
     storageCount: item["storageCount"],
     totalStorageSizeInGbs: item["totalStorageSizeInGbs"],
@@ -360,6 +380,9 @@ export function cloudExadataInfrastructurePropertiesDeserializer(
     provisioningState: item["provisioningState"],
     lifecycleState: item["lifecycleState"],
     shape: item["shape"],
+    proximityPlacementGroup: !item["proximityPlacementGroup"]
+      ? item["proximityPlacementGroup"]
+      : proximityPlacementGroupDeserializer(item["proximityPlacementGroup"]),
     ociUrl: item["ociUrl"],
     cpuCount: item["cpuCount"],
     maxCpuCount: item["maxCpuCount"],
@@ -381,6 +404,9 @@ export function cloudExadataInfrastructurePropertiesDeserializer(
     databaseServerType: item["databaseServerType"],
     storageServerType: item["storageServerType"],
     computeModel: item["computeModel"],
+    exascaleConfig: !item["exascaleConfig"]
+      ? item["exascaleConfig"]
+      : exascaleConfigDetailsDeserializer(item["exascaleConfig"]),
   };
 }
 
@@ -768,6 +794,50 @@ export enum KnownCloudExadataInfrastructureLifecycleState {
  */
 export type CloudExadataInfrastructureLifecycleState = string;
 
+/** Proximity placement group properties */
+export interface ProximityPlacementGroup {
+  /** Proximity placement group ID */
+  proximityPlacementGroupId: string;
+  /** Proximity Anchor ID */
+  proximityAnchorId?: string;
+  /** Entity type intended to use the proximity placement group */
+  entityTypeIntendedToUse: ProximityPlacementGroupEntityType;
+}
+
+export function proximityPlacementGroupSerializer(item: ProximityPlacementGroup): any {
+  return {
+    proximityPlacementGroupId: item["proximityPlacementGroupId"],
+    proximityAnchorId: item["proximityAnchorId"],
+    entityTypeIntendedToUse: item["entityTypeIntendedToUse"],
+  };
+}
+
+export function proximityPlacementGroupDeserializer(item: any): ProximityPlacementGroup {
+  return {
+    proximityPlacementGroupId: item["proximityPlacementGroupId"],
+    proximityAnchorId: item["proximityAnchorId"],
+    entityTypeIntendedToUse: item["entityTypeIntendedToUse"],
+  };
+}
+
+/** Entity types for proximity placement group usage */
+export enum KnownProximityPlacementGroupEntityType {
+  /** Cloud Exadata Infrastructure */
+  CloudExadataInfrastructure = "CloudExadataInfrastructure",
+  /** Other products */
+  OtherProducts = "OtherProducts",
+}
+
+/**
+ * Entity types for proximity placement group usage \
+ * {@link KnownProximityPlacementGroupEntityType} can be used interchangeably with ProximityPlacementGroupEntityType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **CloudExadataInfrastructure**: Cloud Exadata Infrastructure \
+ * **OtherProducts**: Other products
+ */
+export type ProximityPlacementGroupEntityType = string;
+
 /** Compute model enum */
 export enum KnownComputeModel {
   /** ECPU model type */
@@ -785,6 +855,21 @@ export enum KnownComputeModel {
  * **OCPU**: OCPU model type
  */
 export type ComputeModel = string;
+
+/** The exascale config response details for the cloud Exadata infrastructure */
+export interface ExascaleConfigDetails {
+  /** Storage size needed for Exascale in GBs. */
+  totalStorageInGbs: number;
+  /** Available storage size for Exascale in GBs. */
+  availableStorageInGbs?: number;
+}
+
+export function exascaleConfigDetailsDeserializer(item: any): ExascaleConfigDetails {
+  return {
+    totalStorageInGbs: item["totalStorageInGbs"],
+    availableStorageInGbs: item["availableStorageInGbs"],
+  };
+}
 
 /** The resource model definition for an Azure Resource Manager tracked top level resource which has 'tags' and a 'location' */
 export interface TrackedResource extends Resource {
@@ -806,7 +891,9 @@ export function trackedResourceDeserializer(item: any): TrackedResource {
     systemData: !item["systemData"]
       ? item["systemData"]
       : systemDataDeserializer(item["systemData"]),
-    tags: item["tags"],
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
     location: item["location"],
   };
 }
@@ -823,8 +910,8 @@ export interface Resource {
   readonly systemData?: SystemData;
 }
 
-export function resourceSerializer(item: Resource): any {
-  return item;
+export function resourceSerializer(_item: Resource): any {
+  return {};
 }
 
 export function resourceDeserializer(item: any): Resource {
@@ -881,7 +968,7 @@ export enum KnownCreatedByType {
 
 /**
  * The kind of entity that created the resource. \
- * {@link KnowncreatedByType} can be used interchangeably with createdByType,
+ * {@link KnownCreatedByType} can be used interchangeably with CreatedByType,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **User**: The entity was created by a user. \
@@ -966,6 +1053,18 @@ export function cloudExadataInfrastructureUpdatePropertiesSerializer(
       : customerContactArraySerializer(item["customerContacts"]),
     displayName: item["displayName"],
   };
+}
+
+/** The exascale config request details for the Cloud Exadata infrastructure. */
+export interface ConfigureExascaleCloudExadataInfrastructureDetails {
+  /** Storage size needed for Exascale in GBs. */
+  totalStorageInGbs: number;
+}
+
+export function configureExascaleCloudExadataInfrastructureDetailsSerializer(
+  item: ConfigureExascaleCloudExadataInfrastructureDetails,
+): any {
+  return { totalStorageInGbs: item["totalStorageInGbs"] };
 }
 
 /** DbServer resource model */
@@ -1160,8 +1259,8 @@ export type DbServerProvisioningState = string;
 /** The resource model definition for a Azure Resource Manager proxy resource. It will not have tags and a location */
 export interface ProxyResource extends Resource {}
 
-export function proxyResourceSerializer(item: ProxyResource): any {
-  return item;
+export function proxyResourceSerializer(_item: ProxyResource): any {
+  return {};
 }
 
 export function proxyResourceDeserializer(item: any): ProxyResource {
@@ -1241,7 +1340,9 @@ export function cloudVmClusterSerializer(item: CloudVmCluster): any {
 
 export function cloudVmClusterDeserializer(item: any): CloudVmCluster {
   return {
-    tags: item["tags"],
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
     location: item["location"],
     id: item["id"],
     name: item["name"],
@@ -1259,6 +1360,10 @@ export function cloudVmClusterDeserializer(item: any): CloudVmCluster {
 export interface CloudVmClusterProperties {
   /** Cloud VM Cluster ocid */
   readonly ocid?: string;
+  /** Azure Resource Anchor ID */
+  resourceAnchorId?: string;
+  /** Azure Network Anchor ID */
+  networkAnchorId?: string;
   /** The port number configured for the listener on the cloud VM cluster. */
   readonly listenerPort?: number;
   /** The number of nodes in the cloud VM cluster. */
@@ -1282,7 +1387,7 @@ export interface CloudVmClusterProperties {
   /** The OCID of the zone the cloud VM cluster is associated with. */
   zoneId?: string;
   /** The hostname for the cloud VM cluster. */
-  hostname: string;
+  hostnameV2: string;
   /** The domain name for the cloud VM cluster. */
   domain?: string;
   /** The number of CPU cores enabled on the cloud VM cluster. */
@@ -1293,10 +1398,16 @@ export interface CloudVmClusterProperties {
   clusterName?: string;
   /** The percentage assigned to DATA storage (user data and database files). The remaining percentage is assigned to RECO storage (database redo logs, archive logs, and recovery manager backups). Accepted values are 35, 40, 60 and 80. The default is 80 percent assigned to DATA storage. See [Storage Configuration](/Content/Database/Concepts/exaoverview.htm#Exadata) in the Exadata documentation for details on the impact of the configuration settings on storage. */
   dataStoragePercentage?: number;
+  /** The percentage assigned to RECO storage (database redo logs, archive logs, and recovery manager backups). See [Storage Configuration](/Content/Database/Concepts/exaoverview.htm#Exadata) in the Exadata documentation for details on the impact of the configuration settings on storage. */
+  recoStoragePercentage?: number;
+  /** The percentage assigned to SPARSE storage (Exadata snapshots). See [Storage Configuration](/Content/Database/Concepts/exaoverview.htm#Exadata) in the Exadata documentation for details on the impact of the configuration settings on storage. */
+  sparseStoragePercentage?: number;
   /** If true, database backup on local Exadata storage is configured for the cloud VM cluster. If false, database backup on local Exadata storage is not available in the cloud VM cluster. */
   isLocalBackupEnabled?: boolean;
   /** Cloud Exadata Infrastructure ID */
   cloudExadataInfrastructureId: string;
+  /** Proximity placement group settings */
+  proximityPlacementGroup?: ProximityPlacementGroup;
   /** If true, sparse disk group is configured for the cloud VM cluster. If false, sparse disk group is not created. */
   isSparseDiskgroupEnabled?: boolean;
   /** Operating system version of the image. */
@@ -1312,7 +1423,7 @@ export interface CloudVmClusterProperties {
   /** The virtual IP (VIP) addresses associated with the cloud VM cluster. The Cluster Ready Services (CRS) creates and maintains one VIP address for each node in the Exadata Cloud Service instance to enable failover. If one node fails, the VIP is reassigned to another active node in the cluster. **Note:** For a single-node DB system, this list is empty. */
   readonly vipIds?: string[];
   /** The FQDN of the DNS record for the SCAN IP addresses that are associated with the cloud VM cluster. */
-  readonly scanDnsName?: string;
+  readonly scanDnsNameV2?: string;
   /** The TCP Single Client Access Name (SCAN) port. The default port is 1521. */
   scanListenerPortTcp?: number;
   /** The TCPS Single Client Access Name (SCAN) port. The default port is 2484. */
@@ -1357,10 +1468,18 @@ export interface CloudVmClusterProperties {
   readonly subnetOcid?: string;
   /** The compute model of the VM Cluster. */
   readonly computeModel?: ComputeModel;
+  /** Exadata Database Storage Vault ID */
+  exascaleDbStorageVaultId?: string;
+  /** Specifies whether the type of storage management for the VM cluster is ASM or Exascale. */
+  readonly storageManagementType?: ExadataVmClusterStorageManagementType;
+  /** Indicates if the Accelerated Networking feature is enabled or disabled for provisioning an Exadata VM cluster. The default value is: false. */
+  isAcceleratedNetworkEnabled?: boolean;
 }
 
 export function cloudVmClusterPropertiesSerializer(item: CloudVmClusterProperties): any {
   return {
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
     storageSizeInGbs: item["storageSizeInGbs"],
     fileSystemConfigurationDetails: !item["fileSystemConfigurationDetails"]
       ? item["fileSystemConfigurationDetails"]
@@ -1370,14 +1489,19 @@ export function cloudVmClusterPropertiesSerializer(item: CloudVmClusterPropertie
     memorySizeInGbs: item["memorySizeInGbs"],
     timeZone: item["timeZone"],
     zoneId: item["zoneId"],
-    hostname: item["hostname"],
+    hostname: item["hostnameV2"],
     domain: item["domain"],
     cpuCoreCount: item["cpuCoreCount"],
     ocpuCount: item["ocpuCount"],
     clusterName: item["clusterName"],
     dataStoragePercentage: item["dataStoragePercentage"],
+    recoStoragePercentage: item["recoStoragePercentage"],
+    sparseStoragePercentage: item["sparseStoragePercentage"],
     isLocalBackupEnabled: item["isLocalBackupEnabled"],
     cloudExadataInfrastructureId: item["cloudExadataInfrastructureId"],
+    proximityPlacementGroup: !item["proximityPlacementGroup"]
+      ? item["proximityPlacementGroup"]
+      : proximityPlacementGroupSerializer(item["proximityPlacementGroup"]),
     isSparseDiskgroupEnabled: item["isSparseDiskgroupEnabled"],
     systemVersion: item["systemVersion"],
     sshPublicKeys: item["sshPublicKeys"].map((p: any) => {
@@ -1405,12 +1529,16 @@ export function cloudVmClusterPropertiesSerializer(item: CloudVmClusterPropertie
       : item["dbServers"].map((p: any) => {
           return p;
         }),
+    exascaleDbStorageVaultId: item["exascaleDbStorageVaultId"],
+    isAcceleratedNetworkEnabled: item["isAcceleratedNetworkEnabled"],
   };
 }
 
 export function cloudVmClusterPropertiesDeserializer(item: any): CloudVmClusterProperties {
   return {
     ocid: item["ocid"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
     listenerPort: item["listenerPort"],
     nodeCount: item["nodeCount"],
     storageSizeInGbs: item["storageSizeInGbs"],
@@ -1424,14 +1552,19 @@ export function cloudVmClusterPropertiesDeserializer(item: any): CloudVmClusterP
     lifecycleDetails: item["lifecycleDetails"],
     timeZone: item["timeZone"],
     zoneId: item["zoneId"],
-    hostname: item["hostname"],
+    hostnameV2: item["hostname"],
     domain: item["domain"],
     cpuCoreCount: item["cpuCoreCount"],
     ocpuCount: item["ocpuCount"],
     clusterName: item["clusterName"],
     dataStoragePercentage: item["dataStoragePercentage"],
+    recoStoragePercentage: item["recoStoragePercentage"],
+    sparseStoragePercentage: item["sparseStoragePercentage"],
     isLocalBackupEnabled: item["isLocalBackupEnabled"],
     cloudExadataInfrastructureId: item["cloudExadataInfrastructureId"],
+    proximityPlacementGroup: !item["proximityPlacementGroup"]
+      ? item["proximityPlacementGroup"]
+      : proximityPlacementGroupDeserializer(item["proximityPlacementGroup"]),
     isSparseDiskgroupEnabled: item["isSparseDiskgroupEnabled"],
     systemVersion: item["systemVersion"],
     sshPublicKeys: item["sshPublicKeys"].map((p: any) => {
@@ -1449,7 +1582,7 @@ export function cloudVmClusterPropertiesDeserializer(item: any): CloudVmClusterP
       : item["vipIds"].map((p: any) => {
           return p;
         }),
-    scanDnsName: item["scanDnsName"],
+    scanDnsNameV2: item["scanDnsName"],
     scanListenerPortTcp: item["scanListenerPortTcp"],
     scanListenerPortTcpSsl: item["scanListenerPortTcpSsl"],
     scanDnsRecordId: item["scanDnsRecordId"],
@@ -1484,6 +1617,9 @@ export function cloudVmClusterPropertiesDeserializer(item: any): CloudVmClusterP
     compartmentId: item["compartmentId"],
     subnetOcid: item["subnetOcid"],
     computeModel: item["computeModel"],
+    exascaleDbStorageVaultId: item["exascaleDbStorageVaultId"],
+    storageManagementType: item["storageManagementType"],
+    isAcceleratedNetworkEnabled: item["isAcceleratedNetworkEnabled"],
   };
 }
 
@@ -1514,10 +1650,7 @@ export interface FileSystemConfigurationDetails {
 export function fileSystemConfigurationDetailsSerializer(
   item: FileSystemConfigurationDetails,
 ): any {
-  return {
-    mountPoint: item["mountPoint"],
-    fileSystemSizeGb: item["fileSystemSizeGb"],
-  };
+  return { mountPoint: item["mountPoint"], fileSystemSizeGb: item["fileSystemSizeGb"] };
 }
 
 export function fileSystemConfigurationDetailsDeserializer(
@@ -1780,6 +1913,24 @@ export enum KnownObjective {
  */
 export type Objective = string;
 
+/** Specifies the type of storage management for the Cloud VM Cluster if its ASM or Exascale. */
+export enum KnownExadataVmClusterStorageManagementType {
+  /** Indicates that storage management for the Cloud VM Cluster is ASM */
+  ASM = "ASM",
+  /** Indicates that storage management for the Cloud VM Cluster is Exascale */
+  Exascale = "Exascale",
+}
+
+/**
+ * Specifies the type of storage management for the Cloud VM Cluster if its ASM or Exascale. \
+ * {@link KnownExadataVmClusterStorageManagementType} can be used interchangeably with ExadataVmClusterStorageManagementType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **ASM**: Indicates that storage management for the Cloud VM Cluster is ASM \
+ * **Exascale**: Indicates that storage management for the Cloud VM Cluster is Exascale
+ */
+export type ExadataVmClusterStorageManagementType = string;
+
 /** The type used for update operations of the CloudVmCluster. */
 export interface CloudVmClusterUpdate {
   /** Resource tags. */
@@ -1823,6 +1974,8 @@ export interface CloudVmClusterUpdateProperties {
   displayName?: string;
   /** The list of compute servers to be added to the cloud VM cluster. */
   computeNodes?: string[];
+  /** Indicates if the Accelerated Networking feature is enabled or disabled for provisioning an Exadata VM cluster. The default value is: false. */
+  isAcceleratedNetworkEnabled?: boolean;
 }
 
 export function cloudVmClusterUpdatePropertiesSerializer(
@@ -1853,6 +2006,7 @@ export function cloudVmClusterUpdatePropertiesSerializer(
       : item["computeNodes"].map((p: any) => {
           return p;
         }),
+    isAcceleratedNetworkEnabled: item["isAcceleratedNetworkEnabled"],
   };
 }
 
@@ -2172,11 +2326,7 @@ export interface OracleSubscriptionProperties {
 }
 
 export function oracleSubscriptionPropertiesSerializer(item: OracleSubscriptionProperties): any {
-  return {
-    termUnit: item["termUnit"],
-    productCode: item["productCode"],
-    intent: item["intent"],
-  };
+  return { termUnit: item["termUnit"], productCode: item["productCode"], intent: item["intent"] };
 }
 
 export function oracleSubscriptionPropertiesDeserializer(item: any): OracleSubscriptionProperties {
@@ -2847,6 +2997,8 @@ export interface DbSystemShapeProperties {
   areServerTypesSupported?: boolean;
   /** The display name of the shape used for the DB system */
   displayName?: string;
+  /** The shapeAttributes of the DB system shape.. */
+  shapeAttributes?: string[];
 }
 
 export function dbSystemShapePropertiesDeserializer(item: any): DbSystemShapeProperties {
@@ -2875,6 +3027,11 @@ export function dbSystemShapePropertiesDeserializer(item: any): DbSystemShapePro
     computeModel: item["computeModel"],
     areServerTypesSupported: item["areServerTypesSupported"],
     displayName: item["displayName"],
+    shapeAttributes: !item["shapeAttributes"]
+      ? item["shapeAttributes"]
+      : item["shapeAttributes"].map((p: any) => {
+          return p;
+        }),
   };
 }
 
@@ -3249,7 +3406,7 @@ export function autonomousDatabaseArrayDeserializer(result: Array<AutonomousData
   });
 }
 
-/** Autonomous Database  resource model. */
+/** Autonomous Database resource model. */
 export interface AutonomousDatabase extends TrackedResource {
   /** The resource-specific properties for this resource. */
   properties?: AutonomousDatabaseBasePropertiesUnion;
@@ -3267,7 +3424,9 @@ export function autonomousDatabaseSerializer(item: AutonomousDatabase): any {
 
 export function autonomousDatabaseDeserializer(item: any): AutonomousDatabase {
   return {
-    tags: item["tags"],
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
     location: item["location"],
     id: item["id"],
     name: item["name"],
@@ -3347,7 +3506,7 @@ export interface AutonomousDatabaseBaseProperties {
   /** Views lifecycleState */
   readonly lifecycleState?: AutonomousDatabaseLifecycleState;
   /** The list of scheduled operations. */
-  scheduledOperations?: ScheduledOperationsType;
+  scheduledOperationsList?: ScheduledOperationsType[];
   /** The private endpoint Ip address for the resource. */
   privateEndpointIp?: string;
   /** The resource's private endpoint label. */
@@ -3438,6 +3597,18 @@ export interface AutonomousDatabaseBaseProperties {
   backupRetentionPeriodInDays?: number;
   /** The client IP access control list (ACL). This is an array of CIDR notations and/or IP addresses. Values should be separate strings, separated by commas. Example: ['1.1.1.1','1.1.1.0/24','1.1.2.25'] */
   whitelistedIps?: string[];
+  /** Update AZ at the earliest available opportunity */
+  isScheduleAzUpdateToEarliest?: boolean;
+  /** The date and time when the Autonomous Database availability zone is to be updated. */
+  timeScheduledAzUpdate?: string;
+  /** The logical zone where the Autonomous Database is provisioned. */
+  zone?: string;
+  /** Backup destination for auto and long-term backups. Existing backups stay in their original destination when this value changes. */
+  backupDestination?: BackupDestinationType;
+  /** Azure Resource Anchor ID */
+  resourceAnchorId?: string;
+  /** Azure Network Anchor ID */
+  networkAnchorId?: string;
 }
 
 export function autonomousDatabaseBasePropertiesSerializer(
@@ -3467,9 +3638,9 @@ export function autonomousDatabaseBasePropertiesSerializer(
     isPreviewVersionWithServiceTermsAccepted: item["isPreviewVersionWithServiceTermsAccepted"],
     licenseModel: item["licenseModel"],
     ncharacterSet: item["ncharacterSet"],
-    scheduledOperations: !item["scheduledOperations"]
-      ? item["scheduledOperations"]
-      : scheduledOperationsTypeSerializer(item["scheduledOperations"]),
+    scheduledOperationsList: !item["scheduledOperationsList"]
+      ? item["scheduledOperationsList"]
+      : scheduledOperationsTypeArraySerializer(item["scheduledOperationsList"]),
     privateEndpointIp: item["privateEndpointIp"],
     privateEndpointLabel: item["privateEndpointLabel"],
     subnetId: item["subnetId"],
@@ -3489,6 +3660,12 @@ export function autonomousDatabaseBasePropertiesSerializer(
       : item["whitelistedIps"].map((p: any) => {
           return p;
         }),
+    isScheduleAzUpdateToEarliest: item["isScheduleAzUpdateToEarliest"],
+    timeScheduledAzUpdate: item["timeScheduledAzUpdate"],
+    zone: item["zone"],
+    backupDestination: item["backupDestination"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
   };
 }
 
@@ -3541,9 +3718,9 @@ export function autonomousDatabaseBasePropertiesDeserializer(
     lifecycleDetails: item["lifecycleDetails"],
     provisioningState: item["provisioningState"],
     lifecycleState: item["lifecycleState"],
-    scheduledOperations: !item["scheduledOperations"]
-      ? item["scheduledOperations"]
-      : scheduledOperationsTypeDeserializer(item["scheduledOperations"]),
+    scheduledOperationsList: !item["scheduledOperationsList"]
+      ? item["scheduledOperationsList"]
+      : scheduledOperationsTypeArrayDeserializer(item["scheduledOperationsList"]),
     privateEndpointIp: item["privateEndpointIp"],
     privateEndpointLabel: item["privateEndpointLabel"],
     ociUrl: item["ociUrl"],
@@ -3619,6 +3796,12 @@ export function autonomousDatabaseBasePropertiesDeserializer(
       : item["whitelistedIps"].map((p: any) => {
           return p;
         }),
+    isScheduleAzUpdateToEarliest: item["isScheduleAzUpdateToEarliest"],
+    timeScheduledAzUpdate: item["timeScheduledAzUpdate"],
+    zone: item["zone"],
+    backupDestination: item["backupDestination"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
   };
 }
 
@@ -3658,7 +3841,7 @@ export function autonomousDatabaseBasePropertiesUnionSerializer(
 export function autonomousDatabaseBasePropertiesUnionDeserializer(
   item: any,
 ): AutonomousDatabaseBasePropertiesUnion {
-  switch (item.dataBaseType) {
+  switch (item["dataBaseType"]) {
     case "Regular":
       return autonomousDatabasePropertiesDeserializer(item as AutonomousDatabaseProperties);
 
@@ -3734,6 +3917,8 @@ export enum KnownWorkloadType {
   AJD = "AJD",
   /** APEX - indicates an Autonomous Database with the Oracle APEX Application Development workload type. */
   Apex = "APEX",
+  /** LH - indicates an Oracle Autonomous AI Lakehouse database */
+  LH = "LH",
 }
 
 /**
@@ -3744,7 +3929,8 @@ export enum KnownWorkloadType {
  * **OLTP**: OLTP - indicates an Autonomous Transaction Processing database \
  * **DW**: DW - indicates an Autonomous Data Warehouse database \
  * **AJD**: AJD - indicates an Autonomous JSON Database \
- * **APEX**: APEX - indicates an Autonomous Database with the Oracle APEX Application Development workload type.
+ * **APEX**: APEX - indicates an Autonomous Database with the Oracle APEX Application Development workload type. \
+ * **LH**: LH - indicates an Oracle Autonomous AI Lakehouse database
  */
 export type WorkloadType = string;
 
@@ -3904,6 +4090,22 @@ export enum KnownAutonomousDatabaseLifecycleState {
  * **Standby**: Indicates that resource in Standby state
  */
 export type AutonomousDatabaseLifecycleState = string;
+
+export function scheduledOperationsTypeArraySerializer(
+  result: Array<ScheduledOperationsType>,
+): any[] {
+  return result.map((item) => {
+    return scheduledOperationsTypeSerializer(item);
+  });
+}
+
+export function scheduledOperationsTypeArrayDeserializer(
+  result: Array<ScheduledOperationsType>,
+): any[] {
+  return result.map((item) => {
+    return scheduledOperationsTypeDeserializer(item);
+  });
+}
 
 /** The list of scheduled operations. */
 export interface ScheduledOperationsType {
@@ -4379,6 +4581,24 @@ export enum KnownRoleType {
  */
 export type RoleType = string;
 
+/** Backup destination type enum. */
+export enum KnownBackupDestinationType {
+  /** Store backups in OCI object storage. */
+  Oci = "OCI",
+  /** Store backups in Azure Blob Storage. */
+  Azure = "AZURE",
+}
+
+/**
+ * Backup destination type enum. \
+ * {@link KnownBackupDestinationType} can be used interchangeably with BackupDestinationType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **OCI**: Store backups in OCI object storage. \
+ * **AZURE**: Store backups in Azure Blob Storage.
+ */
+export type BackupDestinationType = string;
+
 /** Autonomous Database resource model. */
 export interface AutonomousDatabaseProperties extends AutonomousDatabaseBaseProperties {
   /** Database type to be created. */
@@ -4410,9 +4630,9 @@ export function autonomousDatabasePropertiesSerializer(item: AutonomousDatabaseP
     isPreviewVersionWithServiceTermsAccepted: item["isPreviewVersionWithServiceTermsAccepted"],
     licenseModel: item["licenseModel"],
     ncharacterSet: item["ncharacterSet"],
-    scheduledOperations: !item["scheduledOperations"]
-      ? item["scheduledOperations"]
-      : scheduledOperationsTypeSerializer(item["scheduledOperations"]),
+    scheduledOperationsList: !item["scheduledOperationsList"]
+      ? item["scheduledOperationsList"]
+      : scheduledOperationsTypeArraySerializer(item["scheduledOperationsList"]),
     privateEndpointIp: item["privateEndpointIp"],
     privateEndpointLabel: item["privateEndpointLabel"],
     subnetId: item["subnetId"],
@@ -4432,6 +4652,12 @@ export function autonomousDatabasePropertiesSerializer(item: AutonomousDatabaseP
       : item["whitelistedIps"].map((p: any) => {
           return p;
         }),
+    isScheduleAzUpdateToEarliest: item["isScheduleAzUpdateToEarliest"],
+    timeScheduledAzUpdate: item["timeScheduledAzUpdate"],
+    zone: item["zone"],
+    backupDestination: item["backupDestination"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
   };
 }
 
@@ -4482,9 +4708,9 @@ export function autonomousDatabasePropertiesDeserializer(item: any): AutonomousD
     lifecycleDetails: item["lifecycleDetails"],
     provisioningState: item["provisioningState"],
     lifecycleState: item["lifecycleState"],
-    scheduledOperations: !item["scheduledOperations"]
-      ? item["scheduledOperations"]
-      : scheduledOperationsTypeDeserializer(item["scheduledOperations"]),
+    scheduledOperationsList: !item["scheduledOperationsList"]
+      ? item["scheduledOperationsList"]
+      : scheduledOperationsTypeArrayDeserializer(item["scheduledOperationsList"]),
     privateEndpointIp: item["privateEndpointIp"],
     privateEndpointLabel: item["privateEndpointLabel"],
     ociUrl: item["ociUrl"],
@@ -4560,6 +4786,12 @@ export function autonomousDatabasePropertiesDeserializer(item: any): AutonomousD
       : item["whitelistedIps"].map((p: any) => {
           return p;
         }),
+    isScheduleAzUpdateToEarliest: item["isScheduleAzUpdateToEarliest"],
+    timeScheduledAzUpdate: item["timeScheduledAzUpdate"],
+    zone: item["zone"],
+    backupDestination: item["backupDestination"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
   };
 }
 
@@ -4612,9 +4844,9 @@ export function autonomousDatabaseClonePropertiesSerializer(
     isPreviewVersionWithServiceTermsAccepted: item["isPreviewVersionWithServiceTermsAccepted"],
     licenseModel: item["licenseModel"],
     ncharacterSet: item["ncharacterSet"],
-    scheduledOperations: !item["scheduledOperations"]
-      ? item["scheduledOperations"]
-      : scheduledOperationsTypeSerializer(item["scheduledOperations"]),
+    scheduledOperationsList: !item["scheduledOperationsList"]
+      ? item["scheduledOperationsList"]
+      : scheduledOperationsTypeArraySerializer(item["scheduledOperationsList"]),
     privateEndpointIp: item["privateEndpointIp"],
     privateEndpointLabel: item["privateEndpointLabel"],
     subnetId: item["subnetId"],
@@ -4634,6 +4866,12 @@ export function autonomousDatabaseClonePropertiesSerializer(
       : item["whitelistedIps"].map((p: any) => {
           return p;
         }),
+    isScheduleAzUpdateToEarliest: item["isScheduleAzUpdateToEarliest"],
+    timeScheduledAzUpdate: item["timeScheduledAzUpdate"],
+    zone: item["zone"],
+    backupDestination: item["backupDestination"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
     source: item["source"],
     sourceId: item["sourceId"],
     cloneType: item["cloneType"],
@@ -4691,9 +4929,9 @@ export function autonomousDatabaseClonePropertiesDeserializer(
     lifecycleDetails: item["lifecycleDetails"],
     provisioningState: item["provisioningState"],
     lifecycleState: item["lifecycleState"],
-    scheduledOperations: !item["scheduledOperations"]
-      ? item["scheduledOperations"]
-      : scheduledOperationsTypeDeserializer(item["scheduledOperations"]),
+    scheduledOperationsList: !item["scheduledOperationsList"]
+      ? item["scheduledOperationsList"]
+      : scheduledOperationsTypeArrayDeserializer(item["scheduledOperationsList"]),
     privateEndpointIp: item["privateEndpointIp"],
     privateEndpointLabel: item["privateEndpointLabel"],
     ociUrl: item["ociUrl"],
@@ -4769,6 +5007,12 @@ export function autonomousDatabaseClonePropertiesDeserializer(
       : item["whitelistedIps"].map((p: any) => {
           return p;
         }),
+    isScheduleAzUpdateToEarliest: item["isScheduleAzUpdateToEarliest"],
+    timeScheduledAzUpdate: item["timeScheduledAzUpdate"],
+    zone: item["zone"],
+    backupDestination: item["backupDestination"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
     source: item["source"],
     sourceId: item["sourceId"],
     cloneType: item["cloneType"],
@@ -4868,8 +5112,7 @@ export enum KnownRefreshableStatusType {
 export type RefreshableStatusType = string;
 
 /** Autonomous Database Cross Region Disaster Recovery resource model. */
-export interface AutonomousDatabaseCrossRegionDisasterRecoveryProperties
-  extends AutonomousDatabaseBaseProperties {
+export interface AutonomousDatabaseCrossRegionDisasterRecoveryProperties extends AutonomousDatabaseBaseProperties {
   /** Database type to be created. */
   dataBaseType: "CrossRegionDisasterRecovery";
   /** The source of the database. */
@@ -4913,9 +5156,9 @@ export function autonomousDatabaseCrossRegionDisasterRecoveryPropertiesSerialize
     isPreviewVersionWithServiceTermsAccepted: item["isPreviewVersionWithServiceTermsAccepted"],
     licenseModel: item["licenseModel"],
     ncharacterSet: item["ncharacterSet"],
-    scheduledOperations: !item["scheduledOperations"]
-      ? item["scheduledOperations"]
-      : scheduledOperationsTypeSerializer(item["scheduledOperations"]),
+    scheduledOperationsList: !item["scheduledOperationsList"]
+      ? item["scheduledOperationsList"]
+      : scheduledOperationsTypeArraySerializer(item["scheduledOperationsList"]),
     privateEndpointIp: item["privateEndpointIp"],
     privateEndpointLabel: item["privateEndpointLabel"],
     subnetId: item["subnetId"],
@@ -4935,6 +5178,12 @@ export function autonomousDatabaseCrossRegionDisasterRecoveryPropertiesSerialize
       : item["whitelistedIps"].map((p: any) => {
           return p;
         }),
+    isScheduleAzUpdateToEarliest: item["isScheduleAzUpdateToEarliest"],
+    timeScheduledAzUpdate: item["timeScheduledAzUpdate"],
+    zone: item["zone"],
+    backupDestination: item["backupDestination"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
     source: item["source"],
     sourceId: item["sourceId"],
     sourceLocation: item["sourceLocation"],
@@ -4993,9 +5242,9 @@ export function autonomousDatabaseCrossRegionDisasterRecoveryPropertiesDeseriali
     lifecycleDetails: item["lifecycleDetails"],
     provisioningState: item["provisioningState"],
     lifecycleState: item["lifecycleState"],
-    scheduledOperations: !item["scheduledOperations"]
-      ? item["scheduledOperations"]
-      : scheduledOperationsTypeDeserializer(item["scheduledOperations"]),
+    scheduledOperationsList: !item["scheduledOperationsList"]
+      ? item["scheduledOperationsList"]
+      : scheduledOperationsTypeArrayDeserializer(item["scheduledOperationsList"]),
     privateEndpointIp: item["privateEndpointIp"],
     privateEndpointLabel: item["privateEndpointLabel"],
     ociUrl: item["ociUrl"],
@@ -5071,6 +5320,12 @@ export function autonomousDatabaseCrossRegionDisasterRecoveryPropertiesDeseriali
       : item["whitelistedIps"].map((p: any) => {
           return p;
         }),
+    isScheduleAzUpdateToEarliest: item["isScheduleAzUpdateToEarliest"],
+    timeScheduledAzUpdate: item["timeScheduledAzUpdate"],
+    zone: item["zone"],
+    backupDestination: item["backupDestination"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
     source: item["source"],
     sourceId: item["sourceId"],
     sourceLocation: item["sourceLocation"],
@@ -5081,8 +5336,7 @@ export function autonomousDatabaseCrossRegionDisasterRecoveryPropertiesDeseriali
 }
 
 /** Autonomous Database From Backup Timestamp resource model. */
-export interface AutonomousDatabaseFromBackupTimestampProperties
-  extends AutonomousDatabaseBaseProperties {
+export interface AutonomousDatabaseFromBackupTimestampProperties extends AutonomousDatabaseBaseProperties {
   /** Database type to be created. */
   dataBaseType: "CloneFromBackupTimestamp";
   /** The source of the database. */
@@ -5124,9 +5378,9 @@ export function autonomousDatabaseFromBackupTimestampPropertiesSerializer(
     isPreviewVersionWithServiceTermsAccepted: item["isPreviewVersionWithServiceTermsAccepted"],
     licenseModel: item["licenseModel"],
     ncharacterSet: item["ncharacterSet"],
-    scheduledOperations: !item["scheduledOperations"]
-      ? item["scheduledOperations"]
-      : scheduledOperationsTypeSerializer(item["scheduledOperations"]),
+    scheduledOperationsList: !item["scheduledOperationsList"]
+      ? item["scheduledOperationsList"]
+      : scheduledOperationsTypeArraySerializer(item["scheduledOperationsList"]),
     privateEndpointIp: item["privateEndpointIp"],
     privateEndpointLabel: item["privateEndpointLabel"],
     subnetId: item["subnetId"],
@@ -5146,6 +5400,12 @@ export function autonomousDatabaseFromBackupTimestampPropertiesSerializer(
       : item["whitelistedIps"].map((p: any) => {
           return p;
         }),
+    isScheduleAzUpdateToEarliest: item["isScheduleAzUpdateToEarliest"],
+    timeScheduledAzUpdate: item["timeScheduledAzUpdate"],
+    zone: item["zone"],
+    backupDestination: item["backupDestination"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
     source: item["source"],
     sourceId: item["sourceId"],
     cloneType: item["cloneType"],
@@ -5203,9 +5463,9 @@ export function autonomousDatabaseFromBackupTimestampPropertiesDeserializer(
     lifecycleDetails: item["lifecycleDetails"],
     provisioningState: item["provisioningState"],
     lifecycleState: item["lifecycleState"],
-    scheduledOperations: !item["scheduledOperations"]
-      ? item["scheduledOperations"]
-      : scheduledOperationsTypeDeserializer(item["scheduledOperations"]),
+    scheduledOperationsList: !item["scheduledOperationsList"]
+      ? item["scheduledOperationsList"]
+      : scheduledOperationsTypeArrayDeserializer(item["scheduledOperationsList"]),
     privateEndpointIp: item["privateEndpointIp"],
     privateEndpointLabel: item["privateEndpointLabel"],
     ociUrl: item["ociUrl"],
@@ -5281,6 +5541,12 @@ export function autonomousDatabaseFromBackupTimestampPropertiesDeserializer(
       : item["whitelistedIps"].map((p: any) => {
           return p;
         }),
+    isScheduleAzUpdateToEarliest: item["isScheduleAzUpdateToEarliest"],
+    timeScheduledAzUpdate: item["timeScheduledAzUpdate"],
+    zone: item["zone"],
+    backupDestination: item["backupDestination"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
     source: item["source"],
     sourceId: item["sourceId"],
     cloneType: item["cloneType"],
@@ -5337,7 +5603,7 @@ export interface AutonomousDatabaseUpdateProperties {
   /** The Oracle license model that applies to the Oracle Autonomous Database. The default is LICENSE_INCLUDED. */
   licenseModel?: LicenseModel;
   /** The list of scheduled operations. */
-  scheduledOperations?: ScheduledOperationsTypeUpdate;
+  scheduledOperationsList?: ScheduledOperationsTypeUpdate[];
   /** The Oracle Database Edition that applies to the Autonomous databases. */
   databaseEdition?: DatabaseEditionType;
   /** Details for the long-term backup schedule. */
@@ -5376,9 +5642,9 @@ export function autonomousDatabaseUpdatePropertiesSerializer(
     isLocalDataGuardEnabled: item["isLocalDataGuardEnabled"],
     isMtlsConnectionRequired: item["isMtlsConnectionRequired"],
     licenseModel: item["licenseModel"],
-    scheduledOperations: !item["scheduledOperations"]
-      ? item["scheduledOperations"]
-      : scheduledOperationsTypeUpdateSerializer(item["scheduledOperations"]),
+    scheduledOperationsList: !item["scheduledOperationsList"]
+      ? item["scheduledOperationsList"]
+      : scheduledOperationsTypeUpdateArraySerializer(item["scheduledOperationsList"]),
     databaseEdition: item["databaseEdition"],
     longTermBackupSchedule: !item["longTermBackupSchedule"]
       ? item["longTermBackupSchedule"]
@@ -5396,10 +5662,18 @@ export function autonomousDatabaseUpdatePropertiesSerializer(
   };
 }
 
+export function scheduledOperationsTypeUpdateArraySerializer(
+  result: Array<ScheduledOperationsTypeUpdate>,
+): any[] {
+  return result.map((item) => {
+    return scheduledOperationsTypeUpdateSerializer(item);
+  });
+}
+
 /** The list of scheduled operations. */
 export interface ScheduledOperationsTypeUpdate {
   /** Day of week */
-  dayOfWeek: DayOfWeekUpdate;
+  dayOfWeek?: DayOfWeekUpdate;
   /** auto start time. value must be of ISO-8601 format HH:mm */
   scheduledStartTime?: string;
   /** auto stop time. value must be of ISO-8601 format HH:mm */
@@ -5408,7 +5682,9 @@ export interface ScheduledOperationsTypeUpdate {
 
 export function scheduledOperationsTypeUpdateSerializer(item: ScheduledOperationsTypeUpdate): any {
   return {
-    dayOfWeek: dayOfWeekUpdateSerializer(item["dayOfWeek"]),
+    dayOfWeek: !item["dayOfWeek"]
+      ? item["dayOfWeek"]
+      : dayOfWeekUpdateSerializer(item["dayOfWeek"]),
     scheduledStartTime: item["scheduledStartTime"],
     scheduledStopTime: item["scheduledStopTime"],
   };
@@ -5417,7 +5693,7 @@ export function scheduledOperationsTypeUpdateSerializer(item: ScheduledOperation
 /** DayOfWeek resource properties */
 export interface DayOfWeekUpdate {
   /** Name of the day of the week. */
-  name: DayOfWeekName;
+  name?: DayOfWeekName;
 }
 
 export function dayOfWeekUpdateSerializer(item: DayOfWeekUpdate): any {
@@ -5504,6 +5780,39 @@ export function restoreAutonomousDatabaseDetailsSerializer(
   return { timestamp: item["timestamp"].toISOString() };
 }
 
+/** Autonomous Database Action Object */
+export interface AutonomousDatabaseLifecycleAction {
+  /** Autonomous Database lifecycle action */
+  action: AutonomousDatabaseLifecycleActionEnum;
+}
+
+export function autonomousDatabaseLifecycleActionSerializer(
+  item: AutonomousDatabaseLifecycleAction,
+): any {
+  return { action: item["action"] };
+}
+
+/** Autonomous Database Action Enum */
+export enum KnownAutonomousDatabaseLifecycleActionEnum {
+  /** Start Autonomous Database */
+  Start = "Start",
+  /** Stop Autonomous Database */
+  Stop = "Stop",
+  /** Restart Autonomous Database */
+  Restart = "Restart",
+}
+
+/**
+ * Autonomous Database Action Enum \
+ * {@link KnownAutonomousDatabaseLifecycleActionEnum} can be used interchangeably with AutonomousDatabaseLifecycleActionEnum,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Start**: Start Autonomous Database \
+ * **Stop**: Stop Autonomous Database \
+ * **Restart**: Restart Autonomous Database
+ */
+export type AutonomousDatabaseLifecycleActionEnum = string;
+
 /** AutonomousDatabaseBackup resource definition */
 export interface AutonomousDatabaseBackup extends ProxyResource {
   /** The resource-specific properties for this resource. */
@@ -5566,15 +5875,14 @@ export interface AutonomousDatabaseBackupProperties {
   readonly backupType?: AutonomousDatabaseBackupType;
   /** Azure resource provisioning state. */
   readonly provisioningState?: AzureResourceProvisioningState;
+  /** The destination where this backup is stored. */
+  readonly backupDestination?: BackupDestinationType;
 }
 
 export function autonomousDatabaseBackupPropertiesSerializer(
   item: AutonomousDatabaseBackupProperties,
 ): any {
-  return {
-    displayName: item["displayName"],
-    retentionPeriodInDays: item["retentionPeriodInDays"],
-  };
+  return { displayName: item["displayName"], retentionPeriodInDays: item["retentionPeriodInDays"] };
 }
 
 export function autonomousDatabaseBackupPropertiesDeserializer(
@@ -5599,6 +5907,7 @@ export function autonomousDatabaseBackupPropertiesDeserializer(
     timeEnded: item["timeEnded"],
     backupType: item["backupType"],
     provisioningState: item["provisioningState"],
+    backupDestination: item["backupDestination"],
   };
 }
 
@@ -5957,7 +6266,9 @@ export function exadbVmClusterSerializer(item: ExadbVmCluster): any {
 
 export function exadbVmClusterDeserializer(item: any): ExadbVmCluster {
   return {
-    tags: item["tags"],
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
     location: item["location"],
     id: item["id"],
     name: item["name"],
@@ -6011,7 +6322,7 @@ export interface ExadbVmClusterProperties {
   /** Oracle Grid Infrastructure (GI) software version */
   readonly giVersion?: string;
   /** The hostname for the  Exadata VM cluster on Exascale Infrastructure. */
-  hostname: string;
+  hostnameV2: string;
   /** The Oracle license model that applies to the Exadata VM cluster on Exascale Infrastructure. The default is LICENSE_INCLUDED. */
   licenseModel?: LicenseModel;
   /** The memory that you want to be allocated in GBs. Memory is calculated based on 11 GB per VM core reserved. */
@@ -6045,7 +6356,7 @@ export interface ExadbVmClusterProperties {
   /** Additional information about the current lifecycle state. */
   readonly lifecycleDetails?: string;
   /** The FQDN of the DNS record for the SCAN IP addresses that are associated with the Exadata VM cluster on Exascale Infrastructure. */
-  readonly scanDnsName?: string;
+  readonly scanDnsNameV2?: string;
   /** The Single Client Access Name (SCAN) IP addresses associated with the Exadata VM cluster on Exascale Infrastructure. SCAN IP addresses are typically used for load balancing and are not assigned to any interface. Oracle Clusterware directs the requests to the appropriate nodes in the cluster. **Note:** For a single-node DB system, this list is empty. */
   readonly scanIpIds?: string[];
   /** The OCID of the DNS record for the SCAN IP addresses that are associated with the Exadata VM cluster on Exascale Infrastructure. */
@@ -6064,6 +6375,8 @@ export interface ExadbVmClusterProperties {
   readonly backupSubnetOcid?: string;
   /** Cluster subnet ocid */
   readonly subnetOcid?: string;
+  /** The type of Exascale storage used for Exadata VM cluster. */
+  shapeAttribute?: ShapeAttribute;
 }
 
 export function exadbVmClusterPropertiesSerializer(item: ExadbVmClusterProperties): any {
@@ -6080,7 +6393,7 @@ export function exadbVmClusterPropertiesSerializer(item: ExadbVmClusterPropertie
     enabledEcpuCount: item["enabledEcpuCount"],
     exascaleDbStorageVaultId: item["exascaleDbStorageVaultId"],
     gridImageOcid: item["gridImageOcid"],
-    hostname: item["hostname"],
+    hostname: item["hostnameV2"],
     licenseModel: item["licenseModel"],
     nodeCount: item["nodeCount"],
     nsgCidrs: !item["nsgCidrs"] ? item["nsgCidrs"] : nsgCidrArraySerializer(item["nsgCidrs"]),
@@ -6095,6 +6408,7 @@ export function exadbVmClusterPropertiesSerializer(item: ExadbVmClusterPropertie
     timeZone: item["timeZone"],
     totalEcpuCount: item["totalEcpuCount"],
     vmFileSystemStorage: exadbVmClusterStorageDetailsSerializer(item["vmFileSystemStorage"]),
+    shapeAttribute: item["shapeAttribute"],
   };
 }
 
@@ -6118,7 +6432,7 @@ export function exadbVmClusterPropertiesDeserializer(item: any): ExadbVmClusterP
     gridImageOcid: item["gridImageOcid"],
     gridImageType: item["gridImageType"],
     giVersion: item["giVersion"],
-    hostname: item["hostname"],
+    hostnameV2: item["hostname"],
     licenseModel: item["licenseModel"],
     memorySizeInGbs: item["memorySizeInGbs"],
     nodeCount: item["nodeCount"],
@@ -6137,7 +6451,7 @@ export function exadbVmClusterPropertiesDeserializer(item: any): ExadbVmClusterP
     totalEcpuCount: item["totalEcpuCount"],
     vmFileSystemStorage: exadbVmClusterStorageDetailsDeserializer(item["vmFileSystemStorage"]),
     lifecycleDetails: item["lifecycleDetails"],
-    scanDnsName: item["scanDnsName"],
+    scanDnsNameV2: item["scanDnsName"],
     scanIpIds: !item["scanIpIds"]
       ? item["scanIpIds"]
       : item["scanIpIds"].map((p: any) => {
@@ -6161,6 +6475,7 @@ export function exadbVmClusterPropertiesDeserializer(item: any): ExadbVmClusterP
       : exadataIormConfigDeserializer(item["iormConfigCache"]),
     backupSubnetOcid: item["backupSubnetOcid"],
     subnetOcid: item["subnetOcid"],
+    shapeAttribute: item["shapeAttribute"],
   };
 }
 
@@ -6230,6 +6545,24 @@ export function exadbVmClusterStorageDetailsDeserializer(item: any): ExadbVmClus
     totalSizeInGbs: item["totalSizeInGbs"],
   };
 }
+
+/** The type of Exascale storage used for Exadata VM cluster. The default is SMART_STORAGE which supports Oracle Database 23ai and later */
+export enum KnownShapeAttribute {
+  /** Smart storage */
+  SmartStorage = "SMART_STORAGE",
+  /** block storage */
+  BlockStorage = "BLOCK_STORAGE",
+}
+
+/**
+ * The type of Exascale storage used for Exadata VM cluster. The default is SMART_STORAGE which supports Oracle Database 23ai and later \
+ * {@link KnownShapeAttribute} can be used interchangeably with ShapeAttribute,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **SMART_STORAGE**: Smart storage \
+ * **BLOCK_STORAGE**: block storage
+ */
+export type ShapeAttribute = string;
 
 /** The type used for update operations of the ExadbVmCluster. */
 export interface ExadbVmClusterUpdate {
@@ -6425,7 +6758,9 @@ export function exascaleDbStorageVaultSerializer(item: ExascaleDbStorageVault): 
 
 export function exascaleDbStorageVaultDeserializer(item: any): ExascaleDbStorageVault {
   return {
-    tags: item["tags"],
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
     location: item["location"],
     id: item["id"],
     name: item["name"],
@@ -6470,6 +6805,14 @@ export interface ExascaleDbStorageVaultProperties {
   readonly ocid?: string;
   /** HTTPS link to OCI resources exposed to Azure Customer via Azure Interface. */
   readonly ociUrl?: string;
+  /** Cloud Exadata infrastructure ID */
+  exadataInfrastructureId?: string;
+  /** The shapeAttribute of the Exadata VM cluster(s) associated with the Exadata Database Storage Vault. */
+  readonly attachedShapeAttributes?: ShapeAttribute[];
+  /** Indicates if autoscale feature is enabled for the Storage Vault. The default value is: false. */
+  isAutoscaleEnabled?: boolean;
+  /** Maximum limit storage size in gigabytes, that is applicable for the Database Storage Vault. */
+  autoscaleLimitInGbs?: number;
 }
 
 export function exascaleDbStorageVaultPropertiesSerializer(
@@ -6483,6 +6826,9 @@ export function exascaleDbStorageVaultPropertiesSerializer(
       item["highCapacityDatabaseStorageInput"],
     ),
     timeZone: item["timeZone"],
+    exadataInfrastructureId: item["exadataInfrastructureId"],
+    isAutoscaleEnabled: item["isAutoscaleEnabled"],
+    autoscaleLimitInGbs: item["autoscaleLimitInGbs"],
   };
 }
 
@@ -6506,6 +6852,14 @@ export function exascaleDbStorageVaultPropertiesDeserializer(
     vmClusterCount: item["vmClusterCount"],
     ocid: item["ocid"],
     ociUrl: item["ociUrl"],
+    exadataInfrastructureId: item["exadataInfrastructureId"],
+    attachedShapeAttributes: !item["attachedShapeAttributes"]
+      ? item["attachedShapeAttributes"]
+      : item["attachedShapeAttributes"].map((p: any) => {
+          return p;
+        }),
+    isAutoscaleEnabled: item["isAutoscaleEnabled"],
+    autoscaleLimitInGbs: item["autoscaleLimitInGbs"],
   };
 }
 
@@ -6617,12 +6971,2673 @@ export function exascaleDbStorageVaultArrayDeserializer(
   });
 }
 
+/** The response of a NetworkAnchor list operation. */
+export interface _NetworkAnchorListResult {
+  /** The NetworkAnchor items on this page */
+  value: NetworkAnchor[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _networkAnchorListResultDeserializer(item: any): _NetworkAnchorListResult {
+  return {
+    value: networkAnchorArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function networkAnchorArraySerializer(result: Array<NetworkAnchor>): any[] {
+  return result.map((item) => {
+    return networkAnchorSerializer(item);
+  });
+}
+
+export function networkAnchorArrayDeserializer(result: Array<NetworkAnchor>): any[] {
+  return result.map((item) => {
+    return networkAnchorDeserializer(item);
+  });
+}
+
+/** Network Anchor resource model. */
+export interface NetworkAnchor extends TrackedResource {
+  /** The resource-specific properties for this resource. */
+  properties?: NetworkAnchorProperties;
+  /** The availability zones. */
+  zones?: string[];
+}
+
+export function networkAnchorSerializer(item: NetworkAnchor): any {
+  return {
+    tags: item["tags"],
+    location: item["location"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : networkAnchorPropertiesSerializer(item["properties"]),
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function networkAnchorDeserializer(item: any): NetworkAnchor {
+  return {
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
+    location: item["location"],
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : networkAnchorPropertiesDeserializer(item["properties"]),
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** Network Anchor properties */
+export interface NetworkAnchorProperties {
+  /** Corresponding resource anchor Azure ID */
+  resourceAnchorId: string;
+  /** NetworkAnchor provisioning state */
+  readonly provisioningState?: AzureResourceProvisioningState;
+  /** VNET for network connectivity */
+  readonly vnetId?: string;
+  /** Client subnet */
+  subnetId: string;
+  /** Delegated Azure subnet cidr block. */
+  readonly cidrBlock?: string;
+  /** Oracle Cloud Infrastructure VCN OCID */
+  readonly ociVcnId?: string;
+  /** OCI DNS label. This is optional if DNS config is provided. */
+  ociVcnDnsLabel?: string;
+  /** Oracle Cloud Infrastructure subnet OCID */
+  readonly ociSubnetId?: string;
+  /** OCI backup subnet cidr block. */
+  ociBackupCidrBlock?: string;
+  /** Indicates whether DNS zone sync from OCI to Azure is enabled */
+  isOracleToAzureDnsZoneSyncEnabled?: boolean;
+  /** Indicates whether the Oracle DNS listening endpoint is enabled */
+  isOracleDnsListeningEndpointEnabled?: boolean;
+  /** Indicates whether the Oracle DNS forwarding endpoint is enabled */
+  isOracleDnsForwardingEndpointEnabled?: boolean;
+  /** DNS forwarding rules */
+  dnsForwardingRules?: DnsForwardingRule[];
+  /** Comma-separated list of CIDRs that are allowed to send requests to the DNS listening endpoint */
+  dnsListeningEndpointAllowedCidrs?: string;
+  /** DNS listening endpoint IP address */
+  readonly dnsListeningEndpointIpAddress?: string;
+  /** DNS forwarding endpoint IP address */
+  readonly dnsForwardingEndpointIpAddress?: string;
+  /** Deep link to OCI console DNS Forwarding rules page */
+  readonly dnsForwardingRulesUrl?: string;
+  /** Deep link to OCI console DNS Listening endpoint NSG rules */
+  readonly dnsListeningEndpointNsgRulesUrl?: string;
+  /** Deep link to OCI console DNS Forwarding endpoint NSG rules */
+  readonly dnsForwardingEndpointNsgRulesUrl?: string;
+  /** Proximity placement group settings */
+  proximityPlacementGroup?: ProximityPlacementGroup;
+}
+
+export function networkAnchorPropertiesSerializer(item: NetworkAnchorProperties): any {
+  return {
+    resourceAnchorId: item["resourceAnchorId"],
+    subnetId: item["subnetId"],
+    ociVcnDnsLabel: item["ociVcnDnsLabel"],
+    ociBackupCidrBlock: item["ociBackupCidrBlock"],
+    isOracleToAzureDnsZoneSyncEnabled: item["isOracleToAzureDnsZoneSyncEnabled"],
+    isOracleDnsListeningEndpointEnabled: item["isOracleDnsListeningEndpointEnabled"],
+    isOracleDnsForwardingEndpointEnabled: item["isOracleDnsForwardingEndpointEnabled"],
+    dnsForwardingRules: !item["dnsForwardingRules"]
+      ? item["dnsForwardingRules"]
+      : dnsForwardingRuleArraySerializer(item["dnsForwardingRules"]),
+    dnsListeningEndpointAllowedCidrs: item["dnsListeningEndpointAllowedCidrs"],
+    proximityPlacementGroup: !item["proximityPlacementGroup"]
+      ? item["proximityPlacementGroup"]
+      : proximityPlacementGroupSerializer(item["proximityPlacementGroup"]),
+  };
+}
+
+export function networkAnchorPropertiesDeserializer(item: any): NetworkAnchorProperties {
+  return {
+    resourceAnchorId: item["resourceAnchorId"],
+    provisioningState: item["provisioningState"],
+    vnetId: item["vnetId"],
+    subnetId: item["subnetId"],
+    cidrBlock: item["cidrBlock"],
+    ociVcnId: item["ociVcnId"],
+    ociVcnDnsLabel: item["ociVcnDnsLabel"],
+    ociSubnetId: item["ociSubnetId"],
+    ociBackupCidrBlock: item["ociBackupCidrBlock"],
+    isOracleToAzureDnsZoneSyncEnabled: item["isOracleToAzureDnsZoneSyncEnabled"],
+    isOracleDnsListeningEndpointEnabled: item["isOracleDnsListeningEndpointEnabled"],
+    isOracleDnsForwardingEndpointEnabled: item["isOracleDnsForwardingEndpointEnabled"],
+    dnsForwardingRules: !item["dnsForwardingRules"]
+      ? item["dnsForwardingRules"]
+      : dnsForwardingRuleArrayDeserializer(item["dnsForwardingRules"]),
+    dnsListeningEndpointAllowedCidrs: item["dnsListeningEndpointAllowedCidrs"],
+    dnsListeningEndpointIpAddress: item["dnsListeningEndpointIpAddress"],
+    dnsForwardingEndpointIpAddress: item["dnsForwardingEndpointIpAddress"],
+    dnsForwardingRulesUrl: item["dnsForwardingRulesUrl"],
+    dnsListeningEndpointNsgRulesUrl: item["dnsListeningEndpointNsgRulesUrl"],
+    dnsForwardingEndpointNsgRulesUrl: item["dnsForwardingEndpointNsgRulesUrl"],
+    proximityPlacementGroup: !item["proximityPlacementGroup"]
+      ? item["proximityPlacementGroup"]
+      : proximityPlacementGroupDeserializer(item["proximityPlacementGroup"]),
+  };
+}
+
+export function dnsForwardingRuleArraySerializer(result: Array<DnsForwardingRule>): any[] {
+  return result.map((item) => {
+    return dnsForwardingRuleSerializer(item);
+  });
+}
+
+export function dnsForwardingRuleArrayDeserializer(result: Array<DnsForwardingRule>): any[] {
+  return result.map((item) => {
+    return dnsForwardingRuleDeserializer(item);
+  });
+}
+
+/** DNS forwarding rule properties */
+export interface DnsForwardingRule {
+  /** Comma-separated domain names */
+  domainNames: string;
+  /** Forwarding ip address */
+  forwardingIpAddress: string;
+}
+
+export function dnsForwardingRuleSerializer(item: DnsForwardingRule): any {
+  return { domainNames: item["domainNames"], forwardingIpAddress: item["forwardingIpAddress"] };
+}
+
+export function dnsForwardingRuleDeserializer(item: any): DnsForwardingRule {
+  return {
+    domainNames: item["domainNames"],
+    forwardingIpAddress: item["forwardingIpAddress"],
+  };
+}
+
+/** The type used for update operations of the NetworkAnchor. */
+export interface NetworkAnchorUpdate {
+  /** The availability zones. */
+  zones?: string[];
+  /** Resource tags. */
+  tags?: Record<string, string>;
+  /** The resource-specific properties for this resource. */
+  properties?: NetworkAnchorUpdateProperties;
+}
+
+export function networkAnchorUpdateSerializer(item: NetworkAnchorUpdate): any {
+  return {
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+    tags: item["tags"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : networkAnchorUpdatePropertiesSerializer(item["properties"]),
+  };
+}
+
+/** The updatable properties of the NetworkAnchor. */
+export interface NetworkAnchorUpdateProperties {
+  /** OCI backup subnet cidr block. */
+  ociBackupCidrBlock?: string;
+  /** Indicates whether DNS zone sync from OCI to Azure is enabled */
+  isOracleToAzureDnsZoneSyncEnabled?: boolean;
+  /** Indicates whether the Oracle DNS listening endpoint is enabled */
+  isOracleDnsListeningEndpointEnabled?: boolean;
+  /** Indicates whether the Oracle DNS forwarding endpoint is enabled */
+  isOracleDnsForwardingEndpointEnabled?: boolean;
+}
+
+export function networkAnchorUpdatePropertiesSerializer(item: NetworkAnchorUpdateProperties): any {
+  return {
+    ociBackupCidrBlock: item["ociBackupCidrBlock"],
+    isOracleToAzureDnsZoneSyncEnabled: item["isOracleToAzureDnsZoneSyncEnabled"],
+    isOracleDnsListeningEndpointEnabled: item["isOracleDnsListeningEndpointEnabled"],
+    isOracleDnsForwardingEndpointEnabled: item["isOracleDnsForwardingEndpointEnabled"],
+  };
+}
+
+/** The response of a ResourceAnchor list operation. */
+export interface _ResourceAnchorListResult {
+  /** The ResourceAnchor items on this page */
+  value: ResourceAnchor[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _resourceAnchorListResultDeserializer(item: any): _ResourceAnchorListResult {
+  return {
+    value: resourceAnchorArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function resourceAnchorArraySerializer(result: Array<ResourceAnchor>): any[] {
+  return result.map((item) => {
+    return resourceAnchorSerializer(item);
+  });
+}
+
+export function resourceAnchorArrayDeserializer(result: Array<ResourceAnchor>): any[] {
+  return result.map((item) => {
+    return resourceAnchorDeserializer(item);
+  });
+}
+
+/** Resource Anchor model. */
+export interface ResourceAnchor extends TrackedResource {
+  /** The resource-specific properties for this resource. */
+  properties?: ResourceAnchorProperties;
+}
+
+export function resourceAnchorSerializer(item: ResourceAnchor): any {
+  return {
+    tags: item["tags"],
+    location: item["location"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : resourceAnchorPropertiesSerializer(item["properties"]),
+  };
+}
+
+export function resourceAnchorDeserializer(item: any): ResourceAnchor {
+  return {
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
+    location: item["location"],
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : resourceAnchorPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Resource Anchor properties. */
+export interface ResourceAnchorProperties {
+  /** ResourceAnchor provisioning state */
+  readonly provisioningState?: AzureResourceProvisioningState;
+  /** Oracle Cloud Infrastructure compartment Id (ocid) which was created or linked by customer with resource anchor. This compartmentId is different from where resource Anchor lives */
+  readonly linkedCompartmentId?: string;
+}
+
+export function resourceAnchorPropertiesSerializer(_item: ResourceAnchorProperties): any {
+  return {};
+}
+
+export function resourceAnchorPropertiesDeserializer(item: any): ResourceAnchorProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    linkedCompartmentId: item["linkedCompartmentId"],
+  };
+}
+
+/** The type used for update operations of the ResourceAnchor. */
+export interface ResourceAnchorUpdate {
+  /** Resource tags. */
+  tags?: Record<string, string>;
+}
+
+export function resourceAnchorUpdateSerializer(item: ResourceAnchorUpdate): any {
+  return { tags: item["tags"] };
+}
+
+/** The response of a DbSystem list operation. */
+export interface _DbSystemListResult {
+  /** The DbSystem items on this page */
+  value: DbSystem[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _dbSystemListResultDeserializer(item: any): _DbSystemListResult {
+  return {
+    value: dbSystemArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function dbSystemArraySerializer(result: Array<DbSystem>): any[] {
+  return result.map((item) => {
+    return dbSystemSerializer(item);
+  });
+}
+
+export function dbSystemArrayDeserializer(result: Array<DbSystem>): any[] {
+  return result.map((item) => {
+    return dbSystemDeserializer(item);
+  });
+}
+
+/** DbSystem resource definition */
+export interface DbSystem extends TrackedResource {
+  /** The resource-specific properties for this resource. */
+  properties?: DbSystemProperties;
+  /** The availability zones. */
+  zones?: string[];
+}
+
+export function dbSystemSerializer(item: DbSystem): any {
+  return {
+    tags: item["tags"],
+    location: item["location"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : dbSystemPropertiesSerializer(item["properties"]),
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function dbSystemDeserializer(item: any): DbSystem {
+  return {
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
+    location: item["location"],
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : dbSystemPropertiesDeserializer(item["properties"]),
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** DbSystem resource model. */
+export interface DbSystemProperties extends DbSystemBaseProperties {
+  /** The source of the database for creating a new database. */
+  source: "None";
+  /** The Oracle Database Edition that applies to all the databases on the DB system. Exadata DB systems and 2-node RAC DB systems require EnterpriseEditionExtremePerformance. */
+  databaseEdition: DbSystemDatabaseEditionType;
+  /** A strong password for SYS, SYSTEM, and PDB Admin. The password must be at least nine characters and contain at least two uppercase, two lowercase, two numbers, and two special characters. The special characters must be _, #, or -. */
+  adminPassword?: string;
+  /** A valid Oracle Database version. For a list of supported versions, use the ListDbVersions operation. */
+  dbVersion: string;
+  /** The name of the pluggable database. The name must begin with an alphabetic character and can contain a maximum of thirty alphanumeric characters. Special characters are not permitted. Pluggable database should not be same as database name. */
+  pdbName?: string;
+}
+
+export function dbSystemPropertiesSerializer(item: DbSystemProperties): any {
+  return {
+    source: item["source"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    clusterName: item["clusterName"],
+    displayName: item["displayName"],
+    initialDataStorageSizeInGb: item["initialDataStorageSizeInGb"],
+    dbSystemOptions: !item["dbSystemOptions"]
+      ? item["dbSystemOptions"]
+      : dbSystemOptionsSerializer(item["dbSystemOptions"]),
+    diskRedundancy: item["diskRedundancy"],
+    domain: item["domainV2"],
+    hostname: item["hostname"],
+    licenseModel: item["licenseModelV2"],
+    nodeCount: item["nodeCount"],
+    shape: item["shape"],
+    sshPublicKeys: item["sshPublicKeys"].map((p: any) => {
+      return p;
+    }),
+    storageVolumePerformanceMode: item["storageVolumePerformanceMode"],
+    timeZone: item["timeZone"],
+    computeModel: item["computeModel"],
+    computeCount: item["computeCount"],
+    dataCollectionOptions: !item["dataCollectionOptions"]
+      ? item["dataCollectionOptions"]
+      : dataCollectionOptionsSerializer(item["dataCollectionOptions"]),
+    characterSet: item["characterSet"],
+    ncharacterSet: item["ncharacterSet"],
+    databaseEdition: item["databaseEdition"],
+    adminPassword: item["adminPassword"],
+    dbVersion: item["dbVersion"],
+    pdbName: item["pdbName"],
+  };
+}
+
+export function dbSystemPropertiesDeserializer(item: any): DbSystemProperties {
+  return {
+    source: item["source"],
+    provisioningState: item["provisioningState"],
+    ociUrl: item["ociUrl"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    clusterName: item["clusterName"],
+    displayName: item["displayName"],
+    initialDataStorageSizeInGb: item["initialDataStorageSizeInGb"],
+    dataStorageSizeInGbs: item["dataStorageSizeInGbs"],
+    dbSystemOptions: !item["dbSystemOptions"]
+      ? item["dbSystemOptions"]
+      : dbSystemOptionsDeserializer(item["dbSystemOptions"]),
+    diskRedundancy: item["diskRedundancy"],
+    domainV2: item["domain"],
+    gridImageOcid: item["gridImageOcid"],
+    hostname: item["hostname"],
+    ocid: item["ocid"],
+    licenseModelV2: item["licenseModel"],
+    lifecycleDetails: item["lifecycleDetails"],
+    lifecycleState: item["lifecycleState"],
+    listenerPort: item["listenerPort"],
+    memorySizeInGbs: item["memorySizeInGbs"],
+    nodeCount: item["nodeCount"],
+    scanDnsName: item["scanDnsName"],
+    scanIps: !item["scanIps"]
+      ? item["scanIps"]
+      : item["scanIps"].map((p: any) => {
+          return p;
+        }),
+    shape: item["shape"],
+    sshPublicKeys: item["sshPublicKeys"].map((p: any) => {
+      return p;
+    }),
+    storageVolumePerformanceMode: item["storageVolumePerformanceMode"],
+    timeZone: item["timeZone"],
+    version: item["version"],
+    computeModel: item["computeModel"],
+    computeCount: item["computeCount"],
+    dataCollectionOptions: !item["dataCollectionOptions"]
+      ? item["dataCollectionOptions"]
+      : dataCollectionOptionsDeserializer(item["dataCollectionOptions"]),
+    characterSet: item["characterSet"],
+    ncharacterSet: item["ncharacterSet"],
+    databaseEdition: item["databaseEdition"],
+    adminPassword: item["adminPassword"],
+    dbVersion: item["dbVersion"],
+    pdbName: item["pdbName"],
+  };
+}
+
+/** Database edition type enum. */
+export enum KnownDbSystemDatabaseEditionType {
+  /** Standard edition */
+  StandardEdition = "StandardEdition",
+  /** Enterprise edition */
+  EnterpriseEdition = "EnterpriseEdition",
+  /** Enterprise edition high performance */
+  EnterpriseEditionHighPerformance = "EnterpriseEditionHighPerformance",
+  /** Enterprise edition extreme */
+  EnterpriseEditionExtreme = "EnterpriseEditionExtreme",
+  /** Enterprise edition developer */
+  EnterpriseEditionDeveloper = "EnterpriseEditionDeveloper",
+}
+
+/**
+ * Database edition type enum. \
+ * {@link KnownDbSystemDatabaseEditionType} can be used interchangeably with DbSystemDatabaseEditionType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **StandardEdition**: Standard edition \
+ * **EnterpriseEdition**: Enterprise edition \
+ * **EnterpriseEditionHighPerformance**: Enterprise edition high performance \
+ * **EnterpriseEditionExtreme**: Enterprise edition extreme \
+ * **EnterpriseEditionDeveloper**: Enterprise edition developer
+ */
+export type DbSystemDatabaseEditionType = string;
+
+/** DbSystem resource base model. */
+export interface DbSystemBaseProperties {
+  /** The source of the database: Use `None` for creating a new database. The default is `None`. */
+  /** The discriminator possible values: None */
+  source?: DbSystemSourceType;
+  /** dbSystem provisioning state */
+  readonly provisioningState?: AzureResourceProvisioningState;
+  /** HTTPS link to OCI resources exposed to Azure Customer via Azure Interface. */
+  readonly ociUrl?: string;
+  /** Azure Resource Anchor ID */
+  resourceAnchorId: string;
+  /** Azure Network Anchor ID */
+  networkAnchorId: string;
+  /** The cluster name for Exadata and 2-node RAC virtual machine DB systems. The cluster name must begin with an alphabetic character, and may contain hyphens (-). Underscores (_) are not permitted. The cluster name can be no longer than 11 characters and is not case sensitive. */
+  clusterName?: string;
+  /** The user-friendly name for the DB system. The name does not have to be unique. */
+  displayName?: string;
+  /** Size in GB of the initial data volume that will be created and attached to a virtual machine DB system. You can scale up storage after provisioning, as needed. Note that the total storage size attached will be more than the amount you specify to allow for REDO/RECO space and software volume. */
+  initialDataStorageSizeInGb?: number;
+  /** The data storage size, in gigabytes, that is currently available to the DB system. Applies only for virtual machine DB systems. */
+  readonly dataStorageSizeInGbs?: number;
+  /** The DB system options. */
+  dbSystemOptions?: DbSystemOptions;
+  /** The type of redundancy configured for the DB system. NORMAL is 2-way redundancy. HIGH is 3-way redundancy. */
+  diskRedundancy?: DiskRedundancyType;
+  /** The domain name for the DB system. */
+  domainV2?: string;
+  /** The OCID of a grid infrastructure software image. This is a database software image of the type GRID_IMAGE. */
+  readonly gridImageOcid?: string;
+  /** The hostname for the DB system. */
+  hostname: string;
+  /** The OCID of the DB system. */
+  readonly ocid?: string;
+  /** The Oracle license model that applies to all the databases on the DB system. The default is LicenseIncluded. */
+  licenseModelV2?: LicenseModel;
+  /** Additional information about the current lifecycle state. */
+  readonly lifecycleDetails?: string;
+  /** The current state of the DB system. */
+  readonly lifecycleState?: DbSystemLifecycleState;
+  /** The port number configured for the listener on the DB system. */
+  readonly listenerPort?: number;
+  /** Memory allocated to the DB system, in gigabytes. */
+  readonly memorySizeInGbs?: number;
+  /** The number of nodes in the DB system. For RAC DB systems, the value is greater than 1. */
+  nodeCount?: number;
+  /** The FQDN of the DNS record for the SCAN IP addresses that are associated with the DB system. */
+  readonly scanDnsName?: string;
+  /** The list of Single Client Access Name (SCAN) IP addresses associated with the DB system. SCAN IP addresses are typically used for load balancing and are not assigned to any interface. Oracle Clusterware directs the requests to the appropriate nodes in the cluster. Note: For a single-node DB system, this list is empty. */
+  readonly scanIps?: string[];
+  /** The shape of the DB system. The shape determines resources to allocate to the DB system. For virtual machine shapes, the number of CPU cores and memory. For bare metal and Exadata shapes, the number of CPU cores, storage, and memory. */
+  shape: string;
+  /** The public key portion of one or more key pairs used for SSH access to the DB system. */
+  sshPublicKeys: string[];
+  /** The block storage volume performance level. Valid values are Balanced and HighPerformance. See [Block Volume Performance](/Content/Block/Concepts/blockvolumeperformance.htm) for more information. */
+  storageVolumePerformanceMode?: StorageVolumePerformanceMode;
+  /** The time zone of the DB system, e.g., UTC, to set the timeZone as UTC. */
+  timeZone?: string;
+  /** The Oracle Database version of the DB system. */
+  readonly version?: string;
+  /** The compute model for Base Database Service. This is required if using the `computeCount` parameter. If using `cpuCoreCount` then it is an error to specify `computeModel` to a non-null value. The ECPU compute model is the recommended model, and the OCPU compute model is legacy. */
+  computeModel?: ComputeModel;
+  /** The number of compute servers for the DB system. */
+  computeCount?: number;
+  /** Indicates user preferences for the various diagnostic collection options for the Base DB. */
+  dataCollectionOptions?: DataCollectionOptions;
+  /** The character set for the DB system. The default is AL32UTF8 */
+  characterSet?: string;
+  /** The national character set for the DB system. The default is AL16UTF16 */
+  ncharacterSet?: string;
+}
+
+export function dbSystemBasePropertiesSerializer(item: DbSystemBaseProperties): any {
+  return {
+    source: item["source"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    clusterName: item["clusterName"],
+    displayName: item["displayName"],
+    initialDataStorageSizeInGb: item["initialDataStorageSizeInGb"],
+    dbSystemOptions: !item["dbSystemOptions"]
+      ? item["dbSystemOptions"]
+      : dbSystemOptionsSerializer(item["dbSystemOptions"]),
+    diskRedundancy: item["diskRedundancy"],
+    domain: item["domainV2"],
+    hostname: item["hostname"],
+    licenseModel: item["licenseModelV2"],
+    nodeCount: item["nodeCount"],
+    shape: item["shape"],
+    sshPublicKeys: item["sshPublicKeys"].map((p: any) => {
+      return p;
+    }),
+    storageVolumePerformanceMode: item["storageVolumePerformanceMode"],
+    timeZone: item["timeZone"],
+    computeModel: item["computeModel"],
+    computeCount: item["computeCount"],
+    dataCollectionOptions: !item["dataCollectionOptions"]
+      ? item["dataCollectionOptions"]
+      : dataCollectionOptionsSerializer(item["dataCollectionOptions"]),
+    characterSet: item["characterSet"],
+    ncharacterSet: item["ncharacterSet"],
+  };
+}
+
+export function dbSystemBasePropertiesDeserializer(item: any): DbSystemBaseProperties {
+  return {
+    source: item["source"],
+    provisioningState: item["provisioningState"],
+    ociUrl: item["ociUrl"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    clusterName: item["clusterName"],
+    displayName: item["displayName"],
+    initialDataStorageSizeInGb: item["initialDataStorageSizeInGb"],
+    dataStorageSizeInGbs: item["dataStorageSizeInGbs"],
+    dbSystemOptions: !item["dbSystemOptions"]
+      ? item["dbSystemOptions"]
+      : dbSystemOptionsDeserializer(item["dbSystemOptions"]),
+    diskRedundancy: item["diskRedundancy"],
+    domainV2: item["domain"],
+    gridImageOcid: item["gridImageOcid"],
+    hostname: item["hostname"],
+    ocid: item["ocid"],
+    licenseModelV2: item["licenseModel"],
+    lifecycleDetails: item["lifecycleDetails"],
+    lifecycleState: item["lifecycleState"],
+    listenerPort: item["listenerPort"],
+    memorySizeInGbs: item["memorySizeInGbs"],
+    nodeCount: item["nodeCount"],
+    scanDnsName: item["scanDnsName"],
+    scanIps: !item["scanIps"]
+      ? item["scanIps"]
+      : item["scanIps"].map((p: any) => {
+          return p;
+        }),
+    shape: item["shape"],
+    sshPublicKeys: item["sshPublicKeys"].map((p: any) => {
+      return p;
+    }),
+    storageVolumePerformanceMode: item["storageVolumePerformanceMode"],
+    timeZone: item["timeZone"],
+    version: item["version"],
+    computeModel: item["computeModel"],
+    computeCount: item["computeCount"],
+    dataCollectionOptions: !item["dataCollectionOptions"]
+      ? item["dataCollectionOptions"]
+      : dataCollectionOptionsDeserializer(item["dataCollectionOptions"]),
+    characterSet: item["characterSet"],
+    ncharacterSet: item["ncharacterSet"],
+  };
+}
+
+/** Alias for DbSystemBasePropertiesUnion */
+export type DbSystemBasePropertiesUnion = DbSystemProperties | DbSystemBaseProperties;
+
+export function dbSystemBasePropertiesUnionSerializer(item: DbSystemBasePropertiesUnion): any {
+  switch (item.source) {
+    case "None":
+      return dbSystemPropertiesSerializer(item as DbSystemProperties);
+
+    default:
+      return dbSystemBasePropertiesSerializer(item);
+  }
+}
+
+export function dbSystemBasePropertiesUnionDeserializer(item: any): DbSystemBasePropertiesUnion {
+  switch (item["source"]) {
+    case "None":
+      return dbSystemPropertiesDeserializer(item as DbSystemProperties);
+
+    default:
+      return dbSystemBasePropertiesDeserializer(item);
+  }
+}
+
+/** The DbSystem source type of the database. */
+export enum KnownDbSystemSourceType {
+  /** for creating a new database. */
+  None = "None",
+}
+
+/**
+ * The DbSystem source type of the database. \
+ * {@link KnownDbSystemSourceType} can be used interchangeably with DbSystemSourceType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **None**: for creating a new database.
+ */
+export type DbSystemSourceType = string;
+
+/** DbSystemOptions resource properties. */
+export interface DbSystemOptions {
+  /** The storage option used in DB system. ASM - Automatic storage management, LVM - Logical Volume management. */
+  storageManagement?: StorageManagementType;
+}
+
+export function dbSystemOptionsSerializer(item: DbSystemOptions): any {
+  return { storageManagement: item["storageManagement"] };
+}
+
+export function dbSystemOptionsDeserializer(item: any): DbSystemOptions {
+  return {
+    storageManagement: item["storageManagement"],
+  };
+}
+
+/** Storage Management type enum. */
+export enum KnownStorageManagementType {
+  /** Logical Volume management */
+  LVM = "LVM",
+}
+
+/**
+ * Storage Management type enum. \
+ * {@link KnownStorageManagementType} can be used interchangeably with StorageManagementType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **LVM**: Logical Volume management
+ */
+export type StorageManagementType = string;
+
+/** Disk redundancy type enum. */
+export enum KnownDiskRedundancyType {
+  /** 3-way redundancy. */
+  High = "High",
+  /** 2-way redundancy. */
+  Normal = "Normal",
+}
+
+/**
+ * Disk redundancy type enum. \
+ * {@link KnownDiskRedundancyType} can be used interchangeably with DiskRedundancyType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **High**: 3-way redundancy. \
+ * **Normal**: 2-way redundancy.
+ */
+export type DiskRedundancyType = string;
+
+/** DB System lifecycle state enum */
+export enum KnownDbSystemLifecycleState {
+  /** Indicates that resource in Provisioning state */
+  Provisioning = "Provisioning",
+  /** Indicates that resource in Available state */
+  Available = "Available",
+  /** Indicates that resource in Updating state */
+  Updating = "Updating",
+  /** Indicates that resource in Terminating state */
+  Terminating = "Terminating",
+  /** Indicates that resource in Terminated state */
+  Terminated = "Terminated",
+  /** Indicates that resource in Failed state */
+  Failed = "Failed",
+  /** Indicates that resource is Migrated state */
+  Migrated = "Migrated",
+  /** Indicates that resource maintenance in progress state */
+  MaintenanceInProgress = "MaintenanceInProgress",
+  /** Indicates that resource needs attention state */
+  NeedsAttention = "NeedsAttention",
+  /** Indicates that resource in Upgrading state */
+  Upgrading = "Upgrading",
+}
+
+/**
+ * DB System lifecycle state enum \
+ * {@link KnownDbSystemLifecycleState} can be used interchangeably with DbSystemLifecycleState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Provisioning**: Indicates that resource in Provisioning state \
+ * **Available**: Indicates that resource in Available state \
+ * **Updating**: Indicates that resource in Updating state \
+ * **Terminating**: Indicates that resource in Terminating state \
+ * **Terminated**: Indicates that resource in Terminated state \
+ * **Failed**: Indicates that resource in Failed state \
+ * **Migrated**: Indicates that resource is Migrated state \
+ * **MaintenanceInProgress**: Indicates that resource maintenance in progress state \
+ * **NeedsAttention**: Indicates that resource needs attention state \
+ * **Upgrading**: Indicates that resource in Upgrading state
+ */
+export type DbSystemLifecycleState = string;
+
+/** Storage volume performance mode. */
+export enum KnownStorageVolumePerformanceMode {
+  /** With this option, you are purchasing 10 VPUs per GB/month. For more information, including specific throughput and IOPS performance numbers for various volume sizes. */
+  Balanced = "Balanced",
+  /** With this option, you are purchasing 20 VPUs per GB/month. For more information, including specific throughput and IOPS performance numbers for various volume sizes. */
+  HighPerformance = "HighPerformance",
+}
+
+/**
+ * Storage volume performance mode. \
+ * {@link KnownStorageVolumePerformanceMode} can be used interchangeably with StorageVolumePerformanceMode,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Balanced**: With this option, you are purchasing 10 VPUs per GB\/month. For more information, including specific throughput and IOPS performance numbers for various volume sizes. \
+ * **HighPerformance**: With this option, you are purchasing 20 VPUs per GB\/month. For more information, including specific throughput and IOPS performance numbers for various volume sizes.
+ */
+export type StorageVolumePerformanceMode = string;
+
+/** The type used for update operations of the DbSystem. */
+export interface DbSystemUpdate {
+  /** The availability zones. */
+  zones?: string[];
+  /** Resource tags. */
+  tags?: Record<string, string>;
+  /** The resource-specific properties for this resource. */
+  properties?: DbSystemUpdateProperties;
+}
+
+export function dbSystemUpdateSerializer(item: DbSystemUpdate): any {
+  return {
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+    tags: item["tags"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : dbSystemUpdatePropertiesSerializer(item["properties"]),
+  };
+}
+
+/** The updatable properties of the DbSystem. */
+export interface DbSystemUpdateProperties {
+  /** The source of the database for creating a new database. */
+  source?: "None";
+}
+
+export function dbSystemUpdatePropertiesSerializer(item: DbSystemUpdateProperties): any {
+  return { source: item["source"] };
+}
+
+/** Oracle Database DbVersion resource definition */
+export interface DbVersion extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: DbVersionProperties;
+}
+
+export function dbVersionDeserializer(item: any): DbVersion {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : dbVersionPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** DbVersion resource model */
+export interface DbVersionProperties {
+  /** A valid Oracle Database version. */
+  version: string;
+  /** True if this version of the Oracle Database software is the latest version for a release. */
+  isLatestForMajorVersion?: boolean;
+  /** True if this version of the Oracle Database software is the preview version. */
+  isPreviewDbVersion?: boolean;
+  /** True if this version of the Oracle Database software is supported for Upgrade. */
+  isUpgradeSupported?: boolean;
+  /** True if this version of the Oracle Database software supports pluggable databases. */
+  supportsPdb?: boolean;
+}
+
+export function dbVersionPropertiesDeserializer(item: any): DbVersionProperties {
+  return {
+    version: item["version"],
+    isLatestForMajorVersion: item["isLatestForMajorVersion"],
+    isPreviewDbVersion: item["isPreviewDbVersion"],
+    isUpgradeSupported: item["isUpgradeSupported"],
+    supportsPdb: item["supportsPdb"],
+  };
+}
+
+/** The response of a DbVersion list operation. */
+export interface _DbVersionListResult {
+  /** The DbVersion items on this page */
+  value: DbVersion[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _dbVersionListResultDeserializer(item: any): _DbVersionListResult {
+  return {
+    value: dbVersionArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function dbVersionArrayDeserializer(result: Array<DbVersion>): any[] {
+  return result.map((item) => {
+    return dbVersionDeserializer(item);
+  });
+}
+
+/** DatabaseEdition resource definition */
+export interface DatabaseEdition extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: DatabaseEditionProperties;
+}
+
+export function databaseEditionDeserializer(item: any): DatabaseEdition {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : databaseEditionPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** DatabaseEdition resource model */
+export interface DatabaseEditionProperties {
+  /** The Oracle database edition. */
+  databaseEdition: DbSystemDatabaseEditionType;
+}
+
+export function databaseEditionPropertiesDeserializer(item: any): DatabaseEditionProperties {
+  return {
+    databaseEdition: item["databaseEdition"],
+  };
+}
+
+/** The response of a DatabaseEdition list operation. */
+export interface _DatabaseEditionListResult {
+  /** The DatabaseEdition items on this page */
+  value: DatabaseEdition[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _databaseEditionListResultDeserializer(item: any): _DatabaseEditionListResult {
+  return {
+    value: databaseEditionArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function databaseEditionArrayDeserializer(result: Array<DatabaseEdition>): any[] {
+  return result.map((item) => {
+    return databaseEditionDeserializer(item);
+  });
+}
+
+/** DatabaseSystemShape resource definition */
+export interface DatabaseSystemShape extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: DatabaseSystemShapeProperties;
+}
+
+export function databaseSystemShapeDeserializer(item: any): DatabaseSystemShape {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : databaseSystemShapePropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** DatabaseSystemShape resource model */
+export interface DatabaseSystemShapeProperties {
+  /** The family of the shape used for the DB system. */
+  shapeFamily?: string;
+  /** The shape used for the DB system. */
+  shapeName: string;
+  /** The maximum number of CPU cores that can be enabled on the DB system for this shape. */
+  availableCoreCount: number;
+  /** The minimum number of CPU cores that can be enabled on the DB system for this shape. */
+  minimumCoreCount?: number;
+  /** The runtime minimum number of CPU cores that can be enabled on the DB system for this shape. */
+  runtimeMinimumCoreCount?: number;
+  /** The discrete number by which the CPU core count for this shape can be increased or decreased. */
+  coreCountIncrement?: number;
+  /** The minimum number of Exadata storage servers available for the Exadata infrastructure. */
+  minStorageCount?: number;
+  /** The maximum number of Exadata storage servers available for the Exadata infrastructure. */
+  maxStorageCount?: number;
+  /** The maximum data storage available per storage server for this shape. Only applicable to ExaCC Elastic shapes. */
+  availableDataStoragePerServerInTbs?: number;
+  /** The maximum memory available per database node for this shape. Only applicable to ExaCC Elastic shapes. */
+  availableMemoryPerNodeInGbs?: number;
+  /** The maximum Db Node storage available per database node for this shape. Only applicable to ExaCC Elastic shapes. */
+  availableDbNodePerNodeInGbs?: number;
+  /** The minimum number of CPU cores that can be enabled per node for this shape. */
+  minCoreCountPerNode?: number;
+  /** The maximum memory that can be enabled for this shape. */
+  availableMemoryInGbs?: number;
+  /** The minimum memory that need be allocated per node for this shape. */
+  minMemoryPerNodeInGbs?: number;
+  /** The maximum Db Node storage that can be enabled for this shape. */
+  availableDbNodeStorageInGbs?: number;
+  /** The minimum Db Node storage that need be allocated per node for this shape. */
+  minDbNodeStoragePerNodeInGbs?: number;
+  /** The maximum DATA storage that can be enabled for this shape. */
+  availableDataStorageInTbs?: number;
+  /** The minimum data storage that need be allocated for this shape. */
+  minDataStorageInTbs?: number;
+  /** The minimum number of database nodes available for this shape. */
+  minimumNodeCount?: number;
+  /** The maximum number of database nodes available for this shape. */
+  maximumNodeCount?: number;
+  /** The maximum number of CPU cores per database node that can be enabled for this shape. Only applicable to the flex Exadata shape and ExaCC Elastic shapes. */
+  availableCoreCountPerNode?: number;
+  /** The compute model of the DB system for this shape */
+  computeModel?: ComputeModel;
+  /** Indicates if the shape supports database and storage server types */
+  areServerTypesSupported?: boolean;
+  /** The display name of the shape used for the DB system */
+  displayName?: string;
+  /** The shapeAttributes of the DB system shape.. */
+  shapeAttributes?: string[];
+}
+
+export function databaseSystemShapePropertiesDeserializer(
+  item: any,
+): DatabaseSystemShapeProperties {
+  return {
+    shapeFamily: item["shapeFamily"],
+    shapeName: item["shapeName"],
+    availableCoreCount: item["availableCoreCount"],
+    minimumCoreCount: item["minimumCoreCount"],
+    runtimeMinimumCoreCount: item["runtimeMinimumCoreCount"],
+    coreCountIncrement: item["coreCountIncrement"],
+    minStorageCount: item["minStorageCount"],
+    maxStorageCount: item["maxStorageCount"],
+    availableDataStoragePerServerInTbs: item["availableDataStoragePerServerInTbs"],
+    availableMemoryPerNodeInGbs: item["availableMemoryPerNodeInGbs"],
+    availableDbNodePerNodeInGbs: item["availableDbNodePerNodeInGbs"],
+    minCoreCountPerNode: item["minCoreCountPerNode"],
+    availableMemoryInGbs: item["availableMemoryInGbs"],
+    minMemoryPerNodeInGbs: item["minMemoryPerNodeInGbs"],
+    availableDbNodeStorageInGbs: item["availableDbNodeStorageInGbs"],
+    minDbNodeStoragePerNodeInGbs: item["minDbNodeStoragePerNodeInGbs"],
+    availableDataStorageInTbs: item["availableDataStorageInTbs"],
+    minDataStorageInTbs: item["minDataStorageInTbs"],
+    minimumNodeCount: item["minimumNodeCount"],
+    maximumNodeCount: item["maximumNodeCount"],
+    availableCoreCountPerNode: item["availableCoreCountPerNode"],
+    computeModel: item["computeModel"],
+    areServerTypesSupported: item["areServerTypesSupported"],
+    displayName: item["displayName"],
+    shapeAttributes: !item["shapeAttributes"]
+      ? item["shapeAttributes"]
+      : item["shapeAttributes"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** The response of a DatabaseSystemShape list operation. */
+export interface _DatabaseSystemShapeListResult {
+  /** The DatabaseSystemShape items on this page */
+  value: DatabaseSystemShape[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _databaseSystemShapeListResultDeserializer(
+  item: any,
+): _DatabaseSystemShapeListResult {
+  return {
+    value: databaseSystemShapeArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function databaseSystemShapeArrayDeserializer(result: Array<DatabaseSystemShape>): any[] {
+  return result.map((item) => {
+    return databaseSystemShapeDeserializer(item);
+  });
+}
+
+/** The response of a GoldenGateConnection list operation. */
+export interface _GoldenGateConnectionListResult {
+  /** The GoldenGateConnection items on this page */
+  value: GoldenGateConnection[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _goldenGateConnectionListResultDeserializer(
+  item: any,
+): _GoldenGateConnectionListResult {
+  return {
+    value: goldenGateConnectionArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function goldenGateConnectionArraySerializer(result: Array<GoldenGateConnection>): any[] {
+  return result.map((item) => {
+    return goldenGateConnectionSerializer(item);
+  });
+}
+
+export function goldenGateConnectionArrayDeserializer(result: Array<GoldenGateConnection>): any[] {
+  return result.map((item) => {
+    return goldenGateConnectionDeserializer(item);
+  });
+}
+
+/** GoldenGate Connection resource model. */
+export interface GoldenGateConnection extends TrackedResource {
+  /** The resource-specific properties for this resource. */
+  properties?: ConnectionBasePropertiesUnion;
+  /** The availability zones. */
+  zones?: string[];
+}
+
+export function goldenGateConnectionSerializer(item: GoldenGateConnection): any {
+  return {
+    tags: item["tags"],
+    location: item["location"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : connectionBasePropertiesUnionSerializer(item["properties"]),
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function goldenGateConnectionDeserializer(item: any): GoldenGateConnection {
+  return {
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
+    location: item["location"],
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : connectionBasePropertiesUnionDeserializer(item["properties"]),
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** GoldenGate Connection base resource model. */
+export interface ConnectionBaseProperties {
+  /** The connection type to be created. */
+  /** The discriminator possible values: KAFKA, MICROSOFT_FABRIC, ORACLE */
+  connectionType: ConnectionType;
+  /** The connection display name. */
+  displayName: string;
+  /** The corresponding resource anchor Azure ID. */
+  resourceAnchorId: string;
+  /** The corresponding network anchor Azure ID. */
+  networkAnchorId: string;
+  /** The OCID of the compartment being referenced. */
+  readonly compartmentId?: string;
+  /** The OCID of the connection being referenced. */
+  readonly ocid?: string;
+  /** Controls the network traffic direction to the target. */
+  routingMethod?: RoutingMethod;
+  /** The customer's vault OCID. */
+  vaultId?: string;
+  /** The customer's master key OCID. */
+  keyId?: string;
+  /** Indicates whether secret OCIDs are used for credential fields. */
+  doesUseSecretIds?: boolean;
+  /** Connection provisioning state. */
+  readonly provisioningState?: AzureResourceProvisioningState;
+  /** The connection lifecycle state. */
+  readonly lifecycleState?: ConnectionLifecycleState;
+  /** The description of lifecycle state in detail. */
+  readonly lifecycleDetails?: string;
+  /** The date time the resource was created in OCI. */
+  readonly timeCreated?: string;
+  /** The date time the resource was last updated in OCI. */
+  readonly timeUpdated?: string;
+}
+
+export function connectionBasePropertiesSerializer(item: ConnectionBaseProperties): any {
+  return {
+    connectionType: item["connectionType"],
+    displayName: item["displayName"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    routingMethod: item["routingMethod"],
+    vaultId: item["vaultId"],
+    keyId: item["keyId"],
+    doesUseSecretIds: item["doesUseSecretIds"],
+  };
+}
+
+export function connectionBasePropertiesDeserializer(item: any): ConnectionBaseProperties {
+  return {
+    connectionType: item["connectionType"],
+    displayName: item["displayName"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    compartmentId: item["compartmentId"],
+    ocid: item["ocid"],
+    routingMethod: item["routingMethod"],
+    vaultId: item["vaultId"],
+    keyId: item["keyId"],
+    doesUseSecretIds: item["doesUseSecretIds"],
+    provisioningState: item["provisioningState"],
+    lifecycleState: item["lifecycleState"],
+    lifecycleDetails: item["lifecycleDetails"],
+    timeCreated: item["timeCreated"],
+    timeUpdated: item["timeUpdated"],
+  };
+}
+
+/** Alias for ConnectionBasePropertiesUnion */
+export type ConnectionBasePropertiesUnion =
+  | KafkaConnectionDetails
+  | MicrosoftFabricConnectionDetails
+  | OracleConnectionDetails
+  | ConnectionBaseProperties;
+
+export function connectionBasePropertiesUnionSerializer(item: ConnectionBasePropertiesUnion): any {
+  switch (item.connectionType) {
+    case "KAFKA":
+      return kafkaConnectionDetailsSerializer(item as KafkaConnectionDetails);
+
+    case "MICROSOFT_FABRIC":
+      return microsoftFabricConnectionDetailsSerializer(item as MicrosoftFabricConnectionDetails);
+
+    case "ORACLE":
+      return oracleConnectionDetailsSerializer(item as OracleConnectionDetails);
+
+    default:
+      return connectionBasePropertiesSerializer(item);
+  }
+}
+
+export function connectionBasePropertiesUnionDeserializer(
+  item: any,
+): ConnectionBasePropertiesUnion {
+  switch (item["connectionType"]) {
+    case "KAFKA":
+      return kafkaConnectionDetailsDeserializer(item as KafkaConnectionDetails);
+
+    case "MICROSOFT_FABRIC":
+      return microsoftFabricConnectionDetailsDeserializer(item as MicrosoftFabricConnectionDetails);
+
+    case "ORACLE":
+      return oracleConnectionDetailsDeserializer(item as OracleConnectionDetails);
+
+    default:
+      return connectionBasePropertiesDeserializer(item);
+  }
+}
+
+/** Known values for connection type. */
+export enum KnownConnectionType {
+  /** A GoldenGate Connection */
+  GoldenGate = "GOLDENGATE",
+  /** A Kafka Connection */
+  Kafka = "KAFKA",
+  /** A Kafka (e.g. Confluent) Schema Registry Connection */
+  KafkaSchemaRegistry = "KAFKA_SCHEMA_REGISTRY",
+  /** A MySQL Connection */
+  MySQL = "MYSQL",
+  /** A Java Message Service Connection */
+  JavaMessageService = "JAVA_MESSAGE_SERVICE",
+  /** A Microsoft SQL Server Connection */
+  MicrosoftSqlServer = "MICROSOFT_SQLSERVER",
+  /** An OCI Object Storage Connection */
+  OciObjectStorage = "OCI_OBJECT_STORAGE",
+  /** An Oracle Database Connection */
+  Oracle = "ORACLE",
+  /** An Azure Data Lake Storage Connection */
+  AzureDataLakeStorage = "AZURE_DATA_LAKE_STORAGE",
+  /** A PostgreSQL Database Connection */
+  PostgreSql = "POSTGRESQL",
+  /** An Azure Synapse Analytics Connection */
+  AzureSynapseAnalytics = "AZURE_SYNAPSE_ANALYTICS",
+  /** A Snowflake Connection */
+  Snowflake = "SNOWFLAKE",
+  /** An Amazon S3 Connection */
+  AmazonS3 = "AMAZON_S3",
+  /** A Hadoop Distributed File System Connection */
+  Hdfs = "HDFS",
+  /** An Oracle NoSQL Connection */
+  OracleNoSQL = "ORACLE_NOSQL",
+  /** A MongoDB Connection */
+  MongoDbConnection = "MONGODB",
+  /** An Amazon Kinesis Connection */
+  AmazonKinesis = "AMAZON_KINESIS",
+  /** An Amazon Redshift Connection */
+  AmazonRedshift = "AMAZON_REDSHIFT",
+  /** A DB2 Connection */
+  Db2Connection = "DB2",
+  /** A Redis Database Connection */
+  Redis = "REDIS",
+  /** An Elasticsearch Connection */
+  Elasticsearch = "ELASTICSEARCH",
+  /** A Generic Connection */
+  Generic = "GENERIC",
+  /** A Google Cloud Storage Connection */
+  GoogleCloudStorage = "GOOGLE_CLOUD_STORAGE",
+  /** A Google BigQuery Connection */
+  GoogleBigQuery = "GOOGLE_BIGQUERY",
+  /** A Databricks Connection */
+  Databricks = "DATABRICKS",
+  /** A Google PubSub Connection */
+  GooglePubSub = "GOOGLE_PUBSUB",
+  /** A Microsoft Fabric Connection */
+  MicrosoftFabric = "MICROSOFT_FABRIC",
+  /** An Iceberg Connection */
+  Iceberg = "ICEBERG",
+}
+
+/**
+ * Known values for connection type. \
+ * {@link KnownConnectionType} can be used interchangeably with ConnectionType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **GOLDENGATE**: A GoldenGate Connection \
+ * **KAFKA**: A Kafka Connection \
+ * **KAFKA_SCHEMA_REGISTRY**: A Kafka (e.g. Confluent) Schema Registry Connection \
+ * **MYSQL**: A MySQL Connection \
+ * **JAVA_MESSAGE_SERVICE**: A Java Message Service Connection \
+ * **MICROSOFT_SQLSERVER**: A Microsoft SQL Server Connection \
+ * **OCI_OBJECT_STORAGE**: An OCI Object Storage Connection \
+ * **ORACLE**: An Oracle Database Connection \
+ * **AZURE_DATA_LAKE_STORAGE**: An Azure Data Lake Storage Connection \
+ * **POSTGRESQL**: A PostgreSQL Database Connection \
+ * **AZURE_SYNAPSE_ANALYTICS**: An Azure Synapse Analytics Connection \
+ * **SNOWFLAKE**: A Snowflake Connection \
+ * **AMAZON_S3**: An Amazon S3 Connection \
+ * **HDFS**: A Hadoop Distributed File System Connection \
+ * **ORACLE_NOSQL**: An Oracle NoSQL Connection \
+ * **MONGODB**: A MongoDB Connection \
+ * **AMAZON_KINESIS**: An Amazon Kinesis Connection \
+ * **AMAZON_REDSHIFT**: An Amazon Redshift Connection \
+ * **DB2**: A DB2 Connection \
+ * **REDIS**: A Redis Database Connection \
+ * **ELASTICSEARCH**: An Elasticsearch Connection \
+ * **GENERIC**: A Generic Connection \
+ * **GOOGLE_CLOUD_STORAGE**: A Google Cloud Storage Connection \
+ * **GOOGLE_BIGQUERY**: A Google BigQuery Connection \
+ * **DATABRICKS**: A Databricks Connection \
+ * **GOOGLE_PUBSUB**: A Google PubSub Connection \
+ * **MICROSOFT_FABRIC**: A Microsoft Fabric Connection \
+ * **ICEBERG**: An Iceberg Connection
+ */
+export type ConnectionType = string;
+
+/** Allowed network traffic routing method. */
+export enum KnownRoutingMethod {
+  /** Indicates that traffic flows through the GoldenGate service network to public hosts. */
+  SharedServiceEndpoint = "SHARED_SERVICE_ENDPOINT",
+  /** Indicates that traffic flows from the assigned deployment's private endpoint through the deployment's subnet. */
+  SharedDeploymentEndpoint = "SHARED_DEPLOYMENT_ENDPOINT",
+  /** Indicates that a dedicated private endpoint is created in the target VCN subnet for the connection. */
+  DedicatedEndpoint = "DEDICATED_ENDPOINT",
+}
+
+/**
+ * Allowed network traffic routing method. \
+ * {@link KnownRoutingMethod} can be used interchangeably with RoutingMethod,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **SHARED_SERVICE_ENDPOINT**: Indicates that traffic flows through the GoldenGate service network to public hosts. \
+ * **SHARED_DEPLOYMENT_ENDPOINT**: Indicates that traffic flows from the assigned deployment's private endpoint through the deployment's subnet. \
+ * **DEDICATED_ENDPOINT**: Indicates that a dedicated private endpoint is created in the target VCN subnet for the connection.
+ */
+export type RoutingMethod = string;
+
+/** Possible lifecycle states for connection. */
+export enum KnownConnectionLifecycleState {
+  /** Indicates that the resource is in creating state. */
+  Creating = "CREATING",
+  /** Indicates that the resource is in updating state. */
+  Updating = "UPDATING",
+  /** Indicates that the resource is in active state. */
+  Active = "ACTIVE",
+  /** Indicates that the resource is in deleting state. */
+  Deleting = "DELETING",
+  /** Indicates that the resource is in deleted state. */
+  Deleted = "DELETED",
+  /** Indicates that the resource is in failed state. */
+  Failed = "FAILED",
+}
+
+/**
+ * Possible lifecycle states for connection. \
+ * {@link KnownConnectionLifecycleState} can be used interchangeably with ConnectionLifecycleState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **CREATING**: Indicates that the resource is in creating state. \
+ * **UPDATING**: Indicates that the resource is in updating state. \
+ * **ACTIVE**: Indicates that the resource is in active state. \
+ * **DELETING**: Indicates that the resource is in deleting state. \
+ * **DELETED**: Indicates that the resource is in deleted state. \
+ * **FAILED**: Indicates that the resource is in failed state.
+ */
+export type ConnectionLifecycleState = string;
+
+/** The metadata of a Kafka Connection. */
+export interface KafkaConnectionDetails extends ConnectionBaseProperties {
+  connectionType: "KAFKA";
+  /** The Kafka technology type. */
+  technologyType: KafkaConnectionTechnologyType;
+  /** The list of KafkaBootstrapServer objects specified by host/port. */
+  bootstrapServers?: KafkaBootstrapServer[];
+  /** The Kafka security protocol used to connect to the broker. */
+  securityProtocol?: string;
+  /** The username used to authenticate to Kafka. */
+  username?: string;
+  /** The OCID of the Secret where the password is stored. */
+  passwordSecretId?: string;
+  /** The OCID of the Secret where the truststore is stored. */
+  trustStoreSecretId?: string;
+  /** The OCID of the Secret where the truststore password is stored. */
+  trustStorePasswordSecretId?: string;
+  /** The OCID of the Secret where the keystore is stored. */
+  keyStoreSecretId?: string;
+  /** The OCID of the Secret where the keystore password is stored. */
+  keyStorePasswordSecretId?: string;
+  /** The OCID of the Secret where the SSL key password is stored. */
+  sslKeyPasswordSecretId?: string;
+  /** The additional consumer properties in string format. */
+  consumerProperties?: string;
+  /** The additional producer properties in string format. */
+  producerProperties?: string;
+  /** The OCID of the stream pool being referenced. */
+  streamPoolId?: string;
+  /** The OCID of the Kafka cluster being referenced. */
+  clusterId?: string;
+  /** Indicates if resource principal should be used for authentication. */
+  shouldUseResourcePrincipal?: boolean;
+}
+
+export function kafkaConnectionDetailsSerializer(item: KafkaConnectionDetails): any {
+  return {
+    connectionType: item["connectionType"],
+    displayName: item["displayName"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    routingMethod: item["routingMethod"],
+    vaultId: item["vaultId"],
+    keyId: item["keyId"],
+    doesUseSecretIds: item["doesUseSecretIds"],
+    technologyType: item["technologyType"],
+    bootstrapServers: !item["bootstrapServers"]
+      ? item["bootstrapServers"]
+      : kafkaBootstrapServerArraySerializer(item["bootstrapServers"]),
+    securityProtocol: item["securityProtocol"],
+    username: item["username"],
+    passwordSecretId: item["passwordSecretId"],
+    trustStoreSecretId: item["trustStoreSecretId"],
+    trustStorePasswordSecretId: item["trustStorePasswordSecretId"],
+    keyStoreSecretId: item["keyStoreSecretId"],
+    keyStorePasswordSecretId: item["keyStorePasswordSecretId"],
+    sslKeyPasswordSecretId: item["sslKeyPasswordSecretId"],
+    consumerProperties: item["consumerProperties"],
+    producerProperties: item["producerProperties"],
+    streamPoolId: item["streamPoolId"],
+    clusterId: item["clusterId"],
+    shouldUseResourcePrincipal: item["shouldUseResourcePrincipal"],
+  };
+}
+
+export function kafkaConnectionDetailsDeserializer(item: any): KafkaConnectionDetails {
+  return {
+    connectionType: item["connectionType"],
+    displayName: item["displayName"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    compartmentId: item["compartmentId"],
+    ocid: item["ocid"],
+    routingMethod: item["routingMethod"],
+    vaultId: item["vaultId"],
+    keyId: item["keyId"],
+    doesUseSecretIds: item["doesUseSecretIds"],
+    provisioningState: item["provisioningState"],
+    lifecycleState: item["lifecycleState"],
+    lifecycleDetails: item["lifecycleDetails"],
+    timeCreated: item["timeCreated"],
+    timeUpdated: item["timeUpdated"],
+    technologyType: item["technologyType"],
+    bootstrapServers: !item["bootstrapServers"]
+      ? item["bootstrapServers"]
+      : kafkaBootstrapServerArrayDeserializer(item["bootstrapServers"]),
+    securityProtocol: item["securityProtocol"],
+    username: item["username"],
+    passwordSecretId: item["passwordSecretId"],
+    trustStoreSecretId: item["trustStoreSecretId"],
+    trustStorePasswordSecretId: item["trustStorePasswordSecretId"],
+    keyStoreSecretId: item["keyStoreSecretId"],
+    keyStorePasswordSecretId: item["keyStorePasswordSecretId"],
+    sslKeyPasswordSecretId: item["sslKeyPasswordSecretId"],
+    consumerProperties: item["consumerProperties"],
+    producerProperties: item["producerProperties"],
+    streamPoolId: item["streamPoolId"],
+    clusterId: item["clusterId"],
+    shouldUseResourcePrincipal: item["shouldUseResourcePrincipal"],
+  };
+}
+
+/** Allowed values for Kafka technology type. */
+export enum KnownKafkaConnectionTechnologyType {
+  /** The Apache Kafka type. */
+  ApacheKafka = "APACHE_KAFKA",
+  /** The Azure Event Hubs type. */
+  AzureEventHubs = "AZURE_EVENT_HUBS",
+  /** The Confluent Kafka type. */
+  ConfluentKafka = "CONFLUENT_KAFKA",
+  /** The OCI Streaming type. */
+  OciStreaming = "OCI_STREAMING",
+}
+
+/**
+ * Allowed values for Kafka technology type. \
+ * {@link KnownKafkaConnectionTechnologyType} can be used interchangeably with KafkaConnectionTechnologyType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **APACHE_KAFKA**: The Apache Kafka type. \
+ * **AZURE_EVENT_HUBS**: The Azure Event Hubs type. \
+ * **CONFLUENT_KAFKA**: The Confluent Kafka type. \
+ * **OCI_STREAMING**: The OCI Streaming type.
+ */
+export type KafkaConnectionTechnologyType = string;
+
+export function kafkaBootstrapServerArraySerializer(result: Array<KafkaBootstrapServer>): any[] {
+  return result.map((item) => {
+    return kafkaBootstrapServerSerializer(item);
+  });
+}
+
+export function kafkaBootstrapServerArrayDeserializer(result: Array<KafkaBootstrapServer>): any[] {
+  return result.map((item) => {
+    return kafkaBootstrapServerDeserializer(item);
+  });
+}
+
+/** The Kafka bootstrap server with host name, and an optional port. */
+export interface KafkaBootstrapServer {
+  /** The name or address of a host. */
+  host: string;
+  /** The port of an endpoint usually specified for a connection. */
+  port?: number;
+}
+
+export function kafkaBootstrapServerSerializer(item: KafkaBootstrapServer): any {
+  return { host: item["host"], port: item["port"] };
+}
+
+export function kafkaBootstrapServerDeserializer(item: any): KafkaBootstrapServer {
+  return {
+    host: item["host"],
+    port: item["port"],
+  };
+}
+
+/** The metadata of a Microsoft Fabric Connection. */
+export interface MicrosoftFabricConnectionDetails extends ConnectionBaseProperties {
+  connectionType: "MICROSOFT_FABRIC";
+  /** The Microsoft Fabric technology type. */
+  technologyType: MicrosoftFabricConnectionTechnologyType;
+  /** Azure tenant ID of the application. */
+  tenantId: string;
+  /** Azure client ID of the application. */
+  clientId: string;
+  /** The OCID of the Secret where the client secret is stored. */
+  clientSecretSecretId?: string;
+  /** The Microsoft Fabric service endpoint. */
+  endpoint?: string;
+}
+
+export function microsoftFabricConnectionDetailsSerializer(
+  item: MicrosoftFabricConnectionDetails,
+): any {
+  return {
+    connectionType: item["connectionType"],
+    displayName: item["displayName"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    routingMethod: item["routingMethod"],
+    vaultId: item["vaultId"],
+    keyId: item["keyId"],
+    doesUseSecretIds: item["doesUseSecretIds"],
+    technologyType: item["technologyType"],
+    tenantId: item["tenantId"],
+    clientId: item["clientId"],
+    clientSecretSecretId: item["clientSecretSecretId"],
+    endpoint: item["endpoint"],
+  };
+}
+
+export function microsoftFabricConnectionDetailsDeserializer(
+  item: any,
+): MicrosoftFabricConnectionDetails {
+  return {
+    connectionType: item["connectionType"],
+    displayName: item["displayName"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    compartmentId: item["compartmentId"],
+    ocid: item["ocid"],
+    routingMethod: item["routingMethod"],
+    vaultId: item["vaultId"],
+    keyId: item["keyId"],
+    doesUseSecretIds: item["doesUseSecretIds"],
+    provisioningState: item["provisioningState"],
+    lifecycleState: item["lifecycleState"],
+    lifecycleDetails: item["lifecycleDetails"],
+    timeCreated: item["timeCreated"],
+    timeUpdated: item["timeUpdated"],
+    technologyType: item["technologyType"],
+    tenantId: item["tenantId"],
+    clientId: item["clientId"],
+    clientSecretSecretId: item["clientSecretSecretId"],
+    endpoint: item["endpoint"],
+  };
+}
+
+/** Allowed values for Microsoft Fabric technology type. */
+export enum KnownMicrosoftFabricConnectionTechnologyType {
+  /** The Microsoft Fabric Lakehouse type. */
+  MicrosoftFabricLakehouse = "MICROSOFT_FABRIC_LAKEHOUSE",
+  /** The Microsoft Fabric Mirror type. */
+  MicrosoftFabricMirror = "MICROSOFT_FABRIC_MIRROR",
+}
+
+/**
+ * Allowed values for Microsoft Fabric technology type. \
+ * {@link KnownMicrosoftFabricConnectionTechnologyType} can be used interchangeably with MicrosoftFabricConnectionTechnologyType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **MICROSOFT_FABRIC_LAKEHOUSE**: The Microsoft Fabric Lakehouse type. \
+ * **MICROSOFT_FABRIC_MIRROR**: The Microsoft Fabric Mirror type.
+ */
+export type MicrosoftFabricConnectionTechnologyType = string;
+
+/** The metadata of an Oracle Database Connection. */
+export interface OracleConnectionDetails extends ConnectionBaseProperties {
+  connectionType: "ORACLE";
+  /** The Oracle technology type. */
+  technologyType: OracleConnectionTechnologyType;
+  /** The mode of the database connection session to be established by the data client. */
+  sessionMode?: SessionMode;
+  /** The username that is used to connect the associated system of the given technology. */
+  username: string;
+  /** The connection string used to connect the associated database. */
+  connectionString?: string;
+  /** The authentication mode used to connect the associated database. */
+  authenticationMode?: string;
+  /** The OCID of the Secret where the password is stored. */
+  passwordSecretId?: string;
+  /** The OCID of the Secret where the wallet is stored. */
+  walletSecretId?: string;
+  /** The OCID of the associated database. */
+  databaseId?: string;
+  /** The private IP of the associated database endpoint. */
+  privateIp?: string;
+}
+
+export function oracleConnectionDetailsSerializer(item: OracleConnectionDetails): any {
+  return {
+    connectionType: item["connectionType"],
+    displayName: item["displayName"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    routingMethod: item["routingMethod"],
+    vaultId: item["vaultId"],
+    keyId: item["keyId"],
+    doesUseSecretIds: item["doesUseSecretIds"],
+    technologyType: item["technologyType"],
+    sessionMode: item["sessionMode"],
+    username: item["username"],
+    connectionString: item["connectionString"],
+    authenticationMode: item["authenticationMode"],
+    passwordSecretId: item["passwordSecretId"],
+    walletSecretId: item["walletSecretId"],
+    databaseId: item["databaseId"],
+    privateIp: item["privateIp"],
+  };
+}
+
+export function oracleConnectionDetailsDeserializer(item: any): OracleConnectionDetails {
+  return {
+    connectionType: item["connectionType"],
+    displayName: item["displayName"],
+    resourceAnchorId: item["resourceAnchorId"],
+    networkAnchorId: item["networkAnchorId"],
+    compartmentId: item["compartmentId"],
+    ocid: item["ocid"],
+    routingMethod: item["routingMethod"],
+    vaultId: item["vaultId"],
+    keyId: item["keyId"],
+    doesUseSecretIds: item["doesUseSecretIds"],
+    provisioningState: item["provisioningState"],
+    lifecycleState: item["lifecycleState"],
+    lifecycleDetails: item["lifecycleDetails"],
+    timeCreated: item["timeCreated"],
+    timeUpdated: item["timeUpdated"],
+    technologyType: item["technologyType"],
+    sessionMode: item["sessionMode"],
+    username: item["username"],
+    connectionString: item["connectionString"],
+    authenticationMode: item["authenticationMode"],
+    passwordSecretId: item["passwordSecretId"],
+    walletSecretId: item["walletSecretId"],
+    databaseId: item["databaseId"],
+    privateIp: item["privateIp"],
+  };
+}
+
+/** Allowed values for Oracle technology type. */
+export enum KnownOracleConnectionTechnologyType {
+  /** Oracle databases hosted on Amazon RDS. */
+  AmazonRdsOracle = "AMAZON_RDS_ORACLE",
+  /** OCI Autonomous Database. */
+  OciAutonomousDatabase = "OCI_AUTONOMOUS_DATABASE",
+  /** On-premise Oracle database. */
+  OracleDatabase = "ORACLE_DATABASE",
+  /** On-premise Exadata database. */
+  OracleExadata = "ORACLE_EXADATA",
+  /** Exadata database on Azure. */
+  OracleExadataDatabaseAtAzure = "ORACLE_EXADATA_DATABASE_AT_AZURE",
+  /** Exadata database on GCP. */
+  OracleExadataDatabaseAtGoogleCloud = "ORACLE_EXADATA_DATABASE_AT_GOOGLE_CLOUD",
+  /** Exadata database on AWS. */
+  OracleExadataDatabaseAtAws = "ORACLE_EXADATA_DATABASE_AT_AWS",
+  /** Autonomous database on Azure. */
+  OracleAutonomousDatabaseAtAzure = "ORACLE_AUTONOMOUS_DATABASE_AT_AZURE",
+  /** Autonomous database on GCP. */
+  OracleAutonomousDatabaseAtGoogleCloud = "ORACLE_AUTONOMOUS_DATABASE_AT_GOOGLE_CLOUD",
+  /** Autonomous database on AWS. */
+  OracleAutonomousDatabaseAtAws = "ORACLE_AUTONOMOUS_DATABASE_AT_AWS",
+}
+
+/**
+ * Allowed values for Oracle technology type. \
+ * {@link KnownOracleConnectionTechnologyType} can be used interchangeably with OracleConnectionTechnologyType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **AMAZON_RDS_ORACLE**: Oracle databases hosted on Amazon RDS. \
+ * **OCI_AUTONOMOUS_DATABASE**: OCI Autonomous Database. \
+ * **ORACLE_DATABASE**: On-premise Oracle database. \
+ * **ORACLE_EXADATA**: On-premise Exadata database. \
+ * **ORACLE_EXADATA_DATABASE_AT_AZURE**: Exadata database on Azure. \
+ * **ORACLE_EXADATA_DATABASE_AT_GOOGLE_CLOUD**: Exadata database on GCP. \
+ * **ORACLE_EXADATA_DATABASE_AT_AWS**: Exadata database on AWS. \
+ * **ORACLE_AUTONOMOUS_DATABASE_AT_AZURE**: Autonomous database on Azure. \
+ * **ORACLE_AUTONOMOUS_DATABASE_AT_GOOGLE_CLOUD**: Autonomous database on GCP. \
+ * **ORACLE_AUTONOMOUS_DATABASE_AT_AWS**: Autonomous database on AWS.
+ */
+export type OracleConnectionTechnologyType = string;
+
+/** Allowed modes for database connection session. */
+export enum KnownSessionMode {
+  /** For a non-RAC database. */
+  Direct = "DIRECT",
+  /** For a RAC database. */
+  Redirect = "REDIRECT",
+}
+
+/**
+ * Allowed modes for database connection session. \
+ * {@link KnownSessionMode} can be used interchangeably with SessionMode,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **DIRECT**: For a non-RAC database. \
+ * **REDIRECT**: For a RAC database.
+ */
+export type SessionMode = string;
+
+/** The type used for update operations of the GoldenGateConnection. */
+export interface GoldenGateConnectionUpdate {
+  /** The availability zones. */
+  zones?: string[];
+  /** Resource tags. */
+  tags?: Record<string, string>;
+  /** The resource-specific properties for this resource. */
+  properties?: GoldenGateConnectionUpdateProperties;
+}
+
+export function goldenGateConnectionUpdateSerializer(item: GoldenGateConnectionUpdate): any {
+  return {
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+    tags: item["tags"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : goldenGateConnectionUpdatePropertiesSerializer(item["properties"]),
+  };
+}
+
+/** The updatable properties of the GoldenGateConnection. */
+export interface GoldenGateConnectionUpdateProperties {
+  /** The connection type to be created. */
+  connectionType?: ConnectionType;
+  /** The connection display name. */
+  displayName?: string;
+  /** Controls the network traffic direction to the target. */
+  routingMethod?: RoutingMethod;
+  /** The customer's vault OCID. */
+  vaultId?: string;
+  /** The customer's master key OCID. */
+  keyId?: string;
+  /** Indicates whether secret OCIDs are used for credential fields. */
+  doesUseSecretIds?: boolean;
+}
+
+export function goldenGateConnectionUpdatePropertiesSerializer(
+  item: GoldenGateConnectionUpdateProperties,
+): any {
+  return {
+    connectionType: item["connectionType"],
+    displayName: item["displayName"],
+    routingMethod: item["routingMethod"],
+    vaultId: item["vaultId"],
+    keyId: item["keyId"],
+    doesUseSecretIds: item["doesUseSecretIds"],
+  };
+}
+
+/** The payload for assigning or unassigning a deployment on a connection. */
+export interface AssignUnassignDeployment {
+  /** The Azure resource ID of the deployment to assign or unassign. */
+  deploymentId: string;
+}
+
+export function assignUnassignDeploymentSerializer(item: AssignUnassignDeployment): any {
+  return { deploymentId: item["deploymentId"] };
+}
+
+/** Assigned Deployment resource belonging to GoldenGate Connection. */
+export interface AssignedDeployment extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: DeploymentConnectionAssignmentProperties;
+}
+
+export function assignedDeploymentDeserializer(item: any): AssignedDeployment {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : deploymentConnectionAssignmentPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Deployment-connection assignment properties. */
+export interface DeploymentConnectionAssignmentProperties {
+  /** The OCID of the connection being referenced. */
+  readonly connectionId: string;
+  /** The OCID of the deployment being referenced. */
+  readonly deploymentId: string;
+  /** The OCID of the compartment being referenced. */
+  readonly compartmentId?: string;
+  /** The deployment name. */
+  readonly deploymentName?: string;
+  /** The connection name. */
+  readonly connectionName?: string;
+  /** The OCID of the assignment being referenced. */
+  readonly ocid?: string;
+  /** The assignment lifecycle state. */
+  readonly lifecycleState?: GoldenGateConnectionAssignmentLifecycleState;
+  /** The time the assignment was created. */
+  readonly timeCreated?: string;
+  /** The time the assignment was last updated. */
+  readonly timeUpdated?: string;
+  /** The assignment alias name. */
+  readonly aliasName?: string;
+  /** Deployment-connection assignment provisioning state. */
+  readonly provisioningState?: AzureResourceProvisioningState;
+}
+
+export function deploymentConnectionAssignmentPropertiesDeserializer(
+  item: any,
+): DeploymentConnectionAssignmentProperties {
+  return {
+    connectionId: item["connectionId"],
+    deploymentId: item["deploymentId"],
+    compartmentId: item["compartmentId"],
+    deploymentName: item["deploymentName"],
+    connectionName: item["connectionName"],
+    ocid: item["ocid"],
+    lifecycleState: item["lifecycleState"],
+    timeCreated: item["timeCreated"],
+    timeUpdated: item["timeUpdated"],
+    aliasName: item["aliasName"],
+    provisioningState: item["provisioningState"],
+  };
+}
+
+/** Possible lifecycle states for connection assignments */
+export enum KnownGoldenGateConnectionAssignmentLifecycleState {
+  /** Indicates that the resource is in creating state */
+  Creating = "CREATING",
+  /** Indicates that the resource is in active state */
+  Active = "ACTIVE",
+  /** Indicates that the resource is in failed state */
+  Failed = "FAILED",
+  /** Indicates that the resource is in updating state */
+  Updating = "UPDATING",
+  /** Indicates that the resource is in deleting state */
+  Deleting = "DELETING",
+  /** Indicates that the resource is in deleted state */
+  Deleted = "DELETED",
+}
+
+/**
+ * Possible lifecycle states for connection assignments \
+ * {@link KnownGoldenGateConnectionAssignmentLifecycleState} can be used interchangeably with GoldenGateConnectionAssignmentLifecycleState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **CREATING**: Indicates that the resource is in creating state \
+ * **ACTIVE**: Indicates that the resource is in active state \
+ * **FAILED**: Indicates that the resource is in failed state \
+ * **UPDATING**: Indicates that the resource is in updating state \
+ * **DELETING**: Indicates that the resource is in deleting state \
+ * **DELETED**: Indicates that the resource is in deleted state
+ */
+export type GoldenGateConnectionAssignmentLifecycleState = string;
+
+/** The response of a AssignedDeployment list operation. */
+export interface _AssignedDeploymentListResult {
+  /** The AssignedDeployment items on this page */
+  value: AssignedDeployment[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _assignedDeploymentListResultDeserializer(
+  item: any,
+): _AssignedDeploymentListResult {
+  return {
+    value: assignedDeploymentArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function assignedDeploymentArrayDeserializer(result: Array<AssignedDeployment>): any[] {
+  return result.map((item) => {
+    return assignedDeploymentDeserializer(item);
+  });
+}
+
+/** The response of a GoldenGateDeployment list operation. */
+export interface _GoldenGateDeploymentListResult {
+  /** The GoldenGateDeployment items on this page */
+  value: GoldenGateDeployment[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _goldenGateDeploymentListResultDeserializer(
+  item: any,
+): _GoldenGateDeploymentListResult {
+  return {
+    value: goldenGateDeploymentArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function goldenGateDeploymentArraySerializer(result: Array<GoldenGateDeployment>): any[] {
+  return result.map((item) => {
+    return goldenGateDeploymentSerializer(item);
+  });
+}
+
+export function goldenGateDeploymentArrayDeserializer(result: Array<GoldenGateDeployment>): any[] {
+  return result.map((item) => {
+    return goldenGateDeploymentDeserializer(item);
+  });
+}
+
+/** GoldenGate Deployment resource definition. */
+export interface GoldenGateDeployment extends TrackedResource {
+  /** The resource-specific properties for this resource. */
+  properties?: DeploymentProperties;
+  /** The availability zones. */
+  zones?: string[];
+}
+
+export function goldenGateDeploymentSerializer(item: GoldenGateDeployment): any {
+  return {
+    tags: item["tags"],
+    location: item["location"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : deploymentPropertiesSerializer(item["properties"]),
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function goldenGateDeploymentDeserializer(item: any): GoldenGateDeployment {
+  return {
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
+    location: item["location"],
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : deploymentPropertiesDeserializer(item["properties"]),
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** GoldenGate Deployment resource model. */
+export interface DeploymentProperties {
+  /** Backup schedule. */
+  backupSchedule?: BackupScheduleType;
+  /** OCI compartment. */
+  readonly compartment?: string;
+  /** The OCID of the deployment being referenced. */
+  readonly ocid?: string;
+  /** The minimum number of OCPUs to be made available for this deployment. */
+  cpuCoreCount?: number;
+  /** Display name. */
+  displayName: string;
+  /** The deployment category. */
+  category?: CategoryType;
+  /** The type of deployment. */
+  deploymentType?: DeploymentType;
+  /** HTTPS link to OCI resource exposed to Azure Customer via Azure Interface. */
+  readonly deploymentUrl?: string;
+  /** Environment type. */
+  environmentType?: SetupType;
+  /** Indicates if auto scaling is enabled for the deployment's CPU core count. */
+  isAutoScalingEnabled?: boolean;
+  /** Connection IP address. */
+  readonly ingressIps?: string[];
+  /** True if this object is publicly available. */
+  isPublic?: boolean;
+  /** The Oracle license model that applies to a Deployment. */
+  licenseModel?: LicenseModel;
+  /** Describes the object's current state in detail. */
+  readonly lifecycleDetails?: string;
+  /** Possible lifecycle states. */
+  readonly lifecycleState?: DeploymentLifecycleState;
+  /** The date time the resource was created in OCI. */
+  readonly timeCreated?: string;
+  /** The date time the resource was last updated in OCI. */
+  readonly timeUpdated?: string;
+  /** Maintenance configuration. */
+  maintenanceConfiguration?: MaintenanceConfigurationType;
+  /** Maintenance window. */
+  maintenanceWindow?: MaintenanceWindowType;
+  /** Azure network anchor ID. */
+  networkAnchorId: string;
+  /** Deployment data for creating an OGG deployment. */
+  oggData?: OggDeploymentDetails;
+  /** The private IP address of VCN representing the access point for the associated endpoint service in the GoldenGate service VCN */
+  readonly privateIpAddress?: string;
+  /** Deployment provisioning state. */
+  readonly provisioningState?: AzureResourceProvisioningState;
+  /** Corresponding Azure resource anchor ID. */
+  resourceAnchorId: string;
+  /** Storage utilization in bytes. */
+  readonly storageUtilizationInBytes?: number;
+  /** The time zone of the deployment, for example, UTC. */
+  timeZone?: string;
+  /** The current version. */
+  version?: string;
+}
+
+export function deploymentPropertiesSerializer(item: DeploymentProperties): any {
+  return {
+    backupSchedule: !item["backupSchedule"]
+      ? item["backupSchedule"]
+      : backupScheduleTypeSerializer(item["backupSchedule"]),
+    cpuCoreCount: item["cpuCoreCount"],
+    displayName: item["displayName"],
+    category: item["category"],
+    deploymentType: item["deploymentType"],
+    environmentType: item["environmentType"],
+    isAutoScalingEnabled: item["isAutoScalingEnabled"],
+    isPublic: item["isPublic"],
+    licenseModel: item["licenseModel"],
+    maintenanceConfiguration: !item["maintenanceConfiguration"]
+      ? item["maintenanceConfiguration"]
+      : maintenanceConfigurationTypeSerializer(item["maintenanceConfiguration"]),
+    maintenanceWindow: !item["maintenanceWindow"]
+      ? item["maintenanceWindow"]
+      : maintenanceWindowTypeSerializer(item["maintenanceWindow"]),
+    networkAnchorId: item["networkAnchorId"],
+    oggData: !item["oggData"] ? item["oggData"] : oggDeploymentDetailsSerializer(item["oggData"]),
+    resourceAnchorId: item["resourceAnchorId"],
+    timeZone: item["timeZone"],
+    version: item["version"],
+  };
+}
+
+export function deploymentPropertiesDeserializer(item: any): DeploymentProperties {
+  return {
+    backupSchedule: !item["backupSchedule"]
+      ? item["backupSchedule"]
+      : backupScheduleTypeDeserializer(item["backupSchedule"]),
+    compartment: item["compartment"],
+    ocid: item["ocid"],
+    cpuCoreCount: item["cpuCoreCount"],
+    displayName: item["displayName"],
+    category: item["category"],
+    deploymentType: item["deploymentType"],
+    deploymentUrl: item["deploymentUrl"],
+    environmentType: item["environmentType"],
+    isAutoScalingEnabled: item["isAutoScalingEnabled"],
+    ingressIps: !item["ingressIps"]
+      ? item["ingressIps"]
+      : item["ingressIps"].map((p: any) => {
+          return p;
+        }),
+    isPublic: item["isPublic"],
+    licenseModel: item["licenseModel"],
+    lifecycleDetails: item["lifecycleDetails"],
+    lifecycleState: item["lifecycleState"],
+    timeCreated: item["timeCreated"],
+    timeUpdated: item["timeUpdated"],
+    maintenanceConfiguration: !item["maintenanceConfiguration"]
+      ? item["maintenanceConfiguration"]
+      : maintenanceConfigurationTypeDeserializer(item["maintenanceConfiguration"]),
+    maintenanceWindow: !item["maintenanceWindow"]
+      ? item["maintenanceWindow"]
+      : maintenanceWindowTypeDeserializer(item["maintenanceWindow"]),
+    networkAnchorId: item["networkAnchorId"],
+    oggData: !item["oggData"] ? item["oggData"] : oggDeploymentDetailsDeserializer(item["oggData"]),
+    privateIpAddress: item["privateIpAddress"],
+    provisioningState: item["provisioningState"],
+    resourceAnchorId: item["resourceAnchorId"],
+    storageUtilizationInBytes: item["storageUtilizationInBytes"],
+    timeZone: item["timeZone"],
+    version: item["version"],
+  };
+}
+
+/** Backup schedule type. */
+export interface BackupScheduleType {
+  /** Bucket name. */
+  bucketName?: string;
+  /** Compartment ID. */
+  compartmentId?: string;
+  /** Backup schedule frequency. */
+  frequencyBackupScheduled?: FrequencyType;
+  /** Indicates whether the backup contains metadata only. */
+  isMetadataOnly?: boolean;
+  /** Namespace. */
+  namespaceName?: string;
+  /** Scheduled backup time. */
+  timeBackupScheduled?: string;
+}
+
+export function backupScheduleTypeSerializer(item: BackupScheduleType): any {
+  return {
+    bucketName: item["bucketName"],
+    compartmentId: item["compartmentId"],
+    frequencyBackupScheduled: item["frequencyBackupScheduled"],
+    isMetadataOnly: item["isMetadataOnly"],
+    namespaceName: item["namespaceName"],
+    timeBackupScheduled: item["timeBackupScheduled"],
+  };
+}
+
+export function backupScheduleTypeDeserializer(item: any): BackupScheduleType {
+  return {
+    bucketName: item["bucketName"],
+    compartmentId: item["compartmentId"],
+    frequencyBackupScheduled: item["frequencyBackupScheduled"],
+    isMetadataOnly: item["isMetadataOnly"],
+    namespaceName: item["namespaceName"],
+    timeBackupScheduled: item["timeBackupScheduled"],
+  };
+}
+
+/** Frequency type enum. */
+export enum KnownFrequencyType {
+  /** The daily frequency. */
+  Daily = "Daily",
+  /** The weekly frequency. */
+  Weekly = "Weekly",
+  /** The monthly frequency. */
+  Monthly = "Monthly",
+}
+
+/**
+ * Frequency type enum. \
+ * {@link KnownFrequencyType} can be used interchangeably with FrequencyType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Daily**: The daily frequency. \
+ * **Weekly**: The weekly frequency. \
+ * **Monthly**: The monthly frequency.
+ */
+export type FrequencyType = string;
+
+/** Category. */
+export enum KnownCategoryType {
+  /** Data replication. */
+  DataReplication = "DataReplication",
+  /** Stream analytics. */
+  StreamAnalytics = "StreamAnalytics",
+  /** Data transforms. */
+  DataTransforms = "DataTransforms",
+}
+
+/**
+ * Category. \
+ * {@link KnownCategoryType} can be used interchangeably with CategoryType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **DataReplication**: Data replication. \
+ * **StreamAnalytics**: Stream analytics. \
+ * **DataTransforms**: Data transforms.
+ */
+export type CategoryType = string;
+
+/** Deployment type enum. */
+export enum KnownDeploymentType {
+  /** The OGG deployment. */
+  Ogg = "Ogg",
+  /** The Oracle database deployment. */
+  DatabaseOracle = "DatabaseOracle",
+  /** The big data deployment. */
+  BigData = "BigData",
+  /** The Microsoft SQL Server database deployment. */
+  DatabaseMicrosoftSqlServer = "DatabaseMicrosoftSQLServer",
+  /** The MySQL database deployment. */
+  DatabaseMySql = "DatabaseMySQL",
+  /** The PostgreSQL database deployment. */
+  DatabasePostGreSql = "DatabasePostGreSQL",
+  /** The DB2 z/OS database deployment. */
+  DatabaseDB2ZOS = "DatabaseDB2ZOS",
+  /** The DB2 i database deployment. */
+  DatabaseDB2I = "DATABASE_DB2I",
+  /** The GGSA deployment. */
+  Ggsa = "GGSA",
+  /** The data transforms deployment. */
+  DataTransforms = "DataTransforms",
+}
+
+/**
+ * Deployment type enum. \
+ * {@link KnownDeploymentType} can be used interchangeably with DeploymentType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Ogg**: The OGG deployment. \
+ * **DatabaseOracle**: The Oracle database deployment. \
+ * **BigData**: The big data deployment. \
+ * **DatabaseMicrosoftSQLServer**: The Microsoft SQL Server database deployment. \
+ * **DatabaseMySQL**: The MySQL database deployment. \
+ * **DatabasePostGreSQL**: The PostgreSQL database deployment. \
+ * **DatabaseDB2ZOS**: The DB2 z\/OS database deployment. \
+ * **DATABASE_DB2I**: The DB2 i database deployment. \
+ * **GGSA**: The GGSA deployment. \
+ * **DataTransforms**: The data transforms deployment.
+ */
+export type DeploymentType = string;
+
+/** Setup type enum. */
+export enum KnownSetupType {
+  /** Production setup. */
+  Production = "Production",
+  /** Development or testing setup. */
+  DevelopmentOrTesting = "DevelopmentOrTesting",
+}
+
+/**
+ * Setup type enum. \
+ * {@link KnownSetupType} can be used interchangeably with SetupType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Production**: Production setup. \
+ * **DevelopmentOrTesting**: Development or testing setup.
+ */
+export type SetupType = string;
+
+/** Deployment lifecycle state enum. */
+export enum KnownDeploymentLifecycleState {
+  /** Indicates that the resource is in creating state. */
+  Creating = "Creating",
+  /** Indicates that the resource is in updating state. */
+  Updating = "Updating",
+  /** Indicates that the resource is in active state. */
+  Active = "Active",
+  /** Indicates that the resource is in inactive state. */
+  InActive = "InActive",
+  /** Indicates that the resource is in deleting state. */
+  Deleting = "Deleting",
+  /** Indicates that the resource is in deleted state. */
+  Deleted = "Deleted",
+  /** Indicates that the resource is in failed state. */
+  Failed = "Failed",
+  /** Indicates that the resource is in needs-attention state. */
+  NeedsAttention = "Needs Attention",
+  /** Indicates that the resource is in in-progress state. */
+  InProgress = "In Progress",
+  /** Indicates that the resource is in canceling state. */
+  Canceling = "Canceling",
+  /** Indicates that the resource is in canceled state. */
+  Canceled = "Canceled",
+  /** Indicates that the resource is in succeeded state. */
+  Succeeded = "Succeeded",
+  /** Indicates that the resource is in waiting state. */
+  Waiting = "Waiting",
+}
+
+/**
+ * Deployment lifecycle state enum. \
+ * {@link KnownDeploymentLifecycleState} can be used interchangeably with DeploymentLifecycleState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Creating**: Indicates that the resource is in creating state. \
+ * **Updating**: Indicates that the resource is in updating state. \
+ * **Active**: Indicates that the resource is in active state. \
+ * **InActive**: Indicates that the resource is in inactive state. \
+ * **Deleting**: Indicates that the resource is in deleting state. \
+ * **Deleted**: Indicates that the resource is in deleted state. \
+ * **Failed**: Indicates that the resource is in failed state. \
+ * **Needs Attention**: Indicates that the resource is in needs-attention state. \
+ * **In Progress**: Indicates that the resource is in in-progress state. \
+ * **Canceling**: Indicates that the resource is in canceling state. \
+ * **Canceled**: Indicates that the resource is in canceled state. \
+ * **Succeeded**: Indicates that the resource is in succeeded state. \
+ * **Waiting**: Indicates that the resource is in waiting state.
+ */
+export type DeploymentLifecycleState = string;
+
+/** Maintenance configuration type. */
+export interface MaintenanceConfigurationType {
+  /** Bundle release period. */
+  bundleReleaseUpgradePeriodInDays?: number;
+  /** Interim release upgrade period in days. */
+  interimReleaseUpgradePeriodInDays?: number;
+  /** Indicates whether interim release auto-upgrade is enabled. */
+  isInterimReleaseAutoUpgradeEnabled?: boolean;
+  /** Major release upgrade period in days. */
+  majorReleaseUpgradePeriodInDays?: number;
+  /** Security patch upgrade period in days. */
+  securityPatchUpgradePeriodInDays?: number;
+}
+
+export function maintenanceConfigurationTypeSerializer(item: MaintenanceConfigurationType): any {
+  return {
+    bundleReleaseUpgradePeriodInDays: item["bundleReleaseUpgradePeriodInDays"],
+    interimReleaseUpgradePeriodInDays: item["interimReleaseUpgradePeriodInDays"],
+    isInterimReleaseAutoUpgradeEnabled: item["isInterimReleaseAutoUpgradeEnabled"],
+    majorReleaseUpgradePeriodInDays: item["majorReleaseUpgradePeriodInDays"],
+    securityPatchUpgradePeriodInDays: item["securityPatchUpgradePeriodInDays"],
+  };
+}
+
+export function maintenanceConfigurationTypeDeserializer(item: any): MaintenanceConfigurationType {
+  return {
+    bundleReleaseUpgradePeriodInDays: item["bundleReleaseUpgradePeriodInDays"],
+    interimReleaseUpgradePeriodInDays: item["interimReleaseUpgradePeriodInDays"],
+    isInterimReleaseAutoUpgradeEnabled: item["isInterimReleaseAutoUpgradeEnabled"],
+    majorReleaseUpgradePeriodInDays: item["majorReleaseUpgradePeriodInDays"],
+    securityPatchUpgradePeriodInDays: item["securityPatchUpgradePeriodInDays"],
+  };
+}
+
+/** Maintenance window. */
+export interface MaintenanceWindowType {
+  /** The day of week. */
+  day?: DayOfWeekName;
+  /** Start time in UTC. */
+  startHour?: number;
+}
+
+export function maintenanceWindowTypeSerializer(item: MaintenanceWindowType): any {
+  return { day: item["day"], startHour: item["startHour"] };
+}
+
+export function maintenanceWindowTypeDeserializer(item: any): MaintenanceWindowType {
+  return {
+    day: item["day"],
+    startHour: item["startHour"],
+  };
+}
+
+/** OGG deployment details. */
+export interface OggDeploymentDetails {
+  /** The password associated with the GoldenGate deployment console username. The password must be 8 to 30 characters long and must contain at least 1 uppercase, 1 lowercase, 1 numeric, and 1 special character. Special characters such as '$', '^', or '?' are not allowed. */
+  adminPassword?: string;
+  /** The GoldenGate deployment console username. */
+  adminUsername?: string;
+  /** The base64 encoded content of the PEM file containing the SSL certificate. */
+  certificate?: string;
+  /** The type of credential store for OGG. */
+  credentialStore?: CredentialType;
+  /** The name given to the GoldenGate service deployment. */
+  deploymentName: string;
+  /** Defines the IDP Groups to GoldenGate roles mapping. */
+  groupToRolesMapping?: GroupToRolesMappingDetails;
+  /** OGG version. */
+  oggVersion?: string;
+  /** The OCID of the Secret where the deployment password is stored. */
+  passwordSecretId?: string;
+}
+
+export function oggDeploymentDetailsSerializer(item: OggDeploymentDetails): any {
+  return {
+    adminPassword: item["adminPassword"],
+    adminUsername: item["adminUsername"],
+    certificate: item["certificate"],
+    credentialStore: item["credentialStore"],
+    deploymentName: item["deploymentName"],
+    groupToRolesMapping: !item["groupToRolesMapping"]
+      ? item["groupToRolesMapping"]
+      : groupToRolesMappingDetailsSerializer(item["groupToRolesMapping"]),
+    oggVersion: item["oggVersion"],
+    passwordSecretId: item["passwordSecretId"],
+  };
+}
+
+export function oggDeploymentDetailsDeserializer(item: any): OggDeploymentDetails {
+  return {
+    adminPassword: item["adminPassword"],
+    adminUsername: item["adminUsername"],
+    certificate: item["certificate"],
+    credentialStore: item["credentialStore"],
+    deploymentName: item["deploymentName"],
+    groupToRolesMapping: !item["groupToRolesMapping"]
+      ? item["groupToRolesMapping"]
+      : groupToRolesMappingDetailsDeserializer(item["groupToRolesMapping"]),
+    oggVersion: item["oggVersion"],
+    passwordSecretId: item["passwordSecretId"],
+  };
+}
+
+/** Credential type. */
+export enum KnownCredentialType {
+  /** The GoldenGate credential. */
+  GoldenGate = "GoldenGate",
+  /** The IAM credential. */
+  Iam = "IAM",
+}
+
+/**
+ * Credential type. \
+ * {@link KnownCredentialType} can be used interchangeably with CredentialType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **GoldenGate**: The GoldenGate credential. \
+ * **IAM**: The IAM credential.
+ */
+export type CredentialType = string;
+
+/** Group-to-roles mapping properties. */
+export interface GroupToRolesMappingDetails {
+  /** The OCID of the IDP group which will be mapped to goldengate role administratorGroup.It grants full access to the user, including the ability to alter general, non-security related operational parameters and profiles of the server. */
+  administratorGroupId?: string;
+  /** The OCID of the IDP group which will be mapped to goldengate role operatorGroup.It allows users to perform only operational actions, like starting and stopping resources. Operators cannot alter the operational parameters or profiles of the MA server. */
+  operatorGroupId?: string;
+  /** The OCID of the IDP group which will be mapped to goldengate role securityGroup.It grants administration of security related objects and invoke security related service requests. This role has full privileges. */
+  securityGroupId?: string;
+  /** The OCID of the IDP group which will be mapped to goldengate role userGroup. It allows information-only service requests, which do not alter or affect the operation of either the MA. Examples of query and read-only information include performance metric information and resource status and monitoring information */
+  userGroupId?: string;
+  /** The OCID of the Identity Domain when IAM credential store is used. */
+  identityDomainId?: string;
+  /** The base64 encoded content of the PEM file containing the private key. */
+  key?: string;
+}
+
+export function groupToRolesMappingDetailsSerializer(item: GroupToRolesMappingDetails): any {
+  return {
+    administratorGroupId: item["administratorGroupId"],
+    operatorGroupId: item["operatorGroupId"],
+    securityGroupId: item["securityGroupId"],
+    userGroupId: item["userGroupId"],
+    identityDomainId: item["identityDomainId"],
+    key: item["key"],
+  };
+}
+
+export function groupToRolesMappingDetailsDeserializer(item: any): GroupToRolesMappingDetails {
+  return {
+    administratorGroupId: item["administratorGroupId"],
+    operatorGroupId: item["operatorGroupId"],
+    securityGroupId: item["securityGroupId"],
+    userGroupId: item["userGroupId"],
+    identityDomainId: item["identityDomainId"],
+    key: item["key"],
+  };
+}
+
+/** The type used for update operations of the GoldenGateDeployment. */
+export interface GoldenGateDeploymentUpdate {
+  /** The availability zones. */
+  zones?: string[];
+  /** Resource tags. */
+  tags?: Record<string, string>;
+  /** The resource-specific properties for this resource. */
+  properties?: GoldenGateDeploymentUpdateProperties;
+}
+
+export function goldenGateDeploymentUpdateSerializer(item: GoldenGateDeploymentUpdate): any {
+  return {
+    zones: !item["zones"]
+      ? item["zones"]
+      : item["zones"].map((p: any) => {
+          return p;
+        }),
+    tags: item["tags"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : goldenGateDeploymentUpdatePropertiesSerializer(item["properties"]),
+  };
+}
+
+/** The updatable properties of the GoldenGateDeployment. */
+export interface GoldenGateDeploymentUpdateProperties {
+  /** Backup schedule. */
+  backupSchedule?: BackupScheduleType;
+  /** The minimum number of OCPUs to be made available for this deployment. */
+  cpuCoreCount?: number;
+  /** The Oracle license model that applies to a Deployment. */
+  licenseModel?: LicenseModel;
+  /** Maintenance configuration. */
+  maintenanceConfiguration?: MaintenanceConfigurationType;
+  /** Maintenance window. */
+  maintenanceWindow?: MaintenanceWindowType;
+}
+
+export function goldenGateDeploymentUpdatePropertiesSerializer(
+  item: GoldenGateDeploymentUpdateProperties,
+): any {
+  return {
+    backupSchedule: !item["backupSchedule"]
+      ? item["backupSchedule"]
+      : backupScheduleTypeSerializer(item["backupSchedule"]),
+    cpuCoreCount: item["cpuCoreCount"],
+    licenseModel: item["licenseModel"],
+    maintenanceConfiguration: !item["maintenanceConfiguration"]
+      ? item["maintenanceConfiguration"]
+      : maintenanceConfigurationTypeSerializer(item["maintenanceConfiguration"]),
+    maintenanceWindow: !item["maintenanceWindow"]
+      ? item["maintenanceWindow"]
+      : maintenanceWindowTypeSerializer(item["maintenanceWindow"]),
+  };
+}
+
+/** The payload for assigning or unassigning a connection on a deployment. */
+export interface AssignUnassignConnection {
+  /** The Azure resource ID of the connection to assign or unassign. */
+  connectionId: string;
+}
+
+export function assignUnassignConnectionSerializer(item: AssignUnassignConnection): any {
+  return { connectionId: item["connectionId"] };
+}
+
+/** Assigned Connection resource belonging to GoldenGate Deployment. */
+export interface AssignedConnection extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: DeploymentConnectionAssignmentProperties;
+}
+
+export function assignedConnectionDeserializer(item: any): AssignedConnection {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : deploymentConnectionAssignmentPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** The response of a AssignedConnection list operation. */
+export interface _AssignedConnectionListResult {
+  /** The AssignedConnection items on this page */
+  value: AssignedConnection[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _assignedConnectionListResultDeserializer(
+  item: any,
+): _AssignedConnectionListResult {
+  return {
+    value: assignedConnectionArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function assignedConnectionArrayDeserializer(result: Array<AssignedConnection>): any[] {
+  return result.map((item) => {
+    return assignedConnectionDeserializer(item);
+  });
+}
+
 /** Allowed values for System Shapes */
 export enum KnownSystemShapes {
   /** Exadata X9M shape */
   ExadataX9M = "Exadata.X9M",
   /** Exadata X11M shape */
   ExadataX11M = "Exadata.X11M",
+  /** Exadata X11M shape */
+  ExadataX11MV = "Exadata.X11MV",
   /** Exadata DB on Exascale Infrastructure shape */
   ExaDbXs = "ExaDbXS",
 }
@@ -6634,6 +9649,7 @@ export enum KnownSystemShapes {
  * ### Known values supported by the service
  * **Exadata.X9M**: Exadata X9M shape \
  * **Exadata.X11M**: Exadata X11M shape \
+ * **Exadata.X11MV**: Exadata X11M shape \
  * **ExaDbXS**: Exadata DB on Exascale Infrastructure shape
  */
 export type SystemShapes = string;
@@ -6656,6 +9672,66 @@ export enum KnownShapeFamily {
  */
 export type ShapeFamily = string;
 
+/** Allowed values for GI minor version sort order. */
+export enum KnownGiMinorVersionSortOrder {
+  /** Ascending sort order. */
+  Asc = "ASC",
+  /** Descending sort order. */
+  Desc = "DESC",
+}
+
+/**
+ * Allowed values for GI minor version sort order. \
+ * {@link KnownGiMinorVersionSortOrder} can be used interchangeably with GiMinorVersionSortOrder,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **ASC**: Ascending sort order. \
+ * **DESC**: Descending sort order.
+ */
+export type GiMinorVersionSortOrder = string;
+
+/** Allowed values for BaseDb System Shapes */
+export enum KnownBaseDbSystemShapes {
+  /** Vm Standard X86 */
+  VMStandardX86 = "VM.Standard.x86",
+  /** Vm Standard X86 */
+  VMBaseDBX86 = "VM.BaseDB.x86",
+}
+
+/**
+ * Allowed values for BaseDb System Shapes \
+ * {@link KnownBaseDbSystemShapes} can be used interchangeably with BaseDbSystemShapes,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **VM.Standard.x86**: Vm Standard X86 \
+ * **VM.BaseDB.x86**: Vm Standard X86
+ */
+export type BaseDbSystemShapes = string;
+
+/** Allowed values for shape family. */
+export enum KnownShapeFamilyType {
+  /** Family value for Exadata Shape */
+  Exadata = "EXADATA",
+  /** Family value for Exadb XS Shape */
+  ExadbXs = "EXADB_XS",
+  /** Family value for Single Node Shape */
+  SingleNode = "SINGLENODE",
+  /** Family value for Virtual Machine Shape */
+  VirtualMachine = "VIRTUALMACHINE",
+}
+
+/**
+ * Allowed values for shape family. \
+ * {@link KnownShapeFamilyType} can be used interchangeably with ShapeFamilyType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **EXADATA**: Family value for Exadata Shape \
+ * **EXADB_XS**: Family value for Exadb XS Shape \
+ * **SINGLENODE**: Family value for Single Node Shape \
+ * **VIRTUALMACHINE**: Family value for Virtual Machine Shape
+ */
+export type ShapeFamilyType = string;
+
 /** Versions for API */
 export enum KnownVersions {
   /** 2023-09-01 */
@@ -6664,6 +9740,10 @@ export enum KnownVersions {
   V20240601 = "2024-06-01",
   /** 2025-03-01 */
   V20250301 = "2025-03-01",
+  /** 2025-09-01 */
+  V20250901 = "2025-09-01",
+  /** 2026-06-01 */
+  V20260601 = "2026-06-01",
 }
 
 export function privateIpAddressPropertiesArrayDeserializer(

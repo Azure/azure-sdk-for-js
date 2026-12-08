@@ -1,36 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Get all the quotaAllocationRequests for a resourceProvider/location. The filter paramter for location is required.
- *
- * @summary Get all the quotaAllocationRequests for a resourceProvider/location. The filter paramter for location is required.
- * x-ms-original-file: specification/quota/resource-manager/Microsoft.Quota/stable/2025-03-01/examples/SubscriptionQuotaAllocationRequests/SubscriptionQuotaAllocationRequests_List-Compute.json
- */
-
 import { AzureQuotaExtensionAPI } from "@azure/arm-quota";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to get all the quotaAllocationRequests for a resourceProvider/location. The filter paramter for location is required.
+ *
+ * @summary get all the quotaAllocationRequests for a resourceProvider/location. The filter paramter for location is required.
+ * x-ms-original-file: 2025-09-01/SubscriptionQuotaAllocationRequests/SubscriptionQuotaAllocationRequests_List-Compute.json
+ */
 async function subscriptionQuotaAllocationListRequestForCompute(): Promise<void> {
-  const subscriptionId =
-    process.env["QUOTA_SUBSCRIPTION_ID"] ||
-    "00000000-0000-0000-0000-000000000000";
-  const managementGroupId = "E7EC67B3-7657-4966-BFFC-41EFD36BAA09";
-  const groupQuotaName = "groupquota1";
-  const resourceProviderName = "Microsoft.Compute";
-  const filter = "location eq westus";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new AzureQuotaExtensionAPI(credential, subscriptionId);
   const resArray = new Array();
-  for await (let item of client.groupQuotaSubscriptionAllocationRequest.list(
-    managementGroupId,
-    groupQuotaName,
-    resourceProviderName,
-    filter,
+  for await (const item of client.groupQuotaSubscriptionAllocationRequest.list(
+    "E7EC67B3-7657-4966-BFFC-41EFD36BAA09",
+    "groupquota1",
+    "Microsoft.Compute",
+    "location eq westus",
   )) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 

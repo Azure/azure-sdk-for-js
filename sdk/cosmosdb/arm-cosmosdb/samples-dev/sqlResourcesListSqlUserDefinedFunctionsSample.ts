@@ -1,39 +1,34 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Lists the SQL userDefinedFunction under an existing Azure Cosmos DB database account.
- *
- * @summary Lists the SQL userDefinedFunction under an existing Azure Cosmos DB database account.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBSqlUserDefinedFunctionList.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbSqlUserDefinedFunctionList(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rgName";
-  const accountName = "ddb1";
-  const databaseName = "databaseName";
-  const containerName = "containerName";
+/**
+ * This sample demonstrates how to lists the SQL userDefinedFunction under an existing Azure Cosmos DB database account.
+ *
+ * @summary lists the SQL userDefinedFunction under an existing Azure Cosmos DB database account.
+ * x-ms-original-file: 2026-07-15/CosmosDBSqlUserDefinedFunctionList.json
+ */
+async function cosmosDBSqlUserDefinedFunctionList(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
   const resArray = new Array();
   for await (const item of client.sqlResources.listSqlUserDefinedFunctions(
-    resourceGroupName,
-    accountName,
-    databaseName,
-    containerName,
+    "rgName",
+    "ddb1",
+    "databaseName",
+    "containerName",
   )) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbSqlUserDefinedFunctionList();
+  await cosmosDBSqlUserDefinedFunctionList();
 }
 
 main().catch(console.error);

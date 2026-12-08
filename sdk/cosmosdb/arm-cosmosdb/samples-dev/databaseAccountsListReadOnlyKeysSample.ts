@@ -1,32 +1,25 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Lists the read-only access keys for the specified Azure Cosmos DB database account.
- *
- * @summary Lists the read-only access keys for the specified Azure Cosmos DB database account.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBDatabaseAccountListReadOnlyKeys.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbDatabaseAccountListReadOnlyKeys(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
+/**
+ * This sample demonstrates how to lists the read-only access keys for the specified Azure Cosmos DB database account.
+ *
+ * @summary lists the read-only access keys for the specified Azure Cosmos DB database account.
+ * x-ms-original-file: 2026-07-15/CosmosDBDatabaseAccountListReadOnlyKeys.json
+ */
+async function cosmosDBDatabaseAccountListReadOnlyKeys(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.databaseAccounts.listReadOnlyKeys(
-    resourceGroupName,
-    accountName,
-  );
+  const result = await client.databaseAccounts.listReadOnlyKeys("rg1", "ddb1");
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbDatabaseAccountListReadOnlyKeys();
+  await cosmosDBDatabaseAccountListReadOnlyKeys();
 }
 
 main().catch(console.error);

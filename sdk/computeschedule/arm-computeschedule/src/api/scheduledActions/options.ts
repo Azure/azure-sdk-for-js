@@ -1,48 +1,88 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { OperationOptions } from "@azure-rest/core-client";
+import type { OperationOptions } from "@azure-rest/core-client";
 
 /** Optional parameters. */
-export interface ScheduledActionsVirtualMachinesGetOperationErrorsOptionalParams
-  extends OperationOptions {}
+export interface ScheduledActionsTriggerManualOccurrenceOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface ScheduledActionsVirtualMachinesCancelOperationsOptionalParams
-  extends OperationOptions {}
+export interface ScheduledActionsCancelNextOccurrenceOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface ScheduledActionsVirtualMachinesGetOperationStatusOptionalParams
-  extends OperationOptions {}
+export interface ScheduledActionsEnableOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface ScheduledActionsVirtualMachinesExecuteDeleteOptionalParams
-  extends OperationOptions {}
+export interface ScheduledActionsDisableOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface ScheduledActionsVirtualMachinesExecuteCreateOptionalParams
-  extends OperationOptions {}
+export interface ScheduledActionsPatchResourcesOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface ScheduledActionsVirtualMachinesExecuteStartOptionalParams
-  extends OperationOptions {}
+export interface ScheduledActionsDetachResourcesOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface ScheduledActionsVirtualMachinesExecuteHibernateOptionalParams
-  extends OperationOptions {}
+export interface ScheduledActionsAttachResourcesOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface ScheduledActionsVirtualMachinesExecuteDeallocateOptionalParams
-  extends OperationOptions {}
+export interface ScheduledActionsListResourcesOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface ScheduledActionsVirtualMachinesSubmitStartOptionalParams
-  extends OperationOptions {}
+export interface ScheduledActionsListBySubscriptionOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface ScheduledActionsVirtualMachinesSubmitHibernateOptionalParams
-  extends OperationOptions {}
+export interface ScheduledActionsListByResourceGroupOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface ScheduledActionsVirtualMachinesSubmitDeallocateOptionalParams
-  extends OperationOptions {}
+export interface ScheduledActionsDeleteOptionalParams extends OperationOptions {
+  /** Delay to wait until next poll, in milliseconds. */
+  updateIntervalInMs?: number;
+}
+
+/** Optional parameters. */
+export interface ScheduledActionsUpdateOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsCreateOrUpdateOptionalParams extends OperationOptions {
+  /** Delay to wait until next poll, in milliseconds. */
+  updateIntervalInMs?: number;
+}
+
+/** Optional parameters. */
+export interface ScheduledActionsGetOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesGetOperationErrorsOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesCancelOperationsOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesGetOperationStatusOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesExecuteDeleteOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesExecuteCreateOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesExecuteCreateFlexOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesExecuteStartOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesExecuteHibernateOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesExecuteDeallocateOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesSubmitStartOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesSubmitHibernateOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface ScheduledActionsVirtualMachinesSubmitDeallocateOptionalParams extends OperationOptions {}

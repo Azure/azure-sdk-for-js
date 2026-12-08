@@ -9,18 +9,29 @@ import type {
   ListHandlesResponse as ListHandlesResponseInternal,
   SharePermission,
   StringEncoded,
-} from "../generated/src/models/index.js";
+} from "../generated-classic-models.js";
 import type {
   DirectoryItem,
   FileItem,
   HandleItem,
   ListFilesAndDirectoriesSegmentResponse,
   ListHandlesResponse,
+  RangeModel,
+  ShareFileRange,
 } from "../generatedModels.js";
-import type { HttpAuthorization, NfsFileMode, PosixRolePermissions } from "../models.js";
+import {
+  HttpAuthorization,
+  NfsFileMode,
+  PosixRolePermissions,
+  StorageChecksumAlgorithm,
+} from "../models.js";
 import { HeaderConstants, PathStylePorts, URLConstants } from "./constants.js";
 import { isNodeLike } from "@azure/core-util";
-import type { HttpHeadersLike, WebResourceLike } from "@azure/core-http-compat";
+import type { HttpHeadersLike, WebResourceLike } from "@azure/storage-common/compatibility";
+import { toCompatResponse } from "@azure/storage-common/compatibility";
+import type { StorageCompatResponseInfo } from "../generated/static-helpers/storageCompatResponse.js";
+import { HttpRequestBody } from "../Pipeline.js";
+import { StorageCRC64Calculator, structuredMessageEncoding } from "@azure/storage-common";
 
 /**
  * Reserved URL characters must be properly escaped for Storage services like Blob or File.
@@ -132,20 +143,18 @@ export function extractConnectionStringParts(connectionString: string): Connecti
   ) {
     // Account connection string
 
-    let defaultEndpointsProtocol = "";
-    let accountName = "";
-    let accountKey = Buffer.from("accountKey", "base64");
-    let endpointSuffix = "";
-
     // Get account name and key
-    accountName = getValueInConnString(connectionString, "AccountName");
-    accountKey = Buffer.from(getValueInConnString(connectionString, "AccountKey"), "base64");
+    const accountName = getValueInConnString(connectionString, "AccountName");
+    const accountKey = Buffer.from(getValueInConnString(connectionString, "AccountKey"), "base64");
 
     if (!fileEndpoint) {
       // FileEndpoint is not present in the Account connection string
       // Can be obtained from `${defaultEndpointsProtocol}://${accountName}.file.${endpointSuffix}`
 
-      defaultEndpointsProtocol = getValueInConnString(connectionString, "DefaultEndpointsProtocol");
+      const defaultEndpointsProtocol = getValueInConnString(
+        connectionString,
+        "DefaultEndpointsProtocol",
+      );
       const protocol = defaultEndpointsProtocol!.toLowerCase();
       if (protocol !== "https" && protocol !== "http") {
         throw new Error(
@@ -153,7 +162,7 @@ export function extractConnectionStringParts(connectionString: string): Connecti
         );
       }
 
-      endpointSuffix = getValueInConnString(connectionString, "EndpointSuffix");
+      const endpointSuffix = getValueInConnString(connectionString, "EndpointSuffix");
       if (!endpointSuffix) {
         throw new Error("Invalid EndpointSuffix in the provided Connection String");
       }
@@ -287,6 +296,75 @@ export function setURLParameter(url: string, name: string, value?: string): stri
 export function getURLParameter(url: string, name: string): string | string[] | undefined {
   const urlParsed = new URL(url);
   return urlParsed.searchParams.get(name) ?? undefined;
+}
+
+/**
+ * Get the file ID of a URL that addresses a file or directory by its file ID.
+ *
+ * @param url - Source URL string
+ * @returns The value of the `fileid` query parameter (name matched case-insensitively), or undefined when it's missing or empty.
+ */
+export function getFileIdFromURL(url: string): string | undefined {
+  for (const [name, value] of new URL(url).searchParams) {
+    if (value && name.toLowerCase() === URLConstants.Parameters.FILE_ID) {
+      return value;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Whether a raw `name=value` piece of a query string is a `fileid` parameter, with its name matched the way
+ * {@link getFileIdFromURL} matches it.
+ *
+ * @param pair - A piece of a query string, between two `&`
+ */
+function isFileIdParameter(pair: string): boolean {
+  const names = Array.from(new URLSearchParams(pair).keys());
+  return names.length > 0 && names[0].toLowerCase() === URLConstants.Parameters.FILE_ID;
+}
+
+/**
+ * Build the URL that addresses a file or directory by its file ID from the URL of its share.
+ *
+ * @param shareUrl - URL of the share, which may carry a SAS or a share snapshot
+ * @param fileId - File ID of the file or directory
+ * @returns The share URL, without a trailing slash, with the `fileid` query parameter set to the file ID. Any
+ * `fileid` parameter the share URL already has, whatever the case of its name, is removed.
+ */
+export function setFileIdOnShareURL(shareUrl: string, fileId: string): string {
+  if (!fileId || !fileId.trim()) {
+    throw new RangeError("fileId must be a non-empty string.");
+  }
+  const urlParsed = new URL(shareUrl);
+  const path = urlParsed.pathname;
+  let end = path.length;
+  while (end > 0 && path[end - 1] === "/") {
+    end--;
+  }
+  urlParsed.pathname = path.slice(0, end);
+  // The other parameters are kept as they are: rebuilding them with URLSearchParams would change a SAS's encoding.
+  const searchPieces = urlParsed.search
+    .slice(1)
+    .split("&")
+    .filter((pair) => pair !== "" && !isFileIdParameter(pair));
+  searchPieces.push(`${URLConstants.Parameters.FILE_ID}=${encodeURIComponent(fileId)}`);
+  urlParsed.search = `?${searchPieces.join("&")}`;
+  return urlParsed.toString();
+}
+
+/**
+ * Throw when a client that addresses its resource by file ID is asked for a member that only works with paths.
+ *
+ * @param fileId - File ID of the client, undefined when the client addresses its resource by path
+ * @param memberName - Name of the member being called
+ */
+export function assertNotFileIdAddressed(fileId: string | undefined, memberName: string): void {
+  if (fileId) {
+    throw new Error(
+      `${memberName} is not supported when the client addresses the resource by file ID.`,
+    );
+  }
 }
 
 /**
@@ -446,6 +524,14 @@ export function sanitizeHeaders(originalHeader: HttpHeaders): HttpHeaders {
   return headers;
 }
 
+const accountNameSuffixes = [
+  "-secondary-ipv6",
+  "-secondary-dualstack",
+  "-ipv6",
+  "-dualstack",
+  "-secondary",
+];
+
 /**
  * Extracts account name from the url
  * @param url - url to extract the account name from
@@ -457,10 +543,17 @@ export function getAccountNameFromUrl(url: string): string {
   try {
     if (parsedUrl.hostname.split(".")[1] === "file") {
       // `${defaultEndpointsProtocol}://${accountName}.file.${endpointSuffix}`;
+      // `${defaultEndpointsProtocol}://${accountName}-suffix.file.${endpointSuffix}`;
       // Slicing off '/' at the end if exists
       url = url.endsWith("/") ? url.slice(0, -1) : url;
 
       accountName = parsedUrl.hostname.split(".")[0];
+      for (let i = 0; i < accountNameSuffixes.length; ++i) {
+        const suffix = accountNameSuffixes[i];
+        if (accountName.endsWith(suffix)) {
+          accountName = accountName.substring(0, accountName.length - suffix.length);
+        }
+      }
     } else if (isIpEndpointStyle(parsedUrl)) {
       // IPv4/IPv6 address hosts... Example - http://192.0.0.10:10001/devstoreaccount1/
       // Single word domain without a [dot] in the endpoint... Example - http://localhost:10001/devstoreaccount1/
@@ -472,7 +565,7 @@ export function getAccountNameFromUrl(url: string): string {
     }
     return accountName;
   } catch (error: any) {
-    throw new Error("Unable to extract accountName with provided information.");
+    throw new Error("Unable to extract accountName with provided information.", { cause: error });
   }
 }
 
@@ -550,6 +643,7 @@ export function getShareNameAndPathFromUrl(url: string): {
   } catch (error: any) {
     throw new Error(
       "Unable to extract shareName and filePath/directoryPath with provided information.",
+      { cause: error },
     );
   }
 }
@@ -691,6 +785,34 @@ export function assertResponse<T extends object, Headers = undefined, Body = und
   throw new TypeError(`Unexpected response object ${response}`);
 }
 
+export function adjustResponse<
+  T extends object,
+  THeaders extends Record<string, unknown>,
+  TBody = unknown,
+>(
+  result: T & StorageCompatResponseInfo<TBody, THeaders>,
+): T & {
+  _response: HttpResponse & {
+    parsedHeaders: THeaders;
+    bodyAsText: string;
+    parsedBody: TBody;
+  };
+} {
+  const compatResponse = toCompatResponse(result._response.rawResponse);
+  compatResponse.parsedHeaders = result._response.parsedHeaders;
+  compatResponse.parsedBody = result._response.parsedBody;
+  compatResponse.bodyAsText = result._response.rawResponse.bodyAsText;
+  (result as any)._response = compatResponse;
+
+  return result as T & {
+    _response: HttpResponse & {
+      parsedHeaders: THeaders;
+      bodyAsText: string;
+      parsedBody: TBody;
+    };
+  };
+}
+
 export function StringEncodedToString(name: StringEncoded): string {
   if (name.encoded) {
     return decodeURIComponent(name.content!);
@@ -766,6 +888,51 @@ export function ConvertInternalResponseOfListHandles(
  */
 export function removeEmptyString(value: string | undefined): string | undefined {
   return value ? value : undefined;
+}
+
+/**
+ * Merges the valid ranges and cleared ranges returned by the service into a single
+ * ordered sequence of {@link ShareFileRange} items, sorted by start position.
+ *
+ * This uses a two-pointer merge and assumes each input array is already sorted ascending
+ * by `start`, which is guaranteed by the List Ranges service response. If that invariant
+ * ever changes, the inputs must be sorted before merging to preserve output ordering.
+ *
+ * On a tie (equal `start`), the valid data range is emitted before the cleared range.
+ * @internal
+ */
+export function* extractShareFileRangeItems(
+  ranges: RangeModel[] = [],
+  clearRanges: RangeModel[] = [],
+): IterableIterator<ShareFileRange> {
+  let rangeIndex = 0;
+  let clearRangeIndex = 0;
+
+  while (rangeIndex < ranges.length && clearRangeIndex < clearRanges.length) {
+    if (ranges[rangeIndex].start <= clearRanges[clearRangeIndex].start) {
+      yield { start: ranges[rangeIndex].start, end: ranges[rangeIndex].end, isClear: false };
+      ++rangeIndex;
+    } else {
+      yield {
+        start: clearRanges[clearRangeIndex].start,
+        end: clearRanges[clearRangeIndex].end,
+        isClear: true,
+      };
+      ++clearRangeIndex;
+    }
+  }
+
+  for (; rangeIndex < ranges.length; ++rangeIndex) {
+    yield { start: ranges[rangeIndex].start, end: ranges[rangeIndex].end, isClear: false };
+  }
+
+  for (; clearRangeIndex < clearRanges.length; ++clearRangeIndex) {
+    yield {
+      start: clearRanges[clearRangeIndex].start,
+      end: clearRanges[clearRangeIndex].end,
+      isClear: true,
+    };
+  }
 }
 
 export function asSharePermission(value: string | SharePermission): SharePermission {
@@ -1030,5 +1197,72 @@ export function parseSymbolicRolePermissions(input: string): {
   return {
     rolePermissions,
     setSticky,
+  };
+}
+
+interface UploadChecksumParametersLike {
+  contentMD5?: Uint8Array;
+  transactionalContentCrc64?: Uint8Array;
+  contentChecksumAlgorithm?: StorageChecksumAlgorithm;
+  structuredBodyType?: string;
+  structuredContentLength?: number;
+}
+
+interface UploadCheckSumBody {
+  contentChecksumAlgorithm?: StorageChecksumAlgorithm;
+  body: HttpRequestBody;
+  contentLength: number;
+}
+
+/**
+ * Returns an `ArrayBuffer`, or an `ArrayBufferView` other than a `Uint8Array`, as a `Uint8Array`
+ * over the same bytes. Some versions of the HTTP runtime send only `Uint8Array` bodies as raw bytes
+ * and serialize the other binary types as JSON.
+ *
+ * @param body - the upload body
+ */
+function toUint8ArrayIfBinary(body: HttpRequestBody): HttpRequestBody {
+  if (body instanceof ArrayBuffer) {
+    return new Uint8Array(body);
+  }
+  if (ArrayBuffer.isView(body) && !(body instanceof Uint8Array)) {
+    return new Uint8Array(body.buffer, body.byteOffset, body.byteLength);
+  }
+  return body;
+}
+
+export async function setUploadChecksumParameters(
+  body: HttpRequestBody,
+  contentLength: number,
+  parameters: UploadChecksumParametersLike,
+  uploadOptions: UploadChecksumParametersLike,
+  configContentChecksumAlgorithm?: StorageChecksumAlgorithm,
+): Promise<UploadCheckSumBody> {
+  let contentChecksumAlgorithm =
+    uploadOptions.contentChecksumAlgorithm ?? configContentChecksumAlgorithm;
+  if (contentChecksumAlgorithm === undefined) {
+    contentChecksumAlgorithm = "Customized";
+  }
+
+  if (contentChecksumAlgorithm === "Auto") {
+    contentChecksumAlgorithm = "StorageCrc64";
+  }
+
+  let bodyInfo = undefined;
+  if (contentChecksumAlgorithm === "Customized") {
+    parameters.contentMD5 = uploadOptions.contentMD5;
+    parameters.transactionalContentCrc64 = uploadOptions.transactionalContentCrc64;
+  } else if (contentChecksumAlgorithm === "StorageCrc64") {
+    await StorageCRC64Calculator.init();
+    bodyInfo = await structuredMessageEncoding(body, contentLength);
+    parameters.structuredBodyType = "XSM/1.0; properties=crc64";
+    parameters.structuredContentLength = contentLength;
+  }
+
+  return {
+    body: contentChecksumAlgorithm === "StorageCrc64" ? bodyInfo!.body : toUint8ArrayIfBinary(body),
+    contentLength:
+      contentChecksumAlgorithm === "StorageCrc64" ? bodyInfo!.encodedContentLength : contentLength,
+    contentChecksumAlgorithm: contentChecksumAlgorithm,
   };
 }

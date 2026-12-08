@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get a list of Target Type resources for given location.
  *
  * @summary get a list of Target Type resources for given location.
- * x-ms-original-file: 2025-01-01/TargetTypes_List.json
+ * x-ms-original-file: 2026-11-01/TargetTypes_List.json
  */
 async function listAllTargetTypesForWestus2Location() {
   const credential = new DefaultAzureCredential();

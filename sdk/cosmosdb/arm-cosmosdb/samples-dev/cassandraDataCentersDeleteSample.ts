@@ -1,37 +1,24 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Delete a managed Cassandra data center.
- *
- * @summary Delete a managed Cassandra data center.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBManagedCassandraDataCenterDelete.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbManagedCassandraDataCenterDelete(): Promise<void> {
-  const subscriptionId =
-    process.env["COSMOSDB_SUBSCRIPTION_ID"] ||
-    "00000000-0000-0000-0000-000000000000";
-  const resourceGroupName =
-    process.env["COSMOSDB_RESOURCE_GROUP"] || "cassandra-prod-rg";
-  const clusterName = "cassandra-prod";
-  const dataCenterName = "dc1";
+/**
+ * This sample demonstrates how to delete a managed Cassandra data center.
+ *
+ * @summary delete a managed Cassandra data center.
+ * x-ms-original-file: 2026-07-15/CosmosDBManagedCassandraDataCenterDelete.json
+ */
+async function cosmosDBManagedCassandraDataCenterDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.cassandraDataCenters.beginDeleteAndWait(
-    resourceGroupName,
-    clusterName,
-    dataCenterName,
-  );
-  console.log(result);
+  await client.cassandraDataCenters.delete("cassandra-prod-rg", "cassandra-prod", "dc1");
 }
 
 async function main(): Promise<void> {
-  await cosmosDbManagedCassandraDataCenterDelete();
+  await cosmosDBManagedCassandraDataCenterDelete();
 }
 
 main().catch(console.error);

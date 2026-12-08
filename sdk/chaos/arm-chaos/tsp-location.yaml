@@ -1,4 +1,4 @@
-directory: specification/chaos/Chaos.Management
-commit: 00fe353f7286992beaa53a95dc667795191693be
+directory: specification/chaos/resource-manager/Microsoft.Chaos/Chaos
+commit: 68fc8cb679adfb12d91fdfa9b0dd960604f8c31d
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 

@@ -1,6 +1,6 @@
 # Release History
 
-## 1.0.1 (Unreleased)
+## 1.0.2 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,15 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+- Replaced shell command strings with safe, structured process execution.
+  [#39279](https://github.com/Azure/azure-sdk-for-js/pull/39279)
+
+## 1.0.1 (2025-08-08)
+
+### Other Changes
+
+- Regular update
 
 ## 1.0.0 (2024-03-20)
 

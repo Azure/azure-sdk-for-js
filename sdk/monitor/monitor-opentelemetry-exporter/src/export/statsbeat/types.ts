@@ -64,15 +64,22 @@ export class NetworkStatsbeat {
 export class CustomerSDKStats {
   public totalItemSuccessCount: Map<TelemetryType, number>;
 
-  // Nested Map structure: telemetry_type -> drop.code -> drop.reason -> count
-  public totalItemDropCount: Map<TelemetryType, Map<DropCode | number, Map<string, number>>>;
+  // telemetryType -> dropCode -> dropReason -> success -> count
+  // success can be true/false for request/dependency telemetry, or null for other types
+  public totalItemDropCount: Map<
+    TelemetryType,
+    Map<DropCode | number, Map<string, Map<boolean | null, number>>>
+  >;
 
-  // Nested Map structure: telemetry_type -> retry.code -> retry.reason -> count
+  // Nested Map structure: telemetryType -> retryCode -> retryReason -> count
   public totalItemRetryCount: Map<TelemetryType, Map<RetryCode | number, Map<string, number>>>;
 
   constructor() {
     this.totalItemSuccessCount = new Map<TelemetryType, number>();
-    this.totalItemDropCount = new Map<TelemetryType, Map<DropCode | number, Map<string, number>>>();
+    this.totalItemDropCount = new Map<
+      TelemetryType,
+      Map<DropCode | number, Map<string, Map<boolean | null, number>>>
+    >();
     this.totalItemRetryCount = new Map<
       TelemetryType,
       Map<RetryCode | number, Map<string, number>>
@@ -84,6 +91,7 @@ export class CustomerSDKStats {
 export const CustomerStatsbeat = CustomerSDKStats;
 
 export const STATSBEAT_LANGUAGE = "node";
+export const NETWORK_STATSBEAT_ENDPOINT = "breeze";
 
 export const AZURE_MONITOR_AUTO_ATTACH = "AZURE_MONITOR_AUTO_ATTACH";
 
@@ -116,17 +124,14 @@ export enum StatsbeatCounter {
 }
 
 export enum CustomSDKStatsCounter {
-  ITEM_SUCCESS_COUNT = "preview.item.success.count",
-  ITEM_DROP_COUNT = "preview.item.dropped.count",
-  ITEM_RETRY_COUNT = "preview.item.retry.count",
+  ITEM_SUCCESS_COUNT = "Item_Success_Count",
+  ITEM_DROP_COUNT = "Item_Dropped_Count",
+  ITEM_RETRY_COUNT = "Item_Retry_Count",
 }
 
 // Legacy alias for backward compatibility
 export const CustomStatsbeatCounter = CustomSDKStatsCounter;
 
-export const AIMS_URI = "http://169.254.169.254/metadata/instance/compute";
-export const AIMS_API_VERSION = "api-version=2017-12-01";
-export const AIMS_FORMAT = "format=json";
 export const NON_EU_CONNECTION_STRING =
   "InstrumentationKey=c4a29126-a7cb-47e5-b348-11414998b11e;IngestionEndpoint=https://westus-0.in.applicationinsights.azure.com";
 export const EU_CONNECTION_STRING =
@@ -136,6 +141,7 @@ export const EU_ENDPOINTS = [
   "northeurope",
   "francecentral",
   "francesouth",
+  "germanynorth",
   "germanywestcentral",
   "norwayeast",
   "norwaywest",
@@ -180,11 +186,8 @@ export enum TelemetryType {
 
 export enum DropCode {
   CLIENT_EXCEPTION = "CLIENT_EXCEPTION",
-  CLIENT_EXPIRED_DATA = "CLIENT_EXPIRED_DATA",
   CLIENT_READONLY = "CLIENT_READONLY",
-  CLIENT_STALE_DATA = "CLIENT_STALE_DATA",
   CLIENT_PERSISTENCE_CAPACITY = "CLIENT_PERSISTENCE_CAPACITY",
-  NON_RETRYABLE_STATUS_CODE = "NON_RETRYABLE_STATUS_CODE",
   CLIENT_STORAGE_DISABLED = "CLIENT_STORAGE_DISABLED",
   UNKNOWN = "UNKNOWN",
 }
@@ -192,7 +195,6 @@ export enum DropCode {
 export enum RetryCode {
   CLIENT_EXCEPTION = "CLIENT_EXCEPTION",
   CLIENT_TIMEOUT = "CLIENT_TIMEOUT",
-  RETRYABLE_STATUS_CODE = "RETRYABLE_STATUS_CODE",
   UNKNOWN = "UNKNOWN",
 }
 
@@ -213,16 +215,38 @@ export interface StatsbeatOptions {
   disableOfflineStorage?: boolean;
 }
 
-export interface VirtualMachineInfo {
-  isVM?: boolean;
-  id?: string;
-  subscriptionId?: string;
-  osType?: string;
-}
-
 export enum StatsbeatFeatureType {
   FEATURE = 0,
   INSTRUMENTATION = 1,
+}
+
+/**
+ * Exception types for client exceptions
+ * @internal
+ */
+export enum ExceptionType {
+  CLIENT_EXCEPTION = "Client exception",
+  NETWORK_EXCEPTION = "Network exception",
+  STORAGE_EXCEPTION = "Storage exception",
+  TIMEOUT_EXCEPTION = "Timeout exception",
+}
+
+/**
+ * Reasons for dropping telemetry
+ */
+export enum DropReason {
+  CLIENT_READONLY = "Client readonly",
+  CLIENT_PERSISTENCE_CAPACITY = "Client persistence capacity",
+  CLIENT_STORAGE_DISABLED = "Client local storage disabled",
+  UNKNOWN = "Unknown reason",
+}
+
+/**
+ * Reasons for retrying telemetry
+ */
+export enum RetryReason {
+  CLIENT_TIMEOUT = "Client timeout",
+  UNKNOWN = "Unknown reason",
 }
 
 /**

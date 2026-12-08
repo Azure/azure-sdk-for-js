@@ -4,7 +4,7 @@
 import type { Attributes, HrTime, SpanContext, SpanOptions } from "@opentelemetry/api";
 import { SpanKind, ROOT_CONTEXT } from "@opentelemetry/api";
 import { timeInputToHrTime } from "@opentelemetry/core";
-import { BasicTracerProvider } from "@opentelemetry/sdk-trace-base";
+import { TracerProvider } from "@opentelemetry/sdk-trace";
 import {
   ENQUEUED_TIME,
   TIME_SINCE_ENQUEUED,
@@ -15,11 +15,15 @@ import {
   MicrosoftEventHub,
 } from "../../src/utils/constants/span/azAttributes.js";
 import { parseEventHubSpan } from "../../src/utils/eventhub.js";
-import type { RemoteDependencyData, TelemetryItem as Envelope } from "../../src/generated/index.js";
+import type {
+  RemoteDependencyData,
+  TelemetryItem as Envelope,
+  RequestData,
+} from "../../src/generated/index.js";
 import { describe, it, assert } from "vitest";
 import { spanToReadableSpan } from "../utils/spanToReadableSpan.js";
 
-const tracer = new BasicTracerProvider().getTracer("default");
+const tracer = new TracerProvider().getTracer("default");
 
 describe("#parseEventHubSpan(...)", () => {
   const peerAddress = "example.servicebus.windows.net";
@@ -93,12 +97,9 @@ describe("#parseEventHubSpan(...)", () => {
     (spanToReadableSpan(span) as { startTime: HrTime }).startTime = timeInputToHrTime(startTime);
     span.setAttributes(attributes);
 
-    const baseData = envelope.data?.baseData as RemoteDependencyData;
+    const baseData = envelope.data?.baseData as RequestData;
     parseEventHubSpan(spanToReadableSpan(span), baseData);
-    assert.strictEqual(baseData.type, `Queue Message | ${attributes[AzNamespace]}`);
     assert.strictEqual((baseData as any).source, `${peerAddress}/${destination}`);
     assert.isAtLeast(baseData.measurements?.[TIME_SINCE_ENQUEUED] as unknown as number, 148);
-
-    assert.strictEqual(baseData.target, undefined);
   });
 });

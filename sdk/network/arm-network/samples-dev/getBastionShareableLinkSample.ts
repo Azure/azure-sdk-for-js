@@ -1,54 +1,42 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Return the Bastion Shareable Links for all the VMs specified in the request.
- *
- * @summary Return the Bastion Shareable Links for all the VMs specified in the request.
- * x-ms-original-file: specification/network/resource-manager/Microsoft.Network/stable/2024-07-01/examples/BastionShareableLinkGet.json
- */
-
-import type {
-  BastionShareableLinkListRequest} from "@azure/arm-network";
-import {
-  NetworkManagementClient,
-} from "@azure/arm-network";
+import { NetworkManagementClient } from "@azure/arm-network";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function returnsTheBastionShareableLinksForTheRequestVMS(): Promise<void> {
-  const subscriptionId = process.env["NETWORK_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["NETWORK_RESOURCE_GROUP"] || "rg1";
-  const bastionHostName = "bastionhosttenant";
-  const bslRequest: BastionShareableLinkListRequest = {
+/**
+ * This sample demonstrates how to return the Bastion Shareable Links for all the VMs specified in the request.
+ *
+ * @summary return the Bastion Shareable Links for all the VMs specified in the request.
+ * x-ms-original-file: 2026-05-01/BastionShareableLinkGet.json
+ */
+async function returnsTheBastionShareableLinksForTheRequestVMs(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new NetworkManagementClient(credential, subscriptionId);
+  const resArray = new Array();
+  for await (const item of client.getBastionShareableLink("rg1", "bastionhosttenant", {
     vms: [
       {
         vm: {
-          id: "/subscriptions/subid/resourceGroups/rgx/providers/Microsoft.Compute/virtualMachines/vm1",
+          id: "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgx/providers/Microsoft.Compute/virtualMachines/vm1",
         },
       },
       {
         vm: {
-          id: "/subscriptions/subid/resourceGroups/rgx/providers/Microsoft.Compute/virtualMachines/vm2",
+          id: "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgx/providers/Microsoft.Compute/virtualMachines/vm2",
         },
       },
     ],
-  };
-  const credential = new DefaultAzureCredential();
-  const client = new NetworkManagementClient(credential, subscriptionId);
-  const resArray = new Array();
-  for await (const item of client.listBastionShareableLink(
-    resourceGroupName,
-    bastionHostName,
-    bslRequest,
-  )) {
+  })) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 
 async function main(): Promise<void> {
-  await returnsTheBastionShareableLinksForTheRequestVMS();
+  await returnsTheBastionShareableLinksForTheRequestVMs();
 }
 
 main().catch(console.error);

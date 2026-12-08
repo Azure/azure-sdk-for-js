@@ -1,14 +1,13 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { OperationOptions } from "@azure-rest/core-client";
+import type { OperationOptions } from "@azure-rest/core-client";
 
 /** Optional parameters. */
 export interface MarketplaceGalleryImagesListAllOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface MarketplaceGalleryImagesListByResourceGroupOptionalParams
-  extends OperationOptions {}
+export interface MarketplaceGalleryImagesListByResourceGroupOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
 export interface MarketplaceGalleryImagesDeleteOptionalParams extends OperationOptions {

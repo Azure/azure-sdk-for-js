@@ -14,12 +14,15 @@ param (
 
 $dependencyUpgradeLabel = "dependency-upgrade-required"
 $deprecatedDependency = "Deprecated-Dependency"
-$deprecatedDependencyRegex = "^\+\s(?<pkg>[\S]*)\s|\sWARN\(?<deprecated>deprecated\)"
+
 $RepoRoot = Resolve-Path -Path "${PSScriptRoot}/../.."
 Write-Host "Repo root: $RepoRoot"
 
-# $ghIssues = Get-GitHubIssues -RepoOwner $RepoOwner -RepoName $RepoName -CreatedBy "azure-sdk" -Labels "dependency-upgrade-required" -AuthToken $AuthToken
-$ghIssues = @()
+$EngCommonScriptsPath = Join-Path (Resolve-Path "${PSScriptRoot}/..") "common" "scripts"
+. (Join-Path $EngCommonScriptsPath common.ps1)
+. (Join-Path $PSScriptRoot check-external-dependency-helpers.ps1)
+
+$ghIssues = Get-GitHubIssues -RepoOwner $RepoOwner -RepoName $RepoName -Labels $dependencyUpgradeLabel -AuthToken $AuthToken
 # Check and return if an issue already exists to upgrade the package
 function Get-GithubIssue($IssueTitle) {
   foreach ($issue in $ghIssues) {
@@ -34,7 +37,8 @@ function Get-GithubIssue($IssueTitle) {
 function Set-GitHubIssue($Package) {
   $pkgName = $Package.Name
   $issueTitle = "Dependency package $pkgName has a new version available"
-  $issueDesc = "We have identified a dependency on version $($Package.OldVersion) of [$pkgName](https://www.npmjs.com/package/$pkgName). "
+  $versionLabel = if ($Package.OldVersion.Contains(", ")) { "versions" } else { "version" }
+  $issueDesc = "We have identified a dependency on $versionLabel $($Package.OldVersion) of [$pkgName](https://www.npmjs.com/package/$pkgName). "
   $labels = $dependencyUpgradeLabel
   if ($Package.IsDeprecated) {
     $issueDesc += "Version $($Package.OldVersion) of $pkgName has been deprecated.`n"
@@ -73,26 +77,29 @@ function Set-GitHubIssue($Package) {
   }
 }
 
-Write-Host "Running pnpm install --latest"
-$rushUpdateOutput = pnpm update --latest
-write-host $rushUpdateOutput
-$gitDifOutput = git --no-pager diff
-foreach ($line in $gitDifOutput) {
-  write-host $line
-}
-foreach ($line in $rushUpdateOutput) {
-  if ($line -match $deprecatedDependencyRegex) {
-    $p = New-Object PSObject -Property @{
-      Name         = $matches['pkg']
-      OldVersion   = [AzureEngSemanticVersion]::ParseVersionString($matches['version'])
-      NewVersion   = [AzureEngSemanticVersion]::ParseVersionString($matches['newVersion'])
-      IsDeprecated = ($matches['deprecated'] -eq "deprecated")
-    }
+# do a update first so we don't report on upgrades that will be in azure sdk bot PR
+Write-Host "Running pnpm update --recursive --no-save --no-color"
+pnpm update --recursive --no-save --no-color
 
-    if ($null -ne $p.OldVersion -and $null -ne $p.NewVersion) {
-      # Set-GitHubIssue -Package $p
-      Start-Sleep -s 5
-    }
-  }
+Write-Host "Running 'pnpm --filter=!@azure/arm-* --filter=!@azure-rest/arm-*  outdated --format json --recursive --no-color'"
+$env:NODE_OPTIONS = "--max-old-space-size=16384"
+$pnpmOutdatedOutput = & pnpm --filter=!@azure/arm-* --filter=!@azure-rest/arm-* outdated --format json --recursive --no-color | Where-Object { -not ($_.Contains("[WARN]", [System.StringComparison]::OrdinalIgnoreCase)) }
+
+try {
+  $pnpmOutdatedJson = $pnpmOutdatedOutput -join "`n"
+  $availableUpdates = $pnpmOutdatedJson | ConvertFrom-Json
 }
+catch {
+  Write-Host "Error parsing pnpm outdated output as JSON. Output was:"
+  Write-Host ($pnpmOutdatedOutput -join "`n")
+  throw
+}
+foreach ($p in (Get-ExternalDependencyUpdates -AvailableUpdates $availableUpdates)) {
+  Write-Host $p.Name, $p.OldVersion, $p.NewVersion
+  Set-GitHubIssue -Package $p
+  Start-Sleep -s 5
+}
+
 Write-Host "Verified and filed issues"
+
+exit 0

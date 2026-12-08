@@ -6,7 +6,11 @@ import { describe, it, assert, expect, beforeEach, vi, afterEach } from "vitest"
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { FileSystemPersist } from "../../src/platform/nodejs/persist/fileSystemPersist.js";
+import * as helpers from "../../src/platform/nodejs/persist/fileSystemHelpers.js";
+import {
+  FileSystemPersist,
+  getStorageDirectory,
+} from "../../src/platform/nodejs/persist/fileSystemPersist.js";
 import type { TelemetryItem as Envelope } from "../../src/generated/index.js";
 import { promisify } from "node:util";
 import { FileAccessControl } from "../../src/platform/nodejs/persist/fileAccessControl.js";
@@ -18,12 +22,7 @@ const readFileAsync = promisify(fs.readFile);
 const unlinkAsync = promisify(fs.unlink);
 
 const instrumentationKey = "abc";
-const tempDir = path.join(
-  os.tmpdir(),
-  "Microsoft",
-  "AzureMonitor",
-  `${FileSystemPersist.TEMPDIR_PREFIX}${instrumentationKey}`,
-);
+const tempDir = getStorageDirectory(instrumentationKey, os.tmpdir());
 
 const deleteFolderRecursive = (dirPath: string): void => {
   if (fs.existsSync(dirPath)) {
@@ -51,7 +50,7 @@ const assertFirstFile = async (tempDirectory: string, expectation: unknown): Pro
   const files = origFiles.filter((f) =>
     path.basename(f).includes(FileSystemPersist.FILENAME_SUFFIX),
   );
-  assert.ok(files.length > 0);
+  assert.isTrue(files.length > 0);
 
   // Assert file matches expectation
   const firstFile = files[0];
@@ -85,12 +84,8 @@ describe("FileSystemPersist", () => {
 
     it("custom storageDirectory", async () => {
       const customPath = path.join(os.tmpdir(), "TestFolder");
-      const tempDirectory = path.join(
-        customPath,
-        "Microsoft",
-        "AzureMonitor",
-        `${FileSystemPersist.TEMPDIR_PREFIX}${instrumentationKey}`,
-      );
+      const tempDirectory = getStorageDirectory(instrumentationKey, customPath);
+
       deleteFolderRecursive(tempDirectory);
       const envelope: Envelope = {
         name: "name",
@@ -148,40 +143,119 @@ describe("FileSystemPersist", () => {
       assert.strictEqual(success, 50);
       deleteFolderRecursive(tempDir);
     });
+
+    it("should allow later lookup by timestamp prefix", async () => {
+      const envelopes: Envelope[] = [{ name: "lookup", time: new Date() }];
+      const persister = new FileSystemPersist(instrumentationKey);
+
+      vi.useFakeTimers();
+      const timestamp = 1700000000000;
+      vi.setSystemTime(new Date(timestamp));
+
+      const success = await persister.push(envelopes);
+      expect(success).toBe(true);
+
+      // Simulate a later login/session
+      vi.setSystemTime(new Date(timestamp + 60_000));
+      const laterPersister = new FileSystemPersist(instrumentationKey);
+      expect(laterPersister).toBeDefined();
+
+      const origFiles = await readdirAsync(tempDir);
+      const files = origFiles.filter((f) =>
+        path.basename(f).includes(FileSystemPersist.FILENAME_SUFFIX),
+      );
+      expect(files.length).toBeGreaterThan(0);
+      expect(files.some((f) => f.startsWith(`${timestamp}-`))).toBe(true);
+
+      vi.useRealTimers();
+      deleteFolderRecursive(tempDir);
+    });
+
+    it("should fail on filename collision when using exclusive create and preserve original file", async () => {
+      const envelopes: Envelope[] = [{ name: "collision", time: new Date() }];
+      const persister = new FileSystemPersist(instrumentationKey);
+
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(1700000000000));
+      const hrSpy = vi.spyOn(process.hrtime, "bigint").mockReturnValue(1234n);
+
+      const first = await persister.push(envelopes);
+      const second = await persister.push([{ name: "second", time: new Date() }]);
+
+      expect(first).toBe(true);
+      expect(second).toBe(false);
+
+      const origFiles = await readdirAsync(tempDir);
+      const files = origFiles.filter((f) =>
+        path.basename(f).includes(FileSystemPersist.FILENAME_SUFFIX),
+      );
+      expect(files.length).toBe(1);
+      const payload = await readFileAsync(path.join(tempDir, files[0]));
+      expect(JSON.parse(payload.toString()).map((e: any) => e.name)).toEqual(["collision"]);
+
+      hrSpy.mockRestore();
+      vi.useRealTimers();
+      deleteFolderRecursive(tempDir);
+    });
   });
 
   describe("#shift()", () => {
-    it("should not crash if folder does not exist", () => {
+    it("rehydrates envelope timestamps without changing nested time properties", async () => {
+      const timestamp = "2026-09-25T12:34:56.789Z";
+      const persisted = [
+        {
+          name: "replay",
+          time: timestamp,
+          tags: { time: timestamp },
+          data: { baseData: { properties: { time: timestamp } } },
+        },
+        { name: "second", time: timestamp },
+      ];
       const persister = new FileSystemPersist(instrumentationKey);
-      expect(() => persister.shift()).not.toThrow();
+      try {
+        expect(await persister.push(persisted)).toBe(true);
+        expect(await persister.shift()).toEqual(
+          persisted.map((envelope) => ({ ...envelope, time: new Date(timestamp) })),
+        );
+      } finally {
+        persister.shutdown();
+      }
     });
 
-    it("should not crash if file does not exist", () => {
+    it("does not create a directory for replay or cleanup when there are no files", async () => {
       const persister = new FileSystemPersist(instrumentationKey);
-      const mkdirAsync = promisify(fs.mkdir);
-      expect(async () => {
-        await mkdirAsync(tempDir);
-        await persister.shift();
-      }).not.toThrow();
+      await persister.cleanExpiredFiles();
+      expect(await persister.shift()).toBeNull();
+      expect(fs.existsSync(tempDir)).toBe(false);
+    });
+
+    it("returns null for an empty directory", async () => {
+      const persister = new FileSystemPersist(instrumentationKey);
+      await fs.promises.mkdir(tempDir, { recursive: true });
+      expect(await persister.shift()).toBeNull();
     });
 
     it("should get the first file on disk and return it", async () => {
-      const sleep = promisify(setTimeout);
       const persister = new FileSystemPersist(instrumentationKey);
 
       const firstBatch = [{ batch: "first" }];
       const secondBatch = [{ batch: "second" }];
-      const success1 = await persister.push(firstBatch);
-      assert.strictEqual(success1, true);
-      // wait 100 ms so that we don't overwrite previous file
-      await sleep(100);
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(new Date(1700000000000));
+        const success1 = await persister.push(firstBatch);
+        assert.strictEqual(success1, true);
 
-      const success2 = await persister.push(secondBatch);
-      assert.strictEqual(success2, true);
-      const value1 = await persister.shift();
-      assert.deepStrictEqual(value1, firstBatch);
-      const value2 = await persister.shift();
-      assert.deepStrictEqual(value2, secondBatch);
+        vi.setSystemTime(new Date(1700000000100));
+        const success2 = await persister.push(secondBatch);
+        assert.strictEqual(success2, true);
+        const value1 = await persister.shift();
+        assert.deepStrictEqual(value1, firstBatch);
+        const value2 = await persister.shift();
+        assert.deepStrictEqual(value2, secondBatch);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -199,6 +273,153 @@ describe("FileSystemPersist", () => {
       assert.strictEqual(cleanup, true);
       const fileValue = await persister.shift();
       assert.deepStrictEqual(fileValue, null, "File is still present"); // File doesn't exist anymore
+    });
+  });
+
+  describe("#cleanExpiredFiles()", () => {
+    it("should clean expired files via public interface", async () => {
+      const sleep = promisify(setTimeout);
+      const persister = new FileSystemPersist(instrumentationKey);
+      const batch = [{ batch: "expired" }];
+      const success = await persister.push(batch);
+      assert.strictEqual(success, true);
+      persister.fileRetemptionPeriod = 1;
+      await sleep(100);
+      await persister.cleanExpiredFiles();
+      const fileValue = await persister.shift();
+      assert.deepStrictEqual(fileValue, null, "Expired file should have been cleaned");
+    });
+
+    it("should not clean non-expired files", async () => {
+      const persister = new FileSystemPersist(instrumentationKey);
+      const batch = [{ batch: "not-expired" }];
+      const success = await persister.push(batch);
+      assert.strictEqual(success, true);
+      await persister.cleanExpiredFiles();
+      const fileValue = await persister.shift();
+      assert.deepStrictEqual(fileValue, batch, "Non-expired file should still exist");
+    });
+
+    it("should be a no-op when offline storage is disabled", async () => {
+      const persister = new FileSystemPersist(instrumentationKey, { disableOfflineStorage: true });
+      // Should not throw
+      await persister.cleanExpiredFiles();
+    });
+
+    it("should only clean expired files and keep non-expired ones", async () => {
+      const sleep = promisify(setTimeout);
+      const persister = new FileSystemPersist(instrumentationKey);
+
+      const expiredBatch = [{ batch: "expired" }];
+      const freshBatch = [{ batch: "fresh" }];
+
+      // Push the "expired" batch first
+      await persister.push(expiredBatch);
+      await sleep(1000);
+
+      // Set retention so the first file (1s+ old) is expired but the fresh one isn't
+      persister.fileRetemptionPeriod = 500;
+
+      // Push the "fresh" batch
+      await persister.push(freshBatch);
+
+      // Clean — should only remove the expired file
+      await persister.cleanExpiredFiles();
+
+      // The fresh file should still be present
+      const remaining = await persister.shift();
+      assert.deepStrictEqual(remaining, freshBatch, "Fresh file should still exist");
+
+      // No more files
+      const empty = await persister.shift();
+      assert.strictEqual(empty, null, "No more files should remain");
+    });
+  });
+
+  describe("#shift() and #cleanExpiredFiles() integration", () => {
+    it("should return null after all files are shifted out", async () => {
+      const persister = new FileSystemPersist(instrumentationKey);
+      const batch = [{ batch: "only" }];
+      await persister.push(batch);
+
+      const value = await persister.shift();
+      assert.deepStrictEqual(value, batch);
+
+      const empty = await persister.shift();
+      assert.strictEqual(empty, null, "Should return null after all files shifted");
+    });
+
+    it("should shift files in FIFO order after cleanup removes expired ones", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const timestamp = 1700000000000;
+      vi.setSystemTime(timestamp);
+      const persister = new FileSystemPersist(instrumentationKey);
+
+      const oldBatch = [{ batch: "old" }];
+      const newBatch1 = [{ batch: "new1" }];
+      const newBatch2 = [{ batch: "new2" }];
+
+      try {
+        assert.isTrue(await persister.push(oldBatch));
+        vi.setSystemTime(timestamp + 1000);
+        assert.isTrue(await persister.push(newBatch1));
+        vi.setSystemTime(timestamp + 1250);
+        assert.isTrue(await persister.push(newBatch2));
+
+        // Freeze the expiration cutoff while real filesystem operations complete.
+        vi.setSystemTime(timestamp + 1500);
+        persister.fileRetemptionPeriod = 500;
+        await persister.cleanExpiredFiles();
+
+        const first = await persister.shift();
+        assert.deepStrictEqual(first, newBatch1);
+
+        const second = await persister.shift();
+        assert.deepStrictEqual(second, newBatch2);
+
+        const empty = await persister.shift();
+        assert.strictEqual(empty, null);
+      } finally {
+        persister.shutdown();
+        vi.useRealTimers();
+      }
+    });
+
+    it("push then shift round-trip preserves data integrity", async () => {
+      const persister = new FileSystemPersist(instrumentationKey);
+      const complexBatch = [
+        { name: "trace1", time: new Date(), data: { baseData: { message: "hello" } } },
+        { name: "trace2", time: new Date(), data: { baseData: { message: "world" } } },
+      ];
+
+      const success = await persister.push(complexBatch);
+      assert.strictEqual(success, true);
+
+      const result = await persister.shift();
+      assert.deepStrictEqual(result, complexBatch, "Data should survive push/shift round-trip");
+    });
+
+    it("shift should handle empty directory gracefully", async () => {
+      const persister = new FileSystemPersist(instrumentationKey);
+
+      // No files pushed — shift should return null without error
+      const result = await persister.shift();
+      assert.strictEqual(result, null);
+    });
+
+    it("cleanExpiredFiles followed by shift on empty dir returns null", async () => {
+      const sleep = promisify(setTimeout);
+      const persister = new FileSystemPersist(instrumentationKey);
+      const batch = [{ batch: "will-expire" }];
+
+      await persister.push(batch);
+      persister.fileRetemptionPeriod = 1;
+      await sleep(100);
+
+      await persister.cleanExpiredFiles();
+
+      const result = await persister.shift();
+      assert.strictEqual(result, null, "Should return null after all files cleaned");
     });
   });
 
@@ -223,7 +444,7 @@ describe("FileSystemPersist", () => {
     });
 
     it("should have CLIENT_READONLY logic implemented", () => {
-      const persister = new FileSystemPersist(instrumentationKey, {}, mockCustomerSDKStats);
+      const persister = new FileSystemPersist(instrumentationKey, {}, () => mockCustomerSDKStats);
       expect(persister).toBeDefined();
       expect(DropCode.CLIENT_READONLY).toBeDefined();
 
@@ -247,7 +468,7 @@ describe("FileSystemPersist", () => {
         .spyOn(helpersMod, "confirmDirExists")
         .mockRejectedValue(error);
 
-      const persister = new FileSystemPersist(instrumentationKey, {}, mockCustomerSDKStats);
+      const persister = new FileSystemPersist(instrumentationKey, {}, () => mockCustomerSDKStats);
 
       const result = await persister.push([envelope]);
 
@@ -262,6 +483,122 @@ describe("FileSystemPersist", () => {
 
       // Restore the spy
       mockConfirmDirExists.mockRestore();
+    });
+  });
+
+  describe("offline directory protection", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it.skipIf(process.platform === "win32")(
+      "restricts existing directories and new files",
+      async () => {
+        await fs.promises.mkdir(tempDir, { recursive: true });
+        await fs.promises.chmod(path.dirname(tempDir), 0o755);
+        await fs.promises.chmod(tempDir, 0o755);
+        const persister = new FileSystemPersist(instrumentationKey);
+        try {
+          expect(await persister.push([{ name: "test" }])).toBe(true);
+          const [file] = await readdirAsync(tempDir);
+          expect((await statAsync(path.dirname(tempDir))).mode & 0o777).toBe(0o700);
+          expect((await statAsync(tempDir)).mode & 0o777).toBe(0o700);
+          expect((await statAsync(path.join(tempDir, file))).mode & 0o777).toBe(0o600);
+        } finally {
+          persister.shutdown();
+        }
+      },
+    );
+
+    it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+      "rejects a directory not owned by the current user or root",
+      async () => {
+        await fs.promises.mkdir(tempDir, { recursive: true });
+        const owner = (await statAsync(tempDir)).uid;
+        vi.spyOn(process, "getuid").mockReturnValue(owner + 1);
+        await expect(helpers.confirmDirExists(tempDir)).rejects.toThrow(`owned by uid ${owner}`);
+      },
+    );
+
+    it.each(["shift", "cleanExpiredFiles"] as const)(
+      "disables storage without consuming existing files when protection fails during %s",
+      async (operation) => {
+        await fs.promises.mkdir(tempDir, { recursive: true });
+        const name = `1${FileSystemPersist.FILENAME_SUFFIX}`;
+        await fs.promises.writeFile(path.join(tempDir, name), "[]");
+        const setup = vi.spyOn(helpers, "confirmDirExists").mockRejectedValue(new Error("denied"));
+        const persister = new FileSystemPersist(instrumentationKey);
+        try {
+          await persister[operation]();
+          setup.mockRestore();
+          expect(await persister.push([])).toBe(false);
+          expect(await persister.restore([])).toBe(false);
+          expect(await persister.shift()).toBeNull();
+          expect(await readdirAsync(tempDir)).toEqual([name]);
+        } finally {
+          persister.shutdown();
+        }
+      },
+    );
+
+    it.runIf(process.platform === "win32")(
+      "requires ACL setup before the first write",
+      async () => {
+        vi.spyOn(FileAccessControl, "applyACLRules").mockRejectedValue(new Error("ACL failed"));
+        const persister = new FileSystemPersist(instrumentationKey);
+        try {
+          expect(await persister.push([])).toBe(false);
+          expect(fs.existsSync(tempDir)).toBe(false);
+        } finally {
+          persister.shutdown();
+        }
+      },
+    );
+  });
+
+  describe("#getStorageDirectory", () => {
+    it("should handle userInfo failure and use empty string for user segment", async () => {
+      const originalUserInfo = os.userInfo;
+
+      vi.spyOn(os, "userInfo").mockImplementation(() => {
+        throw new Error("Unable to get user info");
+      });
+
+      const testInstrumentationKey = "test-ikey";
+      const customStorageDir = os.tmpdir();
+
+      try {
+        const result = getStorageDirectory(testInstrumentationKey, customStorageDir);
+
+        expect(result).toBeDefined();
+        expect(typeof result).toBe("string");
+        expect(result.length).toBeGreaterThan(0);
+
+        expect(result).toContain(customStorageDir);
+
+        expect(result).toContain("Microsoft-AzureMonitor-");
+
+        expect(result).toContain(FileSystemPersist.TEMPDIR_PREFIX + testInstrumentationKey);
+
+        const result2 = getStorageDirectory(testInstrumentationKey, customStorageDir);
+        expect(result).toBe(result2);
+      } finally {
+        os.userInfo = originalUserInfo;
+        vi.restoreAllMocks();
+      }
+    });
+
+    it("should create different paths for different instrumentation keys", () => {
+      const storageDir = os.tmpdir();
+      const path1 = getStorageDirectory("ikey1", storageDir);
+      const path2 = getStorageDirectory("ikey2", storageDir);
+
+      expect(path1).not.toBe(path2);
+
+      expect(path1).toContain("Microsoft-AzureMonitor-");
+      expect(path2).toContain("Microsoft-AzureMonitor-");
+      expect(path1).toContain(FileSystemPersist.TEMPDIR_PREFIX + "ikey1");
+      expect(path2).toContain(FileSystemPersist.TEMPDIR_PREFIX + "ikey2");
     });
   });
 });

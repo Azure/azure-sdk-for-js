@@ -1,19 +1,18 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { IoTFirmwareDefenseClient } from "@azure/arm-iotfirmwaredefense";
+import { DefaultAzureCredential } from "@azure/identity";
+
 /**
  * This sample demonstrates how to the operation to create a firmware.
  *
  * @summary the operation to create a firmware.
- * x-ms-original-file: 2025-04-01-preview/Firmwares_Create_MaximumSet_Gen.json
+ * x-ms-original-file: 2025-08-02/Firmwares_Create_MaximumSet_Gen.json
  */
-
-import { IoTFirmwareDefenseClient } from "@azure/arm-iotfirmwaredefense";
-import { DefaultAzureCredential } from "@azure/identity";
-
 async function firmwaresCreateMaximumSetGenGeneratedByMaximumSetRule(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const subscriptionId = "5C707B5F-6130-4F71-819E-953A28942E88";
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new IoTFirmwareDefenseClient(credential, subscriptionId);
   const result = await client.firmwares.create(
     "rgiotfirmwaredefense",
@@ -21,14 +20,14 @@ async function firmwaresCreateMaximumSetGenGeneratedByMaximumSetRule(): Promise<
     "00000000-0000-0000-0000-000000000000",
     {
       properties: {
-        fileName: "dmnqhyxssutvnewntlb",
-        vendor: "hymojocxpxqhtblioaavylnzyg",
-        model: "wmyfbyjsggbvxcuin",
-        version: "nhtxzslgcbtptu",
+        fileName: "NameOfFirmwareFile.bin",
+        vendor: "ExampleVendorName",
+        model: "ExampleModelOfDevice",
+        version: "1.0.0",
         fileSize: 30,
         status: "Pending",
-        statusMessages: [{ errorCode: 20, message: "edtylkjvj" }],
-        description: "sqt",
+        statusMessages: [{ errorCode: 200, message: "What would this message say?" }],
+        description: "User provided description of the firmware.",
       },
     },
   );
@@ -39,11 +38,11 @@ async function firmwaresCreateMaximumSetGenGeneratedByMaximumSetRule(): Promise<
  * This sample demonstrates how to the operation to create a firmware.
  *
  * @summary the operation to create a firmware.
- * x-ms-original-file: 2025-04-01-preview/Firmwares_Create_MinimumSet_Gen.json
+ * x-ms-original-file: 2025-08-02/Firmwares_Create_MinimumSet_Gen.json
  */
 async function firmwaresCreateMinimumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const subscriptionId = "685C0C6F-9867-4B1C-A534-AA3A05B54BCE";
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new IoTFirmwareDefenseClient(credential, subscriptionId);
   const result = await client.firmwares.create("rgworkspaces-firmwares", "A7", "umrkdttp", {
     properties: {},

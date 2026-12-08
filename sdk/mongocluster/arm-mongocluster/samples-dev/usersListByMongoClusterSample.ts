@@ -1,17 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to list all the users on a mongo cluster.
- *
- * @summary list all the users on a mongo cluster.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_UserList.json
- */
-
 import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
 import { DefaultAzureCredential } from "@azure/identity";
 
-async function listTheUsersOnAMongoClusterResource(): Promise<void> {
+/**
+ * This sample demonstrates how to list all the users on a DocumentDB cluster.
+ *
+ * @summary list all the users on a DocumentDB cluster.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_UserList.json
+ */
+async function listTheUsersOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -24,7 +23,7 @@ async function listTheUsersOnAMongoClusterResource(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  await listTheUsersOnAMongoClusterResource();
+  await listTheUsersOnADocumentDBClusterResource();
 }
 
 main().catch(console.error);

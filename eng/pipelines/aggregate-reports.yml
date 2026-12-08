@@ -27,6 +27,8 @@ stages:
             parameters:
               NodeVersion: $(NODE_VERSION_LTS_MAINTENANCE)
 
+          - template: /eng/pipelines/templates/steps/common.yml
+
           - task: PowerShell@2
             inputs:
               targetType: 'filePath'
@@ -40,9 +42,11 @@ stages:
               CheckLinkGuidance: $true
               Condition: succeededOrFailed()
 
-          - script: 'npm ci'
-            workingDirectory: '$(Build.SourcesDirectory)/eng/tools/analyze-deps'
-            displayName: 'Install tool dependencies'
+          - template: /eng/pipelines/templates/steps/install-pnpm.yml
+
+          - script: 'pnpm install'
+            workingDirectory: '$(Build.SourcesDirectory)'
+            displayName: 'Install repository dependencies'
 
           - script: |
               node index.js --verbose --out "$(Build.ArtifactStagingDirectory)/dependencies.html" --dump "$(Build.ArtifactStagingDirectory)"

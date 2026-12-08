@@ -6,11 +6,13 @@
 
 import type { AbortSignalLike } from '@azure/abort-controller';
 import { AmqpAnnotatedMessage } from '@azure/core-amqp';
+import { AmqpApplicationProperty } from '@azure/core-amqp';
 import { Buffer as Buffer_2 } from 'buffer';
 import type { CommonClientOptions } from '@azure/core-client';
 import { delay } from '@azure/core-amqp';
 import { Delivery } from 'rhea-promise';
 import type { HttpMethods } from '@azure/core-rest-pipeline';
+import { isRestError } from '@azure/core-rest-pipeline';
 import Long from 'long';
 import { MessagingError } from '@azure/core-amqp';
 import type { NamedKeyCredential } from '@azure/core-auth';
@@ -19,6 +21,7 @@ import type { OperationTracingOptions } from '@azure/core-tracing';
 import type { PagedAsyncIterableIterator } from '@azure/core-paging';
 import type { PageSettings } from '@azure/core-paging';
 import type { ProxySettings } from '@azure/core-rest-pipeline';
+import { RestError } from '@azure/core-rest-pipeline';
 import { RetryMode } from '@azure/core-amqp';
 import { RetryOptions } from '@azure/core-amqp';
 import type { SASCredential } from '@azure/core-auth';
@@ -29,6 +32,8 @@ import type { TracingContext } from '@azure/core-tracing';
 import type { UserAgentPolicyOptions } from '@azure/core-rest-pipeline';
 import { WebSocketImpl } from 'rhea-promise';
 import { WebSocketOptions } from '@azure/core-amqp';
+
+export { AmqpApplicationProperty }
 
 // @public
 export interface AuthorizationRule {
@@ -133,7 +138,11 @@ export { delay }
 // @public
 export interface DeleteMessagesOptions extends OperationOptionsBase {
     beforeEnqueueTime?: Date;
-    maxMessageCount: number;
+}
+
+// @public
+export interface DeleteMessagesResult {
+    deletedCount: number;
 }
 
 export { Delivery }
@@ -180,8 +189,15 @@ export interface HttpResponse {
     status: number;
 }
 
+export { isRestError }
+
 // @public
 export function isServiceBusError(err: unknown): err is ServiceBusError;
+
+// @public
+export interface ListMessageSessionsOptions extends OperationOptionsBase {
+    sessionStateUpdatedAfter?: Date;
+}
 
 // @public
 export interface MessageHandlers {
@@ -225,6 +241,12 @@ export interface ProcessErrorArgs {
 // @public
 export interface PurgeMessagesOptions extends OperationOptionsBase {
     beforeEnqueueTime?: Date;
+    maxMessagesPerBatch?: number;
+}
+
+// @public
+export interface PurgeMessagesResult {
+    deletedCount: number;
 }
 
 // @public
@@ -275,6 +297,8 @@ export type RawHttpHeaders = {
 export interface ReceiveMessagesOptions extends OperationOptionsBase {
     maxWaitTimeInMs?: number;
 }
+
+export { RestError }
 
 export { RetryMode }
 
@@ -327,7 +351,7 @@ export class ServiceBusAdministrationClient extends ServiceClient {
 
 // @public
 export interface ServiceBusAdministrationClientOptions extends CommonClientOptions {
-    serviceVersion?: "2021-05" | "2017-04";
+    serviceVersion?: "2024-05" | "2021-05" | "2017-04";
 }
 
 // @public
@@ -345,6 +369,8 @@ export class ServiceBusClient {
     createSender(queueOrTopicName: string, options?: ServiceBusSenderOptions): ServiceBusSender;
     fullyQualifiedNamespace: string;
     identifier: string;
+    listMessageSessions(queueName: string, options?: ListMessageSessionsOptions): PagedAsyncIterableIterator<string, string[]>;
+    listMessageSessions(topicName: string, subscriptionName: string, options?: ListMessageSessionsOptions): PagedAsyncIterableIterator<string, string[]>;
 }
 
 // @public
@@ -436,7 +462,7 @@ export type ServiceBusErrorCode =
 // @public
 export interface ServiceBusMessage {
     applicationProperties?: {
-        [key: string]: number | boolean | string | Date | null;
+        [key: string]: number | boolean | string | Date | null | AmqpApplicationProperty;
     };
     body: any;
     contentType?: string;
@@ -466,6 +492,12 @@ export interface ServiceBusMessageBatch {
 
 // @public
 export interface ServiceBusReceivedMessage extends ServiceBusMessage {
+    applicationProperties?: {
+        [key: string]: number | boolean | string | Date | null;
+    };
+    readonly applicationPropertiesWithAmqpTypes?: Readonly<{
+        [key: string]: AmqpApplicationProperty;
+    }>;
     readonly deadLetterErrorDescription?: string;
     readonly deadLetterReason?: string;
     readonly deadLetterSource?: string;
@@ -493,13 +525,13 @@ export interface ServiceBusReceiver {
     deferMessage(message: ServiceBusReceivedMessage, propertiesToModify?: {
         [key: string]: number | boolean | string | Date | null;
     }): Promise<void>;
-    deleteMessages(options: DeleteMessagesOptions): Promise<number>;
+    deleteMessages(maxMessageCount: number, options?: DeleteMessagesOptions): Promise<DeleteMessagesResult>;
     entityPath: string;
     getMessageIterator(options?: GetMessageIteratorOptions): AsyncIterableIterator<ServiceBusReceivedMessage>;
     identifier: string;
     isClosed: boolean;
     peekMessages(maxMessageCount: number, options?: PeekMessagesOptions): Promise<ServiceBusReceivedMessage[]>;
-    purgeMessages(options?: PurgeMessagesOptions): Promise<number>;
+    purgeMessages(options?: PurgeMessagesOptions): Promise<PurgeMessagesResult>;
     receiveDeferredMessages(sequenceNumbers: Long | Long[], options?: OperationOptionsBase): Promise<ServiceBusReceivedMessage[]>;
     receiveMessages(maxMessageCount: number, options?: ReceiveMessagesOptions): Promise<ServiceBusReceivedMessage[]>;
     receiveMode: "peekLock" | "receiveAndDelete";
@@ -646,11 +678,13 @@ export interface TopicProperties {
 // @public
 export interface TopicRuntimeProperties {
     accessedAt: Date;
+    correlationFilterCount?: number;
     createdAt: Date;
     modifiedAt: Date;
     name: string;
     scheduledMessageCount: number;
     sizeInBytes?: number;
+    sqlFilterCount?: number;
     subscriptionCount?: number;
 }
 

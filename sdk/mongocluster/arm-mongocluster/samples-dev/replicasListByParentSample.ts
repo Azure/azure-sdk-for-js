@@ -1,17 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to list all the replicas for the mongo cluster.
- *
- * @summary list all the replicas for the mongo cluster.
- * x-ms-original-file: 2025-07-01-preview/MongoClusters_ReplicaList.json
- */
-
 import { MongoClusterManagementClient } from "@azure/arm-mongocluster";
 import { DefaultAzureCredential } from "@azure/identity";
 
-async function listTheReplicasLinkedToAMongoClusterResource(): Promise<void> {
+/**
+ * This sample demonstrates how to list all the replicas for the DocumentDB cluster.
+ *
+ * @summary list all the replicas for the DocumentDB cluster.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_ReplicaList.json
+ */
+async function listTheReplicasLinkedToADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new MongoClusterManagementClient(credential, subscriptionId);
@@ -24,7 +23,7 @@ async function listTheReplicasLinkedToAMongoClusterResource(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  await listTheReplicasLinkedToAMongoClusterResource();
+  await listTheReplicasLinkedToADocumentDBClusterResource();
 }
 
 main().catch(console.error);

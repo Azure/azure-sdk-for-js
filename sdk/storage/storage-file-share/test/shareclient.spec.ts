@@ -7,15 +7,16 @@ import {
   getSASConnectionStringFromEnvironment,
   getTokenBSU,
   getUniqueName,
-  recorderEnvSetup,
-  uriSanitizers,
+  createAndStartRecorder,
 } from "./utils/index.js";
 import type { ShareItem, ShareServiceClient, SignedIdentifier } from "../src/index.js";
 import { ShareClient } from "../src/index.js";
-import { delay, Recorder } from "@azure-tools/test-recorder";
+import { delay } from "@azure-tools/test-recorder";
+import type { Recorder } from "@azure-tools/test-recorder";
 import { configureStorageClient } from "./utils/index.js";
 import { describe, it, assert, beforeEach, afterEach } from "vitest";
-import {
+import { createHttpHeaders } from "@azure/core-rest-pipeline";
+import type {
   Pipeline,
   PipelinePolicy,
   PipelineRequest,
@@ -31,9 +32,7 @@ describe("ShareClient", () => {
   let recorder: Recorder;
 
   beforeEach(async (ctx) => {
-    recorder = new Recorder(ctx);
-    await recorder.start(recorderEnvSetup);
-    await recorder.addSanitizers({ uriSanitizers }, ["record", "playback"]);
+    recorder = await createAndStartRecorder(ctx);
     serviceClient = getBSU(recorder);
     shareName = recorder.variable("share", getUniqueName("share"));
     shareClient = serviceClient.getShareClient(shareName);
@@ -58,21 +57,26 @@ describe("ShareClient", () => {
   });
 
   it("exists", async () => {
-    assert.ok(await shareClient.exists());
+    assert.isTrue(await shareClient.exists());
 
     const shareClient2 = serviceClient.getShareClient(
       recorder.variable(shareName, getUniqueName(shareName)),
     );
-    assert.ok(!(await shareClient2.exists()));
+    assert.isFalse(await shareClient2.exists());
   });
 
   it("getProperties", async () => {
     const result = await shareClient.getProperties();
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
+  });
+
+  it("getProperties returns creationTime", async () => {
+    const result = await shareClient.getProperties();
+    assert.instanceOf(result.creationTime, Date);
   });
 
   it("create with default parameters", () => {
@@ -94,10 +98,10 @@ describe("ShareClient", () => {
       recorder.variable(shareName, getUniqueName(shareName)),
     );
     const res = await shareClient2.createIfNotExists();
-    assert.ok(res.succeeded);
+    assert.isTrue(res.succeeded);
 
     const res2 = await shareClient2.createIfNotExists();
-    assert.ok(!res2.succeeded);
+    assert.isFalse(res2.succeeded);
     assert.equal(res2.errorCode, "ShareAlreadyExists");
 
     await shareClient2.delete();
@@ -116,20 +120,20 @@ describe("ShareClient", () => {
     const snapshotResult = await shareClient2.createSnapshot();
     const snapshotClient = shareClient2.withSnapshot(snapshotResult.snapshot!);
     let snapshotDeleteResult = await snapshotClient.deleteIfExists();
-    assert.ok(snapshotDeleteResult.succeeded);
+    assert.isTrue(snapshotDeleteResult.succeeded);
 
     snapshotDeleteResult = await snapshotClient.deleteIfExists();
-    assert.ok(!snapshotDeleteResult.succeeded);
+    assert.isFalse(snapshotDeleteResult.succeeded);
     assert.equal(snapshotDeleteResult.errorCode, "ShareSnapshotNotFound");
 
     const res = await shareClient2.deleteIfExists();
-    assert.ok(res.succeeded);
+    assert.isTrue(res.succeeded);
 
     const shareClient3 = serviceClient.getShareClient(
       recorder.variable(shareName + "3", getUniqueName(shareName + "3")),
     );
     const res2 = await shareClient3.deleteIfExists();
-    assert.ok(!res2.succeeded);
+    assert.isFalse(res2.succeeded);
     assert.equal(res2.errorCode, "ShareNotFound");
   });
 
@@ -179,7 +183,7 @@ describe("ShareClient", () => {
         "Expecting an error in getting properties from a deleted block blob but didn't get one.",
       );
     } catch (error: any) {
-      assert.ok((error.statusCode as number) === 404);
+      assert.strictEqual(error.statusCode as number, 404);
     }
   });
 
@@ -197,14 +201,14 @@ describe("ShareClient", () => {
         "Expecting an error in getting properties from a deleted block blob but didn't get one.",
       );
     } catch (error: any) {
-      assert.ok((error.statusCode as number) === 404);
+      assert.strictEqual(error.statusCode as number, 404);
     }
   });
 
   it("can get a directory client for root directory", async () => {
     const root = await shareClient.rootDirectoryClient;
     const result = await root.getProperties();
-    assert.ok(result, "Expecting valid properties for the root directory.");
+    assert.isDefined(result, "Expecting valid properties for the root directory.");
   });
 
   it("can be created with a sas connection string and a share name", async () => {
@@ -212,11 +216,11 @@ describe("ShareClient", () => {
     configureStorageClient(recorder, newClient);
     const result = await newClient.getProperties();
 
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
   });
 
   it("can be created with a sas connection string and a share name and an option bag", async () => {
@@ -228,11 +232,11 @@ describe("ShareClient", () => {
     configureStorageClient(recorder, newClient);
     const result = await newClient.getProperties();
 
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
   });
 
   it("throws error if constructor shareName parameter is empty", async () => {
@@ -252,21 +256,22 @@ describe("ShareClient", () => {
     const directoryClient = shareClient.getDirectoryClient("test0");
 
     const cResp = await directoryClient.create();
-    assert.ok(cResp.filePermissionKey);
+    assert.isDefined(cResp.filePermissionKey);
 
     const getPermissionResp = await shareClient.getPermission(cResp.filePermissionKey!);
-    assert.ok(getPermissionResp.date!);
+    assert.isDefined(getPermissionResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
-    assert.ok(getPermissionResp.permission && getPermissionResp.permission !== "");
-    assert.ok(getPermissionResp.requestId!);
-    assert.ok(getPermissionResp.version!);
+    assert.isDefined(getPermissionResp.permission);
+    assert.notStrictEqual(getPermissionResp.permission, "");
+    assert.isDefined(getPermissionResp.requestId!);
+    assert.isDefined(getPermissionResp.version!);
 
     const createPermResp = await shareClient.createPermission(getPermissionResp.permission);
-    assert.ok(createPermResp.filePermissionKey!);
-    assert.ok(createPermResp.date!);
+    assert.isDefined(createPermResp.filePermissionKey!);
+    assert.isDefined(createPermResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
-    assert.ok(createPermResp.requestId!);
-    assert.ok(createPermResp.version!);
+    assert.isDefined(createPermResp.requestId!);
+    assert.isDefined(createPermResp.version!);
   });
 
   it("create share specifying accessTier and listShare", async () => {
@@ -277,7 +282,7 @@ describe("ShareClient", () => {
     for await (const shareItem of serviceClient.listShares({ prefix: newShareName })) {
       if (shareItem.name === newShareName) {
         assert.deepStrictEqual(shareItem.properties.accessTier, "Hot");
-        assert.ok(shareItem.properties.accessTierChangeTime);
+        assert.isDefined(shareItem.properties.accessTierChangeTime);
         break;
       }
     }
@@ -292,7 +297,7 @@ describe("ShareClient", () => {
     const getRes = await shareClient.getProperties();
 
     assert.deepStrictEqual(getRes.accessTier, accessTier);
-    assert.ok(getRes.accessTierChangeTime);
+    assert.isDefined(getRes.accessTierChangeTime);
     assert.deepStrictEqual(getRes.accessTierTransitionState, "pending-from-transactionOptimized");
     assert.equal(getRes.quota, quotaInGB);
   });
@@ -347,9 +352,7 @@ describe("ShareClient - OAuth", () => {
   let recorder: Recorder;
 
   beforeEach(async (ctx) => {
-    recorder = new Recorder(ctx);
-    await recorder.start(recorderEnvSetup);
-    await recorder.addSanitizers({ uriSanitizers }, ["record", "playback"]);
+    recorder = await createAndStartRecorder(ctx);
 
     try {
       serviceClient = getTokenBSU(recorder, "", "", { fileRequestIntent: "backup" });
@@ -374,21 +377,22 @@ describe("ShareClient - OAuth", () => {
     const directoryClient = shareClient.getDirectoryClient(directoryName);
 
     const cResp = await directoryClient.create();
-    assert.ok(cResp.filePermissionKey);
+    assert.isDefined(cResp.filePermissionKey);
 
     const getPermissionResp = await shareClient.getPermission(cResp.filePermissionKey!);
-    assert.ok(getPermissionResp.date!);
+    assert.isDefined(getPermissionResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
-    assert.ok(getPermissionResp.permission && getPermissionResp.permission !== "");
-    assert.ok(getPermissionResp.requestId!);
-    assert.ok(getPermissionResp.version!);
+    assert.isDefined(getPermissionResp.permission);
+    assert.notStrictEqual(getPermissionResp.permission, "");
+    assert.isDefined(getPermissionResp.requestId!);
+    assert.isDefined(getPermissionResp.version!);
 
     const createPermResp = await shareClient.createPermission(getPermissionResp.permission);
-    assert.ok(createPermResp.filePermissionKey!);
-    assert.ok(createPermResp.date!);
+    assert.isDefined(createPermResp.filePermissionKey!);
+    assert.isDefined(createPermResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
-    assert.ok(createPermResp.requestId!);
-    assert.ok(createPermResp.version!);
+    assert.isDefined(createPermResp.requestId!);
+    assert.isDefined(createPermResp.version!);
   });
 
   it("create and get access policy", async () => {
@@ -431,10 +435,10 @@ describe("ShareClient - OAuth", () => {
 
     const { directoryClient } = await shareClient.createDirectory(directoryName);
     assert.deepStrictEqual(directoryClient.name, directoryName);
-    assert.ok(await directoryClient.exists(), "Directory should have been created.");
+    assert.isTrue(await directoryClient.exists(), "Directory should have been created.");
 
     await shareClient.deleteDirectory(directoryName);
-    assert.ok(!(await directoryClient.exists()), "Directory should have been deleted.");
+    assert.isFalse(await directoryClient.exists(), "Directory should have been deleted.");
   });
 
   it("create and delete file", async () => {
@@ -442,10 +446,10 @@ describe("ShareClient - OAuth", () => {
 
     const { fileClient } = await shareClient.createFile(fileName, 1024);
     assert.deepStrictEqual(fileClient.name, fileName);
-    assert.ok(await fileClient.exists(), "File should have been created.");
+    assert.isTrue(await fileClient.exists(), "File should have been created.");
 
     await shareClient.deleteFile(fileName);
-    assert.ok(!(await fileClient.exists()), "Directory should have been deleted.");
+    assert.isFalse(await fileClient.exists(), "Directory should have been deleted.");
   });
 });
 
@@ -457,9 +461,7 @@ describe("ShareClient", () => {
   let recorder: Recorder;
 
   beforeEach(async (ctx) => {
-    recorder = new Recorder(ctx);
-    await recorder.start(recorderEnvSetup);
-    await recorder.addSanitizers({ uriSanitizers }, ["record", "playback"]);
+    recorder = await createAndStartRecorder(ctx);
     serviceClient = getBSU(recorder);
     shareName = recorder.variable("share", getUniqueName("share"));
     shareClient = serviceClient.getShareClient(shareName);
@@ -484,21 +486,21 @@ describe("ShareClient", () => {
   });
 
   it("exists", async () => {
-    assert.ok(await shareClient.exists());
+    assert.isTrue(await shareClient.exists());
 
     const shareClient2 = serviceClient.getShareClient(
       recorder.variable(shareName, getUniqueName(shareName)),
     );
-    assert.ok(!(await shareClient2.exists()));
+    assert.isFalse(await shareClient2.exists());
   });
 
   it("getProperties", async () => {
     const result = await shareClient.getProperties();
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
   });
 
   it("create with default parameters", () => {
@@ -520,10 +522,10 @@ describe("ShareClient", () => {
       recorder.variable(shareName, getUniqueName(shareName)),
     );
     const res = await shareClient2.createIfNotExists();
-    assert.ok(res.succeeded);
+    assert.isTrue(res.succeeded);
 
     const res2 = await shareClient2.createIfNotExists();
-    assert.ok(!res2.succeeded);
+    assert.isFalse(res2.succeeded);
     assert.equal(res2.errorCode, "ShareAlreadyExists");
 
     await shareClient2.delete();
@@ -539,13 +541,13 @@ describe("ShareClient", () => {
     );
     await shareClient2.create();
     const res = await shareClient2.deleteIfExists();
-    assert.ok(res.succeeded);
+    assert.isTrue(res.succeeded);
 
     const shareClient3 = serviceClient.getShareClient(
       recorder.variable(shareName + "3", getUniqueName(shareName + "3")),
     );
     const res2 = await shareClient3.deleteIfExists();
-    assert.ok(!res2.succeeded);
+    assert.isFalse(res2.succeeded);
     assert.equal(res2.errorCode, "ShareNotFound");
   });
 
@@ -595,7 +597,7 @@ describe("ShareClient", () => {
         "Expecting an error in getting properties from a deleted block blob but didn't get one.",
       );
     } catch (error: any) {
-      assert.ok((error.statusCode as number) === 404);
+      assert.strictEqual(error.statusCode as number, 404);
     }
   });
 
@@ -613,14 +615,14 @@ describe("ShareClient", () => {
         "Expecting an error in getting properties from a deleted block blob but didn't get one.",
       );
     } catch (error: any) {
-      assert.ok((error.statusCode as number) === 404);
+      assert.strictEqual(error.statusCode as number, 404);
     }
   });
 
   it("can get a directory client for root directory", async () => {
     const root = shareClient.rootDirectoryClient;
     const result = await root.getProperties();
-    assert.ok(result, "Expecting valid properties for the root directory.");
+    assert.isDefined(result, "Expecting valid properties for the root directory.");
   });
 
   it("can be created with a sas connection string and a share name", async () => {
@@ -628,11 +630,11 @@ describe("ShareClient", () => {
     configureStorageClient(recorder, newClient);
     const result = await newClient.getProperties();
 
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
   });
 
   it("can be created with a sas connection string and a share name and an option bag", async () => {
@@ -644,11 +646,11 @@ describe("ShareClient", () => {
     configureStorageClient(recorder, newClient);
     const result = await newClient.getProperties();
 
-    assert.ok(result.etag!.length > 0);
-    assert.ok(result.lastModified);
-    assert.ok(result.requestId);
-    assert.ok(result.version);
-    assert.ok(result.date);
+    assert.isAbove(result.etag!.length, 0);
+    assert.isDefined(result.lastModified);
+    assert.isDefined(result.requestId);
+    assert.isDefined(result.version);
+    assert.isDefined(result.date);
   });
 
   it("throws error if constructor shareName parameter is empty", async () => {
@@ -668,21 +670,22 @@ describe("ShareClient", () => {
     const directoryClient = shareClient.getDirectoryClient("test0");
 
     const cResp = await directoryClient.create();
-    assert.ok(cResp.filePermissionKey);
+    assert.isDefined(cResp.filePermissionKey);
 
     const getPermissionResp = await shareClient.getPermission(cResp.filePermissionKey!);
-    assert.ok(getPermissionResp.date!);
+    assert.isDefined(getPermissionResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
-    assert.ok(getPermissionResp.permission && getPermissionResp.permission !== "");
-    assert.ok(getPermissionResp.requestId!);
-    assert.ok(getPermissionResp.version!);
+    assert.isDefined(getPermissionResp.permission);
+    assert.notStrictEqual(getPermissionResp.permission, "");
+    assert.isDefined(getPermissionResp.requestId!);
+    assert.isDefined(getPermissionResp.version!);
 
     const createPermResp = await shareClient.createPermission(getPermissionResp.permission);
-    assert.ok(createPermResp.filePermissionKey!);
-    assert.ok(createPermResp.date!);
+    assert.isDefined(createPermResp.filePermissionKey!);
+    assert.isDefined(createPermResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
-    assert.ok(createPermResp.requestId!);
-    assert.ok(createPermResp.version!);
+    assert.isDefined(createPermResp.requestId!);
+    assert.isDefined(createPermResp.version!);
   });
 
   it("create and get binary permission", async () => {
@@ -693,20 +696,21 @@ describe("ShareClient", () => {
       permission: filePermission,
       format: "Binary",
     });
-    assert.ok(createPermResp.filePermissionKey!);
-    assert.ok(createPermResp.date!);
+    assert.isDefined(createPermResp.filePermissionKey!);
+    assert.isDefined(createPermResp.date!);
     assert.equal(createPermResp.errorCode, undefined);
-    assert.ok(createPermResp.requestId!);
-    assert.ok(createPermResp.version!);
+    assert.isDefined(createPermResp.requestId!);
+    assert.isDefined(createPermResp.version!);
 
     const getPermissionResp = await shareClient.getPermission(createPermResp.filePermissionKey!, {
       filePermissionFormat: "Binary",
     });
-    assert.ok(getPermissionResp.date!);
+    assert.isDefined(getPermissionResp.date!);
     assert.equal(getPermissionResp.errorCode, undefined);
-    assert.ok(getPermissionResp.permission && getPermissionResp.permission !== "");
-    assert.ok(getPermissionResp.requestId!);
-    assert.ok(getPermissionResp.version!);
+    assert.isDefined(getPermissionResp.permission);
+    assert.notStrictEqual(getPermissionResp.permission, "");
+    assert.isDefined(getPermissionResp.requestId!);
+    assert.isDefined(getPermissionResp.version!);
   });
 
   it("create share specifying accessTier and listShare", async () => {
@@ -717,7 +721,7 @@ describe("ShareClient", () => {
     for await (const shareItem of serviceClient.listShares({ prefix: newShareName })) {
       if (shareItem.name === newShareName) {
         assert.deepStrictEqual(shareItem.properties.accessTier, "Hot");
-        assert.ok(shareItem.properties.accessTierChangeTime);
+        assert.isDefined(shareItem.properties.accessTierChangeTime);
         break;
       }
     }
@@ -732,7 +736,7 @@ describe("ShareClient", () => {
     const getRes = await shareClient.getProperties();
 
     assert.deepStrictEqual(getRes.accessTier, accessTier);
-    assert.ok(getRes.accessTierChangeTime);
+    assert.isDefined(getRes.accessTierChangeTime);
     assert.deepStrictEqual(getRes.accessTierTransitionState, "pending-from-transactionOptimized");
     assert.equal(getRes.quota, quotaInGB);
   });
@@ -746,9 +750,7 @@ describe("Version error test", () => {
   let recorder: Recorder;
 
   beforeEach(async (ctx) => {
-    recorder = new Recorder(ctx);
-    await recorder.start(recorderEnvSetup);
-    await recorder.addSanitizers({ uriSanitizers }, ["record", "playback"]);
+    recorder = await createAndStartRecorder(ctx);
     serviceClient = getBSU(recorder);
     shareName = recorder.variable("share", getUniqueName("share"));
     shareClient = serviceClient.getShareClient(shareName);
@@ -771,13 +773,13 @@ describe("Version error test", () => {
   it("Invalid service version", async () => {
     const injector = XMSVersioninjectorPolicy(`3025-01-01`);
 
-    const pipeline: Pipeline = (shareClient as any).storageClientContext.pipeline;
+    const pipeline: Pipeline = (shareClient as any).storageClientContext.client.pipeline;
     pipeline.addPolicy(injector, { afterPhase: "Retry" });
     try {
       await shareClient.getProperties();
     } catch (err) {
-      assert.ok(
-        (err as any).message.startsWith(
+      assert.isTrue(
+        (err as any).details.message.startsWith(
           "The provided service version is not enabled on this storage account. Please see",
         ),
       );
@@ -830,9 +832,7 @@ describe("ShareClient Provisioned", () => {
   let serviceClient: ShareServiceClient;
 
   beforeEach(async (ctx) => {
-    recorder = new Recorder(ctx);
-    await recorder.start(recorderEnvSetup);
-    await recorder.addSanitizers({ uriSanitizers }, ["record", "playback"]);
+    recorder = await createAndStartRecorder(ctx);
     try {
       serviceClient = getGenericBSU(recorder, "PROVISIONED_FILE_");
     } catch (error: any) {
@@ -856,11 +856,11 @@ describe("ShareClient Provisioned", () => {
     });
     assert.equal(result.shareProvisionedBandwidthMibps, 125);
     assert.equal(result.shareProvisionedIops, 500);
-    assert.ok(result.shareIncludedBurstIops);
+    assert.isDefined(result.shareIncludedBurstIops);
 
     const deleteResult = await shareClient.delete();
-    assert.ok(deleteResult.usageBytes !== undefined);
-    assert.ok(deleteResult.snapshotUsageBytes !== undefined);
+    assert.isDefined(deleteResult.usageBytes);
+    assert.isDefined(deleteResult.snapshotUsageBytes);
   });
 
   it("setProperties with Provisioned Max Iops and Bandwidth", async () => {
@@ -876,22 +876,22 @@ describe("ShareClient Provisioned", () => {
 
     assert.equal(result.provisionedIops, 500);
     assert.equal(result.provisionedBandwidthMibps, 125);
-    assert.ok(result.includedBurstIops);
-    assert.ok(result.quota);
-    assert.ok(result.maxBurstCreditsForIops);
-    assert.ok(result.nextAllowedProvisionedBandwidthDowngradeTime);
-    assert.ok(result.nextAllowedProvisionedIopsDowngradeTime);
-    assert.ok(result.nextAllowedQuotaDowngradeTime);
+    assert.isDefined(result.includedBurstIops);
+    assert.isDefined(result.quota);
+    assert.isDefined(result.maxBurstCreditsForIops);
+    assert.isDefined(result.nextAllowedProvisionedBandwidthDowngradeTime);
+    assert.isDefined(result.nextAllowedProvisionedIopsDowngradeTime);
+    assert.isDefined(result.nextAllowedQuotaDowngradeTime);
 
     const propertiesResult = await shareClient.getProperties();
     assert.equal(propertiesResult.provisionedIops, 500);
     assert.equal(propertiesResult.provisionedBandwidthMibps, 125);
-    assert.ok(propertiesResult.includedBurstIops);
-    assert.ok(propertiesResult.quota);
-    assert.ok(propertiesResult.maxBurstCreditsForIops);
-    assert.ok(propertiesResult.nextAllowedProvisionedBandwidthDowngradeTime);
-    assert.ok(propertiesResult.nextAllowedProvisionedIopsDowngradeTime);
-    assert.ok(propertiesResult.nextAllowedQuotaDowngradeTime);
+    assert.isDefined(propertiesResult.includedBurstIops);
+    assert.isDefined(propertiesResult.quota);
+    assert.isDefined(propertiesResult.maxBurstCreditsForIops);
+    assert.isDefined(propertiesResult.nextAllowedProvisionedBandwidthDowngradeTime);
+    assert.isDefined(propertiesResult.nextAllowedProvisionedIopsDowngradeTime);
+    assert.isDefined(propertiesResult.nextAllowedQuotaDowngradeTime);
 
     let found = false;
     for await (const item of serviceClient.listShares()) {
@@ -900,19 +900,19 @@ describe("ShareClient Provisioned", () => {
         assert.equal(item.properties.provisionedBandwidthMiBps, 125);
         found = true;
       }
-      assert.ok(item.properties.includedBurstIops);
-      assert.ok(item.properties.quota);
-      assert.ok(item.properties.maxBurstCreditsForIops);
-      assert.ok(item.properties.nextAllowedProvisionedBandwidthDowngradeTime);
-      assert.ok(item.properties.nextAllowedProvisionedIopsDowngradeTime);
-      assert.ok(item.properties.nextAllowedQuotaDowngradeTime);
-      assert.ok(item.properties.includedBurstIops);
+      assert.isDefined(item.properties.includedBurstIops);
+      assert.isDefined(item.properties.quota);
+      assert.isDefined(item.properties.maxBurstCreditsForIops);
+      assert.isDefined(item.properties.nextAllowedProvisionedBandwidthDowngradeTime);
+      assert.isDefined(item.properties.nextAllowedProvisionedIopsDowngradeTime);
+      assert.isDefined(item.properties.nextAllowedQuotaDowngradeTime);
+      assert.isDefined(item.properties.includedBurstIops);
     }
 
-    assert.ok(found);
+    assert.isTrue(found);
     const deleteResult = await shareClient.delete();
-    assert.ok(deleteResult.usageBytes !== undefined);
-    assert.ok(deleteResult.snapshotUsageBytes !== undefined);
+    assert.isDefined(deleteResult.usageBytes);
+    assert.isDefined(deleteResult.snapshotUsageBytes);
   });
 
   it("Restore share", async () => {
@@ -925,27 +925,27 @@ describe("ShareClient Provisioned", () => {
     });
     assert.equal(result.shareProvisionedBandwidthMibps, 125);
     assert.equal(result.shareProvisionedIops, 500);
-    assert.ok(result.shareIncludedBurstIops);
+    assert.isDefined(result.shareIncludedBurstIops);
 
     const deleteResult = await shareClient.delete();
-    assert.ok(deleteResult.usageBytes !== undefined);
-    assert.ok(deleteResult.snapshotUsageBytes !== undefined);
+    assert.isDefined(deleteResult.usageBytes);
+    assert.isDefined(deleteResult.snapshotUsageBytes);
 
     let found = false;
     let shareDeleted: ShareItem | undefined;
     for await (const share of serviceClient.listShares({ includeDeleted: true })) {
       if (share.name === shareClient.name) {
         found = true;
-        assert.ok(share.version);
-        assert.ok(share.deleted);
-        assert.ok(share.properties.deletedTime);
-        assert.ok(share.properties.remainingRetentionDays);
+        assert.isDefined(share.version);
+        assert.isDefined(share.deleted);
+        assert.isDefined(share.properties.deletedTime);
+        assert.isDefined(share.properties.remainingRetentionDays);
 
         shareDeleted = share;
       }
     }
-    assert.ok(found);
-    assert.ok(shareDeleted);
+    assert.isTrue(found);
+    assert.isDefined(shareDeleted);
     await delay(60000);
 
     await serviceClient.undeleteShare(shareDeleted!.name, shareDeleted!.version!);
@@ -957,9 +957,7 @@ describe("ShareClient Premium", () => {
   let recorder: Recorder;
 
   beforeEach(async (ctx) => {
-    recorder = new Recorder(ctx);
-    await recorder.start(recorderEnvSetup);
-    await recorder.addSanitizers({ uriSanitizers }, ["record", "playback"]);
+    recorder = await createAndStartRecorder(ctx);
     try {
       serviceClient = getGenericBSU(recorder, "PREMIUM_FILE_");
     } catch (error: any) {
@@ -997,5 +995,90 @@ describe("ShareClient Premium", () => {
 
     assert.deepStrictEqual(getRes.accessTier, accessTier);
     await newShareClient.delete();
+  });
+});
+
+describe("ShareClient - change feed properties", () => {
+  let shareClient: ShareClient;
+  let requests: PipelineRequest[];
+
+  // Stands in for the service: records each request and answers with the given response.
+  function respondWith(status: number, headers: Record<string, string> = {}): void {
+    const pipeline: Pipeline = (shareClient as any).storageClientContext.client.pipeline;
+    pipeline.addPolicy(
+      {
+        name: "fakeServicePolicy",
+        async sendRequest(request: PipelineRequest): Promise<PipelineResponse> {
+          requests.push(request);
+          return { request, status, headers: createHttpHeaders(headers) };
+        },
+      },
+      { afterPhase: "Sign" },
+    );
+  }
+
+  beforeEach(() => {
+    shareClient = new ShareClient("https://account.file.core.windows.net/share");
+    requests = [];
+  });
+
+  it("create sends the change feed headers", async () => {
+    respondWith(201);
+    await shareClient.create({ enableChangeFeed: true, changeFeedRetentionInDays: 3 });
+
+    assert.equal(requests[0].headers.get("x-ms-file-enable-change-feed"), "true");
+    assert.equal(requests[0].headers.get("x-ms-file-change-feed-retention-in-days"), "3");
+  });
+
+  it("create without change feed options sends no change feed headers", async () => {
+    respondWith(201);
+    await shareClient.create();
+
+    assert.isFalse(requests[0].headers.has("x-ms-file-enable-change-feed"));
+    assert.isFalse(requests[0].headers.has("x-ms-file-change-feed-retention-in-days"));
+  });
+
+  it("setProperties sends only the change feed headers that are set", async () => {
+    respondWith(200);
+    await shareClient.setProperties({ changeFeedRetentionInDays: 30 });
+    await shareClient.setProperties({ enableChangeFeed: false });
+    await shareClient.setProperties({ quotaInGB: 10 });
+
+    assert.isFalse(requests[0].headers.has("x-ms-file-enable-change-feed"));
+    assert.equal(requests[0].headers.get("x-ms-file-change-feed-retention-in-days"), "30");
+    assert.equal(requests[1].headers.get("x-ms-file-enable-change-feed"), "false");
+    assert.isFalse(requests[1].headers.has("x-ms-file-change-feed-retention-in-days"));
+    assert.isFalse(requests[2].headers.has("x-ms-file-enable-change-feed"));
+    assert.isFalse(requests[2].headers.has("x-ms-file-change-feed-retention-in-days"));
+  });
+
+  it("getProperties returns the change feed properties", async () => {
+    const containerName = "$fileschangefeed-6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
+    respondWith(200, {
+      "x-ms-file-enable-change-feed": "True",
+      "x-ms-file-change-feed-retention-in-days": "30",
+      "x-ms-file-blob-container-for-xfiles-change-feed": containerName,
+    });
+    const result = await shareClient.getProperties();
+
+    assert.isTrue(result.enableChangeFeed);
+    assert.strictEqual(result.changeFeedRetentionInDays, 30);
+    assert.equal(result.changeFeedBlobContainerName, containerName);
+  });
+
+  it("getProperties returns enableChangeFeed false when the service returns False", async () => {
+    respondWith(200, { "x-ms-file-enable-change-feed": "False" });
+    const result = await shareClient.getProperties();
+
+    assert.isFalse(result.enableChangeFeed);
+  });
+
+  it("getProperties leaves the change feed properties undefined when they are not returned", async () => {
+    respondWith(200);
+    const result = await shareClient.getProperties();
+
+    assert.isUndefined(result.enableChangeFeed);
+    assert.isUndefined(result.changeFeedRetentionInDays);
+    assert.isUndefined(result.changeFeedBlobContainerName);
   });
 });

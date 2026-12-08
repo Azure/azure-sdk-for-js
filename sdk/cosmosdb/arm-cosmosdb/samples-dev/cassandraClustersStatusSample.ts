@@ -1,35 +1,25 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets the CPU, memory, and disk usage statistics for each Cassandra node in a cluster.
- *
- * @summary Gets the CPU, memory, and disk usage statistics for each Cassandra node in a cluster.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBManagedCassandraStatus.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbManagedCassandraStatus(): Promise<void> {
-  const subscriptionId =
-    process.env["COSMOSDB_SUBSCRIPTION_ID"] ||
-    "ffffffff-ffff-ffff-ffff-ffffffffffff";
-  const resourceGroupName =
-    process.env["COSMOSDB_RESOURCE_GROUP"] || "cassandra-prod-rg";
-  const clusterName = "cassandra-prod";
+/**
+ * This sample demonstrates how to gets the CPU, memory, and disk usage statistics for each Cassandra node in a cluster.
+ *
+ * @summary gets the CPU, memory, and disk usage statistics for each Cassandra node in a cluster.
+ * x-ms-original-file: 2026-07-15/CosmosDBManagedCassandraStatus.json
+ */
+async function cosmosDBManagedCassandraStatus(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.cassandraClusters.status(
-    resourceGroupName,
-    clusterName,
-  );
+  const result = await client.cassandraClusters.status("cassandra-prod-rg", "cassandra-prod");
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbManagedCassandraStatus();
+  await cosmosDBManagedCassandraStatus();
 }
 
 main().catch(console.error);

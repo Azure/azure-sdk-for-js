@@ -1,34 +1,25 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Gets the notebook workspace for a Cosmos DB account.
- *
- * @summary Gets the notebook workspace for a Cosmos DB account.
- * x-ms-original-file: specification/cosmos-db/resource-manager/Microsoft.DocumentDB/stable/2025-04-15/examples/CosmosDBNotebookWorkspaceGet.json
- */
-
 import { CosmosDBManagementClient } from "@azure/arm-cosmosdb";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function cosmosDbNotebookWorkspaceGet(): Promise<void> {
-  const subscriptionId = process.env["COSMOSDB_SUBSCRIPTION_ID"] || "subid";
-  const resourceGroupName = process.env["COSMOSDB_RESOURCE_GROUP"] || "rg1";
-  const accountName = "ddb1";
-  const notebookWorkspaceName = "default";
+/**
+ * This sample demonstrates how to gets the notebook workspace for a Cosmos DB account.
+ *
+ * @summary gets the notebook workspace for a Cosmos DB account.
+ * x-ms-original-file: 2026-07-15/CosmosDBNotebookWorkspaceGet.json
+ */
+async function cosmosDBNotebookWorkspaceGet(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new CosmosDBManagementClient(credential, subscriptionId);
-  const result = await client.notebookWorkspaces.get(
-    resourceGroupName,
-    accountName,
-    notebookWorkspaceName,
-  );
+  const result = await client.notebookWorkspaces.get("rg1", "ddb1", "default");
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await cosmosDbNotebookWorkspaceGet();
+  await cosmosDBNotebookWorkspaceGet();
 }
 
 main().catch(console.error);

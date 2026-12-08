@@ -188,8 +188,7 @@ export function deadLetterMessage(
   context: ConnectionContext,
   entityPath: string,
   propertiesToModify:
-    | (DeadLetterOptions & { [key: string]: number | boolean | string | Date | null })
-    | undefined,
+    (DeadLetterOptions & { [key: string]: number | boolean | string | Date | null }) | undefined,
   retryOptions: RetryOptions | undefined,
 ): Promise<void> {
   receiverLogger.verbose(
@@ -381,7 +380,8 @@ export async function retryForever<T>(
   ) {
     config.retryOptions.maxRetryDelayInMs = Constants.defaultMaxDelayForExponentialRetryInMs;
   }
-  if (!config.retryOptions.mode) {
+  // eslint-disable-next-line eqeqeq
+  if (config.retryOptions.mode == undefined) {
     config.retryOptions.mode = RetryMode.Fixed;
   }
 

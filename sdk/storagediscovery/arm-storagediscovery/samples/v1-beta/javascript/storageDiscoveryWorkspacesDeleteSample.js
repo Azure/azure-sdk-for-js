@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete a StorageDiscoveryWorkspace
  *
  * @summary delete a StorageDiscoveryWorkspace
- * x-ms-original-file: 2025-06-01-preview/StorageDiscoveryWorkspaces_Delete.json
+ * x-ms-original-file: 2026-10-01-preview/StorageDiscoveryWorkspaces_Delete.json
  */
 async function deleteAStorageDiscoveryWorkspace() {
   const credential = new DefaultAzureCredential();

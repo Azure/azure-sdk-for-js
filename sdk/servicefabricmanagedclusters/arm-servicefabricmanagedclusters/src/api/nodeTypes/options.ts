@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { OperationOptions } from "@azure-rest/core-client";
+import type { OperationOptions } from "@azure-rest/core-client";
 
 /** Optional parameters. */
 export interface NodeTypesListFaultSimulationOptionalParams extends OperationOptions {}
@@ -29,6 +29,12 @@ export interface NodeTypesStartOptionalParams extends OperationOptions {
 
 /** Optional parameters. */
 export interface NodeTypesRestartOptionalParams extends OperationOptions {
+  /** Delay to wait until next poll, in milliseconds. */
+  updateIntervalInMs?: number;
+}
+
+/** Optional parameters. */
+export interface NodeTypesReimageAllDisksOptionalParams extends OperationOptions {
   /** Delay to wait until next poll, in milliseconds. */
   updateIntervalInMs?: number;
 }

@@ -3,7 +3,7 @@
 
 import { isError } from "./util/error.js";
 import type { PipelineRequest, PipelineResponse } from "./interfaces.js";
-import { custom } from "./util/inspect.js";
+import { custom } from "#platform/inspect";
 import { Sanitizer } from "./util/sanitizer.js";
 
 const errorSanitizer = new Sanitizer();
@@ -82,6 +82,15 @@ export class RestError extends Error {
     Object.defineProperty(this, "request", { value: options.request, enumerable: false });
     Object.defineProperty(this, "response", { value: options.response, enumerable: false });
 
+    // Only include useful agent information in the request for logging, as the full agent object
+    // may contain large binary data.
+    const agent = this.request?.agent
+      ? {
+          maxFreeSockets: this.request.agent.maxFreeSockets,
+          maxSockets: this.request.agent.maxSockets,
+        }
+      : undefined;
+
     // Logging method for util.inspect in Node
     Object.defineProperty(this, custom, {
       value: () => {
@@ -89,7 +98,7 @@ export class RestError extends Error {
         // response get sanitized.
         return `RestError: ${this.message} \n ${errorSanitizer.sanitize({
           ...this,
-          request: this.request,
+          request: { ...this.request, agent },
           response: this.response,
         })}`;
       },
@@ -105,6 +114,10 @@ export class RestError extends Error {
  * @param e - Something caught by a catch clause.
  */
 export function isRestError(e: unknown): e is RestError {
+  // This package declares RestError, so there is exactly one constructor that can produce it
+  // here and the cross-package `instanceof` restriction does not apply. The `name` check below
+  // is the fallback for a RestError built by a second copy of this package.
+  // eslint-disable-next-line no-restricted-syntax
   if (e instanceof RestError) {
     return true;
   }

@@ -1,0 +1,168 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+import type { FilterContext, FilterStrategy } from "../index.js";
+import { compareOrderByItems } from "../orderByComparator.js";
+import { ridToBigInt } from "../../utils/documentRid.js";
+
+/**
+ * Implements post-fetch filtering for ORDER BY queries to handle continuation tokens correctly.
+ * This logic is applied only to the target partition from which a query is resumed.
+ * It filters out documents that have already been emitted in previous pages by comparing
+ * ORDER BY item values first, then document _rid, and finally using skip count for tie-breaking.
+ *
+ * Follows the .NET SDK FilterNextAsync logic:
+ * 1. Compare OrderBy values with continuation token values
+ * 2. Skip documents that come before continuation point
+ * 3. For exact OrderBy matches, use RID comparison
+ * 4. For exact RID matches, apply skip count logic
+ */
+export class RidSkipCountFilter implements FilterStrategy {
+  private remainingSkipCount: number;
+
+  /**
+   * @param filterContext - The context containing values from the continuation token.
+   */
+  constructor(private readonly filterContext: FilterContext) {
+    this.remainingSkipCount = this.filterContext.skipCount;
+  }
+
+  /**
+   * Applies the comprehensive OrderBy + RID + SkipCount filtering logic.
+   * @param documents - The documents fetched from the target partition.
+   * @returns A new array containing only the documents that should be processed.
+   */
+  public applyFilter(documents: any[]): any[] {
+    const filteredDocs: any[] = [];
+    let skippedCount = 0;
+
+    for (const doc of documents) {
+      if (!this.shouldIncludeDocument(doc)) {
+        skippedCount++;
+        continue;
+      }
+      filteredDocs.push(doc);
+    }
+    return filteredDocs;
+  }
+
+  public getFilterContext(): FilterContext {
+    return {
+      ...this.filterContext,
+      orderByItems: [...this.filterContext.orderByItems],
+      skipCount: this.remainingSkipCount,
+      sortOrders: [...this.filterContext.sortOrders],
+      queryExecutionInfo: this.filterContext.queryExecutionInfo
+        ? { ...this.filterContext.queryExecutionInfo }
+        : undefined,
+    };
+  }
+
+  /**
+   * Determines if a document should be included based on OrderBy values, RID, and skip count.
+   * Implements the .NET SDK's FilterNextAsync logic with robust OrderBy comparison.
+   */
+  private shouldIncludeDocument(doc: any): boolean {
+    // Step 1: OrderBy Value Filtering using OrderByComparator
+    const sortOrderCompare = this.compareOrderByItems(doc);
+
+    // FIXED: Correct the inverted logic!
+    // compareOrderByItems returns: negative if doc < continuation, positive if doc > continuation
+    // But for filtering: negative means doc comes BEFORE (skip), positive means doc comes AFTER (include)
+
+    // If sortOrderCompare < 0, this document comes before the continuation point
+    if (sortOrderCompare < 0) {
+      return true; // Include documents that come after continuation point
+    }
+
+    // If sortOrderCompare > 0, this document comes after the continuation point
+    if (sortOrderCompare > 0) {
+      return false; // Skip documents that come before continuation point
+    }
+
+    // Step 2: RID Filtering (sortOrderCompare === 0, same OrderBy values)
+    // Check if RID is available for comparison (some queries like JOIN may not have RID)
+    // if (!this.filterContext.rid) {
+    //    //   // Without RID, we can't do RID-based filtering, so include the document
+    //   // The skipCount logic will handle any necessary filtering
+    //   if (this.remainingSkipCount > 0) {
+    //    //     this.remainingSkipCount--;
+    //     return false;
+    //   }
+    //    //   return true;
+    // }
+
+    // For ORDER BY queries, _rid is at the top level of doc, not in payload
+    // Query rewrites to: SELECT c._rid, [...] AS orderByItems, {...} AS payload
+    const docRid = doc._rid;
+
+    let ridOrderCompare: number;
+    if (this.filterContext.rid === docRid) {
+      ridOrderCompare = 0;
+    } else {
+      // Use BigInt comparison for accurate RID comparison
+      const continuationBigInt = ridToBigInt(this.filterContext.rid);
+      const docBigInt = ridToBigInt(docRid);
+
+      if (continuationBigInt < docBigInt) {
+        ridOrderCompare = -1;
+      } else if (continuationBigInt > docBigInt) {
+        ridOrderCompare = 1;
+      } else {
+        ridOrderCompare = 0;
+      }
+    }
+    // Apply direction logic based on sort order and query execution info
+    const sortOrders = this.filterContext.sortOrders || [];
+    const queryExecutionInfo = this.filterContext.queryExecutionInfo;
+
+    // Direction logic based on index scan direction
+    // Find the first descending sort order in the array
+    const hasDescendingSort = sortOrders.some((order) => order === "Descending");
+
+    if (!queryExecutionInfo || queryExecutionInfo.reverseRidEnabled) {
+      // Default behavior or when reverseRidEnabled is true
+      if (hasDescendingSort) {
+        ridOrderCompare = -ridOrderCompare; // Flip for DESC sort order
+      }
+    } else {
+      // When reverseRidEnabled is false, use reverseIndexScan
+      if (queryExecutionInfo.reverseIndexScan) {
+        ridOrderCompare = -ridOrderCompare; // Flip based on index scan direction
+      }
+    }
+
+    // if (ridOrderCompare > 0) continue; // Skip
+    if (ridOrderCompare > 0) {
+      return false; // Skip documents that were already processed
+    }
+
+    if (ridOrderCompare < 0) {
+      return true; // Include documents that come after continuation
+    }
+
+    // Step 3: SkipCount Logic (ridOrderCompare === 0, exact same RID)
+    if (this.remainingSkipCount > 0) {
+      this.remainingSkipCount--;
+      return false; // Skip this document due to skip count
+    }
+
+    return true; // Include this document (skip count exhausted)
+  }
+
+  /**
+   * Compares the OrderBy items of a document with the continuation token's OrderBy items.
+   * Uses the exported compareOrderByItems utility function from orderByItemComparator.
+   * @param doc - The document to compare
+   * @returns negative if doc comes before continuation, 0 if same, positive if doc comes after
+   */
+  private compareOrderByItems(doc: any): number {
+    const docOrderByItems = doc.orderByItems || [];
+    const continuationOrderByItems = this.filterContext.orderByItems || [];
+    const sortOrders = this.filterContext.sortOrders || [];
+
+    // Compare doc vs continuation (not continuation vs doc!)
+    // Returns: negative if doc < continuation, 0 if equal, positive if doc > continuation
+    return compareOrderByItems(docOrderByItems, continuationOrderByItems, sortOrders);
+  }
+}

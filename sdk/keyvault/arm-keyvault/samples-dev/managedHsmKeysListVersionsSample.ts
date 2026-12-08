@@ -1,40 +1,33 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Lists the versions of the specified key in the specified managed HSM.
- *
- * @summary Lists the versions of the specified key in the specified managed HSM.
- * x-ms-original-file: specification/keyvault/resource-manager/Microsoft.KeyVault/stable/2024-11-01/examples/managedHsmListKeyVersions.json
- */
-
 import { KeyVaultManagementClient } from "@azure/arm-keyvault";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function listKeyVersionsInTheManagedHsm(): Promise<void> {
-  const subscriptionId =
-    process.env["KEYVAULT_SUBSCRIPTION_ID"] ||
-    "00000000-0000-0000-0000-000000000000";
-  const resourceGroupName =
-    process.env["KEYVAULT_RESOURCE_GROUP"] || "sample-group";
-  const name = "sample-managedhsm-name";
-  const keyName = "sample-key-name";
+/**
+ * This sample demonstrates how to lists the keys in the specified managed HSM.
+ *
+ * @summary lists the keys in the specified managed HSM.
+ * x-ms-original-file: 2026-10-01-preview/managedHsmListKeyVersions.json
+ */
+async function listKeyVersionsInTheManagedHSM(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new KeyVaultManagementClient(credential, subscriptionId);
   const resArray = new Array();
   for await (const item of client.managedHsmKeys.listVersions(
-    resourceGroupName,
-    name,
-    keyName,
+    "sample-group",
+    "sample-managedhsm-name",
+    "sample-key-name",
   )) {
     resArray.push(item);
   }
+
   console.log(resArray);
 }
 
 async function main(): Promise<void> {
-  await listKeyVersionsInTheManagedHsm();
+  await listKeyVersionsInTheManagedHSM();
 }
 
 main().catch(console.error);

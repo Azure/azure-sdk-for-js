@@ -1,25 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Description for Get all deleted apps for a subscription.
- *
- * @summary Description for Get all deleted apps for a subscription.
- * x-ms-original-file: specification/web/resource-manager/Microsoft.Web/stable/2024-11-01/examples/GetDeletedWebAppSnapshots.json
- */
-
 import { WebSiteManagementClient } from "@azure/arm-appservice";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to description for Get all deleted apps for a subscription.
+ *
+ * @summary description for Get all deleted apps for a subscription.
+ * x-ms-original-file: 2025-05-01/GetDeletedWebAppSnapshots.json
+ */
 async function getDeletedWebAppSnapshots(): Promise<void> {
-  const subscriptionId =
-    process.env["APPSERVICE_SUBSCRIPTION_ID"] ||
-    "34adfa4f-cedf-4dc0-ba29-b6d1a69ab345";
-  const deletedSiteId = "9";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "34adfa4f-cedf-4dc0-ba29-b6d1a69ab345";
   const client = new WebSiteManagementClient(credential, subscriptionId);
-  const result = await client.global.getDeletedWebAppSnapshots(deletedSiteId);
+  const result = await client.global.getDeletedWebAppSnapshots("9");
   console.log(result);
 }
 

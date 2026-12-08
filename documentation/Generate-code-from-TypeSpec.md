@@ -29,23 +29,17 @@ Getting Started: Generate JS SDK with TypeSpec
 
 ## Use TypeSpec defined in REST API specifications
 
-It is recommended to configure TypeSpec package on [REST API specifications](https://github.com/Azure/azure-rest-api-specs). Please refer to [these guidelines](https://github.com/Azure/azure-rest-api-specs/blob/main/documentation/typespec-structure-guidelines.md).
+It is recommended to configure TypeSpec package on [REST API specifications](https://github.com/Azure/azure-rest-api-specs). Please refer to [these guidelines](https://github.com/Azure/azure-rest-api-specs/blob/main/documentation/Getting-started-with-TypeSpec-specifications.md).
 
 ### How to configure tspconfig.yaml
 You can reference these two config files to configure the Modular or RLC package:
 - [Modular tspconfig.yaml](https://github.com/Azure/azure-rest-api-specs/blob/main/specification/contosowidgetmanager/Contoso.Management/tspconfig.yaml)
 - [RLC tspconfig.yaml](https://github.com/Azure/azure-rest-api-specs/blob/main/specification/contosowidgetmanager/Contoso.WidgetManager/tspconfig.yaml)
 
-Please make sure `service-dir`, `package-dir`, `package-details`, `flavor`(for typespec-ts) is correctly configured. `experimental-extensible-enums` is the optional config.
-For control-plane SDKs, the `is-modular-library` option is true by default, while for data-plane SDKs it is false. If you want to generate Modular libraries for data-plane SDKs and you need to get architects approval for that, then you should add
-```
-is-modular-library:true
-```
-in your tspconfig.yaml
-
+Please make sure `service-dir`, `emitter-output-dir`, `package-details`, `flavor`(for typespec-ts) is correctly configured. `experimental-extensible-enums` is the optional config.The `is-modular-library` option is true by default, if you want to generate RLC libraries for data-plane SDKs, you must add `is-modular-library: false` in your tspconfig.yaml.
 
 - "parameters.service-dir.default" would be `sdk/<service>`
-- "options.@azure-tools/typespec-ts.package-dir" would be `<module>`
+- "options.@azure-tools/typespec-ts.emitter-output-dir" would be `{output-dir}/{service-dir}/<module>`
 
 SDK module would be generated under the SDK project folder at `sdk/<service>/<module>`.
 
@@ -54,15 +48,17 @@ SDK module would be generated under the SDK project folder at `sdk/<service>/<mo
 
 Install dependencies to use code-gen-pipeline,  
 ```ps
-npm install -g @azure-tools/typespec-client-generator-cli@0.14.1
-npm install -g @pnpm
-npm install -g @azure-tools/js-sdk-release-tools
+npm --prefix eng/common/tsp-client ci
+$packageManager = node -p "require('./package.json').packageManager"
+$npmRegistry = npm config get registry
+npm install -g --allow-scripts=pnpm $packageManager --registry=$npmRegistry
+pnpm install --frozen-lockfile
+pnpm turbo build --filter=@azure-tools/js-sdk-release-tools... --token 1
 ```
 
 Create a local json file named generatedInput.json with content similar to that shown below
 ```
   {
-    "dryRun": false,
     "specFolder": <your-local-spec-repo-path>,
     "headSha": <commit-id-you-want-to-generate-from>,
     "repoHttpsUrl": "https://github.com/Azure/azure-rest-api-specs",
@@ -72,9 +68,11 @@ Create a local json file named generatedInput.json with content similar to that 
   }
 ```
 
+The optional `typespecEmitter` field in the input JSON selects a TypeSpec emitter. For provisioning SDK generation, set it to `@azure-tools/typespec-ts-provisioning`. If omitted, the SDK type and emitter are selected using the existing defaults.
+
 Run the command
 ```
-code-gen-pipeline --inputJsonPath=<path-to-generatedInput.json> --outputJsonPath=<path-to-generatedOutput.json> --typespecEmitter=@azure-tools/typespec-ts --local
+node eng/tools/js-sdk-release-tools/dist/autoGenerateInPipeline.js --inputJsonPath=<path-to-generatedInput.json> --outputJsonPath=<path-to-generatedOutput.json> --local
 ```
 
 > path-to-generatedOutput.json is the detailed information of generated package, you can ignore it without pipeline. [generateOutput.json](https://github.com/Azure/azure-rest-api-specs/blob/main/documentation/sdkautomation/GenerateOutputSchema.json) is to show us the location of generated artifact and any other messages.
@@ -97,19 +95,19 @@ After all the steps finished, you can prepare the release for this generation. S
 Install `tsp-client` CLI tool
 
 ```ps
-npm install -g @azure-tools/typespec-client-generator-cli@0.14.1
+npm --prefix eng/common/tsp-client ci
 ```
 
 For initial set up, from the root of the SDK repo, call
 
 ```
-tsp-client init -c <url-to-tspconfig>
+npm --prefix eng/common/tsp-client exec --no -- tsp-client init -c <url-to-tspconfig>
 ```
 
 For updating TypeSpec generated SDK, call below in the SDK module folder (`sdk/<service>/<module>`) where `tsp-location.yaml` exists
 
 ```ps
-tsp-client update
+npm --prefix ../../../eng/common/tsp-client exec --no -- tsp-client update
 ```
 
 **Notice**

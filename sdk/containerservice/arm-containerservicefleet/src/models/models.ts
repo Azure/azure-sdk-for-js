@@ -1,6 +1,22 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+/*
+ * This file contains only generated model types and their (de)serializers.
+ * Disable the following rules for internal models with '_' prefix and deserializers which require 'any' for raw JSON input.
+ */
+/* eslint-disable @typescript-eslint/naming-convention */
+/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+import { areAllPropsUndefined } from "../static-helpers/serialization/check-prop-undefined.js";
+import type {
+  ClusterResourcePlacementSpec,
+  ClusterResourcePlacementSpecPatch,
+} from "./placement/v1/models.js";
+import {
+  clusterResourcePlacementSpecSerializer,
+  clusterResourcePlacementSpecDeserializer,
+  clusterResourcePlacementSpecPatchSerializer,
+} from "./placement/v1/models.js";
 import { stringToUint8Array } from "@azure/core-util";
 
 /** A list of REST API operations supported by an Azure Resource Provider. It contains an URL link to get the next set of results. */
@@ -48,7 +64,7 @@ export function operationDeserializer(item: any): Operation {
   };
 }
 
-/** Localized display information for and operation. */
+/** Localized display information for an operation. */
 export interface OperationDisplay {
   /** The localized friendly form of the resource provider name, e.g. "Microsoft Monitoring Insights" or "Microsoft Compute". */
   readonly provider?: string;
@@ -160,21 +176,301 @@ export interface ErrorAdditionalInfo {
   /** The additional info type. */
   readonly type?: string;
   /** The additional info. */
-  readonly info?: Record<string, any>;
+  readonly info?: any;
 }
 
 export function errorAdditionalInfoDeserializer(item: any): ErrorAdditionalInfo {
   return {
     type: item["type"],
-    info: !item["info"] ? item["info"] : _errorAdditionalInfoInfoDeserializer(item["info"]),
+    info: item["info"],
   };
 }
 
-/** model interface _ErrorAdditionalInfoInfo */
-export interface _ErrorAdditionalInfoInfo {}
+/** A cluster mesh profile stores the general information about the mesh. */
+export interface ClusterMeshProfile extends ProxyResource {
+  /** If eTag is provided in the response body, it may also be provided as a header per the normal etag convention.  Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  readonly eTag?: string;
+  /** The provisioning state of the cluster mesh profile. */
+  readonly provisioningState?: ClusterMeshProfileProvisioningState;
+  /**
+   * Select the members of the mesh.
+   *   * Only key/value pairs with the `=` operator are accepted in the label selector.
+   *   * If empty or not specified, no Fleet members will be selected to join the mesh.
+   */
+  memberSelector?: MemberSelector;
+  /** The cluster mesh profile status. */
+  readonly status?: ClusterMeshProfileStatus;
+}
 
-export function _errorAdditionalInfoInfoDeserializer(item: any): _ErrorAdditionalInfoInfo {
-  return item;
+export function clusterMeshProfileSerializer(item: ClusterMeshProfile): any {
+  return {
+    properties: areAllPropsUndefined(item, ["memberSelector"])
+      ? undefined
+      : _clusterMeshProfilePropertiesSerializer(item),
+  };
+}
+
+export function clusterMeshProfileDeserializer(item: any): ClusterMeshProfile {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    ...(!item["properties"]
+      ? item["properties"]
+      : _clusterMeshProfilePropertiesDeserializer(item["properties"])),
+    eTag: item["eTag"],
+  };
+}
+
+/** A cluster mesh profile stores the general information about the mesh. */
+export interface ClusterMeshProfileProperties {
+  /** The provisioning state of the cluster mesh profile. */
+  readonly provisioningState?: ClusterMeshProfileProvisioningState;
+  /**
+   * Select the members of the mesh.
+   *   * Only key/value pairs with the `=` operator are accepted in the label selector.
+   *   * If empty or not specified, no Fleet members will be selected to join the mesh.
+   */
+  memberSelector?: MemberSelector;
+  /** The cluster mesh profile status. */
+  readonly status?: ClusterMeshProfileStatus;
+}
+
+export function clusterMeshProfilePropertiesSerializer(item: ClusterMeshProfileProperties): any {
+  return {
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorSerializer(item["memberSelector"]),
+  };
+}
+
+export function clusterMeshProfilePropertiesDeserializer(item: any): ClusterMeshProfileProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorDeserializer(item["memberSelector"]),
+    status: !item["status"] ? item["status"] : clusterMeshProfileStatusDeserializer(item["status"]),
+  };
+}
+
+/** The provisioning state of the cluster mesh profile resource. */
+export enum KnownClusterMeshProfileProvisioningState {
+  /** Resource has been created. */
+  Succeeded = "Succeeded",
+  /** Resource creation failed. */
+  Failed = "Failed",
+  /** Resource creation was canceled. */
+  Canceled = "Canceled",
+}
+
+/**
+ * The provisioning state of the cluster mesh profile resource. \
+ * {@link KnownClusterMeshProfileProvisioningState} can be used interchangeably with ClusterMeshProfileProvisioningState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Succeeded**: Resource has been created. \
+ * **Failed**: Resource creation failed. \
+ * **Canceled**: Resource creation was canceled.
+ */
+export type ClusterMeshProfileProvisioningState = string;
+
+/** Select members of a fleet. */
+export interface MemberSelector {
+  /** Kubernetes-style label selector for selecting Fleet members, e.g. `env=production`. */
+  byLabel: string;
+}
+
+export function memberSelectorSerializer(item: MemberSelector): any {
+  return { byLabel: item["byLabel"] };
+}
+
+export function memberSelectorDeserializer(item: any): MemberSelector {
+  return {
+    byLabel: item["byLabel"],
+  };
+}
+
+/** Status of the cluster mesh. */
+export interface ClusterMeshProfileStatus {
+  /** The state of the cluster mesh. */
+  readonly state: ClusterMeshState;
+  /** The last applied MemberSelector for the cluster mesh profile. */
+  readonly lastAppliedMemberSelector?: MemberSelector;
+  /** The last operation ID for the cluster mesh profile. */
+  readonly lastOperationId?: string;
+  /** The last operation error of the cluster mesh profile. */
+  readonly lastOperationError?: ErrorDetail;
+}
+
+export function clusterMeshProfileStatusDeserializer(item: any): ClusterMeshProfileStatus {
+  return {
+    state: item["state"],
+    lastAppliedMemberSelector: !item["lastAppliedMemberSelector"]
+      ? item["lastAppliedMemberSelector"]
+      : memberSelectorDeserializer(item["lastAppliedMemberSelector"]),
+    lastOperationId: item["lastOperationId"],
+    lastOperationError: !item["lastOperationError"]
+      ? item["lastOperationError"]
+      : errorDetailDeserializer(item["lastOperationError"]),
+  };
+}
+
+/** Cluster mesh state. */
+export enum KnownClusterMeshState {
+  /** The mesh is not connected. */
+  NotConnected = "NotConnected",
+  /** The mesh is applying. */
+  Applying = "Applying",
+  /** The mesh is connected. */
+  Connected = "Connected",
+  /** The mesh is degraded. */
+  Degraded = "Degraded",
+  /** The mesh failed to connect. */
+  Failed = "Failed",
+}
+
+/**
+ * Cluster mesh state. \
+ * {@link KnownClusterMeshState} can be used interchangeably with ClusterMeshState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **NotConnected**: The mesh is not connected. \
+ * **Applying**: The mesh is applying. \
+ * **Connected**: The mesh is connected. \
+ * **Degraded**: The mesh is degraded. \
+ * **Failed**: The mesh failed to connect.
+ */
+export type ClusterMeshState = string;
+
+/** The resource model definition for a Azure Resource Manager proxy resource. It will not have tags and a location */
+export interface ProxyResource extends Resource {}
+
+export function proxyResourceSerializer(_item: ProxyResource): any {
+  return {};
+}
+
+export function proxyResourceDeserializer(item: any): ProxyResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+  };
+}
+
+/** Common fields that are returned in the response for all Azure Resource Manager resources */
+export interface Resource {
+  /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
+  readonly id?: string;
+  /** The name of the resource */
+  readonly name?: string;
+  /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
+  readonly type?: string;
+  /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
+  readonly systemData?: SystemData;
+}
+
+export function resourceSerializer(_item: Resource): any {
+  return {};
+}
+
+export function resourceDeserializer(item: any): Resource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+  };
+}
+
+/** Metadata pertaining to creation and last modification of the resource. */
+export interface SystemData {
+  /** The identity that created the resource. */
+  createdBy?: string;
+  /** The type of identity that created the resource. */
+  createdByType?: CreatedByType;
+  /** The timestamp of resource creation (UTC). */
+  createdAt?: Date;
+  /** The identity that last modified the resource. */
+  lastModifiedBy?: string;
+  /** The type of identity that last modified the resource. */
+  lastModifiedByType?: CreatedByType;
+  /** The timestamp of resource last modification (UTC) */
+  lastModifiedAt?: Date;
+}
+
+export function systemDataDeserializer(item: any): SystemData {
+  return {
+    createdBy: item["createdBy"],
+    createdByType: item["createdByType"],
+    createdAt: !item["createdAt"] ? item["createdAt"] : new Date(item["createdAt"]),
+    lastModifiedBy: item["lastModifiedBy"],
+    lastModifiedByType: item["lastModifiedByType"],
+    lastModifiedAt: !item["lastModifiedAt"]
+      ? item["lastModifiedAt"]
+      : new Date(item["lastModifiedAt"]),
+  };
+}
+
+/** The kind of entity that created the resource. */
+export enum KnownCreatedByType {
+  /** The entity was created by a user. */
+  User = "User",
+  /** The entity was created by an application. */
+  Application = "Application",
+  /** The entity was created by a managed identity. */
+  ManagedIdentity = "ManagedIdentity",
+  /** The entity was created by a key. */
+  Key = "Key",
+}
+
+/**
+ * The kind of entity that created the resource. \
+ * {@link KnownCreatedByType} can be used interchangeably with CreatedByType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **User**: The entity was created by a user. \
+ * **Application**: The entity was created by an application. \
+ * **ManagedIdentity**: The entity was created by a managed identity. \
+ * **Key**: The entity was created by a key.
+ */
+export type CreatedByType = string;
+
+/** The response of a ClusterMeshProfile list operation. */
+export interface _ClusterMeshProfileListResult {
+  /** The ClusterMeshProfile items on this page */
+  value: ClusterMeshProfile[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _clusterMeshProfileListResultDeserializer(
+  item: any,
+): _ClusterMeshProfileListResult {
+  return {
+    value: clusterMeshProfileArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function clusterMeshProfileArraySerializer(result: Array<ClusterMeshProfile>): any[] {
+  return result.map((item) => {
+    return clusterMeshProfileSerializer(item);
+  });
+}
+
+export function clusterMeshProfileArrayDeserializer(result: Array<ClusterMeshProfile>): any[] {
+  return result.map((item) => {
+    return clusterMeshProfileDeserializer(item);
+  });
 }
 
 /** The Fleet resource. */
@@ -202,7 +498,9 @@ export function fleetSerializer(item: Fleet): any {
 
 export function fleetDeserializer(item: any): Fleet {
   return {
-    tags: item["tags"],
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
     location: item["location"],
     id: item["id"],
     name: item["name"],
@@ -461,20 +759,20 @@ export function userAssignedIdentityRecordDeserializer(
 
 /** User assigned identity properties */
 export interface UserAssignedIdentity {
-  /** The client ID of the assigned identity. */
-  readonly clientId?: string;
   /** The principal ID of the assigned identity. */
   readonly principalId?: string;
+  /** The client ID of the assigned identity. */
+  readonly clientId?: string;
 }
 
-export function userAssignedIdentitySerializer(item: UserAssignedIdentity): any {
-  return item;
+export function userAssignedIdentitySerializer(_item: UserAssignedIdentity): any {
+  return {};
 }
 
 export function userAssignedIdentityDeserializer(item: any): UserAssignedIdentity {
   return {
-    clientId: item["clientId"],
     principalId: item["principalId"],
+    clientId: item["clientId"],
   };
 }
 
@@ -498,90 +796,12 @@ export function trackedResourceDeserializer(item: any): TrackedResource {
     systemData: !item["systemData"]
       ? item["systemData"]
       : systemDataDeserializer(item["systemData"]),
-    tags: item["tags"],
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
     location: item["location"],
   };
 }
-
-/** Common fields that are returned in the response for all Azure Resource Manager resources */
-export interface Resource {
-  /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  readonly id?: string;
-  /** The name of the resource */
-  readonly name?: string;
-  /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  readonly type?: string;
-  /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  readonly systemData?: SystemData;
-}
-
-export function resourceSerializer(item: Resource): any {
-  return item;
-}
-
-export function resourceDeserializer(item: any): Resource {
-  return {
-    id: item["id"],
-    name: item["name"],
-    type: item["type"],
-    systemData: !item["systemData"]
-      ? item["systemData"]
-      : systemDataDeserializer(item["systemData"]),
-  };
-}
-
-/** Metadata pertaining to creation and last modification of the resource. */
-export interface SystemData {
-  /** The identity that created the resource. */
-  createdBy?: string;
-  /** The type of identity that created the resource. */
-  createdByType?: CreatedByType;
-  /** The timestamp of resource creation (UTC). */
-  createdAt?: Date;
-  /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
-  /** The type of identity that last modified the resource. */
-  lastModifiedByType?: CreatedByType;
-  /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: Date;
-}
-
-export function systemDataDeserializer(item: any): SystemData {
-  return {
-    createdBy: item["createdBy"],
-    createdByType: item["createdByType"],
-    createdAt: !item["createdAt"] ? item["createdAt"] : new Date(item["createdAt"]),
-    lastModifiedBy: item["lastModifiedBy"],
-    lastModifiedByType: item["lastModifiedByType"],
-    lastModifiedAt: !item["lastModifiedAt"]
-      ? item["lastModifiedAt"]
-      : new Date(item["lastModifiedAt"]),
-  };
-}
-
-/** The kind of entity that created the resource. */
-export enum KnownCreatedByType {
-  /** The entity was created by a user. */
-  User = "User",
-  /** The entity was created by an application. */
-  Application = "Application",
-  /** The entity was created by a managed identity. */
-  ManagedIdentity = "ManagedIdentity",
-  /** The entity was created by a key. */
-  Key = "Key",
-}
-
-/**
- * The kind of entity that created the resource. \
- * {@link KnowncreatedByType} can be used interchangeably with createdByType,
- *  this enum contains the known values that the service supports.
- * ### Known values supported by the service
- * **User**: The entity was created by a user. \
- * **Application**: The entity was created by an application. \
- * **ManagedIdentity**: The entity was created by a managed identity. \
- * **Key**: The entity was created by a key.
- */
-export type CreatedByType = string;
 
 /** Properties of a Fleet that can be patched. */
 export interface FleetPatch {
@@ -707,12 +927,20 @@ export interface FleetMemberProperties {
   group?: string;
   /** The status of the last operation. */
   readonly provisioningState?: FleetMemberProvisioningState;
+  /** The labels for the fleet member. */
+  labels?: Record<string, string>;
   /** Status information of the last operation for fleet member. */
   readonly status?: FleetMemberStatus;
+  /** The Mesh Member Properties associated with this Fleet Member. */
+  readonly meshProperties?: MeshProperties;
 }
 
 export function fleetMemberPropertiesSerializer(item: FleetMemberProperties): any {
-  return { clusterResourceId: item["clusterResourceId"], group: item["group"] };
+  return {
+    clusterResourceId: item["clusterResourceId"],
+    group: item["group"],
+    labels: item["labels"],
+  };
 }
 
 export function fleetMemberPropertiesDeserializer(item: any): FleetMemberProperties {
@@ -720,7 +948,13 @@ export function fleetMemberPropertiesDeserializer(item: any): FleetMemberPropert
     clusterResourceId: item["clusterResourceId"],
     group: item["group"],
     provisioningState: item["provisioningState"],
+    labels: !item["labels"]
+      ? item["labels"]
+      : Object.fromEntries(Object.entries(item["labels"]).map(([k, p]: [string, any]) => [k, p])),
     status: !item["status"] ? item["status"] : fleetMemberStatusDeserializer(item["status"]),
+    meshProperties: !item["meshProperties"]
+      ? item["meshProperties"]
+      : meshPropertiesDeserializer(item["meshProperties"]),
   };
 }
 
@@ -771,23 +1005,83 @@ export function fleetMemberStatusDeserializer(item: any): FleetMemberStatus {
   };
 }
 
-/** The resource model definition for a Azure Resource Manager proxy resource. It will not have tags and a location */
-export interface ProxyResource extends Resource {}
-
-export function proxyResourceSerializer(item: ProxyResource): any {
-  return item;
+/** The Mesh Member data for a Fleet Member resource. */
+export interface MeshProperties {
+  /** The Cilium cluster properties. */
+  readonly ciliumProperties: CiliumProperties;
+  /** The status of the mesh member. */
+  readonly status: MeshMemberStatus;
+  /** Resource id of the cluster mesh profile associated with this mesh member. */
+  readonly clusterMeshProfileResourceId: string;
 }
 
-export function proxyResourceDeserializer(item: any): ProxyResource {
+export function meshPropertiesDeserializer(item: any): MeshProperties {
+  return {
+    ciliumProperties: ciliumPropertiesDeserializer(item["ciliumProperties"]),
+    status: meshMemberStatusDeserializer(item["status"]),
+    clusterMeshProfileResourceId: item["clusterMeshProfileResourceId"],
+  };
+}
+
+/** The Cilium specific properties of the member cluster. */
+export interface CiliumProperties {
+  /** Cilium requires each cluster to be assigned a unique numeric cluster id from 1 - 255. The id is managed by Fleet and cannot be set by the user. */
+  readonly id: number;
+  /** Cilium requires each cluster to be assigned a unique human-readable name. The name is managed by Fleet, based on the Fleet Member name, and cannot be set by the user. */
+  readonly name: string;
+}
+
+export function ciliumPropertiesDeserializer(item: any): CiliumProperties {
   return {
     id: item["id"],
     name: item["name"],
-    type: item["type"],
-    systemData: !item["systemData"]
-      ? item["systemData"]
-      : systemDataDeserializer(item["systemData"]),
   };
 }
+
+/** Status of the mesh member. */
+export interface MeshMemberStatus {
+  /** The mesh member state. */
+  readonly state: MeshMemberState;
+  /** When the status was last updated. */
+  readonly lastUpdatedAt?: Date;
+  /** The last operation ID that affected the mesh properties of the fleet member. */
+  readonly lastOperationId?: string;
+  /** The error affecting this member. */
+  readonly error?: ErrorDetail;
+}
+
+export function meshMemberStatusDeserializer(item: any): MeshMemberStatus {
+  return {
+    state: item["state"],
+    lastUpdatedAt: !item["lastUpdatedAt"] ? item["lastUpdatedAt"] : new Date(item["lastUpdatedAt"]),
+    lastOperationId: item["lastOperationId"],
+    error: !item["error"] ? item["error"] : errorDetailDeserializer(item["error"]),
+  };
+}
+
+/** Mesh member state. */
+export enum KnownMeshMemberState {
+  /** The member is connecting to the mesh. */
+  Connecting = "Connecting",
+  /** The member is connected to the mesh. */
+  Connected = "Connected",
+  /** The member is disconnecting from the mesh. */
+  Disconnecting = "Disconnecting",
+  /** The member failed to connect due to an error. */
+  Failed = "Failed",
+}
+
+/**
+ * Mesh member state. \
+ * {@link KnownMeshMemberState} can be used interchangeably with MeshMemberState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Connecting**: The member is connecting to the mesh. \
+ * **Connected**: The member is connected to the mesh. \
+ * **Disconnecting**: The member is disconnecting from the mesh. \
+ * **Failed**: The member failed to connect due to an error.
+ */
+export type MeshMemberState = string;
 
 /** The type used for update operations of the FleetMember. */
 export interface FleetMemberUpdate {
@@ -807,10 +1101,12 @@ export function fleetMemberUpdateSerializer(item: FleetMemberUpdate): any {
 export interface FleetMemberUpdateProperties {
   /** The group this member belongs to for multi-cluster update management. */
   group?: string;
+  /** The labels for the fleet member. */
+  labels?: Record<string, string>;
 }
 
 export function fleetMemberUpdatePropertiesSerializer(item: FleetMemberUpdateProperties): any {
-  return { group: item["group"] };
+  return { group: item["group"], labels: item["labels"] };
 }
 
 /** The response of a FleetMember list operation. */
@@ -837,6 +1133,1159 @@ export function fleetMemberArraySerializer(result: Array<FleetMember>): any[] {
 export function fleetMemberArrayDeserializer(result: Array<FleetMember>): any[] {
   return result.map((item) => {
     return fleetMemberDeserializer(item);
+  });
+}
+
+/** A fleet managed namespace. */
+export interface FleetManagedNamespace extends TrackedResource {
+  /** If eTag is provided in the response body, it may also be provided as a header per the normal etag convention.  Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  readonly eTag?: string;
+  /** The status of the last operation. */
+  readonly provisioningState?: FleetManagedNamespaceProvisioningState;
+  /** The namespace properties for the fleet managed namespace. */
+  managedNamespaceProperties?: ManagedNamespaceProperties;
+  /** Action if the managed namespace with the same name already exists. Default is Never. */
+  adoptionPolicy?: AdoptionPolicy;
+  /** Delete options of a fleet managed namespace. Default is Keep. */
+  deletePolicy?: DeletePolicy;
+  /** The profile of the propagation to create the namespace. */
+  propagationPolicy?: PropagationPolicy;
+  /** Status information of the last operation for fleet managed namespace. */
+  readonly status?: FleetManagedNamespaceStatus;
+  /** The Azure Portal FQDN of the Fleet hub. */
+  readonly portalFqdn?: string;
+}
+
+export function fleetManagedNamespaceSerializer(item: FleetManagedNamespace): any {
+  return {
+    tags: item["tags"],
+    location: item["location"],
+    properties: areAllPropsUndefined(item, [
+      "managedNamespaceProperties",
+      "adoptionPolicy",
+      "deletePolicy",
+      "propagationPolicy",
+    ])
+      ? undefined
+      : _fleetManagedNamespacePropertiesSerializer(item),
+  };
+}
+
+export function fleetManagedNamespaceDeserializer(item: any): FleetManagedNamespace {
+  return {
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
+    location: item["location"],
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    ...(!item["properties"]
+      ? item["properties"]
+      : _fleetManagedNamespacePropertiesDeserializer(item["properties"])),
+    eTag: item["eTag"],
+  };
+}
+
+/** The properties of a fleet managed namespace. */
+export interface FleetManagedNamespaceProperties {
+  /** The status of the last operation. */
+  readonly provisioningState?: FleetManagedNamespaceProvisioningState;
+  /** The namespace properties for the fleet managed namespace. */
+  managedNamespaceProperties?: ManagedNamespaceProperties;
+  /** Action if the managed namespace with the same name already exists. Default is Never. */
+  adoptionPolicy: AdoptionPolicy;
+  /** Delete options of a fleet managed namespace. Default is Keep. */
+  deletePolicy: DeletePolicy;
+  /** The profile of the propagation to create the namespace. */
+  propagationPolicy?: PropagationPolicy;
+  /** Status information of the last operation for fleet managed namespace. */
+  readonly status?: FleetManagedNamespaceStatus;
+  /** The Azure Portal FQDN of the Fleet hub. */
+  readonly portalFqdn?: string;
+}
+
+export function fleetManagedNamespacePropertiesSerializer(
+  item: FleetManagedNamespaceProperties,
+): any {
+  return {
+    managedNamespaceProperties: !item["managedNamespaceProperties"]
+      ? item["managedNamespaceProperties"]
+      : managedNamespacePropertiesSerializer(item["managedNamespaceProperties"]),
+    adoptionPolicy: item["adoptionPolicy"],
+    deletePolicy: item["deletePolicy"],
+    propagationPolicy: !item["propagationPolicy"]
+      ? item["propagationPolicy"]
+      : propagationPolicySerializer(item["propagationPolicy"]),
+  };
+}
+
+export function fleetManagedNamespacePropertiesDeserializer(
+  item: any,
+): FleetManagedNamespaceProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    managedNamespaceProperties: !item["managedNamespaceProperties"]
+      ? item["managedNamespaceProperties"]
+      : managedNamespacePropertiesDeserializer(item["managedNamespaceProperties"]),
+    adoptionPolicy: item["adoptionPolicy"],
+    deletePolicy: item["deletePolicy"],
+    propagationPolicy: !item["propagationPolicy"]
+      ? item["propagationPolicy"]
+      : propagationPolicyDeserializer(item["propagationPolicy"]),
+    status: !item["status"]
+      ? item["status"]
+      : fleetManagedNamespaceStatusDeserializer(item["status"]),
+    portalFqdn: item["portalFqdn"],
+  };
+}
+
+/** The provisioning state of the fleet managed namespace resource */
+export enum KnownFleetManagedNamespaceProvisioningState {
+  /** Resource has been created. */
+  Succeeded = "Succeeded",
+  /** Resource creation failed. */
+  Failed = "Failed",
+  /** Resource creation was canceled. */
+  Canceled = "Canceled",
+  /** The provisioning state of a fleet managed namespace being created. */
+  Creating = "Creating",
+  /** The provisioning state of a fleet managed namespace being updated. */
+  Updating = "Updating",
+  /** The provisioning state of a fleet managed namespace being deleted. */
+  Deleting = "Deleting",
+}
+
+/**
+ * The provisioning state of the fleet managed namespace resource \
+ * {@link KnownFleetManagedNamespaceProvisioningState} can be used interchangeably with FleetManagedNamespaceProvisioningState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Succeeded**: Resource has been created. \
+ * **Failed**: Resource creation failed. \
+ * **Canceled**: Resource creation was canceled. \
+ * **Creating**: The provisioning state of a fleet managed namespace being created. \
+ * **Updating**: The provisioning state of a fleet managed namespace being updated. \
+ * **Deleting**: The provisioning state of a fleet managed namespace being deleted.
+ */
+export type FleetManagedNamespaceProvisioningState = string;
+
+/** The namespace properties for the fleet managed namespace. */
+export interface ManagedNamespaceProperties {
+  /** The labels for the fleet managed namespace. */
+  labels?: Record<string, string>;
+  /** The annotations for the fleet managed namespace. */
+  annotations?: Record<string, string>;
+  /** The default resource quota for the fleet managed namespace. */
+  defaultResourceQuota?: ResourceQuota;
+  /** The default network policy for the fleet managed namespace. */
+  defaultNetworkPolicy?: NetworkPolicy;
+}
+
+export function managedNamespacePropertiesSerializer(item: ManagedNamespaceProperties): any {
+  return {
+    labels: item["labels"],
+    annotations: item["annotations"],
+    defaultResourceQuota: !item["defaultResourceQuota"]
+      ? item["defaultResourceQuota"]
+      : resourceQuotaSerializer(item["defaultResourceQuota"]),
+    defaultNetworkPolicy: !item["defaultNetworkPolicy"]
+      ? item["defaultNetworkPolicy"]
+      : networkPolicySerializer(item["defaultNetworkPolicy"]),
+  };
+}
+
+export function managedNamespacePropertiesDeserializer(item: any): ManagedNamespaceProperties {
+  return {
+    labels: !item["labels"]
+      ? item["labels"]
+      : Object.fromEntries(Object.entries(item["labels"]).map(([k, p]: [string, any]) => [k, p])),
+    annotations: !item["annotations"]
+      ? item["annotations"]
+      : Object.fromEntries(
+          Object.entries(item["annotations"]).map(([k, p]: [string, any]) => [k, p]),
+        ),
+    defaultResourceQuota: !item["defaultResourceQuota"]
+      ? item["defaultResourceQuota"]
+      : resourceQuotaDeserializer(item["defaultResourceQuota"]),
+    defaultNetworkPolicy: !item["defaultNetworkPolicy"]
+      ? item["defaultNetworkPolicy"]
+      : networkPolicyDeserializer(item["defaultNetworkPolicy"]),
+  };
+}
+
+/** The resource quota for the managed namespace. */
+export interface ResourceQuota {
+  /** The CPU request for the managed namespace. See more at https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#meaning-of-cpu */
+  cpuRequest?: string;
+  /** The CPU limit for the managed namespace. See more at https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#meaning-of-cpu */
+  cpuLimit?: string;
+  /** The memory request for the managed namespace. See more at https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#meaning-of-memory */
+  memoryRequest?: string;
+  /** The memory limit for the managed namespace. See more at https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#meaning-of-memory */
+  memoryLimit?: string;
+}
+
+export function resourceQuotaSerializer(item: ResourceQuota): any {
+  return {
+    cpuRequest: item["cpuRequest"],
+    cpuLimit: item["cpuLimit"],
+    memoryRequest: item["memoryRequest"],
+    memoryLimit: item["memoryLimit"],
+  };
+}
+
+export function resourceQuotaDeserializer(item: any): ResourceQuota {
+  return {
+    cpuRequest: item["cpuRequest"],
+    cpuLimit: item["cpuLimit"],
+    memoryRequest: item["memoryRequest"],
+    memoryLimit: item["memoryLimit"],
+  };
+}
+
+/** The network policy for the managed namespace. */
+export interface NetworkPolicy {
+  /** The ingress policy for the managed namespace. */
+  ingress?: PolicyRule;
+  /** The egress policy for the managed namespace. */
+  egress?: PolicyRule;
+}
+
+export function networkPolicySerializer(item: NetworkPolicy): any {
+  return { ingress: item["ingress"], egress: item["egress"] };
+}
+
+export function networkPolicyDeserializer(item: any): NetworkPolicy {
+  return {
+    ingress: item["ingress"],
+    egress: item["egress"],
+  };
+}
+
+/** The possible values representing different network policy rules. */
+export enum KnownPolicyRule {
+  /** Allow all network traffic. */
+  AllowAll = "AllowAll",
+  /** Deny all network traffic. */
+  DenyAll = "DenyAll",
+  /** Allow traffic within the same namespace. */
+  AllowSameNamespace = "AllowSameNamespace",
+}
+
+/**
+ * The possible values representing different network policy rules. \
+ * {@link KnownPolicyRule} can be used interchangeably with PolicyRule,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **AllowAll**: Allow all network traffic. \
+ * **DenyAll**: Deny all network traffic. \
+ * **AllowSameNamespace**: Allow traffic within the same namespace.
+ */
+export type PolicyRule = string;
+
+/** Action if the Namespace with the same name already exists. */
+export enum KnownAdoptionPolicy {
+  /** If the Namespace already exists, do not take over the existing Namespace to be managed by ARM. */
+  Never = "Never",
+  /** If there is an identical Namespace, take over the existing Namespace to be managed by ARM. */
+  IfIdentical = "IfIdentical",
+  /** Always take over the existing Namespace to be managed by ARM, even if it is not identical. */
+  Always = "Always",
+}
+
+/**
+ * Action if the Namespace with the same name already exists. \
+ * {@link KnownAdoptionPolicy} can be used interchangeably with AdoptionPolicy,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Never**: If the Namespace already exists, do not take over the existing Namespace to be managed by ARM. \
+ * **IfIdentical**: If there is an identical Namespace, take over the existing Namespace to be managed by ARM. \
+ * **Always**: Always take over the existing Namespace to be managed by ARM, even if it is not identical.
+ */
+export type AdoptionPolicy = string;
+
+/** Delete options for the ARM managed namespace. */
+export enum KnownDeletePolicy {
+  /** Delete the ARM resource but keep the Namespace. */
+  Keep = "Keep",
+  /** Delete both ARM resource and Namespace. */
+  Delete = "Delete",
+}
+
+/**
+ * Delete options for the ARM managed namespace. \
+ * {@link KnownDeletePolicy} can be used interchangeably with DeletePolicy,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Keep**: Delete the ARM resource but keep the Namespace. \
+ * **Delete**: Delete both ARM resource and Namespace.
+ */
+export type DeletePolicy = string;
+
+/** The propagation to be used for provisioning the namespace among the fleet. */
+export interface PropagationPolicy {
+  /** The type of the policy to be used. Default is Placement. */
+  type: PropagationType;
+  /** The profile to be used for propagation via placement. */
+  placementProfile?: PlacementProfile;
+}
+
+export function propagationPolicySerializer(item: PropagationPolicy): any {
+  return {
+    type: item["type"],
+    placementProfile: !item["placementProfile"]
+      ? item["placementProfile"]
+      : placementProfileSerializer(item["placementProfile"]),
+  };
+}
+
+export function propagationPolicyDeserializer(item: any): PropagationPolicy {
+  return {
+    type: item["type"],
+    placementProfile: !item["placementProfile"]
+      ? item["placementProfile"]
+      : placementProfileDeserializer(item["placementProfile"]),
+  };
+}
+
+/** How the namespace will be provisioned among the fleet members. */
+export enum KnownPropagationType {
+  /** Using ClusterResourcePlacement. */
+  Placement = "Placement",
+}
+
+/**
+ * How the namespace will be provisioned among the fleet members. \
+ * {@link KnownPropagationType} can be used interchangeably with PropagationType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Placement**: Using ClusterResourcePlacement.
+ */
+export type PropagationType = string;
+
+/** The configuration profile for default ClusterResourcePlacement for placement. */
+export interface PlacementProfile {
+  /** The default ClusterResourcePlacement policy configuration. */
+  defaultClusterResourcePlacement?: ClusterResourcePlacementSpec;
+}
+
+export function placementProfileSerializer(item: PlacementProfile): any {
+  return {
+    defaultClusterResourcePlacement: !item["defaultClusterResourcePlacement"]
+      ? item["defaultClusterResourcePlacement"]
+      : clusterResourcePlacementSpecSerializer(item["defaultClusterResourcePlacement"]),
+  };
+}
+
+export function placementProfileDeserializer(item: any): PlacementProfile {
+  return {
+    defaultClusterResourcePlacement: !item["defaultClusterResourcePlacement"]
+      ? item["defaultClusterResourcePlacement"]
+      : clusterResourcePlacementSpecDeserializer(item["defaultClusterResourcePlacement"]),
+  };
+}
+
+/** Status information for the fleet managed namespace. */
+export interface FleetManagedNamespaceStatus {
+  /** The last operation ID for the fleet managed namespace */
+  readonly lastOperationId?: string;
+  /** The last operation error of the fleet managed namespace */
+  readonly lastOperationError?: ErrorDetail;
+}
+
+export function fleetManagedNamespaceStatusDeserializer(item: any): FleetManagedNamespaceStatus {
+  return {
+    lastOperationId: item["lastOperationId"],
+    lastOperationError: !item["lastOperationError"]
+      ? item["lastOperationError"]
+      : errorDetailDeserializer(item["lastOperationError"]),
+  };
+}
+
+/** The response of a FleetManagedNamespace list operation. */
+export interface _FleetManagedNamespaceListResult {
+  /** The FleetManagedNamespace items on this page */
+  value: FleetManagedNamespace[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _fleetManagedNamespaceListResultDeserializer(
+  item: any,
+): _FleetManagedNamespaceListResult {
+  return {
+    value: fleetManagedNamespaceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function fleetManagedNamespaceArraySerializer(result: Array<FleetManagedNamespace>): any[] {
+  return result.map((item) => {
+    return fleetManagedNamespaceSerializer(item);
+  });
+}
+
+export function fleetManagedNamespaceArrayDeserializer(
+  result: Array<FleetManagedNamespace>,
+): any[] {
+  return result.map((item) => {
+    return fleetManagedNamespaceDeserializer(item);
+  });
+}
+
+/** The properties of a fleet managed namespace that can be patched. */
+export interface FleetManagedNamespacePatch {
+  /** Resource tags. */
+  tags?: Record<string, string>;
+  /** The updatable properties of the fleet managed namespace. */
+  properties?: FleetManagedNamespacePropertiesPatch;
+}
+
+export function fleetManagedNamespacePatchSerializer(item: FleetManagedNamespacePatch): any {
+  return {
+    tags: item["tags"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : fleetManagedNamespacePropertiesPatchSerializer(item["properties"]),
+  };
+}
+
+/** The properties of a fleet managed namespace that can be patched. */
+export interface FleetManagedNamespacePropertiesPatch {
+  /** The namespace properties for the fleet managed namespace. */
+  managedNamespaceProperties?: ManagedNamespaceProperties;
+  /** Action if the managed namespace with the same name already exists. */
+  adoptionPolicy?: AdoptionPolicy;
+  /** Delete options of a fleet managed namespace. */
+  deletePolicy?: DeletePolicy;
+  /** The profile of the propagation to create the namespace. */
+  propagationPolicy?: PropagationPolicyPatch;
+}
+
+export function fleetManagedNamespacePropertiesPatchSerializer(
+  item: FleetManagedNamespacePropertiesPatch,
+): any {
+  return {
+    managedNamespaceProperties: !item["managedNamespaceProperties"]
+      ? item["managedNamespaceProperties"]
+      : managedNamespacePropertiesSerializer(item["managedNamespaceProperties"]),
+    adoptionPolicy: item["adoptionPolicy"],
+    deletePolicy: item["deletePolicy"],
+    propagationPolicy: !item["propagationPolicy"]
+      ? item["propagationPolicy"]
+      : propagationPolicyPatchSerializer(item["propagationPolicy"]),
+  };
+}
+
+/** The propagation settings that can be patched. */
+export interface PropagationPolicyPatch {
+  /** The type of the policy to be used. */
+  type?: PropagationType;
+  /** The placement profile that can be patched. */
+  placementProfile?: PlacementProfilePatch;
+}
+
+export function propagationPolicyPatchSerializer(item: PropagationPolicyPatch): any {
+  return {
+    type: item["type"],
+    placementProfile: !item["placementProfile"]
+      ? item["placementProfile"]
+      : placementProfilePatchSerializer(item["placementProfile"]),
+  };
+}
+
+/** The placement profile settings that can be patched. */
+export interface PlacementProfilePatch {
+  /** The default ClusterResourcePlacement policy configuration that can be patched. */
+  defaultClusterResourcePlacement?: ClusterResourcePlacementSpecPatch;
+}
+
+export function placementProfilePatchSerializer(item: PlacementProfilePatch): any {
+  return {
+    defaultClusterResourcePlacement: !item["defaultClusterResourcePlacement"]
+      ? item["defaultClusterResourcePlacement"]
+      : clusterResourcePlacementSpecPatchSerializer(item["defaultClusterResourcePlacement"]),
+  };
+}
+
+/** A Gate controls the progression during a staged rollout, e.g. in an Update Run. */
+export interface Gate extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: GateProperties;
+  /** If eTag is provided in the response body, it may also be provided as a header per the normal etag convention.  Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  readonly eTag?: string;
+}
+
+export function gateDeserializer(item: any): Gate {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : gatePropertiesDeserializer(item["properties"]),
+    eTag: item["eTag"],
+  };
+}
+
+/** A Gate controls the progression during a staged rollout, e.g. in an Update Run. */
+export interface GateProperties {
+  /** The provisioning state of the Gate resource. */
+  readonly provisioningState?: GateProvisioningState;
+  /** The human-readable display name of the Gate. */
+  displayName?: string;
+  /** The type of the Gate determines how it is completed. */
+  gateType: GateType;
+  /** Details for ScheduledStart gate */
+  scheduledStartProperties?: ScheduledStartProperties;
+  /** The target that the Gate is controlling, e.g. an Update Run. */
+  target: GateTarget;
+  /** The state of the Gate. */
+  state: GateState;
+}
+
+export function gatePropertiesDeserializer(item: any): GateProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    displayName: item["displayName"],
+    gateType: item["gateType"],
+    scheduledStartProperties: !item["scheduledStartProperties"]
+      ? item["scheduledStartProperties"]
+      : scheduledStartPropertiesDeserializer(item["scheduledStartProperties"]),
+    target: gateTargetDeserializer(item["target"]),
+    state: item["state"],
+  };
+}
+
+/** The provisioning state of the Gate resource. */
+export enum KnownGateProvisioningState {
+  /** Resource has been created. */
+  Succeeded = "Succeeded",
+  /** Resource creation failed. */
+  Failed = "Failed",
+  /** Resource creation was canceled. */
+  Canceled = "Canceled",
+}
+
+/**
+ * The provisioning state of the Gate resource. \
+ * {@link KnownGateProvisioningState} can be used interchangeably with GateProvisioningState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Succeeded**: Resource has been created. \
+ * **Failed**: Resource creation failed. \
+ * **Canceled**: Resource creation was canceled.
+ */
+export type GateProvisioningState = string;
+
+/** The type of the Gate determines how it is completed. */
+export enum KnownGateType {
+  /** An approval gate is completed by setting its state to be Completed. */
+  Approval = "Approval",
+  /** A scheduled start gate is automatically completed when the scheduled time is reached. */
+  ScheduledStart = "ScheduledStart",
+}
+
+/**
+ * The type of the Gate determines how it is completed. \
+ * {@link KnownGateType} can be used interchangeably with GateType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Approval**: An approval gate is completed by setting its state to be Completed. \
+ * **ScheduledStart**: A scheduled start gate is automatically completed when the scheduled time is reached.
+ */
+export type GateType = string;
+
+/** Properties for ScheduledStart gate */
+export interface ScheduledStartProperties {
+  /** The day of the week when the scheduled start occurs. */
+  startDay: DayOfWeek;
+  /** The local time of day when the scheduled start occurs in 24-hour (HH:mm) format. */
+  startTime: string;
+  /** The UTC offset for the scheduled time in HH:mm format, -14:00 to +14:00 */
+  utcOffset: string;
+  /** The absolute UTC time when the gate will complete. Set when the gate is created. */
+  readonly absoluteStartTime?: Date;
+}
+
+export function scheduledStartPropertiesDeserializer(item: any): ScheduledStartProperties {
+  return {
+    startDay: item["startDay"],
+    startTime: item["startTime"],
+    utcOffset: item["utcOffset"],
+    absoluteStartTime: !item["absoluteStartTime"]
+      ? item["absoluteStartTime"]
+      : new Date(item["absoluteStartTime"]),
+  };
+}
+
+/** The days of a week. */
+export enum KnownDayOfWeek {
+  /** The day Monday. */
+  Monday = "Monday",
+  /** The day Tuesday. */
+  Tuesday = "Tuesday",
+  /** The day Wednesday. */
+  Wednesday = "Wednesday",
+  /** The day Thursday. */
+  Thursday = "Thursday",
+  /** The day Friday. */
+  Friday = "Friday",
+  /** The day Saturday. */
+  Saturday = "Saturday",
+  /** The day Sunday. */
+  Sunday = "Sunday",
+}
+
+/**
+ * The days of a week. \
+ * {@link KnownDayOfWeek} can be used interchangeably with DayOfWeek,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Monday**: The day Monday. \
+ * **Tuesday**: The day Tuesday. \
+ * **Wednesday**: The day Wednesday. \
+ * **Thursday**: The day Thursday. \
+ * **Friday**: The day Friday. \
+ * **Saturday**: The day Saturday. \
+ * **Sunday**: The day Sunday.
+ */
+export type DayOfWeek = string;
+
+/** The target that the Gate is controlling, e.g. an Update Run. Exactly one of the properties objects will be set. */
+export interface GateTarget {
+  /** The resource id that the Gate is controlling the rollout of. */
+  id: string;
+  /** The properties of the Update Run that the Gate is targeting. */
+  updateRunProperties?: UpdateRunGateTargetProperties;
+}
+
+export function gateTargetDeserializer(item: any): GateTarget {
+  return {
+    id: item["id"],
+    updateRunProperties: !item["updateRunProperties"]
+      ? item["updateRunProperties"]
+      : updateRunGateTargetPropertiesDeserializer(item["updateRunProperties"]),
+  };
+}
+
+/** The properties of the Update Run that the Gate is targeting. */
+export interface UpdateRunGateTargetProperties {
+  /** The name of the Update Run. */
+  readonly name: string;
+  /** The Update Stage of the Update Run. */
+  readonly stage?: string;
+  /** The Update Group of the Update Run. */
+  readonly group?: string;
+  /** Whether the Gate is placed before or after the update itself. */
+  timing: Timing;
+}
+
+export function updateRunGateTargetPropertiesDeserializer(
+  item: any,
+): UpdateRunGateTargetProperties {
+  return {
+    name: item["name"],
+    stage: item["stage"],
+    group: item["group"],
+    timing: item["timing"],
+  };
+}
+
+/** Whether the Gate is placed before or after the target. */
+export enum KnownTiming {
+  /** The Gate is before the target. */
+  Before = "Before",
+  /** The Gate is after the target. */
+  After = "After",
+}
+
+/**
+ * Whether the Gate is placed before or after the target. \
+ * {@link KnownTiming} can be used interchangeably with Timing,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Before**: The Gate is before the target. \
+ * **After**: The Gate is after the target.
+ */
+export type Timing = string;
+
+/** The state of the Gate. */
+export enum KnownGateState {
+  /** A Pending Gate will continue to block the staged rollout process it is controlling. */
+  Pending = "Pending",
+  /** A Skipped Gate means that the staged rollout process it is controlling was skipped. */
+  Skipped = "Skipped",
+  /** An Completed Gate allows the staged rollout process to continue. */
+  Completed = "Completed",
+}
+
+/**
+ * The state of the Gate. \
+ * {@link KnownGateState} can be used interchangeably with GateState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Pending**: A Pending Gate will continue to block the staged rollout process it is controlling. \
+ * **Skipped**: A Skipped Gate means that the staged rollout process it is controlling was skipped. \
+ * **Completed**: An Completed Gate allows the staged rollout process to continue.
+ */
+export type GateState = string;
+
+/** Patch a Gate resource. */
+export interface GatePatch {
+  /** Properties of a Gate that can be patched. */
+  properties: GatePatchProperties;
+}
+
+export function gatePatchSerializer(item: GatePatch): any {
+  return { properties: gatePatchPropertiesSerializer(item["properties"]) };
+}
+
+/** Properties of a Gate that can be patched. */
+export interface GatePatchProperties {
+  /** The state of the Gate. */
+  state: GateState;
+}
+
+export function gatePatchPropertiesSerializer(item: GatePatchProperties): any {
+  return { state: item["state"] };
+}
+
+/** The response of a Gate list operation. */
+export interface _GateListResult {
+  /** The Gate items on this page */
+  value: Gate[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _gateListResultDeserializer(item: any): _GateListResult {
+  return {
+    value: gateArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function gateArrayDeserializer(result: Array<Gate>): any[] {
+  return result.map((item) => {
+    return gateDeserializer(item);
+  });
+}
+
+/** A fleet identity binding profile. */
+export interface IdentityBindingProfile extends ProxyResource {
+  /** If eTag is provided in the response body, it may also be provided as a header per the normal etag convention.  Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  readonly eTag?: string;
+  /** The status of the last operation. */
+  readonly provisioningState?: IdentityBindingProfileProvisioningState;
+  /**
+   * Select the fleet members that this identity binding profile is applied to.
+   *   * Only key/value pairs with the `=` operator are accepted in the label selector.
+   *   * If empty or not specified, no fleet members will be selected.
+   */
+  memberSelector?: MemberSelector;
+  /** The identity binding properties applied to each selected fleet member. */
+  identityBindingProperties?: IdentityBindingProperties;
+  /** The identity binding profile status. */
+  readonly status?: IdentityBindingProfileStatus;
+}
+
+export function identityBindingProfileSerializer(item: IdentityBindingProfile): any {
+  return {
+    properties: areAllPropsUndefined(item, ["memberSelector", "identityBindingProperties"])
+      ? undefined
+      : _identityBindingProfilePropertiesSerializer(item),
+  };
+}
+
+export function identityBindingProfileDeserializer(item: any): IdentityBindingProfile {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    ...(!item["properties"]
+      ? item["properties"]
+      : _identityBindingProfilePropertiesDeserializer(item["properties"])),
+    eTag: item["eTag"],
+  };
+}
+
+/** The properties of an identity binding profile. */
+export interface IdentityBindingProfileProperties {
+  /** The status of the last operation. */
+  readonly provisioningState?: IdentityBindingProfileProvisioningState;
+  /**
+   * Select the fleet members that this identity binding profile is applied to.
+   *   * Only key/value pairs with the `=` operator are accepted in the label selector.
+   *   * If empty or not specified, no fleet members will be selected.
+   */
+  memberSelector?: MemberSelector;
+  /** The identity binding properties applied to each selected fleet member. */
+  identityBindingProperties: IdentityBindingProperties;
+  /** The identity binding profile status. */
+  readonly status?: IdentityBindingProfileStatus;
+}
+
+export function identityBindingProfilePropertiesSerializer(
+  item: IdentityBindingProfileProperties,
+): any {
+  return {
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorSerializer(item["memberSelector"]),
+    identityBindingProperties: identityBindingPropertiesSerializer(
+      item["identityBindingProperties"],
+    ),
+  };
+}
+
+export function identityBindingProfilePropertiesDeserializer(
+  item: any,
+): IdentityBindingProfileProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorDeserializer(item["memberSelector"]),
+    identityBindingProperties: identityBindingPropertiesDeserializer(
+      item["identityBindingProperties"],
+    ),
+    status: !item["status"]
+      ? item["status"]
+      : identityBindingProfileStatusDeserializer(item["status"]),
+  };
+}
+
+/** The provisioning state of the identity binding profile resource. */
+export enum KnownIdentityBindingProfileProvisioningState {
+  /** Resource has been created. */
+  Succeeded = "Succeeded",
+  /** Resource creation failed. */
+  Failed = "Failed",
+  /** Resource creation was canceled. */
+  Canceled = "Canceled",
+  /** The identity binding profile is being applied to the selected fleet members. */
+  Applying = "Applying",
+}
+
+/**
+ * The provisioning state of the identity binding profile resource. \
+ * {@link KnownIdentityBindingProfileProvisioningState} can be used interchangeably with IdentityBindingProfileProvisioningState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Succeeded**: Resource has been created. \
+ * **Failed**: Resource creation failed. \
+ * **Canceled**: Resource creation was canceled. \
+ * **Applying**: The identity binding profile is being applied to the selected fleet members.
+ */
+export type IdentityBindingProfileProvisioningState = string;
+
+/** The properties of the identity bindings created on each selected fleet member. */
+export interface IdentityBindingProperties {
+  /** Managed identity profile for the identity binding. */
+  managedIdentity: IdentityBindingManagedIdentityProfile;
+  /**
+   * Optional list of subjects authorized to use this identity binding for
+   * token exchange. Each entry pairs a required namespace label selector
+   * with an optional service account label selector; selectors within an
+   * entry are AND'd, and multiple entries are OR'd. When omitted or empty,
+   * authorization falls back exclusively to ClusterRole/ClusterRoleBinding
+   * evaluation. Maximum 100 entries.
+   */
+  allowedSubjects?: AllowedSubject[];
+  /** The OIDC issuer profile of the identity binding profile. */
+  readonly oidcIssuer?: IdentityBindingOidcIssuerProfile;
+}
+
+export function identityBindingPropertiesSerializer(item: IdentityBindingProperties): any {
+  return {
+    managedIdentity: identityBindingManagedIdentityProfileSerializer(item["managedIdentity"]),
+    allowedSubjects: !item["allowedSubjects"]
+      ? item["allowedSubjects"]
+      : allowedSubjectArraySerializer(item["allowedSubjects"]),
+  };
+}
+
+export function identityBindingPropertiesDeserializer(item: any): IdentityBindingProperties {
+  return {
+    managedIdentity: identityBindingManagedIdentityProfileDeserializer(item["managedIdentity"]),
+    allowedSubjects: !item["allowedSubjects"]
+      ? item["allowedSubjects"]
+      : allowedSubjectArrayDeserializer(item["allowedSubjects"]),
+    oidcIssuer: !item["oidcIssuer"]
+      ? item["oidcIssuer"]
+      : identityBindingOidcIssuerProfileDeserializer(item["oidcIssuer"]),
+  };
+}
+
+/** Managed identity profile for the identity binding. */
+export interface IdentityBindingManagedIdentityProfile {
+  /** The resource ID of the user-assigned managed identity. */
+  resourceId: string;
+  /** The object ID of the managed identity. */
+  readonly objectId?: string;
+  /** The client ID of the managed identity. */
+  readonly clientId?: string;
+  /** The tenant ID of the managed identity. */
+  readonly tenantId?: string;
+}
+
+export function identityBindingManagedIdentityProfileSerializer(
+  item: IdentityBindingManagedIdentityProfile,
+): any {
+  return { resourceId: item["resourceId"] };
+}
+
+export function identityBindingManagedIdentityProfileDeserializer(
+  item: any,
+): IdentityBindingManagedIdentityProfile {
+  return {
+    resourceId: item["resourceId"],
+    objectId: item["objectId"],
+    clientId: item["clientId"],
+    tenantId: item["tenantId"],
+  };
+}
+
+export function allowedSubjectArraySerializer(result: Array<AllowedSubject>): any[] {
+  return result.map((item) => {
+    return allowedSubjectSerializer(item);
+  });
+}
+
+export function allowedSubjectArrayDeserializer(result: Array<AllowedSubject>): any[] {
+  return result.map((item) => {
+    return allowedSubjectDeserializer(item);
+  });
+}
+
+/**
+ * A subject authorized to use the identity binding for token exchange.
+ * The namespace selector is required and must be non-empty. The service
+ * account selector is optional; when omitted, all service accounts in
+ * matching namespaces are authorized. Selectors within a single
+ * AllowedSubject are AND'd; multiple AllowedSubjects on an identity
+ * binding profile are OR'd.
+ */
+export interface AllowedSubject {
+  /**
+   * Label selector matching the namespaces in which this identity may be
+   * used. Must be non-empty: an empty selector would match every namespace
+   * and is rejected to prevent overly permissive bindings. Use the built-in
+   * `kubernetes.io/metadata.name` label to target specific namespaces by
+   * name.
+   */
+  namespaceSelector: IdentityBindingLabelSelector;
+  /**
+   * Optional label selector matching the service accounts (within the
+   * namespaces matched by `namespaceSelector`) that may use this identity.
+   * When omitted, all service accounts in matching namespaces are
+   * authorized. When provided, it must be non-empty.
+   */
+  serviceAccountSelector?: IdentityBindingLabelSelector;
+}
+
+export function allowedSubjectSerializer(item: AllowedSubject): any {
+  return {
+    namespaceSelector: identityBindingLabelSelectorSerializer(item["namespaceSelector"]),
+    serviceAccountSelector: !item["serviceAccountSelector"]
+      ? item["serviceAccountSelector"]
+      : identityBindingLabelSelectorSerializer(item["serviceAccountSelector"]),
+  };
+}
+
+export function allowedSubjectDeserializer(item: any): AllowedSubject {
+  return {
+    namespaceSelector: identityBindingLabelSelectorDeserializer(item["namespaceSelector"]),
+    serviceAccountSelector: !item["serviceAccountSelector"]
+      ? item["serviceAccountSelector"]
+      : identityBindingLabelSelectorDeserializer(item["serviceAccountSelector"]),
+  };
+}
+
+/** A label selector is a label query over a set of resources. The result of matchLabels and matchExpressions are ANDed. An empty label selector matches all objects. A null label selector matches no objects. */
+export interface IdentityBindingLabelSelector {
+  /** matchLabels is an array of {key=value} pairs. A single {key=value} in the matchLabels map is equivalent to an element of matchExpressions, whose key field is `key`, the operator is `In`, and the values array contains only `value`. The requirements are ANDed. */
+  matchLabels?: string[];
+  /** matchExpressions is a list of label selector requirements. The requirements are ANDed. */
+  matchExpressions?: IdentityBindingLabelSelectorRequirement[];
+}
+
+export function identityBindingLabelSelectorSerializer(item: IdentityBindingLabelSelector): any {
+  return {
+    matchLabels: !item["matchLabels"]
+      ? item["matchLabels"]
+      : item["matchLabels"].map((p: any) => {
+          return p;
+        }),
+    matchExpressions: !item["matchExpressions"]
+      ? item["matchExpressions"]
+      : identityBindingLabelSelectorRequirementArraySerializer(item["matchExpressions"]),
+  };
+}
+
+export function identityBindingLabelSelectorDeserializer(item: any): IdentityBindingLabelSelector {
+  return {
+    matchLabels: !item["matchLabels"]
+      ? item["matchLabels"]
+      : item["matchLabels"].map((p: any) => {
+          return p;
+        }),
+    matchExpressions: !item["matchExpressions"]
+      ? item["matchExpressions"]
+      : identityBindingLabelSelectorRequirementArrayDeserializer(item["matchExpressions"]),
+  };
+}
+
+export function identityBindingLabelSelectorRequirementArraySerializer(
+  result: Array<IdentityBindingLabelSelectorRequirement>,
+): any[] {
+  return result.map((item) => {
+    return identityBindingLabelSelectorRequirementSerializer(item);
+  });
+}
+
+export function identityBindingLabelSelectorRequirementArrayDeserializer(
+  result: Array<IdentityBindingLabelSelectorRequirement>,
+): any[] {
+  return result.map((item) => {
+    return identityBindingLabelSelectorRequirementDeserializer(item);
+  });
+}
+
+/** A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values. */
+export interface IdentityBindingLabelSelectorRequirement {
+  /** key is the label key that the selector applies to. */
+  key?: string;
+  /** operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist. */
+  operator?: IdentityBindingLabelSelectorOperator;
+  /** values is an array of string values. For In or NotIn, the array must be non-empty. For Exists or DoesNotExist, the array must be empty or omitted. */
+  values?: string[];
+}
+
+export function identityBindingLabelSelectorRequirementSerializer(
+  item: IdentityBindingLabelSelectorRequirement,
+): any {
+  return {
+    key: item["key"],
+    operator: item["operator"],
+    values: !item["values"]
+      ? item["values"]
+      : item["values"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function identityBindingLabelSelectorRequirementDeserializer(
+  item: any,
+): IdentityBindingLabelSelectorRequirement {
+  return {
+    key: item["key"],
+    operator: item["operator"],
+    values: !item["values"]
+      ? item["values"]
+      : item["values"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist. */
+export enum KnownIdentityBindingLabelSelectorOperator {
+  /** The value of the key should be in the given list. */
+  In = "In",
+  /** The value of the key should not be in the given list. */
+  NotIn = "NotIn",
+  /** The value of the key should exist. */
+  Exists = "Exists",
+  /** The value of the key should not exist. */
+  DoesNotExist = "DoesNotExist",
+}
+
+/**
+ * operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist. \
+ * {@link KnownIdentityBindingLabelSelectorOperator} can be used interchangeably with IdentityBindingLabelSelectorOperator,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **In**: The value of the key should be in the given list. \
+ * **NotIn**: The value of the key should not be in the given list. \
+ * **Exists**: The value of the key should exist. \
+ * **DoesNotExist**: The value of the key should not exist.
+ */
+export type IdentityBindingLabelSelectorOperator = string;
+
+/** The OIDC issuer profile of the identity binding profile. */
+export interface IdentityBindingOidcIssuerProfile {
+  /** The OIDC issuer URL of the identity binding profile. */
+  readonly oidcIssuerUrl?: string;
+}
+
+export function identityBindingOidcIssuerProfileDeserializer(
+  item: any,
+): IdentityBindingOidcIssuerProfile {
+  return {
+    oidcIssuerUrl: item["oidcIssuerUrl"],
+  };
+}
+
+/** Status of the identity binding profile. */
+export interface IdentityBindingProfileStatus {
+  /** The last operation ID for the identity binding profile. */
+  readonly lastOperationId?: string;
+  /** The last operation error of the identity binding profile. */
+  readonly lastOperationError?: ErrorDetail;
+}
+
+export function identityBindingProfileStatusDeserializer(item: any): IdentityBindingProfileStatus {
+  return {
+    lastOperationId: item["lastOperationId"],
+    lastOperationError: !item["lastOperationError"]
+      ? item["lastOperationError"]
+      : errorDetailDeserializer(item["lastOperationError"]),
+  };
+}
+
+/** The response of a IdentityBindingProfile list operation. */
+export interface _IdentityBindingProfileListResult {
+  /** The IdentityBindingProfile items on this page */
+  value: IdentityBindingProfile[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _identityBindingProfileListResultDeserializer(
+  item: any,
+): _IdentityBindingProfileListResult {
+  return {
+    value: identityBindingProfileArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function identityBindingProfileArraySerializer(
+  result: Array<IdentityBindingProfile>,
+): any[] {
+  return result.map((item) => {
+    return identityBindingProfileSerializer(item);
+  });
+}
+
+export function identityBindingProfileArrayDeserializer(
+  result: Array<IdentityBindingProfile>,
+): any[] {
+  return result.map((item) => {
+    return identityBindingProfileDeserializer(item);
   });
 }
 
@@ -988,15 +2437,65 @@ export interface UpdateStage {
   name: string;
   /** Defines the groups to be executed in parallel in this stage. Duplicate groups are not allowed. Min size: 1. */
   groups?: UpdateGroup[];
+  /**
+   * Select the members of the stage.
+   *   * If specified without UpdateGroup, one implicit group containing the selected members will be created.
+   *   * If specified with UpdateGroup, members will be pre-filtered before group-level selection logic is applied.
+   *   * If not specified, group-level selection logic will be used.
+   */
+  memberSelector?: MemberSelector;
   /** The time in seconds to wait at the end of this stage before starting the next one. Defaults to 0 seconds if unspecified. */
   afterStageWaitInSeconds?: number;
+  /**
+   * Limits the number of member (cluster) upgrade failures tolerated within this stage.
+   * Failures are evaluated over all members within all groups within this stage.
+   * Accepts either:
+   *   • A fixed count n, where n >= 0
+   *   • A percentage p%, where 0 <= p <= 100
+   *     Percentage resolves at stage start using: resolvedThreshold = ceil(p * N),
+   *     where p is the percentage as a decimal and N is the number of members in this stage at scope start.
+   * Examples:
+   *   • "3"   --> up to 3 member upgrade failures are tolerated within this stage. The 4th failure would cause the entire stage to fail.
+   *   • "25%" --> up to 25% of the members in this stage can fail their upgrade before the stage is considered failed.
+   */
+  maxAllowedFailures?: string;
+  /**
+   * The max number of upgrades that can run concurrently across all groups in this stage.
+   * Acts as a ceiling (and not a quota) for the number of concurrent upgrades within the stage you want to tolerate at a time.
+   * Actual concurrency may be lower depending on group-level concurrency limits or individual member conditions.
+   * Stage maxConcurrency has a min value of "1".
+   * Accepts either:
+   *     • A fixed count, e.g., "3"
+   *     • A percentage, e.g., "25%" (range 1–100). Percentage is of the total number of clusters across all groups in the stage.
+   *       Fractional results are rounded down. A minimum of 1 upgrade is enforced.
+   * Examples:
+   *     • "3"     --> up to 3 clusters from this stage upgrade at once (across all groups).
+   *     • "100%"  --> “all at once”; up to all clusters in this stage upgrade at the same time.
+   *     • "25%"   --> up to 25% of the stage’s total clusters upgrade at the same time.
+   */
+  maxConcurrency?: string;
+  /** A list of Gates that will be created before this Stage is executed. */
+  beforeGates?: GateConfiguration[];
+  /** A list of Gates that will be created after this Stage is executed. */
+  afterGates?: GateConfiguration[];
 }
 
 export function updateStageSerializer(item: UpdateStage): any {
   return {
     name: item["name"],
     groups: !item["groups"] ? item["groups"] : updateGroupArraySerializer(item["groups"]),
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorSerializer(item["memberSelector"]),
     afterStageWaitInSeconds: item["afterStageWaitInSeconds"],
+    maxAllowedFailures: item["maxAllowedFailures"],
+    maxConcurrency: item["maxConcurrency"],
+    beforeGates: !item["beforeGates"]
+      ? item["beforeGates"]
+      : gateConfigurationArraySerializer(item["beforeGates"]),
+    afterGates: !item["afterGates"]
+      ? item["afterGates"]
+      : gateConfigurationArraySerializer(item["afterGates"]),
   };
 }
 
@@ -1004,7 +2503,18 @@ export function updateStageDeserializer(item: any): UpdateStage {
   return {
     name: item["name"],
     groups: !item["groups"] ? item["groups"] : updateGroupArrayDeserializer(item["groups"]),
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorDeserializer(item["memberSelector"]),
     afterStageWaitInSeconds: item["afterStageWaitInSeconds"],
+    maxAllowedFailures: item["maxAllowedFailures"],
+    maxConcurrency: item["maxConcurrency"],
+    beforeGates: !item["beforeGates"]
+      ? item["beforeGates"]
+      : gateConfigurationArrayDeserializer(item["beforeGates"]),
+    afterGates: !item["afterGates"]
+      ? item["afterGates"]
+      : gateConfigurationArrayDeserializer(item["afterGates"]),
   };
 }
 
@@ -1027,15 +2537,144 @@ export interface UpdateGroup {
    * It must match a group name of an existing fleet member.
    */
   name: string;
+  /**
+   * Limits the number of member (cluster) upgrade failures tolerated within this group.
+   * Failures are evaluated over members within this group only.
+   * Accepts either:
+   *   • A fixed count n, where n >= 0
+   *   • A percentage p%, where 0 <= p <= 100
+   *     Percentage resolves at stage start using: resolvedThreshold = ceil(p * N),
+   *     where p is the percentage as a decimal and N is the number of members in this group at scope start.
+   * Examples:
+   *   • "3"   --> up to 3 member upgrade failures are tolerated within this group. The 4th failure causes the group to fail.
+   *   • "25%" --> up to 25% of the members in this group can fail their upgrade before the group is considered failed.
+   */
+  maxAllowedFailures?: string;
+  /**
+   * The max number of upgrades that can run concurrently in this specific group.
+   * Acts as a ceiling (and not a quota) for the number of concurrent upgrades within the group you want to tolerate at a time.
+   * Actual concurrency may be lower depending on stage-level concurrency limits or individual member conditions.
+   * Group maxConcurrency has a min value of "1". The max value is min(number of clusters in the group, the stage maxConcurrency).
+   * If no value is provided, defaults to 1.
+   * Accepts either:
+   *     • A fixed count, e.g. "3"
+   *     • A percentage, e.g. "25%" (range 1–100). Percentage is of the number of clusters in the group.
+   *       Fractional results are rounded down. A minimum of 1 upgrade is enforced.
+   * Examples:
+   *     • "3" --> up to 3 members from this group upgrade at once.
+   *     • "100%" --> “all at once”, up to all members for this group upgrade at the same time.
+   *     • "25%" --> up to 25% of the members in the group will be upgraded at the same time.
+   */
+  maxConcurrency?: string;
+  /**
+   * Select the members of the group.
+   *   * If specified, label-based selection will override group name based selection,
+   *     and Name is only used as an identifier.
+   *   * If not specified, group name based selection will be used, and Name must match a
+   *     group name of an existing fleet member.
+   */
+  memberSelector?: MemberSelector;
+  /** A list of Gates that will be created before this Group is executed. */
+  beforeGates?: GateConfiguration[];
+  /** A list of Gates that will be created after this Group is executed. */
+  afterGates?: GateConfiguration[];
 }
 
 export function updateGroupSerializer(item: UpdateGroup): any {
-  return { name: item["name"] };
+  return {
+    name: item["name"],
+    maxAllowedFailures: item["maxAllowedFailures"],
+    maxConcurrency: item["maxConcurrency"],
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorSerializer(item["memberSelector"]),
+    beforeGates: !item["beforeGates"]
+      ? item["beforeGates"]
+      : gateConfigurationArraySerializer(item["beforeGates"]),
+    afterGates: !item["afterGates"]
+      ? item["afterGates"]
+      : gateConfigurationArraySerializer(item["afterGates"]),
+  };
 }
 
 export function updateGroupDeserializer(item: any): UpdateGroup {
   return {
     name: item["name"],
+    maxAllowedFailures: item["maxAllowedFailures"],
+    maxConcurrency: item["maxConcurrency"],
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorDeserializer(item["memberSelector"]),
+    beforeGates: !item["beforeGates"]
+      ? item["beforeGates"]
+      : gateConfigurationArrayDeserializer(item["beforeGates"]),
+    afterGates: !item["afterGates"]
+      ? item["afterGates"]
+      : gateConfigurationArrayDeserializer(item["afterGates"]),
+  };
+}
+
+export function gateConfigurationArraySerializer(result: Array<GateConfiguration>): any[] {
+  return result.map((item) => {
+    return gateConfigurationSerializer(item);
+  });
+}
+
+export function gateConfigurationArrayDeserializer(result: Array<GateConfiguration>): any[] {
+  return result.map((item) => {
+    return gateConfigurationDeserializer(item);
+  });
+}
+
+/** GateConfiguration is used to define where Gates should be placed within the Update Run. */
+export interface GateConfiguration {
+  /** The human-readable display name of the Gate. */
+  displayName?: string;
+  /** The type of the Gate determines how it is completed. */
+  type: GateType;
+  /** Scheduled start configuration for gates of type ScheduledStart. */
+  scheduledStartConfiguration?: ScheduledStartConfiguration;
+}
+
+export function gateConfigurationSerializer(item: GateConfiguration): any {
+  return {
+    displayName: item["displayName"],
+    type: item["type"],
+    scheduledStartConfiguration: !item["scheduledStartConfiguration"]
+      ? item["scheduledStartConfiguration"]
+      : scheduledStartConfigurationSerializer(item["scheduledStartConfiguration"]),
+  };
+}
+
+export function gateConfigurationDeserializer(item: any): GateConfiguration {
+  return {
+    displayName: item["displayName"],
+    type: item["type"],
+    scheduledStartConfiguration: !item["scheduledStartConfiguration"]
+      ? item["scheduledStartConfiguration"]
+      : scheduledStartConfigurationDeserializer(item["scheduledStartConfiguration"]),
+  };
+}
+
+/** Configuration for ScheduledStart gate */
+export interface ScheduledStartConfiguration {
+  /** The day of the week when the scheduled start occurs. */
+  startDay: DayOfWeek;
+  /** The local time of day when the scheduled start occurs in 24-hour (HH:mm) format. */
+  startTime: string;
+  /** The UTC offset for the scheduled time in HH:mm format, -14:00 to +14:00 */
+  utcOffset: string;
+}
+
+export function scheduledStartConfigurationSerializer(item: ScheduledStartConfiguration): any {
+  return { startDay: item["startDay"], startTime: item["startTime"], utcOffset: item["utcOffset"] };
+}
+
+export function scheduledStartConfigurationDeserializer(item: any): ScheduledStartConfiguration {
+  return {
+    startDay: item["startDay"],
+    startTime: item["startTime"],
+    utcOffset: item["utcOffset"],
   };
 }
 
@@ -1170,8 +2809,8 @@ export interface NodeImageVersion {
   readonly version?: string;
 }
 
-export function nodeImageVersionSerializer(item: NodeImageVersion): any {
-  return item;
+export function nodeImageVersionSerializer(_item: NodeImageVersion): any {
+  return {};
 }
 
 export function nodeImageVersionDeserializer(item: any): NodeImageVersion {
@@ -1188,6 +2827,8 @@ export interface UpdateRunStatus {
   readonly stages?: UpdateStageStatus[];
   /** The node image upgrade specs for the update run. It is only set in update run when `NodeImageSelection.type` is `Consistent`. */
   readonly nodeImageSelection?: NodeImageSelectionStatus;
+  /** Total member upgrade failures across the entire UpdateRun. */
+  readonly failureCount?: number;
 }
 
 export function updateRunStatusDeserializer(item: any): UpdateRunStatus {
@@ -1197,6 +2838,7 @@ export function updateRunStatusDeserializer(item: any): UpdateRunStatus {
     nodeImageSelection: !item["nodeImageSelection"]
       ? item["nodeImageSelection"]
       : nodeImageSelectionStatusDeserializer(item["nodeImageSelection"]),
+    failureCount: item["failureCount"],
   };
 }
 
@@ -1235,6 +2877,8 @@ export enum KnownUpdateState {
   Skipped = "Skipped",
   /** The state of an UpdateRun/UpdateStage/UpdateGroup/MemberUpdate that has failed. */
   Failed = "Failed",
+  /** The state of an UpdateRun/UpdateStage/UpdateGroup/MemberUpdate that is pending. */
+  Pending = "Pending",
   /** The state of an UpdateRun/UpdateStage/UpdateGroup/MemberUpdate that has completed. */
   Completed = "Completed",
 }
@@ -1250,6 +2894,7 @@ export enum KnownUpdateState {
  * **Stopped**: The state of an UpdateRun\/UpdateStage\/UpdateGroup\/MemberUpdate that has stopped. \
  * **Skipped**: The state of an UpdateRun\/UpdateStage\/UpdateGroup\/MemberUpdate that has been skipped. \
  * **Failed**: The state of an UpdateRun\/UpdateStage\/UpdateGroup\/MemberUpdate that has failed. \
+ * **Pending**: The state of an UpdateRun\/UpdateStage\/UpdateGroup\/MemberUpdate that is pending. \
  * **Completed**: The state of an UpdateRun\/UpdateStage\/UpdateGroup\/MemberUpdate that has completed.
  */
 export type UpdateState = string;
@@ -1266,8 +2911,18 @@ export interface UpdateStageStatus {
   readonly status?: UpdateStatus;
   /** The name of the UpdateStage. */
   readonly name?: string;
+  /** The total member upgrade failures within the stage. */
+  readonly failureCount?: number;
+  /** The max number of member upgrade failures allowed within this stage, resolved from the UpdateStrategy.UpdateStage.maxAllowedFailures value. */
+  readonly maxAllowedFailures?: number;
+  /** The max number of upgrades that can run concurrently across all groups in this stage, resolved from the UpdateStrategy.UpdateStage.maxConcurrency value. */
+  readonly maxConcurrency?: number;
   /** The list of groups to be updated as part of this UpdateStage. */
   readonly groups?: UpdateGroupStatus[];
+  /** The list of Gates that will run before this UpdateStage. */
+  readonly beforeGates?: UpdateRunGateStatus[];
+  /** The list of Gates that will run after this UpdateStage. */
+  readonly afterGates?: UpdateRunGateStatus[];
   /** The status of the wait period configured on the UpdateStage. */
   readonly afterStageWaitStatus?: WaitStatus;
 }
@@ -1276,7 +2931,16 @@ export function updateStageStatusDeserializer(item: any): UpdateStageStatus {
   return {
     status: !item["status"] ? item["status"] : updateStatusDeserializer(item["status"]),
     name: item["name"],
+    failureCount: item["failureCount"],
+    maxAllowedFailures: item["maxAllowedFailures"],
+    maxConcurrency: item["maxConcurrency"],
     groups: !item["groups"] ? item["groups"] : updateGroupStatusArrayDeserializer(item["groups"]),
+    beforeGates: !item["beforeGates"]
+      ? item["beforeGates"]
+      : updateRunGateStatusArrayDeserializer(item["beforeGates"]),
+    afterGates: !item["afterGates"]
+      ? item["afterGates"]
+      : updateRunGateStatusArrayDeserializer(item["afterGates"]),
     afterStageWaitStatus: !item["afterStageWaitStatus"]
       ? item["afterStageWaitStatus"]
       : waitStatusDeserializer(item["afterStageWaitStatus"]),
@@ -1295,17 +2959,36 @@ export interface UpdateGroupStatus {
   readonly status?: UpdateStatus;
   /** The name of the UpdateGroup. */
   readonly name?: string;
+  /** The total member upgrade failures within the group. */
+  readonly failureCount?: number;
+  /** The max number of member upgrade failures allowed within this group, resolved from the UpdateStrategy.UpdateGroup.maxAllowedFailures value. */
+  readonly maxAllowedFailures?: number;
+  /**   The max number of upgrades that can run concurrently in this group, resolved from the UpdateStrategy.UpdateGroup.maxConcurrency value. If no value was provided, this value defaults to "1". */
+  readonly maxConcurrency?: number;
   /** The list of member this UpdateGroup updates. */
   readonly members?: MemberUpdateStatus[];
+  /** The list of Gates that will run before this UpdateGroup. */
+  readonly beforeGates?: UpdateRunGateStatus[];
+  /** The list of Gates that will run after this UpdateGroup. */
+  readonly afterGates?: UpdateRunGateStatus[];
 }
 
 export function updateGroupStatusDeserializer(item: any): UpdateGroupStatus {
   return {
     status: !item["status"] ? item["status"] : updateStatusDeserializer(item["status"]),
     name: item["name"],
+    failureCount: item["failureCount"],
+    maxAllowedFailures: item["maxAllowedFailures"],
+    maxConcurrency: item["maxConcurrency"],
     members: !item["members"]
       ? item["members"]
       : memberUpdateStatusArrayDeserializer(item["members"]),
+    beforeGates: !item["beforeGates"]
+      ? item["beforeGates"]
+      : updateRunGateStatusArrayDeserializer(item["beforeGates"]),
+    afterGates: !item["afterGates"]
+      ? item["afterGates"]
+      : updateRunGateStatusArrayDeserializer(item["afterGates"]),
   };
 }
 
@@ -1336,6 +3019,30 @@ export function memberUpdateStatusDeserializer(item: any): MemberUpdateStatus {
     clusterResourceId: item["clusterResourceId"],
     operationId: item["operationId"],
     message: item["message"],
+  };
+}
+
+export function updateRunGateStatusArrayDeserializer(result: Array<UpdateRunGateStatus>): any[] {
+  return result.map((item) => {
+    return updateRunGateStatusDeserializer(item);
+  });
+}
+
+/** The status of the Gate, as represented in the Update Run. */
+export interface UpdateRunGateStatus {
+  /** The human-readable display name of the Gate. */
+  readonly displayName?: string;
+  /** The resource id of the Gate. */
+  readonly gateId?: string;
+  /** The status of the Gate. */
+  readonly status?: UpdateStatus;
+}
+
+export function updateRunGateStatusDeserializer(item: any): UpdateRunGateStatus {
+  return {
+    displayName: item["displayName"],
+    gateId: item["gateId"],
+    status: !item["status"] ? item["status"] : updateStatusDeserializer(item["status"]),
   };
 }
 
@@ -1603,6 +3310,21 @@ export interface AutoUpgradeProfileProperties {
   disabled?: boolean;
   /** The status of the auto upgrade profile. */
   autoUpgradeProfileStatus?: AutoUpgradeProfileStatus;
+  /**
+   *   This is the target Kubernetes version for auto-upgrade. The format must be `{major version}.{minor version}`. For example, "1.30".
+   *   By default, this is empty.
+   *   If upgrade channel is set to TargetKubernetesVersion, this field must not be empty.
+   *   If upgrade channel is not TargetKubernetesVersion, this field must be empty.
+   */
+  targetKubernetesVersion?: string;
+  /**
+   *   If upgrade channel is not TargetKubernetesVersion, this field must be False.
+   *   If set to True: Fleet auto upgrade will continue generate update runs for patches of minor versions earlier than N-2
+   *   (where N is the latest supported minor version) if those minor versions support Long-Term Support (LTS).
+   *   By default, this is set to False.
+   *   For more information on AKS LTS, please see https://learn.microsoft.com/en-us/azure/aks/long-term-support
+   */
+  longTermSupport?: boolean;
 }
 
 export function autoUpgradeProfilePropertiesSerializer(item: AutoUpgradeProfileProperties): any {
@@ -1616,6 +3338,8 @@ export function autoUpgradeProfilePropertiesSerializer(item: AutoUpgradeProfileP
     autoUpgradeProfileStatus: !item["autoUpgradeProfileStatus"]
       ? item["autoUpgradeProfileStatus"]
       : autoUpgradeProfileStatusSerializer(item["autoUpgradeProfileStatus"]),
+    targetKubernetesVersion: item["targetKubernetesVersion"],
+    longTermSupport: item["longTermSupport"],
   };
 }
 
@@ -1631,6 +3355,8 @@ export function autoUpgradeProfilePropertiesDeserializer(item: any): AutoUpgrade
     autoUpgradeProfileStatus: !item["autoUpgradeProfileStatus"]
       ? item["autoUpgradeProfileStatus"]
       : autoUpgradeProfileStatusDeserializer(item["autoUpgradeProfileStatus"]),
+    targetKubernetesVersion: item["targetKubernetesVersion"],
+    longTermSupport: item["longTermSupport"],
   };
 }
 
@@ -1666,6 +3392,18 @@ export enum KnownUpgradeChannel {
   Rapid = "Rapid",
   /** Upgrade node image version of the clusters. */
   NodeImage = "NodeImage",
+  /**
+   *   Upgrades the clusters Kubernetes version to the latest supported patch version of the specified target Kubernetes version.
+   *   For information on the behavior of update run for Kubernetes version upgrade,
+   *   see https://learn.microsoft.com/en-us/azure/kubernetes-fleet/update-orchestration?tabs=azure-portal
+   */
+  TargetKubernetesVersion = "TargetKubernetesVersion",
+  /**
+   *   Applies security patches to the nodes of the target clusters.
+   *   For information on the behavior of update run for security patch upgrade,
+   *   see https://learn.microsoft.com/en-us/azure/kubernetes-fleet/update-orchestration?tabs=azure-portal
+   */
+  SecurityPatch = "SecurityPatch",
 }
 
 /**
@@ -1676,7 +3414,13 @@ export enum KnownUpgradeChannel {
  * **Stable**:  Upgrades the clusters kubernetes version to the latest supported patch release on minor version N-1, where N is the latest supported minor version.
  *  For example, if a cluster runs version 1.17.7 and versions 1.17.9, 1.18.4, 1.18.6, and 1.19.1 are available, the cluster upgrades to 1.18.6. \
  * **Rapid**: Upgrades the clusters kubernetes version to the latest supported patch release on the latest supported minor version. \
- * **NodeImage**: Upgrade node image version of the clusters.
+ * **NodeImage**: Upgrade node image version of the clusters. \
+ * **TargetKubernetesVersion**:   Upgrades the clusters Kubernetes version to the latest supported patch version of the specified target Kubernetes version.
+ *   For information on the behavior of update run for Kubernetes version upgrade,
+ *   see https:\//learn.microsoft.com\/en-us\/azure\/kubernetes-fleet\/update-orchestration?tabs=azure-portal \
+ * **SecurityPatch**:   Applies security patches to the nodes of the target clusters.
+ *   For information on the behavior of update run for security patch upgrade,
+ *   see https:\//learn.microsoft.com\/en-us\/azure\/kubernetes-fleet\/update-orchestration?tabs=azure-portal
  */
 export type UpgradeChannel = string;
 
@@ -1726,10 +3470,12 @@ export interface AutoUpgradeProfileStatus {
   readonly lastTriggerError?: ErrorDetail;
   /** The target Kubernetes version or node image versions of the last trigger. */
   readonly lastTriggerUpgradeVersions?: string[];
+  /** Additional information about the last trigger attempt. */
+  readonly lastTriggerMessage?: string;
 }
 
-export function autoUpgradeProfileStatusSerializer(item: AutoUpgradeProfileStatus): any {
-  return item;
+export function autoUpgradeProfileStatusSerializer(_item: AutoUpgradeProfileStatus): any {
+  return {};
 }
 
 export function autoUpgradeProfileStatusDeserializer(item: any): AutoUpgradeProfileStatus {
@@ -1746,6 +3492,7 @@ export function autoUpgradeProfileStatusDeserializer(item: any): AutoUpgradeProf
       : item["lastTriggerUpgradeVersions"].map((p: any) => {
           return p;
         }),
+    lastTriggerMessage: item["lastTriggerMessage"],
   };
 }
 
@@ -1810,10 +3557,113 @@ export function generateResponseDeserializer(item: any): GenerateResponse {
 
 /** Azure Kubernetes Fleet Manager api versions. */
 export enum KnownVersions {
+  /** Azure Kubernetes Fleet Manager api version 2022-09-02-preview. */
+  V20220902Preview = "2022-09-02-preview",
+  /** Azure Kubernetes Fleet Manager api version 2023-03-15-preview. */
+  V20230315Preview = "2023-03-15-preview",
+  /** Azure Kubernetes Fleet Manager api version 2023-06-15-preview. */
+  V20230615Preview = "2023-06-15-preview",
+  /** Azure Kubernetes Fleet Manager api version 2023-08-15-preview. */
+  V20230815Preview = "2023-08-15-preview",
   /** Azure Kubernetes Fleet Manager api version 2023-10-15. */
   V20231015 = "2023-10-15",
+  /** Azure Kubernetes Fleet Manager api version 2024-02-02-preview. */
+  V20240202Preview = "2024-02-02-preview",
   /** Azure Kubernetes Fleet Manager api version 2024-04-01. */
   V20240401 = "2024-04-01",
+  /** Azure Kubernetes Fleet Manager api version 2024-05-02-preview. */
+  V20240502Preview = "2024-05-02-preview",
   /** Azure Kubernetes Fleet Manager api version 2025-03-01. */
   V20250301 = "2025-03-01",
+  /** Azure Kubernetes Fleet Manager api version 2025-04-01-preview. */
+  V20250401Preview = "2025-04-01-preview",
+  /** Azure Kubernetes Fleet Manager api version 2025-08-01-preview. */
+  V20250801Preview = "2025-08-01-preview",
+  /** Azure Kubernetes Fleet Manager api version 2026-02-01-preview. */
+  V20260201Preview = "2026-02-01-preview",
+  /** Azure Kubernetes Fleet Manager api version 2026-03-02-preview. */
+  V20260302Preview = "2026-03-02-preview",
+  /** Azure Kubernetes Fleet Manager api version 2026-06-01. */
+  V20260601 = "2026-06-01",
+  /** Azure Kubernetes Fleet Manager api version 2026-06-02-preview. */
+  V20260602Preview = "2026-06-02-preview",
+  /** Azure Kubernetes Fleet Manager api version 2026-11-01. */
+  V20261101 = "2026-11-01",
+  /** Azure Kubernetes Fleet Manager api version 2026-11-02-preview. */
+  V20261102Preview = "2026-11-02-preview",
+}
+
+export function _clusterMeshProfilePropertiesSerializer(item: ClusterMeshProfile): any {
+  return {
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorSerializer(item["memberSelector"]),
+  };
+}
+
+export function _clusterMeshProfilePropertiesDeserializer(item: any) {
+  return {
+    provisioningState: item["provisioningState"],
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorDeserializer(item["memberSelector"]),
+    status: !item["status"] ? item["status"] : clusterMeshProfileStatusDeserializer(item["status"]),
+  };
+}
+
+export function _fleetManagedNamespacePropertiesSerializer(item: FleetManagedNamespace): any {
+  return {
+    managedNamespaceProperties: !item["managedNamespaceProperties"]
+      ? item["managedNamespaceProperties"]
+      : managedNamespacePropertiesSerializer(item["managedNamespaceProperties"]),
+    adoptionPolicy: item["adoptionPolicy"],
+    deletePolicy: item["deletePolicy"],
+    propagationPolicy: !item["propagationPolicy"]
+      ? item["propagationPolicy"]
+      : propagationPolicySerializer(item["propagationPolicy"]),
+  };
+}
+
+export function _fleetManagedNamespacePropertiesDeserializer(item: any) {
+  return {
+    provisioningState: item["provisioningState"],
+    managedNamespaceProperties: !item["managedNamespaceProperties"]
+      ? item["managedNamespaceProperties"]
+      : managedNamespacePropertiesDeserializer(item["managedNamespaceProperties"]),
+    adoptionPolicy: item["adoptionPolicy"],
+    deletePolicy: item["deletePolicy"],
+    propagationPolicy: !item["propagationPolicy"]
+      ? item["propagationPolicy"]
+      : propagationPolicyDeserializer(item["propagationPolicy"]),
+    status: !item["status"]
+      ? item["status"]
+      : fleetManagedNamespaceStatusDeserializer(item["status"]),
+    portalFqdn: item["portalFqdn"],
+  };
+}
+
+export function _identityBindingProfilePropertiesSerializer(item: IdentityBindingProfile): any {
+  return {
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorSerializer(item["memberSelector"]),
+    identityBindingProperties: !item["identityBindingProperties"]
+      ? item["identityBindingProperties"]
+      : identityBindingPropertiesSerializer(item["identityBindingProperties"]),
+  };
+}
+
+export function _identityBindingProfilePropertiesDeserializer(item: any) {
+  return {
+    provisioningState: item["provisioningState"],
+    memberSelector: !item["memberSelector"]
+      ? item["memberSelector"]
+      : memberSelectorDeserializer(item["memberSelector"]),
+    identityBindingProperties: !item["identityBindingProperties"]
+      ? item["identityBindingProperties"]
+      : identityBindingPropertiesDeserializer(item["identityBindingProperties"]),
+    status: !item["status"]
+      ? item["status"]
+      : identityBindingProfileStatusDeserializer(item["status"]),
+  };
 }

@@ -5,10 +5,10 @@ const { PlaywrightManagementClient } = require("@azure/arm-playwright");
 const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
- * This sample demonstrates how to implements global CheckNameAvailability operations
+ * This sample demonstrates how to checks if a Playwright workspace name is available globally.
  *
- * @summary implements global CheckNameAvailability operations
- * x-ms-original-file: 2025-07-01-preview/PlaywrightWorkspaces_CheckNameAvailability.json
+ * @summary checks if a Playwright workspace name is available globally.
+ * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_CheckNameAvailability.json
  */
 async function playwrightWorkspacesCheckNameAvailability() {
   const credential = new DefaultAzureCredential();

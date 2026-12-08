@@ -1,42 +1,30 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Updates an outbound endpoint for a DNS resolver.
- *
- * @summary Updates an outbound endpoint for a DNS resolver.
- * x-ms-original-file: specification/dnsresolver/resource-manager/Microsoft.Network/stable/2025-05-01/examples/OutboundEndpoint_Patch.json
- */
-
-import {
-  OutboundEndpointPatch,
-  DnsResolverManagementClient,
-} from "@azure/arm-dnsresolver";
+import { DnsResolverManagementClient } from "@azure/arm-dnsresolver";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
-async function updateOutboundEndpointForDnsResolver(): Promise<void> {
-  const subscriptionId =
-    process.env["DNSRESOLVER_SUBSCRIPTION_ID"] ||
-    "abdd4249-9f34-4cc6-8e42-c2e32110603e";
-  const resourceGroupName =
-    process.env["DNSRESOLVER_RESOURCE_GROUP"] || "sampleResourceGroup";
-  const dnsResolverName = "sampleDnsResolver";
-  const outboundEndpointName = "sampleOutboundEndpoint";
-  const parameters: OutboundEndpointPatch = { tags: { key1: "value1" } };
+/**
+ * This sample demonstrates how to updates an outbound endpoint for a DNS resolver.
+ *
+ * @summary updates an outbound endpoint for a DNS resolver.
+ * x-ms-original-file: 2025-10-01-preview/OutboundEndpoint_Patch.json
+ */
+async function updateOutboundEndpointForDNSResolver(): Promise<void> {
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "abdd4249-9f34-4cc6-8e42-c2e32110603e";
   const client = new DnsResolverManagementClient(credential, subscriptionId);
-  const result = await client.outboundEndpoints.beginUpdateAndWait(
-    resourceGroupName,
-    dnsResolverName,
-    outboundEndpointName,
-    parameters,
+  const result = await client.outboundEndpoints.update(
+    "sampleResourceGroup",
+    "sampleDnsResolver",
+    "sampleOutboundEndpoint",
+    { tags: { key1: "value1" } },
   );
   console.log(result);
 }
 
 async function main(): Promise<void> {
-  await updateOutboundEndpointForDnsResolver();
+  await updateOutboundEndpointForDNSResolver();
 }
 
 main().catch(console.error);

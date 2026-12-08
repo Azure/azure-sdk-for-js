@@ -1,0 +1,4 @@
+directory: specification/liftrcommvault/Commvault.ContentStore.Management
+commit: fcaafab27e16f2acc6115ec466881dcb494aef05
+repo: Azure/azure-rest-api-specs
+additionalDirectories: 

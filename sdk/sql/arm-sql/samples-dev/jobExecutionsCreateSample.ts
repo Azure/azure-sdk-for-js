@@ -1,32 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
- * This sample demonstrates how to Starts an elastic job execution.
- *
- * @summary Starts an elastic job execution.
- * x-ms-original-file: specification/sql/resource-manager/Microsoft.Sql/preview/2020-11-01-preview/examples/CreateJobExecution.json
- */
-
 import { SqlManagementClient } from "@azure/arm-sql";
 import { DefaultAzureCredential } from "@azure/identity";
-import "dotenv/config";
 
+/**
+ * This sample demonstrates how to starts an elastic job execution.
+ *
+ * @summary starts an elastic job execution.
+ * x-ms-original-file: 2026-08-01-preview/CreateJobExecution.json
+ */
 async function startAJobExecution(): Promise<void> {
-  const subscriptionId =
-    process.env["SQL_SUBSCRIPTION_ID"] || "00000000-1111-2222-3333-444444444444";
-  const resourceGroupName = process.env["SQL_RESOURCE_GROUP"] || "group1";
-  const serverName = "server1";
-  const jobAgentName = "agent1";
-  const jobName = "job1";
   const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-1111-2222-3333-444444444444";
   const client = new SqlManagementClient(credential, subscriptionId);
-  const result = await client.jobExecutions.beginCreateAndWait(
-    resourceGroupName,
-    serverName,
-    jobAgentName,
-    jobName,
-  );
+  const result = await client.jobExecutions.create("group1", "server1", "agent1", "job1");
   console.log(result);
 }
 
