@@ -131,7 +131,7 @@ export class Batcher {
       );
       for (let i = 0; i < response.operations.length; i++) {
         const operation = response.operations[i];
-        const bulkOperationResult = response.results[i];
+        let bulkOperationResult = response.results[i];
         if (bulkOperationResult instanceof ErrorResponse) {
           const shouldRetry = await operation.operationContext.retryPolicy.shouldRetry(
             bulkOperationResult,
@@ -164,6 +164,11 @@ export class Batcher {
             decryptionError.code = StatusCodes.ServiceUnavailable;
             throw decryptionError;
           }
+          bulkOperationResult =
+            error instanceof ErrorResponse
+              ? error
+              : new ErrorResponse(error.message, { cause: error });
+          bulkOperationResult.code ??= StatusCodes.InternalServerError;
         }
         operation.operationContext.addDiagnosticChild(diagnosticNode);
         bulkOperationResult.diagnostics = operation.operationContext.diagnosticNode.toDiagnostic(
