@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import { randomUUID } from "@azure/core-util";
+import { DefaultAzureCredential } from "@azure/identity";
 import { Constants, EncryptionAlgorithm } from "../../../src/index.js";
 import type {
   Database,
@@ -15,6 +16,7 @@ import type {
 } from "../../../src/index.js";
 import {
   CosmosClient,
+  AzureKeyVaultEncryptionKeyResolver,
   KeyEncryptionAlgorithm,
   EncryptionType,
   EncryptionKeyResolverName,
@@ -51,7 +53,7 @@ import {
 import { removeAllDatabases } from "../common/TestHelpers.js";
 import type { CosmosEncryptedNumber } from "../../../src/encryption/CosmosEncryptedNumber.js";
 import { CosmosEncryptedNumberType } from "../../../src/encryption/CosmosEncryptedNumber.js";
-import { describe, it, assert, beforeEach, beforeAll, afterAll } from "vitest";
+import { describe, it, assert, expect, beforeEach, beforeAll, afterAll } from "vitest";
 
 let encryptionClient: CosmosClient;
 let metadata1: EncryptionKeyWrapMetadata;
@@ -2936,4 +2938,173 @@ describe("ClientSideEncryption", () => {
     await removeAllDatabases();
     encryptionClient.dispose();
   });
+});
+
+const patchKeyVaultKeyId = process.env.COSMOS_ENCRYPTION_KEY_ID;
+
+describe(`ClientSideEncryption patch paths (${patchKeyVaultKeyId ? "Azure Key Vault" : "test key resolver"})`, () => {
+  let patchClient: CosmosClient;
+  let readOnlyClient: CosmosClient;
+  let patchDatabase: Database;
+  let patchContainer: Container;
+
+  beforeAll(async () => {
+    if (patchKeyVaultKeyId) {
+      assert.isNotEmpty(process.env.ACCOUNT_HOST, "Live encryption tests require ACCOUNT_HOST.");
+      assert.isNotEmpty(process.env.ACCOUNT_KEY, "Live encryption tests require ACCOUNT_KEY.");
+    }
+    patchClient = new CosmosClient({
+      endpoint,
+      key: masterKey,
+      clientEncryptionOptions: {
+        keyEncryptionKeyResolver: patchKeyVaultKeyId
+          ? new AzureKeyVaultEncryptionKeyResolver(new DefaultAzureCredential())
+          : new MockKeyVaultEncryptionKeyResolver(),
+      },
+    });
+    patchDatabase = (await patchClient.databases.create({ id: randomUUID() })).database;
+    await testCreateClientEncryptionKey(patchDatabase, "key1", {
+      type: EncryptionKeyResolverName.AzureKeyVault,
+      name: "key1",
+      value: patchKeyVaultKeyId || "cmkpath1",
+      algorithm: KeyEncryptionAlgorithm.RSA_OAEP,
+    });
+    patchContainer = (
+      await patchDatabase.containers.create({
+        id: randomUUID(),
+        partitionKey: { paths: ["/PK"] },
+        clientEncryptionPolicy: {
+          policyFormatVersion: 2,
+          includedPaths: [
+            "/sensitive~field",
+            "/sensitive~object",
+            "/sensitive~1field",
+            "/sensitive",
+          ].map((path) => ({
+            path,
+            clientEncryptionKeyId: "key1",
+            encryptionType: EncryptionType.DETERMINISTIC,
+            encryptionAlgorithm: EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA256,
+          })),
+        },
+      })
+    ).container;
+    const { user } = await patchDatabase.users.create({ id: randomUUID() });
+    const { resource: permission } = await user.permissions.create({
+      id: "read-only",
+      permissionMode: PermissionMode.Read,
+      resource: patchContainer.url,
+    });
+    assert.isNotEmpty(permission._token);
+    readOnlyClient = new CosmosClient({
+      endpoint,
+      resourceTokens: { [patchContainer.id]: permission._token },
+      connectionPolicy: { enableBackgroundEndpointRefreshing: false },
+    });
+  });
+
+  afterAll(async () => {
+    try {
+      if (patchDatabase) {
+        await patchDatabase.delete();
+      }
+    } finally {
+      patchClient?.dispose();
+      readOnlyClient?.dispose();
+    }
+  });
+
+  it.each(["item", "batch", "bulk"] as const)(
+    "keeps %s patch values encrypted for a read-only client without encryption keys",
+    async (mode) => {
+      const document = {
+        id: randomUUID(),
+        PK: "pk",
+        "sensitive~field": "initial value",
+        "sensitive~object": { "child/name": "initial value" },
+        "sensitive~1field": "initial value",
+        sensitive: "initial value",
+        "public~field": "initial value",
+      };
+      const { headers: createHeaders } = await patchContainer.items.create(document);
+      const createSessionToken = createHeaders[Constants.HttpHeaders.SessionToken];
+      if (typeof createSessionToken !== "string") {
+        throw new Error("Create response is missing a session token.");
+      }
+      const readOnlyItem = readOnlyClient
+        .database(patchDatabase.id)
+        .container(patchContainer.id)
+        .item(document.id, document.PK);
+      const { resource: initial } = await readOnlyItem.read({
+        sessionToken: createSessionToken,
+      });
+      assert.isString(initial["sensitive~field"]);
+      assert.notEqual(initial["sensitive~field"], document["sensitive~field"]);
+
+      const operations: PatchOperation[] = [
+        { op: "replace", path: "/sensitive~0field", value: "updated top-level value" },
+        { op: "replace", path: "/sensitive~0object/child~1name", value: "updated nested value" },
+        { op: "set", path: "/sensitive~01field", value: "updated literal escape" },
+        { op: "add", path: "/sensitive", value: "updated control" },
+        { op: "set", path: "/public~0field", value: "updated public value" },
+      ];
+      const originalOperations = structuredClone(operations);
+      if (mode === "item") {
+        const response = await patchContainer.item(document.id, document.PK).patch(operations);
+        assert.equal(response.statusCode, StatusCodes.Ok);
+      } else if (mode === "batch") {
+        const response = await patchContainer.items.batch(
+          [{ operationType: "Patch", id: document.id, resourceBody: { operations } }],
+          document.PK,
+        );
+        assert.equal(response.result[0].statusCode, StatusCodes.Ok);
+      } else {
+        const response = await patchContainer.items.executeBulkOperations([
+          {
+            operationType: BulkOperationType.Patch,
+            id: document.id,
+            partitionKey: document.PK,
+            resourceBody: { operations },
+          },
+        ]);
+        assert.isUndefined(response[0].error, response[0].error?.message);
+        assert.isDefined(response[0].response, "Bulk patch did not return a response.");
+        assert.equal(response[0].response.statusCode, StatusCodes.Ok);
+      }
+
+      assert.deepEqual(operations, originalOperations);
+
+      const { resource: decrypted, headers } = await patchContainer
+        .item(document.id, document.PK)
+        .read();
+      assert.equal(decrypted["sensitive~field"], "updated top-level value");
+      assert.equal(decrypted["sensitive~object"]["child/name"], "updated nested value");
+      assert.equal(decrypted["sensitive~1field"], "updated literal escape");
+      assert.equal(decrypted.sensitive, "updated control");
+      assert.equal(decrypted["public~field"], "updated public value");
+
+      const sessionToken = headers[Constants.HttpHeaders.SessionToken];
+      if (typeof sessionToken !== "string") {
+        throw new Error("Read response is missing a session token.");
+      }
+      const { resource: raw } = await readOnlyItem.read({
+        sessionToken,
+      });
+      assert.equal(raw._etag, decrypted._etag);
+      assert.notEqual(raw._etag, initial._etag);
+      assert.isString(raw["sensitive~field"]);
+      assert.notEqual(raw["sensitive~field"], "updated top-level value");
+      assert.isString(raw["sensitive~object"]["child/name"]);
+      assert.notEqual(raw["sensitive~object"]["child/name"], "updated nested value");
+      assert.isString(raw["sensitive~1field"]);
+      assert.notEqual(raw["sensitive~1field"], "updated literal escape");
+      assert.isString(raw.sensitive);
+      assert.notEqual(raw.sensitive, "updated control");
+      assert.equal(raw["public~field"], "updated public value");
+
+      await expect(
+        readOnlyItem.patch([{ op: "set", path: "/public~0field", value: "unauthorized value" }]),
+      ).rejects.toMatchObject({ code: StatusCodes.Forbidden });
+    },
+  );
 });

@@ -1,0 +1,197 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+import type { Container, PatchRequestBody } from "../../../../src/index.js";
+import {
+  CosmosClient,
+  EncryptionAlgorithm,
+  EncryptionKeyResolverName,
+  EncryptionType,
+  KeyEncryptionAlgorithm,
+  StatusCodes,
+} from "../../../../src/index.js";
+import type { EncryptionProcessor } from "../../../../src/encryption/EncryptionProcessor.js";
+import { BulkOperationType, encryptOperationInput } from "../../../../src/utils/batch.js";
+import { masterKey } from "../../../public/common/_fakeTestSecrets.js";
+import { MockKeyVaultEncryptionKeyResolver } from "../../../public/common/encryptionTestHelpers.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+describe("EncryptionProcessor patch paths", () => {
+  let client: CosmosClient;
+  let container: Container;
+  let processor: EncryptionProcessor;
+
+  beforeEach(async () => {
+    client = new CosmosClient({
+      endpoint: "https://localhost:8081",
+      key: masterKey,
+      clientEncryptionOptions: {
+        keyEncryptionKeyResolver: new MockKeyVaultEncryptionKeyResolver(),
+      },
+    });
+    const database = client.database("database");
+    database._rid = "databaseRid";
+    container = database.container("container");
+    container._rid = "containerRid";
+    processor = container.encryptionProcessor;
+    processor.containerRid = container._rid;
+    const manager = client["encryptionManager"];
+    await manager.encryptionSettingsCache.create(
+      `${database._rid}/${container._rid}`,
+      container._rid,
+      ["/PK"],
+      {
+        policyFormatVersion: 2,
+        includedPaths: ["/sensitive", "/sensitive~field", "/sensitive~1field", "/other~0field"].map(
+          (path) => ({
+            path,
+            clientEncryptionKeyId: "key1",
+            encryptionType: EncryptionType.DETERMINISTIC,
+            encryptionAlgorithm: EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA256,
+          }),
+        ),
+      },
+    );
+    manager.clientEncryptionKeyPropertiesCache.set(`${database._rid}/key1`, {
+      id: "key1",
+      encryptionAlgorithm: EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA256,
+      wrappedDataEncryptionKey: Buffer.alloc(32, 1),
+      encryptionKeyWrapMetadata: {
+        type: EncryptionKeyResolverName.AzureKeyVault,
+        name: "key1",
+        value: "cmkpath1",
+        algorithm: KeyEncryptionAlgorithm.RSA_OAEP,
+      },
+      etag: "etag",
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    client.dispose();
+  });
+
+  it.each([
+    ["/sensitive", "sensitive"],
+    ["/sensitive~0field", "sensitive~field"],
+    ["/sensitive~0field/child~1name", "sensitive~field"],
+    ["/sensitive~0field/0", "sensitive~field"],
+    ["/sensitive~01field", "sensitive~1field"],
+    ["/other~00field", "other~0field"],
+  ])("encrypts %s using the same policy as a document write", async (path, property) => {
+    const value = "updated value";
+    const { body } = await processor.encrypt({ [property]: value });
+
+    expect(await processor.isPathEncrypted(path)).toBe(true);
+    const encryptedValue = await processor.encryptProperty(path, value);
+    expect(encryptedValue).not.toBe(value);
+    expect(encryptedValue).toBe(body[property]);
+  });
+
+  it.each(["/public~0field", "/sensitive~1field", "/sensitive%7Efield"])(
+    "leaves an unprotected property at %s unchanged",
+    async (path) => {
+      expect(await processor.isPathEncrypted(path)).toBe(false);
+      expect(await processor.encryptProperty(path, "public value")).toBe("public value");
+    },
+  );
+
+  it.each(["", "sensitive", "/sensitive~", "/sensitive~2field", "/sensitive/child~2"])(
+    "rejects the malformed patch path %s before policy lookup",
+    async (path) => {
+      const settings = vi.spyOn(processor, "getEncryptionSetting");
+
+      await expect(processor.isPathEncrypted(path)).rejects.toThrow("Invalid patch path");
+      await expect(processor.encryptProperty(path, "value")).rejects.toThrow("Invalid patch path");
+      expect(settings).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([false, true])(
+    "encrypts the outgoing item patch without changing the caller's body (operations bag: %s)",
+    async (useOperationsBag) => {
+      vi.spyOn(container, "checkAndInitializeEncryption").mockResolvedValue(undefined);
+      const patch = vi.spyOn(client["clientContext"], "patch").mockResolvedValue({
+        result: undefined,
+        headers: {},
+        code: StatusCodes.Ok,
+      });
+      const operations = [
+        { op: "replace" as const, path: "/sensitive~0field", value: "updated value" },
+        { op: "set" as const, path: "/public~0field", value: "public value" },
+      ];
+      const body: PatchRequestBody = useOperationsBag ? { operations } : operations;
+      const originalBody = structuredClone(body);
+
+      await container.item("item", "pk").patch(body);
+
+      expect(patch).toHaveBeenCalledOnce();
+      const sentBody = patch.mock.calls[0][0].body;
+      const sentOperations = Array.isArray(sentBody) ? sentBody : sentBody.operations;
+      expect(sentOperations[0].path).toBe("/sensitive~0field");
+      expect(sentOperations[0].value).toBe(
+        await processor.encryptProperty("/sensitive~0field", "updated value"),
+      );
+      expect(sentOperations[0].value).not.toBe("updated value");
+      expect(sentOperations[1]).toEqual(operations[1]);
+      expect(body).toEqual(originalBody);
+    },
+  );
+
+  it("rejects incrementing an escaped encrypted path before sending a request", async () => {
+    vi.spyOn(container, "checkAndInitializeEncryption").mockResolvedValue(undefined);
+    const patch = vi.spyOn(client["clientContext"], "patch").mockResolvedValue({
+      result: undefined,
+      headers: {},
+      code: StatusCodes.Ok,
+    });
+
+    await expect(
+      container.item("item", "pk").patch([{ op: "incr", path: "/sensitive~0field", value: 1 }]),
+    ).rejects.toThrow("Increment patch operation is not allowed for encrypted path");
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])(
+    "encrypts batch and bulk patch values (operations bag: %s)",
+    async (useOperationsBag) => {
+      const operations = [
+        { op: "set" as const, path: "/sensitive~0field/child~1name", value: "updated value" },
+        { op: "set" as const, path: "/public~0field", value: "public value" },
+      ];
+      const { operation, totalPropertiesEncryptedCount } = await encryptOperationInput(
+        processor,
+        {
+          operationType: BulkOperationType.Patch,
+          id: "item",
+          resourceBody: useOperationsBag ? { operations } : operations,
+        },
+        0,
+      );
+
+      expect(totalPropertiesEncryptedCount).toBe(1);
+      expect(operations[0].path).toBe("/sensitive~0field/child~1name");
+      expect(operations[0].value).not.toBe("updated value");
+      expect(operations[0].value).toBe(
+        await processor.encryptProperty("/sensitive~0field/child~1name", "updated value"),
+      );
+      expect(operations[1].value).toBe("public value");
+      expect(operation).toMatchObject({ id: "item" });
+    },
+  );
+
+  it("preserves literal policy paths for query parameters and partition keys", async () => {
+    const settings = await processor.getEncryptionSetting();
+    settings.partitionKeyPaths = ["/sensitive~1field"];
+    const expectedValue = (await processor.encrypt({ "sensitive~1field": "value" })).body[
+      "sensitive~1field"
+    ];
+
+    expect(await processor.encryptQueryParameter("/sensitive~1field", "value", false)).toBe(
+      expectedValue,
+    );
+    expect((await processor.getEncryptedPartitionKeyValue(["value"])).partitionKeyList).toEqual([
+      expectedValue,
+    ]);
+  });
+});

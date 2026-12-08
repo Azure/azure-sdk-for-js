@@ -1,5 +1,17 @@
 # Release History
 
+## 4.10.4 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+- Improved client-side encryption path handling for patch operations.
+
+### Other Changes
+
 ## 4.10.3 (2026-12-03)
 
 ### Bugs Fixed
