@@ -124,6 +124,9 @@ export class LongIntervalStatsbeatMetrics extends StatsbeatMetrics {
       if (!this.isInitialized) {
         return;
       }
+      this.commonProperties.rp = this.resourceProvider;
+      this.commonProperties.os = this.os;
+      this.attachProperties.rpId = this.resourceIdentifier;
 
       // Add long interval observable callbacks
       this.attachStatsbeatGauge.addCallback(this.attachCallback.bind(this));

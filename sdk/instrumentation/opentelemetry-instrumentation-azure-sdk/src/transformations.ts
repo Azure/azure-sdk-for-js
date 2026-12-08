@@ -8,7 +8,6 @@ import type {
 } from "@azure/core-tracing";
 import type { Link, SpanOptions } from "@opentelemetry/api";
 import { SpanKind, trace } from "@opentelemetry/api";
-import { sanitizeAttributes } from "@opentelemetry/core";
 
 /**
  * Converts our TracingSpanKind to the corresponding OpenTelemetry SpanKind.
@@ -47,7 +46,7 @@ function toOpenTelemetryLinks(spanLinks: TracingSpanLink[] = []): Link[] {
     if (spanContext) {
       acc.push({
         context: spanContext,
-        attributes: sanitizeAttributes(tracingSpanLink.attributes),
+        attributes: tracingSpanLink.attributes,
       });
     }
     return acc;
@@ -63,12 +62,11 @@ function toOpenTelemetryLinks(spanLinks: TracingSpanLink[] = []): Link[] {
 export function toSpanOptions(spanOptions?: InstrumenterSpanOptions): SpanOptions {
   const { spanAttributes, spanLinks, spanKind } = spanOptions || {};
 
-  const attributes = sanitizeAttributes(spanAttributes);
   const kind = toOpenTelemetrySpanKind(spanKind);
   const links = toOpenTelemetryLinks(spanLinks);
 
   return {
-    attributes,
+    attributes: spanAttributes,
     kind,
     links,
   };
