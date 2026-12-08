@@ -2,7 +2,7 @@
   "name": "typescript-emitter-package",
   "main": "dist/src/index.js",
   "dependencies": {
-    "@azure-tools/openai-typespec": "1.35.0",
+    "@azure-tools/openai-typespec": "1.36.0",
     "@typespec/events": "0.88.0",
     "@typespec/openapi": "1.18.0",
     "@typespec/openapi3": "1.18.0",
@@ -16,6 +16,7 @@
     "@azure-tools/typespec-liftr-base": "0.14.0",
     "@typespec/compiler": "1.18.0",
     "@typespec/http": "1.18.0",
+    "@typespec/http-client": "0.17.1",
     "@typespec/rest": "0.88.0",
     "@typespec/versioning": "0.88.0"
   }
