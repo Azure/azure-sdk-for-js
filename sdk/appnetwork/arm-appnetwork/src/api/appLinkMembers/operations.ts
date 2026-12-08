@@ -41,7 +41,7 @@ export function _listByAppLinkSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       appLinkName: appLinkName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -81,11 +81,7 @@ export function listByAppLink(
     () => _listByAppLinkSend(context, resourceGroupName, appLinkName, options),
     _listByAppLinkDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -103,7 +99,7 @@ export function _$deleteSend(
       resourceGroupName: resourceGroupName,
       appLinkName: appLinkName,
       appLinkMemberName: appLinkMemberName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -140,7 +136,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, appLinkName, appLinkMemberName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -159,7 +155,7 @@ export function _updateSend(
       resourceGroupName: resourceGroupName,
       appLinkName: appLinkName,
       appLinkMemberName: appLinkMemberName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -202,7 +198,7 @@ export function update(
     getInitialResponse: () =>
       _updateSend(context, resourceGroupName, appLinkName, appLinkMemberName, properties, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01",
   }) as PollerLike<OperationState<AppLinkMember>, AppLinkMember>;
 }
 
@@ -221,7 +217,7 @@ export function _createOrUpdateSend(
       resourceGroupName: resourceGroupName,
       appLinkName: appLinkName,
       appLinkMemberName: appLinkMemberName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -273,7 +269,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01",
   }) as PollerLike<OperationState<AppLinkMember>, AppLinkMember>;
 }
 
@@ -291,7 +287,7 @@ export function _getSend(
       resourceGroupName: resourceGroupName,
       appLinkName: appLinkName,
       appLinkMemberName: appLinkMemberName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
