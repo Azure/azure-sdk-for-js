@@ -2,6 +2,11 @@
 // Licensed under the MIT License.
 
 import { describe, it, assert, beforeEach } from "vitest";
+import {
+  InMemorySpanExporter,
+  SimpleSpanProcessor,
+  TracerProvider,
+} from "@opentelemetry/sdk-trace";
 import { SpanStatusCode, trace } from "@opentelemetry/api";
 import { OpenTelemetrySpanWrapper } from "../../src/spanWrapper.js";
 import { getExportedSpan } from "./util/testHelpers.js";
@@ -67,9 +72,14 @@ describe("OpenTelemetrySpanWrapper", () => {
     it("records the attribute on the span", () => {
       span.setAttribute("test", "value");
       span.setAttribute("array", ["value"]);
+      span.setAttribute("object", { nested: 42 });
 
       const otSpan = getExportedSpan(span);
-      assert.deepEqual(otSpan.attributes, { test: "value", array: ["value"] });
+      assert.deepEqual(otSpan.attributes, {
+        test: "value",
+        array: ["value"],
+        object: { nested: 42 },
+      });
     });
 
     it("ignores null", () => {
@@ -105,9 +115,30 @@ describe("OpenTelemetrySpanWrapper", () => {
       );
     });
 
-    it("drops invalid attributes", () => {
+    it("uses the provider limit and reports dropped event attributes", async () => {
+      const exporter = new InMemorySpanExporter();
+      const provider = new TracerProvider({
+        spanLimits: { attributePerEventCountLimit: 129 },
+        spanProcessors: [new SimpleSpanProcessor({ exporter })],
+      });
+      try {
+        const wrapped = new OpenTelemetrySpanWrapper(provider.getTracer("test").startSpan("test"));
+        const attributes = Object.fromEntries(
+          Array.from({ length: 130 }, (_, i) => [`key${i}`, i]),
+        );
+        wrapped.addEvent("test", { attributes });
+        wrapped.end();
+        const [event] = exporter.getFinishedSpans()[0].events;
+        assert.lengthOf(Object.keys(event.attributes!), 129);
+        assert.equal(event.droppedAttributesCount, 1);
+      } finally {
+        await provider.shutdown();
+      }
+    });
+
+    it("drops invalid event attributes", () => {
       span.addEvent("test", {
-        attributes: { key: { key1: 5 } }, // objects are not valid per the spec
+        attributes: { key: { key1: 5 } },
       });
 
       const otSpan = getExportedSpan(span);
