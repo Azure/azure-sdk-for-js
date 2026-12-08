@@ -2893,45 +2893,6 @@ describe("ClientSideEncryption", () => {
     assert(res4.statusCode === StatusCodes.Ok);
   });
 
-  it("validate caching of protected dek", async () => {
-    // no caching
-    const testKeyResolver1 = new MockKeyVaultEncryptionKeyResolver();
-    let newClient = new CosmosClient({
-      endpoint: endpoint,
-      key: masterKey,
-      clientEncryptionOptions: {
-        keyEncryptionKeyResolver: testKeyResolver1,
-        encryptionKeyTimeToLiveInSeconds: 0,
-      },
-    });
-    let newDatabase = newClient.database(database.id);
-    let newContainer = newDatabase.container(encryptionContainer.id);
-    for (let i = 0; i < 2; i++) {
-      await testCreateItem(newContainer);
-    }
-    let unwrapCount = testKeyResolver1.unwrapKeyCallsCount["cmkpath1"];
-    assert.ok(unwrapCount > 1);
-    const testKeyResolver2 = new MockKeyVaultEncryptionKeyResolver();
-    // default cache ttl is 2 hrs
-    newClient.dispose();
-    newClient = new CosmosClient({
-      endpoint: endpoint,
-      key: masterKey,
-      clientEncryptionOptions: {
-        keyEncryptionKeyResolver: testKeyResolver2,
-      },
-    });
-    newDatabase = newClient.database(database.id);
-    newContainer = newDatabase.container(encryptionContainer.id);
-    for (let i = 0; i < 2; i++) {
-      await testCreateItem(newContainer);
-    }
-    unwrapCount = testKeyResolver2.unwrapKeyCallsCount["cmkpath1"];
-    // expecting just one unwrap
-    assert.ok(unwrapCount === 1);
-    newClient.dispose();
-  });
-
   it("isolates response decryption failures through executeBulkOperations", async () => {
     const { container } = await database.containers.create({
       id: randomUUID(),
@@ -3029,6 +2990,45 @@ describe("ClientSideEncryption", () => {
         writer?.dispose();
       }
     }
+  });
+
+  it("validate caching of protected dek", async () => {
+    // no caching
+    const testKeyResolver1 = new MockKeyVaultEncryptionKeyResolver();
+    let newClient = new CosmosClient({
+      endpoint: endpoint,
+      key: masterKey,
+      clientEncryptionOptions: {
+        keyEncryptionKeyResolver: testKeyResolver1,
+        encryptionKeyTimeToLiveInSeconds: 0,
+      },
+    });
+    let newDatabase = newClient.database(database.id);
+    let newContainer = newDatabase.container(encryptionContainer.id);
+    for (let i = 0; i < 2; i++) {
+      await testCreateItem(newContainer);
+    }
+    let unwrapCount = testKeyResolver1.unwrapKeyCallsCount["cmkpath1"];
+    assert.ok(unwrapCount > 1);
+    const testKeyResolver2 = new MockKeyVaultEncryptionKeyResolver();
+    // default cache ttl is 2 hrs
+    newClient.dispose();
+    newClient = new CosmosClient({
+      endpoint: endpoint,
+      key: masterKey,
+      clientEncryptionOptions: {
+        keyEncryptionKeyResolver: testKeyResolver2,
+      },
+    });
+    newDatabase = newClient.database(database.id);
+    newContainer = newDatabase.container(encryptionContainer.id);
+    for (let i = 0; i < 2; i++) {
+      await testCreateItem(newContainer);
+    }
+    unwrapCount = testKeyResolver2.unwrapKeyCallsCount["cmkpath1"];
+    // expecting just one unwrap
+    assert.ok(unwrapCount === 1);
+    newClient.dispose();
   });
 
   afterAll(async () => {
