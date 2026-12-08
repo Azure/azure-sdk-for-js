@@ -10,6 +10,8 @@
 
 ### Bugs Fixed
 
+- Skip bearer token authentication challenges after a redirect changes the request origin, preventing re-authorization of cross-origin redirect destinations. [#41026](https://github.com/Azure/azure-sdk-for-js/issues/41026)
+
 ### Other Changes
 
 ## 1.25.1 (2026-11-06)
