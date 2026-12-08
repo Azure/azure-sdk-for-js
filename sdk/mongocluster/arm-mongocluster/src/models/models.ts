@@ -263,6 +263,8 @@ export interface MongoClusterProperties {
   encryption?: EncryptionProperties;
   /** The network bypass mode for the cluster. Setting to 'AzureCosmosDB' allows the Azure Cosmos DB service to bypass network restrictions. */
   networkBypassMode?: NetworkBypassMode;
+  /** The service-managed failover configuration for the cluster. */
+  serviceManagedFailover?: ServiceManagedFailoverProperties;
 }
 
 export function mongoClusterPropertiesSerializer(item: MongoClusterProperties): any {
@@ -299,6 +301,9 @@ export function mongoClusterPropertiesSerializer(item: MongoClusterProperties): 
       ? item["encryption"]
       : encryptionPropertiesSerializer(item["encryption"]),
     networkBypassMode: item["networkBypassMode"],
+    serviceManagedFailover: !item["serviceManagedFailover"]
+      ? item["serviceManagedFailover"]
+      : serviceManagedFailoverPropertiesSerializer(item["serviceManagedFailover"]),
   };
 }
 
@@ -348,6 +353,9 @@ export function mongoClusterPropertiesDeserializer(item: any): MongoClusterPrope
       ? item["encryption"]
       : encryptionPropertiesDeserializer(item["encryption"]),
     networkBypassMode: item["networkBypassMode"],
+    serviceManagedFailover: !item["serviceManagedFailover"]
+      ? item["serviceManagedFailover"]
+      : serviceManagedFailoverPropertiesDeserializer(item["serviceManagedFailover"]),
   };
 }
 
@@ -1078,6 +1086,44 @@ export enum KnownNetworkBypassMode {
  */
 export type NetworkBypassMode = string;
 
+/** Configuration for automatic failover to a cross-region replica during a regional outage. */
+export interface ServiceManagedFailoverProperties {
+  /** Whether service-managed failover is enabled for the cluster. */
+  mode?: ServiceManagedFailoverMode;
+}
+
+export function serviceManagedFailoverPropertiesSerializer(
+  item: ServiceManagedFailoverProperties,
+): any {
+  return { mode: item["mode"] };
+}
+
+export function serviceManagedFailoverPropertiesDeserializer(
+  item: any,
+): ServiceManagedFailoverProperties {
+  return {
+    mode: item["mode"],
+  };
+}
+
+/** The service-managed failover modes for a cluster. */
+export enum KnownServiceManagedFailoverMode {
+  /** The service automatically promotes a cross-region replica when it detects a regional outage on the primary cluster. Writes not yet replicated to the replica cluster can be lost. */
+  Enabled = "Enabled",
+  /** The service does not automatically promote a cross-region replica during a regional outage. */
+  Disabled = "Disabled",
+}
+
+/**
+ * The service-managed failover modes for a cluster. \
+ * {@link KnownServiceManagedFailoverMode} can be used interchangeably with ServiceManagedFailoverMode,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Enabled**: The service automatically promotes a cross-region replica when it detects a regional outage on the primary cluster. Writes not yet replicated to the replica cluster can be lost. \
+ * **Disabled**: The service does not automatically promote a cross-region replica during a regional outage.
+ */
+export type ServiceManagedFailoverMode = string;
+
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface ManagedServiceIdentity {
   /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
@@ -1310,6 +1356,8 @@ export interface MongoClusterUpdateProperties {
   encryption?: EncryptionProperties;
   /** The network bypass mode for the cluster. Setting to 'AzureCosmosDB' allows the Azure Cosmos DB service to bypass network restrictions. */
   networkBypassMode?: NetworkBypassMode;
+  /** The service-managed failover configuration for the cluster. */
+  serviceManagedFailover?: ServiceManagedFailoverProperties;
 }
 
 export function mongoClusterUpdatePropertiesSerializer(item: MongoClusterUpdateProperties): any {
@@ -1339,6 +1387,9 @@ export function mongoClusterUpdatePropertiesSerializer(item: MongoClusterUpdateP
       ? item["encryption"]
       : encryptionPropertiesSerializer(item["encryption"]),
     networkBypassMode: item["networkBypassMode"],
+    serviceManagedFailover: !item["serviceManagedFailover"]
+      ? item["serviceManagedFailover"]
+      : serviceManagedFailoverPropertiesSerializer(item["serviceManagedFailover"]),
   };
 }
 
@@ -2021,12 +2072,30 @@ export function userArrayDeserializer(result: Array<User>): any[] {
 
 /** The available API versions. */
 export enum KnownVersions {
+  /** Azure DocumentDB clusters api version 2024-03-01-preview. */
+  V20240301Preview = "2024-03-01-preview",
+  /** Azure DocumentDB clusters api version 2024-06-01-preview. */
+  V20240601Preview = "2024-06-01-preview",
   /** Azure DocumentDB clusters api version 2024-07-01. */
   V20240701 = "2024-07-01",
+  /** Azure DocumentDB clusters api version 2024-10-01-preview. */
+  V20241001Preview = "2024-10-01-preview",
+  /** Azure DocumentDB clusters api version 2025-04-01-preview. */
+  V20250401Preview = "2025-04-01-preview",
+  /** Azure DocumentDB clusters api version 2025-07-01-preview. */
+  V20250701Preview = "2025-07-01-preview",
+  /** Azure DocumentDB clusters api version 2025-08-01-preview. */
+  V20250801Preview = "2025-08-01-preview",
   /** Azure DocumentDB clusters api version 2025-09-01. */
   V20250901 = "2025-09-01",
+  /** Azure DocumentDB clusters api version 2026-02-01-preview. */
+  V20260201Preview = "2026-02-01-preview",
   /** Azure DocumentDB clusters api version 2026-06-01. */
   V20260601 = "2026-06-01",
+  /** Azure DocumentDB clusters api version 2026-06-15-preview. */
+  V20260615Preview = "2026-06-15-preview",
   /** Azure DocumentDB clusters api version 2026-09-01. */
   V20260901 = "2026-09-01",
+  /** Azure DocumentDB clusters api version 2026-10-15-preview. */
+  V20261015Preview = "2026-10-15-preview",
 }

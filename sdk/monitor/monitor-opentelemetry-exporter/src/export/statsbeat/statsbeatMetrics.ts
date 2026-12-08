@@ -1,24 +1,18 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { HttpMethods } from "@azure/core-rest-pipeline";
-import { createDefaultHttpClient, createPipelineRequest } from "@azure/core-rest-pipeline";
-import { diag } from "@opentelemetry/api";
-import type { VirtualMachineInfo } from "./types.js";
+import os from "node:os";
+import { azureVmDetector } from "@opentelemetry/resource-detector-azure";
+import { detectResources } from "@opentelemetry/resources";
 import {
-  AIMS_API_VERSION,
-  AIMS_FORMAT,
-  AIMS_URI,
   EU_CONNECTION_STRING,
   EU_ENDPOINTS,
   NON_EU_CONNECTION_STRING,
   StatsbeatResourceProvider,
 } from "./types.js";
-import os from "node:os";
 
 export class StatsbeatMetrics {
   protected resourceProvider: string = StatsbeatResourceProvider.unknown;
-  protected vmInfo: VirtualMachineInfo = {};
   protected os: string = os.type();
   protected resourceIdentifier = "";
 
@@ -43,59 +37,25 @@ export class StatsbeatMetrics {
       if (process.env.WEBSITE_HOSTNAME) {
         this.resourceIdentifier = process.env.WEBSITE_HOSTNAME;
       }
-    } else if (await this.getAzureComputeMetadata()) {
-      this.resourceProvider = StatsbeatResourceProvider.vm;
-      this.resourceIdentifier = this.vmInfo.id + "/" + this.vmInfo.subscriptionId;
-      // Overrride OS as VM info have higher precedence
-      if (this.vmInfo.osType) {
-        this.os = this.vmInfo.osType;
-      }
     } else {
-      this.resourceProvider = StatsbeatResourceProvider.unknown;
+      const vm = detectResources({ detectors: [azureVmDetector] });
+      await vm.waitForAsyncAttributes?.();
+      const attributes = vm.attributes;
+      if (attributes["cloud.platform"] !== "azure.vm") {
+        return;
+      }
+      this.resourceProvider = StatsbeatResourceProvider.vm;
+      const osType = attributes["os.type"];
+      if (typeof osType === "string" && osType) {
+        this.os = osType;
+      }
+      const vmId = attributes["host.id"];
+      const resourceId = attributes["cloud.resource_id"];
+      const subscription =
+        typeof resourceId === "string" && /^\/subscriptions\/([^/]+)\//i.exec(resourceId)?.[1];
+      this.resourceIdentifier =
+        typeof vmId === "string" && vmId && subscription ? `${vmId}/${subscription}` : "";
     }
-  }
-
-  public async getAzureComputeMetadata(): Promise<boolean> {
-    const httpClient = createDefaultHttpClient();
-    const method: HttpMethods = "GET";
-
-    const options = {
-      url: `${AIMS_URI}?${AIMS_API_VERSION}&${AIMS_FORMAT}`,
-      timeout: 5000, // 5 seconds
-      method: method,
-      allowInsecureConnection: true,
-    };
-    const request = createPipelineRequest(options);
-
-    await httpClient
-      .sendRequest(request)
-      .then((res: any) => {
-        if (res.status === 200) {
-          // Success; VM
-          this.vmInfo.isVM = true;
-          let virtualMachineData = "";
-          res.on("data", (data: any) => {
-            virtualMachineData += data;
-          });
-          res.on("end", () => {
-            try {
-              const data = JSON.parse(virtualMachineData);
-              this.vmInfo.id = data["vmId"] || "";
-              this.vmInfo.subscriptionId = data["subscriptionId"] || "";
-              this.vmInfo.osType = data["osType"] || "";
-            } catch (error) {
-              diag.debug("Failed to parse JSON: ", error);
-            }
-          });
-          return true;
-        } else {
-          return false;
-        }
-      })
-      .catch(() => {
-        return false;
-      });
-    return false;
   }
 
   protected getConnectionString(endpointUrl: string): string {

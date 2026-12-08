@@ -12,6 +12,8 @@
 export interface WorkloadSpace extends TrackedResource {
   /** The resource-specific properties for this resource. */
   properties?: WorkloadSpaceProperties;
+  /** The managed service identities assigned to this resource. */
+  identity?: SystemAssignedServiceIdentity;
 }
 
 export function workloadSpaceSerializer(item: WorkloadSpace): any {
@@ -21,6 +23,9 @@ export function workloadSpaceSerializer(item: WorkloadSpace): any {
     properties: !item["properties"]
       ? item["properties"]
       : workloadSpacePropertiesSerializer(item["properties"]),
+    identity: !item["identity"]
+      ? item["identity"]
+      : systemAssignedServiceIdentitySerializer(item["identity"]),
   };
 }
 
@@ -39,6 +44,9 @@ export function workloadSpaceDeserializer(item: any): WorkloadSpace {
     properties: !item["properties"]
       ? item["properties"]
       : workloadSpacePropertiesDeserializer(item["properties"]),
+    identity: !item["identity"]
+      ? item["identity"]
+      : systemAssignedServiceIdentityDeserializer(item["identity"]),
   };
 }
 
@@ -46,6 +54,10 @@ export function workloadSpaceDeserializer(item: any): WorkloadSpace {
 export interface WorkloadSpaceProperties {
   /** The provisioning state of the workload space. */
   readonly provisioningState?: ProvisioningState;
+  /** The readiness of the composed runtime environment. */
+  readonly state?: WorkloadSpaceState;
+  /** Aggregate status across children and dependencies. */
+  readonly operationStatus?: AggregateOperationStatus;
 }
 
 export function workloadSpacePropertiesSerializer(_item: WorkloadSpaceProperties): any {
@@ -55,6 +67,10 @@ export function workloadSpacePropertiesSerializer(_item: WorkloadSpaceProperties
 export function workloadSpacePropertiesDeserializer(item: any): WorkloadSpaceProperties {
   return {
     provisioningState: item["provisioningState"],
+    state: item["state"],
+    operationStatus: !item["operationStatus"]
+      ? item["operationStatus"]
+      : aggregateOperationStatusDeserializer(item["operationStatus"]),
   };
 }
 
@@ -90,6 +106,172 @@ export enum KnownProvisioningState {
  * **Deleting**: The resource is being deleted.
  */
 export type ProvisioningState = string;
+
+/** The customer-visible readiness of a workload space. */
+export enum KnownWorkloadSpaceState {
+  /** The space needs runtime configuration. */
+  PendingConfiguration = "PendingConfiguration",
+  /** The composed runtime environment is ready. */
+  Ready = "Ready",
+  /** The space or one of its dependencies failed. */
+  Failed = "Failed",
+  /** The space is being deleted. */
+  Deleting = "Deleting",
+}
+
+/**
+ * The customer-visible readiness of a workload space. \
+ * {@link KnownWorkloadSpaceState} can be used interchangeably with WorkloadSpaceState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **PendingConfiguration**: The space needs runtime configuration. \
+ * **Ready**: The composed runtime environment is ready. \
+ * **Failed**: The space or one of its dependencies failed. \
+ * **Deleting**: The space is being deleted.
+ */
+export type WorkloadSpaceState = string;
+
+/** Aggregate status across workload-space dependencies. */
+export interface AggregateOperationStatus {
+  /** The summarized status of Kubernetes runtime bindings. */
+  readonly kubernetesBinding?: DependencyStatus;
+  /** The summarized status of serverless container runtime bindings. */
+  readonly serverlessBinding?: DependencyStatus;
+  /** The summarized status of runtime links. */
+  readonly runtimeLink?: DependencyStatus;
+  /** Dependency status for each capability, identified by its resource name. */
+  readonly capabilities?: CapabilityDependencyStatus[];
+}
+
+export function aggregateOperationStatusDeserializer(item: any): AggregateOperationStatus {
+  return {
+    kubernetesBinding: !item["kubernetesBinding"]
+      ? item["kubernetesBinding"]
+      : dependencyStatusDeserializer(item["kubernetesBinding"]),
+    serverlessBinding: !item["serverlessBinding"]
+      ? item["serverlessBinding"]
+      : dependencyStatusDeserializer(item["serverlessBinding"]),
+    runtimeLink: !item["runtimeLink"]
+      ? item["runtimeLink"]
+      : dependencyStatusDeserializer(item["runtimeLink"]),
+    capabilities: !item["capabilities"]
+      ? item["capabilities"]
+      : capabilityDependencyStatusArrayDeserializer(item["capabilities"]),
+  };
+}
+
+/** The provisioning and readiness status of a workload-space dependency. */
+export interface DependencyStatus {
+  /** The current dependency state. */
+  readonly state: DependencyState;
+  /** The provider resource realizing the dependency. */
+  readonly providerResourceId?: string;
+  /** Actionable detail when the dependency is not ready. */
+  readonly message?: string;
+}
+
+export function dependencyStatusDeserializer(item: any): DependencyStatus {
+  return {
+    state: item["state"],
+    providerResourceId: item["providerResourceId"],
+    message: item["message"],
+  };
+}
+
+/** The state of a dependency involved in composing a workload space. */
+export enum KnownDependencyState {
+  /** The dependency was not requested. */
+  NotRequested = "NotRequested",
+  /** The dependency is pending. */
+  Pending = "Pending",
+  /** Work on the dependency is in progress. */
+  InProgress = "InProgress",
+  /** The dependency is ready. */
+  Succeeded = "Succeeded",
+  /** The dependency failed. */
+  Failed = "Failed",
+}
+
+/**
+ * The state of a dependency involved in composing a workload space. \
+ * {@link KnownDependencyState} can be used interchangeably with DependencyState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **NotRequested**: The dependency was not requested. \
+ * **Pending**: The dependency is pending. \
+ * **InProgress**: Work on the dependency is in progress. \
+ * **Succeeded**: The dependency is ready. \
+ * **Failed**: The dependency failed.
+ */
+export type DependencyState = string;
+
+export function capabilityDependencyStatusArrayDeserializer(
+  result: Array<CapabilityDependencyStatus>,
+): any[] {
+  return result.map((item) => {
+    return capabilityDependencyStatusDeserializer(item);
+  });
+}
+
+/** The status of an individual capability within a workload space. */
+export interface CapabilityDependencyStatus {
+  /** The capability resource name. */
+  readonly name: string;
+  /** The current dependency state. */
+  readonly state: DependencyState;
+  /** Actionable detail when the dependency is not ready. */
+  readonly message?: string;
+}
+
+export function capabilityDependencyStatusDeserializer(item: any): CapabilityDependencyStatus {
+  return {
+    name: item["name"],
+    state: item["state"],
+    message: item["message"],
+  };
+}
+
+/** Managed service identity (either system assigned, or none) */
+export interface SystemAssignedServiceIdentity {
+  /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
+  readonly principalId?: string;
+  /** The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity. */
+  readonly tenantId?: string;
+  /** The type of managed identity assigned to this resource. */
+  type: SystemAssignedServiceIdentityType;
+}
+
+export function systemAssignedServiceIdentitySerializer(item: SystemAssignedServiceIdentity): any {
+  return { type: item["type"] };
+}
+
+export function systemAssignedServiceIdentityDeserializer(
+  item: any,
+): SystemAssignedServiceIdentity {
+  return {
+    principalId: item["principalId"],
+    tenantId: item["tenantId"],
+    type: item["type"],
+  };
+}
+
+/** Type of managed service identity (either system assigned, or none). */
+export enum KnownSystemAssignedServiceIdentityType {
+  /** No managed system identity. */
+  None = "None",
+  /** System assigned managed system identity. */
+  SystemAssigned = "SystemAssigned",
+}
+
+/**
+ * Type of managed service identity (either system assigned, or none). \
+ * {@link KnownSystemAssignedServiceIdentityType} can be used interchangeably with SystemAssignedServiceIdentityType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **None**: No managed system identity. \
+ * **SystemAssigned**: System assigned managed system identity.
+ */
+export type SystemAssignedServiceIdentityType = string;
 
 /** The resource model definition for an Azure Resource Manager tracked top level resource which has 'tags' and a 'location' */
 export interface TrackedResource extends Resource {
@@ -265,12 +447,19 @@ export function errorAdditionalInfoDeserializer(item: any): ErrorAdditionalInfo 
 
 /** Mutable properties of a workload space. */
 export interface WorkloadSpaceUpdate {
+  /** The managed service identities assigned to this resource. */
+  identity?: SystemAssignedServiceIdentity;
   /** Resource tags. */
   tags?: Record<string, string>;
 }
 
 export function workloadSpaceUpdateSerializer(item: WorkloadSpaceUpdate): any {
-  return { tags: item["tags"] };
+  return {
+    identity: !item["identity"]
+      ? item["identity"]
+      : systemAssignedServiceIdentitySerializer(item["identity"]),
+    tags: item["tags"],
+  };
 }
 
 /** The response of a WorkloadSpace list operation. */
@@ -301,39 +490,29 @@ export function workloadSpaceArrayDeserializer(result: Array<WorkloadSpace>): an
 }
 
 /** A runtime participant in a workload space. */
-export interface RuntimeBinding extends TrackedResource {
+export interface RuntimeBinding extends ProxyResource {
   /** The resource-specific properties for this resource. */
-  properties?: RuntimeBindingPropertiesUnion;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type.  If supported, the resource provider must validate and persist this value. */
-  kind?: RuntimeBindingKind;
+  properties: RuntimeBindingPropertiesUnion;
+  /** The runtime technology, fixed when the binding is created. */
+  kind: RuntimeBindingKind;
 }
 
 export function runtimeBindingSerializer(item: RuntimeBinding): any {
   return {
-    tags: item["tags"],
-    location: item["location"],
-    properties: !item["properties"]
-      ? item["properties"]
-      : runtimeBindingPropertiesUnionSerializer(item["properties"]),
+    properties: runtimeBindingPropertiesUnionSerializer(item["properties"]),
     kind: item["kind"],
   };
 }
 
 export function runtimeBindingDeserializer(item: any): RuntimeBinding {
   return {
-    tags: !item["tags"]
-      ? item["tags"]
-      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
-    location: item["location"],
     id: item["id"],
     name: item["name"],
     type: item["type"],
     systemData: !item["systemData"]
       ? item["systemData"]
       : systemDataDeserializer(item["systemData"]),
-    properties: !item["properties"]
-      ? item["properties"]
-      : runtimeBindingPropertiesUnionDeserializer(item["properties"]),
+    properties: runtimeBindingPropertiesUnionDeserializer(item["properties"]),
     kind: item["kind"],
   };
 }
@@ -344,6 +523,12 @@ export interface RuntimeBindingProperties {
   readonly provisioningState?: ProvisioningState;
   /** The provider resource created or referenced by the binding. */
   readonly providerResourceId?: string;
+  /** Runtime readiness, independent of the most recent write operation. */
+  readonly state?: RuntimeState;
+  /** The ownership of the provider resource. */
+  readonly ownership?: RuntimeOwnership;
+  /** Actionable detail when the binding is not ready. */
+  readonly message?: string;
   /** Indicates whether Workload Manager owns or references the runtime. */
   /** The discriminator possible values: Managed, Referenced */
   provisioningMode: RuntimeBindingProvisioningMode;
@@ -369,6 +554,9 @@ export function runtimeBindingPropertiesDeserializer(item: any): RuntimeBindingP
   return {
     provisioningState: item["provisioningState"],
     providerResourceId: item["providerResourceId"],
+    state: item["state"],
+    ownership: item["ownership"],
+    message: item["message"],
     provisioningMode: item["provisioningMode"],
     identityProfile: !item["identityProfile"]
       ? item["identityProfile"]
@@ -415,6 +603,48 @@ export function runtimeBindingPropertiesUnionDeserializer(
   }
 }
 
+/** The readiness of a runtime binding or link, separate from provisioning state. */
+export enum KnownRuntimeState {
+  /** Runtime configuration is pending. */
+  Pending = "Pending",
+  /** The runtime is being provisioned. */
+  Provisioning = "Provisioning",
+  /** Resource registration or readiness checks succeeded; this is not a live provider health signal. */
+  Ready = "Ready",
+  /** The runtime failed. */
+  Failed = "Failed",
+}
+
+/**
+ * The readiness of a runtime binding or link, separate from provisioning state. \
+ * {@link KnownRuntimeState} can be used interchangeably with RuntimeState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Pending**: Runtime configuration is pending. \
+ * **Provisioning**: The runtime is being provisioned. \
+ * **Ready**: Resource registration or readiness checks succeeded; this is not a live provider health signal. \
+ * **Failed**: The runtime failed.
+ */
+export type RuntimeState = string;
+
+/** The ownership of the provider resource associated with a runtime binding. */
+export enum KnownRuntimeOwnership {
+  /** Workload Manager created the provider resource. */
+  Created = "Created",
+  /** The provider resource is customer-owned. */
+  Referenced = "Referenced",
+}
+
+/**
+ * The ownership of the provider resource associated with a runtime binding. \
+ * {@link KnownRuntimeOwnership} can be used interchangeably with RuntimeOwnership,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Created**: Workload Manager created the provider resource. \
+ * **Referenced**: The provider resource is customer-owned.
+ */
+export type RuntimeOwnership = string;
+
 /** The ownership mode for a runtime binding. */
 export enum KnownRuntimeBindingProvisioningMode {
   /** Workload Manager creates and owns the provider resource. */
@@ -436,22 +666,16 @@ export type RuntimeBindingProvisioningMode = string;
 /** Identity configuration for a managed runtime. */
 export interface RuntimeIdentityProfile {
   /** The identity made available to the execution runtime. */
-  executionIdentity?: ExecutionIdentityUnion;
+  executionIdentity: ExecutionIdentityUnion;
 }
 
 export function runtimeIdentityProfileSerializer(item: RuntimeIdentityProfile): any {
-  return {
-    executionIdentity: !item["executionIdentity"]
-      ? item["executionIdentity"]
-      : executionIdentityUnionSerializer(item["executionIdentity"]),
-  };
+  return { executionIdentity: executionIdentityUnionSerializer(item["executionIdentity"]) };
 }
 
 export function runtimeIdentityProfileDeserializer(item: any): RuntimeIdentityProfile {
   return {
-    executionIdentity: !item["executionIdentity"]
-      ? item["executionIdentity"]
-      : executionIdentityUnionDeserializer(item["executionIdentity"]),
+    executionIdentity: executionIdentityUnionDeserializer(item["executionIdentity"]),
   };
 }
 
@@ -607,6 +831,8 @@ export function runtimeNetworkProfileDeserializer(item: any): RuntimeNetworkProf
 
 /** The egress ownership mode for a managed runtime. */
 export enum KnownEgressMode {
+  /** Workload Manager supplies and manages the egress configuration. */
+  ServiceManaged = "ServiceManaged",
   /** The customer supplies and manages the egress configuration. */
   CustomerManaged = "CustomerManaged",
 }
@@ -616,6 +842,7 @@ export enum KnownEgressMode {
  * {@link KnownEgressMode} can be used interchangeably with EgressMode,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
+ * **ServiceManaged**: Workload Manager supplies and manages the egress configuration. \
  * **CustomerManaged**: The customer supplies and manages the egress configuration.
  */
 export type EgressMode = string;
@@ -649,6 +876,9 @@ export function managedRuntimeBindingPropertiesDeserializer(
   return {
     provisioningState: item["provisioningState"],
     providerResourceId: item["providerResourceId"],
+    state: item["state"],
+    ownership: item["ownership"],
+    message: item["message"],
     provisioningMode: item["provisioningMode"],
     identityProfile: !item["identityProfile"]
       ? item["identityProfile"]
@@ -708,6 +938,9 @@ export function referencedRuntimeBindingPropertiesDeserializer(
   return {
     provisioningState: item["provisioningState"],
     providerResourceId: item["providerResourceId"],
+    state: item["state"],
+    ownership: item["ownership"],
+    message: item["message"],
     provisioningMode: item["provisioningMode"],
     identityProfile: !item["identityProfile"]
       ? item["identityProfile"]
@@ -737,17 +970,32 @@ export enum KnownRuntimeBindingKind {
  */
 export type RuntimeBindingKind = string;
 
+/** The resource model definition for a Azure Resource Manager proxy resource. It will not have tags and a location */
+export interface ProxyResource extends Resource {}
+
+export function proxyResourceSerializer(_item: ProxyResource): any {
+  return {};
+}
+
+export function proxyResourceDeserializer(item: any): ProxyResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+  };
+}
+
 /** Mutable properties of a runtime binding. */
 export interface RuntimeBindingUpdate {
-  /** Resource tags. */
-  tags?: Record<string, string>;
   /** The resource-specific properties for this resource. */
   properties?: RuntimeBindingUpdateProperties;
 }
 
 export function runtimeBindingUpdateSerializer(item: RuntimeBindingUpdate): any {
   return {
-    tags: item["tags"],
     properties: !item["properties"]
       ? item["properties"]
       : runtimeBindingUpdatePropertiesSerializer(item["properties"]),
@@ -827,36 +1075,24 @@ export function runtimeBindingArrayDeserializer(result: Array<RuntimeBinding>): 
 }
 
 /** A relationship between an orchestrator runtime and an optional execution runtime. */
-export interface RuntimeLink extends TrackedResource {
+export interface RuntimeLink extends ProxyResource {
   /** The resource-specific properties for this resource. */
-  properties?: RuntimeLinkProperties;
+  properties: RuntimeLinkProperties;
 }
 
 export function runtimeLinkSerializer(item: RuntimeLink): any {
-  return {
-    tags: item["tags"],
-    location: item["location"],
-    properties: !item["properties"]
-      ? item["properties"]
-      : runtimeLinkPropertiesSerializer(item["properties"]),
-  };
+  return { properties: runtimeLinkPropertiesSerializer(item["properties"]) };
 }
 
 export function runtimeLinkDeserializer(item: any): RuntimeLink {
   return {
-    tags: !item["tags"]
-      ? item["tags"]
-      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
-    location: item["location"],
     id: item["id"],
     name: item["name"],
     type: item["type"],
     systemData: !item["systemData"]
       ? item["systemData"]
       : systemDataDeserializer(item["systemData"]),
-    properties: !item["properties"]
-      ? item["properties"]
-      : runtimeLinkPropertiesDeserializer(item["properties"]),
+    properties: runtimeLinkPropertiesDeserializer(item["properties"]),
   };
 }
 
@@ -866,20 +1102,27 @@ export interface RuntimeLinkProperties {
   orchestratorBindingResourceId: string;
   /** The optional sibling runtime binding that provides execution. */
   executionBindingResourceId?: string;
+  /** The dedicated managed virtual node pool subnet in the bindings' shared virtual network. Required for customer networks; otherwise uses the space-owned subnet. Immutable after creation. */
+  subnetResourceId?: string;
   /** The provider integration identity configuration. */
   integrationProfile?: RuntimeLinkIntegrationProfile;
-  /** The mutable capacity policy for the runtime composition. */
+  /** Accepted capacity intent only. */
   capacityProfile?: CapacityProfile;
   /** The provisioning state of the runtime link. */
   readonly provisioningState?: ProvisioningState;
   /** The provider resource that realizes the runtime composition. */
   readonly providerResourceId?: string;
+  /** Runtime-link readiness, independent of provisioning success. */
+  readonly state?: RuntimeState;
+  /** Actionable detail when the link is not ready. */
+  readonly message?: string;
 }
 
 export function runtimeLinkPropertiesSerializer(item: RuntimeLinkProperties): any {
   return {
     orchestratorBindingResourceId: item["orchestratorBindingResourceId"],
     executionBindingResourceId: item["executionBindingResourceId"],
+    subnetResourceId: item["subnetResourceId"],
     integrationProfile: !item["integrationProfile"]
       ? item["integrationProfile"]
       : runtimeLinkIntegrationProfileSerializer(item["integrationProfile"]),
@@ -893,6 +1136,7 @@ export function runtimeLinkPropertiesDeserializer(item: any): RuntimeLinkPropert
   return {
     orchestratorBindingResourceId: item["orchestratorBindingResourceId"],
     executionBindingResourceId: item["executionBindingResourceId"],
+    subnetResourceId: item["subnetResourceId"],
     integrationProfile: !item["integrationProfile"]
       ? item["integrationProfile"]
       : runtimeLinkIntegrationProfileDeserializer(item["integrationProfile"]),
@@ -901,6 +1145,8 @@ export function runtimeLinkPropertiesDeserializer(item: any): RuntimeLinkPropert
       : capacityProfileDeserializer(item["capacityProfile"]),
     provisioningState: item["provisioningState"],
     providerResourceId: item["providerResourceId"],
+    state: item["state"],
+    message: item["message"],
   };
 }
 
@@ -943,15 +1189,12 @@ export function capacityProfileDeserializer(item: any): CapacityProfile {
 
 /** Mutable properties of a runtime link. */
 export interface RuntimeLinkUpdate {
-  /** Resource tags. */
-  tags?: Record<string, string>;
   /** The resource-specific properties for this resource. */
   properties?: RuntimeLinkUpdateProperties;
 }
 
 export function runtimeLinkUpdateSerializer(item: RuntimeLinkUpdate): any {
   return {
-    tags: item["tags"],
     properties: !item["properties"]
       ? item["properties"]
       : runtimeLinkUpdatePropertiesSerializer(item["properties"]),
@@ -1012,39 +1255,26 @@ export function runtimeLinkArrayDeserializer(result: Array<RuntimeLink>): any[] 
 }
 
 /** A capability enabled for a workload space. */
-export interface Capability extends TrackedResource {
+export interface Capability extends ProxyResource {
   /** The resource-specific properties for this resource. */
-  properties?: CapabilityProperties;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type.  If supported, the resource provider must validate and persist this value. */
-  kind?: CapabilityKind;
+  properties: CapabilityProperties;
+  /** The capability to enable, fixed when the capability is created. */
+  kind: CapabilityKind;
 }
 
 export function capabilitySerializer(item: Capability): any {
-  return {
-    tags: item["tags"],
-    location: item["location"],
-    properties: !item["properties"]
-      ? item["properties"]
-      : capabilityPropertiesSerializer(item["properties"]),
-    kind: item["kind"],
-  };
+  return { properties: capabilityPropertiesSerializer(item["properties"]), kind: item["kind"] };
 }
 
 export function capabilityDeserializer(item: any): Capability {
   return {
-    tags: !item["tags"]
-      ? item["tags"]
-      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
-    location: item["location"],
     id: item["id"],
     name: item["name"],
     type: item["type"],
     systemData: !item["systemData"]
       ? item["systemData"]
       : systemDataDeserializer(item["systemData"]),
-    properties: !item["properties"]
-      ? item["properties"]
-      : capabilityPropertiesDeserializer(item["properties"]),
+    properties: capabilityPropertiesDeserializer(item["properties"]),
     kind: item["kind"],
   };
 }
@@ -1052,22 +1282,35 @@ export function capabilityDeserializer(item: any): Capability {
 /** Properties of a capability enabled for a workload space. */
 export interface CapabilityProperties {
   /** The version selection policy for the capability. */
-  versionPolicy: VersionPolicy;
-  /** The effective capability version selected by the service. */
-  readonly effectiveVersion?: string;
+  versionPolicy?: VersionPolicy;
+  /** Capability-specific configuration entries. AKS core capabilities require this collection to be empty or omitted. */
+  settings?: CapabilitySetting[];
   /** The provisioning state of the capability. */
   readonly provisioningState?: ProvisioningState;
+  /** Capability readiness, independent of the most recent write operation. */
+  readonly state?: CapabilityState;
+  /** Actionable detail when the capability is not ready. */
+  readonly message?: string;
 }
 
 export function capabilityPropertiesSerializer(item: CapabilityProperties): any {
-  return { versionPolicy: item["versionPolicy"] };
+  return {
+    versionPolicy: item["versionPolicy"],
+    settings: !item["settings"]
+      ? item["settings"]
+      : capabilitySettingArraySerializer(item["settings"]),
+  };
 }
 
 export function capabilityPropertiesDeserializer(item: any): CapabilityProperties {
   return {
     versionPolicy: item["versionPolicy"],
-    effectiveVersion: item["effectiveVersion"],
+    settings: !item["settings"]
+      ? item["settings"]
+      : capabilitySettingArrayDeserializer(item["settings"]),
     provisioningState: item["provisioningState"],
+    state: item["state"],
+    message: item["message"],
   };
 }
 
@@ -1086,10 +1329,64 @@ export enum KnownVersionPolicy {
  */
 export type VersionPolicy = string;
 
+export function capabilitySettingArraySerializer(result: Array<CapabilitySetting>): any[] {
+  return result.map((item) => {
+    return capabilitySettingSerializer(item);
+  });
+}
+
+export function capabilitySettingArrayDeserializer(result: Array<CapabilitySetting>): any[] {
+  return result.map((item) => {
+    return capabilitySettingDeserializer(item);
+  });
+}
+
+/** A named capability-specific configuration value. */
+export interface CapabilitySetting {
+  /** The name of the capability-specific setting. */
+  name: string;
+  /** The string value of the capability-specific setting. */
+  value: string;
+}
+
+export function capabilitySettingSerializer(item: CapabilitySetting): any {
+  return { name: item["name"], value: item["value"] };
+}
+
+export function capabilitySettingDeserializer(item: any): CapabilitySetting {
+  return {
+    name: item["name"],
+    value: item["value"],
+  };
+}
+
+/** The readiness of a capability. */
+export enum KnownCapabilityState {
+  /** Capability configuration is pending. */
+  Pending = "Pending",
+  /** The provider capability profile is enabled; workload runtime readiness is not verified. */
+  Ready = "Ready",
+  /** The capability failed. */
+  Failed = "Failed",
+}
+
+/**
+ * The readiness of a capability. \
+ * {@link KnownCapabilityState} can be used interchangeably with CapabilityState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Pending**: Capability configuration is pending. \
+ * **Ready**: The provider capability profile is enabled; workload runtime readiness is not verified. \
+ * **Failed**: The capability failed.
+ */
+export type CapabilityState = string;
+
 /** The capability enabled for a workload space. */
 export enum KnownCapabilityKind {
   /** Enables isolated agent sandbox execution. */
   AgentSandbox = "AgentSandbox",
+  /** Enables workload pod snapshot and restore. */
+  PodSnapshotRestore = "PodSnapshotRestore",
 }
 
 /**
@@ -1097,21 +1394,19 @@ export enum KnownCapabilityKind {
  * {@link KnownCapabilityKind} can be used interchangeably with CapabilityKind,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
- * **AgentSandbox**: Enables isolated agent sandbox execution.
+ * **AgentSandbox**: Enables isolated agent sandbox execution. \
+ * **PodSnapshotRestore**: Enables workload pod snapshot and restore.
  */
 export type CapabilityKind = string;
 
 /** Mutable properties of a capability. */
 export interface CapabilityUpdate {
-  /** Resource tags. */
-  tags?: Record<string, string>;
   /** The resource-specific properties for this resource. */
   properties?: CapabilityUpdateProperties;
 }
 
 export function capabilityUpdateSerializer(item: CapabilityUpdate): any {
   return {
-    tags: item["tags"],
     properties: !item["properties"]
       ? item["properties"]
       : capabilityUpdatePropertiesSerializer(item["properties"]),
@@ -1122,10 +1417,17 @@ export function capabilityUpdateSerializer(item: CapabilityUpdate): any {
 export interface CapabilityUpdateProperties {
   /** The version selection policy for the capability. */
   versionPolicy?: VersionPolicy;
+  /** Capability-specific configuration entries. AKS core capabilities require this collection to be empty or omitted. */
+  settings?: CapabilitySetting[];
 }
 
 export function capabilityUpdatePropertiesSerializer(item: CapabilityUpdateProperties): any {
-  return { versionPolicy: item["versionPolicy"] };
+  return {
+    versionPolicy: item["versionPolicy"],
+    settings: !item["settings"]
+      ? item["settings"]
+      : capabilitySettingArraySerializer(item["settings"]),
+  };
 }
 
 /** The response of a Capability list operation. */
