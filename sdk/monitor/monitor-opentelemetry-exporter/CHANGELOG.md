@@ -4,6 +4,7 @@
 
 ### Bugs Fixed
 
+- Fixed SDK Stats repeating the previous interval's counts and request duration when no new activity occurred.
 - Fixed Statsbeat reporting Azure VMs as `unknown` when VM metadata is available. [#40992](https://github.com/Azure/azure-sdk-for-js/pull/40992)
 
 ### Other Changes

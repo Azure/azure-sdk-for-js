@@ -87,6 +87,26 @@ describe("CustomerSDKStatsMetrics", () => {
     await CustomerSDKStatsMetrics.shutdown();
   });
 
+  it("reports successful items only in the interval they were counted", async () => {
+    const collector = customerSDKStatsMetrics;
+    vi.spyOn(collector["customerSDKStatsExporter"], "export").mockImplementation(
+      async (_metrics, callback) => callback({ code: ExportResultCode.SUCCESS }),
+    );
+
+    const intervals = [];
+    for (const count of [3, 0, 0, 1]) {
+      if (count > 0) {
+        collector.countSuccessfulItems(createMockEnvelopes(count, TelemetryType.TRACE));
+      }
+      const { resourceMetrics } = await collector["customerSDKStatsMetricReader"].collect();
+      const metrics = resourceMetrics.scopeMetrics.flatMap((scope) => scope.metrics);
+      const success = metrics.find((metric) => metric.descriptor.name === "Item_Success_Count");
+      intervals.push(success?.dataPoints.map((point) => point.value) ?? []);
+    }
+
+    expect(intervals).toEqual([[3], [], [], [1]]);
+  });
+
   it("collects customer stats without probing VM metadata", async () => {
     await customerSDKStatsMetrics.shutdown();
     const detector = vi.spyOn(azureVmDetector, "detect").mockReturnValue({ attributes: {} });
