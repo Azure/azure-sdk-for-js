@@ -257,6 +257,29 @@ describe("CallMedia Unit Tests", async function () {
     assert.equal(request.method, "POST");
   });
 
+    it("makes successful StartRecognizing Speech with PhraseList", async function () {
+        const mockHttpClient = generateHttpClient(202);
+
+        callMedia = createMediaClient(mockHttpClient);
+        const spy = vi.spyOn(mockHttpClient, "sendRequest");
+        const targetParticipant: CommunicationIdentifier = { communicationUserId: CALL_TARGET_ID };
+        const recognizeOptions: CallMediaRecognizeSpeechOptions = {
+            speechLanguages: ["en-us", "en-au"],
+            kind: "callMediaRecognizeSpeechOptions",
+            speechRecognitionModelEndpointId: "customModelEndpointId",
+            phraseList: ["phrase1", "phrase2", "phrase3"],
+        };
+
+        await callMedia.startRecognizing(targetParticipant, recognizeOptions);
+        const request = spy.mock.calls[0][0];
+        const data = JSON.parse(request.body?.toString() || "");
+
+        assert.equal(data.recognizeInputType, "speech");
+        assert.equal(data.recognizeOptions.speechOptions.endSilenceTimeoutInMs, 2000);
+        assert.equal(data.recognizeOptions.speechOptions.phraseList.length, 3);
+        assert.equal(request.method, "POST");
+    });
+
   it("makes successful CancelAllMediaOperations request", async function () {
     const mockHttpClient = generateHttpClient(202);
 
@@ -415,6 +438,27 @@ describe("CallMedia Unit Tests", async function () {
     assert.equal(request.method, "POST");
   });
 
+    it("makes successful Start Transcription with PhraseList", async function () {
+        const mockHttpClient = generateHttpClient(202);
+
+        callMedia = createMediaClient(mockHttpClient);
+        const spy = vi.spyOn(mockHttpClient, "sendRequest");
+        const startTranscriptionOptions: StartTranscriptionOptions = {
+            locale: "en-US",
+            operationContext: "test_operation_context",
+            phraseList: ["phrase1", "phrase2", "phrase3"],
+        };
+
+        await callMedia.startTranscription(startTranscriptionOptions);
+        const request = spy.mock.calls[0][0];
+        const data = JSON.parse(request.body?.toString() || "");
+
+        assert.equal(data.locale, startTranscriptionOptions.locale);
+        assert.equal(data.operationContext, startTranscriptionOptions.operationContext);
+        assert.equal(data.phraseList.length, 3);
+        assert.equal(request.method, "POST");
+    });
+
   it("makes successful Stop TranscriptionOptions request", async function () {
     const mockHttpClient = generateHttpClient(202);
 
@@ -447,6 +491,25 @@ describe("CallMedia Unit Tests", async function () {
 
     assert.equal(data.locale, "en-US");
     assert.equal(request.method, "POST");
+  });
+
+   it("makes successful Update Transcription with PhraseList", async function () {
+    const mockHttpClient = generateHttpClient(202);
+
+    callMedia = createMediaClient(mockHttpClient);
+    const spy = vi.spyOn(mockHttpClient, "sendRequest");
+    const updateTranscription: UpdateTranscriptionOptions = {
+        operationContext: "test_operation_context",
+        phraseList: ["phrase1", "phrase2", "phrase3"],
+    };
+
+    await callMedia.updateTranscription("en-US", updateTranscription);
+    const request = spy.mock.calls[0][0];
+    const data = JSON.parse(request.body?.toString() || "");
+
+       assert.equal(data.locale, "en-US");
+       assert.equal(data.phraseList.length, 3);
+       assert.equal(request.method, "POST");
   });
 
   it("makes successful start media streaming request with options", async function () {
@@ -2709,4 +2772,128 @@ describe("Call Media Client Live Tests", function () {
       assert.isDefined(callDisconnectedEvent);
     }
   });
+
+    it(
+        "Creates a call, start transcription, update transcription with phraseList and hangs up.",
+        { timeout: 60000 },
+        async function (ctx) {
+            const fullTitle: string | undefined =
+                ctx.task.suite && ctx.task.suite.name && ctx.task.name
+                    ? `${ctx.task.suite.name} ${ctx.task.name}`
+                    : undefined;
+            testName = fullTitle
+                ? fullTitle.replace(/ /g, "_")
+                : "create_call_start_transcription_and_hang_up";
+            await loadPersistedEvents(testName);
+
+            const phoneNumbers = await getPhoneNumbers(recorder);
+            assert.isAtLeast(
+                phoneNumbers.length,
+                2,
+                "Invalid PSTN setup, test needs at least 2 phone numbers",
+            );
+            callerPhoneUser = { phoneNumber: phoneNumbers.pop() as string };
+            receiverPhoneUser = { phoneNumber: phoneNumbers.pop() as string };
+
+            const callInvite: CallInvite = {
+                targetParticipant: receiverPhoneUser,
+                sourceCallIdNumber: callerPhoneUser,
+            };
+            const uniqueId = await serviceBusWithNewCall(callerPhoneUser, receiverPhoneUser);
+            const callBackUrl: string = dispatcherCallback + `?q=${uniqueId}`;
+
+            const transcriptionOptions: TranscriptionOptions = {
+                transportUrl: transportUrl,
+                transportType: "websocket",
+                locale: "en-US",
+                locales: ["en-us", "en-au"],
+                startTranscription: false,
+                enableIntermediateResults: false,
+            };
+
+            const createCallOptions: CreateCallOptions = {
+                transcriptionOptions: transcriptionOptions,
+                callIntelligenceOptions: callIntelligenceOptions,
+            };
+
+            const result = await callerCallAutomationClient.createCall(
+                callInvite,
+                callBackUrl,
+                createCallOptions,
+            );
+            const incomingCallContext = await waitForIncomingCallContext(uniqueId, 30000);
+            const callConnectionId: string = result.callConnectionProperties.callConnectionId
+                ? result.callConnectionProperties.callConnectionId
+                : "";
+            assert.isDefined(incomingCallContext);
+
+            if (incomingCallContext) {
+                await receiverCallAutomationClient.answerCall(incomingCallContext, callBackUrl);
+            }
+            const callConnectedEvent = await waitForEvent("CallConnected", callConnectionId, 8000);
+            assert.isDefined(callConnectedEvent);
+            callConnection = result.callConnection;
+
+            const startTranscriptionOptions: StartTranscriptionOptions = {
+                operationContext: "startTranscriptionContext",
+                locales: ["en-us", "en-au"],
+                phraseList: ["Vicodin", "Zocor", "Lisinopril"],
+            };
+
+            await callConnection.getCallMedia().startTranscription(startTranscriptionOptions);
+            const transcriptionStarted = await waitForEvent(
+                "TranscriptionStarted",
+                callConnectionId,
+                8000,
+            );
+            assert.isDefined(transcriptionStarted);
+
+            const playTextSource: (TextSource)[] = [
+               
+                { kind: "textSource", text: "Vicodin, Zocor, Lisinopril", voiceName: "en-US-NancyNeural" },
+            ];
+
+            await callConnection
+                .getCallMedia()
+                .playToAll(playTextSource, { operationContext: "playPhraseList" });
+
+            const playCompletedEvent = await waitForEvent("PlayCompleted", callConnectionId, 20000);
+            assert.isDefined(playCompletedEvent);
+
+            const updateTranscriptionOptions: UpdateTranscriptionOptions = {
+                operationContext: "updateTranscriptionContext",
+                phraseList: ["Vicodin", "Zocor", "Lisinopril", "Synthroid", "Norvasc", "Prilosec"],
+            };
+
+            await callConnection.getCallMedia().updateTranscription("en-us",updateTranscriptionOptions);
+            const transcriptionUpdated = await waitForEvent(
+                "TranscriptionUpdated",
+                callConnectionId,
+                8000,
+            );
+            assert.isDefined(transcriptionUpdated);
+
+            const playTextSource2: (TextSource)[] = [
+
+                { kind: "textSource", text: "Vicodin, Zocor, Lisinopril, Synthroid, Norvasc, Prilosec", voiceName: "en-US-NancyNeural" },
+            ];
+
+            await callConnection
+                .getCallMedia()
+                .playToAll(playTextSource2, { operationContext: "playUpdatePhraseList" });
+
+            const playCompletedEvent2 = await waitForEvent("PlayCompleted", callConnectionId, 20000);
+            assert.isDefined(playCompletedEvent2);
+
+
+            await callConnection.getCallMedia().stopTranscription();
+            const transcriptionStopped = await waitForEvent("TranscriptionStopped", callConnectionId, 8000);
+            assert.isDefined(transcriptionStopped);
+
+            await callConnection.hangUp(true);
+            const callDisconnectedEvent = await waitForEvent("CallDisconnected", callConnectionId, 8000);
+            assert.isDefined(callDisconnectedEvent);
+        },
+    );
+
 });

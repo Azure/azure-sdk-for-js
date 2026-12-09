@@ -11,7 +11,7 @@ import type {
 import {
   parseClientArguments,
   isKeyCredential,
-  createCommunicationAuthPolicy,
+  // createCommunicationAuthPolicy,
 } from "@azure/communication-common";
 import { logger } from "./models/logger.js";
 import type {
@@ -48,6 +48,7 @@ import {
   PhoneNumberIdentifierModelConverter,
 } from "./utli/converters.js";
 import { randomUUID } from "@azure/core-util";
+import { createCustomCallAutomationApiClient } from "./credential/callAutomationAuthPolicy.js";
 /**
  * Client options used to configure CallAutomation Client API requests.
  */
@@ -74,6 +75,7 @@ export class CallAutomationClient {
   private readonly sourceIdentity?: CommunicationUserIdentifierModel;
   private readonly credential: TokenCredential | KeyCredential;
   private readonly internalPipelineOptions: InternalPipelineOptions;
+  private readonly endpoint: string;
 
   /**
    * Initializes a new instance of the CallAutomationClient class.
@@ -117,12 +119,26 @@ export class CallAutomationClient {
       },
     };
 
-    const { url, credential } = parseClientArguments(connectionStringOrUrl, credentialOrOptions);
-    const authPolicy = createCommunicationAuthPolicy(credential);
+    // const { url, credential } = parseClientArguments(connectionStringOrUrl, credentialOrOptions);
+    // const authPolicy = createCommunicationAuthPolicy(credential);
 
-    this.credential = credential;
-    this.callAutomationApiClient = new CallAutomationApiClient(url, this.internalPipelineOptions);
-    this.callAutomationApiClient.pipeline.addPolicy(authPolicy);
+    // this.credential = credential;
+    // this.callAutomationApiClient = new CallAutomationApiClient(url, this.internalPipelineOptions);
+    // this.callAutomationApiClient.pipeline.addPolicy(authPolicy);
+
+      // Added for custom endpoint.
+      const { url, credential } = parseClientArguments(connectionStringOrUrl, credentialOrOptions);
+      this.endpoint = url;
+
+      this.credential = credential;
+
+      // create api client (using custom api endpoint if available)
+      this.callAutomationApiClient = createCustomCallAutomationApiClient(
+          credential,
+          this.internalPipelineOptions,
+          this.endpoint,
+      );
+
 
     this.sourceIdentity = communicationUserIdentifierModelConverter(options.sourceIdentity);
   }
@@ -134,7 +150,8 @@ export class CallAutomationClient {
   public getCallConnection(callConnectionId: string): CallConnection {
     return new CallConnection(
       callConnectionId,
-      this.callAutomationApiClient.endpoint,
+      //this.callAutomationApiClient.endpoint,
+      this.endpoint,
       this.credential,
       this.internalPipelineOptions,
     );
@@ -145,7 +162,8 @@ export class CallAutomationClient {
    */
   public getCallRecording(): CallRecording {
     return new CallRecording(
-      this.callAutomationApiClient.endpoint,
+      //this.callAutomationApiClient.endpoint,
+      this.endpoint,
       this.credential,
       this.internalPipelineOptions,
     );
