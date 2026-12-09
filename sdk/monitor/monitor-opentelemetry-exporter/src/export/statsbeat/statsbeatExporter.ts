@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 import { context } from "@opentelemetry/api";
 import type { PushMetricExporter, ResourceMetrics } from "@opentelemetry/sdk-metrics";
+import { AggregationTemporality } from "@opentelemetry/sdk-metrics";
 import type { ExportResult } from "@opentelemetry/core";
 import { ExportResultCode, suppressTracing } from "@opentelemetry/core";
 import type { AzureMonitorExporterOptions } from "../../config.js";
@@ -39,6 +40,11 @@ export class AzureMonitorStatsbeatExporter
       exporterOptions: options,
       isStatsbeatSender: true,
     };
+  }
+
+  /** Statsbeat gauges report each interval independently. Do not retain previous observations. */
+  public selectAggregationTemporality(): AggregationTemporality {
+    return AggregationTemporality.DELTA;
   }
 
   /**
