@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create or update the specified volume within the capacity pool
  *
  * @summary create or update the specified volume within the capacity pool
- * x-ms-original-file: 2026-08-15-preview/Volumes_CreateOrUpdate.json
+ * x-ms-original-file: 2026-09-15-preview/Volumes_CreateOrUpdate.json
  */
 async function volumesCreateOrUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -32,7 +32,7 @@ async function volumesCreateOrUpdate(): Promise<void> {
  * This sample demonstrates how to create or update the specified volume within the capacity pool
  *
  * @summary create or update the specified volume within the capacity pool
- * x-ms-original-file: 2026-08-15-preview/Volumes_CreateOrUpdate_SMB.json
+ * x-ms-original-file: 2026-09-15-preview/Volumes_CreateOrUpdate_SMB.json
  */
 async function volumesCreateOrUpdateSMB(): Promise<void> {
   const credential = new DefaultAzureCredential();

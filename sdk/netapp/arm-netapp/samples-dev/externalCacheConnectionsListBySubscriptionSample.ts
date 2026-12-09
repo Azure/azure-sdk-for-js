@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all External Cache Connections in the subscription
  *
  * @summary list all External Cache Connections in the subscription
- * x-ms-original-file: 2026-08-15-preview/ExternalCacheConnections_ListBySubscription.json
+ * x-ms-original-file: 2026-09-15-preview/ExternalCacheConnections_ListBySubscription.json
  */
 async function externalCacheConnectionsListBySubscription(): Promise<void> {
   const credential = new DefaultAzureCredential();

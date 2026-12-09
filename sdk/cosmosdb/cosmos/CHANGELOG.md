@@ -1,16 +1,17 @@
 # Release History
 
-## 4.10.2 (Unreleased)
+## 4.10.3 (2026-12-03)
 
-### Features Added
+### Bugs Fixed
 
-### Breaking Changes
+- Fixed cross-partition queries omitting results when an inclusive query range ends at a partition boundary, including `IN` queries where a partition key's effective partition key equals the boundary. [#40983](https://github.com/Azure/azure-sdk-for-js/pull/40983)
+- Fixed hybrid search reciprocal rank fusion (RRF) results being ranked incorrectly when component scores are tied. Each result now receives a unique ordinal rank, with deterministic tie-breaking based on the decoded document ID portion of `_rid`. [#40450](https://github.com/Azure/azure-sdk-for-js/pull/40450)
+
+## 4.10.2 (2026-11-05)
 
 ### Bugs Fixed
 
 - [#40431](https://github.com/Azure/azure-sdk-for-js/pull/40431) Fixed cross-partition queries repeatedly targeting retired parent ranges after `410/1002 PartitionKeyRangeGone` responses. Default and query-control queries now refresh routing, retire the parent range, and continue on intersecting replacement ranges while preserving resumable continuation state. Invalid tokens and ranges that cannot be mapped to the current topology still fail explicitly.
-
-### Other Changes
 
 ## 4.10.1 (2026-09-14)
 

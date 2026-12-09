@@ -10,13 +10,26 @@
 
 ### Currently supported environments
 
-- [LTS versions of Node.js](https://github.com/nodejs/release#release-schedule)
+- [LTS versions of Node.js](https://github.com/nodejs/release#release-schedule), version 22.15.0 or later
 
 - [OpenTelemetry supported runtimes](https://github.com/open-telemetry/opentelemetry-js#supported-runtimes)
 
 > _Warning:_ This SDK only works for Node.js environments. Use the [Application Insights JavaScript SDK](https://github.com/microsoft/ApplicationInsights-JS) for web and browser scenarios.
 
 See our [support policy](https://github.com/Azure/azure-sdk-for-js/blob/main/SUPPORT.md) for more details.
+
+### OpenTelemetry compatibility
+
+This package uses OpenTelemetry SDK 3.x, API 1.10.0, and instrumentation 0.300.x.
+Custom span processors, log record processors, metric readers, and resources must use
+compatible SDK versions. Import tracing SDK types and processors from
+`@opentelemetry/sdk-trace` instead of `@opentelemetry/sdk-trace-base` or
+`@opentelemetry/sdk-trace-node`. Import `logs`, `SeverityNumber`, and log API types
+from `@opentelemetry/api` instead of `@opentelemetry/api-logs`.
+
+Span processors now accept an options object, for example
+`new BatchSpanProcessor({ exporter })`. `useAzureMonitor()` continues to configure
+context management and propagation automatically.
 
 ### Prerequisites
 
@@ -28,7 +41,10 @@ See our [support policy](https://github.com/Azure/azure-sdk-for-js/blob/main/SUP
 > _Important:_ `useAzureMonitor` must be called _before_ you import anything else. There may be resulting telemetry loss if other libraries are imported first.
 
 ```ts snippet:ReadmeSampleUseAzureMonitor
-import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
+import {
+  type AzureMonitorOpenTelemetryOptions,
+  useAzureMonitor,
+} from "@azure/monitor-opentelemetry";
 
 const options: AzureMonitorOpenTelemetryOptions = {
   azureMonitorExporterOptions: {
@@ -48,7 +64,7 @@ useAzureMonitor(options);
 
 ### ESM Support
 
-> _Note:_ ESM support requires Node.js 18.19.0 or later. For more details on ESM support in OpenTelemetry, see the [OpenTelemetry ESM Support documentation](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md).
+> _Note:_ This package requires Node.js 22.15.0 or later, including for ESM applications. For more details on ESM support in OpenTelemetry, see the [OpenTelemetry ESM Support documentation](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md).
 
 For ECMAScript Module (ESM) applications, OpenTelemetry instrumentation requires the loader hooks to be registered **before** any instrumented modules (like `http`) are loaded. This is a fundamental requirement of ESM - modules cannot be instrumented after they are loaded.
 
@@ -86,8 +102,11 @@ For CommonJS applications, no additional flags are needed - the loader is automa
 
 ```ts snippet:ReadmeSampleConfiguration
 import { resourceFromAttributes } from "@opentelemetry/resources";
-import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
-import { SeverityNumber } from "@opentelemetry/api-logs";
+import {
+  type AzureMonitorOpenTelemetryOptions,
+  useAzureMonitor,
+} from "@azure/monitor-opentelemetry";
+import { SeverityNumber } from "@opentelemetry/api";
 
 const resource = resourceFromAttributes({ testAttribute: "testValue" });
 const options: AzureMonitorOpenTelemetryOptions = {
@@ -330,7 +349,10 @@ import {
   SEMRESATTRS_SERVICE_NAMESPACE,
   SEMRESATTRS_SERVICE_INSTANCE_ID,
 } from "@opentelemetry/semantic-conventions";
-import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
+import {
+  type AzureMonitorOpenTelemetryOptions,
+  useAzureMonitor,
+} from "@azure/monitor-opentelemetry";
 
 // ----------------------------------------
 // Setting role name and role instance
@@ -368,10 +390,13 @@ Any [attributes](#add-span-attributes) you add to spans are exported as custom p
 Use a custom processor:
 
 ```ts snippet:ReadmeSampleAddCustomProperty
-import { SpanProcessor, ReadableSpan } from "@opentelemetry/sdk-trace-base";
-import { Span } from "@opentelemetry/api";
+import { type SpanProcessor, type ReadableSpan } from "@opentelemetry/sdk-trace";
+import { type Span } from "@opentelemetry/api";
 import { SEMATTRS_HTTP_CLIENT_IP } from "@opentelemetry/semantic-conventions";
-import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
+import {
+  type AzureMonitorOpenTelemetryOptions,
+  useAzureMonitor,
+} from "@azure/monitor-opentelemetry";
 
 class SpanEnrichingProcessor implements SpanProcessor {
   async forceFlush(): Promise<void> {
@@ -402,11 +427,14 @@ useAzureMonitor(options);
 Use a custom span processor and log record processor in order to attach and correlate operation name from requests to dependencies and logs.
 
 ```ts snippet:ReadmeSampleAddOperationName
-import { SpanProcessor, ReadableSpan } from "@opentelemetry/sdk-trace-base";
-import { Span, Context, trace } from "@opentelemetry/api";
+import { type SpanProcessor, type ReadableSpan } from "@opentelemetry/sdk-trace";
+import { type Span, type Context, trace } from "@opentelemetry/api";
 import { AI_OPERATION_NAME } from "@azure/monitor-opentelemetry-exporter";
-import { LogRecordProcessor, SdkLogRecord } from "@opentelemetry/sdk-logs";
-import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
+import { type LogRecordProcessor, type ReadWriteLogRecord } from "@opentelemetry/sdk-logs";
+import {
+  type AzureMonitorOpenTelemetryOptions,
+  useAzureMonitor,
+} from "@azure/monitor-opentelemetry";
 
 class SpanEnrichingProcessor implements SpanProcessor {
   async forceFlush(): Promise<void> {
@@ -432,7 +460,7 @@ class LogRecordEnrichingProcessor implements LogRecordProcessor {
   async shutdown(): Promise<void> {
     // shutdown code here
   }
-  onEmit(_logRecord: SdkLogRecord, _context: Context): void {
+  onEmit(_logRecord: ReadWriteLogRecord, _context: Context): void {
     const parentSpan = trace.getSpan(_context);
     if (parentSpan && "name" in parentSpan) {
       // If the parent span has a name we can assume it is a ReadableSpan and cast it.
@@ -460,9 +488,12 @@ You might use the following ways to filter out telemetry before it leaves your a
     The following example shows how to exclude a certain URL from being tracked by using the [HTTP/HTTPS instrumentation library](https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation-http):
 
     ```ts snippet:ReadmeSampleExcludeUrl
-    import { HttpInstrumentationConfig } from "@opentelemetry/instrumentation-http";
-    import { IncomingMessage, RequestOptions } from "node:http";
-    import { AzureMonitorOpenTelemetryOptions, useAzureMonitor } from "@azure/monitor-opentelemetry";
+    import { type HttpInstrumentationConfig } from "@opentelemetry/instrumentation-http";
+    import { type IncomingMessage, type RequestOptions } from "node:http";
+    import {
+      type AzureMonitorOpenTelemetryOptions,
+      useAzureMonitor,
+    } from "@azure/monitor-opentelemetry";
 
     const httpInstrumentationConfig: HttpInstrumentationConfig = {
       enabled: true,
@@ -495,8 +526,8 @@ You might use the following ways to filter out telemetry before it leaves your a
     Use the add [custom property example](#add-a-custom-property-to-a-trace), but replace the following lines of code:
 
       ```ts snippet:ReadmeSampleCustomProcessor
-      import { SpanProcessor, ReadableSpan } from "@opentelemetry/sdk-trace-base";
-      import { Span, Context, SpanKind, TraceFlags } from "@opentelemetry/api";
+      import { type SpanProcessor, type ReadableSpan } from "@opentelemetry/sdk-trace";
+      import { type Span, type Context, SpanKind, TraceFlags } from "@opentelemetry/api";
 
       class SpanEnrichingProcessor implements SpanProcessor {
         async forceFlush(): Promise<void> {
@@ -544,7 +575,7 @@ describes the instruments and provides examples of when you might use each one.
 
 ```ts snippet:ReadmeSampleCustomMetrics
 import { useAzureMonitor } from "@azure/monitor-opentelemetry";
-import { metrics, ObservableResult } from "@opentelemetry/api";
+import { metrics, type ObservableResult } from "@opentelemetry/api";
 
 useAzureMonitor();
 const meter = metrics.getMeter("testMeter");
@@ -575,7 +606,7 @@ and thus draw attention to them in relevant experiences including the failures b
 
 ```ts snippet:ReadmeSampleCustomExceptions
 import { useAzureMonitor } from "@azure/monitor-opentelemetry";
-import { trace, Exception } from "@opentelemetry/api";
+import { trace, type Exception } from "@opentelemetry/api";
 
 useAzureMonitor();
 const tracer = trace.getTracer("testMeter");
@@ -606,11 +637,32 @@ useAzureMonitor();
 
 `APPLICATIONINSIGHTS_INSTRUMENTATION_LOGGING_LEVEL` environment variable could be used to set desired log level, supporting the following values: `NONE`, `ERROR`, `WARN`, `INFO`, `DEBUG`, `VERBOSE` and `ALL`.
 
-Logs could be put into local file using `APPLICATIONINSIGHTS_LOG_DESTINATION` environment variable, supported values are `file` and `file+console`, a file named `applicationinsights.log` will be generated on tmp folder by default, including all logs, `/tmp` for \*nix and `USERDIR/AppData/Local/Temp` for Windows. Log directory could be configured using `APPLICATIONINSIGHTS_LOGDIR` environment variable.
+Diagnostics go to the console by default. Set `APPLICATIONINSIGHTS_LOG_DESTINATION` to `file` or `file+console` to write `applicationinsights.log` in the `appInsights-node` subdirectory of the system temp directory. Set `APPLICATIONINSIGHTS_LOGDIR` to use a different directory.
+
+On Unix, use a directory owned by the account running the application. Neither the directory nor its log files may be writable by other users. Parent directories must also prevent other users from replacing the log directory. A system temp directory with the sticky bit set is supported. On macOS, any ACL on these paths must reserve write and permission-changing rights for the owner. On Windows, use ACLs to restrict the directory and its parents. If a file cannot be safely written or rotated, the logger reports the error and the diagnostic on the console.
 
 ## Examples
 
 For complete samples of a few champion scenarios, see the [`samples/`](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/monitor/monitor-opentelemetry/samples-dev/) folder.
+
+### Multi-endpoint routing (preview)
+
+The [two-destination sample](https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/monitor/monitor-opentelemetry/samples-dev/multiEndpointRouting.ts)
+enables `multi_endpoint_routing` before calling `useAzureMonitor()`. It routes logs, spans,
+span events, and counter measurements to two Application Insights resources without a host
+connection string.
+
+Set `ROUTING_KEY_1` and `ROUTING_ENDPOINT_1` to the `InstrumentationKey` and `IngestionEndpoint`
+from the first resource's connection string. Set `ROUTING_KEY_2` and `ROUTING_ENDPOINT_2`
+from the second. Use trusted application configuration, not values from incoming requests.
+From the built distro package directory, run:
+
+```bash
+node --experimental-strip-types --import @azure/monitor-opentelemetry/loader samples-dev/multiEndpointRouting.ts
+```
+
+See the [exporter's routing guide](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/monitor/monitor-opentelemetry-exporter#multi-endpoint-routing-preview)
+for routing attributes, authentication, and delivery guarantees.
 
 ## Key concepts
 

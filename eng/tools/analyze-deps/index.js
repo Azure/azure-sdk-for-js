@@ -4,6 +4,7 @@
 // @ts-check
 
 import { Buffer } from "node:buffer";
+import { createReadStream } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -13,8 +14,8 @@ import { fileURLToPath } from "node:url";
 import argparse from "argparse";
 import Handlebars from "handlebars";
 import json5 from "json5";
-import * as tar from "tar";
-import { load as yamlLoad } from "js-yaml";
+import { entries } from "tar";
+import { loadAll as yamlLoadAll } from "js-yaml";
 import { getPackageJsons } from "@azure-tools/eng-package-utils";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -118,12 +119,13 @@ async function getRepoPackages(workspaceDir) {
 
 /**
  * Loads yaml data from a pnpm-lock.yaml file
+ * Starting in v12, the relevant lock data is in the second document of the YAML file
  * @param {string} lockPath - path to pnpm-lock.yaml
  * @returns {Promise<PnpmLock>} - the parsed yaml data
  */
 async function readPnpmLock(lockPath) {
   const data = await readFile(lockPath, "utf8");
-  return /** @type {PnpmLock} */ (yamlLoad(data));
+  return /** @type {PnpmLock} */ (yamlLoadAll(data)[1]);
 }
 
 /**
@@ -134,30 +136,12 @@ async function readPnpmLock(lockPath) {
  * @returns {Promise<string|undefined>} - content of the file or undefined if not found
  */
 async function readCompressedFile(archivePath, filePath, encoding) {
-  /** @type {Buffer[]} */
-  const data = [];
-  let processed = false;
-
-  await tar.t(
-    {
-      file: archivePath,
-      onentry: (entry) => {
-        if (!processed) {
-          processed = true;
-          entry.on("data", (c) => {
-            data.push(c);
-          });
-        }
-      },
-    },
-    [filePath],
-  );
-
-  if (data.length > 0) {
-    return Buffer.concat(data).toString(encoding);
-  } else {
-    return undefined;
+  for await (const entry of entries(createReadStream(archivePath))) {
+    if (entry.path === filePath) {
+      return Buffer.from(await entry.bytes()).toString(encoding);
+    }
   }
+  return undefined;
 }
 
 /**

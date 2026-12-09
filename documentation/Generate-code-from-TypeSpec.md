@@ -51,7 +51,7 @@ Install dependencies to use code-gen-pipeline,
 npm --prefix eng/common/tsp-client ci
 $packageManager = node -p "require('./package.json').packageManager"
 $npmRegistry = npm config get registry
-npm install -g $packageManager --registry=$npmRegistry
+npm install -g --allow-scripts=pnpm $packageManager --registry=$npmRegistry
 pnpm install --frozen-lockfile
 pnpm turbo build --filter=@azure-tools/js-sdk-release-tools... --token 1
 ```
@@ -59,7 +59,6 @@ pnpm turbo build --filter=@azure-tools/js-sdk-release-tools... --token 1
 Create a local json file named generatedInput.json with content similar to that shown below
 ```
   {
-    "dryRun": false,
     "specFolder": <your-local-spec-repo-path>,
     "headSha": <commit-id-you-want-to-generate-from>,
     "repoHttpsUrl": "https://github.com/Azure/azure-rest-api-specs",

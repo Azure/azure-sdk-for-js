@@ -38,7 +38,7 @@ export function _listBySubscriptionSend(
     "/subscriptions/{subscriptionId}/providers/Microsoft.NetApp/externalClusters{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-15-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-15-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -79,7 +79,7 @@ export function listBySubscription(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-15-preview",
+      apiVersion: context.apiVersion ?? "2026-09-15-preview",
     },
   );
 }
@@ -94,7 +94,7 @@ export function _listByResourceGroupSend(
     {
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-15-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-15-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -136,7 +136,7 @@ export function listByResourceGroup(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-15-preview",
+      apiVersion: context.apiVersion ?? "2026-09-15-preview",
     },
   );
 }
@@ -153,7 +153,7 @@ export function _$deleteSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       externalClusterName: externalClusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-15-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-15-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -189,7 +189,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, externalClusterName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-15-preview",
+    apiVersion: context.apiVersion ?? "2026-09-15-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -206,7 +206,7 @@ export function _updateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       externalClusterName: externalClusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-15-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-15-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -248,7 +248,7 @@ export function update(
     getInitialResponse: () =>
       _updateSend(context, resourceGroupName, externalClusterName, properties, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-15-preview",
+    apiVersion: context.apiVersion ?? "2026-09-15-preview",
   }) as PollerLike<OperationState<ExternalCluster>, ExternalCluster>;
 }
 
@@ -265,7 +265,7 @@ export function _createOrUpdateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       externalClusterName: externalClusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-15-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-15-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -309,7 +309,7 @@ export function createOrUpdate(
     getInitialResponse: () =>
       _createOrUpdateSend(context, resourceGroupName, externalClusterName, resource, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-08-15-preview",
+    apiVersion: context.apiVersion ?? "2026-09-15-preview",
   }) as PollerLike<OperationState<ExternalCluster>, ExternalCluster>;
 }
 
@@ -325,7 +325,7 @@ export function _getSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       externalClusterName: externalClusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-15-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-15-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
