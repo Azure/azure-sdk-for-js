@@ -73,6 +73,7 @@ Managed mode keeps the current branch and prepares the same logical commits, but
 - The PR body links the upstream commit: `https://github.com/Azure/azure-rest-api-specs/commit/<sha>`.
 - The verification checklist (build, format, test TypeScript/lint, build:samples) reports the checks that actually ran.
 - If `temp/customization-worklist.md` exists (the script warns when it does), the PR body contains the judgement-call table from `apply-post-emitter-edits` Step 0a: one row per worklist entry with its disposition (adopt, keep, port, combine, apply, or drop) and a one-line reason, with **needs review** flagged where the call was uncertain. In manual mode the script's generated body does not include it; add it with `gh pr edit`.
+- If `temp/customization-signals.md` lists any signals, the PR body contains the signal dispositions from `author-customizations` Step 5 (already handled, written, not needed, or needs review). Add them the same way in manual mode.
 
 ## Safety rails
 

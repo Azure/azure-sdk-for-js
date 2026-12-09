@@ -24,7 +24,7 @@ description: "Regenerate the @azure/ai-projects client from the latest TypeSpec 
 - `git` on PATH.
 - `npm` on PATH.
 - The pinned `@azure-tools/typespec-client-generator-cli` (provides `tsp-client`) must be installed from its separate npm project. From the repository root, run `npm --prefix eng/common/tsp-client ci` if it is not already installed. The generation script invokes it with `npm --prefix ... exec`, so it does not need to be on `PATH`.
-- The TypeSpec sources for the target commit. Locally, Step 1 and `tsp-client sync` in Step 3 clone the public `Azure/azure-rest-api-specs` repository. The Copilot cloud agent must not clone or fetch other repositories. Before a cloud session starts, the repository's Copilot setup steps run [scripts/stage-spec-input.ps1](./scripts/stage-spec-input.ps1), which writes the sources, the commit descriptions, and `input.json` to `ai-projects-regen-input/` next to the repository root. In the cloud agent, use that staged input as Step 1 and Step 3 describe, and never clone.
+- The TypeSpec sources for the target commit. Locally, Step 1 and `tsp-client sync` in Step 3 clone the public `Azure/azure-rest-api-specs` repository. The Copilot cloud agent must not clone or fetch other repositories. Before a cloud session starts, the repository's Copilot setup steps run [scripts/stage-spec-input.ps1](./scripts/stage-spec-input.ps1), which writes the sources, the commit descriptions, the TypeSpec diff, and `input.json` to `ai-projects-regen-input/` next to the repository root. In the cloud agent, use that staged input as Step 1 and Step 3 describe, and never clone.
 - **Clean working tree under `sdk/ai/ai-projects/`.** `dev-tool customization apply` does a 3-way merge against the committed `generated/` baseline; running it on a tree with uncommitted changes from a prior failed regen produces silently-incorrect output (e.g. new model types from upstream do not get propagated into `src/`). Verify with `git status -- sdk/ai/ai-projects/` and revert any leftover changes before proceeding. After a package build, run `scripts/assert-clean-tree.ps1` from `sdk/ai/ai-projects/` instead: it restores tracked browser and react-native API diff reports under `review/`, removes only untracked copies, and fails on anything else. Keep the tracked reports when publishing regenerated API changes.
 
 ## Procedure
@@ -71,6 +71,19 @@ Copy-Item (Join-Path $specInput 'typespec-commit-descriptions.md') $commitDescri
 ```
 
 If the staged input is missing or does not match, stop and report it. Do not clone the spec repository instead.
+
+### Step 1a: List the customization signals
+
+Before emitting, list the upstream changes that have needed hand-written customization in this package before. The detector reads TypeSpec only and writes `temp/customization-signals.md`:
+
+```powershell
+$detect = './.github/skills/author-customizations/scripts/detect-customization-signals.mjs'
+node $detect --spec-repo $specRepo --from $currentCommit --to $targetCommit
+# In the Copilot cloud agent:
+node $detect --diff (Join-Path $specInput 'typespec.diff') --spec-dir (Join-Path $specInput 'spec')
+```
+
+If the worklist has a **TypeSpec inputs** section, the client imports a directory that `tsp-location.saved.yaml` does not list, and emission cannot compile. Follow Step 2 of the [`author-customizations`](../author-customizations/SKILL.md) skill before continuing. Every other signal is input for `apply-post-emitter-edits`. The worklist is an aid, not a gate: if the detector fails, or the staged input has no `typespec.diff`, note that for the pull request and continue.
 
 ### Step 2: Apply the target commit
 
@@ -124,17 +137,18 @@ The script wraps Step 2's edits in a `try/finally` when invoked normally, but if
 - `tsp-location.saved.yaml` exists, `tsp-location.yaml` does not.
 - The `commit:` line in `tsp-location.saved.yaml` matches the resolved hash.
 - `temp/typespec-commit-descriptions.md` exists and contains the upstream commit descriptions for `$currentCommit..$targetCommit`.
+- `temp/customization-signals.md` exists, or you noted why the detector could not write it.
 - `git status` shows changes under `generated/` and/or `src/` from the regen.
 - If the script printed `RECOVERY MODE`, `temp/customization-worklist.md` exists and lists every change whose customized code was kept. Carry it into the hand-off.
 - Review the commit descriptions against the emitted diff before and after post-emitter merging; any SDK behavior, API shape, samples, or tests added during follow-up work should trace back to those upstream descriptions or be called out as an intentional local workaround.
 
 ## Hand-off
 
-Once this skill completes, hand off to the `apply-post-emitter-edits` skill to merge the emitted output into `src/`. Include `temp/typespec-commit-descriptions.md` in that hand-off so the post-merge SDK diff can be checked against the upstream TypeSpec commit descriptions, and `temp/customization-worklist.md` when it exists so every kept change gets a disposition.
+Once this skill completes, hand off to the `apply-post-emitter-edits` skill to merge the emitted output into `src/`. Include `temp/typespec-commit-descriptions.md` in that hand-off so the post-merge SDK diff can be checked against the upstream TypeSpec commit descriptions, `temp/customization-signals.md` so every signal gets a disposition, and `temp/customization-worklist.md` when it exists so every kept change gets a disposition.
 
 ## Notes
 
-- This skill never commits. It only edits `tsp-location.saved.yaml`, writes `temp/typespec-commit-descriptions.md`, and runs the emitter.
+- This skill never commits. It only edits `tsp-location.saved.yaml`, writes `temp/typespec-commit-descriptions.md` and `temp/customization-signals.md`, and runs the emitter.
 - The branch default is `feature/foundry-release`. Override only when explicitly asked.
 - The emitter writes directly into `generated/` and `src/`. Leave those changes in the working tree (do **not** stash, revert, or stage them) so `apply-post-emitter-edits` can inspect them via `git diff`.
 - After editing `scripts/generate-client.ps1`, run `node --test .github/skills/regenerate-from-typespec/scripts/generate-client.test.mjs`. It stubs the emitter, `npm`, `npx`, and `node` to check the strict customization steps and the recovery fallback.
