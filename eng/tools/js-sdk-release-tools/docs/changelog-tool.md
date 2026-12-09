@@ -13,8 +13,11 @@ In order to compute this changelog, we do the following steps:
 
 For management-plane packages (`sdk-type: mgmt`), the generated release entry
 includes the service API versions from `metadata.json` at the start of its
-Features Added section when they differ from the previous stable release. The
-tool requires a nonempty `apiVersions` service-to-version map, or a legacy
+Features Added section when they differ from the previous stable release. Baseline
+metadata is read from the release tag's resolved commit. Missing local
+tags are fetched from the upstream Azure SDK repository, supporting shallow or
+tagless checkouts without creating local tags.
+The tool requires a nonempty `apiVersions` service-to-version map, or a legacy
 `apiVersion` with `crossLanguageDefinitions.CrossLanguagePackageId`; missing
 or invalid metadata causes changelog generation to fail. Version-only updates
 and data-plane packages are unaffected.

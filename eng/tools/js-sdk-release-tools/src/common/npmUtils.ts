@@ -152,13 +152,7 @@ export function checkGitTagExists(tag: string): boolean {
   return result.code === 0 && result.stdout.trim().length > 0;
 }
 
-export function tryCreateLastestStableNpmViewFromGithub(NpmViewParameters: NpmViewParameters) {
-  const { file, version, packageFolderPath, packageName, sdkRootPath, npmPackagePath } =
-    NpmViewParameters;
-  let sdkFilePath = "";
-  const targetFilePath =
-    file === "CHANGELOG.md" ? path.join(npmPackagePath, file) : getApiReviewPath(npmPackagePath);
-  const tag = `${packageName}_${version}`;
+export function readReleaseFiles(sdkRootPath: string, tag: string, filePaths: string[]): string[] {
   const tagRef = `refs/tags/${tag}`;
   const upstreamRepository = "https://github.com/Azure/azure-sdk-for-js.git";
   const runGit = (args: string[]) =>
@@ -166,33 +160,45 @@ export function tryCreateLastestStableNpmViewFromGithub(NpmViewParameters: NpmVi
       encoding: "utf8",
       maxBuffer: 20 * 1024 * 1024,
     });
+  const readFiles = (ref: string): string[] => {
+    const commit = runGit(["rev-parse", "--verify", `${ref}^{commit}`]);
+    if (commit.status !== 0) {
+      return filePaths.map(() => "");
+    }
+    return filePaths.map((filePath) => {
+      const result = runGit(["show", `${commit.stdout.trim()}:${filePath}`]);
+      return result.status === 0 ? result.stdout : "";
+    });
+  };
+  const localContents = readFiles(tagRef);
+  if (localContents.some((content) => content.trim())) {
+    return localContents;
+  }
+  const fetchResult = runGit(["fetch", "--no-tags", upstreamRepository, tagRef]);
+  if (fetchResult.status !== 0) {
+    logger.warn(
+      `Failed to fetch release tag ${tag} from ${upstreamRepository}: ${fetchResult.error?.message ?? fetchResult.stderr}`,
+    );
+    return localContents;
+  }
+  return readFiles("FETCH_HEAD");
+}
+
+export function tryCreateLastestStableNpmViewFromGithub(NpmViewParameters: NpmViewParameters) {
+  const { file, version, packageFolderPath, packageName, sdkRootPath, npmPackagePath } =
+    NpmViewParameters;
+  let sdkFilePath = "";
+  const targetFilePath =
+    file === "CHANGELOG.md" ? path.join(npmPackagePath, file) : getApiReviewPath(npmPackagePath);
+  const tag = `${packageName}_${version}`;
   const defaultContent = "```ts\n```";
   logger.info(`Start to get and clone ${npmPackagePath} from latest ${packageName} release tag.`);
 
   try {
-    const readReleaseFiles = (filePaths: string[]): string[] => {
-      const readFiles = (ref: string) =>
-        filePaths.map((filePath) => {
-          const result = runGit(["show", `${ref}:${filePath}`]);
-          return result.status === 0 ? result.stdout : "";
-        });
-      const localContents = readFiles(tagRef);
-      if (localContents.some((content) => content.trim())) {
-        return localContents;
-      }
-      const fetchResult = runGit(["fetch", "--no-tags", upstreamRepository, tagRef]);
-      if (fetchResult.status !== 0) {
-        logger.warn(
-          `Failed to fetch release tag ${tag} from ${upstreamRepository}: ${fetchResult.error?.message ?? fetchResult.stderr}`,
-        );
-        return localContents;
-      }
-      return readFiles("FETCH_HEAD");
-    };
     if (file === "CHANGELOG.md") {
       sdkFilePath = relative(sdkRootPath, path.join(packageFolderPath, file)).replace(/\\/g, "/");
       // For CHANGELOG.md, use sdkFilePath directly
-      const [changelogContent] = readReleaseFiles([sdkFilePath]);
+      const [changelogContent] = readReleaseFiles(sdkRootPath, tag, [sdkFilePath]);
       if (!changelogContent.trim()) {
         logger.warn(
           `Warning: CHANGELOG.md content is empty for tag ${tag} at path ${sdkFilePath}.`,
@@ -208,7 +214,7 @@ export function tryCreateLastestStableNpmViewFromGithub(NpmViewParameters: NpmVi
       const nodeApiFilePath = `${sdkFilePath}-node.api.md`;
       const standardApiFilePath = `${sdkFilePath}.api.md`;
 
-      const [nodeApiExecResult, standardApiExecResult] = readReleaseFiles([
+      const [nodeApiExecResult, standardApiExecResult] = readReleaseFiles(sdkRootPath, tag, [
         nodeApiFilePath,
         standardApiFilePath,
       ]);

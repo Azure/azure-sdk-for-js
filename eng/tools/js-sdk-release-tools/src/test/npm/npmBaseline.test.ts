@@ -5,6 +5,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { pathToFileURL } from "url";
 import { logger } from "../../utils/logger.js";
+import { getMetadataApiVersionsIfChanged } from "../../utils/version.js";
 import {
   NpmViewParameters,
   tryCreateLastestStableNpmViewFromGithub,
@@ -107,6 +108,91 @@ describe("release tag baseline retrieval", () => {
 
     expect(readFileSync(targetPath(), "utf8")).toBe(baseline);
     expect(git(sdkRootPath, "rev-parse", `refs/tags/${tag}`)).toBe(originalTag);
+  });
+
+  test.each([false, true])(
+    "reads metadata after API baseline retrieval without a local tag (annotated: %s)",
+    (annotated) => {
+      prepareCheckout(
+        {
+          "review/arm-test.api.md": baseline,
+          "metadata.json": JSON.stringify({ apiVersions: { Test: "2026-01-01" } }),
+        },
+        annotated,
+      );
+      git(sdkRootPath, "remote", "remove", "origin");
+      tryCreateLastestStableNpmViewFromGithub(parameters);
+      expect(readFileSync(targetPath(), "utf8")).toBe(baseline);
+      expect(git(sdkRootPath, "tag", "--list")).toBe("");
+
+      expect(
+        getMetadataApiVersionsIfChanged(
+          parameters.packageFolderPath,
+          packageName,
+          "1.0.0",
+          new Map([["Test", "2026-01-01"]]),
+        ),
+      ).toBeUndefined();
+      const currentVersions = new Map([["Test", "2026-02-01"]]);
+      expect(
+        getMetadataApiVersionsIfChanged(
+          parameters.packageFolderPath,
+          packageName,
+          "1.0.0",
+          currentVersions,
+        ),
+      ).toEqual(currentVersions);
+      expect(git(sdkRootPath, "tag", "--list")).toBe("");
+    },
+  );
+
+  test("fails metadata retrieval when fetching fails instead of using stale FETCH_HEAD", () => {
+    prepareCheckout({
+      "metadata.json": JSON.stringify({ apiVersions: { Test: "2026-01-01" } }),
+    });
+    git(sdkRootPath, "fetch", "--no-tags", "origin", `refs/tags/${tag}`);
+    git(tempPath, "--git-dir", remotePath, "tag", "--delete", tag);
+
+    expect(() =>
+      getMetadataApiVersionsIfChanged(
+        parameters.packageFolderPath,
+        packageName,
+        "1.0.0",
+        new Map([["Test", "2026-02-01"]]),
+      ),
+    ).toThrow(
+      `Failed to read API versions from sdk/test/arm-test/metadata.json at release tag ${tag}`,
+    );
+  });
+
+  test("reads metadata from an existing local tag without fetching", () => {
+    prepareCheckout({
+      "metadata.json": JSON.stringify({ apiVersions: { Test: "2026-01-01" } }),
+    });
+    git(sdkRootPath, "fetch", "--no-tags", "origin", `refs/tags/${tag}:refs/tags/${tag}`);
+    git(tempPath, "--git-dir", remotePath, "tag", "--delete", tag);
+    expect(
+      getMetadataApiVersionsIfChanged(
+        parameters.packageFolderPath,
+        packageName,
+        "1.0.0",
+        new Map([["Test", "2026-01-01"]]),
+      ),
+    ).toBeUndefined();
+  });
+
+  test("fails when the resolved release commit has no metadata", () => {
+    prepareCheckout({ "review/arm-test.api.md": baseline });
+    expect(() =>
+      getMetadataApiVersionsIfChanged(
+        parameters.packageFolderPath,
+        packageName,
+        "1.0.0",
+        new Map([["Test", "2026-02-01"]]),
+      ),
+    ).toThrow(
+      `Failed to read API versions from sdk/test/arm-test/metadata.json at release tag ${tag}`,
+    );
   });
 
   test("retrieves the release tag from upstream when origin is a sync repository without tags", () => {

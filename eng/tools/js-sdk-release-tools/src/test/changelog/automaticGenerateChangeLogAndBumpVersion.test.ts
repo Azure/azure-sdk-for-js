@@ -4,6 +4,9 @@ import fs from "fs";
 import { mkdir, writeFile, rm } from "fs/promises";
 
 const realMkdirSync = fs.mkdirSync;
+const readReleaseFiles = () => [
+  JSON.stringify({ apiVersions: { TestService: "2023-04-01-preview" } }),
+];
 
 describe("generateChangelogAndBumpVersion beta version test", () => {
   let tempTestDir: string;
@@ -190,6 +193,7 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
         "dist-tags": { latest: "1.0.0-beta.1" },
       }),
       tryCreateLastestStableNpmViewFromGithub: vi.fn(),
+      readReleaseFiles,
     }));
     vi.doMock("../../changelog/v2/ChangelogGenerator.js", () => ({
       ChangelogGenerator: vi.fn().mockImplementation(function () {
@@ -266,6 +270,7 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithRecentBeta),
+      readReleaseFiles,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 
@@ -362,6 +367,7 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithRecentNext),
+      readReleaseFiles,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 
@@ -459,6 +465,7 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithOnlyBeta),
+      readReleaseFiles,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 
@@ -552,6 +559,7 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithStable),
+      readReleaseFiles,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 
