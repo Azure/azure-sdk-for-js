@@ -62,7 +62,67 @@ export default azsdkEslint.config([
 
 - `azsdkEslint.configs.recommended` - Recommended rules for Azure SDK packages
 - `azsdkEslint.configs.recommendedTypeChecked` - Recommended rules with type-checked linting enabled
+- `azsdkEslint.configs.recommendedStrict` - Opt-in stricter rules to catch hard-to-maintain code patterns. Includes `eslint-plugin-sonarjs` recommended rules plus structural caps (cognitive-complexity, max-lines-per-function, etc.) and additional code-smell rules.
+- `azsdkEslint.configs.recommendedStrictTypeChecked` - Same as `recommendedStrict` plus type-checked rules (requires TypeScript project configuration).
 - `azsdkEslint.configs.internal` - Configuration for internal/utility packages
+
+### Opt-in Strict Preset
+
+The `recommendedStrict` and `recommendedStrictTypeChecked` presets layer additional maintainability and code-smell rules on top of `recommended`. They are intended for new packages or as part of an incremental cleanup effort. **These presets are intentionally noisy on existing code** — treat findings as a backlog rather than blocking CI until you've triaged them.
+
+> **Scope:** the strict delta only applies to JavaScript and TypeScript source files — including their JSX/TSX variants — under any `src/` directory (`**/src/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}`). Non-source files, tests, samples, perf/stress harnesses, and build scripts intentionally bend many of these rules (long test functions, parameter mutation in mocks, deep sample scenarios), so the strict preset deliberately leaves them alone and only the underlying `recommended` rules apply there.
+>
+> **Type-aware rules are TypeScript-only.** This plugin only configures `parserOptions.projectService` for TypeScript extensions, so `recommendedStrictTypeChecked` restricts its type-aware rules to `**/src/**/*.{ts,cts,mts,tsx}` and additionally disables the inherited type-checked rules for `.js`/`.cjs`/`.mjs`/`.jsx`. JavaScript sources still get the full set of non-type-aware strict rules. Linting JavaScript with type information would require opting into typed JavaScript separately (`allowJs` plus a TSConfig that includes those files), which this preset does not do.
+
+#### Usage
+
+```js
+// eslint.config.mjs
+import azsdkEslint from "@azure/eslint-plugin-azure-sdk";
+
+export default [...azsdkEslint.configs.recommendedStrictTypeChecked];
+```
+
+Note that spreading a preset directly gives you **only** that preset — unlike `config()` / `configStrict()`, it does not add the global ignores for `**/test/snippets.spec.ts` and `**/test/stress`. Add them yourself if you want the same behavior:
+
+```js
+// eslint.config.mjs
+import azsdkEslint from "@azure/eslint-plugin-azure-sdk";
+
+export default [
+  ...azsdkEslint.configs.recommendedStrictTypeChecked,
+  { ignores: ["**/test/snippets.spec.ts", "**/test/stress"] },
+];
+```
+
+The `configStrict()` convenience helper mirrors `config()` — it adds those global ignores on top of the preset and accepts extra config objects — but it is based on the **non-type-checked** `recommendedStrict` preset. It is therefore _not_ equivalent to the examples above: `configStrict()` omits every type-aware rule (`@typescript-eslint/no-deprecated`, `no-unnecessary-condition`, `switch-exhaustiveness-check`, `only-throw-error`, `return-await`, `prefer-readonly`, `consistent-return`, …). Use it when you don't want (or can't enable) type-aware linting:
+
+```js
+// eslint.config.mjs
+import azsdkEslint from "@azure/eslint-plugin-azure-sdk";
+
+export default azsdkEslint.configStrict();
+```
+
+There is no type-checked equivalent of `configStrict()` — to get both the type-aware rules and the global ignores, use the second example above.
+
+#### SonarJS dependency
+
+`eslint-plugin-sonarjs` is an implementation dependency of this plugin and is installed
+transitively. Consumers do not need to install it separately, including when they opt into a
+strict preset.
+
+#### Rule categories added by the strict preset
+
+- **Structural caps** — `max-lines-per-function`, `max-classes-per-file`, `@typescript-eslint/max-params`, `sonarjs/cognitive-complexity`
+- **Anti "clever one-liner"** — `no-nested-ternary`, `no-unneeded-ternary`, `no-implicit-coercion`, `no-lonely-if`, `no-else-return`
+- **Mutation / scoping** — `no-param-reassign` (kept at `warn`, tightened to flag property mutation), `@typescript-eslint/prefer-readonly` (type-checked)
+- **Switch / control flow** — `curly: all`, `default-case`, `default-case-last`, `@typescript-eslint/consistent-return`, `@typescript-eslint/switch-exhaustiveness-check` (type-checked)
+- **Imports** — `no-duplicate-imports` (configured with `allowSeparateTypeImports` so distinct value and type imports remain valid), `@typescript-eslint/consistent-type-imports` (promoted to error), `@typescript-eslint/no-import-type-side-effects`, `@typescript-eslint/no-deprecated` (type-checked)
+- **Errors thrown / caught** — `no-empty` (no allowEmptyCatch), `@typescript-eslint/only-throw-error`, `@typescript-eslint/use-unknown-in-catch-callback-variable`, `@typescript-eslint/prefer-promise-reject-errors` (type-checked)
+- **Async safety** — `no-await-in-loop` (warn), `no-promise-executor-return`, `require-atomic-updates`, `@typescript-eslint/return-await` (type-checked)
+- **Dead / redundant code** — `no-useless-rename`, `no-useless-return`, `no-useless-concat`, `@typescript-eslint/no-unnecessary-condition`, `@typescript-eslint/no-unnecessary-type-arguments`, `@typescript-eslint/no-unnecessary-template-expression` (type-checked)
+- **sonarjs code-smell rules** — Full `sonarjs/recommended` config with select high-noise rules silenced (`no-duplicate-string`, `no-commented-code`, `todo-tag`, `assertions-in-tests`)
 
 ### Custom Entry Point
 

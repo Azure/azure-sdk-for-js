@@ -10,6 +10,7 @@ import promise from "eslint-plugin-promise";
 
 import eslintCustomized from "./eslint-customized.js";
 import azureSdkCustomized from "./azure-sdk-customized.js";
+import { recommendedStrictDelta } from "./recommended-strict.js";
 
 // Type assertion helper to work around type incompatibilities between
 // typescript-eslint's FlatConfig types and ESLint core's defineConfig types
@@ -61,6 +62,25 @@ function recommended(plugin: FlatConfig.Plugin, options: { typeChecked: boolean 
 export default (plugin: FlatConfig.Plugin) => ({
   recommended: recommended(plugin, { typeChecked: false }),
   recommendedTypeChecked: recommended(plugin, { typeChecked: true }),
+  recommendedStrict: [
+    ...recommended(plugin, { typeChecked: false }),
+    ...recommendedStrictDelta({ typeChecked: false }),
+  ],
+  recommendedStrictTypeChecked: [
+    ...recommended(plugin, { typeChecked: true }),
+    ...recommendedStrictDelta({ typeChecked: true }),
+    // The strict delta already limits its own type-aware rules to TypeScript,
+    // but the inherited `recommendedTypeChecked` preset (e.g. `await-thenable`,
+    // `no-floating-promises`) is not extension-scoped. Parser services are only
+    // configured for TypeScript (see `azure-sdk-customized.ts`), so leaving them
+    // on for `.js`/`.jsx` makes ESLint fail with "you have used a rule which
+    // requires type information". Turn them off for JavaScript.
+    bypassTypeCheck({
+      ...typescriptEslint.configs.disableTypeChecked,
+      name: "@azure/azure-sdk/recommended-strict-disable-type-checked-for-js",
+      files: ["**/*.{js,cjs,mjs,jsx}"],
+    }),
+  ],
   internal: defineConfig(
     {
       ignores: ["**/generated/**", "**/*.config.{js,cjs,mjs,ts,cts,mts}"],
