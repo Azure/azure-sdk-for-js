@@ -996,7 +996,7 @@
 /.github/CODEOWNERS                      @xirzec @jeremymeng @qiaozha @MaryGao @JialinHuang803 @Azure/azure-sdk-eng
 /.github/copilot-instructions.md         @praveenkuttappan
 /eng/scripts/docs/                       @XiaofeiCao @live1206
-/eng/scripts/docs/type2docfx.version.txt @danieljurek @Azure/azure-sdk-eng
+/eng/scripts/docs/type2docfx.version.txt @XiaofeiCao @live1206
 
 /eng/tools @Azure/azure-sdk-for-js-core
 
