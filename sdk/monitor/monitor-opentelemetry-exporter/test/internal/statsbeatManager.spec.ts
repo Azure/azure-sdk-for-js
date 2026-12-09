@@ -2,6 +2,9 @@
 // Licensed under the MIT License.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { azureVmDetector } from "@opentelemetry/resource-detector-azure";
+import type { StatsbeatResource } from "../../src/export/statsbeat/statsbeatMetrics.js";
+import type { StatsbeatOptions } from "../../src/export/statsbeat/types.js";
 
 const providerMocks = vi.hoisted(() => {
   const network = {
@@ -22,8 +25,12 @@ const providerMocks = vi.hoisted(() => {
   return {
     network,
     longInterval,
-    getNetworkInstance: vi.fn(() => network),
-    getLongIntervalInstance: vi.fn(() => longInterval),
+    getNetworkInstance: vi.fn<
+      (_options: StatsbeatOptions, _resource: Promise<StatsbeatResource>) => typeof network
+    >(() => network),
+    getLongIntervalInstance: vi.fn<
+      (_options: StatsbeatOptions, _resource: Promise<StatsbeatResource>) => typeof longInterval
+    >(() => longInterval),
   };
 });
 
@@ -69,11 +76,13 @@ describe("StatsbeatManager", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(azureVmDetector, "detect").mockReturnValue({ attributes: {} });
     (StatsbeatManager as any).instance = undefined;
   });
 
   afterEach(async () => {
     await StatsbeatManager.getInstance().shutdown();
+    vi.restoreAllMocks();
   });
 
   it("is process-global and initializes both providers once", () => {
@@ -85,6 +94,9 @@ describe("StatsbeatManager", () => {
 
     expect(providerMocks.getNetworkInstance).toHaveBeenCalledOnce();
     expect(providerMocks.getLongIntervalInstance).toHaveBeenCalledOnce();
+    const resource = providerMocks.getNetworkInstance.mock.calls[0][1];
+    expect(resource).toBeDefined();
+    expect(providerMocks.getLongIntervalInstance.mock.calls[0][1]).toBe(resource);
     expect(manager.networkStatsbeatMetrics).toBe(providerMocks.network);
     expect(manager.longIntervalStatsbeatMetrics).toBe(providerMocks.longInterval);
   });
@@ -167,7 +179,10 @@ describe("StatsbeatManager", () => {
     manager.initialize();
 
     expect(providerMocks.getNetworkInstance).toHaveBeenCalledTimes(2);
-    expect(providerMocks.getNetworkInstance).toHaveBeenLastCalledWith(options);
+    expect(providerMocks.getNetworkInstance).toHaveBeenLastCalledWith(options, expect.anything());
+    expect(providerMocks.getNetworkInstance.mock.calls[1][1]).not.toBe(
+      providerMocks.getNetworkInstance.mock.calls[0][1],
+    );
     expect(providerMocks.getLongIntervalInstance).toHaveBeenCalledTimes(2);
   });
 
@@ -303,14 +318,14 @@ describe("StatsbeatManager", () => {
     await manager.shutdown();
     manager.initialize();
 
-    expect(providerMocks.getNetworkInstance).toHaveBeenLastCalledWith({
-      ...options,
-      endpointUrl,
-    });
-    expect(providerMocks.getLongIntervalInstance).toHaveBeenLastCalledWith({
-      ...options,
-      endpointUrl,
-    });
+    expect(providerMocks.getNetworkInstance).toHaveBeenLastCalledWith(
+      { ...options, endpointUrl },
+      expect.anything(),
+    );
+    expect(providerMocks.getLongIntervalInstance).toHaveBeenLastCalledWith(
+      { ...options, endpointUrl },
+      expect.anything(),
+    );
   });
 
   it("keeps global Statsbeat active when an exporter shuts down", async () => {

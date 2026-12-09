@@ -175,7 +175,7 @@ resource web 'Microsoft.Web/sites@2022-09-01' = {
     httpsOnly: true
     keyVaultReferenceIdentity: 'SystemAssigned'
     siteConfig: {
-      linuxFxVersion: 'NODE|18-lts'
+      linuxFxVersion: 'NODE|22-lts'
       http20Enabled: true
       minTlsVersion: '1.2'
       appSettings: [
