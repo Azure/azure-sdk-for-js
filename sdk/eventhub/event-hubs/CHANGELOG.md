@@ -1,6 +1,6 @@
 # Release History
 
-## 6.0.5 (2026-12-22)
+## 6.0.5 (2026-12-09)
 
 ### Breaking Changes
 
