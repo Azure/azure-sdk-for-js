@@ -42,7 +42,7 @@ const resourceId = "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft
 const result = await client.queryResource(resourceId, ["UsedCapacity"], {
   timespan: { duration: "P1D" },
   aggregations: ["Average"],
-  granularity: "PT5M",
+  granularity: "PT1H",
 });
 ```
 
@@ -65,7 +65,7 @@ const response = await monitor.metrics.list(resourceId, {
   timespan: `${startTime.toISOString()}/${endTime.toISOString()}`,
   metricnames: "UsedCapacity",
   aggregation: "Average",
-  interval: "PT5M",
+  interval: "PT1H",
 });
 
 // response.value contains the metrics series
