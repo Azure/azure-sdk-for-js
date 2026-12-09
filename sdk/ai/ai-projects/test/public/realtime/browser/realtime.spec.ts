@@ -22,6 +22,7 @@ class MockBrowserWebSocket extends EventTarget {
   public static readonly CLOSING = 2;
   public static readonly CLOSED = 3;
   public static readonly instances: MockBrowserWebSocket[] = [];
+  public static closeOnOpen = false;
   public static suppressCloseEvent = false;
 
   public readonly url: string;
@@ -39,6 +40,10 @@ class MockBrowserWebSocket extends EventTarget {
       if (this.readyState === MockBrowserWebSocket.CONNECTING) {
         this.readyState = MockBrowserWebSocket.OPEN;
         this.dispatchEvent(new Event("open"));
+        if (MockBrowserWebSocket.closeOnOpen) {
+          this.readyState = MockBrowserWebSocket.CLOSED;
+          this.dispatchEvent(new CloseEvent("close", { code: 1000, wasClean: true }));
+        }
       }
     });
   }
@@ -69,6 +74,7 @@ class MockBrowserWebSocket extends EventTarget {
 describe("AIProjectClient browser realtime", () => {
   beforeEach(() => {
     MockBrowserWebSocket.instances.length = 0;
+    MockBrowserWebSocket.closeOnOpen = false;
     MockBrowserWebSocket.suppressCloseEvent = false;
     vi.stubGlobal("WebSocket", MockBrowserWebSocket);
   });
@@ -327,6 +333,14 @@ describe("AIProjectClient browser realtime", () => {
       expect((await iterator.next()).done).toBe(true);
     },
   );
+
+  it("rejects connect if the browser socket closes before startup completes", async () => {
+    MockBrowserWebSocket.closeOnOpen = true;
+
+    await expect(
+      createClient().voiceAgents.realtime.connect("browser-agent"),
+    ).rejects.toMatchObject({ code: "connectionClosed", closeCode: 1000 });
+  });
 
   it("finishes closing when the browser socket does not emit close", async () => {
     vi.useFakeTimers();

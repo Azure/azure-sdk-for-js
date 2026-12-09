@@ -342,6 +342,7 @@ class VoiceAgentConnectionImpl implements VoiceAgentConnection {
   private currentState: VoiceAgentConnectionState = KnownVoiceAgentConnectionState.Disconnected;
   private iteratorStarted = false;
   private finished = false;
+  private transportClosing?: Promise<void>;
 
   public constructor(
     private readonly url: string,
@@ -423,9 +424,6 @@ class VoiceAgentConnectionImpl implements VoiceAgentConnection {
           this.connectOptions.connectionTimeoutInMs ?? this.clientOptions.connectionTimeoutInMs,
         abortSignal: this.connectOptions.abortSignal,
       });
-      this.tracing?.opened();
-      this.setState(KnownVoiceAgentConnectionState.Connected);
-      logger.info("Connected to voice agent", { agentName: this.agentName });
     } catch (error) {
       const cancelled = this.connectOptions.abortSignal?.aborted === true;
       const connectionError = new VoiceAgentConnectionError(
@@ -438,6 +436,21 @@ class VoiceAgentConnectionImpl implements VoiceAgentConnection {
       this.finish(1006, connectionError.message, false, connectionError);
       throw connectionError;
     }
+
+    if (this.finished) {
+      const { code, error } = await this.closed;
+      throw (
+        error ??
+        new VoiceAgentConnectionError(
+          "Voice-agent connection closed during startup.",
+          "connectionClosed",
+          { closeCode: code },
+        )
+      );
+    }
+    this.tracing?.opened();
+    this.setState(KnownVoiceAgentConnectionState.Connected);
+    logger.info("Connected to voice agent", { agentName: this.agentName });
   }
 
   public async sendEvent(
@@ -578,7 +591,7 @@ class VoiceAgentConnectionImpl implements VoiceAgentConnection {
     }
     this.setState(KnownVoiceAgentConnectionState.Closing);
     try {
-      await this.transport.close(code, reason);
+      await this.closeTransport(code, reason);
     } finally {
       this.finish(code, reason, false);
     }
@@ -682,21 +695,15 @@ class VoiceAgentConnectionImpl implements VoiceAgentConnection {
     this.setState(KnownVoiceAgentConnectionState.Disconnected);
     this.resolveClose({ code, reason, wasClean, error });
     logger.info("Voice-agent connection closed", { code, reason, wasClean });
-    // Ensure the socket never outlives the connection, even on paths that never closed it
-    // themselves. Not awaited: finish() is synchronous because its callers are.
-    void this.closeTransportQuietly(code, reason);
+    void this.closeTransport(code, reason).catch((closeError: unknown) => {
+      logger.warning("Failed to close the voice-agent transport", { error: closeError });
+    });
   }
 
-  /**
-   * Closes the transport, logging rather than rejecting: this is best-effort cleanup running after
-   * the connection has already settled. A no-op if the transport is already closed.
-   */
-  private async closeTransportQuietly(code: number, reason: string): Promise<void> {
-    try {
-      await this.transport.close(code, reason);
-    } catch (error) {
-      logger.warning("Failed to close the voice-agent transport", { error });
-    }
+  private closeTransport(code: number, reason: string): Promise<void> {
+    // Cache the promise before invoking a transport that can report closure synchronously.
+    this.transportClosing ??= Promise.resolve().then(() => this.transport.close(code, reason));
+    return this.transportClosing;
   }
 
   private setState(state: VoiceAgentConnectionState): void {

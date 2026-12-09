@@ -1319,6 +1319,38 @@ describe("AIProjectClient realtime", () => {
     assert.equal((await closeConnection.closed).wasClean, false);
   });
 
+  it.each([1000, 1011])(
+    "rejects connect when the transport closes during startup with code %i",
+    async (closeCode) => {
+      const factory = new MockWebSocketFactory();
+      vi.spyOn(factory.transport, "connect").mockImplementationOnce(async () => {
+        factory.transport.handlers?.onClose(closeCode, "closed during startup", true);
+      });
+      const onConnectionStateChange = vi.fn();
+
+      await expect(
+        createClient(factory).voiceAgents.realtime.connect("support-agent", {
+          onConnectionStateChange,
+        }),
+      ).rejects.toMatchObject({ code: "connectionClosed", closeCode });
+      expect(onConnectionStateChange.mock.calls).toEqual([
+        ["connecting", "disconnected"],
+        ["disconnected", "connecting"],
+      ]);
+    },
+  );
+
+  it("closes a custom transport only once when it reports closure synchronously", async () => {
+    const factory = new MockWebSocketFactory();
+    const closeTransport = vi.spyOn(factory.transport, "close");
+    const connection = await createClient(factory).voiceAgents.realtime.connect("support-agent");
+
+    await Promise.all([connection.close(), connection.dispose()]);
+
+    expect(closeTransport).toHaveBeenCalledOnce();
+    await expect(connection.closed).resolves.toMatchObject({ code: 1000, wasClean: true });
+  });
+
   it("honors a pre-cancelled connection attempt", async () => {
     const controller = new AbortController();
     controller.abort();

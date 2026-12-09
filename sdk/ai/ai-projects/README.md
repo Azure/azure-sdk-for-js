@@ -314,6 +314,8 @@ Read events with one `for await` loop. Leaving the loop closes the connection.
 Unknown event types arrive as `type: "unknown"` without disconnecting the session;
 their original type is in `eventType`. Validate `rawEvent` before using its fields.
 Malformed events throw `VoiceAgentProtocolError`. Handle service `error` events as shown above.
+If the WebSocket closes during startup, `connect()` rejects. After a successful connection,
+await `connection.closed` to inspect the close outcome.
 
 To keep conversations, set `store: true` on the agent or on `connect()`, then use
 `project.voiceAgents.conversations` to read Realtime conversations. Connecting to a disabled agent
