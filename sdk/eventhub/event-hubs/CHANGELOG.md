@@ -1,14 +1,18 @@
 # Release History
 
-## 6.0.5 (Unreleased)
+## 6.0.5 (2026-12-22)
 
 ### Features Added
 
 ### Breaking Changes
 
+- Raised the minimum supported Node.js version to 22. [#38887](https://github.com/Azure/azure-sdk-for-js/pull/38887)
+
 ### Bugs Fixed
 
 ### Other Changes
+
+- Errors thrown by the SDK now preserve the original error as the `cause` property. [#39580](https://github.com/Azure/azure-sdk-for-js/pull/39580)
 
 ## 6.0.4 (2026-04-22)
 
