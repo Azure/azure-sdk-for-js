@@ -85,4 +85,3 @@ Flag patterns indicating spec problems:
 ## Issue Types
 **🔴 Tool Issue:** Generation bug → fix + report to [typespec-azure](https://github.com/Azure/typespec-azure/issues)
 **🔴 Design Issue:** API problem → `@clientName`/`@override` in spec repo
-Do NOT post optional suggestions or minor nits.
