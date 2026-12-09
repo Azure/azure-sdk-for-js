@@ -23,7 +23,7 @@ async function updateMutableRuntimeBindingNetworkConfiguration(): Promise<void> 
         networkProfile: {
           subnetResourceId:
             "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/workload-vnet/subnets/execution",
-          egressMode: "CustomerManaged",
+          egressMode: "ServiceManaged",
         },
       },
     },

@@ -13,11 +13,13 @@
 
 ### Bugs Fixed
 
+- File diagnostics now reject unsafe Unix paths and preserve console diagnostics if file output fails. [#41056](https://github.com/Azure/azure-sdk-for-js/pull/41056)
 - Fixed under-counting of logs when `enableTraceBasedSamplingForLogs` is enabled. Retained logs use their span's sampling percentage, or the configured fixed percentage if the span doesn't supply one. With parent-based sampling, the root percentage only applies to traces sampled locally. Rate-limited sampling never falls back to a fixed percentage. Logs emitted outside a span still count as one item each. [#40803](https://github.com/Azure/azure-sdk-for-js/issues/40803)
 - The ESM loader now uses synchronous OpenTelemetry hooks when supported, avoiding the `DEP0205` startup warning on Node.js 26. Older Node.js and hook versions retain the existing registration path. [#40631](https://github.com/Azure/azure-sdk-for-js/issues/40631)
 
 ### Other Changes
 
+- Use `@azure/opentelemetry-instrumentation-azure-sdk` 2.0.0-beta.1 for OpenTelemetry SDK 3 tracing. [#40577](https://github.com/Azure/azure-sdk-for-js/pull/40577)
 - Updated to exporter version 1.0.0-beta.48 and compatible bundled instrumentations, Azure resource detector, and Winston transport. [#40752](https://github.com/Azure/azure-sdk-for-js/pull/40752)
 - Preserved `OTEL_BSP_*` and `OTEL_BLRP_*` batch processor configuration with the new SDK APIs. [#40752](https://github.com/Azure/azure-sdk-for-js/pull/40752)
 

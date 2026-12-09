@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import { ExportResultCode } from "@opentelemetry/core";
+import { azureVmDetector } from "@opentelemetry/resource-detector-azure";
 import { failedBreezeResponse, successfulBreezeResponse } from "../utils/breezeTestUtils.js";
 import {
   DEFAULT_BREEZE_ENDPOINT,
@@ -19,6 +20,7 @@ import {
 } from "../../src/export/statsbeat/types.js";
 import { LongIntervalStatsbeatMetrics } from "../../src/export/statsbeat/longIntervalStatsbeatMetrics.js";
 import { StatsbeatManager } from "../../src/export/statsbeat/statsbeatManager.js";
+import { detectStatsbeatResource } from "../../src/export/statsbeat/statsbeatMetrics.js";
 import { ConfigurationManager } from "../../src/_configuration/configurationManager.js";
 import { getInstance as getContext } from "../../src/platform/nodejs/context/context.js";
 import { AzureMonitorTraceExporter } from "../../src/export/trace.js";
@@ -82,7 +84,6 @@ describe("#AzureMonitorStatsbeatExporter", () => {
       it("should wait 15 seconds from startup to export long interval statsbeat", async () => {
         const longIntervalStatsbeat = LongIntervalStatsbeatMetrics.getInstance(options);
         const mockExport = vi.spyOn(longIntervalStatsbeat["longIntervalAzureExporter"], "export");
-        longIntervalStatsbeat["initialize"]();
         expect(mockExport).not.toHaveBeenCalled();
         setTimeout(async () => {
           expect(mockExport).toHaveBeenCalled();
@@ -265,7 +266,7 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         assert.strictEqual(statsbeat["getShortHost"]("https://www.test.com"), "test");
       });
 
-      it("should add correct network properties to the custom metric", () => {
+      it("should add correct network properties to the custom metric", async () => {
         (NetworkStatsbeatMetrics as any).instance = null;
         const statsbeat = NetworkStatsbeatMetrics.getInstance(options);
         // Clear any existing state
@@ -281,13 +282,13 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         assert.strictEqual(statsbeat["attach"], "Manual");
         assert.strictEqual(statsbeat["cikey"], "1aa11111-bbbb-1ccc-8ddd-eeeeffff3333");
         assert.strictEqual(statsbeat["language"], "node");
-        assert.strictEqual(statsbeat["resourceProvider"], "unknown");
+        await vi.waitFor(() => expect(statsbeat["commonProperties"]?.rp).toBe("unknown"));
         assert.strictEqual(
           statsbeat["endpointUrl"],
           "https://westeurope-5.in.applicationinsights.azure.com",
         );
         assert.strictEqual(statsbeat["networkProperties"].endpoint, NETWORK_STATSBEAT_ENDPOINT);
-        assert.isDefined(statsbeat["os"]);
+        assert.isDefined(statsbeat["commonProperties"]?.os);
         assert.isDefined(statsbeat["runtimeVersion"]);
         assert.isDefined(statsbeat["version"]);
       });
@@ -328,7 +329,7 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         (NetworkStatsbeatMetrics as any).instance = null;
         const statsbeat = NetworkStatsbeatMetrics.getInstance(options);
         try {
-          assert.strictEqual(statsbeat["commonProperties"]["rp"], "appsvc");
+          await vi.waitFor(() => expect(statsbeat["commonProperties"]?.rp).toBe("appsvc"));
         } finally {
           process.env = originalEnv;
           // Reset singleton again for clean state
@@ -337,14 +338,16 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         }
       });
 
-      it("should add correct long interval properties to the custom metric", () => {
+      it("should add correct long interval properties to the custom metric", async () => {
         const longIntervalStatsbeatMetrics = LongIntervalStatsbeatMetrics.getInstance(options);
         assert.isDefined(longIntervalStatsbeatMetrics);
         // Represents the bitwise OR of NONE and AADHANDLING features
         assert.strictEqual(longIntervalStatsbeatMetrics["feature"], 3);
         // Represents the bitwise OR of MONGODB and REDIS instrumentations
         assert.strictEqual(longIntervalStatsbeatMetrics["instrumentation"], 10);
-        assert.strictEqual(longIntervalStatsbeatMetrics["attachProperties"].rpId, "");
+        await vi.waitFor(() =>
+          expect(longIntervalStatsbeatMetrics["attachProperties"]?.rpId).toBe(""),
+        );
       });
 
       it("should turn off statsbeat after max failures", async () => {
@@ -383,19 +386,9 @@ describe("#AzureMonitorStatsbeatExporter", () => {
     });
 
     describe("Resource provider function", () => {
-      let statsbeat: NetworkStatsbeatMetrics;
-
-      beforeEach(() => {
-        statsbeat = NetworkStatsbeatMetrics.getInstance(options);
-      });
-
-      afterEach(async () => {
-        await statsbeat.shutdown();
-      });
-
       it("it should determine if the rp is unknown", async () => {
-        await statsbeat["getResourceProvider"]();
-        assert.strictEqual(statsbeat["resourceProvider"], "unknown");
+        const resource = await detectStatsbeatResource();
+        assert.strictEqual(resource.resourceProvider, "unknown");
       });
 
       it("it should determine if the rp is an app service", async () => {
@@ -404,10 +397,10 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         newEnv["WEBSITE_HOME_STAMPNAME"] = "testhome";
         const originalEnv = process.env;
         process.env = newEnv;
-        await statsbeat["getResourceProvider"]();
+        const resource = await detectStatsbeatResource();
         process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "appsvc");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "Test Website/testhome");
+        assert.strictEqual(resource.resourceProvider, "appsvc");
+        assert.strictEqual(resource.resourceIdentifier, "Test Website/testhome");
       });
 
       it("should determine if the rp is an Azure Function", async () => {
@@ -416,24 +409,40 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         newEnv["WEBSITE_HOSTNAME"] = "testhost";
         const originalEnv = process.env;
         process.env = newEnv;
-        await statsbeat["getResourceProvider"]();
+        const resource = await detectStatsbeatResource();
         process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "functions");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "testhost");
+        assert.strictEqual(resource.resourceProvider, "functions");
+        assert.strictEqual(resource.resourceIdentifier, "testhost");
       });
 
-      it("should determine if the rp is an Azure VM", async () => {
-        const getAzureComputeStub = vi.spyOn(statsbeat, "getAzureComputeMetadata");
-        getAzureComputeStub.mockResolvedValue(true);
-
-        const newEnv = <{ [id: string]: string }>{};
+      it("uses a single VM lookup for network and attach metrics", async () => {
+        const detector = vi.spyOn(azureVmDetector, "detect").mockReturnValue({
+          attributes: {
+            "cloud.platform": Promise.resolve("azure.vm"),
+            "host.id": Promise.resolve("vm-123"),
+            "os.type": Promise.resolve("linux"),
+            "cloud.resource_id": Promise.resolve(
+              "/subscriptions/sub-123/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/my-vm",
+            ),
+          },
+        });
         const originalEnv = process.env;
-        process.env = newEnv;
-
-        await statsbeat["getResourceProvider"]();
-        process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "vm");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "undefined/undefined");
+        process.env = {};
+        const resource = detectStatsbeatResource();
+        const network = new NetworkStatsbeatMetrics(options, resource);
+        const attach = new LongIntervalStatsbeatMetrics(options, resource);
+        try {
+          await vi.waitFor(() => {
+            expect(network["commonProperties"]).toMatchObject({ rp: "vm", os: "linux" });
+            expect(attach["commonProperties"]).toMatchObject({ rp: "vm", os: "linux" });
+            expect(attach["attachProperties"]?.rpId).toBe("vm-123/sub-123");
+          });
+          expect(detector).toHaveBeenCalledOnce();
+        } finally {
+          detector.mockRestore();
+          process.env = originalEnv;
+          await Promise.all([network.shutdown(), attach.shutdown()]);
+        }
       });
 
       it("should determine if the rp is AKS with AKS_ARM_NAMESPACE_ID", async () => {
@@ -442,10 +451,10 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         const originalEnv = process.env;
         process.env = newEnv;
 
-        await statsbeat["getResourceProvider"]();
+        const resource = await detectStatsbeatResource();
         process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "aks");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "testaks");
+        assert.strictEqual(resource.resourceProvider, "aks");
+        assert.strictEqual(resource.resourceIdentifier, "testaks");
       });
 
       it("should determine if the rp is AKS with KUBERNETES_SERVICE_HOST", async () => {
@@ -454,10 +463,10 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         const originalEnv = process.env;
         process.env = newEnv;
 
-        await statsbeat["getResourceProvider"]();
+        const resource = await detectStatsbeatResource();
         process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "aks");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "10.0.0.1");
+        assert.strictEqual(resource.resourceProvider, "aks");
+        assert.strictEqual(resource.resourceIdentifier, "10.0.0.1");
       });
 
       it("should prioritize AKS_ARM_NAMESPACE_ID over KUBERNETES_SERVICE_HOST when both are present", async () => {
@@ -467,39 +476,30 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         const originalEnv = process.env;
         process.env = newEnv;
 
-        await statsbeat["getResourceProvider"]();
+        const resource = await detectStatsbeatResource();
         process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "aks");
-        assert.strictEqual(statsbeat["resourceIdentifier"], "testaks");
+        assert.strictEqual(resource.resourceProvider, "aks");
+        assert.strictEqual(resource.resourceIdentifier, "testaks");
       });
 
-      it("should override OS and VM info", async () => {
-        const getAzureComputeStub = vi.spyOn(statsbeat, "getAzureComputeMetadata");
-        getAzureComputeStub.mockResolvedValue(true);
-        statsbeat["vmInfo"]["osType"] = "test";
-
-        const newEnv = <{ [id: string]: string }>{};
+      it("leaves the VM identifier empty if IMDS omits the subscription", async () => {
+        const detector = vi.spyOn(azureVmDetector, "detect").mockReturnValue({
+          attributes: { "cloud.platform": "azure.vm", "host.id": "vm-123" },
+        });
         const originalEnv = process.env;
-        process.env = newEnv;
-
-        await statsbeat["getResourceProvider"]();
-        process.env = originalEnv;
-        assert.strictEqual(statsbeat["resourceProvider"], "vm");
-        assert.strictEqual(statsbeat["os"], "test");
+        process.env = {};
+        try {
+          const resource = await detectStatsbeatResource();
+          expect(resource.resourceProvider).toBe("vm");
+          expect(resource.resourceIdentifier).toBe("");
+        } finally {
+          detector.mockRestore();
+          process.env = originalEnv;
+        }
       });
     });
 
     describe("App Service and Azure Functions Detection", () => {
-      let statsbeat: NetworkStatsbeatMetrics;
-
-      beforeEach(() => {
-        statsbeat = NetworkStatsbeatMetrics.getInstance(options);
-      });
-
-      afterEach(async () => {
-        await statsbeat.shutdown();
-      });
-
       describe("isAppService() detection", () => {
         it("should detect App Service with WEBSITE_SITE_NAME but no FUNCTIONS_WORKER_RUNTIME", async () => {
           const newEnv = <{ [id: string]: string }>{};
@@ -508,11 +508,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "appsvc");
-          assert.strictEqual(statsbeat["resourceIdentifier"], "my-test-webapp");
+          assert.strictEqual(resource.resourceProvider, "appsvc");
+          assert.strictEqual(resource.resourceIdentifier, "my-test-webapp");
         });
 
         it("should include home stamp name in resource identifier when available", async () => {
@@ -522,11 +522,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "appsvc");
-          assert.strictEqual(statsbeat["resourceIdentifier"], "my-test-webapp/waws-prod-test-001");
+          assert.strictEqual(resource.resourceProvider, "appsvc");
+          assert.strictEqual(resource.resourceIdentifier, "my-test-webapp/waws-prod-test-001");
         });
 
         it("should not detect App Service when WEBSITE_SITE_NAME is missing", async () => {
@@ -536,10 +536,10 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "unknown");
+          assert.strictEqual(resource.resourceProvider, "unknown");
         });
       });
 
@@ -552,11 +552,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "functions");
-          assert.strictEqual(statsbeat["resourceIdentifier"], "my-function-app.azurewebsites.net");
+          assert.strictEqual(resource.resourceProvider, "functions");
+          assert.strictEqual(resource.resourceIdentifier, "my-function-app.azurewebsites.net");
         });
 
         it("should detect Azure Functions with different worker runtimes", async () => {
@@ -570,18 +570,14 @@ describe("#AzureMonitorStatsbeatExporter", () => {
             const originalEnv = process.env;
             process.env = newEnv;
 
-            // Create a new instance for each test to avoid state pollution
-            const testStatsbeat = NetworkStatsbeatMetrics.getInstance(options);
-            await testStatsbeat["getResourceProvider"]();
+            const resource = await detectStatsbeatResource();
 
             process.env = originalEnv;
-            assert.strictEqual(testStatsbeat["resourceProvider"], "functions");
+            assert.strictEqual(resource.resourceProvider, "functions");
             assert.strictEqual(
-              testStatsbeat["resourceIdentifier"],
+              resource.resourceIdentifier,
               `my-${runtime}-function.azurewebsites.net`,
             );
-
-            await testStatsbeat.shutdown();
           }
         });
 
@@ -593,11 +589,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
           // Should be detected as App Service instead
-          assert.strictEqual(statsbeat["resourceProvider"], "appsvc");
+          assert.strictEqual(resource.resourceProvider, "appsvc");
         });
 
         it("should handle missing WEBSITE_HOSTNAME gracefully", async () => {
@@ -610,19 +606,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           // Explicitly delete WEBSITE_HOSTNAME to ensure it's not set
           delete process.env.WEBSITE_HOSTNAME;
 
-          // Create a fresh instance to avoid any caching issues
-          const testOptions = {
-            instrumentationKey: "1bb22222-cccc-2ddd-9eee-ffffff4444",
-            endpointUrl: "https://westeurope-5.in.applicationinsights.azure.com",
-          };
-          const testStatsbeat = NetworkStatsbeatMetrics.getInstance(testOptions);
-          await testStatsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(testStatsbeat["resourceProvider"], "functions");
-          assert.strictEqual(testStatsbeat["resourceIdentifier"], "");
-
-          await testStatsbeat.shutdown();
+          assert.strictEqual(resource.resourceProvider, "functions");
+          assert.strictEqual(resource.resourceIdentifier, "");
         });
       });
 
@@ -635,12 +623,12 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "aks");
+          assert.strictEqual(resource.resourceProvider, "aks");
           assert.strictEqual(
-            statsbeat["resourceIdentifier"],
+            resource.resourceIdentifier,
             "/subscriptions/test/resourceGroups/test/providers/Microsoft.ContainerService/managedClusters/test-aks",
           );
         });
@@ -652,11 +640,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "aks");
-          assert.strictEqual(statsbeat["resourceIdentifier"], "10.0.0.1");
+          assert.strictEqual(resource.resourceProvider, "aks");
+          assert.strictEqual(resource.resourceIdentifier, "10.0.0.1");
         });
 
         it("should prioritize AKS detection with KUBERNETES_SERVICE_HOST over Functions", async () => {
@@ -668,11 +656,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "aks");
-          assert.strictEqual(statsbeat["resourceIdentifier"], "10.0.0.1");
+          assert.strictEqual(resource.resourceProvider, "aks");
+          assert.strictEqual(resource.resourceIdentifier, "10.0.0.1");
         });
 
         it("should prioritize Functions detection over App Service when both conditions are met", async () => {
@@ -684,12 +672,12 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
           // Should be detected as Functions, not App Service
-          assert.strictEqual(statsbeat["resourceProvider"], "functions");
-          assert.strictEqual(statsbeat["resourceIdentifier"], "my-function-app.azurewebsites.net");
+          assert.strictEqual(resource.resourceProvider, "functions");
+          assert.strictEqual(resource.resourceIdentifier, "my-function-app.azurewebsites.net");
         });
 
         it("should handle empty environment variables gracefully", async () => {
@@ -699,10 +687,10 @@ describe("#AzureMonitorStatsbeatExporter", () => {
           const originalEnv = process.env;
           process.env = newEnv;
 
-          await statsbeat["getResourceProvider"]();
+          const resource = await detectStatsbeatResource();
 
           process.env = originalEnv;
-          assert.strictEqual(statsbeat["resourceProvider"], "unknown");
+          assert.strictEqual(resource.resourceProvider, "unknown");
         });
       });
     });
