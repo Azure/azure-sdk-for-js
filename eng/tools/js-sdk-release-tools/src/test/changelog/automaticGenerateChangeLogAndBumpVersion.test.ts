@@ -171,6 +171,37 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     vi.resetModules();
   });
 
+  test.each([
+    ["version-only", false, undefined, "Failed to read API versions from"],
+    ["version-only", false, "{", "Failed to read API versions from"],
+    ["report-only", true, undefined, "Failed to read API versions from"],
+    ["report-only", true, "{}", "Missing or invalid service API versions in"],
+  ])(
+    "%s rejects missing or invalid management metadata",
+    async (_mode, reportOnly, metadata, message) => {
+      await writeFile(
+        path.join(packageDir, "package.json"),
+        JSON.stringify({ name: "@azure/arm-testservice", "sdk-type": "mgmt" }),
+      );
+      if (metadata !== undefined) {
+        await writeFile(path.join(packageDir, "metadata.json"), metadata);
+      }
+
+      vi.resetModules();
+      const { generateChangelogAndBumpVersion, UpdateMode } =
+        await import("../../common/changelog/automaticGenerateChangeLogAndBumpVersion.js");
+      await expect(
+        generateChangelogAndBumpVersion(
+          "arm-testservice",
+          { apiVersion: undefined, sdkReleaseType: undefined },
+          reportOnly ? UpdateMode.ChangelogOnly : UpdateMode.VersionOnly,
+          undefined,
+          reportOnly,
+        ),
+      ).rejects.toThrow(`${message} ${path.join(packageDir, "metadata.json")}`);
+    },
+  );
+
   test("compares APIs for a repeat provisioning release instead of migrating track1", async () => {
     packageDir = path.join(tempTestDir, "provisioning-testservice");
     await mkdir(path.join(packageDir, "review"), { recursive: true });

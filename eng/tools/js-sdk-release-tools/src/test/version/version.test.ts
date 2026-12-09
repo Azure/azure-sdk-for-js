@@ -1,4 +1,8 @@
 import { describe, expect, test } from "vitest";
+import { spawnSync } from "child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import path from "path";
 import { generateTestNpmView } from "../utils/utils.js";
 import {
   getLatestStableVersion,
@@ -7,6 +11,49 @@ import {
   shouldTreatAsFirstRelease,
 } from "../../utils/version.js";
 import { tryGetNpmView } from "../../common/npmUtils.js";
+
+describe("version update CLI metadata errors", () => {
+  test.each([
+    [undefined, "Failed to read API versions from"],
+    ["{}", "Missing or invalid service API versions in"],
+  ])("exits with a diagnostic when metadata is %s", (metadata, expectedError) => {
+    const root = mkdtempSync(path.join(tmpdir(), "release-tool-version-"));
+    try {
+      const packageDir = path.join(root, "arm-test");
+      mkdirSync(path.join(packageDir, "src", "models"), { recursive: true });
+      writeFileSync(path.join(root, ".npmrc"), "registry=https://registry.npmjs.org/\n");
+      writeFileSync(
+        path.join(packageDir, "package.json"),
+        JSON.stringify({ name: "@azure/arm-test", version: "1.0.0", "sdk-type": "mgmt" }),
+      );
+      writeFileSync(path.join(packageDir, "src", "models", "parameters.ts"), "export const x = 1;");
+      if (metadata !== undefined) {
+        writeFileSync(path.join(packageDir, "metadata.json"), metadata);
+      }
+
+      const packageRoot = path.resolve(__dirname, "../../..");
+      const result = spawnSync(
+        process.execPath,
+        [
+          "--import",
+          "tsx",
+          path.join(packageRoot, "src", "updateBumpVersionCli.ts"),
+          "--sdkRepoPath",
+          root,
+          "--packagePath",
+          packageDir,
+        ],
+        { cwd: packageRoot, encoding: "utf8", env: { ...process.env, NODE_ENV: "production" } },
+      );
+      expect(result.error).toBeUndefined();
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(expectedError);
+      expect(result.stderr).toContain(path.join(packageDir, "metadata.json"));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
 
 interface TestCase {
   latestVersion?: string;

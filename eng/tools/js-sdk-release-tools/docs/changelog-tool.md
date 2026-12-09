@@ -19,8 +19,8 @@ tags are fetched from the upstream Azure SDK repository, supporting shallow or
 tagless checkouts without creating local tags.
 The tool requires a nonempty `apiVersions` service-to-version map, or a legacy
 `apiVersion` with `crossLanguageDefinitions.CrossLanguagePackageId`; missing
-or invalid metadata causes changelog generation to fail. Version-only updates
-and data-plane packages are unaffected.
+or invalid metadata causes management-plane changelog generation, version-only
+updates, and report-only operations to fail. Data-plane packages are skipped.
 
 ## Convert the TypeScript Block in api.md to AST And Extract Useful information from the AST
 

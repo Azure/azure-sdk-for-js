@@ -53,4 +53,7 @@ updateBumpVersionCli(
   options["releaseType"],
   options.version,
   options["releaseDate"],
-);
+).catch((error: unknown) => {
+  console.error(`Failed to update package version:`, error);
+  process.exitCode = 1;
+});
