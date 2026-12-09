@@ -42,6 +42,24 @@ function createClient(...responses: unknown[]): {
 }
 
 describe("Skills requests", () => {
+  it("omits the removed allowed_tools field from inline skill content", async () => {
+    const { client, requests } = createClient({});
+    const inlineContent = {
+      description: "Test skill",
+      instructions: "Test instructions",
+      metadata: { category: "test" },
+      allowed_tools: ["legacy-tool"],
+    };
+
+    await client.skills.create("skill", { inlineContent });
+
+    expect(JSON.parse(requests[0].body as string).inline_content).toEqual({
+      description: "Test skill",
+      instructions: "Test instructions",
+      metadata: { category: "test" },
+    });
+  });
+
   it("uses v1 routes without preview headers for all skill operations", async () => {
     const response = {
       id: "skill-id",
