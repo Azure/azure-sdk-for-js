@@ -637,12 +637,6 @@
 # ServiceLabel: %Machine Learning %Service Attention
 # ServiceOwners:          @azureml-github
 
-# ServiceLabel: %Machine Learning Compute %Service Attention
-# ServiceOwners:          @azureml-github
-
-# ServiceLabel: %Machine Learning Experimentation %Service Attention
-# ServiceOwners:          @aashishb
-
 # ServiceLabel: %ManagedServices %Service Attention
 # ServiceOwners:          @Lighthouse-Azure
 
