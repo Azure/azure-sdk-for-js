@@ -925,7 +925,6 @@
 /common/tools/warp/ @Azure/azure-sdk-for-js-core
 
 /tsconfig*.json @Azure/azure-sdk-eng @Azure/azure-sdk-for-js-core
-/sdk/*/*/tsconfig*.json @Azure/azure-sdk-for-js-core
 
 # Managment tsconfig.json
 /sdk/*/arm-*/tsconfig*.json @qiaozha @MaryGao @JialinHuang803 @Azure/azure-sdk-for-js-core
@@ -938,11 +937,6 @@
 
 # PRLabel: %Mgmt
 /**/ci.mgmt.yml   @qiaozha @MaryGao @JialinHuang803 @Azure/azure-arm-sdk-reviewers
-
-
-# Make sure to not check in anymore test-resources.json files
-# and review bicep scripts for any exposed secrets
-/sdk/**/*.bicep @Azure/azure-sdk-for-js-core
 
 #########################
 # Eng Sys and CODEOWNERS
