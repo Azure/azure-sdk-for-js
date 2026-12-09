@@ -8,6 +8,8 @@
 
 ### Bugs Fixed
 
+- Fixed `BlobCheckpointStore.claimOwnership` to surface storage errors such as `412 LeaseIdMissing` instead of silently treating every `412` response as a lost ownership race. Only `412 ConditionNotMet` (etag conflict) is treated as a competing claim.
+
 ### Other Changes
 
 ## 2.0.0 (2025-04-08)
