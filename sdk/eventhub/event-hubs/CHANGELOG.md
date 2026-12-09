@@ -2,13 +2,9 @@
 
 ## 6.0.5 (2026-12-22)
 
-### Features Added
-
 ### Breaking Changes
 
 - Raised the minimum supported Node.js version to 22. [#38887](https://github.com/Azure/azure-sdk-for-js/pull/38887)
-
-### Bugs Fixed
 
 ### Other Changes
 
