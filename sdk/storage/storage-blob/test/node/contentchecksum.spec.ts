@@ -945,10 +945,18 @@ describe("BlobClient.download with CRC64 validation of data that doesn't match i
     return encoded;
   }
 
+  /** `encoded` in two chunks: all but its last 16 bytes, then those two 8-byte checksums on a later turn. */
+  async function* withChecksumsLater(encoded: Buffer): AsyncGenerator<Buffer> {
+    yield encoded.subarray(0, encoded.length - 16);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    yield encoded.subarray(encoded.length - 16);
+  }
+
   /** A client whose downloads return `encoded` as the structured body of `contentLength` bytes. */
   function clientReturning(
     encoded: Buffer,
     contentLength: number,
+    checksumsLater = false,
   ): { client: BlobClient; downloads: { count: number } } {
     const client = new BlobClient(
       "https://myaccount.blob.core.windows.net/container/blob",
@@ -966,7 +974,11 @@ describe("BlobClient.download with CRC64 validation of data that doesn't match i
         } as FullOperationResponse;
         return addStorageCompatResponse(
           rawResponse,
-          { readableStreamBody: Readable.from([encoded]) },
+          {
+            readableStreamBody: Readable.from(
+              checksumsLater ? withChecksumsLater(encoded) : [encoded],
+            ),
+          },
           {
             contentLength: encoded.length,
             etag: "etag-1",
@@ -995,5 +1007,15 @@ describe("BlobClient.download with CRC64 validation of data that doesn't match i
       "Segment check sum mismatch",
     );
     assert.equal(downloads.count, 1);
+  });
+
+  it("downloadToBuffer fails when the checksums arrive after the data", async () => {
+    const content = Buffer.alloc(1024, 1);
+    const encoded = await encodeWithFlippedByte(content, 100);
+    const { client } = clientReturning(encoded, content.length, true);
+
+    await expect(
+      client.downloadToBuffer(0, content.length, { contentChecksumAlgorithm: "StorageCrc64" }),
+    ).rejects.toThrow("Segment check sum mismatch");
   });
 });

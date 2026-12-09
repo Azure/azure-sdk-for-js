@@ -10,7 +10,7 @@
 
 ### Bugs Fixed
 
-- If a download that validates content with CRC64 gets data that does not match its checksum, the download fails with an error and is not resumed.
+- If a download that validates content with CRC64 gets data that does not match its checksum, the download fails with an error and is not resumed. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
 
 ### Other Changes
 

@@ -13,7 +13,8 @@
 ### Other Changes
 
 - Removed the dependency on `@azure/core-http-compat`. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
-- If data does not match its CRC64 checksum, `structuredMessageDecodingStream` fails with an error named `StorageCrc64ValidationError`.
+- If data does not match its CRC64 checksum, `structuredMessageDecodingStream` fails with an error named `StorageCrc64ValidationError`. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
+- `structuredMessageDecodingStream` holds the last segment's data, whatever `highWaterMark` is, until the segment's and the message's CRC64 checksums match. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
 
 ## 12.6.0-beta.1 (2026-11-11)
 
