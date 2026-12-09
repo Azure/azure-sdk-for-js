@@ -18169,8 +18169,6 @@ export interface SkillInlineContent {
   compatibility?: string;
   /** Arbitrary key-value metadata for additional properties. */
   metadata?: Record<string, string>;
-  /** List of pre-approved tools the skill may use. Experimental. */
-  allowed_tools?: string[];
 }
 
 export function skillInlineContentSerializer(item: SkillInlineContent): any {
@@ -18180,11 +18178,6 @@ export function skillInlineContentSerializer(item: SkillInlineContent): any {
     license: item["license"],
     compatibility: item["compatibility"],
     metadata: item["metadata"],
-    allowed_tools: !item["allowed_tools"]
-      ? item["allowed_tools"]
-      : item["allowed_tools"].map((p: any) => {
-          return p;
-        }),
   };
 }
 
@@ -26439,7 +26432,6 @@ export type FoundryFeaturesOptInKeys =
   | "Insights=V1Preview"
   | "MemoryStores=V1Preview"
   | "Routines=V2Preview"
-  | "Skills=V1Preview"
   | "DataGenerationJobs=V1Preview"
   | "Models=V1Preview"
   | "ModelRouterControls=V1Preview"
