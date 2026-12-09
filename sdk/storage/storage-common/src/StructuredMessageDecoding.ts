@@ -16,6 +16,16 @@ enum SMRegion {
   SegmentContent,
 }
 
+/**
+ * An error for data that failed its CRC64 check. Its bytes have already been passed on, so the
+ * download streams of the storage packages fail on this name instead of ending or resuming.
+ */
+function crc64ValidationError(message: string): Error {
+  const error = new Error(message);
+  error.name = "StorageCrc64ValidationError";
+  return error;
+}
+
 export class StructuredMessageDecoding {
   private pushData: (data: any) => any;
   private segmentsCount: number;
@@ -209,7 +219,9 @@ export class StructuredMessageDecoding {
     if (this.segmentFooterOffset === FOOTER_LENGTH) {
       const crc64Result = this.segmentCrc64.final(new Uint8Array([]), 0);
       if (!this.checkCrc64CheckSum(crc64Result, this.segmentFooterBuffer)) {
-        throw new Error(`Segment check sum mismatch, segmentNumber: ${this.segmentNumber}`);
+        throw crc64ValidationError(
+          `Segment check sum mismatch, segmentNumber: ${this.segmentNumber}`,
+        );
       }
 
       ++this.segmentNumber;
@@ -245,7 +257,7 @@ export class StructuredMessageDecoding {
     if (this.messageFooterOffset === FOOTER_LENGTH) {
       const crc64Result = this.messageCrc64.final(new Uint8Array([]), 0);
       if (!this.checkCrc64CheckSum(crc64Result, this.messageFooterBuffer)) {
-        throw new Error("Check sum mismatch");
+        throw crc64ValidationError("Check sum mismatch");
       }
       this.pushData(null);
     }
@@ -270,7 +282,7 @@ export class StructuredMessageDecoding {
 
   private checkCrc64CheckSum(first: Uint8Array, second: Uint8Array): boolean {
     if (first.length !== 8 || second.length !== 8) {
-      throw new Error("CRC64 buffer error, something wrong with crc64 calculator");
+      throw crc64ValidationError("CRC64 buffer error, something wrong with crc64 calculator");
     }
 
     for (let index = 0; index < 8; ++index) {

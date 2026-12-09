@@ -10,6 +10,8 @@
 
 ### Bugs Fixed
 
+- If a download that validates content with CRC64 gets data that does not match its checksum, the download fails with an error and is not resumed.
+
 ### Other Changes
 
 - Replaced the dependency on `@azure/core-http-compat` with the `@azure/storage-common/compatibility` subpath export. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)

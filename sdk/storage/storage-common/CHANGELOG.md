@@ -13,6 +13,7 @@
 ### Other Changes
 
 - Removed the dependency on `@azure/core-http-compat`. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+- If data does not match its CRC64 checksum, `structuredMessageDecodingStream` fails with an error named `StorageCrc64ValidationError`.
 
 ## 12.6.0-beta.1 (2026-11-11)
 
