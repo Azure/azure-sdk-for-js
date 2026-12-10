@@ -11,8 +11,3 @@ export const AzNamespace = "az.namespace";
  * @internal
  */
 export const MicrosoftEventHub = "Microsoft.EventHub";
-/**
- * Azure SDK message bus destination.
- * @internal
- */
-export const MessageBusDestination = "message_bus.destination";

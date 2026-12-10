@@ -1,6 +1,8 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { ATTR_SERVER_ADDRESS } from "@opentelemetry/semantic-conventions";
+
 import type { Attributes, HrTime, SpanContext, SpanOptions } from "@opentelemetry/api";
 import { SpanKind, ROOT_CONTEXT } from "@opentelemetry/api";
 import { timeInputToHrTime } from "@opentelemetry/core";
@@ -9,11 +11,7 @@ import {
   ENQUEUED_TIME,
   TIME_SINCE_ENQUEUED,
 } from "../../src/utils/constants/applicationinsights.js";
-import {
-  AzNamespace,
-  MessageBusDestination,
-  MicrosoftEventHub,
-} from "../../src/utils/constants/span/azAttributes.js";
+import { AzNamespace, MicrosoftEventHub } from "../../src/utils/constants/span/azAttributes.js";
 import { parseEventHubSpan } from "../../src/utils/eventhub.js";
 import type {
   RemoteDependencyData,
@@ -30,9 +28,25 @@ describe("#parseEventHubSpan(...)", () => {
   const destination = "test123";
   const attributes: Attributes = {
     [AzNamespace]: MicrosoftEventHub,
-    ["peer.address"]: peerAddress,
-    [MessageBusDestination]: destination,
+    [ATTR_SERVER_ADDRESS]: peerAddress,
+    "messaging.destination.name": destination,
   };
+
+  it("does not use legacy host and destination attributes", () => {
+    const span = tracer.startSpan("publish", {
+      kind: SpanKind.PRODUCER,
+      attributes: {
+        [AzNamespace]: MicrosoftEventHub,
+        "net.peer.name": peerAddress,
+        "peer.address": peerAddress,
+        "message_bus.destination": destination,
+      },
+    });
+    span.end();
+    const data = {} as RemoteDependencyData;
+    parseEventHubSpan(spanToReadableSpan(span), data);
+    assert.strictEqual(data.target, "unknown/unknown");
+  });
 
   it("should correctly parse SpanKind.CLIENT", () => {
     const envelope = { data: { baseData: {} } } as Envelope;

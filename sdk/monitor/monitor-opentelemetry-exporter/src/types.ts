@@ -10,6 +10,7 @@ import {
   ATTR_EXCEPTION_TYPE,
   ATTR_HTTP_REQUEST_METHOD,
   ATTR_HTTP_RESPONSE_STATUS_CODE,
+  ATTR_HTTP_ROUTE,
   ATTR_NETWORK_LOCAL_ADDRESS,
   ATTR_NETWORK_LOCAL_PORT,
   ATTR_NETWORK_PEER_ADDRESS,
@@ -17,6 +18,8 @@ import {
   ATTR_NETWORK_PROTOCOL_NAME,
   ATTR_NETWORK_PROTOCOL_VERSION,
   ATTR_NETWORK_TRANSPORT,
+  ATTR_RPC_STATUS_CODE,
+  ATTR_RPC_SYSTEM_NAME,
   ATTR_SERVER_ADDRESS,
   ATTR_SERVER_PORT,
   ATTR_URL_FULL,
@@ -24,34 +27,6 @@ import {
   ATTR_URL_QUERY,
   ATTR_URL_SCHEME,
   ATTR_USER_AGENT_ORIGINAL,
-  SEMATTRS_DB_NAME,
-  SEMATTRS_DB_OPERATION,
-  SEMATTRS_DB_STATEMENT,
-  SEMATTRS_DB_SYSTEM,
-  SEMATTRS_ENDUSER_ID,
-  SEMATTRS_EXCEPTION_MESSAGE,
-  SEMATTRS_EXCEPTION_STACKTRACE,
-  SEMATTRS_EXCEPTION_TYPE,
-  SEMATTRS_HTTP_CLIENT_IP,
-  SEMATTRS_HTTP_FLAVOR,
-  SEMATTRS_HTTP_HOST,
-  SEMATTRS_HTTP_METHOD,
-  SEMATTRS_HTTP_ROUTE,
-  SEMATTRS_HTTP_SCHEME,
-  SEMATTRS_HTTP_STATUS_CODE,
-  SEMATTRS_HTTP_TARGET,
-  SEMATTRS_HTTP_URL,
-  SEMATTRS_HTTP_USER_AGENT,
-  SEMATTRS_NET_HOST_IP,
-  SEMATTRS_NET_HOST_NAME,
-  SEMATTRS_NET_HOST_PORT,
-  SEMATTRS_NET_PEER_IP,
-  SEMATTRS_NET_PEER_NAME,
-  SEMATTRS_NET_PEER_PORT,
-  SEMATTRS_NET_TRANSPORT,
-  SEMATTRS_PEER_SERVICE,
-  SEMATTRS_RPC_GRPC_STATUS_CODE,
-  SEMATTRS_RPC_SYSTEM,
 } from "@opentelemetry/semantic-conventions";
 import type { ContextTagKeys } from "./generated/index.js";
 
@@ -162,57 +137,23 @@ export enum MaxPropertyLengths {
 }
 
 /**
- * Legacy HTTP semantic convention values
- * @internal
- */
-export const legacySemanticValues = [
-  SEMATTRS_NET_PEER_IP,
-  SEMATTRS_NET_PEER_NAME,
-  SEMATTRS_NET_HOST_IP,
-  SEMATTRS_PEER_SERVICE,
-  SEMATTRS_HTTP_USER_AGENT,
-  SEMATTRS_HTTP_METHOD,
-  SEMATTRS_HTTP_URL,
-  SEMATTRS_HTTP_STATUS_CODE,
-  SEMATTRS_HTTP_ROUTE,
-  SEMATTRS_HTTP_HOST,
-  SEMATTRS_DB_SYSTEM,
-  SEMATTRS_DB_STATEMENT,
-  SEMATTRS_DB_OPERATION,
-  SEMATTRS_DB_NAME,
-  SEMATTRS_RPC_SYSTEM,
-  SEMATTRS_RPC_GRPC_STATUS_CODE,
-  SEMATTRS_EXCEPTION_TYPE,
-  SEMATTRS_EXCEPTION_MESSAGE,
-  SEMATTRS_EXCEPTION_STACKTRACE,
-  SEMATTRS_HTTP_SCHEME,
-  SEMATTRS_HTTP_TARGET,
-  SEMATTRS_HTTP_FLAVOR,
-  SEMATTRS_NET_TRANSPORT,
-  SEMATTRS_NET_HOST_NAME,
-  SEMATTRS_NET_HOST_PORT,
-  SEMATTRS_NET_PEER_PORT,
-  SEMATTRS_HTTP_CLIENT_IP,
-  SEMATTRS_ENDUSER_ID,
-  "http.status_text",
-];
-
-/**
  * Experimental OpenTelemetry semantic convention values
  * @internal
  */
 export enum experimentalOpenTelemetryValues {
   SYNTHETIC_TYPE = "user_agent.synthetic.type",
-  ATTR_ENDUSER_PSEUDO_ID = "enduser.pseudo.id",
-  ATTR_ENDUSER_ID = "enduser.id",
+  ATTR_USER_HASH = "user.hash",
+  ATTR_USER_ID = "user.id",
+  ATTR_SERVER_SERVICE_NAME = "server.service.name",
+  ATTR_MESSAGING_DESTINATION_NAME = "messaging.destination.name",
   ATTR_SESSION_ID = "session.id",
 }
 
 /**
- * HTTP semantic convention values
+ * Attributes not copied into custom dimensions.
  * @internal
  */
-export const httpSemanticValues = [
+export const excludedSemanticAttributes = new Set<string>([
   ATTR_CLIENT_ADDRESS,
   ATTR_CLIENT_PORT,
   ATTR_SERVER_ADDRESS,
@@ -232,14 +173,48 @@ export const httpSemanticValues = [
   ATTR_USER_AGENT_ORIGINAL,
   ATTR_HTTP_REQUEST_METHOD,
   ATTR_HTTP_RESPONSE_STATUS_CODE,
+  ATTR_HTTP_ROUTE,
+  ATTR_RPC_SYSTEM_NAME,
+  ATTR_RPC_STATUS_CODE,
   ATTR_EXCEPTION_TYPE,
   ATTR_EXCEPTION_MESSAGE,
   ATTR_EXCEPTION_STACKTRACE,
-  experimentalOpenTelemetryValues.ATTR_ENDUSER_ID,
-  experimentalOpenTelemetryValues.ATTR_ENDUSER_PSEUDO_ID,
+  experimentalOpenTelemetryValues.ATTR_USER_ID,
+  experimentalOpenTelemetryValues.ATTR_USER_HASH,
+  experimentalOpenTelemetryValues.ATTR_SERVER_SERVICE_NAME,
   experimentalOpenTelemetryValues.ATTR_SESSION_ID,
   experimentalOpenTelemetryValues.SYNTHETIC_TYPE,
-];
+  // Removing legacy mappings must not start exporting old URLs, queries or user IDs as custom dimensions.
+  "db.name",
+  "db.operation",
+  "db.statement",
+  "db.system",
+  "enduser.id",
+  "enduser.pseudo.id",
+  "exception.escaped",
+  "http.client_ip",
+  "http.flavor",
+  "http.host",
+  "http.method",
+  "http.scheme",
+  "http.status_code",
+  "http.status_text",
+  "http.target",
+  "http.url",
+  "http.user_agent",
+  "net.host.ip",
+  "net.host.name",
+  "net.host.port",
+  "net.peer.ip",
+  "net.peer.name",
+  "net.peer.port",
+  "net.transport",
+  "peer.service",
+  "rpc.grpc.status_code",
+  "rpc.system",
+  "message_bus.destination",
+  "peer.address",
+]);
 
 /**
  * Internal Microsoft attributes

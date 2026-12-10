@@ -2,6 +2,10 @@
 
 ## 1.0.0-beta.49 (Unreleased)
 
+### Breaking Changes
+
+- Stopped mapping deprecated OpenTelemetry HTTP, network, database, RPC, and end-user attributes and legacy Event Hubs destination keys to Application Insights fields. Update span and log producers to use the [current attribute names](https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/monitor/monitor-opentelemetry-exporter/README.md#migrating-telemetry-attributes) before upgrading.
+
 ### Bugs Fixed
 
 - Fixed SDK Stats repeating the previous interval's counts and request duration when no new activity occurred. [#41065](https://github.com/Azure/azure-sdk-for-js/pull/41065)
