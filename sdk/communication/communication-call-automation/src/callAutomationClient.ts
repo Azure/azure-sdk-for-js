@@ -211,7 +211,8 @@ export class CallAutomationClient {
       };
       const callConnection = new CallConnection(
         callConnectionId,
-        this.callAutomationApiClient.endpoint,
+        //this.callAutomationApiClient.endpoint,
+        this.endpoint,
         this.credential,
         this.internalPipelineOptions,
       );
@@ -343,7 +344,8 @@ export class CallAutomationClient {
       };
       const callConnection = new CallConnection(
         callConnectionId,
-        this.callAutomationApiClient.endpoint,
+        //this.callAutomationApiClient.endpoint,
+        this.endpoint,
         this.credential,
         this.internalPipelineOptions,
       );
@@ -465,7 +467,8 @@ export class CallAutomationClient {
       };
       const callConnection = new CallConnection(
         callConnectionId,
-        this.callAutomationApiClient.endpoint,
+        //this.callAutomationApiClient.endpoint,
+        this.endpoint,
         this.credential,
         this.internalPipelineOptions,
       );

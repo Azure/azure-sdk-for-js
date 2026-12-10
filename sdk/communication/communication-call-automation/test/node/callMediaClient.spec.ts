@@ -2720,7 +2720,6 @@ describe("Call Media Client Live Tests", function () {
         transportUrl: transportUrl,
         transportType: "websocket",
         locale: "en-US",
-        locales: ["en-us", "en-au"],
         startTranscription: false,
         enableIntermediateResults: false,
       };
@@ -2806,7 +2805,6 @@ describe("Call Media Client Live Tests", function () {
                 transportUrl: transportUrl,
                 transportType: "websocket",
                 locale: "en-US",
-                locales: ["en-us", "en-au"],
                 startTranscription: false,
                 enableIntermediateResults: false,
             };
