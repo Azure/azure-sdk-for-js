@@ -5,6 +5,10 @@ import type { TokenCredential } from "@azure/core-auth";
 import type { HttpClient, PipelineRequest } from "@azure/core-rest-pipeline";
 import { createHttpHeaders } from "@azure/core-rest-pipeline";
 import { describe, expect, it } from "vitest";
+import type {
+  CreateSkillFromFilesBody,
+  SkillsListVersionsOptionalParams,
+} from "../../../src/index.js";
 import { AIProjectClient } from "../../../src/index.js";
 
 const endpoint = "https://example.com/api/projects/test-project";
@@ -81,11 +85,10 @@ describe("Skills requests", () => {
     await client.skills.downloadVersion("skill", "v1");
     await client.skills.download("skill");
     await client.skills.getVersion("skill", "v1");
-    await client.skills
-      .listVersions("skill", { limit: 3, after: "v0", order: "asc" })
-      .byPage()
-      .next();
-    await client.skills.createFromFiles("skill", { files: [] });
+    const listOptions: SkillsListVersionsOptionalParams = { limit: 3, after: "v0", order: "asc" };
+    await client.skills.listVersions("skill", listOptions).byPage().next();
+    const content: CreateSkillFromFilesBody = { files: [] };
+    await client.skills.createFromFiles("skill", content);
     await client.skills.create("skill", {
       inlineContent: { description: "Test", instructions: "Test instructions" },
     });

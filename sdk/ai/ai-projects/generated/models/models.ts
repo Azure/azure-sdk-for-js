@@ -18209,16 +18209,14 @@ export function skillVersionDeserializer(item: any): SkillVersion {
 }
 
 /** Multipart request body for creating a skill version from files. Accepts either a single zip file or multiple individual skill files (directory upload). For zip uploads, the server extracts and validates contents. For directory uploads, files are validated as-is. */
-export interface CreateSkillVersionFromFilesBody {
+export interface CreateSkillFromFilesBody {
   /** Skill files to upload. Upload a single zip file or multiple individual files with relative paths. */
   files: Array<FileContents | { contents: FileContents; contentType?: string; filename?: string }>;
   /** Whether to set this version as the default. Defaults to false. */
   default?: boolean;
 }
 
-export function createSkillVersionFromFilesBodySerializer(
-  item: CreateSkillVersionFromFilesBody,
-): any {
+export function createSkillFromFilesBodySerializer(item: CreateSkillFromFilesBody): any {
   return [
     ...item["files"].map((x: unknown) => createFilePartDescriptor("files", x)),
     ...(item["default"] === undefined ? [] : [{ name: "default", body: item["default"] }]),

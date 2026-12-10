@@ -2709,7 +2709,7 @@ export { CreateFromFilesOptionalParams as BetaSkillsCreateVersionFromFilesOption
 export { CreateFromFilesOptionalParams as SkillsCreateFromFilesOptionalParams }
 
 // @public
-export interface CreateSkillVersionFromFilesBody {
+export interface CreateSkillFromFilesBody {
     default?: boolean;
     files: Array<FileContents | {
         contents: FileContents;
@@ -4582,16 +4582,6 @@ export const KnownVoiceAgentConnectionState: {
     readonly Connected: "connected";
     readonly Closing: "closing";
 };
-
-// @public
-interface ListVersionsOptionalParams extends OperationOptions {
-    after?: string;
-    before?: string;
-    limit?: number;
-    order?: PageOrder;
-}
-export { ListVersionsOptionalParams as BetaSkillsListVersionsOptionalParams }
-export { ListVersionsOptionalParams as SkillsListVersionsOptionalParams }
 
 // @public
 export interface LiveAllowedServerEventParam {
@@ -7860,9 +7850,19 @@ export { SkillsListOptionalParams as BetaSkillsListOptionalParams }
 export { SkillsListOptionalParams }
 
 // @public
+interface SkillsListVersionsOptionalParams extends OperationOptions {
+    after?: string;
+    before?: string;
+    limit?: number;
+    order?: PageOrder;
+}
+export { SkillsListVersionsOptionalParams as BetaSkillsListVersionsOptionalParams }
+export { SkillsListVersionsOptionalParams }
+
+// @public
 interface SkillsOperations {
     create: (name: string, options?: SkillsCreateOptionalParams) => Promise<SkillVersion>;
-    createFromFiles: (name: string, content: CreateSkillVersionFromFilesBody, options?: CreateFromFilesOptionalParams) => Promise<SkillVersion>;
+    createFromFiles: (name: string, content: CreateSkillFromFilesBody, options?: CreateFromFilesOptionalParams) => Promise<SkillVersion>;
     delete: (name: string, options?: SkillsDeleteOptionalParams) => Promise<DeleteSkillResponse>;
     deleteVersion: (name: string, version: string, options?: DeleteVersionOptionalParams) => Promise<DeleteSkillVersionResponse>;
     download: (name: string, options?: SkillsDownloadOptionalParams) => Promise<SkillsDownloadResponse>;
@@ -7870,7 +7870,7 @@ interface SkillsOperations {
     get: (name: string, options?: SkillsGetOptionalParams) => Promise<Skill>;
     getVersion: (name: string, version: string, options?: GetVersionOptionalParams) => Promise<SkillVersion>;
     list: (options?: SkillsListOptionalParams) => PagedAsyncIterableIterator<Skill>;
-    listVersions: (name: string, options?: ListVersionsOptionalParams) => PagedAsyncIterableIterator<SkillVersion>;
+    listVersions: (name: string, options?: SkillsListVersionsOptionalParams) => PagedAsyncIterableIterator<SkillVersion>;
     update: (name: string, defaultVersion: string, options?: SkillsUpdateOptionalParams) => Promise<Skill>;
 }
 export { SkillsOperations as BetaSkillsOperations }

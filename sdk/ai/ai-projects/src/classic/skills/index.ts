@@ -6,10 +6,10 @@ import type {
   Skill,
   DeleteSkillResponse,
   SkillVersion,
-  CreateSkillVersionFromFilesBody,
   DeleteSkillVersionResponse,
   DownloadVersionResponse,
   SkillsDownloadResponse,
+  CreateSkillFromFilesBody,
 } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "@azure/core-paging";
 import type {
@@ -17,7 +17,7 @@ import type {
   DownloadVersionOptionalParams,
   SkillsDownloadOptionalParams,
   GetVersionOptionalParams,
-  ListVersionsOptionalParams,
+  SkillsListVersionsOptionalParams,
   CreateFromFilesOptionalParams,
   SkillsCreateOptionalParams,
   SkillsDeleteOptionalParams,
@@ -67,12 +67,12 @@ export interface SkillsOperations {
   /** Returns the available versions for the specified skill. */
   listVersions: (
     name: string,
-    options?: ListVersionsOptionalParams,
+    options?: SkillsListVersionsOptionalParams,
   ) => PagedAsyncIterableIterator<SkillVersion>;
   /** Creates a new version of a skill from uploaded files via multipart form data. */
   createFromFiles: (
     name: string,
-    content: CreateSkillVersionFromFilesBody,
+    content: CreateSkillFromFilesBody,
     options?: CreateFromFilesOptionalParams,
   ) => Promise<SkillVersion>;
   /** Creates a new version of a skill. If the skill does not exist, it will be created. */
@@ -101,11 +101,11 @@ export function _getSkillsOperations(context: AIProjectContext): SkillsOperation
       download(context, name, options),
     getVersion: (name: string, version: string, options?: GetVersionOptionalParams) =>
       getVersion(context, name, version, options),
-    listVersions: (name: string, options?: ListVersionsOptionalParams) =>
+    listVersions: (name: string, options?: SkillsListVersionsOptionalParams) =>
       listVersions(context, name, options),
     createFromFiles: (
       name: string,
-      content: CreateSkillVersionFromFilesBody,
+      content: CreateSkillFromFilesBody,
       options?: CreateFromFilesOptionalParams,
     ) => createFromFiles(context, name, content, options),
     create: (name: string, options?: SkillsCreateOptionalParams) => create(context, name, options),

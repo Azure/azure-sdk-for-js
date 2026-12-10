@@ -13,8 +13,8 @@ import {
   skillInlineContentSerializer,
   SkillVersion,
   skillVersionDeserializer,
-  CreateSkillVersionFromFilesBody,
-  createSkillVersionFromFilesBodySerializer,
+  CreateSkillFromFilesBody,
+  createSkillFromFilesBodySerializer,
   _AgentsPagedResultSkillVersion,
   _agentsPagedResultSkillVersionDeserializer,
   DeleteSkillVersionResponse,
@@ -32,7 +32,7 @@ import {
   DownloadVersionOptionalParams,
   SkillsDownloadOptionalParams,
   GetVersionOptionalParams,
-  ListVersionsOptionalParams,
+  SkillsListVersionsOptionalParams,
   CreateFromFilesOptionalParams,
   SkillsCreateOptionalParams,
   SkillsDeleteOptionalParams,
@@ -256,7 +256,7 @@ export async function getVersion(
 export function _listVersionsSend(
   context: Client,
   name: string,
-  options: ListVersionsOptionalParams = { requestOptions: {} },
+  options: SkillsListVersionsOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
     "/skills/{name}/versions{?limit,order,after,before,api%2Dversion}",
@@ -300,7 +300,7 @@ export async function _listVersionsDeserialize(
 export function listVersions(
   context: Client,
   name: string,
-  options: ListVersionsOptionalParams = { requestOptions: {} },
+  options: SkillsListVersionsOptionalParams = { requestOptions: {} },
 ): PagedAsyncIterableIterator<SkillVersion> {
   return buildPagedAsyncIterator(
     context,
@@ -314,7 +314,7 @@ export function listVersions(
 export function _createFromFilesSend(
   context: Client,
   name: string,
-  content: CreateSkillVersionFromFilesBody,
+  content: CreateSkillFromFilesBody,
   options: CreateFromFilesOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -333,7 +333,7 @@ export function _createFromFilesSend(
       ...operationOptionsToRequestParameters(options),
       contentType: "multipart/form-data",
       headers: { accept: "application/json", ...options.requestOptions?.headers },
-      body: createSkillVersionFromFilesBodySerializer(content),
+      body: createSkillFromFilesBodySerializer(content),
     });
 }
 
@@ -357,7 +357,7 @@ export async function _createFromFilesDeserialize(
 export async function createFromFiles(
   context: Client,
   name: string,
-  content: CreateSkillVersionFromFilesBody,
+  content: CreateSkillFromFilesBody,
   options: CreateFromFilesOptionalParams = { requestOptions: {} },
 ): Promise<SkillVersion> {
   const result = await _createFromFilesSend(context, name, content, options);
