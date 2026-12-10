@@ -76,6 +76,7 @@ const IGNORE_MARKDOWN_COMMENT = "<!-- dev-tool snippets ignore -->";
 const TS_PRESERVE_WHITESPACE = /\r?\n[ ]*\/\/\s*@ts-preserve-whitespace\s*\r?\n/g;
 const TS_IGNORE = /\r?\n[ ]*\/\/\s*@ts-ignore\s*\r?\n/g;
 const UNIX_EOL = "\n";
+const BLANK_LINES = /(\r?\n)(?:[ \t]*\r?\n)+/g;
 
 /**
  * Finds all the snippet locations in a project.
@@ -231,6 +232,7 @@ export async function parseSnippetDefinitions(
       const body = (node.arguments[1] as ts.ArrowFunction | ts.FunctionExpression).body as ts.Block;
 
       const trailingArgumentCommas: number[] = [];
+      const preservedRanges: [number, number][] = [];
       const imports: {
         name: string;
         moduleSpecifier: string;
@@ -262,6 +264,15 @@ export async function parseSnippetDefinitions(
         ts.forEachChild(node, symbolImportVisitor);
 
         if (
+          ts.isNoSubstitutionTemplateLiteral(node) ||
+          ts.isTemplateHead(node) ||
+          ts.isTemplateMiddle(node) ||
+          ts.isTemplateTail(node)
+        ) {
+          preservedRanges.push([node.getStart(sourceFile), node.end]);
+        }
+
+        if (
           (ts.isCallExpression(node) || ts.isNewExpression(node)) &&
           node.arguments?.hasTrailingComma
         ) {
@@ -276,15 +287,33 @@ export async function parseSnippetDefinitions(
       // Copy the block's text to keep comments that aren't attached to a statement.
       // Remove trailing argument commas so JS emit doesn't drop comments after them.
       // Prettier restores the commas where needed in both outputs.
-      let start = body.getStart(sourceFile) + 1;
-      const contents = trailingArgumentCommas
-        .map((comma) => {
-          const text = sourceFile.text.slice(start, comma);
-          start = comma + 1;
-          return text;
-        })
-        .concat(sourceFile.text.slice(start, body.end - 1))
-        .join("");
+      // Drop blank lines outside template literals; snippets use
+      // `// @ts-preserve-whitespace` to request them.
+      // Stop after the last statement and any comment on the same line.
+      const lastStatement = body.statements.at(-1);
+      const snippetEnd = lastStatement
+        ? Math.max(
+            lastStatement.end,
+            ...(ts.getTrailingCommentRanges(sourceFile.text, lastStatement.end) ?? []).map(
+              (comment) => comment.end,
+            ),
+          )
+        : body.getStart(sourceFile) + 1;
+      const edits = [
+        ...preservedRanges.map(([start, end]) => ({ start, end, keep: true })),
+        ...trailingArgumentCommas.map((comma) => ({ start: comma, end: comma + 1, keep: false })),
+      ].sort((a, b) => a.start - b.start);
+      const collapseBlankLines = (start: number, end: number): string =>
+        sourceFile.text.slice(start, end).replace(BLANK_LINES, "$1");
+      let contents = "";
+      let position = body.getStart(sourceFile) + 1;
+      for (const { start, end, keep } of edits) {
+        if (start < position) continue;
+        contents += collapseBlankLines(position, start);
+        if (keep) contents += sourceFile.text.slice(start, end);
+        position = end;
+      }
+      contents += collapseBlankLines(position, snippetEnd);
 
       // We've found a snippet. No need to recur any farther. We'll take the body of this snippet and transpile it as a
       // file using `convert`.

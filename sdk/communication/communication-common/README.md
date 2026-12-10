@@ -121,10 +121,9 @@ import { AzureCommunicationTokenCredential } from "@azure/communication-common";
 // Some access tokens (e.g. for enterprise Entra users) are encrypted and cannot be
 // decoded on the client. Return an AccessToken with an explicit expiry so proactive
 // refresh scheduling stays accurate; derive expiresOnTimestamp from the response's expires_in.
-async function fetchEncryptedTokenForUser(user: string): Promise<{
-  token: string;
-  expiresOnTimestamp: number;
-}> {
+async function fetchEncryptedTokenForUser(
+  user: string,
+): Promise<{ token: string; expiresOnTimestamp: number }> {
   const response = { token: "some-encrypted-token-for-" + user, expiresInSeconds: 8 * 60 * 60 };
   return {
     token: response.token,
