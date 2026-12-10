@@ -1,6 +1,11 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import {
+  ATTR_AZ_NAMESPACE,
+  ATTR_MESSAGING_DESTINATION_NAME,
+} from "@opentelemetry/semantic-conventions/incubating";
+
 import { ATTR_SERVER_ADDRESS } from "@opentelemetry/semantic-conventions";
 
 import type { Attributes, HrTime, SpanContext, SpanOptions } from "@opentelemetry/api";
@@ -11,7 +16,7 @@ import {
   ENQUEUED_TIME,
   TIME_SINCE_ENQUEUED,
 } from "../../src/utils/constants/applicationinsights.js";
-import { AzNamespace, MicrosoftEventHub } from "../../src/utils/constants/span/azAttributes.js";
+import { MicrosoftEventHub } from "../../src/utils/constants/span/azAttributes.js";
 import { parseEventHubSpan } from "../../src/utils/eventhub.js";
 import type {
   RemoteDependencyData,
@@ -27,16 +32,16 @@ describe("#parseEventHubSpan(...)", () => {
   const peerAddress = "example.servicebus.windows.net";
   const destination = "test123";
   const attributes: Attributes = {
-    [AzNamespace]: MicrosoftEventHub,
+    [ATTR_AZ_NAMESPACE]: MicrosoftEventHub,
     [ATTR_SERVER_ADDRESS]: peerAddress,
-    "messaging.destination.name": destination,
+    [ATTR_MESSAGING_DESTINATION_NAME]: destination,
   };
 
   it("does not use legacy host and destination attributes", () => {
     const span = tracer.startSpan("publish", {
       kind: SpanKind.PRODUCER,
       attributes: {
-        [AzNamespace]: MicrosoftEventHub,
+        [ATTR_AZ_NAMESPACE]: MicrosoftEventHub,
         "net.peer.name": peerAddress,
         "peer.address": peerAddress,
         "message_bus.destination": destination,
@@ -59,7 +64,7 @@ describe("#parseEventHubSpan(...)", () => {
     const baseData = envelope.data?.baseData as RemoteDependencyData;
     parseEventHubSpan(spanToReadableSpan(span), baseData);
 
-    assert.strictEqual(baseData.type, attributes[AzNamespace]);
+    assert.strictEqual(baseData.type, attributes[ATTR_AZ_NAMESPACE]);
     assert.strictEqual(baseData.target, `${peerAddress}/${destination}`);
 
     assert.strictEqual((baseData as any).source, undefined);
@@ -77,7 +82,7 @@ describe("#parseEventHubSpan(...)", () => {
     const baseData = envelope.data?.baseData as RemoteDependencyData;
     parseEventHubSpan(spanToReadableSpan(span), baseData);
 
-    assert.strictEqual(baseData.type, `Queue Message | ${attributes[AzNamespace]}`);
+    assert.strictEqual(baseData.type, `Queue Message | ${attributes[ATTR_AZ_NAMESPACE]}`);
     assert.strictEqual(baseData.target, `${peerAddress}/${destination}`);
 
     assert.strictEqual((baseData as any).source, undefined);

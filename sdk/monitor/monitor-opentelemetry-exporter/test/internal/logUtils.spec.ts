@@ -2,6 +2,13 @@
 // Licensed under the MIT License.
 
 import {
+  ATTR_SESSION_ID,
+  ATTR_USER_AGENT_SYNTHETIC_TYPE,
+  ATTR_USER_HASH,
+  ATTR_USER_ID,
+} from "@opentelemetry/semantic-conventions/incubating";
+
+import {
   ATTR_CLIENT_ADDRESS,
   ATTR_EXCEPTION_MESSAGE,
   ATTR_EXCEPTION_STACKTRACE,
@@ -12,7 +19,7 @@ import {
   ATTR_SERVICE_NAMESPACE,
 } from "@opentelemetry/semantic-conventions";
 import type { Tags, Properties, Measurements } from "../../src/types.js";
-import { experimentalOpenTelemetryValues, MaxPropertyLengths } from "../../src/types.js";
+import { MaxPropertyLengths } from "../../src/types.js";
 import { getInstance } from "../../src/platform/index.js";
 import type {
   AvailabilityData,
@@ -104,7 +111,7 @@ describe("logUtils.ts", () => {
     attributes: {
       "some-attribute": "some attribute value",
       [ATTR_CLIENT_ADDRESS]: "127.0.0.1",
-      [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+      [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
     },
     severityNumber: SeverityNumber.INFO,
     severityText: "Information",
@@ -166,7 +173,7 @@ describe("logUtils.ts", () => {
         "extra.attribute": "foo",
         "test.message.type": "test message type",
         [ATTR_NETWORK_PEER_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "test",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "test",
       };
       const expectedProperties = {
         "extra.attribute": "foo",
@@ -227,7 +234,7 @@ describe("logUtils.ts", () => {
       testLogRecord.attributes = {
         "extra.attribute": "foo",
         [ApplicationInsightsCustomMeasurements]: '{"itemsProcessed":42,"queueDepth":7}',
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "test",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "test",
       };
 
       const envelope = logToEnvelope(testLogRecord as ReadableLogRecord, "ikey");
@@ -257,7 +264,7 @@ describe("logUtils.ts", () => {
       testLogRecord.attributes = {
         "extra.attribute": "foo",
         [ATTR_NETWORK_PEER_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "test",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "test",
       };
       const expectedProperties = {
         "extra.attribute": "foo",
@@ -296,7 +303,7 @@ describe("logUtils.ts", () => {
         "extra.attribute": "foo",
         "test.message.type": "test message type",
         [ATTR_NETWORK_PEER_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "",
       };
 
       const envelope = logToEnvelope(testLogRecord as ReadableLogRecord, "ikey");
@@ -317,7 +324,7 @@ describe("logUtils.ts", () => {
         [ATTR_EXCEPTION_MESSAGE]: "test exception message",
         [ATTR_EXCEPTION_STACKTRACE]: "test exception stack",
         [ATTR_NETWORK_PEER_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       const expectedProperties = {
         "extra.attribute": "foo",
@@ -359,7 +366,7 @@ describe("logUtils.ts", () => {
         severityText: "WARN",
         attributes: {
           "extra.attribute": "foo",
-          [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+          [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
         },
       };
       const expectedTime = hrTimeToDate(logRecordNoSeverity.hrTime);
@@ -405,7 +412,7 @@ describe("logUtils.ts", () => {
           [ATTR_EXCEPTION_TYPE]: "Error",
           [ATTR_EXCEPTION_MESSAGE]: "test error",
           [ATTR_EXCEPTION_STACKTRACE]: "Error: test\n    at test.ts:1",
-          [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+          [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
         },
       };
       const expectedTime = hrTimeToDate(logRecordNoSeverity.hrTime);
@@ -462,7 +469,7 @@ describe("logUtils.ts", () => {
         "extra.attribute": "foo",
         "test.message.type": "test message type",
         [ATTR_CLIENT_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = data;
 
@@ -503,7 +510,7 @@ describe("logUtils.ts", () => {
       testLogRecord.severityLevel = "Information";
       testLogRecord.attributes = {
         "custom.longProperty": longPropertyValue,
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
 
       const envelope = logToEnvelope(testLogRecord as ReadableLogRecord, "ikey");
@@ -531,7 +538,7 @@ describe("logUtils.ts", () => {
         "extra.attribute": "foo",
         "test.message.type": "test message type",
         [ATTR_CLIENT_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = data;
 
@@ -583,7 +590,7 @@ describe("logUtils.ts", () => {
         "extra.attribute": "foo",
         "test.message.type": "test message type",
         [ATTR_CLIENT_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = data;
       const expectedTime = hrTimeToDate(testLogRecord.hrTime);
@@ -635,7 +642,7 @@ describe("logUtils.ts", () => {
         "extra.attribute": "foo",
         "test.message.type": "test message type",
         [ATTR_CLIENT_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = data;
       const expectedTime = hrTimeToDate(testLogRecord.hrTime);
@@ -685,7 +692,7 @@ describe("logUtils.ts", () => {
         "extra.attribute": "foo",
         "test.message.type": "test message type",
         [ATTR_CLIENT_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = data;
       const expectedTime = hrTimeToDate(testLogRecord.hrTime);
@@ -729,7 +736,7 @@ describe("logUtils.ts", () => {
         "extra.attribute": "foo",
         "test.message.type": "test message type",
         [ATTR_CLIENT_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = data;
       const expectedTime = hrTimeToDate(testLogRecord.hrTime);
@@ -763,7 +770,7 @@ describe("logUtils.ts", () => {
         "microsoft.custom_event.name": "testing name",
         "extra.attribute": "foo",
         [ATTR_CLIENT_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       const expectedTime = hrTimeToDate(testLogRecord.hrTime);
       const expectedProperties = {
@@ -795,7 +802,7 @@ describe("logUtils.ts", () => {
         "microsoft.custom_event.name": "testing name",
         "extra.attribute": "foo",
         [ATTR_CLIENT_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = "MyEventName";
       const expectedTime = hrTimeToDate(testLogRecord.hrTime);
@@ -831,7 +838,7 @@ describe("logUtils.ts", () => {
           attributeMeasurement: 42,
           sharedMeasurement: 2,
         },
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = {
         measurements: {
@@ -863,7 +870,7 @@ describe("logUtils.ts", () => {
         "microsoft.availability.message": "test-message",
         "extra.attribute": "foo",
         [ATTR_CLIENT_ADDRESS]: "127.0.0.1",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = "availability log";
       const expectedProperties = {
@@ -901,7 +908,7 @@ describe("logUtils.ts", () => {
         "microsoft.availability.name": "test-name",
         "microsoft.availability.duration": "00:00:02",
         "microsoft.availability.success": false,
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = "availability log";
       const expectedTime = hrTimeToDate(testLogRecord.hrTime);
@@ -939,7 +946,7 @@ describe("logUtils.ts", () => {
         "microsoft.availability.success": true,
         [KnownContextTagKeys.AiOperationId]: "attribute-operation-id",
         [KnownContextTagKeys.AiOperationParentId]: "attribute-parent-id",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = "availability log";
       const expectedTime = hrTimeToDate(testLogRecord.hrTime);
@@ -980,7 +987,7 @@ describe("logUtils.ts", () => {
         "microsoft.availability.duration": "00:00:02",
         "microsoft.availability.success": true,
         "extra.attribute": "foo",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = "availability log";
       testLogRecord.severityNumber = SeverityNumber.INFO;
@@ -1017,7 +1024,7 @@ describe("logUtils.ts", () => {
         "microsoft.availability.duration": "00:00:02",
         "microsoft.availability.success": true,
         "microsoft.availability.testTimestamp": "2025-04-19T12:10:59.9930000+00:00",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = "availability log";
 
@@ -1034,7 +1041,7 @@ describe("logUtils.ts", () => {
         "microsoft.availability.duration": "00:00:02",
         "microsoft.availability.success": true,
         "microsoft.custom_event.name": "test-event",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = "availability log";
 
@@ -1054,7 +1061,7 @@ describe("logUtils.ts", () => {
         [ATTR_EXCEPTION_TYPE]: "Error",
         [ATTR_EXCEPTION_MESSAGE]: "test exception",
         [ATTR_EXCEPTION_STACKTRACE]: "test stack",
-        [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+        [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
       };
       testLogRecord.body = "availability log";
 
@@ -1071,7 +1078,7 @@ describe("logUtils.ts", () => {
       "extra.attribute": "foo",
       "test.message.type": "test message type",
       [ATTR_CLIENT_ADDRESS]: "127.0.0.1",
-      [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+      [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
     };
     testLogRecord.body = {
       message: { nested: { nested2: { test: "test" } } },
@@ -1108,9 +1115,9 @@ describe("logUtils.ts", () => {
   it("should map session.id to ai.session.id in log tags", () => {
     testLogRecord.body = "Test message";
     testLogRecord.attributes = {
-      [experimentalOpenTelemetryValues.ATTR_SESSION_ID]: "test-session-id",
+      [ATTR_SESSION_ID]: "test-session-id",
       "session.previous_id": "test-previous-session-id",
-      [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "",
+      [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "",
     };
 
     const envelope = logToEnvelope(testLogRecord as ReadableLogRecord, "ikey");
@@ -1124,9 +1131,9 @@ describe("logUtils.ts", () => {
   it("should not map a non-string session.id to log tags", () => {
     testLogRecord.body = "Test message";
     testLogRecord.attributes = {
-      [experimentalOpenTelemetryValues.ATTR_SESSION_ID]: 42,
+      [ATTR_SESSION_ID]: 42,
       "extra.attribute": "foo",
-      [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "",
+      [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "",
     };
 
     const envelope = logToEnvelope(testLogRecord as ReadableLogRecord, "ikey");
@@ -1141,12 +1148,12 @@ describe("logUtils.ts", () => {
     testLogRecord.body = "Test message";
     testLogRecord.severityLevel = "Information";
     testLogRecord.attributes = {
-      [experimentalOpenTelemetryValues.ATTR_USER_ID]: "test-auth-user-id",
+      [ATTR_USER_ID]: "test-auth-user-id",
       "enduser.id": "ignored-legacy-user",
       "enduser.pseudo.id": "ignored-legacy-pseudo-id",
       "db.statement": "ignored-legacy-query",
       "extra.attribute": "foo",
-      [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "",
+      [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "",
     };
 
     const envelope = logToEnvelope(testLogRecord as ReadableLogRecord, "ikey");
@@ -1165,10 +1172,7 @@ describe("logUtils.ts", () => {
 
     // Verify that ATTR_USER_ID is not in properties
     assert.ok(
-      envelope &&
-        !(envelope as any)?.data?.baseData?.properties?.[
-          experimentalOpenTelemetryValues.ATTR_USER_ID
-        ],
+      envelope && !(envelope as any)?.data?.baseData?.properties?.[ATTR_USER_ID],
       "ATTR_USER_ID should not be included in properties",
     );
   });
@@ -1177,9 +1181,9 @@ describe("logUtils.ts", () => {
     testLogRecord.body = "Test message";
     testLogRecord.severityLevel = "Information";
     testLogRecord.attributes = {
-      [experimentalOpenTelemetryValues.ATTR_USER_HASH]: "test-pseudo-user-id",
+      [ATTR_USER_HASH]: "test-pseudo-user-id",
       "extra.attribute": "foo",
-      [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "",
+      [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "",
     };
 
     const envelope = logToEnvelope(testLogRecord as ReadableLogRecord, "ikey");
@@ -1198,10 +1202,7 @@ describe("logUtils.ts", () => {
 
     // Verify that ATTR_USER_HASH is not in properties
     assert.ok(
-      envelope &&
-        !(envelope as any).data?.baseData?.properties?.[
-          experimentalOpenTelemetryValues.ATTR_USER_HASH
-        ],
+      envelope && !(envelope as any).data?.baseData?.properties?.[ATTR_USER_HASH],
       "ATTR_USER_HASH should not be included in properties",
     );
   });

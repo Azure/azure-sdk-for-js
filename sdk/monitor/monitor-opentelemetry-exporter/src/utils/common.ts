@@ -1,6 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import {
+  ATTR_DEVICE_ID,
+  ATTR_DEVICE_MODEL_NAME,
+  ATTR_SERVER_SERVICE_NAME,
+  ATTR_USER_AGENT_SYNTHETIC_TYPE,
+  DB_SYSTEM_NAME_VALUE_DERBY,
+  DB_SYSTEM_NAME_VALUE_H2DATABASE,
+  DB_SYSTEM_NAME_VALUE_HSQLDB,
+  DB_SYSTEM_NAME_VALUE_IBM_DB2,
+  DB_SYSTEM_NAME_VALUE_ORACLE_DB,
+  DB_SYSTEM_NAME_VALUE_OTHER_SQL,
+  DB_SYSTEM_NAME_VALUE_SQLITE,
+} from "../semconv.js";
+
 import os from "node:os";
 import { stringToUint8Array, uint8ArrayToString } from "@azure/core-util";
 import {
@@ -27,13 +41,10 @@ import {
   ATTR_URL_PATH,
   ATTR_URL_QUERY,
   ATTR_URL_SCHEME,
+  DB_SYSTEM_NAME_VALUE_MARIADB,
+  DB_SYSTEM_NAME_VALUE_MICROSOFT_SQL_SERVER,
 } from "@opentelemetry/semantic-conventions";
-import {
-  experimentalOpenTelemetryValues,
-  MaxPropertyLengths,
-  type Measurements,
-  type Tags,
-} from "../types.js";
+import { MaxPropertyLengths, type Measurements, type Tags } from "../types.js";
 import { getInstance } from "../platform/index.js";
 import type { TelemetryItem as Envelope, MetricsData } from "../generated/index.js";
 import { KnownContextTagKeys } from "../generated/index.js";
@@ -64,11 +75,11 @@ export function createTagsFromResource(resource: Resource): Tags {
   if (attributes) {
     tags[KnownContextTagKeys.AiCloudRole] = getCloudRole(resource);
     tags[KnownContextTagKeys.AiCloudRoleInstance] = getCloudRoleInstance(resource);
-    if (attributes["device.id"]) {
-      tags[KnownContextTagKeys.AiDeviceId] = String(attributes["device.id"]);
+    if (attributes[ATTR_DEVICE_ID]) {
+      tags[KnownContextTagKeys.AiDeviceId] = String(attributes[ATTR_DEVICE_ID]);
     }
-    if (attributes["device.model.name"]) {
-      tags[KnownContextTagKeys.AiDeviceModel] = String(attributes["device.model.name"]);
+    if (attributes[ATTR_DEVICE_MODEL_NAME]) {
+      tags[KnownContextTagKeys.AiDeviceModel] = String(attributes[ATTR_DEVICE_MODEL_NAME]);
     }
     if (attributes[ATTR_SERVICE_VERSION]) {
       tags[KnownContextTagKeys.AiApplicationVer] = String(attributes[ATTR_SERVICE_VERSION]);
@@ -142,16 +153,16 @@ function getCloudRoleInstance(resource: Resource): string {
   return os && os.hostname();
 }
 
-const sqlSystems = new Set([
-  "ibm.db2",
-  "derby",
-  "mariadb",
-  "microsoft.sql_server",
-  "oracle.db",
-  "sqlite",
-  "other_sql",
-  "hsqldb",
-  "h2database",
+const sqlSystems = new Set<string>([
+  DB_SYSTEM_NAME_VALUE_IBM_DB2,
+  DB_SYSTEM_NAME_VALUE_DERBY,
+  DB_SYSTEM_NAME_VALUE_MARIADB,
+  DB_SYSTEM_NAME_VALUE_MICROSOFT_SQL_SERVER,
+  DB_SYSTEM_NAME_VALUE_ORACLE_DB,
+  DB_SYSTEM_NAME_VALUE_SQLITE,
+  DB_SYSTEM_NAME_VALUE_OTHER_SQL,
+  DB_SYSTEM_NAME_VALUE_HSQLDB,
+  DB_SYSTEM_NAME_VALUE_H2DATABASE,
 ]);
 
 export function isSqlDB(dbSystem: string): boolean {
@@ -178,7 +189,7 @@ export function getUrl(attributes: Attributes): string {
 
 export function getDependencyTarget(attributes: Attributes): string {
   return String(
-    attributes[experimentalOpenTelemetryValues.ATTR_SERVER_SERVICE_NAME] ||
+    attributes[ATTR_SERVER_SERVICE_NAME] ||
       attributes[ATTR_SERVER_ADDRESS] ||
       attributes[ATTR_URL_FULL] ||
       attributes[ATTR_CLIENT_ADDRESS] ||
@@ -268,7 +279,7 @@ export function shouldCreateResourceMetric(): boolean {
 }
 
 export function isSyntheticSource(attributes: Attributes): boolean {
-  return !!attributes[experimentalOpenTelemetryValues.SYNTHETIC_TYPE];
+  return !!attributes[ATTR_USER_AGENT_SYNTHETIC_TYPE];
 }
 
 const MAX_CUSTOM_MEASUREMENT_KEY_LENGTH = 150;

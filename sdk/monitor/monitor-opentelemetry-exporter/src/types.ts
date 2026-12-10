@@ -2,9 +2,43 @@
 // Licensed under the MIT License.
 
 import {
+  ATTR_DB_NAME,
+  ATTR_DB_OPERATION,
+  ATTR_DB_STATEMENT,
+  ATTR_DB_SYSTEM,
+  ATTR_ENDUSER_ID,
+  ATTR_ENDUSER_PSEUDO_ID,
+  ATTR_HTTP_CLIENT_IP,
+  ATTR_HTTP_FLAVOR,
+  ATTR_HTTP_HOST,
+  ATTR_HTTP_METHOD,
+  ATTR_HTTP_SCHEME,
+  ATTR_HTTP_STATUS_CODE,
+  ATTR_HTTP_TARGET,
+  ATTR_HTTP_URL,
+  ATTR_HTTP_USER_AGENT,
+  ATTR_NET_HOST_IP,
+  ATTR_NET_HOST_NAME,
+  ATTR_NET_HOST_PORT,
+  ATTR_NET_PEER_IP,
+  ATTR_NET_PEER_NAME,
+  ATTR_NET_PEER_PORT,
+  ATTR_NET_TRANSPORT,
+  ATTR_PEER_SERVICE,
+  ATTR_RPC_GRPC_STATUS_CODE,
+  ATTR_RPC_SYSTEM,
+  ATTR_SERVER_SERVICE_NAME,
+  ATTR_SESSION_ID,
+  ATTR_USER_AGENT_SYNTHETIC_TYPE,
+  ATTR_USER_HASH,
+  ATTR_USER_ID,
+} from "./semconv.js";
+
+import {
   ATTR_CLIENT_ADDRESS,
   ATTR_CLIENT_PORT,
   ATTR_ERROR_TYPE,
+  ATTR_EXCEPTION_ESCAPED,
   ATTR_EXCEPTION_MESSAGE,
   ATTR_EXCEPTION_STACKTRACE,
   ATTR_EXCEPTION_TYPE,
@@ -29,6 +63,7 @@ import {
   ATTR_USER_AGENT_ORIGINAL,
 } from "@opentelemetry/semantic-conventions";
 import type { ContextTagKeys } from "./generated/index.js";
+import { legacyNonOtelAttributes } from "./utils/constants/span/azAttributes.js";
 
 /**
  * Azure Monitor envelope tags.
@@ -137,19 +172,6 @@ export enum MaxPropertyLengths {
 }
 
 /**
- * Experimental OpenTelemetry semantic convention values
- * @internal
- */
-export enum experimentalOpenTelemetryValues {
-  SYNTHETIC_TYPE = "user_agent.synthetic.type",
-  ATTR_USER_HASH = "user.hash",
-  ATTR_USER_ID = "user.id",
-  ATTR_SERVER_SERVICE_NAME = "server.service.name",
-  ATTR_MESSAGING_DESTINATION_NAME = "messaging.destination.name",
-  ATTR_SESSION_ID = "session.id",
-}
-
-/**
  * Attributes not copied into custom dimensions.
  * @internal
  */
@@ -179,41 +201,39 @@ export const excludedSemanticAttributes = new Set<string>([
   ATTR_EXCEPTION_TYPE,
   ATTR_EXCEPTION_MESSAGE,
   ATTR_EXCEPTION_STACKTRACE,
-  experimentalOpenTelemetryValues.ATTR_USER_ID,
-  experimentalOpenTelemetryValues.ATTR_USER_HASH,
-  experimentalOpenTelemetryValues.ATTR_SERVER_SERVICE_NAME,
-  experimentalOpenTelemetryValues.ATTR_SESSION_ID,
-  experimentalOpenTelemetryValues.SYNTHETIC_TYPE,
+  ATTR_USER_ID,
+  ATTR_USER_HASH,
+  ATTR_SERVER_SERVICE_NAME,
+  ATTR_SESSION_ID,
+  ATTR_USER_AGENT_SYNTHETIC_TYPE,
   // Removing legacy mappings must not start exporting old URLs, queries or user IDs as custom dimensions.
-  "db.name",
-  "db.operation",
-  "db.statement",
-  "db.system",
-  "enduser.id",
-  "enduser.pseudo.id",
-  "exception.escaped",
-  "http.client_ip",
-  "http.flavor",
-  "http.host",
-  "http.method",
-  "http.scheme",
-  "http.status_code",
-  "http.status_text",
-  "http.target",
-  "http.url",
-  "http.user_agent",
-  "net.host.ip",
-  "net.host.name",
-  "net.host.port",
-  "net.peer.ip",
-  "net.peer.name",
-  "net.peer.port",
-  "net.transport",
-  "peer.service",
-  "rpc.grpc.status_code",
-  "rpc.system",
-  "message_bus.destination",
-  "peer.address",
+  ATTR_DB_NAME,
+  ATTR_DB_OPERATION,
+  ATTR_DB_STATEMENT,
+  ATTR_DB_SYSTEM,
+  ATTR_ENDUSER_ID,
+  ATTR_ENDUSER_PSEUDO_ID,
+  ATTR_EXCEPTION_ESCAPED,
+  ATTR_HTTP_CLIENT_IP,
+  ATTR_HTTP_FLAVOR,
+  ATTR_HTTP_HOST,
+  ATTR_HTTP_METHOD,
+  ATTR_HTTP_SCHEME,
+  ATTR_HTTP_STATUS_CODE,
+  ATTR_HTTP_TARGET,
+  ATTR_HTTP_URL,
+  ATTR_HTTP_USER_AGENT,
+  ATTR_NET_HOST_IP,
+  ATTR_NET_HOST_NAME,
+  ATTR_NET_HOST_PORT,
+  ATTR_NET_PEER_IP,
+  ATTR_NET_PEER_NAME,
+  ATTR_NET_PEER_PORT,
+  ATTR_NET_TRANSPORT,
+  ATTR_PEER_SERVICE,
+  ATTR_RPC_GRPC_STATUS_CODE,
+  ATTR_RPC_SYSTEM,
+  ...legacyNonOtelAttributes,
 ]);
 
 /**

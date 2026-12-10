@@ -1,6 +1,8 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { ATTR_AZ_NAMESPACE, ATTR_SESSION_ID, ATTR_USER_HASH, ATTR_USER_ID } from "../semconv.js";
+
 import type { ReadableSpan, TimedEvent } from "@opentelemetry/sdk-trace";
 import { hrTimeToMilliseconds } from "@opentelemetry/core";
 import type { Link, Attributes } from "@opentelemetry/api";
@@ -24,6 +26,7 @@ import {
   ATTR_SERVER_PORT,
   ATTR_URL_FULL,
   ATTR_USER_AGENT_ORIGINAL,
+  EVENT_EXCEPTION,
   RPC_SYSTEM_NAME_VALUE_GRPC,
 } from "@opentelemetry/semantic-conventions";
 
@@ -44,7 +47,6 @@ import {
   internalMicrosoftAttributes,
   allowedMicrosoftAttributes,
   MaxPropertyLengths,
-  experimentalOpenTelemetryValues,
 } from "../types.js";
 import { parseEventHubSpan } from "./eventhub.js";
 import {
@@ -55,7 +57,7 @@ import {
   MicrosoftClientIp,
   MS_LINKS,
 } from "./constants/applicationinsights.js";
-import { AzNamespace, MicrosoftEventHub } from "./constants/span/azAttributes.js";
+import { MicrosoftEventHub } from "./constants/span/azAttributes.js";
 import type {
   TelemetryExceptionData,
   MessageData,
@@ -75,17 +77,17 @@ function createTagsFromSpan(span: ReadableSpan): Tags {
   }
 
   // Map the authenticated user and the anonymized user identifier separately.
-  const endUserId = span.attributes[experimentalOpenTelemetryValues.ATTR_USER_ID];
+  const endUserId = span.attributes[ATTR_USER_ID];
   if (endUserId) {
     tags[KnownContextTagKeys.AiUserAuthUserId] = String(endUserId);
   }
 
-  const endUserPseudoId = span.attributes[experimentalOpenTelemetryValues.ATTR_USER_HASH];
+  const endUserPseudoId = span.attributes[ATTR_USER_HASH];
   if (endUserPseudoId) {
     tags[KnownContextTagKeys.AiUserId] = String(endUserPseudoId);
   }
 
-  const sessionId = span.attributes[experimentalOpenTelemetryValues.ATTR_SESSION_ID];
+  const sessionId = span.attributes[ATTR_SESSION_ID];
   if (typeof sessionId === "string") {
     tags[KnownContextTagKeys.AiSessionId] = sessionId;
   }
@@ -373,12 +375,12 @@ export function readableSpanToEnvelope(
   }
 
   // Azure SDK
-  if (span.attributes[AzNamespace]) {
+  if (span.attributes[ATTR_AZ_NAMESPACE]) {
     if (span.kind === SpanKind.INTERNAL && baseData && "resultCode" in baseData) {
       (baseData as RemoteDependencyData).type =
-        `${DependencyTypes.InProc} | ${span.attributes[AzNamespace]}`;
+        `${DependencyTypes.InProc} | ${span.attributes[ATTR_AZ_NAMESPACE]}`;
     }
-    if (span.attributes[AzNamespace] === MicrosoftEventHub) {
+    if (span.attributes[ATTR_AZ_NAMESPACE] === MicrosoftEventHub) {
       parseEventHubSpan(span, baseData);
     }
   }
@@ -460,17 +462,15 @@ export function spanEventsToEnvelopes(
       if (spanId) {
         tags[KnownContextTagKeys.AiOperationParentId] = spanId;
       }
-      const eventSessionId = event.attributes?.[experimentalOpenTelemetryValues.ATTR_SESSION_ID];
+      const eventSessionId = event.attributes?.[ATTR_SESSION_ID];
       const sessionId =
-        typeof eventSessionId === "string"
-          ? eventSessionId
-          : span.attributes[experimentalOpenTelemetryValues.ATTR_SESSION_ID];
+        typeof eventSessionId === "string" ? eventSessionId : span.attributes[ATTR_SESSION_ID];
       if (typeof sessionId === "string") {
         tags[KnownContextTagKeys.AiSessionId] = sessionId;
       }
 
       // Only generate exception telemetry for incoming requests
-      if (event.name === "exception") {
+      if (event.name === EVENT_EXCEPTION) {
         name = "Microsoft.ApplicationInsights.Exception";
         baseType = "ExceptionData";
         let typeName = "";

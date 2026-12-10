@@ -1,6 +1,14 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import {
+  ATTR_SERVER_SERVICE_NAME,
+  ATTR_SESSION_ID,
+  ATTR_USER_AGENT_SYNTHETIC_TYPE,
+  ATTR_USER_HASH,
+  ATTR_USER_ID,
+} from "@opentelemetry/semantic-conventions/incubating";
+
 import fs from "node:fs";
 import path from "node:path";
 import type { TracerProviderOptions } from "@opentelemetry/sdk-trace";
@@ -39,7 +47,7 @@ import {
 } from "@opentelemetry/semantic-conventions";
 
 import type { Tags, Properties, Measurements } from "../../src/types.js";
-import { experimentalOpenTelemetryValues, MaxPropertyLengths } from "../../src/types.js";
+import { MaxPropertyLengths } from "../../src/types.js";
 import { Context, getInstance } from "../../src/platform/index.js";
 import { readableSpanToEnvelope, spanEventsToEnvelopes } from "../../src/utils/spanUtils.js";
 import type {
@@ -235,7 +243,7 @@ describe("spanUtils.ts", () => {
           "extra.attribute": "foo",
           [ATTR_RPC_STATUS_CODE]: "OK",
           [ATTR_RPC_SYSTEM_NAME]: "grpc",
-          [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "test",
+          [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "test",
         });
         childSpan.setStatus({
           code: SpanStatusCode.OK,
@@ -384,8 +392,8 @@ describe("spanUtils.ts", () => {
           "extra.attribute": "foo",
           [ATTR_RPC_STATUS_CODE]: "OK",
           [ATTR_RPC_SYSTEM_NAME]: "grpc",
-          [experimentalOpenTelemetryValues.ATTR_SERVER_SERVICE_NAME]: "test peer service",
-          [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "bot",
+          [ATTR_SERVER_SERVICE_NAME]: "test peer service",
+          [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "bot",
         });
         childSpan.setStatus({
           code: SpanStatusCode.OK,
@@ -912,8 +920,7 @@ describe("spanUtils.ts", () => {
         childSpan.setAttributes({
           [ATTR_HTTP_REQUEST_METHOD]: "GET",
           [ATTR_URL_FULL]: "https://example.com/api/example",
-          [experimentalOpenTelemetryValues.ATTR_SERVER_SERVICE_NAME]:
-            "https://someotherexample.com/api/example",
+          [ATTR_SERVER_SERVICE_NAME]: "https://someotherexample.com/api/example",
           [ATTR_HTTP_RESPONSE_STATUS_CODE]: 200,
           "extra.attribute": "foo",
         });
@@ -1305,7 +1312,7 @@ describe("spanUtils.ts", () => {
         },
         {
           attributes: {
-            [experimentalOpenTelemetryValues.ATTR_SERVER_SERVICE_NAME]: "database-service",
+            [ATTR_SERVER_SERVICE_NAME]: "database-service",
             [ATTR_SERVER_ADDRESS]: "db-host",
             [ATTR_SERVER_PORT]: 27017,
           },
@@ -1636,7 +1643,7 @@ describe("spanUtils.ts", () => {
         span.setAttributes({
           [ATTR_DB_SYSTEM_NAME]: "hive",
           [ATTR_DB_OPERATION_NAME]: "SELECT * FROM Test",
-          [experimentalOpenTelemetryValues.ATTR_SERVER_SERVICE_NAME]: "test",
+          [ATTR_SERVER_SERVICE_NAME]: "test",
           [ATTR_DB_NAMESPACE]: "test2",
           "extra.attribute": "foo",
         });
@@ -1774,7 +1781,7 @@ describe("spanUtils.ts", () => {
         "parent span",
         {
           attributes: {
-            [experimentalOpenTelemetryValues.ATTR_SESSION_ID]: "span-session-id",
+            [ATTR_SESSION_ID]: "span-session-id",
           },
         },
         ROOT_CONTEXT,
@@ -1782,11 +1789,11 @@ describe("spanUtils.ts", () => {
       span.addEvent("exception", {
         [ATTR_EXCEPTION_TYPE]: "Error",
         [ATTR_EXCEPTION_MESSAGE]: "test error",
-        [experimentalOpenTelemetryValues.ATTR_SESSION_ID]: "event-session-id",
+        [ATTR_SESSION_ID]: "event-session-id",
         "session.previous_id": "test-previous-session-id",
       });
       span.addEvent("test event", {
-        [experimentalOpenTelemetryValues.ATTR_SESSION_ID]: 42,
+        [ATTR_SESSION_ID]: 42,
       });
       span.end();
 
@@ -1927,7 +1934,7 @@ describe("spanUtils.ts", () => {
       {
         kind: SpanKind.SERVER,
         attributes: {
-          [experimentalOpenTelemetryValues.ATTR_SESSION_ID]: "test-session-id",
+          [ATTR_SESSION_ID]: "test-session-id",
           "session.previous_id": "test-previous-session-id",
         },
       },
@@ -1949,7 +1956,7 @@ describe("spanUtils.ts", () => {
     };
     const span = tracer.startSpan("span", spanOptions, ROOT_CONTEXT);
     span.setAttributes({
-      [experimentalOpenTelemetryValues.ATTR_USER_ID]: "test-user-id",
+      [ATTR_USER_ID]: "test-user-id",
       "extra.attribute": "foo",
     });
     span.setStatus({
@@ -1991,7 +1998,7 @@ describe("spanUtils.ts", () => {
 
     // Specifically verify that ATTR_USER_ID is not in properties
     assert.ok(
-      !(envelope as any).data?.baseData?.properties?.[experimentalOpenTelemetryValues.ATTR_USER_ID],
+      !(envelope as any).data?.baseData?.properties?.[ATTR_USER_ID],
       "ATTR_USER_ID should not be included in properties",
     );
   });
@@ -2002,7 +2009,7 @@ describe("spanUtils.ts", () => {
     };
     const span = tracer.startSpan("span", spanOptions, ROOT_CONTEXT);
     span.setAttributes({
-      [experimentalOpenTelemetryValues.ATTR_USER_HASH]: "test-pseudo-user-id",
+      [ATTR_USER_HASH]: "test-pseudo-user-id",
       "extra.attribute": "foo",
     });
     span.setStatus({
@@ -2044,9 +2051,7 @@ describe("spanUtils.ts", () => {
 
     // Specifically verify that ATTR_USER_HASH is not in properties
     assert.ok(
-      !(envelope as any).data?.baseData?.properties?.[
-        experimentalOpenTelemetryValues.ATTR_USER_HASH
-      ],
+      !(envelope as any).data?.baseData?.properties?.[ATTR_USER_HASH],
       "ATTR_USER_HASH should not be included in properties",
     );
   });
