@@ -1,7 +1,13 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { ATTR_AZ_NAMESPACE, ATTR_SESSION_ID, ATTR_USER_HASH, ATTR_USER_ID } from "../semconv.js";
+import {
+  ATTR_AZ_NAMESPACE,
+  ATTR_SERVER_SERVICE_NAME,
+  ATTR_SESSION_ID,
+  ATTR_USER_HASH,
+  ATTR_USER_ID,
+} from "../semconv.js";
 
 import type { ReadableSpan, TimedEvent } from "@opentelemetry/sdk-trace";
 import { hrTimeToMilliseconds } from "@opentelemetry/core";
@@ -331,6 +337,39 @@ function createRequestData(span: ReadableSpan): RequestData {
   return requestData;
 }
 
+function removeMappedRpcProperties(
+  attributes: Attributes,
+  data: RemoteDependencyData | RequestData,
+  properties: Properties,
+): void {
+  const http = attributes[ATTR_HTTP_REQUEST_METHOD];
+  if (data.kind === "RemoteDependencyData") {
+    const service = properties[ATTR_SERVER_SERVICE_NAME];
+    const namespace = attributes[ATTR_DB_NAMESPACE];
+    if (
+      service &&
+      (data.target === service || (namespace && data.target === `${service}|${namespace}`))
+    ) {
+      delete properties[ATTR_SERVER_SERVICE_NAME];
+    }
+
+    const system = properties[ATTR_RPC_SYSTEM_NAME];
+    if (http || attributes[ATTR_DB_SYSTEM_NAME] || !system) {
+      return;
+    }
+    // Azure-specific mappings can replace the RPC dependency type or target.
+    if (
+      data.type === (system === RPC_SYSTEM_NAME_VALUE_GRPC ? DependencyTypes.Grpc : system) ||
+      data.target === system
+    ) {
+      delete properties[ATTR_RPC_SYSTEM_NAME];
+    }
+  } else if (http) {
+    return;
+  }
+  delete properties[ATTR_RPC_STATUS_CODE];
+}
+
 /**
  * Span to Azure envelope parsing.
  * @internal
@@ -384,6 +423,8 @@ export function readableSpanToEnvelope(
       parseEventHubSpan(span, baseData);
     }
   }
+
+  removeMappedRpcProperties(span.attributes, baseData, properties);
 
   // Truncate properties
   if (baseData.id) {

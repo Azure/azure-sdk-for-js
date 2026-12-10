@@ -219,6 +219,41 @@ describe("spanUtils.ts", () => {
     });
 
     describe("GRPC", () => {
+      it("preserves RPC event attributes even if the parent span mapped its own values", () => {
+        const rpc = {
+          [ATTR_RPC_SYSTEM_NAME]: "grpc",
+          [ATTR_RPC_STATUS_CODE]: "ABORTED",
+          [ATTR_SERVER_SERVICE_NAME]: "inventory-rpc",
+        };
+        const span = tracer.startSpan("rpc call", { kind: SpanKind.CLIENT, attributes: rpc });
+        span.addEvent("rpc response", { ...rpc, "rpc.grpc.status_code": 10 });
+        span.end();
+        const readable = spanToReadableSpan(span);
+        const dependency = readableSpanToEnvelope(readable, "ikey").data
+          ?.baseData as RemoteDependencyData;
+        assert.strictEqual(dependency.resultCode, "ABORTED");
+        assert.deepEqual(dependency.properties, {});
+        const [event] = spanEventsToEnvelopes(readable, "ikey");
+        assert.deepEqual((event.data?.baseData as MessageData).properties, rpc);
+      });
+
+      it("preserves the RPC status and system when HTTP supplies the result code and type", () => {
+        const rpc = { [ATTR_RPC_SYSTEM_NAME]: "grpc", [ATTR_RPC_STATUS_CODE]: "ABORTED" };
+        const span = tracer.startSpan("rpc over HTTP", {
+          kind: SpanKind.CLIENT,
+          attributes: {
+            ...rpc,
+            [ATTR_HTTP_REQUEST_METHOD]: "POST",
+            [ATTR_HTTP_RESPONSE_STATUS_CODE]: 200,
+          },
+        });
+        span.end();
+        const data = readableSpanToEnvelope(spanToReadableSpan(span), "ikey").data
+          ?.baseData as RemoteDependencyData;
+        assert.strictEqual(data.resultCode, "200");
+        assert.deepEqual(data.properties, rpc);
+      });
+
       it("does not map legacy RPC system and status attributes", () => {
         const span = tracer.startSpan("rpc call", {
           kind: SpanKind.CLIENT,
@@ -243,6 +278,7 @@ describe("spanUtils.ts", () => {
           "extra.attribute": "foo",
           [ATTR_RPC_STATUS_CODE]: "OK",
           [ATTR_RPC_SYSTEM_NAME]: "grpc",
+          [ATTR_SERVER_SERVICE_NAME]: "inventory-rpc",
           [ATTR_USER_AGENT_SYNTHETIC_TYPE]: "test",
         });
         childSpan.setStatus({
@@ -259,6 +295,8 @@ describe("spanUtils.ts", () => {
         };
         const expectedProperties = {
           "extra.attribute": "foo",
+          [ATTR_RPC_SYSTEM_NAME]: "grpc",
+          [ATTR_SERVER_SERVICE_NAME]: "inventory-rpc",
         };
 
         const expectedBaseData: Partial<RequestData> = {

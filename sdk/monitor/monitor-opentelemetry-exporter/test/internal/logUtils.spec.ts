@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import {
+  ATTR_SERVER_SERVICE_NAME,
   ATTR_SESSION_ID,
   ATTR_USER_AGENT_SYNTHETIC_TYPE,
   ATTR_USER_HASH,
@@ -14,6 +15,8 @@ import {
   ATTR_EXCEPTION_STACKTRACE,
   ATTR_EXCEPTION_TYPE,
   ATTR_NETWORK_PEER_ADDRESS,
+  ATTR_RPC_STATUS_CODE,
+  ATTR_RPC_SYSTEM_NAME,
   ATTR_SERVICE_INSTANCE_ID,
   ATTR_SERVICE_NAME,
   ATTR_SERVICE_NAMESPACE,
@@ -124,6 +127,17 @@ describe("logUtils.ts", () => {
   };
 
   describe("#logToEnvelope", () => {
+    it("preserves current RPC attributes on a log without exposing legacy keys", () => {
+      const rpc = {
+        [ATTR_RPC_SYSTEM_NAME]: "grpc",
+        [ATTR_RPC_STATUS_CODE]: "ABORTED",
+        [ATTR_SERVER_SERVICE_NAME]: "inventory-rpc",
+      };
+      const log = { ...testLogRecord, attributes: { ...rpc, "rpc.grpc.status_code": 10 } };
+      const envelope = logToEnvelope(log, "ikey");
+      assert.deepEqual((envelope?.data?.baseData as MessageData).properties, rpc);
+    });
+
     it.each([
       [5, 5],
       [0.5, 0.5],
