@@ -8,6 +8,7 @@ import fsExtra from "fs-extra";
 import { tryGetNpmView } from "../../common/npmUtils.js";
 import { getLatestStableVersion, isBetaVersion } from "../../utils/version.js";
 import fs from "fs";
+import unixify from "unixify";
 
 const { exists } = fsExtra;
 
@@ -123,7 +124,7 @@ export const tryFindRestClientPath = async (
   packageRoot: string,
   clientPattern: string,
 ): Promise<string | undefined> => {
-  const pattern = path.join(packageRoot, clientPattern).replaceAll("\\", "/");
+  const pattern = unixify(path.join(packageRoot, clientPattern));
   const clientFiles = await glob(pattern);
   if (clientFiles.length !== 1) {
     logger.warn(

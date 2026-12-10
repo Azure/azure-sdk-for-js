@@ -1,15 +1,10 @@
 import { describe, expect, test, vi, afterEach } from "vitest";
 import { getApiVersionType, isModelOnly } from "../../mlc/apiVersion/apiVersionTypeExtractor.js";
+import { getApiVersionType as getApiVersionTypeInRLC } from "../../llc/apiVersion/apiVersionTypeExtractor.js";
 import { join } from "path";
 import { ApiVersionType } from "../../common/types.js";
 import { getApiVersionTypeFromNpm } from "../../xlc/apiVersion/utils.js";
 import { generateTestNpmView } from "../utils/utils.js";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import {
-  getApiVersionType as getDispatchedApiVersionType,
-  isModelOnly as isDispatchedModelOnly,
-} from "../../xlc/apiVersion/apiVersionTypeExtractor.js";
 
 describe("Rest client file fallbacks", () => {
   describe("Modular client", () => {
@@ -77,93 +72,48 @@ describe("Rest client file fallbacks", () => {
       githubCheckSpy.mockRestore();
     });
   });
-});
-
-describe("Legacy RLC API version detection", () => {
-  const packageRoots: string[] = [];
-
-  function createPackage(): string {
-    const packageRoot = mkdtempSync(join(tmpdir(), "rlc-api-version-"));
-    packageRoots.push(packageRoot);
-    writeFileSync(join(packageRoot, "package.json"), JSON.stringify({ name: "@azure-rest/test" }));
-    return packageRoot;
-  }
-
-  afterEach(() => {
-    for (const packageRoot of packageRoots.splice(0)) {
-      rmSync(packageRoot, { recursive: true, force: true });
-    }
-    vi.restoreAllMocks();
-  });
-
-  test.each([
-    [
-      "src",
-      "exampleContext.ts",
-      'export function createExample(options: any) { return options.apiVersion ?? "9999-01-01-preview"; }',
-      ApiVersionType.Preview,
-    ],
-    [
-      "generated",
-      "exampleClient.ts",
-      'export function createClient({ apiVersion = "9999-01-01" } = {}) { return apiVersion; }',
-      ApiVersionType.Stable,
-    ],
-  ])("detects API version from %s/%s", async (directory, fileName, source, expected) => {
-    const packageRoot = createPackage();
-    const npmUtils = await import("../../common/npmUtils.js");
-    const npmViewSpy = vi.spyOn(npmUtils, "tryGetNpmView").mockResolvedValue(undefined);
-    mkdirSync(join(packageRoot, directory));
-    writeFileSync(join(packageRoot, directory, fileName), source);
-
-    expect(await getDispatchedApiVersionType(packageRoot)).toBe(expected);
-    expect(npmViewSpy).not.toHaveBeenCalled();
-  });
-
-  test.each([
-    ["9999-01-01-preview", ApiVersionType.Preview],
-    ["9999-01-01", ApiVersionType.Stable],
-  ])("detects %s from operation parameters", async (version, expected) => {
-    const packageRoot = createPackage();
-    mkdirSync(join(packageRoot, "src"));
-    writeFileSync(
-      join(packageRoot, "src", "parameters.ts"),
-      `export interface QueryParameters { "api-version": "${version}"; }`,
-    );
-
-    expect(await getDispatchedApiVersionType(packageRoot)).toBe(expected);
-    expect(await isDispatchedModelOnly(packageRoot)).toBe(false);
-  });
-
-  test("detects preview from a customized source directory", async () => {
-    const packageRoot = createPackage();
-    mkdirSync(join(packageRoot, "swagger"));
-    mkdirSync(join(packageRoot, "src1"));
-    writeFileSync(
-      join(packageRoot, "swagger", "README.md"),
-      "# SDK\n\n## Configuration\n\n```yaml\nsource-code-folder-path: ./src1/\n```\n",
-    );
-    writeFileSync(
-      join(packageRoot, "src1", "parameters.ts"),
-      'export interface QueryParameters { "api-version": "9999-01-01-preview"; }',
-    );
-
-    expect(await getDispatchedApiVersionType(packageRoot)).toBe(ApiVersionType.Preview);
-    expect(await isDispatchedModelOnly(packageRoot)).toBe(false);
-  });
-
-  test.each([
-    ["1.0.0-beta.1", ApiVersionType.Preview],
-    ["1.0.0", ApiVersionType.Stable],
-  ])("uses npm version %s for a model-only package", async (version, expected) => {
-    const packageRoot = createPackage();
-    const npmUtils = await import("../../common/npmUtils.js");
-    vi.spyOn(npmUtils, "tryGetNpmView").mockResolvedValue({
-      "dist-tags": { latest: version },
+  describe("RLC", () => {
+    test("src/xxxContext.ts exists", async () => {
+      const root = join(__dirname, "testCases/rlc-context/");
+      const version = await getApiVersionTypeInRLC(root);
+      expect(version).toBe(ApiVersionType.Preview);
     });
+    test("src/xxxContext.ts doesn't exists, fallback to src/xxxClient.ts", async () => {
+      const root = join(__dirname, "testCases/rlc-client/");
+      const version = await getApiVersionTypeInRLC(root);
+      expect(version).toBe(ApiVersionType.Preview);
+    });
+    test("get source folder from readme", async () => {
+      const root = join(__dirname, "testCases/rlc-source-from-readme/");
+      const version = await getApiVersionTypeInRLC(root);
+      expect(version).toBe(ApiVersionType.Preview);
+    });
+    test("get source folder from src", async () => {
+      const root = join(__dirname, "testCases/rlc-source-from-src/");
+      const version = await getApiVersionTypeInRLC(root);
+      expect(version).toBe(ApiVersionType.Preview);
+    });
+    test("get api version in parameters.ts that has `api-version: string`", async () => {
+      const root = join(__dirname, "testCases/rlc-source-from-src-streaming/");
+      const version = await getApiVersionTypeInRLC(root);
+      expect(version).toBe(ApiVersionType.Stable);
+    });
+    test("Model only spec", async () => {
+      const mockNpmUtils = await import("../../common/npmUtils.js");
+      let count = 0;
+      const spy = vi.spyOn(mockNpmUtils, "tryGetNpmView").mockImplementation(async () => {
+        count++;
+        if (count === 1) return { "dist-tags": { latest: "1.0.0-beta.1" } };
+        return { "dist-tags": { latest: "1.0.0" } };
+      });
 
-    expect(await isDispatchedModelOnly(packageRoot)).toBe(true);
-    expect(await getDispatchedApiVersionType(packageRoot)).toBe(expected);
+      const root = join(__dirname, "testCases/rlc-model-only/");
+      const version1 = await getApiVersionTypeInRLC(root);
+      expect(version1).toBe(ApiVersionType.Preview);
+      const version2 = await getApiVersionTypeInRLC(root);
+      expect(version2).toBe(ApiVersionType.Stable);
+      spy.mockRestore();
+    });
   });
 });
 
