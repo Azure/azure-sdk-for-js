@@ -1,5 +1,10 @@
 # Release History
 
+## 26.1.0 (2026-12-08)
+
+### Features Added
+  - Enum KnownVersions has a new value V20261001
+
 ## 26.1.0-beta.1 (2026-11-26)
 Compared with version 26.0.0
 
