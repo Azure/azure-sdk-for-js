@@ -1,5 +1,17 @@
 # Release History
 
+## 1.4.1 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+- Emit `azure.resource_provider.namespace` alongside `az.namespace` on tracing spans. [#41104](https://github.com/Azure/azure-sdk-for-js/issues/41104)
+
+### Other Changes
+
 ## 1.4.0 (2026-07-13)
 
 ### Other Changes
