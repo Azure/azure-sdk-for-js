@@ -1,6 +1,6 @@
 # Release History
 
-## 14.0.0 (Unreleased)
+## 14.0.0 (2026-12-10)
 
 ### Features Added
 
