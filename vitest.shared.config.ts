@@ -26,7 +26,7 @@ export function makeJUnitReporter(outputFile: string) {
       suiteNameTemplate: repoRelativePath,
       classnameTemplate: repoRelativePath,
     },
-  ] as const;
+  ] satisfies ["junit", Record<string, unknown>];
 }
 
 /**
