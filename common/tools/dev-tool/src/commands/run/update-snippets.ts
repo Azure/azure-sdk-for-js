@@ -206,12 +206,6 @@ export async function parseSnippetDefinitions(
   const sourceFile = program.getSourceFile(snippetFile)!;
   const checker = program.getTypeChecker();
 
-  const printer = ts.createPrinter({
-    newLine: EOL === "\r\n" ? ts.NewLineKind.CarriageReturnLineFeed : ts.NewLineKind.LineFeed,
-    removeComments: false,
-    noEmitHelpers: true,
-  });
-
   const visitSnippetDefinition: ts.Visitor = (node: ts.Node) => {
     let expr: ts.Expression;
 
@@ -236,13 +230,7 @@ export async function parseSnippetDefinitions(
       const name = node.arguments[0] as ts.StringLiteral;
       const body = (node.arguments[1] as ts.ArrowFunction | ts.FunctionExpression).body as ts.Block;
 
-      // Print the statements out as they are. We're going to recompile them later.
-      const contents = printer.printList(
-        ts.ListFormat.MultiLineBlockStatements,
-        body.statements,
-        sourceFile,
-      );
-
+      const trailingArgumentCommas: number[] = [];
       const imports: {
         name: string;
         moduleSpecifier: string;
@@ -250,7 +238,6 @@ export async function parseSnippetDefinitions(
         isTypeOnly: boolean;
       }[] = [];
 
-      // This nested visitor is just for extracting the imports of a symbol.
       const symbolImportVisitor: ts.Visitor = (node: ts.Node) => {
         if (ts.isIdentifier(node)) {
           const importLocations = extractImportLocations(node);
@@ -274,10 +261,30 @@ export async function parseSnippetDefinitions(
 
         ts.forEachChild(node, symbolImportVisitor);
 
+        if (
+          (ts.isCallExpression(node) || ts.isNewExpression(node)) &&
+          node.arguments?.hasTrailingComma
+        ) {
+          trailingArgumentCommas.push(node.arguments.end - 1);
+        }
+
         return undefined;
       };
 
       ts.visitNodes(body.statements, symbolImportVisitor);
+
+      // Copy the block's text to keep comments that aren't attached to a statement.
+      // Remove trailing argument commas so JS emit doesn't drop comments after them.
+      // Prettier restores the commas where needed in both outputs.
+      let start = body.getStart(sourceFile) + 1;
+      const contents = trailingArgumentCommas
+        .map((comma) => {
+          const text = sourceFile.text.slice(start, comma);
+          start = comma + 1;
+          return text;
+        })
+        .concat(sourceFile.text.slice(start, body.end - 1))
+        .join("");
 
       // We've found a snippet. No need to recur any farther. We'll take the body of this snippet and transpile it as a
       // file using `convert`.
