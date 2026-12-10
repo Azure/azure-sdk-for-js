@@ -75,7 +75,10 @@ export async function generateChangelogAndBumpVersion(
     return;
   }
   const apiVersionType = await getApiVersionType(packageFolderPath);
-  const metadataApiVersions = readPackageVersionMetadata(packageFolderPath);
+  const metadataApiVersions =
+    reportOnly || updateMode === UpdateMode.VersionOnly
+      ? undefined
+      : readPackageVersionMetadata(packageFolderPath);
   const isStableRelease = await isStableSDKReleaseType(apiVersionType, options);
   const npmViewResult = await tryGetNpmView(packageName);
   const stableVersion = npmViewResult ? getLatestStableVersion(npmViewResult) : undefined;

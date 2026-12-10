@@ -152,7 +152,18 @@ export function checkGitTagExists(tag: string): boolean {
   return result.code === 0 && result.stdout.trim().length > 0;
 }
 
-export function readReleaseFiles(sdkRootPath: string, tag: string, filePaths: string[]): string[] {
+export interface ReleaseFilesFromTag {
+  commit: string | undefined;
+  contents: string[];
+  filesExist: Array<boolean | undefined>;
+  fetchFailed: boolean;
+}
+
+export function readReleaseFilesFromTag(
+  sdkRootPath: string,
+  tag: string,
+  filePaths: string[],
+): ReleaseFilesFromTag {
   const tagRef = `refs/tags/${tag}`;
   const upstreamRepository = "https://github.com/Azure/azure-sdk-for-js.git";
   const runGit = (args: string[]) =>
@@ -160,18 +171,31 @@ export function readReleaseFiles(sdkRootPath: string, tag: string, filePaths: st
       encoding: "utf8",
       maxBuffer: 20 * 1024 * 1024,
     });
-  const readFiles = (ref: string): string[] => {
-    const commit = runGit(["rev-parse", "--verify", `${ref}^{commit}`]);
-    if (commit.status !== 0) {
-      return filePaths.map(() => "");
+  const readFiles = (ref: string, fetchFailed = false): ReleaseFilesFromTag => {
+    const commitResult = runGit(["rev-parse", "--verify", `${ref}^{commit}`]);
+    if (commitResult.status !== 0) {
+      return {
+        commit: undefined,
+        contents: filePaths.map(() => ""),
+        filesExist: filePaths.map(() => undefined),
+        fetchFailed,
+      };
     }
-    return filePaths.map((filePath) => {
-      const result = runGit(["show", `${commit.stdout.trim()}:${filePath}`]);
-      return result.status === 0 ? result.stdout : "";
-    });
+    const commit = commitResult.stdout.trim();
+    const contents: string[] = [];
+    const filesExist: Array<boolean | undefined> = [];
+    for (const filePath of filePaths) {
+      const result = runGit(["show", `${commit}:${filePath}`]);
+      contents.push(result.status === 0 ? result.stdout : "");
+      const fileEntry = runGit(["ls-tree", "-r", "--name-only", commit, "--", filePath]);
+      filesExist.push(
+        fileEntry.status === 0 ? fileEntry.stdout.split(/\r?\n/).includes(filePath) : undefined,
+      );
+    }
+    return { commit, contents, filesExist, fetchFailed };
   };
   const localContents = readFiles(tagRef);
-  if (localContents.some((content) => content.trim())) {
+  if (localContents.contents.some((content) => content.trim())) {
     return localContents;
   }
   const fetchResult = runGit(["fetch", "--no-tags", upstreamRepository, tagRef]);
@@ -179,9 +203,13 @@ export function readReleaseFiles(sdkRootPath: string, tag: string, filePaths: st
     logger.warn(
       `Failed to fetch release tag ${tag} from ${upstreamRepository}: ${fetchResult.error?.message ?? fetchResult.stderr}`,
     );
-    return localContents;
+    return { ...localContents, fetchFailed: true };
   }
   return readFiles("FETCH_HEAD");
+}
+
+export function readReleaseFiles(sdkRootPath: string, tag: string, filePaths: string[]): string[] {
+  return readReleaseFilesFromTag(sdkRootPath, tag, filePaths).contents;
 }
 
 export function tryCreateLastestStableNpmViewFromGithub(NpmViewParameters: NpmViewParameters) {

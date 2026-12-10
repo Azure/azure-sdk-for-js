@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { spawnSync } from "child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { spawn } from "child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { createServer } from "http";
+import { AddressInfo } from "net";
 import { tmpdir } from "os";
 import path from "path";
 import { generateTestNpmView } from "../utils/utils.js";
@@ -12,47 +14,85 @@ import {
 } from "../../utils/version.js";
 import { tryGetNpmView } from "../../common/npmUtils.js";
 
-describe("version update CLI metadata errors", () => {
-  test.each([
-    [undefined, "Failed to read API versions from"],
-    ["{}", "Missing or invalid service API versions in"],
-  ])("exits with a diagnostic when metadata is %s", (metadata, expectedError) => {
-    const root = mkdtempSync(path.join(tmpdir(), "release-tool-version-"));
-    try {
-      const packageDir = path.join(root, "arm-test");
-      mkdirSync(path.join(packageDir, "src", "models"), { recursive: true });
-      writeFileSync(path.join(root, ".npmrc"), "registry=https://registry.npmjs.org/\n");
-      writeFileSync(
-        path.join(packageDir, "package.json"),
-        JSON.stringify({ name: "@azure/arm-test", version: "1.0.0", "sdk-type": "mgmt" }),
-      );
-      writeFileSync(path.join(packageDir, "src", "models", "parameters.ts"), "export const x = 1;");
-      if (metadata !== undefined) {
-        writeFileSync(path.join(packageDir, "metadata.json"), metadata);
-      }
+describe("version update CLI metadata handling", () => {
+  test.each([undefined, "{}"])(
+    "updates the version when metadata is %s",
+    async (metadata) => {
+      const root = mkdtempSync(path.join(tmpdir(), "release-tool-version-"));
+      const registry = createServer((_request, response) => {
+        response.writeHead(404, { "content-type": "application/json" });
+        response.end(JSON.stringify({ error: "not_found" }));
+      });
+      try {
+        await new Promise<void>((resolve, reject) => {
+          registry.once("error", reject);
+          registry.listen(0, "127.0.0.1", resolve);
+        });
+        const packageDir = path.join(root, "arm-test");
+        mkdirSync(path.join(packageDir, "src", "models"), { recursive: true });
+        writeFileSync(
+          path.join(root, ".npmrc"),
+          `registry=http://127.0.0.1:${(registry.address() as AddressInfo).port}/\n`,
+        );
+        writeFileSync(
+          path.join(packageDir, "package.json"),
+          JSON.stringify(
+            { name: "@azure/arm-test", version: "1.0.0", "sdk-type": "mgmt" },
+            null,
+            2,
+          ),
+        );
+        writeFileSync(
+          path.join(packageDir, "src", "models", "parameters.ts"),
+          "export const x = 1;",
+        );
+        writeFileSync(
+          path.join(packageDir, "CHANGELOG.md"),
+          "# Release History\n\n## 0.1.0 (2025-01-01)\n\n### Features Added\n\nExisting note.\n",
+        );
+        if (metadata !== undefined) {
+          writeFileSync(path.join(packageDir, "metadata.json"), metadata);
+        }
 
-      const packageRoot = path.resolve(__dirname, "../../..");
-      const result = spawnSync(
-        process.execPath,
-        [
-          "--import",
-          "tsx",
-          path.join(packageRoot, "src", "updateBumpVersionCli.ts"),
-          "--sdkRepoPath",
-          root,
-          "--packagePath",
-          packageDir,
-        ],
-        { cwd: packageRoot, encoding: "utf8", env: { ...process.env, NODE_ENV: "production" } },
-      );
-      expect(result.error).toBeUndefined();
-      expect(result.status).toBe(1);
-      expect(result.stderr).toContain(expectedError);
-      expect(result.stderr).toContain(path.join(packageDir, "metadata.json"));
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
+        const packageRoot = path.resolve(__dirname, "../../..");
+        const child = spawn(
+          process.execPath,
+          [
+            "--import",
+            "tsx",
+            path.join(packageRoot, "src", "updateBumpVersionCli.ts"),
+            "--sdkRepoPath",
+            root,
+            "--packagePath",
+            packageDir,
+            "--releaseDate",
+            "2026-07-01",
+          ],
+          { cwd: packageRoot, env: { ...process.env, NODE_ENV: "test" } },
+        );
+        let stderr = "";
+        child.stderr.on("data", (chunk: Buffer) => (stderr += chunk.toString()));
+        const status = await new Promise<number | null>((resolve, reject) => {
+          child.once("error", reject);
+          child.once("close", resolve);
+        });
+        expect(status, stderr).toBe(0);
+        expect(
+          JSON.parse(readFileSync(path.join(packageDir, "package.json"), "utf8")).version,
+        ).toBe("1.0.0-beta.1");
+        const changelog = readFileSync(path.join(packageDir, "CHANGELOG.md"), "utf8");
+        expect(changelog).toContain("## 1.0.0-beta.1 (2026-07-01)");
+        expect(changelog).toContain("Existing note.");
+        expect(changelog).not.toContain("Package API version");
+      } finally {
+        await new Promise<void>((resolve, reject) =>
+          registry.close((error) => (error ? reject(error) : resolve())),
+        );
+        rmSync(root, { recursive: true, force: true });
+      }
+    },
+    20000,
+  );
 });
 
 interface TestCase {

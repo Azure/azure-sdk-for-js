@@ -4,7 +4,7 @@ import path from "path";
 import { logger } from "./logger.js";
 import { inc as semverInc, prerelease, rcompare, valid } from "semver";
 import { ApiVersionType } from "../common/types.js";
-import { readReleaseFiles } from "../common/npmUtils.js";
+import { readReleaseFilesFromTag } from "../common/npmUtils.js";
 
 function parsePackageVersionMetadata(
   metadataContent: string,
@@ -91,7 +91,19 @@ export function getMetadataApiVersionsIfChanged(
     .split(path.sep)
     .join("/");
   const releaseTag = `${packageName}_${previousPackageVersion}`;
-  const [metadataContent] = readReleaseFiles(repositoryRoot, releaseTag, [metadataPath]);
+  const releaseFiles = readReleaseFilesFromTag(repositoryRoot, releaseTag, [metadataPath]);
+  if (!releaseFiles.commit || releaseFiles.fetchFailed) {
+    throw new Error(
+      `Failed to read API versions from ${metadataPath} at release tag ${releaseTag}`,
+    );
+  }
+  if (releaseFiles.filesExist[0] === false) {
+    logger.warn(
+      `No metadata.json found at release tag ${releaseTag}; including current API versions in the changelog.`,
+    );
+    return currentVersions;
+  }
+  const [metadataContent] = releaseFiles.contents;
   if (!metadataContent.trim()) {
     throw new Error(
       `Failed to read API versions from ${metadataPath} at release tag ${releaseTag}`,

@@ -183,6 +183,25 @@ describe("release tag baseline retrieval", () => {
 
   test("fails when the resolved release commit has no metadata", () => {
     prepareCheckout({ "review/arm-test.api.md": baseline });
+    const warn = vi.spyOn(logger, "warn");
+    const currentVersions = new Map([["Test", "2026-02-01"]]);
+    expect(
+      getMetadataApiVersionsIfChanged(
+        parameters.packageFolderPath,
+        packageName,
+        "1.0.0",
+        currentVersions,
+      ),
+    ).toEqual(currentVersions);
+    expect(warn).toHaveBeenCalledWith(
+      `No metadata.json found at release tag ${tag}; including current API versions in the changelog.`,
+    );
+  });
+
+  test("fails when previous metadata exists but contains invalid content", () => {
+    prepareCheckout({
+      "metadata.json": "{}",
+    });
     expect(() =>
       getMetadataApiVersionsIfChanged(
         parameters.packageFolderPath,
@@ -190,9 +209,7 @@ describe("release tag baseline retrieval", () => {
         "1.0.0",
         new Map([["Test", "2026-02-01"]]),
       ),
-    ).toThrow(
-      `Failed to read API versions from sdk/test/arm-test/metadata.json at release tag ${tag}`,
-    );
+    ).toThrow(`Missing or invalid service API versions in ${tag}:sdk/test/arm-test/metadata.json`);
   });
 
   test("retrieves the release tag from upstream when origin is a sync repository without tags", () => {
