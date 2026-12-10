@@ -125,13 +125,28 @@ export class RetriableReadableStream extends Readable {
       return;
     }
 
+    if (this.options.abortSignal?.aborted) {
+      this.destroy(new AbortError("The operation was aborted."));
+      return;
+    }
+
     // console.log(
     //   `Offset: ${this.offset}, Received ${data.length} from internal stream`
     // );
-    this.offset += data.length;
+    const nextOffset = this.offset + data.length;
     if (this.onProgress) {
-      this.onProgress({ loadedBytes: this.offset - this.start });
+      this.onProgress({ loadedBytes: nextOffset - this.start });
     }
+    // `onProgress` runs before this chunk is pushed, so cancelling or destroying the stream inside
+    // it must take effect before `offset` advances or `data` is pushed.
+    if (this.destroyed || this.readableEnded) {
+      return;
+    }
+    if (this.options.abortSignal?.aborted) {
+      this.destroy(new AbortError("The operation was aborted."));
+      return;
+    }
+    this.offset = nextOffset;
     if (!this.push(data)) {
       this.source.pause();
     }

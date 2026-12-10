@@ -628,15 +628,42 @@ describe("RetriableReadableStream", () => {
     assert.equal(source.listenerCount("error"), 1);
   });
 
+  it("fails with AbortError when the caller aborts inside the final onProgress callback without an aborted event", async () => {
+    const source = new PassThrough();
+    const controller = new AbortController();
+    const body = Buffer.from("abcdef");
+    const retriable = new RetriableReadableStream(source, getter, 0, body.length, {
+      abortSignal: controller.signal,
+      onProgress: ({ loadedBytes }) => {
+        if (loadedBytes === body.length) {
+          controller.abort();
+        }
+      },
+    });
+    const failed = new Promise<Error>((resolve, reject) => {
+      retriable.on("error", resolve);
+      retriable.on("end", () => reject(new Error("The stream ended without an AbortError.")));
+    });
+    retriable.resume();
+
+    source.end(body);
+
+    assert.equal((await failed).name, "AbortError");
+  });
+
   describe("download over a local server", () => {
     const content = randomBytes(1024 * 1024);
     const etag = '"0x8D0000000000001"';
 
     /**
-     * Serves `content`. The first response sends 100 KiB of the body, then the server drops the
-     * connection ("drop") or keeps it open ("hold"); later responses send the requested range.
+     * Serves `body`. The first response sends 100 KiB of the body then drops the connection
+     * ("drop") or keeps it open ("hold"), or sends the entire body at once ("complete"); later
+     * responses send the requested range.
      */
-    async function startServer(first: "drop" | "hold"): Promise<{
+    async function startServer(
+      first: "drop" | "hold" | "complete",
+      body: Buffer = content,
+    ): Promise<{
       url: string;
       requests: { range?: string; ifMatch?: string }[];
       close: () => Promise<void>;
@@ -647,19 +674,19 @@ describe("RetriableReadableStream", () => {
         requests.push({ range, ifMatch: req.headers["if-match"] as string | undefined });
         const [start, end] = range
           ? range.slice("bytes=".length).split("-").map(Number)
-          : [0, content.length - 1];
+          : [0, body.length - 1];
         res.writeHead(range ? 206 : 200, {
           "content-length": end - start + 1,
           etag,
           "last-modified": new Date(0).toUTCString(),
           "x-ms-blob-type": "BlockBlob",
-          ...(range ? { "content-range": `bytes ${start}-${end}/${content.length}` } : {}),
+          ...(range ? { "content-range": `bytes ${start}-${end}/${body.length}` } : {}),
         });
-        if (requests.length > 1) {
-          res.end(content.subarray(start, end + 1));
+        if (requests.length > 1 || first === "complete") {
+          res.end(body.subarray(start, end + 1));
           return;
         }
-        res.write(content.subarray(0, 100 * 1024), () => {
+        res.write(body.subarray(0, 100 * 1024), () => {
           if (first === "drop") {
             req.socket.destroy();
           }
@@ -721,6 +748,48 @@ describe("RetriableReadableStream", () => {
           body.once("data", () => controller.abort());
 
           assert.equal((await failed).name, "AbortError");
+          assert.equal(downloads.mock.calls.length, 1, "the cancelled download was resumed");
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    it(
+      "fails with AbortError when the caller aborts inside the final onProgress callback",
+      { timeout: 10_000 },
+      async () => {
+        const body = Buffer.from("abcdef");
+        const server = await startServer("complete", body);
+        try {
+          const client = new BlobClient(server.url, new AnonymousCredential(), {
+            retryOptions: { maxTries: 1 },
+          });
+          const downloads = vi.spyOn((client as any).blobContext, "download");
+          const controller = new AbortController();
+
+          const response = await client.download(0, undefined, {
+            abortSignal: controller.signal,
+            onProgress: ({ loadedBytes }) => {
+              if (loadedBytes === body.length) {
+                controller.abort();
+              }
+            },
+          });
+
+          const received: Buffer[] = [];
+          let caught: Error | undefined;
+          try {
+            for await (const chunk of response.readableStreamBody!) {
+              received.push(chunk as Buffer);
+            }
+          } catch (error: any) {
+            caught = error;
+          }
+
+          assert.isDefined(caught, "expected download stream to fail with AbortError");
+          assert.equal(caught!.name, "AbortError");
+          assert.isEmpty(received, "aborted final chunk should not be delivered");
           assert.equal(downloads.mock.calls.length, 1, "the cancelled download was resumed");
         } finally {
           await server.close();
