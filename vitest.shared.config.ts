@@ -19,7 +19,7 @@ function testTitleWithPath(vars: { filepath: string; classname: string; title: s
 }
 
 /**
- * Creates a JUnit reporter whose suite names, test classnames, and test names include repository-relative
+ * Creates a JUnit reporter whose test classnames and test names include repository-relative
  * test file paths (e.g. "sdk/core/core-util/test/public/delay.spec.ts"), so failing tests can be located in
  * Azure DevOps when results from multiple packages are merged. Azure DevOps shows the test name in both the
  * results list and the result details pane.
@@ -29,7 +29,6 @@ export function makeJUnitReporter(outputFile: string) {
     "junit",
     {
       outputFile,
-      suiteNameTemplate: repoRelativePath,
       classnameTemplate: repoRelativePath,
       titleTemplate: testTitleWithPath,
     },
