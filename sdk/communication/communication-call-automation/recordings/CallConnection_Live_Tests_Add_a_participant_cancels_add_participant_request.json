@@ -17,175 +17,175 @@
     "serverCallId": "sanitized",
     "callerDisplayName": "",
     "incomingCallContext": "sanitized",
-    "correlationId": "ac0b51b9-7a7d-4280-a417-3ff9b9e6e109"
+    "correlationId": "8e5ade33-5c4a-4566-8fa0-5a85c5df3573"
   },
   [
     {
       "id": "sanitized",
-      "source": "calling/callConnections/25006680-7694-4030-8e0d-93c69e112727",
-      "type": "Microsoft.Communication.ParticipantsUpdated",
-      "data": {
-        "participants": [
-          {
-            "identifier": {
-              "rawId": "sanitized",
-              "kind": "communicationUser",
-              "communicationUser": {
-                "id": "sanitized"
-              }
-            },
-            "isMuted": false,
-            "isOnHold": false
-          },
-          {
-            "identifier": {
-              "rawId": "sanitized",
-              "kind": "communicationUser",
-              "communicationUser": {
-                "id": "sanitized"
-              }
-            },
-            "isMuted": false,
-            "isOnHold": false
-          }
-        ],
-        "sequenceNumber": 1,
-        "resultInformation": {
-          "code": 200,
-          "subCode": 0,
-          "message": ""
-        },
-        "version": "2025-08-15-preview",
-        "callConnectionId": "25006680-7694-4030-8e0d-93c69e112727",
-        "serverCallId": "sanitized",
-        "correlationId": "ac0b51b9-7a7d-4280-a417-3ff9b9e6e109",
-        "publicEventType": "Microsoft.Communication.ParticipantsUpdated"
-      },
-      "time": "2025-08-20T19:09:44.4295214+00:00",
-      "specversion": "1.0",
-      "datacontenttype": "application/json",
-      "subject": "calling/callConnections/25006680-7694-4030-8e0d-93c69e112727"
-    }
-  ],
-  [
-    {
-      "id": "sanitized",
-      "source": "calling/callConnections/25006680-c1a7-4f09-a94e-29e6ebd6325b",
-      "type": "Microsoft.Communication.ParticipantsUpdated",
-      "data": {
-        "participants": [
-          {
-            "identifier": {
-              "rawId": "sanitized",
-              "kind": "communicationUser",
-              "communicationUser": {
-                "id": "sanitized"
-              }
-            },
-            "isMuted": false,
-            "isOnHold": false
-          },
-          {
-            "identifier": {
-              "rawId": "sanitized",
-              "kind": "communicationUser",
-              "communicationUser": {
-                "id": "sanitized"
-              }
-            },
-            "isMuted": false,
-            "isOnHold": false
-          }
-        ],
-        "sequenceNumber": 1,
-        "resultInformation": {
-          "code": 200,
-          "subCode": 0,
-          "message": ""
-        },
-        "version": "2025-08-15-preview",
-        "callConnectionId": "25006680-c1a7-4f09-a94e-29e6ebd6325b",
-        "serverCallId": "sanitized",
-        "correlationId": "ac0b51b9-7a7d-4280-a417-3ff9b9e6e109",
-        "publicEventType": "Microsoft.Communication.ParticipantsUpdated"
-      },
-      "time": "2025-08-20T19:09:44.4295545+00:00",
-      "specversion": "1.0",
-      "datacontenttype": "application/json",
-      "subject": "calling/callConnections/25006680-c1a7-4f09-a94e-29e6ebd6325b"
-    }
-  ],
-  [
-    {
-      "id": "sanitized",
-      "source": "calling/callConnections/25006680-7694-4030-8e0d-93c69e112727",
+      "source": "calling/callConnections/03000980-1162-43da-a5d3-97ce1f2bb689",
       "type": "Microsoft.Communication.CallConnected",
       "data": {
-        "version": "2025-08-15-preview",
+        "resultInformation": {
+          "code": 200,
+          "subCode": 0,
+          "message": ""
+        },
+        "version": "2026-10-05-preview",
         "operationContext": "cancelAddCreateAnswer",
-        "resultInformation": {
-          "code": 200,
-          "subCode": 0,
-          "message": ""
-        },
-        "callConnectionId": "25006680-7694-4030-8e0d-93c69e112727",
+        "callConnectionId": "03000980-1162-43da-a5d3-97ce1f2bb689",
         "serverCallId": "sanitized",
-        "correlationId": "ac0b51b9-7a7d-4280-a417-3ff9b9e6e109",
+        "correlationId": "8e5ade33-5c4a-4566-8fa0-5a85c5df3573",
         "publicEventType": "Microsoft.Communication.CallConnected"
       },
-      "time": "2025-08-20T19:09:44.5260728+00:00",
+      "time": "2026-12-10T09:53:06.5457713+00:00",
       "specversion": "1.0",
       "datacontenttype": "application/json",
-      "subject": "calling/callConnections/25006680-7694-4030-8e0d-93c69e112727"
+      "subject": "calling/callConnections/03000980-1162-43da-a5d3-97ce1f2bb689"
     }
   ],
   [
     {
       "id": "sanitized",
-      "source": "calling/callConnections/25006680-c1a7-4f09-a94e-29e6ebd6325b",
+      "source": "calling/callConnections/03000980-1162-43da-a5d3-97ce1f2bb689",
+      "type": "Microsoft.Communication.ParticipantsUpdated",
+      "data": {
+        "participants": [
+          {
+            "identifier": {
+              "rawId": "sanitized",
+              "kind": "communicationUser",
+              "communicationUser": {
+                "id": "sanitized"
+              }
+            },
+            "isMuted": false,
+            "isOnHold": false
+          },
+          {
+            "identifier": {
+              "rawId": "sanitized",
+              "kind": "communicationUser",
+              "communicationUser": {
+                "id": "sanitized"
+              }
+            },
+            "isMuted": false,
+            "isOnHold": false
+          }
+        ],
+        "sequenceNumber": 1,
+        "resultInformation": {
+          "code": 200,
+          "subCode": 0,
+          "message": ""
+        },
+        "version": "2026-10-05-preview",
+        "callConnectionId": "03000980-1162-43da-a5d3-97ce1f2bb689",
+        "serverCallId": "sanitized",
+        "correlationId": "8e5ade33-5c4a-4566-8fa0-5a85c5df3573",
+        "publicEventType": "Microsoft.Communication.ParticipantsUpdated"
+      },
+      "time": "2026-12-10T09:53:06.6032902+00:00",
+      "specversion": "1.0",
+      "datacontenttype": "application/json",
+      "subject": "calling/callConnections/03000980-1162-43da-a5d3-97ce1f2bb689"
+    }
+  ],
+  [
+    {
+      "id": "sanitized",
+      "source": "calling/callConnections/03000980-f8d6-4f76-b42b-9533783a92f9",
       "type": "Microsoft.Communication.CallConnected",
       "data": {
-        "version": "2025-08-15-preview",
-        "operationContext": "cancelAddCreateCall",
         "resultInformation": {
           "code": 200,
           "subCode": 0,
           "message": ""
         },
-        "callConnectionId": "25006680-c1a7-4f09-a94e-29e6ebd6325b",
+        "version": "2026-10-05-preview",
+        "operationContext": "cancelAddCreateCall",
+        "callConnectionId": "03000980-f8d6-4f76-b42b-9533783a92f9",
         "serverCallId": "sanitized",
-        "correlationId": "ac0b51b9-7a7d-4280-a417-3ff9b9e6e109",
+        "correlationId": "8e5ade33-5c4a-4566-8fa0-5a85c5df3573",
         "publicEventType": "Microsoft.Communication.CallConnected"
       },
-      "time": "2025-08-20T19:09:44.5361837+00:00",
+      "time": "2026-12-10T09:53:06.5934412+00:00",
       "specversion": "1.0",
       "datacontenttype": "application/json",
-      "subject": "calling/callConnections/25006680-c1a7-4f09-a94e-29e6ebd6325b"
+      "subject": "calling/callConnections/03000980-f8d6-4f76-b42b-9533783a92f9"
     }
   ],
   [
     {
       "id": "sanitized",
-      "source": "calling/callConnections/25006680-c1a7-4f09-a94e-29e6ebd6325b",
+      "source": "calling/callConnections/03000980-f8d6-4f76-b42b-9533783a92f9",
+      "type": "Microsoft.Communication.ParticipantsUpdated",
+      "data": {
+        "participants": [
+          {
+            "identifier": {
+              "rawId": "sanitized",
+              "kind": "communicationUser",
+              "communicationUser": {
+                "id": "sanitized"
+              }
+            },
+            "isMuted": false,
+            "isOnHold": false
+          },
+          {
+            "identifier": {
+              "rawId": "sanitized",
+              "kind": "communicationUser",
+              "communicationUser": {
+                "id": "sanitized"
+              }
+            },
+            "isMuted": false,
+            "isOnHold": false
+          }
+        ],
+        "sequenceNumber": 1,
+        "resultInformation": {
+          "code": 200,
+          "subCode": 0,
+          "message": ""
+        },
+        "version": "2026-10-05-preview",
+        "callConnectionId": "03000980-f8d6-4f76-b42b-9533783a92f9",
+        "serverCallId": "sanitized",
+        "correlationId": "8e5ade33-5c4a-4566-8fa0-5a85c5df3573",
+        "publicEventType": "Microsoft.Communication.ParticipantsUpdated"
+      },
+      "time": "2026-12-10T09:53:06.6036391+00:00",
+      "specversion": "1.0",
+      "datacontenttype": "application/json",
+      "subject": "calling/callConnections/03000980-f8d6-4f76-b42b-9533783a92f9"
+    }
+  ],
+  [
+    {
+      "id": "sanitized",
+      "source": "calling/callConnections/03000980-f8d6-4f76-b42b-9533783a92f9",
       "type": "Microsoft.Communication.CancelAddParticipantSucceeded",
       "data": {
-        "invitationId": "6b137b89-fe52-472d-b6f0-d0911efb56a6",
-        "version": "2025-08-15-preview",
-        "operationContext": "cancelOp",
+        "invitationId": "32d12a97-1949-476a-b20b-e6fe0e1e153f",
         "resultInformation": {
           "code": 487,
           "subCode": 5234,
-          "message": "addParticipants failed for participant 8:acs:6d889502-3d7a-41a8-befa-d21fd80e8767_00000029-68c4-c5c2-93f0-3a3a0d0002d3. Underlying reason: The Call Has Been Cancelled. DiagCode: 487#5234.@"
+          "message": "addParticipants failed for participant 8:acs:6d889502-3d7a-41a8-befa-d21fd80e8767_00000032-ff40-9a23-cbe3-6f8ded7c9a46. Underlying reason: The Call Has Been Cancelled. DiagCode: 487#5234.@"
         },
-        "callConnectionId": "25006680-c1a7-4f09-a94e-29e6ebd6325b",
+        "version": "2026-10-05-preview",
+        "operationContext": "cancelOp",
+        "callConnectionId": "03000980-f8d6-4f76-b42b-9533783a92f9",
         "serverCallId": "sanitized",
-        "correlationId": "ac0b51b9-7a7d-4280-a417-3ff9b9e6e109",
+        "correlationId": "8e5ade33-5c4a-4566-8fa0-5a85c5df3573",
         "publicEventType": "Microsoft.Communication.CancelAddParticipantSucceeded"
       },
-      "time": "2025-08-20T19:09:48.5934447+00:00",
+      "time": "2026-12-10T09:53:12.3411586+00:00",
       "specversion": "1.0",
       "datacontenttype": "application/json",
-      "subject": "calling/callConnections/25006680-c1a7-4f09-a94e-29e6ebd6325b"
+      "subject": "calling/callConnections/03000980-f8d6-4f76-b42b-9533783a92f9"
     }
   ]
 ]

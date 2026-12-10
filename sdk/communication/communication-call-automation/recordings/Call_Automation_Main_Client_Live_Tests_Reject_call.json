@@ -17,54 +17,54 @@
     "serverCallId": "sanitized",
     "callerDisplayName": "",
     "incomingCallContext": "sanitized",
-    "correlationId": "b0ad2bfe-3b3c-4ac4-bfef-4f1a77f59011"
+    "correlationId": "179e20f4-8fb8-44e3-95f8-79239a0c1fe2"
   },
   [
     {
       "id": "sanitized",
-      "source": "calling/callConnections/07006880-940f-435f-a18b-d510d0ae966b",
+      "source": "calling/callConnections/03000980-1e52-404c-9b2e-ad2954f52c65",
       "type": "Microsoft.Communication.CallDisconnected",
       "data": {
-        "version": "2025-08-15-preview",
-        "operationContext": "operationContextRejectCall",
         "resultInformation": {
           "code": 603,
           "subCode": 0,
           "message": "Call ended successfully as it was declined from callee. DiagCode: 603#0.@"
         },
-        "callConnectionId": "07006880-940f-435f-a18b-d510d0ae966b",
+        "version": "2026-10-05-preview",
+        "operationContext": "operationContextRejectCall",
+        "callConnectionId": "03000980-1e52-404c-9b2e-ad2954f52c65",
         "serverCallId": "sanitized",
-        "correlationId": "b0ad2bfe-3b3c-4ac4-bfef-4f1a77f59011",
+        "correlationId": "179e20f4-8fb8-44e3-95f8-79239a0c1fe2",
         "publicEventType": "Microsoft.Communication.CallDisconnected"
       },
-      "time": "2025-08-20T19:09:15.1937886+00:00",
+      "time": "2026-12-10T09:51:50.4095857+00:00",
       "specversion": "1.0",
       "datacontenttype": "application/json",
-      "subject": "calling/callConnections/07006880-940f-435f-a18b-d510d0ae966b"
+      "subject": "calling/callConnections/03000980-1e52-404c-9b2e-ad2954f52c65"
     }
   ],
   [
     {
       "id": "sanitized",
-      "source": "calling/callConnections/07006880-940f-435f-a18b-d510d0ae966b",
+      "source": "calling/callConnections/03000980-1e52-404c-9b2e-ad2954f52c65",
       "type": "Microsoft.Communication.CreateCallFailed",
       "data": {
-        "version": "2025-08-15-preview",
+        "version": "2026-10-05-preview",
         "operationContext": "operationContextRejectCall",
         "resultInformation": {
           "code": 603,
           "subCode": 0,
           "message": "Call ended successfully as it was declined from callee. DiagCode: 603#0.@"
         },
-        "callConnectionId": "07006880-940f-435f-a18b-d510d0ae966b",
+        "callConnectionId": "03000980-1e52-404c-9b2e-ad2954f52c65",
         "serverCallId": "sanitized",
-        "correlationId": "b0ad2bfe-3b3c-4ac4-bfef-4f1a77f59011",
+        "correlationId": "179e20f4-8fb8-44e3-95f8-79239a0c1fe2",
         "publicEventType": "Microsoft.Communication.CreateCallFailed"
       },
-      "time": "2025-08-20T19:09:15.192651+00:00",
+      "time": "2026-12-10T09:51:50.4092305+00:00",
       "specversion": "1.0",
       "datacontenttype": "application/json",
-      "subject": "calling/callConnections/07006880-940f-435f-a18b-d510d0ae966b"
+      "subject": "calling/callConnections/03000980-1e52-404c-9b2e-ad2954f52c65"
     }
   ]
 ]
