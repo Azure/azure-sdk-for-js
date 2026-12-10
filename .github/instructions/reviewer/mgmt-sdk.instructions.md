@@ -67,6 +67,7 @@ Flag patterns indicating spec problems:
 - Samples are auto-generated — only comment on syntax issues found while checking `src/` references
 - Do NOT comment on placeholder values in samples (e.g., `subscriptionId`, `resourceGroupName`) — these are intentionally non-real values
 - Do NOT flag scaffolded placeholder tests in `test/public/sampleTest.spec.ts` (e.g., `1 === 1`, `assert.equal(1, 1)`, `assert(true)`) or missing behavioral test coverage for newly generated packages or operations
+- DO still flag PRs that delete existing test suites or introduce unexplained skipped tests
 - Do NOT comment on style, formatting, documentation, whitespace, or refactoring of generated internals (only flag genuine runtime bugs in generated code)
 
 ## Generated Infrastructure & Template Exclusions (Do NOT Flag)
