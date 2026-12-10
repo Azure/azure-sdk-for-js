@@ -1,5 +1,18 @@
 # Release History
 
+## 12.34.0-beta.2 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
+- Replaced the dependency on `@azure/core-http-compat` with the `@azure/storage-common/compatibility` subpath export. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+- A `Pipeline` created by this package, for example with `newPipeline()`, no longer includes the `@azure/core-client` serialization and deserialization policies. Passing it to clients from older Swagger-based (AutoRest-generated) versions of the storage packages is not supported. [PR #41009](https://github.com/Azure/azure-sdk-for-js/pull/41009)
+
 ## 12.34.0-beta.1 (2026-11-11)
 
 ### Features Added

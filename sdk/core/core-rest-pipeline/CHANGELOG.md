@@ -1,5 +1,19 @@
 # Release History
 
+## 1.26.0 (Unreleased)
+
+### Features Added
+
+- Export `authorizeRequestOnTenantChallenge` from `@azure/core-rest-pipeline` so it can be used without depending on `@azure/core-client`. [#40649](https://github.com/Azure/azure-sdk-for-js/pull/40649)
+
+### Breaking Changes
+
+### Bugs Fixed
+
+- Skip bearer token authentication challenges after a redirect changes the request origin, preventing re-authorization of cross-origin redirect destinations. [#41026](https://github.com/Azure/azure-sdk-for-js/issues/41026)
+
+### Other Changes
+
 ## 1.25.1 (2026-11-06)
 
 ### Bugs Fixed

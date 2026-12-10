@@ -2,48 +2,59 @@
 // Licensed under the MIT License.
 
 import { createHash } from "node:crypto";
+import { dirname } from "node:path";
 import { context, diag } from "@opentelemetry/api";
 import type { ExportResult } from "@opentelemetry/core";
 import { ExportResultCode, suppressTracing } from "@opentelemetry/core";
 import type { AzureMonitorExporterOptions } from "../../config.js";
+import { ENV_MULTI_ENDPOINT_AAD_AUDIENCE } from "../../Declarations/Constants.js";
 import type { RoutingGroups, TelemetryRoute } from "../../utils/routing.js";
+import { failedRoutedExport, routingDiagnostic } from "../../utils/routingDiagnostics.js";
 import { HttpSender } from "./httpSender.js";
 import { getStorageDirectory } from "./persist/fileSystemPersist.js";
 
 const MAX_CACHED_ROUTES = 64;
 const RETRY_POLL_INTERVAL_MS = 60_000;
+const SHUTDOWN_TIMEOUT_MS = 30_000;
 
 /** @internal */
 export class RoutingSender {
   private readonly senders = new Map<string, HttpSender>();
   private readonly operations = new Set<Promise<ExportResult>>();
+  private readonly abortController = new AbortController();
   private overflowReady: Promise<void> = Promise.resolve();
   private retryWorker: NodeJS.Timeout | undefined;
   private isShutdown = false;
   private shutdownPromise: Promise<void> | undefined;
   private readonly options: AzureMonitorExporterOptions;
   private readonly storageRoot: string;
+  private readonly aadScope?: string;
 
   constructor(
     options: AzureMonitorExporterOptions,
     private readonly instrumentationKey: string,
-    private readonly aadAudience?: string,
   ) {
-    this.options = { ...options };
     if (options.pipeline || options.additionalPolicies?.length) {
       throw new Error(
         "Custom pipelines and additional policies are not supported with multi-endpoint routing. Use httpClient and retryOptions instead.",
       );
+    }
+    // Routed clients are created lazily. Do not retain a caller-owned list of policies.
+    this.options = { ...options, additionalPolicies: undefined };
+    const audience = process.env[ENV_MULTI_ENDPOINT_AAD_AUDIENCE]?.trim();
+    if (audience) {
+      this.aadScope = audience.endsWith("/.default") ? audience : `${audience}/.default`;
     }
     this.storageRoot = `${getStorageDirectory(instrumentationKey, options.storageDirectory)}-routes`;
   }
 
   export(groups: RoutingGroups): Promise<ExportResult> {
     if (this.isShutdown) {
-      return Promise.resolve({
-        code: ExportResultCode.FAILED,
-        error: new Error("Sender is shut down"),
-      });
+      const count = Array.from(groups.values()).reduce(
+        (sum, group) => sum + group.envelopes.length,
+        0,
+      );
+      return Promise.resolve(failedRoutedExport("SENDER_SHUTDOWN", count));
     }
     const operation = this.sendGroups(groups);
     this.operations.add(operation);
@@ -68,9 +79,18 @@ export class RoutingSender {
           await previous;
         }
         try {
+          if (this.abortController.signal.aborted) {
+            return failedRoutedExport("SENDER_SHUTDOWN", envelopes.length);
+          }
           sender = this.senders.get(key);
           if (!sender) {
+            if (route.isAad && !this.options.credential) {
+              return failedRoutedExport("MISSING_CREDENTIAL", envelopes.length);
+            }
             temporary = this.senders.size >= MAX_CACHED_ROUTES;
+            if (temporary) {
+              diag.warn(routingDiagnostic("ROUTE_CACHE_LIMIT", envelopes.length));
+            }
             sender = this.createSender(key, route, temporary);
             if (!temporary) {
               this.senders.set(key, sender);
@@ -81,8 +101,8 @@ export class RoutingSender {
                       await Promise.all(
                         [...this.senders.values()].map((item) => item.retryPersistedEnvelopes()),
                       );
-                    } catch (error) {
-                      diag.warn("Failed to retry routed telemetry:", error);
+                    } catch {
+                      diag.warn(routingDiagnostic("STORAGE_READ_FAILED"));
                     }
                   });
                 };
@@ -99,12 +119,8 @@ export class RoutingSender {
             }
           }
           return await sender.exportEnvelopes(envelopes);
-        } catch (error) {
-          diag.error("Failed to export routed telemetry:", error);
-          return {
-            code: ExportResultCode.FAILED,
-            error: error instanceof Error ? error : new Error(String(error)),
-          };
+        } catch {
+          return failedRoutedExport("EXPORT_FAILED", envelopes.length);
         } finally {
           try {
             if (temporary) {
@@ -124,21 +140,15 @@ export class RoutingSender {
   }
 
   private createSender(key: string, route: TelemetryRoute, temporary: boolean): HttpSender {
-    if (route.isAad && !this.options.credential) {
-      throw new Error("An AAD route requires an exporter credential.");
-    }
-    if (temporary) {
-      diag.warn(
-        "The 64-route cache limit has been reached. This destination has no offline storage.",
-      );
-    }
     return new HttpSender({
       endpointUrl: route.endpoint.replace(/\/$/, ""),
       instrumentationKey: this.instrumentationKey,
       trackStatsbeat: false,
       isRouted: true,
+      routingAbortSignal: this.abortController.signal,
       disableKeepAlive: temporary,
       storagePartition: {
+        exporterRoot: dirname(this.storageRoot),
         root: this.storageRoot,
         name: createHash("sha256").update(key).digest("hex"),
       },
@@ -149,7 +159,7 @@ export class RoutingSender {
         credential: route.isAad ? this.options.credential : undefined,
         disableOfflineStorage: temporary || this.options.disableOfflineStorage,
       },
-      aadAudience: this.aadAudience,
+      aadAudience: route.isAad ? this.aadScope : undefined,
     });
   }
 
@@ -161,8 +171,17 @@ export class RoutingSender {
   private async shutdownCore(): Promise<void> {
     this.isShutdown = true;
     clearTimeout(this.retryWorker);
-    await Promise.allSettled([...this.operations]);
-    await Promise.all([...this.senders.values()].map((sender) => sender.shutdown()));
-    this.senders.clear();
+    const timeout = setTimeout(() => {
+      diag.warn("Cancelling routed requests because the shutdown deadline elapsed.");
+      this.abortController.abort();
+    }, SHUTDOWN_TIMEOUT_MS);
+    timeout.unref();
+    try {
+      await Promise.allSettled([...this.operations]);
+      await Promise.all([...this.senders.values()].map((sender) => sender.shutdown()));
+    } finally {
+      clearTimeout(timeout);
+      this.senders.clear();
+    }
   }
 }

@@ -637,12 +637,6 @@
 # ServiceLabel: %Machine Learning %Service Attention
 # ServiceOwners:          @azureml-github
 
-# ServiceLabel: %Machine Learning Compute %Service Attention
-# ServiceOwners:          @azureml-github
-
-# ServiceLabel: %Machine Learning Experimentation %Service Attention
-# ServiceOwners:          @aashishb
-
 # ServiceLabel: %ManagedServices %Service Attention
 # ServiceOwners:          @Lighthouse-Azure
 
@@ -957,7 +951,7 @@
 /eng/tsconfigs/                          @Azure/azure-sdk-for-js-core
 /eng/vitestconfigs/                      @Azure/azure-sdk-for-js-core
 /eng/common/                             @Azure/azure-sdk-eng @Azure/azure-sdk-sync-approvers
-/eng/ignore-links.txt                    @Azure/azure-sdk-eng @Azure/azure-sdk-js-dev
+/eng/ignore-links.txt                    @Azure/azure-sdk-eng @Azure/azure-sdk-js-dev @Azure/azure-arm-sdk-reviewers
 # Approved third-party runtime dependency allow-list
 /eng/approved-third-party-dependencies.yml @Azure/azure-sdk-js-dev
 /.config/1espt/                          @Azure/azure-sdk-eng
@@ -1001,7 +995,8 @@
 
 /.github/CODEOWNERS                      @xirzec @jeremymeng @qiaozha @MaryGao @JialinHuang803 @Azure/azure-sdk-eng
 /.github/copilot-instructions.md         @praveenkuttappan
-/eng/scripts/docs/type2docfx.version.txt @danieljurek @Azure/azure-sdk-eng
+/eng/scripts/docs/                       @XiaofeiCao @live1206
+/eng/scripts/docs/type2docfx.version.txt @XiaofeiCao @live1206
 
 /eng/tools @Azure/azure-sdk-for-js-core
 

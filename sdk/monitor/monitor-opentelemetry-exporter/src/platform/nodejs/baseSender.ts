@@ -22,6 +22,7 @@ import {
   isStatsbeatShutdownStatus,
 } from "../../export/statsbeat/types.js";
 import type { BreezeResponse } from "../../utils/breezeUtils.js";
+import { failedRoutedExport, routingDiagnostic } from "../../utils/routingDiagnostics.js";
 import {
   isRetriable,
   isSamplingRejection,
@@ -39,6 +40,7 @@ import {
 import type { CustomerSDKStatsMetrics } from "../../export/statsbeat/customerSDKStats.js";
 
 const DEFAULT_BATCH_SEND_RETRY_INTERVAL_MS = 60_000;
+const ROUTED_EXPORT_TIMEOUT_MS = 10_000;
 
 // Startup replay throttling. After a Breeze outage, every process restarting at once
 // (autoscale, rolling deploy) would otherwise drain its full on-disk backlog the moment
@@ -71,7 +73,7 @@ export abstract class BaseSender {
   private statsbeatFailureCount: number = 0;
   private batchSendRetryIntervalMs: number = DEFAULT_BATCH_SEND_RETRY_INTERVAL_MS;
   private isStatsbeatSender: boolean;
-  private readonly isRouted: boolean;
+  protected readonly isRouted: boolean;
   private routeBackoffUntil = 0;
   private disableOfflineStorage: boolean;
   private remoteStorageEnabled = true;
@@ -191,7 +193,7 @@ export abstract class BaseSender {
     }
   }
 
-  abstract send(payload: unknown[]): Promise<SenderResult>;
+  abstract send(payload: unknown[], deadlineInMs?: number): Promise<SenderResult>;
   abstract handlePermanentRedirect(location: string | undefined): boolean;
 
   public async retryPersistedEnvelopes(): Promise<void> {
@@ -239,6 +241,7 @@ export abstract class BaseSender {
     redirectIsSerialized: boolean = false,
     redirectCount: number = 0,
     isReplay: boolean = false,
+    deadlineInMs?: number,
   ): Promise<ExportResult> {
     if (this.isShutdown) {
       return { code: ExportResultCode.FAILED, error: SENDER_SHUTDOWN_ERROR };
@@ -255,9 +258,13 @@ export abstract class BaseSender {
       return this.persist(envelopes, isReplay);
     }
 
+    const deadline =
+      deadlineInMs ?? (this.isRouted ? Date.now() + ROUTED_EXPORT_TIMEOUT_MS : undefined);
     try {
       const startTime = new Date().getTime();
-      const { result, statusCode, retryAfterMs } = await this.send(envelopes);
+      const { result, statusCode, retryAfterMs } = await (deadline === undefined
+        ? this.send(envelopes)
+        : this.send(envelopes, deadline));
       const endTime = new Date().getTime();
       const duration = endTime - startTime;
       if (statusCode === 200) {
@@ -272,6 +279,9 @@ export abstract class BaseSender {
       } else if (statusCode && isRetriable(statusCode)) {
         // Failed -- persist failed data
         if (statusCode === 429) {
+          if (this.isRouted) {
+            diag.warn(routingDiagnostic("EXPORT_RETRY", envelopes.length, statusCode));
+          }
           if (this.collectStats) {
             this.statsbeatManager.countThrottle(statusCode);
             this.customerSDKStatsMetrics?.countRetryItems(envelopes, statusCode);
@@ -280,7 +290,9 @@ export abstract class BaseSender {
           return await this.persist(envelopes, isReplay);
         }
         if (result) {
-          diag.info(result);
+          if (!this.isRouted) {
+            diag.info(result);
+          }
           const { breezeResponse, retriableEnvelopes: filteredEnvelopes } =
             this.parseRetriableEnvelopes(envelopes, result);
           // Create a list of successful envelopes by filtering out the failed ones for customer SDK Stats
@@ -329,6 +341,9 @@ export abstract class BaseSender {
           });
         } else {
           // calls resultCallback(ExportResult) based on result of persister.push
+          if (this.isRouted) {
+            diag.warn(routingDiagnostic("EXPORT_RETRY", envelopes.length, statusCode));
+          }
           if (this.collectStats) {
             this.statsbeatManager.countRetry(statusCode);
             this.customerSDKStatsMetrics?.countRetryItems(envelopes, statusCode);
@@ -338,6 +353,9 @@ export abstract class BaseSender {
         }
       } else {
         // Failed -- not retriable
+        if (this.isRouted) {
+          return failedRoutedExport("EXPORT_FAILED", envelopes.length, statusCode);
+        }
         if (this.collectStats) {
           if (statusCode) {
             this.statsbeatManager.countFailure(duration, statusCode);
@@ -381,10 +399,14 @@ export abstract class BaseSender {
               redirectIsSerialized,
               nextRedirectCount,
               isReplay,
+              deadline,
             );
           }
         } else {
           const redirectError = new Error("Circular redirect");
+          if (this.isRouted) {
+            return failedRoutedExport("REDIRECT_REFUSED", envelopes.length, restError.statusCode);
+          }
           if (this.collectStats) {
             this.statsbeatManager.countException(redirectError);
             this.customerSDKStatsMetrics?.countDroppedItems(
@@ -401,6 +423,9 @@ export abstract class BaseSender {
         isRetriable(restError.statusCode) &&
         !this.isStatsbeatSender
       ) {
+        if (this.isRouted) {
+          diag.warn(routingDiagnostic("EXPORT_RETRY", envelopes.length, restError.statusCode));
+        }
         if (this.collectStats) {
           this.statsbeatManager.countRetry(restError.statusCode);
         }
@@ -429,6 +454,15 @@ export abstract class BaseSender {
 
       // Persist transport failures where no HTTP response was received.
       if (this.isRetriableNoResponseError(error) && !this.isStatsbeatSender) {
+        if (this.isRouted) {
+          const code =
+            restError.name === ABORT_ERROR_NAME
+              ? RetryCode.CLIENT_TIMEOUT
+              : RetryCode.CLIENT_EXCEPTION;
+          diag.warn(routingDiagnostic(code, envelopes.length));
+          this.scheduleRetryTimer(undefined, true);
+          return this.persist(envelopes, isReplay);
+        }
         if (this.collectStats) {
           this.statsbeatManager.countException(restError);
         }
@@ -462,6 +496,9 @@ export abstract class BaseSender {
         return this.persist(envelopes, isReplay);
       }
       // For non-retriable REST errors or client exceptions
+      if (this.isRouted) {
+        return failedRoutedExport("EXPORT_FAILED", envelopes.length, restError.statusCode);
+      }
       if (!this.isStatsbeatSender) {
         if (this.collectStats) {
           this.statsbeatManager.countException(restError);
@@ -489,11 +526,7 @@ export abstract class BaseSender {
     originalEnvelopes = envelopes,
   ): Promise<ExportResult> {
     if (this.isRouted && !this.isStorageEnabled && !isReplay) {
-      const error = new Error(
-        "Cannot persist routed telemetry because offline storage is unavailable.",
-      );
-      diag.warn(error.message);
-      return { code: ExportResultCode.FAILED, error };
+      return failedRoutedExport(DropCode.CLIENT_STORAGE_DISABLED, envelopes.length);
     }
     try {
       const success = isReplay
@@ -506,6 +539,9 @@ export abstract class BaseSender {
             error: new Error("Failed to persist envelope in disk."),
           });
     } catch (ex: any) {
+      if (this.isRouted) {
+        return failedRoutedExport("STORAGE_WRITE_FAILED", envelopes.length);
+      }
       if (this.collectStats) {
         this.statsbeatManager.countWriteFailure();
         if (this.disableOfflineStorage && envelopes) {
@@ -575,7 +611,11 @@ export abstract class BaseSender {
       if (this.collectStats) {
         this.statsbeatManager.countReadFailure();
       }
-      diag.warn(`Failed to fetch persisted file`, err);
+      if (this.isRouted) {
+        diag.warn(routingDiagnostic("STORAGE_READ_FAILED"));
+      } else {
+        diag.warn(`Failed to fetch persisted file`, err);
+      }
     } finally {
       if (envelopes) {
         this.persister.release(envelopes);
@@ -650,7 +690,11 @@ export abstract class BaseSender {
         envelopes = (await this.persister.shift()) as Envelope[] | null;
       }
     } catch (err: any) {
-      diag.warn(`Failed to read persisted files during startup`, err);
+      if (this.isRouted) {
+        diag.warn(routingDiagnostic("STORAGE_READ_FAILED"));
+      } else {
+        diag.warn(`Failed to read persisted files during startup`, err);
+      }
     } finally {
       if (envelopes) {
         this.persister.release(envelopes);
@@ -734,7 +778,18 @@ export abstract class BaseSender {
     const retriableEnvelopes: Envelope[] = [];
     if (breezeResponse.errors) {
       for (const error of breezeResponse.errors) {
-        if (error.statusCode && isRetriable(error.statusCode) && !isSamplingRejection(error)) {
+        const sampled = typeof error.message === "string" && isSamplingRejection(error);
+        const retry = error.statusCode && isRetriable(error.statusCode) && !sampled;
+        if (this.isRouted) {
+          if (retry) {
+            diag.warn(routingDiagnostic("EXPORT_RETRY", 1, error.statusCode));
+          } else if (sampled) {
+            diag.info(routingDiagnostic("INGESTION_SAMPLED", 1, error.statusCode));
+          } else {
+            diag.error(routingDiagnostic("EXPORT_FAILED", 1, error.statusCode));
+          }
+        }
+        if (retry) {
           retriableEnvelopes.push(envelopes[error.index]);
         }
       }
@@ -742,7 +797,7 @@ export abstract class BaseSender {
     return { breezeResponse, retriableEnvelopes };
   }
 
-  private scheduleRetryTimer(retryAfterMs?: number, failed = false): void {
+  protected scheduleRetryTimer(retryAfterMs?: number, failed = false): void {
     if (this.isShutdown || this.disableOfflineStorage) {
       return;
     }
@@ -815,6 +870,7 @@ export abstract class BaseSender {
     redirectIsSerialized: boolean,
     redirectCount: number,
     isReplay: boolean,
+    deadlineInMs?: number,
   ): Promise<ExportResult> {
     const operation = async (): Promise<ExportResult> => {
       if (this.isShutdown) {
@@ -824,6 +880,9 @@ export abstract class BaseSender {
         return { code: ExportResultCode.FAILED, error: REPLAY_PAUSED_ERROR };
       }
       if (!this.handlePermanentRedirect(location)) {
+        if (this.isRouted) {
+          return failedRoutedExport("REDIRECT_REFUSED", envelopes.length);
+        }
         const refusalError = new Error("Refused cross-origin redirect");
         if (this.collectStats) {
           this.statsbeatManager.countException(refusalError);
@@ -839,7 +898,7 @@ export abstract class BaseSender {
       if (this.collectStats) {
         await this.statsbeatManager.updateEndpoint(location);
       }
-      return this.exportEnvelopes(envelopes, true, redirectCount, isReplay);
+      return this.exportEnvelopes(envelopes, true, redirectCount, isReplay, deadlineInMs);
     };
 
     if (redirectIsSerialized || this.isStatsbeatSender || this.isRouted) {
