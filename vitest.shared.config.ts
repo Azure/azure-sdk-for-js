@@ -2,9 +2,32 @@
 // Licensed under the MIT License.
 
 import { defineConfig } from "vitest/config";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { VerboseReporter } from "vitest/node";
+
+const repoRoot = fileURLToPath(new URL(".", import.meta.url));
+
+function repoRelativePath({ filepath }: { filepath: string }): string {
+  return relative(repoRoot, filepath).replaceAll("\\", "/");
+}
+
+/**
+ * Creates a JUnit reporter whose suite names and test classnames are repository-relative test file paths
+ * (e.g. "sdk/core/core-util/test/public/delay.spec.ts"), so failing tests can be located in Azure DevOps
+ * when results from multiple packages are merged.
+ */
+export function makeJUnitReporter(outputFile: string) {
+  return [
+    "junit",
+    {
+      outputFile,
+      suiteNameTemplate: repoRelativePath,
+      classnameTemplate: repoRelativePath,
+    },
+  ] as const;
+}
 
 /**
  * vitest reporter that does not output "serialized error" to console which may contain secrets
@@ -127,10 +150,7 @@ export default defineConfig({
   test: {
     testTimeout: 1200000,
     hookTimeout: 1200000,
-    reporters: [new AzureSDKReporter(), "junit"],
-    outputFile: {
-      junit: "test-results.xml",
-    },
+    reporters: [new AzureSDKReporter(), makeJUnitReporter("test-results.xml")],
     fakeTimers: {
       toFake: ["setTimeout", "Date"],
     },
