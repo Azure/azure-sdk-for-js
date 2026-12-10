@@ -9,7 +9,7 @@
 ### Other Changes
 
 - Errors thrown while fetching the list of blobs now preserve the original error as the `cause` property. [#39580](https://github.com/Azure/azure-sdk-for-js/pull/39580)
-- The `ContainerClientLike`, `BlobClientLike`, and `BlockBlobClientLike` types are now exported as type-only exports. [#38632](https://github.com/Azure/azure-sdk-for-js/pull/38632)
+- The `ContainerClientLike`, `BlobClientLike`, and `BlockBlobClientLike` types are now exported as type-only exports. [#37385](https://github.com/Azure/azure-sdk-for-js/pull/37385)
 
 ## 2.0.0 (2025-04-08)
 
