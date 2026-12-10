@@ -4,6 +4,12 @@ import { join } from "path";
 import { ApiVersionType } from "../../common/types.js";
 import { getApiVersionTypeFromNpm } from "../../xlc/apiVersion/utils.js";
 import { generateTestNpmView } from "../utils/utils.js";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import {
+  getApiVersionType as getDispatchedApiVersionType,
+  isModelOnly as isDispatchedModelOnly,
+} from "../../xlc/apiVersion/apiVersionTypeExtractor.js";
 
 describe("Rest client file fallbacks", () => {
   describe("Modular client", () => {
@@ -70,6 +76,94 @@ describe("Rest client file fallbacks", () => {
       npmViewSpy.mockRestore();
       githubCheckSpy.mockRestore();
     });
+  });
+});
+
+describe("Legacy RLC API version detection", () => {
+  const packageRoots: string[] = [];
+
+  function createPackage(): string {
+    const packageRoot = mkdtempSync(join(tmpdir(), "rlc-api-version-"));
+    packageRoots.push(packageRoot);
+    writeFileSync(join(packageRoot, "package.json"), JSON.stringify({ name: "@azure-rest/test" }));
+    return packageRoot;
+  }
+
+  afterEach(() => {
+    for (const packageRoot of packageRoots.splice(0)) {
+      rmSync(packageRoot, { recursive: true, force: true });
+    }
+    vi.restoreAllMocks();
+  });
+
+  test.each([
+    [
+      "src",
+      "exampleContext.ts",
+      'export function createExample(options: any) { return options.apiVersion ?? "9999-01-01-preview"; }',
+      ApiVersionType.Preview,
+    ],
+    [
+      "generated",
+      "exampleClient.ts",
+      'export function createClient({ apiVersion = "9999-01-01" } = {}) { return apiVersion; }',
+      ApiVersionType.Stable,
+    ],
+  ])("detects API version from %s/%s", async (directory, fileName, source, expected) => {
+    const packageRoot = createPackage();
+    const npmUtils = await import("../../common/npmUtils.js");
+    const npmViewSpy = vi.spyOn(npmUtils, "tryGetNpmView").mockResolvedValue(undefined);
+    mkdirSync(join(packageRoot, directory));
+    writeFileSync(join(packageRoot, directory, fileName), source);
+
+    expect(await getDispatchedApiVersionType(packageRoot)).toBe(expected);
+    expect(npmViewSpy).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["9999-01-01-preview", ApiVersionType.Preview],
+    ["9999-01-01", ApiVersionType.Stable],
+  ])("detects %s from operation parameters", async (version, expected) => {
+    const packageRoot = createPackage();
+    mkdirSync(join(packageRoot, "src"));
+    writeFileSync(
+      join(packageRoot, "src", "parameters.ts"),
+      `export interface QueryParameters { "api-version": "${version}"; }`,
+    );
+
+    expect(await getDispatchedApiVersionType(packageRoot)).toBe(expected);
+    expect(await isDispatchedModelOnly(packageRoot)).toBe(false);
+  });
+
+  test("detects preview from a customized source directory", async () => {
+    const packageRoot = createPackage();
+    mkdirSync(join(packageRoot, "swagger"));
+    mkdirSync(join(packageRoot, "src1"));
+    writeFileSync(
+      join(packageRoot, "swagger", "README.md"),
+      "# SDK\n\n## Configuration\n\n```yaml\nsource-code-folder-path: ./src1/\n```\n",
+    );
+    writeFileSync(
+      join(packageRoot, "src1", "parameters.ts"),
+      'export interface QueryParameters { "api-version": "9999-01-01-preview"; }',
+    );
+
+    expect(await getDispatchedApiVersionType(packageRoot)).toBe(ApiVersionType.Preview);
+    expect(await isDispatchedModelOnly(packageRoot)).toBe(false);
+  });
+
+  test.each([
+    ["1.0.0-beta.1", ApiVersionType.Preview],
+    ["1.0.0", ApiVersionType.Stable],
+  ])("uses npm version %s for a model-only package", async (version, expected) => {
+    const packageRoot = createPackage();
+    const npmUtils = await import("../../common/npmUtils.js");
+    vi.spyOn(npmUtils, "tryGetNpmView").mockResolvedValue({
+      "dist-tags": { latest: version },
+    });
+
+    expect(await isDispatchedModelOnly(packageRoot)).toBe(true);
+    expect(await getDispatchedApiVersionType(packageRoot)).toBe(expected);
   });
 });
 
