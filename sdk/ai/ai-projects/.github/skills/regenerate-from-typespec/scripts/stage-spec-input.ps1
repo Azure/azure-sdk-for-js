@@ -17,6 +17,8 @@
 #   For a regeneration, it writes <repository root>/../ai-projects-regen-input/:
 #     input.json                       repo, commit, baseCommit, directory, and additionalDirectories
 #     typespec-commit-descriptions.md  upstream commit subjects and bodies for baseCommit..commit
+#     typespec.diff                    the .tsp changes for baseCommit..commit under those directories,
+#                                      for the author-customizations skill (omitted if it cannot be made)
 #     spec/                            the tsp-location directories at `commit`, in a new git repository
 #                                      with no history or remote, for `tsp-client sync --local-spec-repo`
 #   baseCommit is the commit that the pull request's base branch pins (or -BaseCommit). If staging fails,
@@ -177,6 +179,17 @@ try {
     }
   }
   $descriptions = Invoke-Git -C $specRoot log --reverse '--format=commit %H%nsubject: %s%n%n%b%n---' "$BaseCommit..$Commit"
+
+  # The agent cannot compare commits once the history is gone, so stage the TypeSpec changes now.
+  # Git writes the file itself so the text is not re-encoded. The diff is advisory: the
+  # regeneration does not need it, so a failure here must not fail staging.
+  $diffFile = Join-Path $staging 'typespec.diff'
+  $diffPaths = @($paths | ForEach-Object { if ($_ -like '*.tsp') { $_ } else { ":(glob)$_/**/*.tsp" } })
+  & git -C $specRoot diff --no-color --no-ext-diff --no-renames "--output=$diffFile" $BaseCommit $Commit -- @diffPaths
+  if ($LASTEXITCODE -ne 0) {
+    Write-Warning "Could not stage the TypeSpec diff for $BaseCommit..$Commit (git diff exited with $LASTEXITCODE)."
+    Remove-Item -LiteralPath $diffFile -Force -ErrorAction SilentlyContinue
+  }
 
   # Leave only the sources: the agent gets no upstream history or remote to fetch from.
   Remove-Item -LiteralPath (Join-Path $specRoot '.git') -Recurse -Force

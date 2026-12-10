@@ -22,6 +22,7 @@ When the preceding `regenerate-from-typespec` skill produced `temp/typespec-comm
 
 - The working-tree diff: `git diff -- sdk/ai/ai-projects/src sdk/ai/ai-projects/generated`.
 - `temp/typespec-commit-descriptions.md` from `regenerate-from-typespec` — upstream commit subjects and bodies for the old-exclusive/new-inclusive TypeSpec range.
+- `temp/customization-signals.md` from `regenerate-from-typespec` Step 1a — the upstream changes that have needed hand-written customization before, with a recipe for each kind. See Step -1a.
 - [references/post-emitter-workarounds.md](./references/post-emitter-workarounds.md) — protected files, additions-only models, `foundryFeatures` rule, `BetaEvaluatorsOperations.list` rule.
 
 The canonical copy of the workarounds doc is [scripts/post-emitter-workarounds.md](../../../scripts/post-emitter-workarounds.md). If it has been updated, prefer it over the bundled reference.
@@ -88,12 +89,12 @@ types. Altered forwarding still requires manual review.
 
 Use this phase order to avoid mixing unrelated decisions:
 
-| Phase          | Steps                                     | Exit point                                                                                                                                                                                                    |
-| -------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cleanup        | Step -1, Step 0, Step 0a, Step 0b, Step 1 | Upstream intent is known, conflict markers are gone, every recovery-worklist entry has a disposition, relocated groups are reconciled, protected customizations are preserved and intentional deltas audited. |
-| Public surface | Step 2, Step 2a, Step 2b, Step 3          | Genuine generated additions are copied into `src/`; existing models keep additions-only behavior unless upstream commits explicitly say otherwise.                                                            |
-| Workarounds    | Step 4, Step 5, Step 5b, Step 5c          | Known emitter drift, style drift, renamed body parameters, and scratch files are cleaned up.                                                                                                                  |
-| Verification   | Step 6                                    | Build, API extraction, API report spot-checks, and formatting all pass.                                                                                                                                       |
+| Phase          | Steps                                               | Exit point                                                                                                                                                                                                                                          |
+| -------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cleanup        | Step -1, Step -1a, Step 0, Step 0a, Step 0b, Step 1 | Upstream intent is known, the customization signals are listed, conflict markers are gone, every recovery-worklist entry has a disposition, relocated groups are reconciled, protected customizations are preserved and intentional deltas audited. |
+| Public surface | Step 2, Step 2a, Step 2b, Step 3                    | Genuine generated additions are copied into `src/`; existing models keep additions-only behavior unless upstream commits explicitly say otherwise.                                                                                                  |
+| Workarounds    | Step 4, Step 5, Step 5b, Step 5c                    | Known emitter drift, style drift, renamed body parameters, and scratch files are cleaned up.                                                                                                                                                        |
+| Verification   | Step 6                                              | Build, API extraction, API report spot-checks, and formatting all pass, and every customization signal has a disposition.                                                                                                                           |
 
 ### Recovery: customization stopped on a dirty target
 
@@ -116,6 +117,12 @@ If `temp/typespec-commit-descriptions.md` exists, read it before resolving confl
 Do not use the guide to keep extensive emitted-code changes that are unrelated to the captured upstream commit descriptions. Use it as the deciding evidence only for specific conflicts between a standing rule and an upstream-described TypeSpec change, such as a removed field, renamed parameter, requiredness change, or hidden protocol method. In particular, preserve non-additive model changes only when they are clearly described by the TypeSpec commits in the captured range.
 
 Apply the canonical [feature-flag version increment rule](../../../scripts/post-emitter-workarounds.md#feature-flag-version-increments) when a flag advances. The generated replacement contract takes precedence over retaining the prior schema for compatibility.
+
+### Step -1a: Read the customization signals
+
+`regenerate-from-typespec` Step 1a writes `temp/customization-signals.md`: the upstream changes that have needed hand-written customization in this package before, grouped by kind (client wiring and promotions, preview opt-ins, paging, long-running operations, names, removed or renamed declarations, model shape, streaming bodies, and the Realtime and Live clients). Read the [`author-customizations`](../author-customizations/SKILL.md) skill, then keep the worklist open through the steps below. If the file is missing, rerun that skill's Step 1; `npm run clean` deletes `temp/`.
+
+A signal is a prompt to check `src/`, not an instruction to edit it: the resolver has usually written the customization already. When a step below reaches code that a signal names, run the check in that family's recipe and write only what is missing. Signals do not replace any audit or guard in this skill, and an empty worklist does not mean there is nothing to do. Give every signal a disposition, as that skill's Step 5 describes, and carry the table to `open-regeneration-pr`.
 
 ### Step 0: Resolve diff3 conflict markers (if present)
 
@@ -576,7 +583,7 @@ npm run check-format
 
 ## Hand-off
 
-Once the build is green, hand off to the `author-samples` skill. When Step 0a produced a disposition table, carry it forward for `open-regeneration-pr`.
+Once the build is green, hand off to the `author-samples` skill. When Step 0a produced a disposition table, carry it forward for `open-regeneration-pr`, together with the signal dispositions from Step -1a.
 
 ## Anti-patterns
 

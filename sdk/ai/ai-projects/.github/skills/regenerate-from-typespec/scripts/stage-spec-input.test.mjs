@@ -52,6 +52,7 @@ function setup(t) {
   git(specs, "commit", "--quiet", "-m", "Base spec");
   const base = git(specs, "rev-parse", "HEAD");
   write(specs, `${agents}/main.tsp`, "// v2\n");
+  write(specs, "specification/other/ignored.tsp", "// other v2\n");
   git(specs, "commit", "--quiet", "-am", "Add agents v2", "-m", "Explains the agents change.");
   const target = git(specs, "rev-parse", "HEAD");
   const sdk = join(root, "sdk-repo");
@@ -60,13 +61,21 @@ function setup(t) {
 }
 
 // Runs stage-spec-input.ps1 with `gh` replaced by a function that answers from `stub`.
-function stage(ctx, stub) {
+// With `failDiff`, `git diff` fails while every other git command runs normally.
+function stage(ctx, stub, { failDiff = false } = {}) {
   const stubPath = join(ctx.root, "gh-stub.json");
   writeFileSync(stubPath, JSON.stringify(stub));
   const harness = join(ctx.root, "stage-harness.ps1");
+  const gitStub = `
+$realGit = (Get-Command git -CommandType Application | Select-Object -First 1).Source
+function global:git {
+  if ($args -contains 'diff') { $global:LASTEXITCODE = 128; return }
+  & $realGit @args
+}
+`;
   writeFileSync(
     harness,
-    `
+    `${failDiff ? gitStub : ""}
 function global:gh {
   $stub = Get-Content $env:GH_STUB -Raw | ConvertFrom-Json
   $global:LASTEXITCODE = 0
@@ -126,6 +135,10 @@ test("stages the issue's TypeSpec commit without upstream history", (t) => {
   const descriptions = readFileSync(join(ctx.output, "typespec-commit-descriptions.md"), "utf8");
   assert.match(descriptions, new RegExp(`commit ${ctx.target}\\nsubject: Add agents v2`));
   assert.doesNotMatch(descriptions, new RegExp(ctx.base));
+  const diff = readFileSync(join(ctx.output, "typespec.diff"), "utf8");
+  assert.match(diff, new RegExp(`^diff --git a/${agents}/main\\.tsp b/${agents}/main\\.tsp$`, "m"));
+  assert.match(diff, /^-\/\/ v1\n\+\/\/ v2$/m);
+  assert.equal(diff.match(/^diff --git /gm).length, 1);
   const spec = join(ctx.output, "spec");
   assert.equal(readFileSync(join(spec, agents, "main.tsp"), "utf8"), "// v2\n");
   assert.ok(existsSync(join(spec, project, "tspconfig.yaml")));
@@ -133,6 +146,18 @@ test("stages the issue's TypeSpec commit without upstream history", (t) => {
   assert.ok(!existsSync(join(spec, "specification/other")));
   assert.equal(git(spec, "remote"), "");
   assert.notEqual(spawnSync("git", ["rev-parse", "--verify", "HEAD"], { cwd: spec }).status, 0);
+});
+
+test("stages the input without a diff when the TypeSpec diff cannot be produced", (t) => {
+  const ctx = setup(t);
+  const result = stage(ctx, regenerationStub(ctx, ctx.target), { failDiff: true });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(`${result.stdout}${result.stderr}`, /Could not stage the TypeSpec diff/);
+  assert.equal(JSON.parse(readFileSync(join(ctx.output, "input.json"), "utf8")).commit, ctx.target);
+  assert.ok(existsSync(join(ctx.output, "spec", agents, "main.tsp")));
+  assert.ok(!existsSync(join(ctx.output, "typespec.diff")));
+  assert.ok(!existsSync(join(ctx.output, "error.txt")));
 });
 
 test("ignores sessions that do not name a TypeSpec commit", (t) => {

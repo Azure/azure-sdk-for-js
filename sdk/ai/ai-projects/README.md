@@ -1978,6 +1978,8 @@ This package is regenerated from the TypeSpec spec in `Azure/azure-rest-api-spec
 
 The repository-level `ai-projects-regen` custom agent is only a GitHub discovery entry point. The issue-assigned workflow is owned by the package-local [`run-issue-regeneration` skill](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/ai/ai-projects/.github/skills/run-issue-regeneration).
 
+The stages also use a helper skill, [`author-customizations`](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/ai/ai-projects/.github/skills/author-customizations). It compares the previous and target TypeSpec sources, lists the changes that have needed hand-written customization in this package before, and gives a recipe for each kind. Run its detector on its own to see what a specs pull request will require here before it merges.
+
 To start the workflow from an issue, include exactly one value for each required label in the issue description:
 
 ```text

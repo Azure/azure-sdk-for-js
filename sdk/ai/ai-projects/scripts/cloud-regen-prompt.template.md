@@ -30,9 +30,10 @@ Never clone, fetch, or download `Azure/azure-rest-api-specs` or any other
 repository. Before this session starts, the repository's Copilot setup steps
 stage the TypeSpec input for `{{TSP_COMMIT}}` in `ai-projects-regen-input/`,
 next to the repository root: `input.json`, `typespec-commit-descriptions.md`,
-and the sources in `spec/`. If `error.txt` exists there, or `input.json` is
-missing or names a different commit, **STOP** and report it; start the
-regeneration from an issue instead, as the package README describes.
+`typespec.diff` (when it could be produced), and the sources in `spec/`. If
+`error.txt` exists there, or `input.json` is missing or names a different
+commit, **STOP** and report it; start the regeneration from an issue instead,
+as the package README describes.
 
 Then `cd sdk/ai/ai-projects/`. All subsequent commands run from this directory
 unless a SKILL.md says otherwise. Confirm the package working tree is clean:
@@ -58,7 +59,8 @@ runtime — you must read them explicitly. Pass the inputs listed below.
 Read: `sdk/ai/ai-projects/.github/skills/regenerate-from-typespec/SKILL.md`
 
 Pass the resolved commit SHA explicitly, and follow the skill's cloud-agent
-instructions: Step 1 copies the staged commit descriptions, and the emitter
+instructions: Step 1 copies the staged commit descriptions, Step 1a lists the
+customization signals from the staged `typespec.diff`, and the emitter
 reads the staged sources:
 
 ```powershell
@@ -85,6 +87,10 @@ Read: `sdk/ai/ai-projects/.github/skills/apply-post-emitter-edits/SKILL.md`
 
 Walk every step in order. Pay particular attention to:
 
+- Step -1a (customization signals) — read
+  `sdk/ai/ai-projects/.github/skills/author-customizations/SKILL.md` and give
+  every signal in `temp/customization-signals.md` a disposition. A signal is a
+  prompt to check `src/`, not an instruction to edit it.
 - Step 0 (resolve diff3 conflict markers) — use the custom side as the
   structural starting point, then restore new generated additions in Step 2
   and Step 2a.
@@ -168,7 +174,8 @@ completed as a documented no-op.
 When recovery mode ran, put the judgement-call table from
 `apply-post-emitter-edits` Step 0a in the PR description: one row per worklist
 entry with its disposition and reason, with **needs review** flagged where you
-were unsure.
+were unsure. Include the signal dispositions from `author-customizations`
+Step 5 the same way.
 
 This stages three to five non-empty logical commits, pushes to `origin`
 (no force), and opens a DRAFT PR via `gh pr create`. Sample and test
