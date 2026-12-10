@@ -22,6 +22,12 @@ The tool requires a nonempty `apiVersions` service-to-version map, or a legacy
 or invalid metadata causes management-plane changelog generation, version-only
 updates, and report-only operations to fail. Data-plane packages are skipped.
 
+For matching signatures, the tool reports a breaking change when positional
+parameters with retained names change relative order, even if their types are
+identical. A parameter rename alone is not considered breaking. The order check
+skips overloads (including multiple `Routes` signatures for one path); existing
+type and signature comparisons still apply.
+
 ## Convert the TypeScript Block in api.md to AST And Extract Useful information from the AST
 
 The data structure of the extracted information:
