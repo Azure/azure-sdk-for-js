@@ -19,7 +19,7 @@ export type {
   DownloadVersionOptionalParams,
   SkillsDownloadOptionalParams,
   GetVersionOptionalParams,
-  ListVersionsOptionalParams,
+  SkillsListVersionsOptionalParams,
   CreateFromFilesOptionalParams,
   SkillsCreateOptionalParams,
   SkillsDeleteOptionalParams,

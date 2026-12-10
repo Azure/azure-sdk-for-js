@@ -632,7 +632,7 @@ export type {
   DeleteSkillResponse,
   SkillInlineContent,
   SkillVersion,
-  CreateSkillVersionFromFilesBody,
+  CreateSkillFromFilesBody,
   DeleteSkillVersionResponse,
   EvaluationTaxonomy,
   EvaluationTaxonomyInput,
