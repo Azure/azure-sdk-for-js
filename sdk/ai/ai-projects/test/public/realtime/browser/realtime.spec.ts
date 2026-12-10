@@ -22,7 +22,7 @@ class MockBrowserWebSocket extends EventTarget {
   public static readonly CLOSING = 2;
   public static readonly CLOSED = 3;
   public static readonly instances: MockBrowserWebSocket[] = [];
-  public static closeOnOpen = false;
+  public static closeOnOpen?: { code: number; message?: Blob };
   public static suppressCloseEvent = false;
 
   public readonly url: string;
@@ -40,9 +40,11 @@ class MockBrowserWebSocket extends EventTarget {
       if (this.readyState === MockBrowserWebSocket.CONNECTING) {
         this.readyState = MockBrowserWebSocket.OPEN;
         this.dispatchEvent(new Event("open"));
-        if (MockBrowserWebSocket.closeOnOpen) {
+        const closeOnOpen = MockBrowserWebSocket.closeOnOpen;
+        if (closeOnOpen) {
+          if (closeOnOpen.message) this.receive(closeOnOpen.message);
           this.readyState = MockBrowserWebSocket.CLOSED;
-          this.dispatchEvent(new CloseEvent("close", { code: 1000, wasClean: true }));
+          this.dispatchEvent(new CloseEvent("close", { code: closeOnOpen.code, wasClean: true }));
         }
       }
     });
@@ -74,7 +76,7 @@ class MockBrowserWebSocket extends EventTarget {
 describe("AIProjectClient browser realtime", () => {
   beforeEach(() => {
     MockBrowserWebSocket.instances.length = 0;
-    MockBrowserWebSocket.closeOnOpen = false;
+    MockBrowserWebSocket.closeOnOpen = undefined;
     MockBrowserWebSocket.suppressCloseEvent = false;
     vi.stubGlobal("WebSocket", MockBrowserWebSocket);
   });
@@ -335,12 +337,32 @@ describe("AIProjectClient browser realtime", () => {
   );
 
   it("rejects connect if the browser socket closes before startup completes", async () => {
-    MockBrowserWebSocket.closeOnOpen = true;
+    MockBrowserWebSocket.closeOnOpen = { code: 1000 };
 
     await expect(
       createClient().voiceAgents.realtime.connect("browser-agent"),
     ).rejects.toMatchObject({ code: "connectionClosed", closeCode: 1000 });
   });
+
+  it("rejects connect on browser close without waiting for a queued startup message", async () => {
+    const message = new Blob(['{"type":"future.event"}']);
+    const data = await message.arrayBuffer();
+    let releaseMessage!: (value: ArrayBuffer) => void;
+    const pendingMessage = new Promise<ArrayBuffer>((resolve) => {
+      releaseMessage = resolve;
+    });
+    const decode = vi.spyOn(message, "arrayBuffer").mockReturnValue(pendingMessage);
+    MockBrowserWebSocket.closeOnOpen = { code: 1011, message };
+
+    try {
+      await expect(
+        createClient().voiceAgents.realtime.connect("browser-agent"),
+      ).rejects.toMatchObject({ code: "connectionClosed", closeCode: 1011 });
+      expect(decode).toHaveBeenCalledOnce();
+    } finally {
+      releaseMessage(data);
+    }
+  }, 5_000);
 
   it("finishes closing when the browser socket does not emit close", async () => {
     vi.useFakeTimers();
@@ -371,6 +393,8 @@ describe("AIProjectClient browser realtime", () => {
 
   it("reports wasClean: true for a normal client-initiated close", async () => {
     const connection = await createClient().voiceAgents.realtime.connect("browser-agent");
+    const iterator = connection[Symbol.asyncIterator]();
+    const nextEvent = iterator.next();
     const socket = getSocket();
     // Receive a Blob message right before closing so the transport's internal message chain has
     // a real pending continuation (an async Blob->ArrayBuffer conversion), widening the gap
@@ -391,6 +415,11 @@ describe("AIProjectClient browser realtime", () => {
 
     await connection.close();
 
+    await expect(nextEvent).resolves.toMatchObject({
+      done: false,
+      value: { type: "response.output_text.delta", delta: "Hello" },
+    });
+    await expect(iterator.next()).resolves.toMatchObject({ done: true });
     await expect(connection.closed).resolves.toMatchObject({
       code: 1000,
       wasClean: true,

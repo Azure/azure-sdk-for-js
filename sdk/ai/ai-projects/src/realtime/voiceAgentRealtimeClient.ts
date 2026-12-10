@@ -22,7 +22,7 @@ import {
 } from "./errors.js";
 import { deserializeVoiceAgentServerEvent, serializeVoiceAgentClientEvent } from "./protocol.js";
 import type { VoiceAgentRealtimeEvent } from "./events.js";
-import { isCleanCloseCode } from "./webSocketTransport.js";
+import { isCleanCloseCode, pendingBrowserWebSocketCloses } from "./webSocketTransport.js";
 import type {
   VoiceAgentWebSocketFactory,
   VoiceAgentWebSocketTransport,
@@ -342,6 +342,7 @@ class VoiceAgentConnectionImpl implements VoiceAgentConnection {
   private currentState: VoiceAgentConnectionState = KnownVoiceAgentConnectionState.Disconnected;
   private iteratorStarted = false;
   private finished = false;
+  private transportCloseReceived = false;
   private transportClosing?: Promise<void>;
 
   public constructor(
@@ -426,6 +427,9 @@ class VoiceAgentConnectionImpl implements VoiceAgentConnection {
       });
     } catch (error) {
       const cancelled = this.connectOptions.abortSignal?.aborted === true;
+      if (!cancelled && this.transportCloseReceived) {
+        throw await this.getStartupCloseError();
+      }
       const connectionError = new VoiceAgentConnectionError(
         cancelled
           ? "Voice-agent connection was cancelled."
@@ -437,16 +441,13 @@ class VoiceAgentConnectionImpl implements VoiceAgentConnection {
       throw connectionError;
     }
 
+    // The browser transport drains earlier messages before notifying its close handler.
+    const pendingClose = pendingBrowserWebSocketCloses.get(this.transport);
+    if (pendingClose) {
+      this.handleClose(pendingClose.code, pendingClose.reason, pendingClose.wasClean);
+    }
     if (this.finished) {
-      const { code, error } = await this.closed;
-      throw (
-        error ??
-        new VoiceAgentConnectionError(
-          "Voice-agent connection closed during startup.",
-          "connectionClosed",
-          { closeCode: code },
-        )
-      );
+      throw await this.getStartupCloseError();
     }
     this.tracing?.opened();
     this.setState(KnownVoiceAgentConnectionState.Connected);
@@ -653,6 +654,7 @@ class VoiceAgentConnectionImpl implements VoiceAgentConnection {
     if (this.finished) {
       return;
     }
+    this.transportCloseReceived = true;
     // Browsers report wasClean for any completed close handshake, including error codes such as 1011.
     const clean = wasClean && isCleanCloseCode(code);
     if (clean || this.state === KnownVoiceAgentConnectionState.Closing) {
@@ -665,6 +667,18 @@ class VoiceAgentConnectionImpl implements VoiceAgentConnection {
       );
       this.finish(code, reason, false, error);
     }
+  }
+
+  private async getStartupCloseError(): Promise<Error> {
+    const { code, error } = await this.closed;
+    return (
+      error ??
+      new VoiceAgentConnectionError(
+        "Voice-agent connection closed during startup.",
+        "connectionClosed",
+        { closeCode: code },
+      )
+    );
   }
 
   private handleTransportError(cause: Error): void {
