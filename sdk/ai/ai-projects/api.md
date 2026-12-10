@@ -24,7 +24,7 @@ Only Hashed version is part of the review hash.
 | `@azure/logger` | `^1.1.4` | `^1.1.4` | `1` | runtime |
 | `@azure/storage-blob` | `^12.26.0` | `^12.26.0` | `12` | runtime |
 | `@opentelemetry/api` | `^1.9.1` | `^1.9.1` | `1` | runtime |
-| `https-proxy-agent` | `^9.1.0` | `^9.1.0` | `9` | runtime |
+| `https-proxy-agent` | `^7.0.0` | `^7.0.0` | `7` | runtime |
 | `openai` | `^7.28.0` | `^7.28.0` | `7` | runtime |
 | `tslib` | `^2.6.2` | `^2.6.2` | `2` | runtime |
 | `ws` | `^8.21.0` | `^8.21.0` | `8` | runtime |
@@ -89,6 +89,11 @@ export interface A2AToolboxTool extends ToolboxTool {
     project_connection_id?: string;
     send_credentials_for_agent_card?: boolean;
     a2a_version: A2AProtocolVersion;
+}
+
+export interface AccessBoundaryAuthorizationScheme extends AgentEndpointAuthorizationScheme {
+    type: "AccessBoundary";
+    read: ReadAccessPolicy;
 }
 
 export type ActivityProtocolAccessBoundary = "read.1on1.developers" | "read.1on1.manager" | "read.1on1.allowlisted" | "read.1on1.tenant" | "write.1on1.developers" | "write.1on1.manager" | "write.1on1.allowlisted" | "write.1on1.tenant" | "read.group.developers" | "read.group.allowlisted" | "read.group.manager-invited" | "read.group.manager-present" | "read.group.tenant" | "write.group.developers" | "write.group.allowlisted" | "write.group.manager-invited" | "write.group.manager-present" | "write.group.tenant";
@@ -161,7 +166,7 @@ export interface AgentDefinition {
     rai_config?: RaiConfig;
 }
 
-export type AgentDefinitionOptInKeys = "A2AAgents=V1Preview" | "WorkflowAgents=V1Preview" | "ExternalAgents=V1Preview" | "DraftAgents=V1Preview" | "VoiceAgents=V1Preview" | "DigitalWorker=V1Preview" | "GitHubCopilot=V1Preview" | "Skills=V1Preview" | "MicrosoftCopilot=V1Preview";
+export type AgentDefinitionOptInKeys = "A2AAgents=V1Preview" | "WorkflowAgents=V1Preview" | "ExternalAgents=V1Preview" | "DraftAgents=V1Preview" | "VoiceAgents=V1Preview" | "DigitalWorker=V1Preview" | "GitHubCopilot=V1Preview" | "Skills=V1Preview" | "EgressCredentialRules=V1Preview" | "MicrosoftCopilot=V1Preview";
 
 export type AgentDefinitionUnion = HostedAgentDefinition | PromptAgentDefinition | WorkflowAgentDefinition | ExternalAgentDefinition | VoiceAgentBaseDefinitionUnion | AgentDefinition;
 
@@ -172,9 +177,9 @@ export interface AgentEndpointAuthorizationScheme {
     type: AgentEndpointAuthorizationSchemeType;
 }
 
-export type AgentEndpointAuthorizationSchemeType = "Entra" | "BotService" | "BotServiceRbac" | "BotServiceTenant";
+export type AgentEndpointAuthorizationSchemeType = "Entra" | "BotService" | "BotServiceRbac" | "BotServiceTenant" | "AccessBoundary";
 
-export type AgentEndpointAuthorizationSchemeUnion = EntraAuthorizationScheme | BotServiceAuthorizationScheme | BotServiceRbacAuthorizationScheme | BotServiceTenantAuthorizationScheme | AgentEndpointAuthorizationScheme;
+export type AgentEndpointAuthorizationSchemeUnion = EntraAuthorizationScheme | BotServiceAuthorizationScheme | BotServiceRbacAuthorizationScheme | BotServiceTenantAuthorizationScheme | AccessBoundaryAuthorizationScheme | AgentEndpointAuthorizationScheme;
 
 export interface AgentEndpointConfig {
     version_selector?: VersionSelector;
@@ -1074,6 +1079,9 @@ export type AgentSessionStatus = "creating" | "active" | "idle" | "updating" | "
 export interface AgentsEstimateOptimizationJobOptionalParams extends OperationOptions {
 }
 
+export interface AgentsGetAuthorizationOptionalParams extends OperationOptions {
+}
+
 export interface AgentsGetOptimizationCandidateOptionalParams extends OperationOptions {
 }
 
@@ -1094,6 +1102,9 @@ export interface AgentsGetTelephonyBindingOptionalParams extends OperationOption
 }
 
 export interface AgentsGetVersionOptionalParams extends OperationOptions {
+}
+
+export interface AgentsGrantAuthorizationOptionalParams extends OperationOptions {
 }
 
 export interface AgentsListOptimizationCandidatesOptionalParams extends OperationOptions {
@@ -1167,12 +1178,16 @@ export interface AgentsListVersionsOptionalParams extends OperationOptions {
 }
 
 export interface AgentsOperations {
+    revokeAuthorization: (agentName: string, connection: string, options?: AgentsRevokeAuthorizationOptionalParams) => Promise<void>;
+    grantAuthorization: (agentName: string, connection: string, options?: AgentsGrantAuthorizationOptionalParams) => Promise<ConnectionAuthorization>;
+    getAuthorization: (agentName: string, connection: string, options?: AgentsGetAuthorizationOptionalParams) => Promise<ConnectionAuthorization>;
     deleteSessionFile: (agentName: string, sessionId: string, path: string, options?: AgentsDeleteSessionFileOptionalParams) => Promise<void>;
     listSessionFiles: (agentName: string, sessionId: string, options?: AgentsListSessionFilesOptionalParams) => PagedAsyncIterableIterator<SessionDirectoryEntry>;
     downloadSessionFile: (agentName: string, sessionId: string, path: string, options?: AgentsDownloadSessionFileOptionalParams) => Promise<AgentsDownloadSessionFileResponse>;
     uploadSessionFile: (agentName: string, sessionId: string, path: string, content: Uint8Array, options?: AgentsUploadSessionFileOptionalParams) => Promise<SessionFileWriteResponse>;
     getMicrosoft365PublishDefaults: (agentName: string, options?: GetMicrosoft365PublishDefaultsOptionalParams) => Promise<Microsoft365PublishDefaults>;
     getMicrosoft365Package: (agentName: string, publishScope: Microsoft365PublishScope, options?: GetMicrosoft365PackageOptionalParams) => Promise<GetMicrosoft365PackageResponse>;
+    unpublishFromMicrosoft365: (agentName: string, options?: UnpublishFromMicrosoft365OptionalParams) => Promise<void>;
     publishToMicrosoft365: (agentName: string, publishScope: Microsoft365PublishScope, options?: PublishToMicrosoft365OptionalParams) => Promise<Microsoft365PublishResponse>;
     promoteOptimizationCandidate: (jobId: string, candidateId: string, options?: AgentsPromoteOptimizationCandidateOptionalParams) => Promise<AgentOptimizationCandidate>;
     getOptimizationCandidate: (jobId: string, candidateId: string, options?: AgentsGetOptimizationCandidateOptionalParams) => Promise<AgentOptimizationCandidate>;
@@ -1216,6 +1231,9 @@ export type AgentsPatchAgentObjectOptionalParams = AgentsUpdateAgentObjectOption
 export interface AgentsPromoteOptimizationCandidateOptionalParams extends OperationOptions {
 }
 
+export interface AgentsRevokeAuthorizationOptionalParams extends OperationOptions {
+}
+
 export interface AgentsStopSessionOptionalParams extends OperationOptions {
 }
 
@@ -1230,7 +1248,7 @@ export interface AgentsUpdateAgentFromManifestOptionalParams extends OperationOp
 }
 
 export interface AgentsUpdateAgentObjectOptionalParams extends OperationOptions {
-    foundryFeatures?: "A2AAgents=V1Preview";
+    foundryFeatures?: "A2AAgents=V1Preview" | "DigitalWorker=V1Preview";
     agentEndpoint?: AgentEndpointConfig;
     agentCard?: AgentCard;
 }
@@ -1283,6 +1301,7 @@ export interface AgentVersion {
 export type AgentVersionStatus = "creating" | "active" | "failed" | "deleting" | "deleted";
 
 export class AIProjectClient {
+    readonly skills: BetaSkillsOperations;
     readonly agentInsightMonitors: AgentInsightMonitorsOperations;
     readonly voiceAgents: VoiceAgentsOperations;
     constructor(endpoint: string, credential: TokenCredential, options?: AIProjectClientOptionalParams);
@@ -1682,7 +1701,6 @@ export interface BetaOperations {
     evaluators: BetaEvaluatorsOperations;
     evaluationTaxonomies: BetaEvaluationTaxonomiesOperations;
     voiceAgents: BetaVoiceAgentsOperations;
-    skills: BetaSkillsOperations;
 }
 
 export interface BetaRedTeamsCreateOptionalParams extends OperationOptions {
@@ -1835,10 +1853,10 @@ export interface BetaSkillsListVersionsOptionalParams extends OperationOptions {
 export interface BetaSkillsOperations {
     deleteVersion: (name: string, version: string, options?: BetaSkillsDeleteVersionOptionalParams) => Promise<DeleteSkillVersionResponse>;
     downloadVersion: (name: string, version: string, options?: BetaSkillsDownloadVersionOptionalParams) => Promise<DownloadVersionResponse>;
-    download: (name: string, options?: BetaSkillsDownloadOptionalParams) => Promise<BetaSkillsDownloadResponse>;
+    download: (name: string, options?: BetaSkillsDownloadOptionalParams) => Promise<SkillsDownloadResponse>;
     getVersion: (name: string, version: string, options?: BetaSkillsGetVersionOptionalParams) => Promise<SkillVersion>;
     listVersions: (name: string, options?: BetaSkillsListVersionsOptionalParams) => PagedAsyncIterableIterator<SkillVersion>;
-    createFromFiles: (name: string, content: CreateSkillVersionFromFilesBody, options?: BetaSkillsCreateVersionFromFilesOptionalParams) => Promise<SkillVersion>;
+    createFromFiles: (name: string, content: CreateSkillFromFilesBody, options?: BetaSkillsCreateVersionFromFilesOptionalParams) => Promise<SkillVersion>;
     create: (name: string, options?: BetaSkillsCreateOptionalParams) => Promise<SkillVersion>;
     delete: (name: string, options?: BetaSkillsDeleteOptionalParams) => Promise<DeleteSkillResponse>;
     update: (name: string, defaultVersion: string, options?: BetaSkillsUpdateOptionalParams) => Promise<Skill>;
@@ -2048,6 +2066,11 @@ export interface BrowserAutomationToolParameters {
     connection: BrowserAutomationToolConnectionParameters;
 }
 
+export interface CacheWriteTokensDetails {
+    ttl_30m_tokens: number;
+    ttl_12h_tokens: number;
+}
+
 export type CallableToolAllowedCaller = "direct" | "programmatic";
 
 export interface CaptureStructuredOutputsTool extends Tool {
@@ -2158,6 +2181,22 @@ export interface Connection {
     readonly isDefault: boolean;
     readonly credentials: BaseCredentialsUnion;
     readonly metadata: Record<string, string>;
+}
+
+export interface ConnectionAuthorization {
+    connection: string;
+    status: ConnectionAuthorizationStatus;
+    url?: string;
+    expires_at?: Date;
+}
+
+export type ConnectionAuthorizationStatus = "authorized" | "authorization_required";
+
+export interface ConnectionCredentialRule extends CredentialRule {
+    type: "connection";
+    connection_id: string;
+    mode?: CredentialRuleMode;
+    destinations: CredentialDestination[];
 }
 
 export interface ConnectionsGetOptionalParams extends OperationOptions {
@@ -2319,7 +2358,7 @@ export interface CreateEvalJsonlRunDataSource {
     source: EvalJsonlFileContentSource | EvalJsonlFileIdSource;
 }
 
-export interface CreateSkillVersionFromFilesBody {
+export interface CreateSkillFromFilesBody {
     files: Array<FileContents | {
         contents: FileContents;
         contentType?: string;
@@ -2335,6 +2374,39 @@ export interface CreateTranscriptionResponseJsonUsage {
 export type CreateTranscriptionResponseJsonUsageType = "tokens" | "duration";
 
 export type CreateTranscriptionResponseJsonUsageUnion = TranscriptTextUsageTokens | TranscriptTextUsageDuration | CreateTranscriptionResponseJsonUsage;
+
+export interface CredentialDestination {
+    match: CredentialMatch[];
+    headers?: CredentialHeader[];
+    inject?: boolean;
+}
+
+export interface CredentialHeader {
+    name?: string;
+    type?: CredentialHeaderType;
+    format?: string;
+}
+
+export type CredentialHeaderType = "bearer" | "raw";
+
+export interface CredentialMatch {
+    host: string;
+    path?: string;
+    methods?: string[];
+}
+
+export interface CredentialRule {
+    name: string;
+    type: CredentialRuleType;
+}
+
+export type CredentialRuleIdentity = "agent" | "agent_on_behalf_of_user";
+
+export type CredentialRuleMode = "mask" | "real";
+
+export type CredentialRuleType = "entra" | "entra_wildcard" | "connection";
+
+export type CredentialRuleUnion = EntraCredentialRule | EntraWildcardCredentialRule | ConnectionCredentialRule | CredentialRule;
 
 export type CredentialType = "ApiKey" | "AAD" | "SAS" | "CustomKeys" | "None" | "AgenticIdentityToken_Preview";
 
@@ -2724,6 +2796,10 @@ export interface EasyInputMessage {
     additionalProperties?: Record<string, any>;
 }
 
+export interface EgressPolicy {
+    credential_rules?: CredentialRuleUnion[];
+}
+
 export interface EmbeddingConfiguration {
     modelDeploymentName: string;
     embeddingField: string;
@@ -2744,8 +2820,24 @@ export interface EntraAuthorizationScheme extends AgentEndpointAuthorizationSche
     type: "Entra";
 }
 
+export interface EntraCredentialRule extends CredentialRule {
+    type: "entra";
+    resource: string;
+    identity: CredentialRuleIdentity;
+    mode: CredentialRuleMode;
+    scopes?: string[];
+    destinations?: CredentialDestination[];
+}
+
 export interface EntraIDCredentials extends BaseCredentials {
     readonly type: "AAD";
+}
+
+export interface EntraWildcardCredentialRule extends CredentialRule {
+    type: "entra_wildcard";
+    identity: CredentialRuleIdentity;
+    mode: CredentialRuleMode;
+    destinations?: CredentialDestination[];
 }
 
 export interface ErrorModel {
@@ -3305,7 +3397,7 @@ export interface FolderDatasetVersion extends DatasetVersion {
     type: "uri_folder";
 }
 
-export type FoundryFeaturesOptInKeys = "Evaluations=V1Preview" | "Schedules=V1Preview" | "RedTeams=V1Preview" | "Insights=V1Preview" | "MemoryStores=V1Preview" | "Routines=V2Preview" | "Skills=V1Preview" | "DataGenerationJobs=V1Preview" | "Models=V1Preview" | "ModelRouterControls=V1Preview" | "FineTuningSessions=V1Preview";
+export type FoundryFeaturesOptInKeys = "Evaluations=V1Preview" | "Schedules=V1Preview" | "RedTeams=V1Preview" | "Insights=V1Preview" | "MemoryStores=V1Preview" | "Routines=V2Preview" | "DataGenerationJobs=V1Preview" | "Models=V1Preview" | "ModelRouterControls=V1Preview" | "FineTuningSessions=V1Preview" | "ConnectionAuthorizations=V1Preview";
 
 export type FoundryModelArtifactProfileCategory = "DataOnly" | "RuntimeDependent" | "Unknown";
 
@@ -3358,7 +3450,7 @@ export interface FunctionShellToolParamEnvironmentLocalEnvironmentParam extends 
 
 export type FunctionShellToolParamEnvironmentType = "container_auto" | "local" | "container_reference";
 
-export type FunctionShellToolParamEnvironmentUnion = FunctionShellToolParamEnvironmentLocalEnvironmentParam | FunctionShellToolParamEnvironmentContainerReferenceParam | ContainerAutoParam | FunctionShellToolParamEnvironment;
+export type FunctionShellToolParamEnvironmentUnion = ContainerAutoParam | FunctionShellToolParamEnvironmentContainerReferenceParam | FunctionShellToolParamEnvironmentLocalEnvironmentParam | FunctionShellToolParamEnvironment;
 
 export interface FunctionTool extends Tool {
     type: "function";
@@ -3491,6 +3583,7 @@ export interface HostedAgentDefinition extends AgentDefinition {
     telemetry_config?: TelemetryConfig;
     session_configuration?: SessionConfiguration;
     enable_memory_snapshot?: boolean;
+    egress_policy?: EgressPolicy;
 }
 
 export interface HourlyRecurrenceSchedule extends RecurrenceSchedule {
@@ -3513,10 +3606,14 @@ export type ImageGenAction = "generate" | "edit" | "auto";
 
 export interface ImageGenTool extends Tool {
     type: "image_generation";
-    model?: "gpt-image-1" | "gpt-image-1-mini" | "gpt-image-1.5" | "gpt-image-2" | "gpt-image-2-2026-04-21" | "gpt-image-2.5-sunburst" | "gpt-image-2.5-sunburst-2026-09-08" | "gpt-image-2.5-flare" | "gpt-image-2.5-flare-2026-09-08";
+    model?: "gpt-image-1" | "gpt-image-1-mini" | "gpt-image-2" | "gpt-image-2-2026-04-21" | "gpt-image-2.5-sunburst" | "gpt-image-2.5-sunburst-2026-09-08" | "gpt-image-2.5-flare" | "gpt-image-2.5-flare-2026-09-08" | "gpt-image-2.6-sunburst" | "gpt-image-2.6-flare" | "gpt-image-1.5" | "chatgpt-image-latest";
+    complexity?: "low" | "medium" | "high";
     quality?: "low" | "medium" | "high" | "xhigh" | "max" | "auto";
     size?: "1024x1024" | "1024x1536" | "1536x1024" | "auto";
-    output_format?: "png" | "webp" | "jpeg";
+    output_format?: "png" | "webp" | "jpeg" | "gif" | "svg";
+    frame_count?: number;
+    frame_duration_ms?: number;
+    svg?: SvgParam;
     output_compression?: number;
     moderation?: "auto" | "low";
     background?: "transparent" | "opaque" | "auto";
@@ -5285,6 +5382,12 @@ export interface RankingOptions {
     hybrid_search?: HybridSearchOptions;
 }
 
+export interface ReadAccessPolicy {
+    responds_to: ReadAccessResponder[];
+}
+
+export type ReadAccessResponder = "allowlisted";
+
 export interface RealtimeAudioFormats {
     type: RealtimeAudioFormatsType;
 }
@@ -5467,7 +5570,7 @@ export interface RealtimeConversationItemMessageUserContent {
 
 export type RealtimeConversationItemType = string | "function_call" | "function_call_output" | "mcp_approval_response" | "mcp_list_tools" | "mcp_call" | "mcp_approval_request" | "message" | VoiceAgentConversationItemTypeExtension;
 
-export type RealtimeConversationItemUnion = RealtimeConversationItemMessageUnion | RealtimeConversationItemFunctionCall | RealtimeConversationItemFunctionCallOutput | RealtimeMCPApprovalResponse | RealtimeMCPListTools | RealtimeMCPToolCall | RealtimeMCPApprovalRequest | VoiceAgentSystemToolItem | RealtimeConversationItem;
+export type RealtimeConversationItemUnion = VoiceAgentSystemToolItem | RealtimeConversationItemMessageUnion | RealtimeConversationItemFunctionCall | RealtimeConversationItemFunctionCallOutput | RealtimeMCPApprovalResponse | RealtimeMCPListTools | RealtimeMCPToolCall | RealtimeMCPApprovalRequest | RealtimeConversationItem;
 
 export interface RealtimeFunctionTool {
     type?: "function";
@@ -5842,6 +5945,18 @@ export interface RealtimeServerEventOutputAudioBufferCleared extends RealtimeSer
     response_id: string;
 }
 
+export interface RealtimeServerEventOutputAudioBufferStarted extends RealtimeServerEvent {
+    event_id: string;
+    type: "output_audio_buffer.started";
+    response_id: string;
+}
+
+export interface RealtimeServerEventOutputAudioBufferStopped extends RealtimeServerEvent {
+    event_id: string;
+    type: "output_audio_buffer.stopped";
+    response_id: string;
+}
+
 export interface RealtimeServerEventRateLimitsUpdated extends RealtimeServerEvent {
     event_id: string;
     type: "rate_limits.updated";
@@ -6053,7 +6168,7 @@ export interface RealtimeServerEventSessionUpdated extends RealtimeServerEvent {
 
 export type RealtimeServerEventType = string | "conversation.created" | "conversation.item.created" | "conversation.item.deleted" | "conversation.item.input_audio_transcription.completed" | "conversation.item.input_audio_transcription.delta" | "conversation.item.input_audio_transcription.failed" | "conversation.item.retrieved" | "conversation.item.truncated" | "error" | "input_audio_buffer.cleared" | "input_audio_buffer.committed" | "input_audio_buffer.dtmf_event_received" | "input_audio_buffer.speech_started" | "input_audio_buffer.speech_stopped" | "rate_limits.updated" | "response.output_audio.delta" | "response.output_audio.done" | "response.output_audio_transcript.delta" | "response.output_audio_transcript.done" | "response.content_part.added" | "response.content_part.done" | "response.created" | "response.done" | "response.function_call_arguments.delta" | "response.function_call_arguments.done" | "response.output_item.added" | "response.output_item.done" | "response.output_text.delta" | "response.output_text.done" | "session.created" | "session.updated" | "output_audio_buffer.started" | "output_audio_buffer.stopped" | "output_audio_buffer.cleared" | "conversation.item.added" | "conversation.item.done" | "input_audio_buffer.timeout_triggered" | "conversation.item.input_audio_transcription.segment" | "mcp_list_tools.in_progress" | "mcp_list_tools.completed" | "mcp_list_tools.failed" | "response.mcp_call_arguments.delta" | "response.mcp_call_arguments.done" | "response.mcp_call.in_progress" | "response.mcp_call.completed" | "response.mcp_call.failed" | VoiceAgentServerEventTypeExtension;
 
-export type RealtimeServerEventUnion = RealtimeServerEventConversationItemCreated | RealtimeServerEventConversationItemDeleted | RealtimeServerEventConversationItemInputAudioTranscriptionCompleted | RealtimeServerEventConversationItemInputAudioTranscriptionDelta | RealtimeServerEventConversationItemInputAudioTranscriptionFailed | RealtimeServerEventConversationItemRetrieved | RealtimeServerEventConversationItemTruncated | RealtimeServerEventInputAudioBufferCleared | RealtimeServerEventInputAudioBufferCommitted | RealtimeServerEventInputAudioBufferSpeechStarted | RealtimeServerEventInputAudioBufferSpeechStopped | RealtimeServerEventRateLimitsUpdated | RealtimeServerEventResponseAudioDelta | RealtimeServerEventResponseAudioDone | RealtimeServerEventResponseAudioTranscriptDelta | RealtimeServerEventResponseAudioTranscriptDone | RealtimeServerEventResponseContentPartAdded | RealtimeServerEventResponseContentPartDone | RealtimeServerEventResponseCreated | RealtimeServerEventResponseDone | RealtimeServerEventResponseFunctionCallArgumentsDelta | RealtimeServerEventResponseFunctionCallArgumentsDone | RealtimeServerEventResponseOutputItemAdded | RealtimeServerEventResponseOutputItemDone | RealtimeServerEventResponseTextDelta | RealtimeServerEventResponseTextDone | RealtimeServerEventSessionCreated | RealtimeServerEventSessionUpdated | RealtimeServerEventOutputAudioBufferCleared | RealtimeServerEventConversationItemAdded | RealtimeServerEventConversationItemDone | RealtimeServerEventInputAudioBufferTimeoutTriggered | RealtimeServerEventConversationItemInputAudioTranscriptionSegment | RealtimeServerEventMCPListToolsInProgress | RealtimeServerEventMCPListToolsCompleted | RealtimeServerEventMCPListToolsFailed | RealtimeServerEventResponseMCPCallArgumentsDelta | RealtimeServerEventResponseMCPCallArgumentsDone | RealtimeServerEventResponseMCPCallInProgress | RealtimeServerEventResponseMCPCallCompleted | RealtimeServerEventResponseMCPCallFailed | VoiceAgentServerEventSessionHandoffStarted | VoiceAgentServerEventSessionHandoffCompleted | VoiceAgentServerEventSessionHandoffAborted | VoiceAgentServerEventSystemToolArgumentsDelta | VoiceAgentServerEventSystemToolArgumentsDone | VoiceAgentServerEventInputCollectionStatus | VoiceAgentServerEventSessionSubagentStarted | VoiceAgentServerEventSessionSubagentCompleted | VoiceAgentServerEventSessionSubagentAborted | VoiceAgentServerEventWarning | VoiceAgentServerEventSessionAvatarConnecting | VoiceAgentServerEventRtcCallSdpCreated | VoiceAgentServerEventRtcCallError | VoiceAgentServerEventSessionAvatarSwitchToSpeaking | VoiceAgentServerEventSessionAvatarSwitchToIdle | VoiceAgentServerEventResponseAudioTimestampDelta | VoiceAgentServerEventResponseAudioTimestampDone | VoiceAgentServerEventResponseAnimationBlendshapesDelta | VoiceAgentServerEventResponseAnimationBlendshapesDone | VoiceAgentServerEventResponseAnimationVisemeDelta | VoiceAgentServerEventResponseAnimationVisemeDone | VoiceAgentServerEventResponseVideoDelta | RealtimeServerEvent;
+export type RealtimeServerEventUnion = VoiceAgentServerEventSessionHandoffStarted | VoiceAgentServerEventSessionHandoffCompleted | VoiceAgentServerEventSessionHandoffAborted | RealtimeServerEventConversationItemAdded | RealtimeServerEventConversationItemCreated | RealtimeServerEventConversationItemDeleted | RealtimeServerEventConversationItemDone | RealtimeServerEventConversationItemInputAudioTranscriptionCompleted | RealtimeServerEventConversationItemInputAudioTranscriptionDelta | RealtimeServerEventConversationItemInputAudioTranscriptionFailed | RealtimeServerEventConversationItemInputAudioTranscriptionSegment | RealtimeServerEventConversationItemRetrieved | RealtimeServerEventConversationItemTruncated | RealtimeServerEventInputAudioBufferCleared | RealtimeServerEventInputAudioBufferCommitted | RealtimeServerEventInputAudioBufferSpeechStarted | RealtimeServerEventInputAudioBufferSpeechStopped | RealtimeServerEventInputAudioBufferTimeoutTriggered | RealtimeServerEventMCPListToolsCompleted | RealtimeServerEventMCPListToolsFailed | RealtimeServerEventMCPListToolsInProgress | RealtimeServerEventOutputAudioBufferStarted | RealtimeServerEventOutputAudioBufferStopped | RealtimeServerEventOutputAudioBufferCleared | RealtimeServerEventRateLimitsUpdated | RealtimeServerEventResponseAudioDelta | RealtimeServerEventResponseAudioDone | RealtimeServerEventResponseAudioTranscriptDelta | RealtimeServerEventResponseAudioTranscriptDone | RealtimeServerEventResponseContentPartAdded | RealtimeServerEventResponseContentPartDone | RealtimeServerEventResponseCreated | RealtimeServerEventResponseDone | RealtimeServerEventResponseFunctionCallArgumentsDelta | RealtimeServerEventResponseFunctionCallArgumentsDone | VoiceAgentServerEventSystemToolArgumentsDelta | VoiceAgentServerEventSystemToolArgumentsDone | VoiceAgentServerEventInputCollectionStatus | RealtimeServerEventResponseMCPCallArgumentsDelta | RealtimeServerEventResponseMCPCallArgumentsDone | RealtimeServerEventResponseMCPCallCompleted | RealtimeServerEventResponseMCPCallFailed | RealtimeServerEventResponseMCPCallInProgress | RealtimeServerEventResponseOutputItemAdded | RealtimeServerEventResponseOutputItemDone | RealtimeServerEventResponseTextDelta | RealtimeServerEventResponseTextDone | RealtimeServerEventSessionCreated | VoiceAgentServerEventSessionSubagentStarted | VoiceAgentServerEventSessionSubagentCompleted | VoiceAgentServerEventSessionSubagentAborted | RealtimeServerEventSessionUpdated | VoiceAgentServerEventWarning | VoiceAgentServerEventSessionAvatarConnecting | VoiceAgentServerEventRtcCallSdpCreated | VoiceAgentServerEventRtcCallError | VoiceAgentServerEventSessionAvatarSwitchToSpeaking | VoiceAgentServerEventSessionAvatarSwitchToIdle | VoiceAgentServerEventResponseAudioTimestampDelta | VoiceAgentServerEventResponseAudioTimestampDone | VoiceAgentServerEventResponseAnimationBlendshapesDelta | VoiceAgentServerEventResponseAnimationBlendshapesDone | VoiceAgentServerEventResponseAnimationVisemeDelta | VoiceAgentServerEventResponseAnimationVisemeDone | VoiceAgentServerEventResponseVideoDelta | RealtimeServerEvent;
 
 export interface Reasoning {
     mode?: ReasoningModeEnum;
@@ -6064,6 +6179,8 @@ export interface Reasoning {
 }
 
 export type ReasoningEffort = "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
+
+export type ReasoningEffortEnum = "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 
 export type ReasoningModeEnum = string | "standard" | "pro";
 
@@ -6177,6 +6294,7 @@ export interface ResponsesProtocolConfiguration {
 export interface ResponseUsageInputTokensDetails {
     cached_tokens: number;
     cache_write_tokens?: number;
+    cache_write_tokens_details?: CacheWriteTokensDetails;
 }
 
 export interface ResponseUsageOutputTokensDetails {
@@ -6456,7 +6574,6 @@ export interface SkillInlineContent {
     license?: string;
     compatibility?: string;
     metadata?: Record<string, string>;
-    allowed_tools?: string[];
 }
 
 export interface SkillOptimizationConfiguration extends AgentOptimizationConfigurationBase {
@@ -6489,6 +6606,11 @@ export interface SkillReferencesOptimizationContext extends OptimizationContext 
     type: "skill_references";
     skill_references: AgentOptimizationSkillReferenceUnion[];
 }
+
+export type SkillsDownloadResponse = {
+    blobBody?: Promise<Blob>;
+    readableStreamBody?: NodeReadableStream;
+};
 
 export interface SkillVersion {
     id: string;
@@ -6544,6 +6666,15 @@ export interface SupervisedFineTuningDataGenerationJobOutputConfiguration {
     name: string;
     write_mode?: DataGenerationJobOutputWriteMode;
     merge_file_id?: string;
+}
+
+export interface SvgParam {
+    model?: string;
+    reasoning?: SvgReasoningParam;
+}
+
+export interface SvgReasoningParam {
+    effort?: ReasoningEffortEnum;
 }
 
 export interface SyntheticDataGenerationItemGenerationParams extends ItemGenerationParams {
@@ -7358,6 +7489,9 @@ export interface TwilioTelephonyBindingListItem extends TelephonyBindingListItem
     phone_number: string;
 }
 
+export interface UnpublishFromMicrosoft365OptionalParams extends OperationOptions {
+}
+
 export interface UpdateModelVersionRequest {
     description?: string;
     tags?: Record<string, string>;
@@ -7383,6 +7517,7 @@ export interface UserConversationSimulationAudioEffectsConfiguration {
 }
 
 export interface UserConversationSimulationConfiguration {
+    simulator_type?: UserConversationSimulationSimulatorType;
     max_num_turns?: number;
     conversation_repetitions?: number;
     desired_num_turns?: number;
@@ -7391,6 +7526,7 @@ export interface UserConversationSimulationConfiguration {
 }
 
 export interface UserConversationSimulationDefaultConfiguration {
+    simulator_type?: UserConversationSimulationSimulatorType;
     max_num_turns?: number;
     conversation_repetitions?: number;
     desired_num_turns?: number;
@@ -7432,6 +7568,8 @@ export interface UserConversationSimulationPreviewEvalRunDataSource extends Eval
     default_simulation_configuration?: UserConversationSimulationDefaultConfiguration;
     data_mapping?: Record<string, string>;
 }
+
+export type UserConversationSimulationSimulatorType = "default" | "adversarial";
 
 export type UserConversationSimulationSource = EvalJsonlFileContentSource | EvalJsonlFileIdSource | UserConversationSimulationInlineTestCasesSource;
 
@@ -8397,7 +8535,7 @@ export interface VoiceAgentSendTextOptions extends VoiceAgentSendItemOptions {
 export interface VoiceAgentSendToolOutputOptions extends VoiceAgentSendItemOptions {
 }
 
-export type VoiceAgentServerEvent = RealtimeServerEventConversationItemAdded | RealtimeServerEventConversationItemCreated | RealtimeServerEventConversationItemDeleted | RealtimeServerEventConversationItemDone | RealtimeServerEventConversationItemInputAudioTranscriptionCompleted | RealtimeServerEventConversationItemInputAudioTranscriptionDelta | RealtimeServerEventConversationItemInputAudioTranscriptionFailed | RealtimeServerEventConversationItemInputAudioTranscriptionSegment | RealtimeServerEventConversationItemRetrieved | RealtimeServerEventConversationItemTruncated | RealtimeServerEventInputAudioBufferCleared | RealtimeServerEventInputAudioBufferCommitted | RealtimeServerEventInputAudioBufferSpeechStarted | RealtimeServerEventInputAudioBufferSpeechStopped | RealtimeServerEventInputAudioBufferTimeoutTriggered | RealtimeServerEventMCPListToolsCompleted | RealtimeServerEventMCPListToolsFailed | RealtimeServerEventMCPListToolsInProgress | RealtimeServerEventOutputAudioBufferCleared | RealtimeServerEventRateLimitsUpdated | RealtimeServerEventResponseAudioDelta | RealtimeServerEventResponseAudioDone | RealtimeServerEventResponseAudioTranscriptDelta | RealtimeServerEventResponseAudioTranscriptDone | RealtimeServerEventResponseContentPartAdded | RealtimeServerEventResponseContentPartDone | RealtimeServerEventResponseCreated | RealtimeServerEventResponseDone | RealtimeServerEventResponseFunctionCallArgumentsDelta | RealtimeServerEventResponseFunctionCallArgumentsDone | VoiceAgentServerEventSystemToolArgumentsDelta | VoiceAgentServerEventSystemToolArgumentsDone | VoiceAgentServerEventInputCollectionStatus | RealtimeServerEventResponseMCPCallArgumentsDelta | RealtimeServerEventResponseMCPCallArgumentsDone | RealtimeServerEventResponseMCPCallCompleted | RealtimeServerEventResponseMCPCallFailed | RealtimeServerEventResponseMCPCallInProgress | RealtimeServerEventResponseOutputItemAdded | RealtimeServerEventResponseOutputItemDone | RealtimeServerEventResponseTextDelta | RealtimeServerEventResponseTextDone | RealtimeServerEventSessionCreated | VoiceAgentServerEventSessionSubagentStarted | VoiceAgentServerEventSessionSubagentCompleted | VoiceAgentServerEventSessionSubagentAborted | RealtimeServerEventSessionUpdated | RealtimeServerEventError | VoiceAgentServerEventWarning | VoiceAgentServerEventSessionAvatarConnecting | VoiceAgentServerEventRtcCallSdpCreated | VoiceAgentServerEventRtcCallError | VoiceAgentServerEventSessionAvatarSwitchToSpeaking | VoiceAgentServerEventSessionAvatarSwitchToIdle | VoiceAgentServerEventResponseAudioTimestampDelta | VoiceAgentServerEventResponseAudioTimestampDone | VoiceAgentServerEventResponseAnimationBlendshapesDelta | VoiceAgentServerEventResponseAnimationBlendshapesDone | VoiceAgentServerEventResponseAnimationVisemeDelta | VoiceAgentServerEventResponseAnimationVisemeDone | VoiceAgentServerEventResponseVideoDelta | VoiceAgentServerEventSessionHandoffStarted | VoiceAgentServerEventSessionHandoffCompleted | VoiceAgentServerEventSessionHandoffAborted;
+export type VoiceAgentServerEvent = RealtimeServerEventConversationItemAdded | RealtimeServerEventConversationItemCreated | RealtimeServerEventConversationItemDeleted | RealtimeServerEventConversationItemDone | RealtimeServerEventConversationItemInputAudioTranscriptionCompleted | RealtimeServerEventConversationItemInputAudioTranscriptionDelta | RealtimeServerEventConversationItemInputAudioTranscriptionFailed | RealtimeServerEventConversationItemInputAudioTranscriptionSegment | RealtimeServerEventConversationItemRetrieved | RealtimeServerEventConversationItemTruncated | RealtimeServerEventInputAudioBufferCleared | RealtimeServerEventInputAudioBufferCommitted | RealtimeServerEventInputAudioBufferSpeechStarted | RealtimeServerEventInputAudioBufferSpeechStopped | RealtimeServerEventInputAudioBufferTimeoutTriggered | RealtimeServerEventMCPListToolsCompleted | RealtimeServerEventMCPListToolsFailed | RealtimeServerEventMCPListToolsInProgress | RealtimeServerEventOutputAudioBufferStarted | RealtimeServerEventOutputAudioBufferStopped | RealtimeServerEventOutputAudioBufferCleared | RealtimeServerEventRateLimitsUpdated | RealtimeServerEventResponseAudioDelta | RealtimeServerEventResponseAudioDone | RealtimeServerEventResponseAudioTranscriptDelta | RealtimeServerEventResponseAudioTranscriptDone | RealtimeServerEventResponseContentPartAdded | RealtimeServerEventResponseContentPartDone | RealtimeServerEventResponseCreated | RealtimeServerEventResponseDone | RealtimeServerEventResponseFunctionCallArgumentsDelta | RealtimeServerEventResponseFunctionCallArgumentsDone | VoiceAgentServerEventSystemToolArgumentsDelta | VoiceAgentServerEventSystemToolArgumentsDone | VoiceAgentServerEventInputCollectionStatus | RealtimeServerEventResponseMCPCallArgumentsDelta | RealtimeServerEventResponseMCPCallArgumentsDone | RealtimeServerEventResponseMCPCallCompleted | RealtimeServerEventResponseMCPCallFailed | RealtimeServerEventResponseMCPCallInProgress | RealtimeServerEventResponseOutputItemAdded | RealtimeServerEventResponseOutputItemDone | RealtimeServerEventResponseTextDelta | RealtimeServerEventResponseTextDone | RealtimeServerEventSessionCreated | VoiceAgentServerEventSessionSubagentStarted | VoiceAgentServerEventSessionSubagentCompleted | VoiceAgentServerEventSessionSubagentAborted | RealtimeServerEventSessionUpdated | RealtimeServerEventError | VoiceAgentServerEventWarning | VoiceAgentServerEventSessionAvatarConnecting | VoiceAgentServerEventRtcCallSdpCreated | VoiceAgentServerEventRtcCallError | VoiceAgentServerEventSessionAvatarSwitchToSpeaking | VoiceAgentServerEventSessionAvatarSwitchToIdle | VoiceAgentServerEventResponseAudioTimestampDelta | VoiceAgentServerEventResponseAudioTimestampDone | VoiceAgentServerEventResponseAnimationBlendshapesDelta | VoiceAgentServerEventResponseAnimationBlendshapesDone | VoiceAgentServerEventResponseAnimationVisemeDelta | VoiceAgentServerEventResponseAnimationVisemeDone | VoiceAgentServerEventResponseVideoDelta | VoiceAgentServerEventSessionHandoffStarted | VoiceAgentServerEventSessionHandoffCompleted | VoiceAgentServerEventSessionHandoffAborted;
 
 export interface VoiceAgentServerEventInputCollectionStatus extends RealtimeServerEvent {
     type: "input_collection.status";
@@ -9205,6 +9343,23 @@ export {
     type PageSettings,
 } from "@azure/core-paging";
 ```
+
+### Also exported from `.`
+
+Definitions are shown under Export `.`.
+
+- `SkillsCreateFromFilesOptionalParams`
+- `SkillsCreateOptionalParams`
+- `SkillsDeleteOptionalParams`
+- `SkillsDeleteVersionOptionalParams`
+- `SkillsDownloadOptionalParams`
+- `SkillsDownloadVersionOptionalParams`
+- `SkillsGetOptionalParams`
+- `SkillsGetVersionOptionalParams`
+- `SkillsListOptionalParams`
+- `SkillsListVersionsOptionalParams`
+- `SkillsOperations`
+- `SkillsUpdateOptionalParams`
 
 ## Runtime differences
 
