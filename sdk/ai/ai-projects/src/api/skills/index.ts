@@ -19,11 +19,11 @@ export type {
   DownloadVersionOptionalParams,
   SkillsDownloadOptionalParams,
   GetVersionOptionalParams,
-  ListVersionsOptionalParams,
   CreateFromFilesOptionalParams,
   SkillsCreateOptionalParams,
   SkillsDeleteOptionalParams,
   SkillsUpdateOptionalParams,
   SkillsListOptionalParams,
   SkillsGetOptionalParams,
+  SkillsListVersionsOptionalParams,
 } from "./options.js";

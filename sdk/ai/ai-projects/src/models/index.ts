@@ -509,7 +509,7 @@ export type {
   DeleteSkillResponse,
   SkillInlineContent,
   SkillVersion,
-  CreateSkillVersionFromFilesBody,
+  CreateSkillFromFilesBody,
   DeleteSkillVersionResponse,
   DataGenerationJob,
   DataGenerationJobInputs,
