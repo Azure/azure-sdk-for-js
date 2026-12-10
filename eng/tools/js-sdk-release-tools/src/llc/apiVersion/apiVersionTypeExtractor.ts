@@ -4,17 +4,17 @@ import {
   tryFindRestClientPath,
   getApiVersionTypeFromNpm,
 } from "../../xlc/apiVersion/utils.js";
+
 import { ApiVersionType } from "../../common/types.js";
 import { IApiVersionTypeExtractor, IModelOnlyChecker } from "../../common/interfaces.js";
 import { join } from "path";
-import fsExtra from "fs-extra";
+import pkg from "fs-extra";
+const { exists, readFile } = pkg;
 import { logger } from "../../utils/logger.js";
 import { parse } from "yaml";
 import { iterate, MarkDownEx, parseMarkdown } from "@azure-tools/openapi-tools-common";
 import { getNpmPackageName } from "../../common/utils.js";
 import { isBetaVersion } from "../../utils/version.js";
-
-const { exists, readFile } = fsExtra;
 
 function extractAutorestConfig(readme: MarkDownEx) {
   let isInConfigurationSection = false;
@@ -37,6 +37,7 @@ function extractAutorestConfig(readme: MarkDownEx) {
       continue;
     }
 
+    // find yaml code block
     if (
       isInConfigurationSection &&
       node.type === "code_block" &&
@@ -51,10 +52,12 @@ function extractAutorestConfig(readme: MarkDownEx) {
 async function resolveParameterPath(packageRoot: string) {
   let parametersPath = join(packageRoot, "src/parameters.ts");
   const swaggerReadmePath = join(packageRoot, "swagger/README.md");
-  if (await exists(swaggerReadmePath)) {
+  const hasSwaggerReadme = await exists(swaggerReadmePath);
+  if (hasSwaggerReadme) {
     const autoRestContent = await readFile(swaggerReadmePath, { encoding: "utf-8" });
-    const config = extractAutorestConfig(parseMarkdown(autoRestContent));
-    const sourceFolderPath = config?.["source-code-folder-path"];
+    const readme = parseMarkdown(autoRestContent);
+    const config = extractAutorestConfig(readme);
+    const sourceFolderPath = config["source-code-folder-path"];
     if (sourceFolderPath) parametersPath = join(packageRoot, sourceFolderPath, "parameters.ts");
   }
   return parametersPath;
@@ -68,6 +71,7 @@ export const getApiVersionType: IApiVersionTypeExtractor = async (
     return isBetaVersion(apiVersion) ? ApiVersionType.Preview : ApiVersionType.Stable;
   }
 
+  // NOTE: when there's customized code, emitter must put generated code in root/generated folder
   const clientPatterns = [
     "generated/*Context.ts",
     "generated/*Client.ts",
@@ -83,10 +87,13 @@ export const getApiVersionType: IApiVersionTypeExtractor = async (
     if (typeFromClient !== ApiVersionType.None) return typeFromClient;
   }
 
-  if (await isModelOnly(packageRoot)) {
-    return await getApiVersionTypeFromNpm(getNpmPackageName(packageRoot));
+  const isModelOnlyPackage = await isModelOnly(packageRoot);
+  if (isModelOnlyPackage) {
+    const packageName = getNpmPackageName(packageRoot);
+    return await getApiVersionTypeFromNpm(packageName);
   }
 
+  // Fall back to parameters.ts
   logger.info("Fallback to get api version type from operation's parameter");
   const parametersPath = await resolveParameterPath(packageRoot);
   const typeFromOperations = getApiVersionTypeFromOperations(parametersPath);
@@ -95,6 +102,7 @@ export const getApiVersionType: IApiVersionTypeExtractor = async (
 };
 
 export const isModelOnly: IModelOnlyChecker = async (packageRoot: string): Promise<boolean> => {
+  // For LLC, simply check for parameters.ts - its absence indicates a model-only service
   const parametersPath = await resolveParameterPath(packageRoot);
   const isParametersExists = await exists(parametersPath);
 
