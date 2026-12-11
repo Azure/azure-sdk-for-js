@@ -8,6 +8,8 @@
 
 ### Bugs Fixed
 
+- Shared access key tokens are now renewed every 30 minutes instead of 45 minutes, aligning the token renewal interval with other language SDKs.
+
 ### Other Changes
 
 ## 6.0.4 (2026-04-22)
