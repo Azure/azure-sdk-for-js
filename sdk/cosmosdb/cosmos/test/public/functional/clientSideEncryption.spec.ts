@@ -2976,6 +2976,8 @@ describe("ClientSideEncryption", () => {
           assert.isDefined(result.error);
           assert.strictEqual(result.error.code, StatusCodes.InternalServerError);
           assert.strictEqual(result.error.message, "Invalid cipher text length");
+          assert.instanceOf(result.error.cause, Error);
+          assert.strictEqual(result.error.cause.message, result.error.message);
           assert.isDefined(result.error.diagnostics);
         } else {
           assert.isUndefined(result.error);

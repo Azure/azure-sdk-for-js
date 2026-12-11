@@ -8,7 +8,7 @@
 
 ### Bugs Fixed
 
-- Fixed bulk reads returning successful results when response decryption fails. [#41067](https://github.com/Azure/azure-sdk-for-js/pull/41067)
+- Fixed bulk reads returning successful results when response decryption fails and preserved the underlying error cause in bulk operation results. [#41067](https://github.com/Azure/azure-sdk-for-js/pull/41067)
 
 ### Other Changes
 

@@ -299,6 +299,47 @@ describe("Batcher response decryption", () => {
     assert.strictEqual(result.operationInput, operation.unencryptedOperationInput);
   });
 
+  it("keeps distinct decryption errors associated with their operations", async () => {
+    const keyError = Object.assign(new ErrorResponse("Key unavailable"), {
+      code: StatusCodes.Forbidden,
+      activityId: "key-error",
+    });
+    const authenticationError = new Error("Invalid authentication tag");
+    vi.spyOn(processor, "decrypt")
+      .mockRejectedValueOnce(keyError)
+      .mockResolvedValueOnce({ body: { id: "healthy" }, propertiesDecryptedCount: 0 })
+      .mockRejectedValueOnce(authenticationError);
+    const operations = ["key-failure", "healthy", "authentication-failure"].map((id) =>
+      createOperation(id),
+    );
+    const batcher = createBatcher(
+      operations,
+      operations.map((_, index) => createResponse({ id: `item${index}` })),
+    );
+
+    await batcher.dispatch(partitionMetric);
+    const results = await Promise.all(
+      operations.map((operation) => operation.operationContext.operationPromise),
+    );
+
+    results.forEach((result, index) => {
+      assert.strictEqual(result.operationInput, operations[index].unencryptedOperationInput);
+    });
+    assert.strictEqual(results[0].error, keyError);
+    assert.strictEqual(results[0].error.code, StatusCodes.Forbidden);
+    assert.strictEqual(results[0].error.activityId, "key-error");
+    assert.isUndefined(results[0].response);
+    assert.isUndefined(results[1].error);
+    assert.deepEqual(results[1].response.resourceBody, { id: "healthy" });
+    assert.strictEqual(results[2].error.cause, authenticationError);
+    assert.strictEqual(results[2].error.message, authenticationError.message);
+    assert.strictEqual(results[2].error.code, StatusCodes.InternalServerError);
+    assert.isUndefined(results[2].response);
+    assert.notStrictEqual(results[0].error, results[2].error);
+    assert.strictEqual(processedOperationCount.count, operations.length);
+    assert.equal(retrier.mock.calls.length, 0);
+  });
+
   it("does not decrypt a bodyless response", async () => {
     const decrypt = vi.spyOn(processor, "decrypt");
     const operation = createOperation("item");
