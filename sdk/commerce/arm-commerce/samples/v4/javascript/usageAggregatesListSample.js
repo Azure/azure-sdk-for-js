@@ -1,16 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { UsageManagementClient } from "@azure/arm-commerce";
-import { DefaultAzureCredential } from "@azure/identity";
+const { UsageManagementClient } = require("@azure/arm-commerce");
+const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
  * This sample demonstrates how to query aggregated Azure subscription consumption data for a date range.
  *
  * @summary query aggregated Azure subscription consumption data for a date range.
- * x-ms-original-file: 2015-06-01-preview/GetUsageAggregatesList.json
+ * x-ms-original-file: examples/UsageAggregates.yaml#GetUsageAggregatesList
  */
-async function getUsageAggregatesList(): Promise<void> {
+async function getUsageAggregatesList() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "f68815e6-3c41-45ef-bbd8-5f83303c396b";
   const client = new UsageManagementClient(credential, subscriptionId);
@@ -26,7 +26,7 @@ async function getUsageAggregatesList(): Promise<void> {
   console.log(resArray);
 }
 
-async function main(): Promise<void> {
+async function main() {
   await getUsageAggregatesList();
 }
 
