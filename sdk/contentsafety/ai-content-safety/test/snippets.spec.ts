@@ -15,7 +15,11 @@ describe("snippets", () => {
   it("ReadmeSampleCreateClients_Node", async () => {
     const credential = new DefaultAzureCredential();
     const contentSafetyClient = new ContentSafetyClient("<endpoint>", credential);
-    const contentProvenanceClient = new ContentProvenanceClient("<endpoint>", credential);
+    const contentProvenanceClient = new ContentProvenanceClient(
+      "<endpoint>",
+      credential,
+      "2027-02-01-preview",
+    );
     const blocklistClient = new BlocklistClient("<endpoint>", credential);
   });
 
@@ -31,19 +35,31 @@ describe("snippets", () => {
     const client = new ContentSafetyClient("<endpoint>", new DefaultAzureCredential());
 
     async function moderateInput(): Promise<void> {
-      const result = await client.unifiedModerate({
-        policyId: "<policy-id>",
-        source: "input",
-        content: "Text to evaluate",
-      });
-      console.log(result.verdict);
+      const result = await client.unifiedModerate(
+        {
+          spec: "agent-hooks/0.1",
+          interceptionPoint: "input",
+          createdAt: new Date(),
+          sequence: 0,
+          agent: { id: "<agent-id>", framework: "<framework>" },
+          session: { id: "<session-id>" },
+          target: "Text to evaluate",
+          input: { content: "Text to evaluate", role: "user" },
+        },
+        { policyId: "<policy-id>" },
+      );
+      console.log(result.verdict.decision);
     }
 
     void moderateInput;
   });
 
   it("ReadmeSampleDetectProvenance", async () => {
-    const client = new ContentProvenanceClient("<endpoint>", new DefaultAzureCredential());
+    const client = new ContentProvenanceClient(
+      "<endpoint>",
+      new DefaultAzureCredential(),
+      "2027-02-01-preview",
+    );
 
     async function detectProvenance(): Promise<void> {
       const poller = client.detect({ content: { uri: "<media-blob-uri>" } });
@@ -55,7 +71,11 @@ describe("snippets", () => {
   });
 
   it("ReadmeSampleRestoreProvenancePoller", async () => {
-    const client = new ContentProvenanceClient("<endpoint>", new DefaultAzureCredential());
+    const client = new ContentProvenanceClient(
+      "<endpoint>",
+      new DefaultAzureCredential(),
+      "2027-02-01-preview",
+    );
 
     async function resumeDetection(serializedState: string): Promise<void> {
       const poller = restorePoller(client, serializedState, client.detect.bind(client));

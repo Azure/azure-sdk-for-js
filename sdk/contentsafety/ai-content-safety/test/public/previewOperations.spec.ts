@@ -58,8 +58,7 @@ function createProvenanceClient(pollResponseBody: Record<string, unknown>): {
     },
   };
   return {
-    client: new ContentProvenanceClient(endpoint, credential, {
-      apiVersion: KnownVersions.V20260901Preview,
+    client: new ContentProvenanceClient(endpoint, credential, KnownVersions.V20260901Preview, {
       httpClient,
     }),
     requests,
@@ -73,16 +72,22 @@ describe("preview operations", () => {
       async sendRequest(request) {
         requests.push(request);
         return createJsonResponse(request, 200, {
-          verdict: "blocked",
-          reason: "policy_violation",
-          acsVerdict: {
+          verdict: {
             decision: "deny",
-            warnings: ["Review the submitted content."],
-            harmResults: {
-              Violence: {
-                blocked: true,
-                detected: true,
-                severity: "high",
+            reason: "policy_violation",
+            warnings: [{ code: "review", message: "Review the submitted content." }],
+          },
+          extensions: {
+            aacs: {
+              receipt: {
+                receiptVersion: "2026-10-15-preview",
+                profile: "namedPolicy",
+                evaluationId: "eval-1",
+                attempt: 1,
+                requestBinding: { algorithm: "sha256", canonicalization: "rfc8785", digest: "abc" },
+                evaluatedPolicyLayers: [],
+                evaluatedInterventionPoint: "input",
+                requiredInterventionPoints: ["input"],
               },
             },
           },
@@ -90,42 +95,36 @@ describe("preview operations", () => {
       },
     };
     const client = new ContentSafetyClient(endpoint, credential, {
-      apiVersion: KnownVersions.V20260901Preview,
+      apiVersion: KnownVersions.V20270201Preview,
       httpClient,
     });
 
-    const result = await client.unifiedModerate({
-      policyId: "policy-1",
-      source: "post_tool_call",
-      content: '{"temperature":72}',
-      toolName: "get_weather",
-      toolCallId: "call-1",
-      toolArguments: '{"city":"Seattle"}',
-      toolResultIsError: false,
-      toolDurationMs: 25,
-      context: { agentId: "agent-1", sessionId: "session-1", sequence: 2 },
-    });
+    const result = await client.unifiedModerate(
+      {
+        spec: "agent-hooks/0.1",
+        interceptionPoint: "input",
+        createdAt: new Date("2027-02-01T00:00:00Z"),
+        sequence: 2,
+        agent: { id: "agent-1", framework: "custom" },
+        session: { id: "session-1" },
+        target: "Text to evaluate",
+        input: { content: "Text to evaluate", role: "user" },
+      },
+      { policyId: "policy-1" },
+    );
 
     assert.lengthOf(requests, 1);
     const requestUrl = new URL(requests[0].url);
     assert.equal(requests[0].method, "POST");
     assert.equal(requestUrl.pathname, "/contentsafety/content:unifiedModerate");
-    assert.equal(requestUrl.searchParams.get("api-version"), KnownVersions.V20260901Preview);
+    assert.equal(requestUrl.searchParams.get("api-version"), KnownVersions.V20270201Preview);
+    assert.equal(requestUrl.searchParams.get("policyId"), "policy-1");
     assert.equal(requests[0].headers.get("content-type"), "application/json");
-    assert.deepEqual(parseRequestBody(requests[0]), {
-      policyId: "policy-1",
-      source: "post_tool_call",
-      content: '{"temperature":72}',
-      toolName: "get_weather",
-      toolCallId: "call-1",
-      toolArguments: '{"city":"Seattle"}',
-      toolResultIsError: false,
-      toolDurationMs: 25,
-      context: { agentId: "agent-1", sessionId: "session-1", sequence: 2 },
-    });
-    assert.equal(result.verdict, "blocked");
-    assert.equal(result.acsVerdict.decision, "deny");
-    assert.equal(result.acsVerdict.harmResults?.Violence.severity, "high");
+    const body = parseRequestBody(requests[0]);
+    assert.equal(body.spec, "agent-hooks/0.1");
+    assert.equal(body.interception_point, "input");
+    assert.equal(result.verdict.decision, "deny");
+    assert.equal(result.verdict.reason, "policy_violation");
   });
 
   it("surfaces unified moderation service errors", async () => {
@@ -142,7 +141,19 @@ describe("preview operations", () => {
     });
 
     await expect(
-      client.unifiedModerate({ policyId: "missing-policy", source: "input", content: "test" }),
+      client.unifiedModerate(
+        {
+          spec: "agent-hooks/0.1",
+          interceptionPoint: "input",
+          createdAt: new Date("2027-02-01T00:00:00Z"),
+          sequence: 0,
+          agent: { id: "agent-1", framework: "custom" },
+          session: { id: "session-1" },
+          target: "test",
+          input: { content: "test", role: "user" },
+        },
+        { policyId: "missing-policy" },
+      ),
     ).rejects.toMatchObject({ statusCode: 400, code: "InvalidRequest" });
   });
 
@@ -276,7 +287,7 @@ describe("preview operations", () => {
       assert.equal(request.headers.get("x-test-header"), "preserved");
       assert.equal(
         new URL(request.url).searchParams.get("api-version"),
-        KnownVersions.V20260901Preview,
+        KnownVersions.V20270201Preview,
       );
     }
     assert.equal(options.maxpagesize, 10);

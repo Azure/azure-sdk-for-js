@@ -19,10 +19,11 @@ import {
   shieldPromptOptionsSerializer,
   ShieldPromptResult,
   shieldPromptResultDeserializer,
-  UnifiedModerateOptions,
-  unifiedModerateOptionsSerializer,
-  UnifiedModerateResult,
-  unifiedModerateResultDeserializer,
+  agentContextUnionSerializer,
+  AgentContextUnion,
+  AgentEvaluationResult,
+  agentEvaluationResultDeserializer,
+  agentEvaluationErrorDeserializer,
 } from "../../models/models.js";
 import { expandUrlTemplate } from "../../static-helpers/urlTemplate.js";
 import {
@@ -41,13 +42,18 @@ import {
 
 export function _unifiedModerateSend(
   context: Client,
-  body: UnifiedModerateOptions,
+  body: AgentContextUnion,
   options: UnifiedModerateOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
-    "/content:unifiedModerate{?api%2Dversion}",
+    "/content:unifiedModerate{?api%2Dversion,targetResourceId,policyId,selectedPolicyId,selectedPolicyRevision,selectedPolicySemanticDigest}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2027-02-01-preview",
+      targetResourceId: options?.targetResourceId,
+      policyId: options?.policyId,
+      selectedPolicyId: options?.selectedPolicyId,
+      selectedPolicyRevision: options?.selectedPolicyRevision,
+      selectedPolicySemanticDigest: options?.selectedPolicySemanticDigest,
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -59,27 +65,38 @@ export function _unifiedModerateSend(
       ...operationOptionsToRequestParameters(options),
       contentType: "application/json",
       headers: { accept: "application/json", ...options.requestOptions?.headers },
-      body: unifiedModerateOptionsSerializer(body),
+      body: agentContextUnionSerializer(body),
     });
 }
 
 export async function _unifiedModerateDeserialize(
   result: PathUncheckedResponse,
-): Promise<UnifiedModerateResult> {
+): Promise<AgentEvaluationResult> {
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
-    throw createRestError(result);
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = agentEvaluationErrorDeserializer(result.body);
+    }
+
+    throw error;
   }
 
-  return unifiedModerateResultDeserializer(result.body);
+  return agentEvaluationResultDeserializer(result.body);
 }
 
-/** A synchronous API that evaluates input, output, a proposed tool call, or a completed tool result against an applicable Agent Control Specification policy and returns the enforced content and policy verdict. */
+/**
+ * Evaluate one Agent Hooks 0.1 context. Supply either policyId or a project target and the exact selected Guardrail tuple, never both.
+ * Project evaluation includes any administrator policies bound to the target or its ancestors; an administrator binding is not required.
+ * HTTP 200 means evaluation completed, not that the action is allowed. The host validates the envelope and the request binding in extensions.aacs.receipt before enforcing verdict.
+ * Only the host can apply a transform, obtain approval, or release an action. Identity fields in the context do not grant access.
+ * Each request and response is limited to 1,048,576 bytes of decoded UTF-8 JSON and a container depth of 64 including the root. Duplicate object members and over-limit messages are invalid.
+ */
 export async function unifiedModerate(
   context: Client,
-  body: UnifiedModerateOptions,
+  body: AgentContextUnion,
   options: UnifiedModerateOptionalParams = { requestOptions: {} },
-): Promise<UnifiedModerateResult> {
+): Promise<AgentEvaluationResult> {
   const result = await _unifiedModerateSend(context, body, options);
   return _unifiedModerateDeserialize(result);
 }
@@ -92,7 +109,7 @@ export function _shieldPromptSend(
   const path = expandUrlTemplate(
     "/text:shieldPrompt{?api%2Dversion}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2027-02-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -137,7 +154,7 @@ export function _detectTextProtectedMaterialSend(
   const path = expandUrlTemplate(
     "/text:detectProtectedMaterial{?api%2Dversion}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2027-02-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -182,7 +199,7 @@ export function _analyzeTextSend(
   const path = expandUrlTemplate(
     "/text:analyze{?api%2Dversion}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2027-02-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -227,7 +244,7 @@ export function _analyzeImageSend(
   const path = expandUrlTemplate(
     "/image:analyze{?api%2Dversion}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2027-02-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

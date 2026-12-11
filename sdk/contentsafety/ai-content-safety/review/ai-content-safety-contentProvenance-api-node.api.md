@@ -15,16 +15,15 @@ import { TokenCredential } from '@azure/core-auth';
 
 // @public
 export interface ContentProvenanceClientOptionalParams extends ClientOptions {
-    apiVersion?: string;
 }
 
 // @public (undocumented)
 export interface ContentProvenanceContext extends Client {
-    apiVersion?: string;
+    apiVersion: string;
 }
 
 // @public (undocumented)
-export function createContentProvenance(endpointParam: string, credential: KeyCredential | TokenCredential, options?: ContentProvenanceClientOptionalParams): ContentProvenanceContext;
+export function createContentProvenance(endpointParam: string, credential: KeyCredential | TokenCredential, apiVersion: string, options?: ContentProvenanceClientOptionalParams): ContentProvenanceContext;
 
 // @public
 export function detect(context: ContentProvenanceContext, options: DetectOptions, optionalParams?: DetectOptionalParams): PollerLike<OperationState_2<DetectProvenanceResult>, DetectProvenanceResult>;
