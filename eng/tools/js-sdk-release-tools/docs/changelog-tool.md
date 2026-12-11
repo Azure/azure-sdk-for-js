@@ -11,6 +11,21 @@ In order to compute this changelog, we do the following steps:
 5. Changelog Tool parses the typescript blocks in the api.md to ASTs, and extracts useful information from the ASTs.
 6. Changelog Tool compares extracted information and generates the changelog.
 
+For management-plane packages (`sdk-type: mgmt`), the generated release entry
+includes the service API versions from `metadata.json` at the start of its
+Features Added section when they differ from the previous stable release. Baseline
+metadata is read from the release tag's resolved commit. Missing local
+tags are fetched from the upstream Azure SDK repository, supporting shallow or
+tagless checkouts without creating local tags.
+The tool requires a nonempty `apiVersions` service-to-version map, or a legacy
+`apiVersion` with `crossLanguageDefinitions.CrossLanguagePackageId` in the
+current package metadata. Missing or invalid current metadata causes
+management-plane changelog generation to fail. If the resolved previous release
+tag predates `metadata.json`, the tool warns and includes the current API
+versions. Invalid previous metadata or a failure to resolve/read the release
+tag still causes generation to fail. Version-only and report-only modes do not
+require metadata for changelog notes; data-plane packages are skipped.
+
 For matching signatures, the tool reports a breaking change when positional
 parameters with retained names change relative order, even if their types are
 identical. A parameter rename alone is not considered breaking. The order check

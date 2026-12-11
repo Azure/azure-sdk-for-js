@@ -4,10 +4,20 @@ import fs from "fs";
 import { mkdir, writeFile, rm } from "fs/promises";
 
 const realMkdirSync = fs.mkdirSync;
+const readReleaseFiles = () => [
+  JSON.stringify({ apiVersions: { TestService: "2023-04-01-preview" } }),
+];
+const readReleaseFilesFromTag = () => ({
+  commit: "baseline-commit",
+  contents: [JSON.stringify({ apiVersions: { TestService: "2023-04-01-preview" } })],
+  filesExist: [true],
+  fetchFailed: false,
+});
 
 describe("generateChangelogAndBumpVersion beta version test", () => {
   let tempTestDir: string;
   let packageDir: string;
+  let mockMakeChangesForFirstRelease: ReturnType<typeof vi.fn>;
   let mockMakeChangesForReleasingTrack2: any;
   let mockMakeChangesForMigrateTrack1ToTrack2: any;
   let mockTryReadNpmPackageChangelog: any;
@@ -24,10 +34,11 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     await mkdir(path.join(packageDir, "review"), { recursive: true });
 
     // Mock function for changelog generation
+    mockMakeChangesForFirstRelease = vi.fn().mockResolvedValue(undefined);
     mockMakeChangesForReleasingTrack2 = vi.fn().mockResolvedValue(undefined);
     mockMakeChangesForMigrateTrack1ToTrack2 = vi.fn().mockResolvedValue(undefined);
     vi.doMock("../../common/changelog/modifyChangelogFileAndBumpVersion.js", () => ({
-      makeChangesForFirstRelease: vi.fn().mockResolvedValue(undefined),
+      makeChangesForFirstRelease: mockMakeChangesForFirstRelease,
       makeChangesForMigrateTrack1ToTrack2: mockMakeChangesForMigrateTrack1ToTrack2,
       makeChangesForPatchReleasingTrack2: vi.fn().mockResolvedValue(undefined),
       makeChangesForReleasingTrack2: mockMakeChangesForReleasingTrack2,
@@ -38,6 +49,11 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
       execSync: vi.fn((cmd) => {
         return "";
       }),
+      execFileSync: vi.fn((_command, args) =>
+        args[0] === "rev-parse"
+          ? tempTestDir
+          : JSON.stringify({ apiVersions: { TestService: "2023-04-01-preview" } }),
+      ),
     }));
 
     vi.doMock("shelljs", () => ({
@@ -163,6 +179,68 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     vi.resetModules();
   });
 
+  test.each([
+    ["version-only", false, undefined],
+    ["version-only", false, "{"],
+    ["report-only", true, undefined],
+    ["report-only", true, "{}"],
+  ])(
+    "%s does not require management metadata for first releases",
+    async (_mode, reportOnly, metadata) => {
+      await writeFile(
+        path.join(packageDir, "package.json"),
+        JSON.stringify({ name: "@azure/arm-testservice", "sdk-type": "mgmt" }),
+      );
+      if (metadata !== undefined) {
+        await writeFile(path.join(packageDir, "metadata.json"), metadata);
+      }
+
+      vi.doMock("../../common/npmUtils.js", () => ({
+        tryGetNpmView: vi.fn().mockResolvedValue(undefined),
+        readReleaseFiles: vi.fn(),
+        readReleaseFilesFromTag,
+      }));
+      vi.resetModules();
+      const { generateChangelogAndBumpVersion, UpdateMode } =
+        await import("../../common/changelog/automaticGenerateChangeLogAndBumpVersion.js");
+      const result = await generateChangelogAndBumpVersion(
+        "arm-testservice",
+        { apiVersion: undefined, sdkReleaseType: undefined },
+        reportOnly ? UpdateMode.ChangelogOnly : UpdateMode.VersionOnly,
+        undefined,
+        reportOnly,
+      );
+      expect(result).toBeUndefined();
+      if (reportOnly) {
+        expect(mockMakeChangesForFirstRelease).not.toHaveBeenCalled();
+      } else {
+        expect(mockMakeChangesForFirstRelease).toHaveBeenCalledWith(
+          packageDir,
+          expect.any(String),
+          false,
+          UpdateMode.VersionOnly,
+          undefined,
+        );
+      }
+    },
+  );
+
+  test("changelog generation still rejects missing management metadata", async () => {
+    await writeFile(
+      path.join(packageDir, "package.json"),
+      JSON.stringify({ name: "@azure/arm-testservice", "sdk-type": "mgmt" }),
+    );
+    vi.resetModules();
+    const { generateChangelogAndBumpVersion } =
+      await import("../../common/changelog/automaticGenerateChangeLogAndBumpVersion.js");
+    await expect(
+      generateChangelogAndBumpVersion("arm-testservice", {
+        apiVersion: undefined,
+        sdkReleaseType: undefined,
+      }),
+    ).rejects.toThrow(`Failed to read API versions from ${path.join(packageDir, "metadata.json")}`);
+  });
+
   test("compares APIs for a repeat provisioning release instead of migrating track1", async () => {
     packageDir = path.join(tempTestDir, "provisioning-testservice");
     await mkdir(path.join(packageDir, "review"), { recursive: true });
@@ -185,6 +263,8 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
         "dist-tags": { latest: "1.0.0-beta.1" },
       }),
       tryCreateLastestStableNpmViewFromGithub: vi.fn(),
+      readReleaseFiles,
+      readReleaseFilesFromTag,
     }));
     vi.doMock("../../changelog/v2/ChangelogGenerator.js", () => ({
       ChangelogGenerator: vi.fn().mockImplementation(function () {
@@ -248,6 +328,10 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     };
 
     await writeFile(path.join(packageDir, "package.json"), JSON.stringify(packageJson, null, 2));
+    await writeFile(
+      path.join(packageDir, "metadata.json"),
+      JSON.stringify({ apiVersions: { TestService: "2023-05-01-preview" } }),
+    );
 
     // Create basic API file
     await writeFile(
@@ -257,6 +341,8 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithRecentBeta),
+      readReleaseFiles,
+      readReleaseFilesFromTag,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 
@@ -341,6 +427,10 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     };
 
     await writeFile(path.join(packageDir, "package.json"), JSON.stringify(packageJson, null, 2));
+    await writeFile(
+      path.join(packageDir, "metadata.json"),
+      JSON.stringify({ apiVersions: { TestService: "2023-05-01-preview" } }),
+    );
 
     await writeFile(
       path.join(packageDir, "review", "arm-testservice-node.api.md"),
@@ -349,6 +439,8 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithRecentNext),
+      readReleaseFiles,
+      readReleaseFilesFromTag,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 
@@ -393,6 +485,9 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     });
 
     expect(mockMakeChangesForReleasingTrack2).toHaveBeenCalled();
+    expect(mockMakeChangesForReleasingTrack2.mock.calls[0][7]).toEqual(
+      new Map([["TestService", "2023-05-01-preview"]]),
+    );
 
     expect(mockTryReadNpmPackageChangelog).toHaveBeenCalled();
     const calls = mockTryReadNpmPackageChangelog.mock.calls;
@@ -431,6 +526,10 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     };
 
     await writeFile(path.join(packageDir, "package.json"), JSON.stringify(packageJson, null, 2));
+    await writeFile(
+      path.join(packageDir, "metadata.json"),
+      JSON.stringify({ apiVersions: { TestService: "2023-04-01-preview" } }),
+    );
 
     await writeFile(
       path.join(packageDir, "review", "arm-testservice-node.api.md"),
@@ -439,6 +538,8 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithOnlyBeta),
+      readReleaseFiles,
+      readReleaseFilesFromTag,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 
@@ -483,6 +584,7 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     });
 
     expect(mockMakeChangesForReleasingTrack2).toHaveBeenCalled();
+    expect(mockMakeChangesForReleasingTrack2.mock.calls[0][7]).toBeUndefined();
 
     expect(mockTryReadNpmPackageChangelog).toHaveBeenCalled();
     const calls = mockTryReadNpmPackageChangelog.mock.calls;
@@ -499,7 +601,7 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     }
   });
 
-  test("report-only mode returns changes without modifying CHANGELOG.md or bumping version", async () => {
+  test("report-only mode returns changes without metadata or modifying files", async () => {
     const npmViewWithStable = {
       versions: ["1.0.0", "1.1.0", "1.2.0"],
       "dist-tags": {
@@ -519,7 +621,6 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     };
 
     await writeFile(path.join(packageDir, "package.json"), JSON.stringify(packageJson, null, 2));
-
     await writeFile(
       path.join(packageDir, "review", "arm-testservice-node.api.md"),
       `// New API content\nexport interface TestServiceClient {\n    newOperation(): Promise<string>;\n}`,
@@ -527,6 +628,8 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithStable),
+      readReleaseFiles,
+      readReleaseFilesFromTag,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 

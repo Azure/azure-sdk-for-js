@@ -11,6 +11,17 @@ function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function getApiVersionsForChangelog(apiVersions: Map<string, string>): string {
+  const entries = [...apiVersions].map(([service, version]) => `${service} to ${version}`);
+  const list =
+    entries.length === 1
+      ? entries[0]
+      : entries.length === 2
+        ? entries.join(" and ")
+        : `${entries.slice(0, -1).join(", ")}, and ${entries[entries.length - 1]}`;
+  return `Package API version${entries.length === 1 ? "" : "s"}: ${list}.`;
+}
+
 export function getFirstReleaseContent(packageFolderPath: string, isStableRelease: boolean) {
   const packageJsonData: any = JSON.parse(
     fs.readFileSync(path.join(packageFolderPath, "package.json"), "utf8"),
@@ -37,18 +48,22 @@ export async function makeChangesForFirstRelease(
   sdkReleaseDate: string,
   isStableRelease: boolean,
   updateMode: UpdateMode = UpdateMode.Both,
+  apiVersions?: Map<string, string>,
 ) {
   const newVersion = isStableRelease ? "1.0.0" : "1.0.0-beta.1";
   const contentLog = getFirstReleaseContent(packageFolderPath, isStableRelease);
+  const apiVersionsContent =
+    apiVersions?.size && updateMode !== UpdateMode.VersionOnly
+      ? `${getApiVersionsForChangelog(apiVersions)}\n\n`
+      : "";
   const content = `# Release History
     
 ## ${newVersion} (${sdkReleaseDate})
 
 ### Features Added
 
-${contentLog}
+${apiVersionsContent}${contentLog}
 `;
-
   // Decide how to handle changelog based on update mode
   if (updateMode === UpdateMode.ChangelogOnly || updateMode === UpdateMode.Both) {
     // Generate new changelog content
@@ -70,6 +85,7 @@ export async function makeChangesForMigrateTrack1ToTrack2(
   nextPackageVersion: string,
   sdkReleaseDate: string,
   updateMode: UpdateMode,
+  apiVersions?: Map<string, string>,
 ) {
   const packageJsonData: any = JSON.parse(
     fs.readFileSync(path.join(packageFolderPath, "package.json"), "utf8"),
@@ -79,14 +95,17 @@ export async function makeChangesForMigrateTrack1ToTrack2(
   const defaultMigrationContent = `The package of ${packageJsonData.name} is using our next generation design principles since version ${nextPackageVersion}, which contains breaking changes.\n\nTo understand the detail of the change, please refer to [Changelog](https://aka.ms/js-track2-changelog).\n\nTo migrate the existing applications to the latest version, please refer to [Migration Guide](https://aka.ms/js-track2-migration-guide).\n\nTo learn more, please refer to our documentation [Quick Start](https://aka.ms/azsdk/js/mgmt/quickstart).`;
   const migrationContent =
     sdkType === SDKType.ModularClient ? modularClientMigrationContent : defaultMigrationContent;
+  const apiVersionsContent =
+    apiVersions?.size && updateMode !== UpdateMode.VersionOnly
+      ? `${getApiVersionsForChangelog(apiVersions)}\n\n`
+      : "";
   const content = `# Release History
     
 ## ${nextPackageVersion} (${sdkReleaseDate})
 ### Features Added
 
-${migrationContent}
+${apiVersionsContent}${migrationContent}
 `;
-
   // Decide how to handle changelog based on update mode
   if (updateMode === UpdateMode.ChangelogOnly || updateMode === UpdateMode.Both) {
     // Generate new changelog content
@@ -134,10 +153,18 @@ export async function makeChangesForReleasingTrack2(
   comparedVersion: string,
   sdkReleaseDate: string,
   updateMode: UpdateMode,
+  apiVersions?: Map<string, string>,
 ) {
   let pacakgeVersionDetail = `## ${packageVersion} (${sdkReleaseDate})`;
   if (packageVersion.includes("beta")) {
     pacakgeVersionDetail += `\nCompared with version ${comparedVersion}`;
+  }
+  if (apiVersions?.size && updateMode !== UpdateMode.VersionOnly) {
+    const apiVersionsContent = getApiVersionsForChangelog(apiVersions);
+    const featuresHeading = /^### Features Added[ \t]*(?=\r?\n|$)/;
+    changeLog = featuresHeading.test(changeLog)
+      ? changeLog.replace(featuresHeading, (heading) => `${heading}\n\n${apiVersionsContent}\n`)
+      : `### Features Added\n\n${apiVersionsContent}\n\n${changeLog}`;
   }
   const modifiedChangelogContent = `# Release History
 

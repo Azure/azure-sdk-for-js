@@ -1,7 +1,9 @@
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
 import {
   updateApiRefLink,
+  makeChangesForFirstRelease,
   makeChangesForMigrateTrack1ToTrack2,
+  makeChangesForReleasingTrack2,
 } from "../../common/changelog/modifyChangelogFileAndBumpVersion.js";
 import { UpdateMode } from "../../common/changelog/automaticGenerateChangeLogAndBumpVersion.js";
 import path from "path";
@@ -159,12 +161,16 @@ describe("makeChangesForMigrateTrack1ToTrack2", () => {
       "2.0.0-beta.1",
       "2024-01-01",
       UpdateMode.ChangelogOnly,
+      new Map([["Microsoft.Test", "2025-01-01"]]),
     );
 
     const changelog = fs.readFileSync(path.join(tempDir, "CHANGELOG.md"), "utf8");
 
     // Version header is present
     expect(changelog).toContain("## 2.0.0-beta.1 (2024-01-01)");
+    expect(changelog).toContain(
+      "### Features Added\n\nPackage API version: Microsoft.Test to 2025-01-01.",
+    );
 
     // Modular-specific content
     expect(changelog).toContain(
@@ -197,6 +203,7 @@ describe("makeChangesForMigrateTrack1ToTrack2", () => {
       "2.0.0-beta.1",
       "2024-01-01",
       UpdateMode.ChangelogOnly,
+      new Map([["Microsoft.Test", "2025-01-01"]]),
     );
 
     const changelog = fs.readFileSync(path.join(tempDir, "CHANGELOG.md"), "utf8");
@@ -245,5 +252,86 @@ describe("makeChangesForMigrateTrack1ToTrack2", () => {
     // Must NOT contain modular-style content
     expect(changelog).not.toContain("aka.ms/azsdk/js/sdk/migration");
     expect(changelog).not.toContain("layered APIs");
+  });
+});
+
+describe("API version content in changelogs", () => {
+  let tempDir: string;
+
+  beforeEach(async () => {
+    tempDir = await fs.promises.mkdtemp(path.join(__dirname, "changelog-api-versions-"));
+    fs.writeFileSync(
+      path.join(tempDir, "package.json"),
+      JSON.stringify({ name: "@azure/arm-test", version: "1.0.0", "sdk-type": "mgmt" }),
+    );
+  });
+
+  afterEach(async () => {
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  test.each(["2.0.0", "1.0.1"])(
+    "adds all metadata versions ahead of features in release %s",
+    async (version) => {
+      await makeChangesForReleasingTrack2(
+        tempDir,
+        version,
+        "### Features Added\n  - Added an operation\n\n### Breaking Changes\n  - Removed an operation\n",
+        "# Release History\n\n## 1.0.0 (2025-01-01)\n\n### Features Added\n\nOld release\n",
+        "1.0.0",
+        "2026-07-01",
+        UpdateMode.ChangelogOnly,
+        new Map([
+          ["Compute", "2026-03-01"],
+          ["Disk", "2026-03-02"],
+          ["Gallery", "2025-12-03"],
+        ]),
+      );
+      const changelog = fs.readFileSync(path.join(tempDir, "CHANGELOG.md"), "utf8");
+      expect(changelog).toContain(
+        "### Features Added\n\nPackage API versions: Compute to 2026-03-01, Disk to 2026-03-02, and Gallery to 2025-12-03.\n\n  - Added an operation",
+      );
+      expect(changelog).toContain("### Breaking Changes\n  - Removed an operation");
+      expect(changelog).toContain("### Features Added\n\nOld release");
+    },
+  );
+
+  test("creates Features Added when there are only breaking changes", async () => {
+    await makeChangesForReleasingTrack2(
+      tempDir,
+      "2.0.0",
+      "### Breaking Changes\n  - Removed an operation\n",
+      "# Release History\n",
+      "1.0.0",
+      "2026-07-01",
+      UpdateMode.ChangelogOnly,
+      new Map([
+        ["Compute", "2026-03-01"],
+        ["Disk", "2026-03-02"],
+      ]),
+    );
+    expect(fs.readFileSync(path.join(tempDir, "CHANGELOG.md"), "utf8")).toContain(
+      "### Features Added\n\nPackage API versions: Compute to 2026-03-01 and Disk to 2026-03-02.\n\n### Breaking Changes",
+    );
+  });
+
+  test("formats a single service API version for a first release", async () => {
+    await makeChangesForFirstRelease(
+      tempDir,
+      "2026-07-01",
+      false,
+      UpdateMode.ChangelogOnly,
+      new Map([["Microsoft.Test", "2025-09-01"]]),
+    );
+    expect(fs.readFileSync(path.join(tempDir, "CHANGELOG.md"), "utf8")).toContain(
+      "### Features Added\n\nPackage API version: Microsoft.Test to 2025-09-01.",
+    );
+  });
+
+  test("does not add an API version line when no versions are supplied", async () => {
+    await makeChangesForFirstRelease(tempDir, "2026-07-01", false, UpdateMode.ChangelogOnly);
+    expect(fs.readFileSync(path.join(tempDir, "CHANGELOG.md"), "utf8")).not.toContain(
+      "Package API version",
+    );
   });
 });

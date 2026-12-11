@@ -12,15 +12,17 @@ import {
   bumpPatchVersion,
   bumpPreviewVersion,
   getLatestStableVersion,
+  getMetadataApiVersionsIfChanged,
   getNewVersion,
   getNextBetaVersion,
   getUsedVersions,
+  getversionDate,
   isBetaVersion,
   isStableSDKReleaseType,
+  readPackageVersionMetadata,
   shouldTreatAsFirstRelease,
 } from "../../utils/version.js";
 import { execSync } from "child_process";
-import { getversionDate } from "../../utils/version.js";
 import { ModularSDKType, SDKType } from "../types.js";
 import { getApiVersionType } from "../../xlc/apiVersion/apiVersionTypeExtractor.js";
 import {
@@ -73,6 +75,10 @@ export async function generateChangelogAndBumpVersion(
     return;
   }
   const apiVersionType = await getApiVersionType(packageFolderPath);
+  const metadataApiVersions =
+    reportOnly || updateMode === UpdateMode.VersionOnly
+      ? undefined
+      : readPackageVersionMetadata(packageFolderPath);
   const isStableRelease = await isStableSDKReleaseType(apiVersionType, options);
   const npmViewResult = await tryGetNpmView(packageName);
   const stableVersion = npmViewResult ? getLatestStableVersion(npmViewResult) : undefined;
@@ -97,13 +103,20 @@ export async function generateChangelogAndBumpVersion(
       `Package ${packageName} is first ${releaseType} release, start to generate changelogs and set version for first ${releaseType} release.`,
     );
     if (!npmViewResult || !isComparableStableVersion) {
-      await makeChangesForFirstRelease(packageFolderPath, skdReleaseDate, false, updateMode);
+      await makeChangesForFirstRelease(
+        packageFolderPath,
+        skdReleaseDate,
+        false,
+        updateMode,
+        metadataApiVersions,
+      );
     } else {
       await makeChangesForFirstRelease(
         packageFolderPath,
         skdReleaseDate,
         isStableRelease,
         updateMode,
+        metadataApiVersions,
       );
     }
     logger.info(
@@ -170,6 +183,15 @@ export async function generateChangelogAndBumpVersion(
         if (reportOnly) {
           return changelog;
         }
+        const apiVersionsToInclude =
+          metadataApiVersions && updateMode !== UpdateMode.VersionOnly
+            ? getMetadataApiVersionsIfChanged(
+                packageFolderPath,
+                packageName,
+                stableVersion,
+                metadataApiVersions,
+              )
+            : undefined;
         const changelogPath = path.join(npmPackageRoot, "CHANGELOG.md");
         const lastStableChangelog: NpmViewParameters = {
           file: "CHANGELOG.md",
@@ -266,6 +288,7 @@ export async function generateChangelogAndBumpVersion(
           stableVersion,
           skdReleaseDate,
           updateMode,
+          apiVersionsToInclude,
         );
         return changelog;
       } else {
@@ -288,6 +311,7 @@ export async function generateChangelogAndBumpVersion(
           newVersion,
           skdReleaseDate,
           updateMode,
+          metadataApiVersions,
         );
         logger.info(
           "Generated changelogs and setting version for migrating track1 to track2 successfully.",
