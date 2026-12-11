@@ -59,11 +59,15 @@ export function tracingPolicy(options: TracingPolicyOptions = {}): PipelinePolic
       }
 
       const userAgent = await userAgentPromise;
+      const sanitizedUrl = sanitizer.sanitizeUrl(request.url);
 
       const spanAttributes = {
-        "http.url": sanitizer.sanitizeUrl(request.url),
+        "http.url": sanitizedUrl,
+        "url.full": sanitizedUrl,
         "http.method": request.method,
+        "http.request.method": request.method,
         "http.user_agent": userAgent,
+        "user_agent.original": userAgent,
         requestId: request.requestId,
       };
       if (userAgent) {
@@ -145,6 +149,7 @@ function tryProcessError(span: TracingSpan, error: unknown): void {
     });
     if (isRestError(error) && error.statusCode) {
       span.setAttribute("http.status_code", error.statusCode);
+      span.setAttribute("http.response.status_code", error.statusCode);
     }
     span.end();
   } catch (e: any) {
@@ -155,6 +160,7 @@ function tryProcessError(span: TracingSpan, error: unknown): void {
 function tryProcessResponse(span: TracingSpan, response: PipelineResponse): void {
   try {
     span.setAttribute("http.status_code", response.status);
+    span.setAttribute("http.response.status_code", response.status);
     const serviceRequestId = response.headers.get("x-ms-request-id");
     if (serviceRequestId) {
       span.setAttribute("serviceRequestId", serviceRequestId);
