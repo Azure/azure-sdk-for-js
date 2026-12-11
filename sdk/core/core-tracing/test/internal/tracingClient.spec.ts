@@ -53,6 +53,37 @@ describe("TracingClient", () => {
       const setAttributeSpy = vi.spyOn(span, "setAttribute");
       client.startSpan("test", {});
       expect(setAttributeSpy).toBeCalledWith("az.namespace", expectedNamespace);
+      expect(setAttributeSpy).toBeCalledWith(
+        "azure.resource_provider.namespace",
+        expectedNamespace,
+      );
+    });
+
+    it("sets the inherited namespace on a child span", () => {
+      const startSpan = instrumenter.startSpan;
+      vi.spyOn(instrumenter, "startSpan").mockImplementation((name, options) => {
+        const result = startSpan(name, options);
+        vi.spyOn(result.span, "setAttribute");
+        return result;
+      });
+
+      const parent = client.startSpan("parent");
+      const childClient = createTracingClient({
+        namespace: "Microsoft.Child",
+        packageName: "child-package",
+        packageVersion: "1.0.0",
+      });
+      const child = childClient.startSpan("child", parent.updatedOptions);
+
+      expect(child.span.setAttribute).toHaveBeenCalledWith("az.namespace", expectedNamespace);
+      expect(child.span.setAttribute).toHaveBeenCalledWith(
+        "azure.resource_provider.namespace",
+        expectedNamespace,
+      );
+      assert.equal(
+        child.updatedOptions.tracingOptions.tracingContext.getValue(knownContextKeys.namespace),
+        expectedNamespace,
+      );
     });
 
     it("passes package information to instrumenter", () => {
