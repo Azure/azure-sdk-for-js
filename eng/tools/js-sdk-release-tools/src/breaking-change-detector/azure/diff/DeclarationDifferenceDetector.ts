@@ -109,13 +109,19 @@ export class DeclarationDifferenceDetector {
   }
 
   // TODO: fix target signature map to the same signatures
-  private defaultFindMappingCallSignatureLikeDeclaration: FindMappingCallSignatureLikeDeclaration<CallSignatureLikeDeclaration> =
-    (target: CallSignatureLikeDeclaration, declarations: CallSignatureLikeDeclaration[]) => {
-      const declaration = declarations.find((s) => isSameCallSignatureLikeDeclaration(target, s));
-      if (!declaration) return undefined;
-      const id = declaration.getText();
-      return { id, declaration };
+  private defaultFindMappingCallSignatureLikeDeclaration = <T extends CallSignatureLikeDeclaration>(
+    target: T,
+    declarations: T[],
+    targetDeclarations: T[],
+  ) => {
+    const declaration = declarations.find((s) => isSameCallSignatureLikeDeclaration(target, s));
+    if (!declaration) return undefined;
+    return {
+      id: declaration.getText(),
+      declaration,
+      compareParameterOrder: declarations.length === 1 && targetDeclarations.length === 1,
     };
+  };
 
   private findCallSignatureLikeDeclarationBreakingChanges<T extends CallSignatureLikeDeclaration>(
     sourceDeclarations: T[],
@@ -126,6 +132,7 @@ export class DeclarationDifferenceDetector {
       const sourceContext = findMappingConstructorLikeDeclaration(
         targetDeclaration,
         sourceDeclarations,
+        targetDeclarations,
       );
       if (sourceContext) {
         const sourceDeclaration = sourceContext.declaration;
@@ -145,6 +152,7 @@ export class DeclarationDifferenceDetector {
           path,
           sourceDeclaration,
           targetDeclaration,
+          sourceContext.compareParameterOrder,
         );
         if (parameterPairs.length > 0) result.push(...parameterPairs);
 
@@ -177,7 +185,11 @@ export class DeclarationDifferenceDetector {
   }
 
   private isClassicProperty(p: Symbol) {
-    return (p.getFlags() & SymbolFlags.Property) !== 0 && !isMethodOrArrowFunction(p);
+    return (
+      (p.getFlags() &
+        (SymbolFlags.Property | SymbolFlags.GetAccessor | SymbolFlags.SetAccessor)) !==
+        0 && !isMethodOrArrowFunction(p)
+    );
   }
 
   private canConvertConcretTypeToAny(
@@ -191,10 +203,73 @@ export class DeclarationDifferenceDetector {
     sourceProperty: Symbol,
     targetProperty: Symbol,
   ): DiffPair | undefined {
-    const reasons = this.findBreakingReasons(
-      sourceProperty.getValueDeclarationOrThrow(),
-      targetProperty.getValueDeclarationOrThrow(),
-    );
+    const sourceGetter = sourceProperty.getDeclarations().find(Node.isGetAccessorDeclaration);
+    const targetGetter = targetProperty.getDeclarations().find(Node.isGetAccessorDeclaration);
+    const sourceSetter = sourceProperty.getDeclarations().find(Node.isSetAccessorDeclaration);
+    const targetSetter = targetProperty.getDeclarations().find(Node.isSetAccessorDeclaration);
+
+    let reasons = DiffReasons.None;
+    if ((sourceGetter || sourceSetter) && (targetGetter || targetSetter)) {
+      if ((targetGetter && !sourceGetter) || (targetSetter && !sourceSetter)) {
+        reasons |= DiffReasons.TypeChanged;
+      }
+      if (sourceGetter && targetGetter) {
+        reasons |= this.findBreakingReasons(sourceGetter, targetGetter);
+      }
+      if (sourceSetter && targetSetter) {
+        const sourceInput = sourceSetter.getParameters()[0].getType();
+        const targetInput = targetSetter.getParameters()[0].getType();
+        if (!targetInput.isAssignableTo(sourceInput)) reasons |= DiffReasons.TypeChanged;
+      }
+    } else if (sourceGetter || sourceSetter || targetGetter || targetSetter) {
+      if (
+        this.options.RequiredToOptionalAsBreakingChange &&
+        targetProperty.isOptional() &&
+        !sourceProperty.isOptional()
+      ) {
+        reasons |= DiffReasons.RequiredToOptional;
+      }
+      if (
+        this.options.OptionalToRequiredAsBreakingChange &&
+        sourceProperty.isOptional() &&
+        !targetProperty.isOptional()
+      ) {
+        reasons |= DiffReasons.OptionalToRequired;
+      }
+      const sourceDeclaration = sourceProperty.getValueDeclarationOrThrow();
+      const targetDeclaration = targetProperty.getValueDeclarationOrThrow();
+      const sourceReadType =
+        sourceGetter?.getReturnType() ?? (!sourceSetter ? sourceDeclaration.getType() : undefined);
+      const targetReadType =
+        targetGetter?.getReturnType() ?? (!targetSetter ? targetDeclaration.getType() : undefined);
+      const sourceWriteType =
+        sourceSetter?.getParameters()[0].getType() ??
+        (!sourceGetter &&
+        !(Node.isReadonlyable(sourceDeclaration) && sourceDeclaration.isReadonly())
+          ? sourceDeclaration.getType()
+          : undefined);
+      const targetWriteType =
+        targetSetter?.getParameters()[0].getType() ??
+        (!targetGetter &&
+        !(Node.isReadonlyable(targetDeclaration) && targetDeclaration.isReadonly())
+          ? targetDeclaration.getType()
+          : undefined);
+
+      if (targetReadType && (!sourceReadType || !sourceReadType.isAssignableTo(targetReadType))) {
+        reasons |= DiffReasons.TypeChanged;
+      }
+      if (
+        targetWriteType &&
+        (!sourceWriteType || !targetWriteType.isAssignableTo(sourceWriteType))
+      ) {
+        reasons |= DiffReasons.TypeChanged;
+      }
+    } else {
+      reasons = this.findBreakingReasons(
+        sourceProperty.getValueDeclarationOrThrow(),
+        targetProperty.getValueDeclarationOrThrow(),
+      );
+    }
 
     if (reasons === DiffReasons.None) return undefined;
     return this.createDiffPair(
@@ -322,8 +397,20 @@ export class DeclarationDifferenceDetector {
     targetName: string,
     sourceNode: Node,
     targetNode: Node,
+    compareParameterOrder = false,
   ): DiffPair[] {
     const pairs: DiffPair[] = [];
+
+    if (compareParameterOrder && this.hasReorderedParameters(sourceParameters, targetParameters)) {
+      pairs.push(
+        this.createDiffPair(
+          DiffLocation.Signature_ParameterList,
+          DiffReasons.ParameterOrderChanged,
+          { name: sourceName, node: sourceNode },
+          { name: targetName, node: targetNode },
+        ),
+      );
+    }
 
     // handle parameter counts
     const isSameParameterCount = targetParameters.length === sourceParameters.length;
@@ -357,6 +444,27 @@ export class DeclarationDifferenceDetector {
     return pairs;
   }
 
+  private hasReorderedParameters(
+    sourceParameters: ParameterDeclaration[],
+    targetParameters: ParameterDeclaration[],
+  ): boolean {
+    const sourcePositions = new Map<string, number>();
+    sourceParameters.forEach((parameter, index) => {
+      if (Node.isIdentifier(parameter.getNameNode()))
+        sourcePositions.set(parameter.getName(), index);
+    });
+
+    let previousPosition = -1;
+    for (const parameter of targetParameters) {
+      if (!Node.isIdentifier(parameter.getNameNode())) continue;
+      const position = sourcePositions.get(parameter.getName());
+      if (position === undefined) continue;
+      if (position < previousPosition) return true;
+      previousPosition = position;
+    }
+    return false;
+  }
+
   // TODO: not support for overloads
   private findParameterBreakingChanges(sourceMethod: Symbol, targetMethod: Symbol): DiffPair[] {
     const targetParameters = getCallableEntityParametersFromSymbol(targetMethod);
@@ -368,6 +476,7 @@ export class DeclarationDifferenceDetector {
       targetMethod.getName(),
       sourceMethod.getValueDeclarationOrThrow(),
       targetMethod.getValueDeclarationOrThrow(),
+      sourceMethod.getDeclarations().length === 1 && targetMethod.getDeclarations().length === 1,
     );
   }
 
@@ -393,7 +502,8 @@ export class DeclarationDifferenceDetector {
   public findInterfaceDifferences(
     source: InterfaceDeclaration,
     target: InterfaceDeclaration,
-    findMappingCallSignature = this.defaultFindMappingCallSignatureLikeDeclaration,
+    findMappingCallSignature: FindMappingCallSignatureLikeDeclaration<CallSignatureDeclaration> = this
+      .defaultFindMappingCallSignatureLikeDeclaration,
   ): DiffPair[] {
     const getDeclaration = (s: Signature): CallSignatureDeclaration =>
       s.getDeclaration().asKindOrThrow(SyntaxKind.CallSignature);
@@ -554,6 +664,7 @@ export class DeclarationDifferenceDetector {
       target.getName()!,
       source,
       target,
+      true,
     );
 
     return [...returnTypePairs, ...parameterPairs];

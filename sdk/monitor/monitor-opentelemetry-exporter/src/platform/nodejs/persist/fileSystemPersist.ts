@@ -6,15 +6,16 @@ import { basename, join, dirname } from "node:path";
 import { createHash } from "node:crypto";
 import { diag } from "@opentelemetry/api";
 import { isObjectWithProperties } from "@azure/core-util";
-import type { PersistentStorage } from "../../../types.js";
+import type { PersistentStorage, StoragePartition } from "../../../types.js";
 import { FileAccessControl } from "./fileAccessControl.js";
 import { confirmDirExists, getShallowDirectorySize } from "./fileSystemHelpers.js";
 import type { AzureMonitorExporterOptions } from "../../../config.js";
 import { constants as fsConstants } from "node:fs";
-import { open, readdir, readFile, stat, unlink } from "node:fs/promises";
+import { lstat, open, readdir, readFile, stat, unlink } from "node:fs/promises";
 import type { CustomerSDKStatsMetrics } from "../../../export/statsbeat/customerSDKStats.js";
 import { DropCode, ExceptionType } from "../../../export/statsbeat/types.js";
 import type { TelemetryItem as Envelope } from "../../../generated/index.js";
+import { routingDiagnostic } from "../../../utils/routingDiagnostics.js";
 
 /**
  * File system persist class.
@@ -23,6 +24,9 @@ import type { TelemetryItem as Envelope } from "../../../generated/index.js";
 export class FileSystemPersist implements PersistentStorage {
   static TEMPDIR_PREFIX = "opentelemetry-nodejs-";
   static FILENAME_SUFFIX = ".ai.json";
+  private static readonly capacityOperations = new Map<string, Promise<void>>();
+  private static readonly reservedCapacity = new Map<string, number>();
+  private readonly replayReservations = new Map<unknown[], number>();
 
   fileRetemptionPeriod = 2 * 24 * 60 * 60 * 1000; // 2 days
   cleanupTimeOut = 60 * 60 * 1000; // 1 hour
@@ -39,6 +43,7 @@ export class FileSystemPersist implements PersistentStorage {
     private _customerSDKStatsMetricsProvider?: () =>
       Pick<CustomerSDKStatsMetrics, "countDroppedItems"> | undefined,
     private _isStorageActive: () => boolean = () => true,
+    private readonly _storagePartition?: StoragePartition,
   ) {
     this._instrumentationKey = instrumentationKey;
     if (this._options?.disableOfflineStorage) {
@@ -55,20 +60,19 @@ export class FileSystemPersist implements PersistentStorage {
       );
     }
 
-    if (!this._instrumentationKey) {
+    if (!this._instrumentationKey && !this._storagePartition) {
       this._enabled = false;
       diag.error(
         `No instrumentation key was provided to FileSystemPersister. Files will not be persisted`,
       );
     }
     if (this._enabled) {
-      this._tempDirectory = getStorageDirectory(
-        this._instrumentationKey,
-        this._options?.storageDirectory,
-      );
+      this._tempDirectory = this._storagePartition
+        ? join(this._storagePartition.root, this._storagePartition.name)
+        : getStorageDirectory(this._instrumentationKey, this._options?.storageDirectory);
 
       // Starts file cleanup task
-      if (!this._fileCleanupTimer) {
+      if (!this._fileCleanupTimer && !this._storagePartition) {
         this._fileCleanupTimer = setTimeout(() => {
           this._fileCleanupTask();
         }, this.cleanupTimeOut);
@@ -77,12 +81,18 @@ export class FileSystemPersist implements PersistentStorage {
     }
   }
 
+  public get isEnabled(): boolean {
+    return this._enabled;
+  }
+
   push(value: unknown[]): Promise<boolean> {
     if (!this._isStorageActive() && !this._options?.disableOfflineStorage) {
       return Promise.resolve(this.storagePaused(value as Envelope[]));
     }
     if (this._enabled) {
-      diag.debug("Pushing value to persistent storage", value.toString());
+      if (!this._storagePartition) {
+        diag.debug(`Persisting ${value.length} envelope(s) for retry.`);
+      }
       return this._storeToDisk(JSON.stringify(value), value as Envelope[]);
     }
     // Only return a false promise if the SDK isn't set to disable offline storage
@@ -96,12 +106,30 @@ export class FileSystemPersist implements PersistentStorage {
     });
   }
 
-  public restore(value: unknown[]): Promise<boolean> {
+  public restore(value: unknown[], originalValue = value): Promise<boolean> {
     if (!this._enabled) {
+      if (this._storagePartition) {
+        diag.error(routingDiagnostic(DropCode.CLIENT_STORAGE_DISABLED, value.length));
+      }
       return Promise.resolve(false);
     }
     // This batch was already removed from disk. Preserve it without enabling new writes.
-    return this._storeToDisk(JSON.stringify(value), value as Envelope[], true);
+    return this._storeToDisk(JSON.stringify(value), value as Envelope[], true, originalValue);
+  }
+
+  public release(value: unknown[]): void {
+    const root = this._storagePartition?.root;
+    const reservation = this.replayReservations.get(value);
+    if (!root || reservation === undefined) {
+      return;
+    }
+    this.replayReservations.delete(value);
+    const remaining = (FileSystemPersist.reservedCapacity.get(root) ?? 0) - reservation;
+    if (remaining > 0) {
+      FileSystemPersist.reservedCapacity.set(root, remaining);
+    } else {
+      FileSystemPersist.reservedCapacity.delete(root);
+    }
   }
 
   public shutdown(): void {
@@ -112,11 +140,18 @@ export class FileSystemPersist implements PersistentStorage {
   }
 
   async shift(): Promise<unknown> {
+    return this.withCapacityLock(() => this.shiftCore());
+  }
+
+  private async shiftCore(): Promise<unknown> {
     if (this._enabled && this._isStorageActive()) {
       diag.debug("Searching for filesystem persisted files");
+      let itemCount: number | undefined;
       try {
-        const buffer = await this._getFirstFileOnDisk();
-        if (buffer) {
+        const file = await this._getFirstFileOnDisk();
+        if (file) {
+          const { buffer } = file;
+          itemCount = file.itemCount;
           const value: unknown = JSON.parse(buffer.toString("utf8"));
           if (Array.isArray(value)) {
             const envelopes: unknown[] = value;
@@ -126,11 +161,29 @@ export class FileSystemPersist implements PersistentStorage {
                 envelope.time = new Date(envelope.time);
               }
             }
+            const root = this._storagePartition?.root;
+            if (root) {
+              // Keep the dequeued bytes charged to the shared quota until replay completes.
+              this.replayReservations.set(envelopes, buffer.byteLength);
+              FileSystemPersist.reservedCapacity.set(
+                root,
+                (FileSystemPersist.reservedCapacity.get(root) ?? 0) + buffer.byteLength,
+              );
+            }
+          } else if (this._storagePartition) {
+            diag.error(routingDiagnostic("STORAGE_READ_FAILED", itemCount));
+            return null;
           }
           return value;
         }
-      } catch (e: any) {
-        diag.debug("Failed to read persisted file", e);
+      } catch {
+        if (this._storagePartition) {
+          diag.error(routingDiagnostic("STORAGE_READ_FAILED", itemCount));
+        } else {
+          diag.debug(
+            "Failed to read persisted file. Check retry storage permissions and file integrity.",
+          );
+        }
       }
       return null;
     }
@@ -143,8 +196,12 @@ export class FileSystemPersist implements PersistentStorage {
    * Check for temp telemetry files
    * reads the first file if exist, deletes it and tries to send its load
    */
-  private async _getFirstFileOnDisk(): Promise<Buffer | null> {
+  private async _getFirstFileOnDisk(): Promise<{
+    buffer: Buffer;
+    itemCount: number | undefined;
+  } | null> {
     try {
+      if (!(await this._prepareDirectory(false))) return null;
       const stats = await stat(this._tempDirectory);
       if (stats.isDirectory()) {
         const origFiles = await readdir(this._tempDirectory);
@@ -162,7 +219,7 @@ export class FileSystemPersist implements PersistentStorage {
           }
           // delete the file first to prevent double sending
           await unlink(filePath);
-          return payload;
+          return { buffer: payload, itemCount: getItemCountFromFileName(firstFile) };
         }
       }
       return null;
@@ -176,62 +233,129 @@ export class FileSystemPersist implements PersistentStorage {
     }
   }
 
-  /**
-   * Stores telemetry data to disk.
-   * @param payload - The telemetry data to store.
-   * @param envelopeLength -The length of the telemetry envelope.
-   * @returns A promise that resolves to true if the data was stored successfully, false otherwise.
-   */
-  private async _storeToDisk(
-    payload: string,
-    envelopes: Envelope[],
-    restoring = false,
-  ): Promise<boolean> {
+  private async _prepareDirectory(create: boolean, envelopes?: Envelope[]): Promise<boolean> {
     try {
-      await confirmDirExists(this._tempDirectory);
-    } catch (error: any) {
-      // Check if error is due to permission/readonly issues
-      if (error?.code === "EACCES" || error?.code === "EPERM") {
+      // Routed partitions have one extra exporter-owned ancestor above their shared root.
+      if (this._storagePartition) {
+        await confirmDirExists(this._storagePartition.exporterRoot, create);
+      }
+      await confirmDirExists(dirname(this._tempDirectory), create);
+      await confirmDirExists(this._tempDirectory, create);
+      return this._enabled;
+    } catch (error) {
+      const code = isObjectWithProperties(error, ["code"]) ? error.code : undefined;
+      if (!create && code === "ENOENT") return false;
+      this._enabled = false;
+      this.shutdown();
+      const accessDenied = code === "EACCES" || code === "EPERM";
+      if (envelopes && accessDenied) {
         this._customerSDKStatsMetricsProvider?.()?.countDroppedItems(
           envelopes,
           DropCode.CLIENT_READONLY,
         );
-        diag.warn(
-          `Permission denied while checking/creating directory: ${this._tempDirectory}`,
-          error?.message,
-        );
+      }
+      if (this._storagePartition) {
+        // The directory ownership and Windows ACL checks can throw without an errno.
+        const protectionFailed = code === undefined || accessDenied || code === "EROFS";
+        const reason = protectionFailed
+          ? DropCode.CLIENT_READONLY
+          : create
+            ? "STORAGE_WRITE_FAILED"
+            : "STORAGE_READ_FAILED";
+        diag.error(routingDiagnostic(reason, envelopes?.length));
       } else {
-        diag.warn(`Error while checking/creating directory: `, error && error.message);
+        diag.warn("Disabling offline storage because its directory could not be protected.");
       }
       return false;
     }
+  }
+
+  private async _storeToDisk(
+    payload: string,
+    envelopes: Envelope[],
+    restoring = false,
+    originalValue?: unknown[],
+  ): Promise<boolean> {
+    return this.withCapacityLock(() =>
+      this._storeToDiskCore(payload, envelopes, restoring, originalValue),
+    );
+  }
+
+  private async withCapacityLock<T>(action: () => Promise<T>): Promise<T> {
+    const root = this._storagePartition?.root;
+    if (!root) {
+      return action();
+    }
+    // Reserve dequeued bytes under the same lock used for capacity checks and writes.
+    const previous = FileSystemPersist.capacityOperations.get(root) ?? Promise.resolve();
+    const operation = previous.then(action);
+    const completion = operation.then(
+      () => undefined,
+      () => undefined,
+    );
+    FileSystemPersist.capacityOperations.set(root, completion);
+    try {
+      return await operation;
+    } finally {
+      if (FileSystemPersist.capacityOperations.get(root) === completion) {
+        FileSystemPersist.capacityOperations.delete(root);
+      }
+    }
+  }
+
+  private async _storeToDiskCore(
+    payload: string,
+    envelopes: Envelope[],
+    restoring = false,
+    originalValue?: unknown[],
+  ): Promise<boolean> {
+    if (!(await this._prepareDirectory(true, envelopes))) return false;
 
     try {
-      const size = await getShallowDirectorySize(this._tempDirectory);
-      if (size > this.maxBytesOnDisk) {
+      const root = this._storagePartition?.root;
+      const size = root
+        ? await this.getRoutingStorageSize(root)
+        : await getShallowDirectorySize(this._tempDirectory);
+      const reserved = root ? (FileSystemPersist.reservedCapacity.get(root) ?? 0) : 0;
+      const restoringCapacity = originalValue
+        ? (this.replayReservations.get(originalValue) ?? 0)
+        : 0;
+      if (
+        size + reserved - restoringCapacity + (root ? Buffer.byteLength(payload) : 0) >
+        this.maxBytesOnDisk
+      ) {
         // If the directory size exceeds the max limit, we send customer SDK Stats and warn the user
         this._customerSDKStatsMetricsProvider?.()?.countDroppedItems(
           envelopes,
           DropCode.CLIENT_PERSISTENCE_CAPACITY,
         );
-        diag.warn(
-          `Not saving data due to max size limit being met. Directory size in bytes is: ${size}`,
-        );
+        if (this._storagePartition) {
+          diag.warn(routingDiagnostic(DropCode.CLIENT_PERSISTENCE_CAPACITY, envelopes.length));
+        } else {
+          diag.warn(
+            `Not saving data due to max size limit being met. Directory size in bytes is: ${size}`,
+          );
+        }
         return false;
       }
-    } catch (error: any) {
-      diag.warn(`Error while checking size of persistence directory: `, error && error.message);
+    } catch {
+      if (this._storagePartition) {
+        diag.error(routingDiagnostic("STORAGE_READ_FAILED", envelopes.length));
+      } else {
+        diag.warn("Could not check the size of the retry storage directory.");
+      }
       return false;
     }
 
     if (!restoring && !this._isStorageActive()) {
       return this.storagePaused(envelopes);
     }
-    const fileName = `${new Date().getTime()}-${process.hrtime.bigint()}${FileSystemPersist.FILENAME_SUFFIX}`;
+    // Report discarded items even when the retry payload cannot be parsed.
+    const count = this._storagePartition ? `-${envelopes.length}` : "";
+    const fileName = `${Date.now()}-${process.hrtime.bigint()}${count}${FileSystemPersist.FILENAME_SUFFIX}`;
     const fileFullPath = join(this._tempDirectory, fileName);
 
     // Mode 600 is w/r for creator and no read access for others
-    diag.info(`saving data to disk at: ${fileFullPath}`);
     try {
       const handle = await open(
         fileFullPath,
@@ -243,26 +367,81 @@ export class FileSystemPersist implements PersistentStorage {
       } finally {
         await handle.close();
       }
-    } catch (writeError: any) {
+    } catch {
       // If the envelopes cannot be written to disk, we send customer SDK Stats and warn the user
       this._customerSDKStatsMetricsProvider?.()?.countDroppedItems(
         envelopes,
         DropCode.CLIENT_EXCEPTION,
-        writeError?.message,
+        undefined,
         ExceptionType.STORAGE_EXCEPTION,
       );
-      diag.warn(`Error writing file to persistent file storage`, writeError);
+      if (this._storagePartition) {
+        diag.error(routingDiagnostic("STORAGE_WRITE_FAILED", envelopes.length));
+      } else {
+        diag.warn("Could not write telemetry to retry storage. Check disk space and write access.");
+      }
       return false;
+    }
+    if (originalValue) {
+      this.release(originalValue);
     }
     return true;
   }
 
+  private async getRoutingStorageSize(root: string): Promise<number> {
+    let size = 0;
+    const directories = await readdir(root, { withFileTypes: true });
+    for (const directory of directories) {
+      if (!directory.isDirectory() || !/^[a-f0-9]{64}$/.test(directory.name)) {
+        continue;
+      }
+      const path = join(root, directory.name);
+      const files = await readdir(path, { withFileTypes: true });
+      for (const file of files) {
+        if (!file.isFile()) {
+          continue;
+        }
+        const filePath = join(path, file.name);
+        try {
+          const fileStats = await lstat(filePath);
+          if (!fileStats.isFile()) {
+            continue;
+          }
+          const timestamp = Number.parseInt(file.name, 10);
+          if (
+            file.name.endsWith(FileSystemPersist.FILENAME_SUFFIX) &&
+            timestamp < Date.now() - this.fileRetemptionPeriod
+          ) {
+            await this.removeExpiredFile(filePath);
+          } else {
+            size += fileStats.size;
+          }
+        } catch (error) {
+          if (!(error && typeof error === "object" && "code" in error && error.code === "ENOENT")) {
+            throw error;
+          }
+        }
+      }
+    }
+    return size;
+  }
+
   private storagePaused(envelopes: Envelope[]): false {
+    if (this._storagePartition) {
+      diag.warn(routingDiagnostic(DropCode.CLIENT_STORAGE_DISABLED, envelopes.length));
+    }
     this._customerSDKStatsMetricsProvider?.()?.countDroppedItems(
       envelopes,
       DropCode.CLIENT_STORAGE_DISABLED,
     );
     return false;
+  }
+
+  private async removeExpiredFile(filePath: string): Promise<void> {
+    await unlink(filePath);
+    if (this._storagePartition) {
+      diag.warn(routingDiagnostic("STORAGE_EXPIRED", getItemCountFromFileName(basename(filePath))));
+    }
   }
 
   async cleanExpiredFiles(): Promise<void> {
@@ -273,6 +452,7 @@ export class FileSystemPersist implements PersistentStorage {
 
   private async _fileCleanupTask(): Promise<boolean> {
     try {
+      if (!(await this._prepareDirectory(false))) return false;
       const stats = await stat(this._tempDirectory);
       if (stats.isDirectory()) {
         const origFiles = await readdir(this._tempDirectory);
@@ -290,18 +470,27 @@ export class FileSystemPersist implements PersistentStorage {
             const expired = new Date(+new Date() - this.fileRetemptionPeriod) > fileCreationDate;
             if (expired) {
               const filePath = join(this._tempDirectory, file);
-              await unlink(filePath);
+              await this.removeExpiredFile(filePath);
             }
           }
           return true;
         }
       }
       return false;
-    } catch (error: any) {
-      diag.info(`Failed cleanup of persistent file storage expired files`, error);
+    } catch {
+      if (this._storagePartition) {
+        diag.warn(routingDiagnostic("STORAGE_READ_FAILED"));
+      } else {
+        diag.info("Failed to clean up expired retry files.");
+      }
       return false;
     }
   }
+}
+
+function getItemCountFromFileName(fileName: string): number | undefined {
+  const match = /^\d+-\d+-(\d{1,10})\.ai\.json$/.exec(fileName);
+  return match ? Number(match[1]) : undefined;
 }
 
 /**

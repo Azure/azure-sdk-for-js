@@ -6,7 +6,6 @@
 
 import type { AbortSignalLike } from '@azure/abort-controller';
 import type { ClientOptions } from '@azure-rest/core-client';
-import type { ErrorModel } from '@azure-rest/core-client';
 import { isRestError } from '@azure/core-rest-pipeline';
 import type { OperationOptions } from '@azure-rest/core-client';
 import type { OperationState as OperationState_2 } from '@azure/core-lro';
@@ -39,9 +38,6 @@ export interface AllInstancesDown {
 }
 
 // @public
-export type AllocationStrategy = string;
-
-// @public
 export interface ApiEntityReference {
     id?: string;
 }
@@ -60,6 +56,11 @@ export enum AzureClouds {
 
 // @public
 export type AzureSupportedClouds = `${AzureClouds}`;
+
+// @public
+export interface BillingProfile {
+    maxPrice?: number;
+}
 
 // @public
 export interface BootDiagnostics {
@@ -92,13 +93,16 @@ export interface BulkActionVmExtensionProperties {
 export interface BulkactionVMProperties {
     additionalCapabilities?: AdditionalCapabilities;
     applicationProfile?: ApplicationProfile;
+    billingProfile?: BillingProfile;
     capacityReservation?: CapacityReservationProfile;
     diagnosticsProfile?: DiagnosticsProfile;
+    evictionPolicy?: EvictionPolicy;
     extensionsTimeBudget?: string;
     hardwareProfile?: HardwareProfile;
     licenseType?: string;
     networkProfile?: NetworkProfile;
     osProfile?: OSProfile;
+    priority?: PriorityType;
     scheduledEventsPolicy?: ScheduledEventsPolicy;
     scheduledEventsProfile?: ScheduledEventsProfile;
     securityProfile?: SecurityProfile;
@@ -108,36 +112,14 @@ export interface BulkactionVMProperties {
 }
 
 // @public
-export interface BulkCreateCancelOptionalParams extends OperationOptions {
+export interface BulkCreateCreateOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
 }
 
 // @public
-export interface BulkCreateCreateOrUpdateOptionalParams extends OperationOptions {
+export interface BulkCreateCustomCreateOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
 }
-
-// @public
-export type BulkCreateCustomAllocationStrategy = string;
-
-// @public
-export interface BulkCreateCustomCancelOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface BulkCreateCustomCreateOrUpdateOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface BulkCreateCustomDeleteOptionalParams extends OperationOptions {
-    deleteInstances?: boolean;
-    updateIntervalInMs?: number;
-}
-
-// @public
-export type BulkCreateCustomDistributionStrategy = string;
 
 // @public
 export interface BulkCreateCustomGetAsyncOperationStatusOptionalParams extends OperationOptions {
@@ -157,9 +139,7 @@ export interface BulkCreateCustomListBySubscriptionOptionalParams extends Operat
 
 // @public
 export interface BulkCreateCustomOperations {
-    cancel: (resourceGroupName: string, location: string, name: string, options?: BulkCreateCustomCancelOptionalParams) => PollerLike<OperationState_2<void>, void>;
-    createOrUpdate: (resourceGroupName: string, location: string, name: string, resource: LocationBasedBulkCreateCustom, options?: BulkCreateCustomCreateOrUpdateOptionalParams) => PollerLike<OperationState_2<LocationBasedBulkCreateCustom>, LocationBasedBulkCreateCustom>;
-    delete: (resourceGroupName: string, location: string, name: string, options?: BulkCreateCustomDeleteOptionalParams) => PollerLike<OperationState_2<void>, void>;
+    create: (resourceGroupName: string, location: string, name: string, resource: LocationBasedBulkCreateCustom, options?: BulkCreateCustomCreateOptionalParams) => PollerLike<OperationState_2<LocationBasedBulkCreateCustom>, LocationBasedBulkCreateCustom>;
     get: (resourceGroupName: string, location: string, name: string, options?: BulkCreateCustomGetOptionalParams) => Promise<LocationBasedBulkCreateCustom>;
     getAsyncOperationStatus: (location: string, asyncOperationId: string, options?: BulkCreateCustomGetAsyncOperationStatusOptionalParams) => Promise<OperationStatusResult>;
     listByResourceGroup: (resourceGroupName: string, location: string, options?: BulkCreateCustomListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<LocationBasedBulkCreateCustom>;
@@ -169,21 +149,15 @@ export interface BulkCreateCustomOperations {
 
 // @public
 export interface BulkCreateCustomOverride {
+    extendedLocation?: ExtendedLocation;
     extensions?: BulkactionVMExtension[];
     identity?: VirtualMachineIdentity;
+    placement?: Placement;
     plan?: Plan;
     tags?: Record<string, string>;
     virtualMachineName?: string;
     virtualMachineProfile?: BulkactionVMProperties;
-}
-
-// @public
-export interface BulkCreateCustomOverrideBase {
-    extensions?: BulkactionVMExtension[];
-    identity?: VirtualMachineIdentity;
-    plan?: Plan;
-    tags?: Record<string, string>;
-    virtualMachineProfile?: BulkactionVMProperties;
+    zone?: string;
 }
 
 // @public
@@ -193,28 +167,15 @@ export interface BulkCreateCustomOverridesProfile {
 }
 
 // @public
-export interface BulkCreateCustomPriorityProfile {
-    allocationStrategy?: BulkCreateCustomAllocationStrategy;
-    evictionPolicy?: EvictionPolicy;
-    maxPricePerVM?: number;
-    type?: PriorityType;
-}
-
-// @public
 export interface BulkCreateCustomProperties {
     capacity: number;
     capacityType?: CapacityType;
     computeProfile: ComputeProfile;
     readonly createdTime?: Date;
     executionParameters?: ExecutionParameters;
-    minCapacity?: number;
     overridesProfile?: BulkCreateCustomOverridesProfile;
-    partialFulfillmentPolicy?: PartialFulfillmentPolicy;
-    priorityProfile: BulkCreateCustomPriorityProfile;
     readonly provisioningState?: ProvisioningState;
     readonly resources?: BulkCreateCustomResource[];
-    vmSizesProfile?: BulkCreateCustomVmSizeProfile[];
-    zoneAllocationPolicy?: BulkCreateCustomZoneAllocationPolicy;
 }
 
 // @public
@@ -231,25 +192,6 @@ export interface BulkCreateCustomVirtualMachineInfo {
 
 // @public
 export interface BulkCreateCustomVirtualMachinesGetOperationStatusOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface BulkCreateCustomVmSizeProfile {
-    name: string;
-    override?: BulkCreateCustomOverrideBase;
-    rank: number;
-}
-
-// @public
-export interface BulkCreateCustomZoneAllocationPolicy {
-    distributionStrategy?: BulkCreateCustomDistributionStrategy;
-    zonePreferences?: ZonePreference[];
-}
-
-// @public
-export interface BulkCreateDeleteOptionalParams extends OperationOptions {
-    deleteInstances?: boolean;
-    updateIntervalInMs?: number;
 }
 
 // @public
@@ -270,9 +212,7 @@ export interface BulkCreateListBySubscriptionOptionalParams extends OperationOpt
 
 // @public
 export interface BulkCreateOperations {
-    cancel: (resourceGroupName: string, location: string, name: string, options?: BulkCreateCancelOptionalParams) => PollerLike<OperationState_2<void>, void>;
-    createOrUpdate: (resourceGroupName: string, location: string, name: string, resource: LocationBasedBulkCreate, options?: BulkCreateCreateOrUpdateOptionalParams) => PollerLike<OperationState_2<LocationBasedBulkCreate>, LocationBasedBulkCreate>;
-    delete: (resourceGroupName: string, location: string, name: string, options?: BulkCreateDeleteOptionalParams) => PollerLike<OperationState_2<void>, void>;
+    create: (resourceGroupName: string, location: string, name: string, resource: LocationBasedBulkCreate, options?: BulkCreateCreateOptionalParams) => PollerLike<OperationState_2<LocationBasedBulkCreate>, LocationBasedBulkCreate>;
     get: (resourceGroupName: string, location: string, name: string, options?: BulkCreateGetOptionalParams) => Promise<LocationBasedBulkCreate>;
     getAsyncOperationStatus: (location: string, asyncOperationId: string, options?: BulkCreateGetAsyncOperationStatusOptionalParams) => Promise<OperationStatusResult>;
     listByResourceGroup: (resourceGroupName: string, location: string, options?: BulkCreateListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<LocationBasedBulkCreate>;
@@ -287,12 +227,7 @@ export interface BulkCreateProperties {
     computeProfile: ComputeProfile;
     readonly createdTime?: Date;
     executionParameters?: ExecutionParameters;
-    minCapacity?: number;
-    partialFulfillmentPolicy?: PartialFulfillmentPolicy;
-    priorityProfile: PriorityProfile;
     readonly provisioningState?: ProvisioningState;
-    vmSizesProfile?: BulkCreateVmSizeProfile[];
-    zoneAllocationPolicy?: ZoneAllocationPolicy;
 }
 
 // @public
@@ -300,18 +235,7 @@ export interface BulkCreateVirtualMachinesGetOperationStatusOptionalParams exten
 }
 
 // @public
-export interface BulkCreateVmSizeProfile {
-    name: string;
-    rank?: number;
-}
-
-// @public
 export type CachingTypes = string;
-
-// @public
-export interface CancelOccurrenceRequest {
-    resourceIds: string[];
-}
 
 // @public
 export interface CancelOperationsContent {
@@ -374,17 +298,11 @@ export type CapacityType = string;
 
 // @public (undocumented)
 export class ComputeClient {
-    constructor(credential: TokenCredential, options?: ComputeClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: ComputeClientOptionalParams);
     readonly bulkCreate: BulkCreateOperations;
     readonly bulkCreateCustom: BulkCreateCustomOperations;
-    readonly occurrenceExtension: OccurrenceExtensionOperations;
-    readonly occurrences: OccurrencesOperations;
     readonly operations: OperationsOperations;
     readonly pipeline: Pipeline;
-    readonly scheduledActionExtension: ScheduledActionExtensionOperations;
-    readonly scheduledActionOperationStatus: ScheduledActionOperationStatusOperations;
-    readonly scheduledActions: ScheduledActionsOperations;
     readonly virtualMachineBulkOperations: VirtualMachineBulkOperationsOperations;
 }
 
@@ -435,12 +353,6 @@ export interface DeallocateResourceOperationResponse {
     location: string;
     results?: ResourceOperation[];
     type: string;
-}
-
-// @public
-export interface DelayRequest {
-    delay: string;
-    resourceIds: string[];
 }
 
 // @public
@@ -495,9 +407,6 @@ export interface DiskEncryptionSettings {
 }
 
 // @public
-export type DistributionStrategy = string;
-
-// @public
 export type DomainNameLabelScopeTypes = string;
 
 // @public
@@ -537,50 +446,44 @@ export type EvictionPolicy = string;
 // @public
 export interface ExecuteDeallocateContent {
     executionParameters: ExecutionParameters;
-    resources?: Resources;
-    resourcesWithContext?: ResourcesWithContext;
+    resources: Resources;
 }
 
 // @public
 export interface ExecuteDeleteContent {
     executionParameters: ExecutionParameters;
     forceDeletion?: boolean;
-    resources?: Resources;
-    resourcesWithContext?: ResourcesWithContext;
+    resources: Resources;
 }
 
 // @public
 export interface ExecuteHibernateContent {
     executionParameters: ExecutionParameters;
-    resources?: Resources;
-    resourcesWithContext?: ResourcesWithContext;
-}
-
-// @public
-export interface ExecuteReimageRequest {
-    executionParameters: ExecutionParameters;
-    reimageParameters?: ReimagePayload;
-    resources?: Resources;
-    resourcesWithContext?: ResourcesWithContext;
+    resources: Resources;
 }
 
 // @public
 export interface ExecuteStartContent {
     executionParameters: ExecutionParameters;
-    resources?: Resources;
-    resourcesWithContext?: ResourcesWithContext;
+    resources: Resources;
 }
 
 // @public
 export interface ExecutionParameters {
+    additionalCreateParameters?: Record<string, any>;
     capacityRecommendationParameters?: CapacityRecommendationParameters;
     retryPolicy?: RetryPolicy;
     verifyVmAgentHealth?: boolean;
 }
 
 // @public
-export interface ExtensionResource extends Resource {
+export interface ExtendedLocation {
+    name: string;
+    type: ExtendedLocationType;
 }
+
+// @public
+export type ExtendedLocationType = string;
 
 // @public
 export interface FallbackOperationInfo {
@@ -649,26 +552,6 @@ export interface KeyVaultSecretReference {
 // @public
 export enum KnownActionType {
     Internal = "Internal"
-}
-
-// @public
-export enum KnownAllocationStrategy {
-    CapacityOptimized = "CapacityOptimized",
-    LowestPrice = "LowestPrice",
-    Prioritized = "Prioritized"
-}
-
-// @public
-export enum KnownBulkCreateCustomAllocationStrategy {
-    LowestPrice = "LowestPrice",
-    Prioritized = "Prioritized"
-}
-
-// @public
-export enum KnownBulkCreateCustomDistributionStrategy {
-    BestEffortBalanced = "BestEffortBalanced",
-    BestEffortSingleZone = "BestEffortSingleZone",
-    Prioritized = "Prioritized"
 }
 
 // @public
@@ -751,14 +634,6 @@ export enum KnownDiskDetachOptionTypes {
 }
 
 // @public
-export enum KnownDistributionStrategy {
-    BestEffortBalanced = "BestEffortBalanced",
-    BestEffortSingleZone = "BestEffortSingleZone",
-    Prioritized = "Prioritized",
-    StrictBalanced = "StrictBalanced"
-}
-
-// @public
 export enum KnownDomainNameLabelScopeTypes {
     NoReuse = "NoReuse",
     ResourceGroupReuse = "ResourceGroupReuse",
@@ -773,14 +648,15 @@ export enum KnownEvictionPolicy {
 }
 
 // @public
-export enum KnownIPVersions {
-    IPv4 = "IPv4",
-    IPv6 = "IPv6"
+export enum KnownExtendedLocationType {
+    CustomLocation = "CustomLocation",
+    EdgeZone = "EdgeZone"
 }
 
 // @public
-export enum KnownLanguage {
-    EnUs = "en-us"
+export enum KnownIPVersions {
+    IPv4 = "IPv4",
+    IPv6 = "IPv6"
 }
 
 // @public
@@ -825,23 +701,6 @@ export enum KnownModes {
 }
 
 // @public
-export enum KnownMonth {
-    All = "All",
-    April = "April",
-    August = "August",
-    December = "December",
-    February = "February",
-    January = "January",
-    July = "July",
-    June = "June",
-    March = "March",
-    May = "May",
-    November = "November",
-    October = "October",
-    September = "September"
-}
-
-// @public
 export enum KnownNetworkApiVersion {
     NetworkApiVersion20201101 = "2020-11-01",
     NetworkApiVersion20221101 = "2022-11-01"
@@ -861,34 +720,6 @@ export enum KnownNetworkInterfaceAuxiliarySku {
     A4 = "A4",
     A8 = "A8",
     None = "None"
-}
-
-// @public
-export enum KnownNotificationType {
-    Email = "Email"
-}
-
-// @public
-export enum KnownOccurrenceResourceProvisioningState {
-    Canceled = "Canceled",
-    Cancelling = "Cancelling",
-    Created = "Created",
-    Failed = "Failed",
-    InvalidState = "InvalidState",
-    Rescheduling = "Rescheduling",
-    Scheduled = "Scheduled",
-    Succeeded = "Succeeded"
-}
-
-// @public
-export enum KnownOccurrenceState {
-    Canceled = "Canceled",
-    Cancelling = "Cancelling",
-    Created = "Created",
-    Failed = "Failed",
-    Rescheduling = "Rescheduling",
-    Scheduled = "Scheduled",
-    Succeeded = "Succeeded"
 }
 
 // @public
@@ -912,19 +743,6 @@ export enum KnownOrigin {
     System = "system",
     User = "user",
     UserSystem = "user,system"
-}
-
-// @public
-export enum KnownPartialFulfillmentMode {
-    Disabled = "Disabled",
-    Enabled = "Enabled"
-}
-
-// @public
-export enum KnownPartialFulfillmentReason {
-    InsufficientCapacity = "InsufficientCapacity",
-    InsufficientQuota = "InsufficientQuota",
-    None = "None"
 }
 
 // @public
@@ -967,53 +785,10 @@ export enum KnownPublicIPAllocationMethod {
 }
 
 // @public
-export enum KnownResourceOperationStatus {
-    Failed = "Failed",
-    Succeeded = "Succeeded"
-}
-
-// @public
 export enum KnownResourceOperationType {
     Create = "Create",
     Deallocate = "Deallocate",
     Delete = "Delete",
-    Hibernate = "Hibernate",
-    Start = "Start"
-}
-
-// @public
-export enum KnownResourceType {
-    VirtualMachine = "VirtualMachine",
-    VirtualMachineScaleSet = "VirtualMachineScaleSet"
-}
-
-// @public
-export enum KnownScheduledActionsDeadlineType {
-    CompleteBy = "CompleteBy",
-    InitiateAt = "InitiateAt"
-}
-
-// @public
-export enum KnownScheduledActionsProvisioningState {
-    Canceled = "Canceled",
-    Deleting = "Deleting",
-    Failed = "Failed",
-    Succeeded = "Succeeded",
-    Updating = "Updating"
-}
-
-// @public
-export enum KnownScheduledActionsResourceOperationType {
-    Create = "Create",
-    Deallocate = "Deallocate",
-    Delete = "Delete",
-    Hibernate = "Hibernate",
-    Start = "Start"
-}
-
-// @public
-export enum KnownScheduledActionType {
-    Deallocate = "Deallocate",
     Hibernate = "Hibernate",
     Start = "Start"
 }
@@ -1050,23 +825,8 @@ export enum KnownStorageAccountTypes {
 
 // @public
 export enum KnownVersions {
-    V20260406Preview = "2026-04-06-preview",
     V20260606 = "2026-06-06",
-    V20260706Preview = "2026-07-06-preview",
-    V20260806Preview = "2026-08-06-preview",
-    V20260906Preview = "2026-09-06-preview"
-}
-
-// @public
-export enum KnownWeekDay {
-    All = "All",
-    Friday = "Friday",
-    Monday = "Monday",
-    Saturday = "Saturday",
-    Sunday = "Sunday",
-    Thursday = "Thursday",
-    Tuesday = "Tuesday",
-    Wednesday = "Wednesday"
+    V20261016 = "2026-10-16"
 }
 
 // @public
@@ -1091,7 +851,10 @@ export enum KnownWindowsVMGuestPatchMode {
 }
 
 // @public
-export type Language = string;
+export enum KnownZonePlacementPolicyType {
+    Any = "Any",
+    Auto = "Auto"
+}
 
 // @public
 export interface LinuxConfiguration {
@@ -1126,19 +889,21 @@ export type LinuxVMGuestPatchMode = string;
 
 // @public
 export interface LocationBasedBulkCreate extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
     identity?: ManagedServiceIdentity;
+    placement?: Placement;
     plan?: Plan;
     properties?: BulkCreateProperties;
-    tags?: Record<string, string>;
     zones?: string[];
 }
 
 // @public
 export interface LocationBasedBulkCreateCustom extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
     identity?: ManagedServiceIdentity;
+    placement?: Placement;
     plan?: Plan;
     properties?: BulkCreateCustomProperties;
-    tags?: Record<string, string>;
     zones?: string[];
 }
 
@@ -1167,9 +932,6 @@ export type Mode = string;
 export type Modes = string;
 
 // @public
-export type Month = string;
-
-// @public
 export type NetworkApiVersion = string;
 
 // @public
@@ -1195,108 +957,6 @@ export interface NetworkProfile {
     networkInterfaceConfigurations?: VirtualMachineNetworkInterfaceConfiguration[];
     networkInterfaces?: NetworkInterfaceReference[];
 }
-
-// @public
-export interface NotificationProperties {
-    destination: string;
-    disabled?: boolean;
-    language: Language;
-    type: NotificationType;
-}
-
-// @public
-export type NotificationType = string;
-
-// @public
-export interface Occurrence extends ProxyResource {
-    properties?: OccurrenceProperties;
-}
-
-// @public
-export interface OccurrenceExtensionListOccurrenceByVmsOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface OccurrenceExtensionOperations {
-    listOccurrenceByVms: (resourceUri: string, options?: OccurrenceExtensionListOccurrenceByVmsOptionalParams) => PagedAsyncIterableIterator<OccurrenceExtensionResource>;
-}
-
-// @public
-export interface OccurrenceExtensionProperties {
-    readonly errorDetails?: ErrorModel;
-    notificationSettings?: NotificationProperties[];
-    readonly provisioningState?: OccurrenceResourceProvisioningState;
-    resourceId: string;
-    scheduledActionId: string;
-    readonly scheduledTime: Date;
-}
-
-// @public
-export interface OccurrenceExtensionResource extends ExtensionResource {
-    properties?: OccurrenceExtensionProperties;
-}
-
-// @public
-export interface OccurrenceProperties {
-    readonly provisioningState?: OccurrenceState;
-    readonly resultSummary: OccurrenceResultSummary;
-    readonly scheduledTime: Date;
-}
-
-// @public
-export interface OccurrenceResource {
-    readonly errorDetails?: ErrorModel;
-    readonly id: string;
-    readonly name: string;
-    notificationSettings?: NotificationProperties[];
-    readonly provisioningState?: OccurrenceResourceProvisioningState;
-    resourceId: string;
-    readonly scheduledTime: Date;
-    readonly type?: string;
-}
-
-// @public
-export type OccurrenceResourceProvisioningState = string;
-
-// @public
-export interface OccurrenceResultSummary {
-    statuses: ResourceResultSummary[];
-    total: number;
-}
-
-// @public
-export interface OccurrencesCancelOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface OccurrencesDelayOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface OccurrencesGetOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface OccurrencesListByScheduledActionOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface OccurrencesListResourcesOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface OccurrencesOperations {
-    cancel: (resourceGroupName: string, scheduledActionName: string, occurrenceId: string, body: CancelOccurrenceRequest, options?: OccurrencesCancelOptionalParams) => PollerLike<OperationState_2<ResourceOperationResponse>, ResourceOperationResponse>;
-    delay: (resourceGroupName: string, scheduledActionName: string, occurrenceId: string, body: DelayRequest, options?: OccurrencesDelayOptionalParams) => PollerLike<OperationState_2<ResourceOperationResponse>, ResourceOperationResponse>;
-    get: (resourceGroupName: string, scheduledActionName: string, occurrenceId: string, options?: OccurrencesGetOptionalParams) => Promise<Occurrence>;
-    listByScheduledAction: (resourceGroupName: string, scheduledActionName: string, options?: OccurrencesListByScheduledActionOptionalParams) => PagedAsyncIterableIterator<Occurrence>;
-    listResources: (resourceGroupName: string, scheduledActionName: string, occurrenceId: string, options?: OccurrencesListResourcesOptionalParams) => PagedAsyncIterableIterator<OccurrenceResource>;
-}
-
-// @public
-export type OccurrenceState = string;
 
 // @public
 export type OperatingSystemTypes = string;
@@ -1382,12 +1042,6 @@ export interface OSProfile {
 }
 
 // @public
-export interface OSProfileProvisioningData {
-    adminPassword?: string;
-    customData?: string;
-}
-
-// @public
 export interface PagedAsyncIterableIterator<TElement, TPage = TElement[], TPageSettings extends PageSettings = PageSettings> {
     [Symbol.asyncIterator](): PagedAsyncIterableIterator<TElement, TPage, TPageSettings>;
     byPage: (settings?: TPageSettings) => AsyncIterableIterator<ContinuablePage<TElement, TPage>>;
@@ -1400,24 +1054,18 @@ export interface PageSettings {
 }
 
 // @public
-export type PartialFulfillmentMode = string;
-
-// @public
-export interface PartialFulfillmentPolicy {
-    readonly fulfilledCapacity?: number;
-    mode?: PartialFulfillmentMode;
-    readonly reason?: PartialFulfillmentReason;
-}
-
-// @public
-export type PartialFulfillmentReason = string;
-
-// @public
 export interface PatchSettings {
     assessmentMode?: WindowsPatchAssessmentMode;
     automaticByPlatformSettings?: WindowsVMGuestPatchAutomaticByPlatformSettings;
     enableHotpatching?: boolean;
     patchMode?: WindowsVMGuestPatchMode;
+}
+
+// @public
+export interface Placement {
+    excludeZones?: string[];
+    includeZones?: string[];
+    zonePlacementPolicy?: ZonePlacementPolicyType;
 }
 
 // @public
@@ -1427,14 +1075,6 @@ export interface Plan {
     promotionCode?: string;
     publisher: string;
     version?: string;
-}
-
-// @public
-export interface PriorityProfile {
-    allocationStrategy?: AllocationStrategy;
-    evictionPolicy?: EvictionPolicy;
-    maxPricePerVM?: number;
-    type?: PriorityType;
 }
 
 // @public
@@ -1476,41 +1116,11 @@ export type PublicIPAddressSkuTier = string;
 export type PublicIPAllocationMethod = string;
 
 // @public
-export interface ReimagePayload {
-    baseProfile?: VirtualMachineReimageParameters;
-    resourceOverrides?: ReimageResourceOverride[];
-}
-
-// @public
-export interface ReimageResourceOperationResponse {
-    description: string;
-    location: string;
-    results?: ResourceOperation[];
-    type: string;
-}
-
-// @public
-export interface ReimageResourceOverride {
-    profile: VirtualMachineReimageParameters;
-    resourceId: string;
-}
-
-// @public
 export interface Resource {
     readonly id?: string;
     readonly name?: string;
     readonly systemData?: SystemData;
     readonly type?: string;
-}
-
-// @public
-export interface ResourceAttachRequest {
-    resources: ScheduledActionResourceInput[];
-}
-
-// @public
-export interface ResourceDetachRequest {
-    resources: string[];
 }
 
 // @public
@@ -1555,53 +1165,11 @@ export interface ResourceOperationError {
 }
 
 // @public
-export interface ResourceOperationResponse {
-    resourcesStatuses: ResourceStatus[];
-    totalResources: number;
-}
-
-// @public
-export type ResourceOperationStatus = string;
-
-// @public
 export type ResourceOperationType = string;
-
-// @public
-export interface ResourcePatchRequest {
-    resources: ScheduledActionResourceInput[];
-}
-
-// @public
-export interface ResourceResultSummary {
-    code: string;
-    count: number;
-    errorDetails?: ErrorModel;
-}
 
 // @public
 export interface Resources {
     ids: string[];
-}
-
-// @public
-export interface ResourceStatus {
-    error?: ErrorModel;
-    resourceId: string;
-    status: ResourceOperationStatus;
-}
-
-// @public
-export interface ResourcesWithContext {
-    resources: ResourceWithContext[];
-}
-
-// @public
-export type ResourceType = string;
-
-// @public
-export interface ResourceWithContext {
-    resourceContext: string;
-    resourceId: string;
 }
 
 export { RestError }
@@ -1621,220 +1189,6 @@ export interface RetryPolicy {
     onFailureAction?: ResourceOperationType;
     retryCount?: number;
     retryWindowInMinutes?: number;
-}
-
-// @public
-export interface ScheduledAction extends TrackedResource {
-    properties?: ScheduledActionProperties;
-}
-
-// @public
-export interface ScheduledActionExtensionListByVmsOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface ScheduledActionExtensionOperations {
-    listByVms: (resourceUri: string, options?: ScheduledActionExtensionListByVmsOptionalParams) => PagedAsyncIterableIterator<ScheduledActionResources>;
-}
-
-// @public
-export interface ScheduledActionOperationStatusGetOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface ScheduledActionOperationStatusOperations {
-    get: (location: string, operationId: string, options?: ScheduledActionOperationStatusGetOptionalParams) => Promise<OperationStatusResult>;
-}
-
-// @public
-export interface ScheduledActionProperties {
-    actionType: ScheduledActionType;
-    disabled?: boolean;
-    endTime?: string;
-    notificationSettings: NotificationProperties[];
-    readonly provisioningState?: ScheduledActionsProvisioningState;
-    resourceType: ResourceType;
-    schedule: ScheduledActionsSchedule;
-    startTime: string;
-}
-
-// @public
-export interface ScheduledActionResource {
-    readonly id: string;
-    readonly name: string;
-    notificationSettings?: NotificationProperties[];
-    resourceId: string;
-    readonly type?: string;
-}
-
-// @public
-export interface ScheduledActionResourceInput {
-    notificationSettings?: NotificationProperties[];
-    resourceId: string;
-}
-
-// @public
-export interface ScheduledActionResources extends ExtensionResource {
-    properties?: ScheduledActionsExtensionProperties;
-}
-
-// @public
-export interface ScheduledActionsAttachResourcesOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface ScheduledActionsCancelNextOccurrenceOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface ScheduledActionsCreateOrUpdateOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export type ScheduledActionsDeadlineType = string;
-
-// @public
-export interface ScheduledActionsDeleteOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface ScheduledActionsDetachResourcesOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface ScheduledActionsDisableOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface ScheduledActionsEnableOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface ScheduledActionsExecutionParameters {
-    retryPolicy?: ScheduledActionsRetryPolicy;
-}
-
-// @public
-export interface ScheduledActionsExtensionProperties {
-    actionType: ScheduledActionType;
-    disabled?: boolean;
-    endTime?: string;
-    notificationSettings: NotificationProperties[];
-    readonly provisioningState?: ScheduledActionsProvisioningState;
-    readonly resourceNotificationSettings?: NotificationProperties[];
-    resourceType: ResourceType;
-    schedule: ScheduledActionsSchedule;
-    startTime: string;
-}
-
-// @public
-export interface ScheduledActionsGetOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface ScheduledActionsListByResourceGroupOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface ScheduledActionsListBySubscriptionOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface ScheduledActionsListResourcesOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface ScheduledActionsOperations {
-    attachResources: (resourceGroupName: string, scheduledActionName: string, body: ResourceAttachRequest, options?: ScheduledActionsAttachResourcesOptionalParams) => PollerLike<OperationState_2<ResourceOperationResponse>, ResourceOperationResponse>;
-    cancelNextOccurrence: (resourceGroupName: string, scheduledActionName: string, body: CancelOccurrenceRequest, options?: ScheduledActionsCancelNextOccurrenceOptionalParams) => PollerLike<OperationState_2<ResourceOperationResponse>, ResourceOperationResponse>;
-    createOrUpdate: (resourceGroupName: string, scheduledActionName: string, resource: ScheduledAction, options?: ScheduledActionsCreateOrUpdateOptionalParams) => PollerLike<OperationState_2<ScheduledAction>, ScheduledAction>;
-    delete: (resourceGroupName: string, scheduledActionName: string, options?: ScheduledActionsDeleteOptionalParams) => PollerLike<OperationState_2<void>, void>;
-    detachResources: (resourceGroupName: string, scheduledActionName: string, body: ResourceDetachRequest, options?: ScheduledActionsDetachResourcesOptionalParams) => PollerLike<OperationState_2<ResourceOperationResponse>, ResourceOperationResponse>;
-    disable: (resourceGroupName: string, scheduledActionName: string, options?: ScheduledActionsDisableOptionalParams) => PollerLike<OperationState_2<void>, void>;
-    enable: (resourceGroupName: string, scheduledActionName: string, options?: ScheduledActionsEnableOptionalParams) => PollerLike<OperationState_2<void>, void>;
-    get: (resourceGroupName: string, scheduledActionName: string, options?: ScheduledActionsGetOptionalParams) => Promise<ScheduledAction>;
-    listByResourceGroup: (resourceGroupName: string, options?: ScheduledActionsListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<ScheduledAction>;
-    listBySubscription: (options?: ScheduledActionsListBySubscriptionOptionalParams) => PagedAsyncIterableIterator<ScheduledAction>;
-    listResources: (resourceGroupName: string, scheduledActionName: string, options?: ScheduledActionsListResourcesOptionalParams) => PagedAsyncIterableIterator<ScheduledActionResource>;
-    patchResources: (resourceGroupName: string, scheduledActionName: string, body: ResourcePatchRequest, options?: ScheduledActionsPatchResourcesOptionalParams) => Promise<ResourceOperationResponse>;
-    triggerManualOccurrence: (resourceGroupName: string, scheduledActionName: string, options?: ScheduledActionsTriggerManualOccurrenceOptionalParams) => PollerLike<OperationState_2<Occurrence>, Occurrence>;
-    update: (resourceGroupName: string, scheduledActionName: string, properties: ScheduledActionUpdate, options?: ScheduledActionsUpdateOptionalParams) => PollerLike<OperationState_2<void>, void>;
-}
-
-// @public
-export interface ScheduledActionsPatchResourcesOptionalParams extends OperationOptions {
-}
-
-// @public
-export type ScheduledActionsProvisioningState = string;
-
-// @public
-export type ScheduledActionsResourceOperationType = string;
-
-// @public
-export interface ScheduledActionsRetryPolicy {
-    onFailureAction?: ScheduledActionsResourceOperationType;
-    retryCount?: number;
-    retryWindowInMinutes?: number;
-}
-
-// @public
-export interface ScheduledActionsSchedule {
-    deadlineType?: ScheduledActionsDeadlineType;
-    executionParameters?: ScheduledActionsExecutionParameters;
-    requestedDaysOfTheMonth?: number[];
-    requestedMonths?: Month[];
-    requestedWeekDays?: WeekDay[];
-    scheduledTime: string;
-    timeZone: string;
-}
-
-// @public
-export interface ScheduledActionsScheduleUpdate {
-    deadlineType?: ScheduledActionsDeadlineType;
-    executionParameters?: ScheduledActionsExecutionParameters;
-    requestedDaysOfTheMonth?: number[];
-    requestedMonths?: Month[];
-    requestedWeekDays?: WeekDay[];
-    scheduledTime?: string;
-    timeZone?: string;
-}
-
-// @public
-export interface ScheduledActionsTriggerManualOccurrenceOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface ScheduledActionsUpdateOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export type ScheduledActionType = string;
-
-// @public
-export interface ScheduledActionUpdate {
-    properties?: ScheduledActionUpdateProperties;
-    tags?: Record<string, string>;
-}
-
-// @public
-export interface ScheduledActionUpdateProperties {
-    actionType?: ScheduledActionType;
-    disabled?: boolean;
-    endTime?: string;
-    notificationSettings?: NotificationProperties[];
-    resourceType?: ResourceType;
-    schedule?: ScheduledActionsScheduleUpdate;
-    startTime?: string;
 }
 
 // @public
@@ -1926,12 +1280,6 @@ export interface TerminateNotificationProfile {
 }
 
 // @public
-export interface TrackedResource extends Resource {
-    location: string;
-    tags?: Record<string, string>;
-}
-
-// @public
 export interface UefiSettings {
     secureBootEnabled?: boolean;
     vTpmEnabled?: boolean;
@@ -1997,10 +1345,6 @@ export interface VirtualMachineBulkOperationsBulkHibernateOperationOptionalParam
 }
 
 // @public
-export interface VirtualMachineBulkOperationsBulkReimageOperationOptionalParams extends OperationOptions {
-}
-
-// @public
 export interface VirtualMachineBulkOperationsBulkStartOperationOptionalParams extends OperationOptions {
 }
 
@@ -2011,7 +1355,6 @@ export interface VirtualMachineBulkOperationsOperations {
     bulkDeleteOperation: (resourceGroupName: string, location: string, requestBody: ExecuteDeleteContent, options?: VirtualMachineBulkOperationsBulkDeleteOperationOptionalParams) => Promise<DeleteResourceOperationResponse>;
     bulkGetOperationsStatus: (resourceGroupName: string, location: string, requestBody: GetOperationStatusContent, options?: VirtualMachineBulkOperationsBulkGetOperationsStatusOptionalParams) => Promise<GetOperationStatusResponse>;
     bulkHibernateOperation: (resourceGroupName: string, location: string, requestBody: ExecuteHibernateContent, options?: VirtualMachineBulkOperationsBulkHibernateOperationOptionalParams) => Promise<HibernateResourceOperationResponse>;
-    bulkReimageOperation: (resourceGroupName: string, location: string, requestBody: ExecuteReimageRequest, options?: VirtualMachineBulkOperationsBulkReimageOperationOptionalParams) => Promise<ReimageResourceOperationResponse>;
     bulkStartOperation: (resourceGroupName: string, location: string, requestBody: ExecuteStartContent, options?: VirtualMachineBulkOperationsBulkStartOperationOptionalParams) => Promise<StartResourceOperationResponse>;
 }
 
@@ -2107,13 +1450,6 @@ export interface VirtualMachinePublicIPAddressDnsSettingsConfiguration {
 }
 
 // @public
-export interface VirtualMachineReimageParameters {
-    exactVersion?: string;
-    osProfile?: OSProfileProvisioningData;
-    tempDisk?: boolean;
-}
-
-// @public
 export interface VMDiskSecurityProfile {
     diskEncryptionSet?: DiskEncryptionSetParametersContent;
     securityEncryptionType?: SecurityEncryptionTypes;
@@ -2134,9 +1470,6 @@ export interface VmSizeProperties {
     vCpusAvailable?: number;
     vCpusPerCore?: number;
 }
-
-// @public
-export type WeekDay = string;
 
 // @public
 export interface WindowsConfiguration {
@@ -2175,17 +1508,7 @@ export interface WinRMListener {
 }
 
 // @public
-export interface ZoneAllocationPolicy {
-    distributionStrategy?: DistributionStrategy;
-    zonePreferences?: ZonePreference[];
-}
-
-// @public
-export interface ZonePreference {
-    rank: number;
-    targetMaxCapacity?: number;
-    zone: string;
-}
+export type ZonePlacementPolicyType = string;
 
 // (No @packageDocumentation comment for this package)
 

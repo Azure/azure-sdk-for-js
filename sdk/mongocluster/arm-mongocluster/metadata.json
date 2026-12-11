@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Microsoft.DocumentDB": "2026-06-15-preview"
+    "Microsoft.DocumentDB": "2026-10-15-preview"
   },
-  "emitterVersion": "0.55.1",
+  "emitterVersion": "0.58.1",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.DocumentDB",
     "CrossLanguageDefinitionId": {
@@ -34,6 +34,7 @@
       "@azure/arm-mongocluster!EncryptionProperties:interface": "Microsoft.DocumentDB.EncryptionProperties",
       "@azure/arm-mongocluster!CustomerManagedKeyEncryptionProperties:interface": "Microsoft.DocumentDB.CustomerManagedKeyEncryptionProperties",
       "@azure/arm-mongocluster!KeyEncryptionKeyIdentity:interface": "Microsoft.DocumentDB.KeyEncryptionKeyIdentity",
+      "@azure/arm-mongocluster!ServiceManagedFailoverProperties:interface": "Microsoft.DocumentDB.ServiceManagedFailoverProperties",
       "@azure/arm-mongocluster!ManagedServiceIdentity:interface": "Azure.ResourceManager.CommonTypes.ManagedServiceIdentity",
       "@azure/arm-mongocluster!UserAssignedIdentity:interface": "Azure.ResourceManager.CommonTypes.UserAssignedIdentity",
       "@azure/arm-mongocluster!TrackedResource:interface": "Azure.ResourceManager.CommonTypes.TrackedResource",
@@ -82,6 +83,7 @@
       "@azure/arm-mongocluster!KnownAuthenticationMode:enum": "Microsoft.DocumentDB.AuthenticationMode",
       "@azure/arm-mongocluster!KnownKeyEncryptionKeyIdentityType:enum": "Microsoft.DocumentDB.KeyEncryptionKeyIdentityType",
       "@azure/arm-mongocluster!KnownNetworkBypassMode:enum": "Microsoft.DocumentDB.NetworkBypassMode",
+      "@azure/arm-mongocluster!KnownServiceManagedFailoverMode:enum": "Microsoft.DocumentDB.ServiceManagedFailoverMode",
       "@azure/arm-mongocluster!KnownManagedServiceIdentityType:enum": "Azure.ResourceManager.CommonTypes.ManagedServiceIdentityType",
       "@azure/arm-mongocluster!KnownResourceProvisioningState:enum": "Azure.ResourceManager.ResourceProvisioningState",
       "@azure/arm-mongocluster!KnownCheckNameAvailabilityReason:enum": "Azure.ResourceManager.CommonTypes.CheckNameAvailabilityReason",

@@ -940,7 +940,10 @@ export interface WindowsConfiguration {
   patchSettings?: PatchSettings;
   /** Specifies the Windows Remote Management listeners. This enables remote Windows PowerShell. */
   winRM?: WinRMConfiguration;
-  /** Indicates whether VMAgent Platform Updates are enabled for the Windows Virtual Machine. */
+  /**
+   * Indicates whether VMAgent Platform Updates are enabled for the Windows Virtual Machine.
+   * This property is planned for deprecation and is managed by the platform. Customers cannot modify it through the API.
+   */
   readonly enableVMAgentPlatformUpdates?: boolean;
 }
 
@@ -1023,8 +1026,10 @@ export function additionalUnattendContentDeserializer(item: any): AdditionalUnat
 
 /** Type of PassNames */
 export type PassNames = "OobeSystem";
+
 /** The component name. Currently, the only allowable value is Microsoft-Windows-Shell-Setup. */
 export type ComponentNames = "Microsoft-Windows-Shell-Setup";
+
 /** Specifies the name of the setting to which the content applies. Possible values are: FirstLogonCommands and AutoLogon. */
 export type SettingNames = "AutoLogon" | "FirstLogonCommands";
 
@@ -1221,7 +1226,10 @@ export interface LinuxConfiguration {
   provisionVMAgent?: boolean;
   /** [Preview Feature] Specifies settings related to VM Guest Patching on Linux. */
   patchSettings?: LinuxPatchSettings;
-  /** Indicates whether VMAgent Platform Updates is enabled for the Linux virtual machine. Default value is false. */
+  /**
+   * Indicates whether VMAgent Platform Updates is enabled for the Linux virtual machine. Default value is false.
+   * This property is planned for deprecation and is managed by the platform. Customers cannot modify it through the API.
+   */
   enableVMAgentPlatformUpdates?: boolean;
 }
 
@@ -2486,6 +2494,8 @@ export interface VirtualMachineScaleSetIPConfiguration {
   publicIPAddressConfiguration?: VirtualMachineScaleSetPublicIPAddressConfiguration;
   /** Available from Api-Version 2017-03-30 onwards, it represents whether the specific ipconfiguration is IPv4 or IPv6. Default is taken as IPv4.  Possible values are: 'IPv4' and 'IPv6'. */
   privateIPAddressVersion?: IPVersion;
+  /** The private IP address prefix length. If specified and the allocation method is dynamic, the service will allocate a CIDR block instead of a single IP address. */
+  privateIPAddressPrefixLength?: number;
   /** Specifies an array of references to backend address pools of application gateways. A scale set can reference backend address pools of multiple application gateways. Multiple scale sets cannot use the same application gateway. */
   applicationGatewayBackendAddressPools?: SubResource[];
   /** Specifies an array of references to application security group. */
@@ -2506,6 +2516,7 @@ export function virtualMachineScaleSetIPConfigurationSerializer(
       "primary",
       "publicIPAddressConfiguration",
       "privateIPAddressVersion",
+      "privateIPAddressPrefixLength",
       "applicationGatewayBackendAddressPools",
       "applicationSecurityGroups",
       "loadBalancerBackendAddressPools",
@@ -2537,6 +2548,8 @@ export interface VirtualMachineScaleSetIPConfigurationProperties {
   publicIPAddressConfiguration?: VirtualMachineScaleSetPublicIPAddressConfiguration;
   /** Available from Api-Version 2017-03-30 onwards, it represents whether the specific ipconfiguration is IPv4 or IPv6. Default is taken as IPv4.  Possible values are: 'IPv4' and 'IPv6'. */
   privateIPAddressVersion?: IPVersion;
+  /** The private IP address prefix length. If specified and the allocation method is dynamic, the service will allocate a CIDR block instead of a single IP address. */
+  privateIPAddressPrefixLength?: number;
   /** Specifies an array of references to backend address pools of application gateways. A scale set can reference backend address pools of multiple application gateways. Multiple scale sets cannot use the same application gateway. */
   applicationGatewayBackendAddressPools?: SubResource[];
   /** Specifies an array of references to application security group. */
@@ -2559,6 +2572,7 @@ export function virtualMachineScaleSetIPConfigurationPropertiesSerializer(
           item["publicIPAddressConfiguration"],
         ),
     privateIPAddressVersion: item["privateIPAddressVersion"],
+    privateIPAddressPrefixLength: item["privateIPAddressPrefixLength"],
     applicationGatewayBackendAddressPools: !item["applicationGatewayBackendAddressPools"]
       ? item["applicationGatewayBackendAddressPools"]
       : subResourceArraySerializer(item["applicationGatewayBackendAddressPools"]),
@@ -2586,6 +2600,7 @@ export function virtualMachineScaleSetIPConfigurationPropertiesDeserializer(
           item["publicIPAddressConfiguration"],
         ),
     privateIPAddressVersion: item["privateIPAddressVersion"],
+    privateIPAddressPrefixLength: item["privateIPAddressPrefixLength"],
     applicationGatewayBackendAddressPools: !item["applicationGatewayBackendAddressPools"]
       ? item["applicationGatewayBackendAddressPools"]
       : subResourceArrayDeserializer(item["applicationGatewayBackendAddressPools"]),
@@ -4542,7 +4557,7 @@ export function virtualMachineScaleSetIdentityDeserializer(
 
 /** Describes the user-defined constraints for resource hardware placement. */
 export interface Placement {
-  /** Specifies the policy for resource's placement in availability zone. Possible values are: **Any** (used for Virtual Machines), **Auto** (used for Virtual Machine Scale Sets) - An availability zone will be automatically picked by system as part of resource creation. */
+  /** Specifies the policy for the resource's placement in an availability zone. Use **Auto** for Virtual Machines and Virtual Machine Scale Sets to let the system automatically select an availability zone during resource creation. **Any** remains supported for Virtual Machines for backward compatibility. */
   zonePlacementPolicy?: ZonePlacementPolicyType;
   /** This property supplements the 'zonePlacementPolicy' property. If 'zonePlacementPolicy' is set to 'Any'/'Auto', availability zone selected by the system must be present in the list of availability zones passed with 'includeZones'. If 'includeZones' is not provided, all availability zones in region will be considered for selection. */
   includeZones?: string[];
@@ -4582,21 +4597,21 @@ export function placementDeserializer(item: any): Placement {
   };
 }
 
-/** Specifies the policy for resource's placement in availability zone. Possible values are: **Any** (used for Virtual Machines), **Auto** (used for Virtual Machine Scale Sets) - An availability zone will be automatically picked by system as part of resource creation. */
+/** Specifies the policy for the resource's placement in an availability zone. Use **Auto** for Virtual Machines and Virtual Machine Scale Sets to let the system automatically select an availability zone during resource creation. **Any** remains supported for Virtual Machines for backward compatibility. */
 export enum KnownZonePlacementPolicyType {
   /** Any */
   Any = "Any",
-  /** Automatic zone placement in a Virtual Machine Scale Set. */
+  /** Automatic zone placement for Virtual Machines and Virtual Machine Scale Sets. */
   Auto = "Auto",
 }
 
 /**
- * Specifies the policy for resource's placement in availability zone. Possible values are: **Any** (used for Virtual Machines), **Auto** (used for Virtual Machine Scale Sets) - An availability zone will be automatically picked by system as part of resource creation. \
+ * Specifies the policy for the resource's placement in an availability zone. Use **Auto** for Virtual Machines and Virtual Machine Scale Sets to let the system automatically select an availability zone during resource creation. **Any** remains supported for Virtual Machines for backward compatibility. \
  * {@link KnownZonePlacementPolicyType} can be used interchangeably with ZonePlacementPolicyType,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **Any** \
- * **Auto**: Automatic zone placement in a Virtual Machine Scale Set.
+ * **Auto**: Automatic zone placement for Virtual Machines and Virtual Machine Scale Sets.
  */
 export type ZonePlacementPolicyType = string;
 
@@ -5096,6 +5111,8 @@ export interface VirtualMachineScaleSetUpdateIPConfiguration {
   publicIPAddressConfiguration?: VirtualMachineScaleSetUpdatePublicIPAddressConfiguration;
   /** Available from Api-Version 2017-03-30 onwards, it represents whether the specific ipconfiguration is IPv4 or IPv6. Default is taken as IPv4.  Possible values are: 'IPv4' and 'IPv6'. */
   privateIPAddressVersion?: IPVersion;
+  /** The private IP address prefix length. If specified and the allocation method is dynamic, the service will allocate a CIDR block instead of a single IP address. */
+  privateIPAddressPrefixLength?: number;
   /** The application gateway backend address pools. */
   applicationGatewayBackendAddressPools?: SubResource[];
   /** Specifies an array of references to application security group. */
@@ -5116,6 +5133,7 @@ export function virtualMachineScaleSetUpdateIPConfigurationSerializer(
       "primary",
       "publicIPAddressConfiguration",
       "privateIPAddressVersion",
+      "privateIPAddressPrefixLength",
       "applicationGatewayBackendAddressPools",
       "applicationSecurityGroups",
       "loadBalancerBackendAddressPools",
@@ -5136,6 +5154,8 @@ export interface VirtualMachineScaleSetUpdateIPConfigurationProperties {
   publicIPAddressConfiguration?: VirtualMachineScaleSetUpdatePublicIPAddressConfiguration;
   /** Available from Api-Version 2017-03-30 onwards, it represents whether the specific ipconfiguration is IPv4 or IPv6. Default is taken as IPv4.  Possible values are: 'IPv4' and 'IPv6'. */
   privateIPAddressVersion?: IPVersion;
+  /** The private IP address prefix length. If specified and the allocation method is dynamic, the service will allocate a CIDR block instead of a single IP address. */
+  privateIPAddressPrefixLength?: number;
   /** The application gateway backend address pools. */
   applicationGatewayBackendAddressPools?: SubResource[];
   /** Specifies an array of references to application security group. */
@@ -5158,6 +5178,7 @@ export function virtualMachineScaleSetUpdateIPConfigurationPropertiesSerializer(
           item["publicIPAddressConfiguration"],
         ),
     privateIPAddressVersion: item["privateIPAddressVersion"],
+    privateIPAddressPrefixLength: item["privateIPAddressPrefixLength"],
     applicationGatewayBackendAddressPools: !item["applicationGatewayBackendAddressPools"]
       ? item["applicationGatewayBackendAddressPools"]
       : subResourceArraySerializer(item["applicationGatewayBackendAddressPools"]),
@@ -6670,6 +6691,8 @@ export interface VirtualMachine extends TrackedResource {
   placement?: Placement;
   /** Specifies the hardware settings for the virtual machine. */
   hardwareProfile?: HardwareProfile;
+  /** [Preview Feature] Specifies a FlexProfile for VM size. Azure may deploy a compatible alternative VM size based on capacity and placement considerations, and returns the deployed size in hardwareProfile.vmSize. A request that adds flexProfile must omit hardwareProfile.vmSize. For a virtual machine that uses FlexProfile, a hardwareProfile.vmSize equal to the deployed size is ignored, so a GET response can be sent back unchanged. A PATCH request that omits flexProfile keeps it. A PUT request that omits flexProfile and sets hardwareProfile.vmSize clears it. This property cannot exist along with a non-null properties.availabilitySet, properties.capacityReservation, properties.host, properties.hostGroup, properties.proximityPlacementGroup or properties.virtualMachineScaleSet. */
+  flexProfile?: FlexProfile;
   /** Specifies Redeploy, Reboot and ScheduledEventsAdditionalPublishingTargets Scheduled Event related configurations for the virtual machine. */
   scheduledEventsPolicy?: ScheduledEventsPolicy;
   /** Specifies the storage settings for the virtual machine disks. */
@@ -6734,6 +6757,7 @@ export function virtualMachineSerializer(item: VirtualMachine): any {
     location: item["location"],
     properties: areAllPropsUndefined(item, [
       "hardwareProfile",
+      "flexProfile",
       "scheduledEventsPolicy",
       "storageProfile",
       "additionalCapabilities",
@@ -6817,6 +6841,8 @@ export function virtualMachineDeserializer(item: any): VirtualMachine {
 export interface VirtualMachineProperties {
   /** Specifies the hardware settings for the virtual machine. */
   hardwareProfile?: HardwareProfile;
+  /** [Preview Feature] Specifies a FlexProfile for VM size. Azure may deploy a compatible alternative VM size based on capacity and placement considerations, and returns the deployed size in hardwareProfile.vmSize. A request that adds flexProfile must omit hardwareProfile.vmSize. For a virtual machine that uses FlexProfile, a hardwareProfile.vmSize equal to the deployed size is ignored, so a GET response can be sent back unchanged. A PATCH request that omits flexProfile keeps it. A PUT request that omits flexProfile and sets hardwareProfile.vmSize clears it. This property cannot exist along with a non-null properties.availabilitySet, properties.capacityReservation, properties.host, properties.hostGroup, properties.proximityPlacementGroup or properties.virtualMachineScaleSet. */
+  flexProfile?: FlexProfile;
   /** Specifies Redeploy, Reboot and ScheduledEventsAdditionalPublishingTargets Scheduled Event related configurations for the virtual machine. */
   scheduledEventsPolicy?: ScheduledEventsPolicy;
   /** Specifies the storage settings for the virtual machine disks. */
@@ -6880,6 +6906,9 @@ export function virtualMachinePropertiesSerializer(item: VirtualMachinePropertie
     hardwareProfile: !item["hardwareProfile"]
       ? item["hardwareProfile"]
       : hardwareProfileSerializer(item["hardwareProfile"]),
+    flexProfile: !item["flexProfile"]
+      ? item["flexProfile"]
+      : flexProfileSerializer(item["flexProfile"]),
     scheduledEventsPolicy: !item["scheduledEventsPolicy"]
       ? item["scheduledEventsPolicy"]
       : scheduledEventsPolicySerializer(item["scheduledEventsPolicy"]),
@@ -6942,6 +6971,9 @@ export function virtualMachinePropertiesDeserializer(item: any): VirtualMachineP
     hardwareProfile: !item["hardwareProfile"]
       ? item["hardwareProfile"]
       : hardwareProfileDeserializer(item["hardwareProfile"]),
+    flexProfile: !item["flexProfile"]
+      ? item["flexProfile"]
+      : flexProfileDeserializer(item["flexProfile"]),
     scheduledEventsPolicy: !item["scheduledEventsPolicy"]
       ? item["scheduledEventsPolicy"]
       : scheduledEventsPolicyDeserializer(item["scheduledEventsPolicy"]),
@@ -7545,6 +7577,22 @@ export enum KnownVirtualMachineSizeTypes {
  */
 export type VirtualMachineSizeTypes = string;
 
+/** Specifies the FlexProfile for a virtual machine. When set, Azure may deploy a compatible alternative VM size based on capacity and placement considerations, and the deployed size is returned in hardwareProfile.vmSize. See the properties.flexProfile description for the full usage rules, including how it interacts with hardwareProfile.vmSize. */
+export interface FlexProfile {
+  /** Specifies the preferred VM size, for example Standard_D4s_v5. Azure may deploy a compatible alternative size based on capacity and placement considerations. Supported VM families for FlexProfile may vary by region. The recommended way to get the list of available sizes is using these APIs: [List all available virtual machine sizes in a region](https://docs.microsoft.com/rest/api/compute/resourceskus/list), [List all available virtual machine sizes for resizing](https://docs.microsoft.com/rest/api/compute/virtualmachines/listavailablesizes). */
+  preferredVMSize: string;
+}
+
+export function flexProfileSerializer(item: FlexProfile): any {
+  return { preferredVMSize: item["preferredVMSize"] };
+}
+
+export function flexProfileDeserializer(item: any): FlexProfile {
+  return {
+    preferredVMSize: item["preferredVMSize"],
+  };
+}
+
 /** Specifies the storage settings for the virtual machine disks. */
 export interface StorageProfile {
   /** Specifies information about the image to use. You can specify information about platform images, marketplace images, or virtual machine images. This element is required when you want to use a platform image, marketplace image, or virtual machine image, but is not used in other creation operations. */
@@ -7555,7 +7603,7 @@ export interface StorageProfile {
   dataDisks?: DataDisk[];
   /** Specifies the disk controller type configured for the VM. **Note:** This property will be set to the default disk controller type if not specified provided virtual machine is being created with 'hyperVGeneration' set to V2 based on the capabilities of the operating system disk and VM size from the the specified minimum api version. You need to deallocate the VM before updating its disk controller type unless you are updating the VM size in the VM configuration which implicitly deallocates and reallocates the VM. Minimum api-version: 2022-08-01. */
   diskControllerType?: DiskControllerTypes;
-  /** Specifies whether the regional disks should be aligned/moved to the VM zone. This is applicable only for VMs with placement property set. Please note that this change is irreversible. Minimum api-version: 2024-11-01. */
+  /** Specifies whether the regional disks should be aligned/moved to the VM zone. This is applicable **only** for VMs with placement.zonePlacementPolicy set to **Any**. Please note that this change is irreversible. Minimum api-version: 2024-11-01. */
   alignRegionalDisksToVMZone?: boolean;
   /** Specifies the Disk API version used when applying additionalDiskProperties to managed disks. The value must be in the format YYYY-MM-DD (e.g., "2026-03-02"). */
   diskApiVersion?: DiskApiVersion;
@@ -8273,6 +8321,8 @@ export interface VirtualMachineNetworkInterfaceIPConfiguration {
   publicIPAddressConfiguration?: VirtualMachinePublicIPAddressConfiguration;
   /** Available from Api-Version 2017-03-30 onwards, it represents whether the specific ipconfiguration is IPv4 or IPv6. Default is taken as IPv4.  Possible values are: 'IPv4' and 'IPv6'. */
   privateIPAddressVersion?: IPVersions;
+  /** The private IP address prefix length. If specified and the allocation method is dynamic, the service will allocate a CIDR block instead of a single IP address. */
+  privateIPAddressPrefixLength?: number;
   /** Specifies an array of references to application security group. */
   applicationSecurityGroups?: SubResource[];
   /** Specifies an array of references to backend address pools of application gateways. A virtual machine can reference backend address pools of multiple application gateways. Multiple virtual machines cannot use the same application gateway. */
@@ -8291,6 +8341,7 @@ export function virtualMachineNetworkInterfaceIPConfigurationSerializer(
       "primary",
       "publicIPAddressConfiguration",
       "privateIPAddressVersion",
+      "privateIPAddressPrefixLength",
       "applicationSecurityGroups",
       "applicationGatewayBackendAddressPools",
       "loadBalancerBackendAddressPools",
@@ -8321,6 +8372,8 @@ export interface VirtualMachineNetworkInterfaceIPConfigurationProperties {
   publicIPAddressConfiguration?: VirtualMachinePublicIPAddressConfiguration;
   /** Available from Api-Version 2017-03-30 onwards, it represents whether the specific ipconfiguration is IPv4 or IPv6. Default is taken as IPv4.  Possible values are: 'IPv4' and 'IPv6'. */
   privateIPAddressVersion?: IPVersions;
+  /** The private IP address prefix length. If specified and the allocation method is dynamic, the service will allocate a CIDR block instead of a single IP address. */
+  privateIPAddressPrefixLength?: number;
   /** Specifies an array of references to application security group. */
   applicationSecurityGroups?: SubResource[];
   /** Specifies an array of references to backend address pools of application gateways. A virtual machine can reference backend address pools of multiple application gateways. Multiple virtual machines cannot use the same application gateway. */
@@ -8339,6 +8392,7 @@ export function virtualMachineNetworkInterfaceIPConfigurationPropertiesSerialize
       ? item["publicIPAddressConfiguration"]
       : virtualMachinePublicIPAddressConfigurationSerializer(item["publicIPAddressConfiguration"]),
     privateIPAddressVersion: item["privateIPAddressVersion"],
+    privateIPAddressPrefixLength: item["privateIPAddressPrefixLength"],
     applicationSecurityGroups: !item["applicationSecurityGroups"]
       ? item["applicationSecurityGroups"]
       : subResourceArraySerializer(item["applicationSecurityGroups"]),
@@ -8363,6 +8417,7 @@ export function virtualMachineNetworkInterfaceIPConfigurationPropertiesDeseriali
           item["publicIPAddressConfiguration"],
         ),
     privateIPAddressVersion: item["privateIPAddressVersion"],
+    privateIPAddressPrefixLength: item["privateIPAddressPrefixLength"],
     applicationSecurityGroups: !item["applicationSecurityGroups"]
       ? item["applicationSecurityGroups"]
       : subResourceArrayDeserializer(item["applicationSecurityGroups"]),
@@ -9230,6 +9285,8 @@ export interface VirtualMachineUpdate extends UpdateResource {
   zones?: string[];
   /** Specifies the hardware settings for the virtual machine. */
   hardwareProfile?: HardwareProfile;
+  /** [Preview Feature] Specifies a FlexProfile for VM size. Azure may deploy a compatible alternative VM size based on capacity and placement considerations, and returns the deployed size in hardwareProfile.vmSize. A request that adds flexProfile must omit hardwareProfile.vmSize. For a virtual machine that uses FlexProfile, a hardwareProfile.vmSize equal to the deployed size is ignored, so a GET response can be sent back unchanged. A PATCH request that omits flexProfile keeps it. A PUT request that omits flexProfile and sets hardwareProfile.vmSize clears it. This property cannot exist along with a non-null properties.availabilitySet, properties.capacityReservation, properties.host, properties.hostGroup, properties.proximityPlacementGroup or properties.virtualMachineScaleSet. */
+  flexProfile?: FlexProfile;
   /** Specifies Redeploy, Reboot and ScheduledEventsAdditionalPublishingTargets Scheduled Event related configurations for the virtual machine. */
   scheduledEventsPolicy?: ScheduledEventsPolicy;
   /** Specifies the storage settings for the virtual machine disks. */
@@ -9294,6 +9351,7 @@ export function virtualMachineUpdateSerializer(item: VirtualMachineUpdate): any 
     plan: !item["plan"] ? item["plan"] : planSerializer(item["plan"]),
     properties: areAllPropsUndefined(item, [
       "hardwareProfile",
+      "flexProfile",
       "scheduledEventsPolicy",
       "storageProfile",
       "additionalCapabilities",
@@ -12184,7 +12242,7 @@ export type ConsistencyModeTypes = string;
 export interface RestorePointInstanceView {
   /** The disk restore points information. */
   diskRestorePoints?: DiskRestorePointInstanceView[];
-  /** The resource status information. */
+  /** The aggregate status information for the restore point. The list may include separate aggregate entries for replication and, in supported API versions, Instant Access, as applicable. For more information about Instant Access, see [Use virtual machine restore points](https://learn.microsoft.com/azure/virtual-machines/virtual-machines-create-restore-points#instant-access). */
   statuses?: InstanceViewStatus[];
 }
 
@@ -12310,7 +12368,7 @@ export interface CapacityReservationGroup extends TrackedResource {
   readonly virtualMachinesAssociated?: SubResourceReadOnly[];
   /** The capacity reservation group instance view which has the list of instance views for all the capacity reservations that belong to the capacity reservation group. */
   readonly instanceView?: CapacityReservationGroupInstanceView;
-  /** Specifies the settings to enable sharing across subscriptions for the capacity reservation group resource. The capacity reservation group resource can generally be shared across subscriptions belonging to a single Azure AAD tenant or across AAD tenants if there is a trust relationship established between the tenants.  Block capacity reservation does not support sharing across subscriptions. **Note:** Minimum api-version: 2023-09-01. Please refer to https://aka.ms/computereservationsharing for more details. */
+  /** Specifies the settings to enable sharing across subscriptions for the capacity reservation group resource. The capacity reservation group resource can be shared only across subscriptions belonging to the same Microsoft Entra ID tenant. Sharing across tenants is not supported. Block capacity reservation does not support sharing across subscriptions. **Note:** Minimum api-version: 2023-09-01. Please refer to https://aka.ms/computereservationsharing for more details. */
   sharingProfile?: ResourceSharingProfile;
   /** Indicates the type of capacity reservation. Allowed values are 'Block' for block capacity reservations that enable a VM to consume capacity only from this capacity block when it is associated using a capacity reservation group, 'Targeted' for reservations that enable a VM to consume capacity from an explicitly associated capacity reservation group and fall back to the publicly available capacity if the reservation is full, and 'Open' for reservations that a VM consumes when it is eligible from an implicitly associated capacity reservation group with the matching VM size and zone without associating that capacity reservation group and fall back to the publicly available capacity if the reservation is full. The reservation type is immutable and cannot be changed after the capacity reservation group is created. */
   reservationType?: ReservationType;
@@ -12362,7 +12420,7 @@ export interface CapacityReservationGroupProperties {
   readonly virtualMachinesAssociated?: SubResourceReadOnly[];
   /** The capacity reservation group instance view which has the list of instance views for all the capacity reservations that belong to the capacity reservation group. */
   readonly instanceView?: CapacityReservationGroupInstanceView;
-  /** Specifies the settings to enable sharing across subscriptions for the capacity reservation group resource. The capacity reservation group resource can generally be shared across subscriptions belonging to a single Azure AAD tenant or across AAD tenants if there is a trust relationship established between the tenants.  Block capacity reservation does not support sharing across subscriptions. **Note:** Minimum api-version: 2023-09-01. Please refer to https://aka.ms/computereservationsharing for more details. */
+  /** Specifies the settings to enable sharing across subscriptions for the capacity reservation group resource. The capacity reservation group resource can be shared only across subscriptions belonging to the same Microsoft Entra ID tenant. Sharing across tenants is not supported. Block capacity reservation does not support sharing across subscriptions. **Note:** Minimum api-version: 2023-09-01. Please refer to https://aka.ms/computereservationsharing for more details. */
   sharingProfile?: ResourceSharingProfile;
   /** Indicates the type of capacity reservation. Allowed values are 'Block' for block capacity reservations that enable a VM to consume capacity only from this capacity block when it is associated using a capacity reservation group, 'Targeted' for reservations that enable a VM to consume capacity from an explicitly associated capacity reservation group and fall back to the publicly available capacity if the reservation is full, and 'Open' for reservations that a VM consumes when it is eligible from an implicitly associated capacity reservation group with the matching VM size and zone without associating that capacity reservation group and fall back to the publicly available capacity if the reservation is full. The reservation type is immutable and cannot be changed after the capacity reservation group is created. */
   reservationType?: ReservationType;
@@ -12602,7 +12660,7 @@ export interface CapacityReservationGroupUpdate extends UpdateResource {
   readonly virtualMachinesAssociated?: SubResourceReadOnly[];
   /** The capacity reservation group instance view which has the list of instance views for all the capacity reservations that belong to the capacity reservation group. */
   readonly instanceView?: CapacityReservationGroupInstanceView;
-  /** Specifies the settings to enable sharing across subscriptions for the capacity reservation group resource. The capacity reservation group resource can generally be shared across subscriptions belonging to a single Azure AAD tenant or across AAD tenants if there is a trust relationship established between the tenants.  Block capacity reservation does not support sharing across subscriptions. **Note:** Minimum api-version: 2023-09-01. Please refer to https://aka.ms/computereservationsharing for more details. */
+  /** Specifies the settings to enable sharing across subscriptions for the capacity reservation group resource. The capacity reservation group resource can be shared only across subscriptions belonging to the same Microsoft Entra ID tenant. Sharing across tenants is not supported. Block capacity reservation does not support sharing across subscriptions. **Note:** Minimum api-version: 2023-09-01. Please refer to https://aka.ms/computereservationsharing for more details. */
   sharingProfile?: ResourceSharingProfile;
   /** Indicates the type of capacity reservation. Allowed values are 'Block' for block capacity reservations that enable a VM to consume capacity only from this capacity block when it is associated using a capacity reservation group, 'Targeted' for reservations that enable a VM to consume capacity from an explicitly associated capacity reservation group and fall back to the publicly available capacity if the reservation is full, and 'Open' for reservations that a VM consumes when it is eligible from an implicitly associated capacity reservation group with the matching VM size and zone without associating that capacity reservation group and fall back to the publicly available capacity if the reservation is full. The reservation type is immutable and cannot be changed after the capacity reservation group is created. */
   reservationType?: ReservationType;
@@ -13674,6 +13732,7 @@ export function rollingUpgradeRunningStatusDeserializer(item: any): RollingUpgra
 /** Code indicating the current status of the upgrade. */
 export type RollingUpgradeStatusCode =
   "RollingForward" | "RollingBack" | "Cancelled" | "Completed" | "Faulted";
+
 /** The last action performed on the rolling upgrade. */
 export type RollingUpgradeActionType = "Start" | "Cancel";
 
@@ -14810,6 +14869,7 @@ export enum KnownExpandTypesForGetVMScaleSets {
 
 /** Type of ExpandTypesForGetVMScaleSets */
 export type ExpandTypesForGetVMScaleSets = string;
+
 /** Type of InstanceViewTypes */
 export type InstanceViewTypes = "instanceView" | "userData" | "resiliencyView";
 
@@ -14989,6 +15049,7 @@ export function _virtualMachineScaleSetIPConfigurationPropertiesSerializer(
           item["publicIPAddressConfiguration"],
         ),
     privateIPAddressVersion: item["privateIPAddressVersion"],
+    privateIPAddressPrefixLength: item["privateIPAddressPrefixLength"],
     applicationGatewayBackendAddressPools: !item["applicationGatewayBackendAddressPools"]
       ? item["applicationGatewayBackendAddressPools"]
       : subResourceArraySerializer(item["applicationGatewayBackendAddressPools"]),
@@ -15014,6 +15075,7 @@ export function _virtualMachineScaleSetIPConfigurationPropertiesDeserializer(ite
           item["publicIPAddressConfiguration"],
         ),
     privateIPAddressVersion: item["privateIPAddressVersion"],
+    privateIPAddressPrefixLength: item["privateIPAddressPrefixLength"],
     applicationGatewayBackendAddressPools: !item["applicationGatewayBackendAddressPools"]
       ? item["applicationGatewayBackendAddressPools"]
       : subResourceArrayDeserializer(item["applicationGatewayBackendAddressPools"]),
@@ -15260,6 +15322,7 @@ export function _virtualMachineScaleSetUpdateIPConfigurationPropertiesSerializer
           item["publicIPAddressConfiguration"],
         ),
     privateIPAddressVersion: item["privateIPAddressVersion"],
+    privateIPAddressPrefixLength: item["privateIPAddressPrefixLength"],
     applicationGatewayBackendAddressPools: !item["applicationGatewayBackendAddressPools"]
       ? item["applicationGatewayBackendAddressPools"]
       : subResourceArraySerializer(item["applicationGatewayBackendAddressPools"]),
@@ -15549,6 +15612,7 @@ export function _virtualMachineNetworkInterfaceIPConfigurationPropertiesSerializ
       ? item["publicIPAddressConfiguration"]
       : virtualMachinePublicIPAddressConfigurationSerializer(item["publicIPAddressConfiguration"]),
     privateIPAddressVersion: item["privateIPAddressVersion"],
+    privateIPAddressPrefixLength: item["privateIPAddressPrefixLength"],
     applicationSecurityGroups: !item["applicationSecurityGroups"]
       ? item["applicationSecurityGroups"]
       : subResourceArraySerializer(item["applicationSecurityGroups"]),
@@ -15571,6 +15635,7 @@ export function _virtualMachineNetworkInterfaceIPConfigurationPropertiesDeserial
           item["publicIPAddressConfiguration"],
         ),
     privateIPAddressVersion: item["privateIPAddressVersion"],
+    privateIPAddressPrefixLength: item["privateIPAddressPrefixLength"],
     applicationSecurityGroups: !item["applicationSecurityGroups"]
       ? item["applicationSecurityGroups"]
       : subResourceArrayDeserializer(item["applicationSecurityGroups"]),
@@ -15640,6 +15705,9 @@ export function _virtualMachinePropertiesSerializer(item: VirtualMachine): any {
     hardwareProfile: !item["hardwareProfile"]
       ? item["hardwareProfile"]
       : hardwareProfileSerializer(item["hardwareProfile"]),
+    flexProfile: !item["flexProfile"]
+      ? item["flexProfile"]
+      : flexProfileSerializer(item["flexProfile"]),
     scheduledEventsPolicy: !item["scheduledEventsPolicy"]
       ? item["scheduledEventsPolicy"]
       : scheduledEventsPolicySerializer(item["scheduledEventsPolicy"]),
@@ -15702,6 +15770,9 @@ export function _virtualMachinePropertiesDeserializer(item: any) {
     hardwareProfile: !item["hardwareProfile"]
       ? item["hardwareProfile"]
       : hardwareProfileDeserializer(item["hardwareProfile"]),
+    flexProfile: !item["flexProfile"]
+      ? item["flexProfile"]
+      : flexProfileDeserializer(item["flexProfile"]),
     scheduledEventsPolicy: !item["scheduledEventsPolicy"]
       ? item["scheduledEventsPolicy"]
       : scheduledEventsPolicyDeserializer(item["scheduledEventsPolicy"]),
@@ -15821,6 +15892,9 @@ export function _virtualMachineUpdatePropertiesSerializer(item: VirtualMachineUp
     hardwareProfile: !item["hardwareProfile"]
       ? item["hardwareProfile"]
       : hardwareProfileSerializer(item["hardwareProfile"]),
+    flexProfile: !item["flexProfile"]
+      ? item["flexProfile"]
+      : flexProfileSerializer(item["flexProfile"]),
     scheduledEventsPolicy: !item["scheduledEventsPolicy"]
       ? item["scheduledEventsPolicy"]
       : scheduledEventsPolicySerializer(item["scheduledEventsPolicy"]),
@@ -15883,6 +15957,9 @@ export function _virtualMachineUpdatePropertiesDeserializer(item: any) {
     hardwareProfile: !item["hardwareProfile"]
       ? item["hardwareProfile"]
       : hardwareProfileDeserializer(item["hardwareProfile"]),
+    flexProfile: !item["flexProfile"]
+      ? item["flexProfile"]
+      : flexProfileDeserializer(item["flexProfile"]),
     scheduledEventsPolicy: !item["scheduledEventsPolicy"]
       ? item["scheduledEventsPolicy"]
       : scheduledEventsPolicyDeserializer(item["scheduledEventsPolicy"]),

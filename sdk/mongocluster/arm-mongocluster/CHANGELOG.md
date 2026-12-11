@@ -1,5 +1,30 @@
 # Release History
 
+## 1.4.0-beta.1 (2026-11-30)
+Compared with version 1.3.0
+
+### Features Added
+  - Added Interface ServiceManagedFailoverProperties
+  - Interface MongoClusterProperties has a new optional parameter serviceManagedFailover
+  - Interface MongoClusterUpdateProperties has a new optional parameter serviceManagedFailover
+  - Added Type Alias ServiceManagedFailoverMode
+  - Added Enum KnownServiceManagedFailoverMode
+  - Enum KnownVersions has a new value V20240301Preview
+  - Enum KnownVersions has a new value V20240601Preview
+  - Enum KnownVersions has a new value V20241001Preview
+  - Enum KnownVersions has a new value V20250401Preview
+  - Enum KnownVersions has a new value V20250701Preview
+  - Enum KnownVersions has a new value V20250801Preview
+  - Enum KnownVersions has a new value V20260201Preview
+  - Enum KnownVersions has a new value V20260615Preview
+  - Enum KnownVersions has a new value V20261015Preview
+
+## 1.3.0 (2026-11-17)
+
+### Features Added
+  - Enum KnownPromoteOption has a new value Planned
+  - Enum KnownVersions has a new value V20260901
+
 ## 1.3.0-beta.1 (2026-07-28)
 Compared with version 1.2.0
 

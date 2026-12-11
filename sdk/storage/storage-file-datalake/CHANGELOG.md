@@ -1,10 +1,38 @@
 # Release History
 
-## 12.32.0-beta.1 (Unreleased)
+## 12.32.0-beta.2 (Unreleased)
 
 ### Features Added
 
+- When `sessionOptions.mode` is `"enabled"`, file reads that validate content with CRC64 are now signed with a session token too, as in `@azure/storage-blob`. Before, they always used a bearer token.
+
 ### Breaking Changes
+
+### Bugs Fixed
+
+- Fixed errors of requests to the Blob endpoint having the message `Unexpected status code: <status>` instead of the error message the service returned, a regression in 12.32.0-beta.1. This covers the methods that call `@azure/storage-blob`, such as `DataLakeFileClient.read()` and `DataLakeFileSystemClient.create()`, and the methods that call the Blob endpoint directly: `DataLakeFileSystemClient.listDeletedPaths()`, `DataLakeFileSystemClient.undeletePath()` and `DataLakeFileClient.setExpiry()`. `details` of these errors includes the fields the service returns, such as `code`, `message` and `authenticationErrorDetail`. Errors of requests whose response has no body, such as `DataLakeFileClient.getProperties()`, still have the message `Unexpected status code: <status>`, because the service returns no error message for them. [#40864](https://github.com/Azure/azure-sdk-for-js/pull/40864)
+- If a file read that validates content with CRC64 gets data that does not match its checksum, the read fails with an error and is not resumed. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
+- Fixed `DataLakeFileClient.read`, `readToBuffer` and `readToFile` failing with `AbortError` when the connection drops while the body is read. They now resume from where they stopped, up to `maxRetryRequests` times (`maxRetryRequestsPerChunk` in `readToBuffer`, 5 by default), and fail with a "Data corruption failure" error once those retries are used up; only the caller's `abortSignal` cancels them. Reads with CRC64 content validation don't resume yet. [#32268](https://github.com/Azure/azure-sdk-for-js/issues/32268)
+- Fixed an uncaught exception when a read with CRC64 content validation is aborted and its body stream is destroyed. [#40863](https://github.com/Azure/azure-sdk-for-js/pull/40863)
+- If `chunkSize` is a fraction or is not numeric, or `maxConcurrency` is not numeric, `DataLakeFileClient.uploadStream` throws a `RangeError` before it creates the file. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
+- `DataLakeFileClient.uploadStream` throws an `AbortError` if `abortSignal` is triggered. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
+
+### Other Changes
+
+- Replaced the dependency on `@azure/core-http-compat` with the `@azure/storage-common/compatibility` subpath export. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+- A `Pipeline` created by this package, for example with `newPipeline()`, no longer includes the `@azure/core-client` serialization and deserialization policies. Passing it to clients from older Swagger-based (AutoRest-generated) versions of the storage packages is not supported. [PR #41009](https://github.com/Azure/azure-sdk-for-js/pull/41009)
+
+## 12.32.0-beta.1 (2026-11-11)
+
+### Features Added
+
+- Added `sessionOptions`, forwarding the session token authentication added in `@azure/storage-blob`. Disabled by default, Node.js only, and limited to blob-endpoint requests, so in Data Lake only file reads are affected.
+- Added opt-in data locality support to `readToBuffer`, using the routing added in `@azure/storage-blob`. Set `layoutAwareRouting` on `FileReadToBufferOptions` to `"enabled"` to read chunks from the endpoints that hold them; disabled by default and Node.js only.
+- As in `@azure/storage-blob`, Node.js clients that don't set `httpClient` now send the `Expect: 100-continue` header on requests with a body, such as appends, for one minute after the service responds with status 429, 500 or 503. Set the environment variable `AZURE_STORAGE_DISABLE_EXPECT_CONTINUE_HEADER` to `true` or `1` to turn it off.
+
+### Breaking Changes
+
+- `DataLakeFileClient.upload` and `uploadFile` now default `singleUploadThreshold` to 8MB instead of 100MB; set it to `100 * 1024 * 1024` to restore the previous behavior. Data between 8MB and 100MB is now appended in parallel chunks of `chunkSize` (8MB by default) instead of a single append, so more requests are sent and `onProgress` is called once per chunk. [#40286](https://github.com/Azure/azure-sdk-for-js/pull/40286)
 
 ### Bugs Fixed
 
@@ -13,6 +41,8 @@
 ### Other Changes
 
 - Migrated to TypeSpec-based code generation [PR #38232](https://github.com/Azure/azure-sdk-for-js/pull/38232)
+- Added a note to the create and delete methods of `DataLakeFileSystemClient` about what happens after a file system is deleted: a file system with the same name can't be created for at least 30 seconds. [PR #40118](https://github.com/Azure/azure-sdk-for-js/pull/40118)
+- Updated minimum version of `@azure/core-rest-pipeline` to `^1.25.1`, whose default HTTP client for Node.js waits for the service to accept a request with the `Expect: 100-continue` header before it sends the body. [PR #40289](https://github.com/Azure/azure-sdk-for-js/pull/40289)
 
 ## 12.31.0 (2026-06-24)
 

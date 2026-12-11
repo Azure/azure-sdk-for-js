@@ -8,7 +8,7 @@ Key links:
 
 - [Source code](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/appnetwork/arm-appnetwork)
 - [Package (NPM)](https://www.npmjs.com/package/@azure/arm-appnetwork)
-- [API reference documentation](https://learn.microsoft.com/javascript/api/@azure/arm-appnetwork?view=azure-node-preview)
+- [API reference documentation](https://learn.microsoft.com/javascript/api/@azure/arm-appnetwork)
 - [Samples](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/appnetwork/arm-appnetwork/samples)
 
 ## Getting started

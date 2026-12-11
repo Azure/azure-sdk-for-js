@@ -4,17 +4,17 @@ description: "Azure ARM/management SDK review rules covering TypeSpec generation
 ---
 # Management SDK Review — ARM Package Patterns
 
-**Scope:** Public API + tool validation for `@azure/arm-*` packages. Review `src/`, `review/*.api.md`, README, CHANGELOG, samples, `snippets.spec.ts`. Skip implementation internals, private methods. Only flag issues introduced by this PR.
+**Scope:** Public API + tool validation for `@azure/arm-*` packages. Review `src/`, `review/*.api.md`, CHANGELOG, samples, `snippets.spec.ts`. Skip `README.md`, and skip style/refactoring comments on generated internals (only flag genuine runtime bugs in generated code). Only flag issues introduced by this PR.
 
-ARM packages are auto-generated from TypeSpec or Swagger. Review focuses on public API surface and rule-based validations.
+ARM packages are auto-generated from TypeSpec or Swagger. These rules take precedence over general SDK reviewer instructions (`documentation.instructions.md`, `testing.instructions.md`, `dependencies.instructions.md`, `sdk-source.instructions.md`) for `sdk/*/arm-*/**`. Focus only on high-impact issues that pose real risks to the SDK (genuine runtime bugs in generated code that need a JS emitter fix, public API design/breaking-change regressions, or version/export mismatches); do not report routine template, scaffolding, or hand-written SDK convention differences.
 
 ## Version Consistency (Tool Validation)
 Package version must align across:
 - `package.json` — source of truth
-- `src/api/*Context.ts` (e.g., `managedOpsContext.ts`) — discover the appropriate `*Context.ts` file first
+- `src/api/*Context.ts` (e.g., `managedOpsContext.ts`) — when hardcoded (ignore dynamic `pkgJson.version` imports)
 - `CHANGELOG.md` top heading
 
-Cross-check code references in README, `snippets.spec.ts`, and public API. Inconsistent versions → critical tool issue.
+Cross-check code references in `snippets.spec.ts` and public API. Inconsistent versions → critical tool issue.
 
 **Version rules:**
 - First package version must be preview (regardless of API versions)
@@ -33,14 +33,16 @@ Breaking changes are acceptable in mgmt SDKs with proper CHANGELOG documentation
 
 **Changelog alignment:** Public API changes in `review/*.api.md` must be documented:
 - New exports → Features Added
-- Removed/renamed exports → Breaking Changes with migration guidance
+- Removed/renamed exports → Breaking Changes (do NOT require hand-written migration guidance prose in auto-generated changelogs)
+- Do NOT flag missing PR or issue links on `CHANGELOG.md` bullets — auto-generated ARM changelogs do not include them
+- Do NOT flag `CHANGELOG.md` omitting auto-generated `RestError` or `isRestError` re-exports
 
 | Case | Action |
 |------|--------|
 | Client name changed | ❌ Not allowed. Use `@clientName` decorator in TypeSpec spec repo |
 | Stable versions removed from `KnownVersions` | ❌ Not allowed (preview versions may be removed) |
 | `subscriptionId` or similar constructor params removed | ⚠️ Flag, discuss migration path on spec side |
-| Last major release <6 months ago | ⚠️ Flag frequent breakage, discuss justification |
+| New stable (GA) release increases the major version <6 months after the previous stable major release | ⚠️ Flag frequent stable breakage, discuss justification. Compare stable (GA) releases only; do NOT flag preview/beta targets (e.g., `8.0.0` to `9.0.0-beta.1`), regardless of the major-version increase |
 | Method parameters re-ordered | ❌ Restore original order. Use `@override` decorator in TypeSpec |
 
 ## Naming Validation (Spec Issues)
@@ -64,12 +66,18 @@ Flag patterns indicating spec problems:
 ## Samples & Tests
 - Samples are auto-generated — only comment on syntax issues found while checking `src/` references
 - Do NOT comment on placeholder values in samples (e.g., `subscriptionId`, `resourceGroupName`) — these are intentionally non-real values
-- Do NOT comment on style, formatting, documentation, or whitespace
-- Do NOT comment on implementation internals (private methods, internal helpers)
+- Do NOT flag scaffolded placeholder tests in `test/public/sampleTest.spec.ts` (e.g., `1 === 1`, `assert.equal(1, 1)`, `assert(true)`) or missing behavioral test coverage for newly generated packages or operations
+- DO still flag PRs that delete existing test suites or introduce unexplained skipped tests
+- Do NOT comment on style, formatting, documentation, whitespace, or refactoring of generated internals (only flag genuine runtime bugs in generated code)
 
-## Generated Infrastructure Files
+## Generated Infrastructure & Template Exclusions (Do NOT Flag)
 - Do NOT comment on `eslint.config.mjs`, `warp.config.yml`, `tsconfig.json`, or `vitest.config.ts` patterns — these are set by the generation tool and intentionally differ from hand-written packages
 - Config deviations from other packages are expected when generation tooling evolves
+- Skip reviewing `README.md` entirely (overrides `documentation.instructions.md` for ARM packages)
+- Do NOT flag missing operation snippets in `test/snippets.spec.ts` — ARM packages rely on auto-generated `samples-dev/`
+- Do NOT flag `package.json` `files` allowlists omitting `CHANGELOG.md`
+- Do NOT flag an unused `@azure/core-util` runtime dependency in generated `package.json`
+- Do NOT flag default token scope in `src/api/*Context.ts` targeting `https://management.azure.com/.default` when `cloudSetting` selects `AZURE_CHINA_CLOUD` or `AZURE_US_GOVERNMENT`
 
 ## Comment Deduplication
 - If an issue repeats across multiple files (e.g., same placeholder format in every sample), comment ONCE on the first file and note the total count of affected files
@@ -78,4 +86,3 @@ Flag patterns indicating spec problems:
 ## Issue Types
 **🔴 Tool Issue:** Generation bug → fix + report to [typespec-azure](https://github.com/Azure/typespec-azure/issues)
 **🔴 Design Issue:** API problem → `@clientName`/`@override` in spec repo
-**🔵 Suggestion:** Optional improvement

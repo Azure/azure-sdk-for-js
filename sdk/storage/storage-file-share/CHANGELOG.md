@@ -1,6 +1,6 @@
 # Release History
 
-## 12.34.0-beta.1 (Unreleased)
+## 12.34.0-beta.2 (Unreleased)
 
 ### Features Added
 
@@ -8,9 +8,33 @@
 
 ### Bugs Fixed
 
-- Restored the core v1 user agent string prefix, `azsdk-js-storagefile`. [#38265](https://github.com/Azure/azure-sdk-for-js/issues/38265)
+- Fixed errors of failed requests having the message `Unexpected status code: <status>` instead of the error message the service returned, a regression in 12.33.0-beta.1 that also shipped in 12.33.0. `details` again includes `authenticationErrorDetail` and the other fields the service returns, such as `HeaderName`, and errors of file downloads again include `details.code` and `details.message`. Errors of requests whose response has no body, such as `ShareFileClient.getProperties()`, still have the message `Unexpected status code: <status>`, because the service returns no error message for them. [#40864](https://github.com/Azure/azure-sdk-for-js/pull/40864)
+- If a download that validates content with CRC64 gets data that does not match its checksum, the download fails with an error and is not resumed. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
+- Fixed file downloads failing with `AbortError` when the connection drops while the body is read. They now resume from where they stopped, up to `maxRetryRequests` times (`maxRetryRequestsPerRange` in `downloadToBuffer`, 5 by default), and fail with a "Data corruption failure" error once those retries are used up; only the caller's `abortSignal` cancels them. Resumed requests also send the lease ID from `leaseAccessConditions`. Downloads with CRC64 content validation don't resume yet. [#33515](https://github.com/Azure/azure-sdk-for-js/issues/33515)
+- Fixed an uncaught exception when a download with CRC64 content validation is aborted and its body stream is destroyed. [#40863](https://github.com/Azure/azure-sdk-for-js/pull/40863)
+- If `bufferSize` or `maxBuffers` is not a number in the correct range, `ShareFileClient.uploadStream` throws a `RangeError` before it creates the file. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
+- `ShareFileClient.uploadStream` throws an `AbortError` if `abortSignal` is triggered, and does not start more range uploads. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
 
 ### Other Changes
+
+- Replaced the dependency on `@azure/core-http-compat` with the `@azure/storage-common/compatibility` subpath export. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+- A `Pipeline` created by this package, for example with `newPipeline()`, no longer includes the `@azure/core-client` serialization and deserialization policies. Passing it to clients from older Swagger-based (AutoRest-generated) versions of the storage packages is not supported. [PR #41009](https://github.com/Azure/azure-sdk-for-js/pull/41009)
+
+## 12.34.0-beta.1 (2026-11-11)
+
+### Features Added
+
+- Added support for service version 2027-03-07.
+- Added `enableChangeFeed` and `changeFeedRetentionInDays` to `ShareCreateOptions` and `ShareSetPropertiesOptions`, and `enableChangeFeed`, `changeFeedRetentionInDays` and `changeFeedBlobContainerName` to the response of `ShareClient.getProperties()`, to configure and check change feed on a share.
+- Added `creationTime` to the response of `ShareClient.getProperties()` and to the share properties returned by `ShareServiceClient.listShares()`.
+- Added `ShareClient.getShareFileClient()` and `ShareClient.getShareDirectoryClient()`, which create clients that address a file or directory by its file ID (SMB file shares only). The `ShareFileClient` and `ShareDirectoryClient` constructors also accept a URL with a `fileid` query parameter. A client that addresses its resource by file ID supports only `getProperties()` and, for files, `getFileLinks()` and `withShareSnapshot()`; its other methods throw an error.
+- Added `fileId` to `ShareFileClient` and `ShareDirectoryClient`: the file ID the client addresses its resource by, or `undefined` when the client addresses it by path.
+- Added `ShareFileClient.getFileLinks()`, which returns the hard links of a file along with the file's properties. It's supported only on a client that addresses the file by its file ID.
+- Added `fileName` to the responses of `ShareFileClient.getProperties()` and `ShareDirectoryClient.getProperties()`. It is returned only when the client addresses the resource by file ID.
+
+### Bugs Fixed
+
+- Restored the core v1 user agent string prefix, `azsdk-js-storagefile`. [#38265](https://github.com/Azure/azure-sdk-for-js/issues/38265)
 
 ## 12.33.0 (2026-09-24)
 

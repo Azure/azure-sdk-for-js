@@ -7,20 +7,23 @@ For the complete API surface, see the corresponding -node.api.md file.
 ===================================================================
 --- NodeJS
 +++ react-native
-@@ -7,19 +7,19 @@
- import type { CompatResponse } from '@azure/core-http-compat';
+@@ -8,12 +8,11 @@
+ import type { FullOperationResponse } from '@azure/core-client';
  import type { HttpClient } from '@azure/core-rest-pipeline';
- import type { HttpPipelineLogLevel } from '@azure/core-http-compat';
+ import type { HttpMethods } from '@azure/core-rest-pipeline';
  import type { NodeBuffer } from '@azure/core-rest-pipeline';
 +import type { NodeReadableStream } from '@azure/core-rest-pipeline';
  import type { PipelinePolicy } from '@azure/core-rest-pipeline';
+-import type { PipelineRequest } from '@azure/core-rest-pipeline';
+ import type { ProxySettings } from '@azure/core-rest-pipeline';
 -import { Readable } from 'node:stream';
  import type { RequestBodyType } from '@azure/core-rest-pipeline';
- import type { RequestPolicy } from '@azure/core-http-compat';
- import type { RequestPolicyFactory } from '@azure/core-http-compat';
- import type { RequestPolicyOptionsLike } from '@azure/core-http-compat';
  import type { RestError } from '@azure/core-rest-pipeline';
- import type { WebResourceLike } from '@azure/core-http-compat';
+ 
+ // @public
+@@ -25,9 +24,9 @@
+     sockets: unknown;
+ }
  
  // @public
 -export function allocBuffer(size: number): NodeBuffer;
@@ -29,7 +32,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export class AnonymousCredential extends Credential {
      create(nextPolicy: RequestPolicy, options: RequestPolicyOptionsLike): AnonymousCredentialPolicy;
-@@ -42,13 +42,14 @@
+@@ -50,22 +49,20 @@
      shouldLog(logLevel: HttpPipelineLogLevel): boolean;
  }
  
@@ -43,11 +46,20 @@ For the complete API surface, see the corresponding -node.api.md file.
 -    constructor(readable: NodeJS.ReadableStream, bufferSize: number, maxBuffers: number, outgoingHandler: OutgoingHandler, concurrency: number, encoding?: BufferEncoding);
 +    constructor(_readable: NodeReadableStream, _bufferSize: number, _maxBuffers: number, _outgoingHandler: OutgoingHandler, _concurrency: number, _encoding?: string);
 +    // (undocumented)
-     do(): Promise<void>;
+     do(options?: {
+         abortSignal?: AbortSignalLike;
+     }): Promise<void>;
  }
  
  // @public
-@@ -68,28 +69,29 @@
+-export function buildStorageSharedKeyStringToSign(request: PipelineRequest, accountName: string): string;
+-
+-// @public
+ export interface CompatResponse extends Omit<FullOperationResponse, "request" | "headers"> {
+     headers: HttpHeadersLike;
+     request: WebResourceLike;
+ }
+@@ -87,9 +84,9 @@
  // @public
  export type CredentialPolicyCreator = (nextPolicy: RequestPolicy, options: RequestPolicyOptionsLike) => CredentialPolicy;
  
@@ -57,6 +69,10 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  // @public (undocumented)
  export function getCachedDefaultHttpClient(): HttpClient;
+ 
+@@ -127,27 +124,28 @@
+     WARNING = 2
+ }
  
  // @public
 -export function isBuffer(value: unknown): value is NodeBuffer;
@@ -78,15 +94,20 @@ For the complete API surface, see the corresponding -node.api.md file.
 +// @public (undocumented)
 +export type OutgoingHandler = (body: () => NodeReadableStream, length: number, offset?: number) => Promise<unknown>;
  
+ // @public
+ export type RawHttpHeaders = {
+     [headerName: string]: string;
+ };
+ 
 -export { Readable }
 +// @public (undocumented)
 +export type Readable = never;
  
  // @public
- export class StorageBrowserPolicy extends BaseRequestPolicy {
-     constructor(nextPolicy: RequestPolicy, options: RequestPolicyOptionsLike);
-@@ -180,42 +182,35 @@
- }
+ export interface RequestPolicy {
+     // (undocumented)
+@@ -264,42 +262,35 @@
+ export const storageServiceErrorPolicyName = "storageServiceErrorPolicy";
  
  // @public
  export class StorageSharedKeyCredential extends Credential {
@@ -139,7 +160,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  }
  
  // @public
-@@ -224,13 +219,8 @@
+@@ -308,13 +299,8 @@
      encodedContentLength: number;
  }>;
  
@@ -149,11 +170,11 @@ For the complete API surface, see the corresponding -node.api.md file.
 -}
 -
 -// @public
- export interface UserDelegationKey {
-     signedDelegatedUserTenantId?: string;
-     signedExpiresOn: Date;
-     signedObjectId: string;
-@@ -243,10 +233,13 @@
+ export type TransferProgressEvent = {
+     loadedBytes: number;
+ };
+ 
+@@ -332,10 +318,13 @@
  
  // @public
  export class UserDelegationKeyCredential {
@@ -167,6 +188,6 @@ For the complete API surface, see the corresponding -node.api.md file.
      readonly userDelegationKey: UserDelegationKey;
  }
  
- // (No @packageDocumentation comment for this package)
+ // @public
 
 ```

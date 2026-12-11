@@ -118,12 +118,6 @@ extends:
         - /pnpm-*.yaml
         - /tsconfig*.json
         - /common/tools/warp/
-      - name: azure-core-http-compat
-        safeName: azurecorehttpcompat
-        triggeringPaths:
-        - /pnpm-*.yaml
-        - /tsconfig*.json
-        - /common/tools/warp/
       - name: azure-core-sse
         safeName: azurecoresse
         triggeringPaths:
