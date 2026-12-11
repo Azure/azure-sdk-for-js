@@ -7,7 +7,7 @@ For the complete API surface, see the corresponding -node.api.md file.
 ===================================================================
 --- NodeJS
 +++ browser
-@@ -1057,9 +1057,9 @@
+@@ -1576,9 +1576,9 @@
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
      keyVaultKeyUri?: string;
@@ -18,7 +18,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
      perPartitionAutomaticFailoverEnabled?: boolean;
-@@ -1098,9 +1098,9 @@
+@@ -1623,9 +1623,9 @@
      ipRules?: IpAddressOrRange[];
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
@@ -29,7 +29,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
      perPartitionAutomaticFailoverEnabled?: boolean;
-@@ -1143,20 +1143,20 @@
+@@ -1675,23 +1675,23 @@
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
      keyVaultKeyUri?: string;
@@ -46,6 +46,9 @@ For the complete API surface, see the corresponding -node.api.md file.
 -    readonly readLocations?: Location[];
 +    readonly readLocations?: Location_2[];
      restoreParameters?: RestoreParameters;
+     softDeleteConfiguration?: SoftDeleteConfiguration;
+     throughputPoolDedicatedRUs?: number;
+     throughputPoolMaxConsumableRUs?: number;
      virtualNetworkRules?: VirtualNetworkRule[];
 -    readonly writeLocations?: Location[];
 +    readonly writeLocations?: Location_2[];
@@ -53,7 +56,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  // @public
  export interface DatabaseAccountGetResults extends ProxyResource {
-@@ -1195,21 +1195,21 @@
+@@ -1736,24 +1736,24 @@
      keyVaultKeyUri?: string;
      readonly keyVaultKeyUriVersion?: string;
      kind?: DatabaseAccountKind;
@@ -70,7 +73,10 @@ For the complete API surface, see the corresponding -node.api.md file.
 -    readonly readLocations?: Location[];
 +    readonly readLocations?: Location_2[];
      restoreParameters?: RestoreParameters;
+     softDeleteConfiguration?: SoftDeleteConfiguration;
      tags?: Record<string, string>;
+     throughputPoolDedicatedRUs?: number;
+     throughputPoolMaxConsumableRUs?: number;
      virtualNetworkRules?: VirtualNetworkRule[];
 -    readonly writeLocations?: Location[];
 +    readonly writeLocations?: Location_2[];
@@ -78,7 +84,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  // @public
  export interface DatabaseAccountKeysMetadata {
-@@ -1418,9 +1418,9 @@
+@@ -1968,9 +1968,9 @@
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
      keyVaultKeyUri?: string;
@@ -89,7 +95,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
      perPartitionAutomaticFailoverEnabled?: boolean;
-@@ -1457,9 +1457,9 @@
+@@ -2013,9 +2013,9 @@
      ipRules?: IpAddressOrRange[];
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
@@ -100,8 +106,8 @@ For the complete API surface, see the corresponding -node.api.md file.
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
      perPartitionAutomaticFailoverEnabled?: boolean;
-@@ -2593,16 +2593,17 @@
-     V20260715 = "2026-07-15"
+@@ -3719,16 +3719,17 @@
+     V20260901Preview = "2026-09-01-preview"
  }
  
  // @public
@@ -119,5 +125,20 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export interface LocationGetResult extends ProxyResource {
      properties?: LocationProperties;
+@@ -5554,11 +5555,11 @@
+ }
+ 
+ // @public
+ export interface SoftDeletedDatabaseAccountResource {
+-    locations?: Location[];
+-    readLocations?: Location[];
+-    writeLocations?: Location[];
++    locations?: Location_2[];
++    readLocations?: Location_2[];
++    writeLocations?: Location_2[];
+ }
+ 
+ // @public
+ export interface SoftDeletedDatabaseAccountsGetOptionalParams extends OperationOptions {
 
 ```
