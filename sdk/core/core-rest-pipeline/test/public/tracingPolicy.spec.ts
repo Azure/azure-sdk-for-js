@@ -168,6 +168,7 @@ describe("tracingPolicy", function () {
   });
 
   it("will create a span with the correct data", async () => {
+    vi.mocked(getUserAgentValue).mockResolvedValue("test-user-agent");
     const policy = tracingPolicy();
     const { request, next } = createTestRequest();
     await policy.sendRequest(request, next);
@@ -180,9 +181,14 @@ describe("tracingPolicy", function () {
     assert.isTrue(mockSpan.endCalled, "expected span to be ended");
     assert.equal(mockSpan.name, "HTTP POST");
     assert.equal(mockSpan.getAttribute("http.method"), "POST");
+    assert.equal(mockSpan.getAttribute("http.request.method"), "POST");
     assert.equal(mockSpan.getAttribute("http.url"), request.url);
+    assert.equal(mockSpan.getAttribute("url.full"), request.url);
+    assert.equal(mockSpan.getAttribute("http.user_agent"), "test-user-agent");
+    assert.equal(mockSpan.getAttribute("user_agent.original"), "test-user-agent");
     assert.equal(mockSpan.getAttribute("requestId"), request.requestId);
     assert.equal(mockSpan.getAttribute("http.status_code"), 200); // createTestRequest's response will return 200 OK
+    assert.equal(mockSpan.getAttribute("http.response.status_code"), 200);
   });
 
   it("will sanitize URLs", async () => {
@@ -208,6 +214,7 @@ describe("tracingPolicy", function () {
 
     const httpUrlAttr = createdSpan.getAttribute("http.url");
     assert.isString(httpUrlAttr, "expected http.url attribute to be a string");
+    assert.equal(createdSpan.getAttribute("url.full"), httpUrlAttr);
     const spanUrlValue = new URL(httpUrlAttr as string);
     assert.equal(spanUrlValue.searchParams.get("redactedParam"), "REDACTED");
     assert.equal(spanUrlValue.searchParams.get("allowedQueryParam"), "allowedValue");
@@ -247,6 +254,7 @@ describe("tracingPolicy", function () {
     }
     assert.isTrue(mockSpan.endCalled, "end was expected to be called!");
     assert.equal(mockSpan.getAttribute("http.status_code"), 400);
+    assert.equal(mockSpan.getAttribute("http.response.status_code"), 400);
   });
 
   it("will create a span even if tracingContext is missing", async () => {
@@ -467,6 +475,7 @@ describe("tracingPolicy", function () {
       assert.equal(span?.status?.status, "error");
       assert.isTrue(span?.endCalled);
       assert.isUndefined(span?.getAttribute("http.status_code"));
+      assert.isUndefined(span?.getAttribute("http.response.status_code"));
     });
 
     it("handles non-Error thrown values in tryProcessError", async () => {
@@ -511,6 +520,7 @@ describe("tracingPolicy", function () {
       // userAgent is "" — the initial spanAttributes object sets http.user_agent to "",
       // and the if(userAgent) guard skips the redundant overwrite
       assert.equal(span?.getAttribute("http.user_agent"), "");
+      assert.equal(span?.getAttribute("user_agent.original"), "");
     });
   });
 });
