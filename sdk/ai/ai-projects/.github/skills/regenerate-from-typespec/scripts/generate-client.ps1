@@ -28,6 +28,11 @@
 #   clone other repositories, so there `tsp-client sync` copies the staged TypeSpec sources
 #   (--local-spec-repo) instead of cloning Azure/azure-rest-api-specs. The script first checks that
 #   the staged commit and directory match tsp-location.yaml.
+#
+#   `tsp-client sync` copies only the additionalDirectories that tsp-location.yaml lists, while the SDK
+#   pipelines' `tsp-client init` reads them from the target tspconfig.yaml. After syncing, the script adds
+#   any directory that the target tspconfig.yaml declares and tsp-location.yaml does not list, then syncs
+#   again, so the target spec's imports resolve and tsp-location.saved.yaml keeps the new directories.
 
 [CmdletBinding()]
 param(
@@ -37,10 +42,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'spec-directories.ps1')
 
 if (-not (Test-Path 'tsp-location.yaml')) {
   throw 'Expected tsp-location.yaml in the current directory. Run update-tsp-commit.ps1 first, from sdk/ai/ai-projects/.'
 }
+$pinnedLocation = Read-TspLocation (Get-Content 'tsp-location.yaml' -Raw)
+$specDirectory = $pinnedLocation.directory
 
 # Recorded before any step can touch the tree: recovery rewrites src/, so it needs a clean start.
 $sourceWasClean = [string]::IsNullOrWhiteSpace((git status --porcelain -- src | Out-String))
@@ -69,9 +77,7 @@ if ($SpecInput) {
     throw "No staged TypeSpec input at $stagedInputPath. The repository's Copilot setup steps stage it with stage-spec-input.ps1; do not clone the spec repository instead."
   }
   $staged = Get-Content $stagedInputPath -Raw | ConvertFrom-Json
-  $tspLocation = Get-Content 'tsp-location.yaml' -Raw
-  $pinnedCommit = [regex]::Match($tspLocation, '(?m)^commit:\s*(\S+)').Groups[1].Value
-  $specDirectory = [regex]::Match($tspLocation, '(?m)^directory:\s*(\S+)').Groups[1].Value
+  $pinnedCommit = $pinnedLocation.commit
   if ($staged.commit -cne $pinnedCommit -or $staged.directory -cne $specDirectory) {
     throw "The staged TypeSpec input is $($staged.directory) at $($staged.commit), but tsp-location.yaml pins $specDirectory at $pinnedCommit."
   }
@@ -81,10 +87,37 @@ if ($SpecInput) {
   }
 }
 
-if ($localSpecProject) {
-  Invoke-Checked 'tsp-client sync' { npm --prefix $tspClientPrefix exec -- tsp-client sync -d --local-spec-repo $localSpecProject }
-} else {
-  Invoke-Checked 'tsp-client sync' { npm --prefix $tspClientPrefix exec -- tsp-client sync -d }
+function Sync-TypeSpec {
+  if ($localSpecProject) {
+    Invoke-Checked 'tsp-client sync' { npm --prefix $tspClientPrefix exec -- tsp-client sync -d --local-spec-repo $localSpecProject }
+  } else {
+    Invoke-Checked 'tsp-client sync' { npm --prefix $tspClientPrefix exec -- tsp-client sync -d }
+  }
+}
+
+Sync-TypeSpec
+
+# The target spec can import a directory that tsp-location.yaml does not list yet. Add the directories
+# that the synced tspconfig.yaml declares, then sync again so the emitter can resolve those imports.
+if ($specDirectory) {
+  $syncedConfig = Join-Path (Join-Path 'TempTypeSpecFiles' (Split-Path $specDirectory -Leaf)) 'tspconfig.yaml'
+  if (Test-Path -LiteralPath $syncedConfig) {
+    $declared = @(Get-TspConfigAdditionalDirectories (Get-Content -LiteralPath $syncedConfig -Raw))
+    Assert-SpecPath $declared 'the target tspconfig.yaml'
+    $listed = @((Read-TspLocation (Get-Content 'tsp-location.yaml' -Raw)).additionalDirectories)
+    $missing = @($declared | Where-Object { $listed -cnotcontains $_ } | Select-Object -Unique)
+    if ($missing.Count) {
+      if ($localSpecProject) {
+        $unstaged = @($missing | Where-Object { -not (Test-Path -LiteralPath (Join-Path (Join-Path $SpecInput 'spec') $_)) })
+        if ($unstaged.Count) {
+          throw "The staged TypeSpec input lacks $($unstaged -join ', '), which the target tspconfig.yaml declares. Restage the commit with a stage-spec-input.ps1 that stages the directories the target tspconfig.yaml declares."
+        }
+      }
+      Add-TspLocationAdditionalDirectories -Path 'tsp-location.yaml' -Directories $missing | Out-Null
+      Write-Host "Added to tsp-location.yaml the additionalDirectories that the target tspconfig.yaml declares: $($missing -join ', ')"
+      Sync-TypeSpec
+    }
+  }
 }
 
 $lockPath = Join-Path 'TempTypeSpecFiles' 'package-lock.json'

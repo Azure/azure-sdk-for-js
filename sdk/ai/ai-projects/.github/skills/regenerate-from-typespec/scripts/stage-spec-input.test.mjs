@@ -1,6 +1,8 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+// The error-message assertions strip whitespace, which joins words. cspell:ignore yamlpins yamldeclares
+
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -14,6 +16,7 @@ const generateScript = fileURLToPath(new URL("./generate-client.ps1", import.met
 const project = "specification/ai-foundry/data-plane/Foundry/src/sdk-python-js-azure-ai-projects";
 const agents = "specification/ai-foundry/data-plane/Foundry/src/agents";
 const patterns = "specification/ai-foundry/data-plane/Foundry/src/common/servicepatterns.tsp";
+const modelRouter = "specification/ai-foundry/data-plane/Foundry/src/model-router";
 
 function git(cwd, ...args) {
   return execFileSync(
@@ -35,8 +38,15 @@ function tspLocation(commit) {
   return `directory: ${project}\ncommit: ${commit}\nrepo: Azure/azure-rest-api-specs\nadditionalDirectories:\n  - ${agents}\n  - ${patterns}\n`;
 }
 
-// A local stand-in for Azure/azure-rest-api-specs with a base and a target commit.
-function setup(t) {
+// The tsp-client options block of a tspconfig.yaml, which `tsp-client init` copies into tsp-location.yaml.
+function tspConfig(directories) {
+  const list = directories.map((directory) => `      - ${directory}\n`).join("");
+  return `options:\n  "@azure-tools/typespec-ts":\n    flavor: azure\n  "@azure-tools/typespec-client-generator-cli":\n    additionalDirectories:\n${list}imports:\n  - "@azure-tools/typespec-azure-core"\n`;
+}
+
+// A local stand-in for Azure/azure-rest-api-specs with a base and a target commit. With
+// `addModelRouter`, the target commit adds a directory that only its tspconfig.yaml declares.
+function setup(t, { addModelRouter = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), "ai-projects-stage-spec-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const specs = join(root, "specs");
@@ -52,7 +62,12 @@ function setup(t) {
   git(specs, "commit", "--quiet", "-m", "Base spec");
   const base = git(specs, "rev-parse", "HEAD");
   write(specs, `${agents}/main.tsp`, "// v2\n");
-  git(specs, "commit", "--quiet", "-am", "Add agents v2", "-m", "Explains the agents change.");
+  if (addModelRouter) {
+    write(specs, `${modelRouter}/routes.tsp`, "// model router\n");
+    write(specs, `${project}/tspconfig.yaml`, tspConfig([agents, modelRouter]));
+  }
+  git(specs, "add", ".");
+  git(specs, "commit", "--quiet", "-m", "Add agents v2", "-m", "Explains the agents change.");
   const target = git(specs, "rev-parse", "HEAD");
   const sdk = join(root, "sdk-repo");
   write(sdk, "sdk/ai/ai-projects/tsp-location.saved.yaml", tspLocation(base));
@@ -162,6 +177,19 @@ test("reports a TypeSpec directory missing at the commit in error.txt", (t) => {
   assert.ok(!existsSync(join(ctx.output, "input.json")));
 });
 
+test("stages directories that only the target tspconfig.yaml declares", (t) => {
+  const ctx = setup(t, { addModelRouter: true });
+  const result = stage(ctx, regenerationStub(ctx, ctx.target));
+
+  assert.equal(result.status, 0, result.stderr);
+  const input = JSON.parse(readFileSync(join(ctx.output, "input.json"), "utf8"));
+  assert.deepEqual(input.additionalDirectories, [agents, patterns, modelRouter]);
+  assert.equal(
+    readFileSync(join(ctx.output, "spec", modelRouter, "routes.tsp"), "utf8"),
+    "// model router\n",
+  );
+});
+
 // Runs generate-client.ps1 -SpecInput in a scratch package with npm, npx, and node stubbed.
 function generate(ctx, pinnedCommit) {
   const pkg = join(ctx.root, "work", "sdk", "ai", "ai-projects");
@@ -182,7 +210,15 @@ function global:Invoke-Stub([string]$Command) {
   Add-Content -LiteralPath $env:STUB_LOG -Value $Command
   $global:LASTEXITCODE = 0
 }
-function global:npm { Invoke-Stub "npm $args" }
+function global:npm {
+  Invoke-Stub "npm $args"
+  # Like tsp-client sync, copy the staged project, which holds the target tspconfig.yaml.
+  if ("$args" -match 'tsp-client sync') {
+    $project = Join-Path 'TempTypeSpecFiles' (Split-Path $env:SPEC_PROJECT -Leaf)
+    New-Item -ItemType Directory -Force $project | Out-Null
+    Copy-Item -LiteralPath (Join-Path $env:STAGE_OUTPUT "spec/$env:SPEC_PROJECT/tspconfig.yaml") -Destination $project
+  }
+}
 function global:npx { Invoke-Stub "npx $args" }
 function global:node { Invoke-Stub "node $args" }
 & $env:GENERATE_SCRIPT -SpecInput $env:STAGE_OUTPUT
@@ -196,10 +232,16 @@ function global:node { Invoke-Stub "node $args" }
       STUB_LOG: log,
       GENERATE_SCRIPT: generateScript,
       STAGE_OUTPUT: ctx.output,
+      SPEC_PROJECT: project,
     },
   });
   const calls = existsSync(log) ? readFileSync(log, "utf8").trim().split(/\r?\n/) : [];
-  return { ...result, sync: calls.find((call) => call.includes("tsp-client sync")) };
+  return {
+    ...result,
+    calls,
+    sync: calls.find((call) => call.includes("tsp-client sync")),
+    location: readFileSync(join(pkg, "tsp-location.yaml"), "utf8"),
+  };
 }
 
 test("generate-client syncs from the staged input instead of cloning", (t) => {
@@ -222,4 +264,31 @@ test("generate-client rejects staged input for a different commit", (t) => {
   const message = (result.stderr + result.stdout).replace(/\x1b\[[0-9;]*m|[\s|]/g, "");
   assert.ok(message.includes(`at${ctx.target},buttsp-location.yamlpins${project}at${ctx.base}`));
   assert.equal(result.sync, undefined);
+});
+
+test("generate-client adds directories that the target tspconfig.yaml declares, then syncs again", (t) => {
+  const ctx = setup(t, { addModelRouter: true });
+  assert.equal(stage(ctx, regenerationStub(ctx, ctx.target)).status, 0);
+  const result = generate(ctx, ctx.target);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.location.endsWith(`  - ${patterns}\n  - ${modelRouter}\n`), result.location);
+  const tspClient = result.calls
+    .map((call) => call.match(/tsp-client (sync|generate)\b/)?.[1])
+    .filter(Boolean);
+  assert.deepEqual(tspClient, ["sync", "sync", "generate"]);
+});
+
+test("generate-client stops when the staged input lacks a directory the target tspconfig.yaml declares", (t) => {
+  const ctx = setup(t, { addModelRouter: true });
+  assert.equal(stage(ctx, regenerationStub(ctx, ctx.target)).status, 0);
+  // A snapshot from a staging script that copied only the tsp-location directories.
+  rmSync(join(ctx.output, "spec", modelRouter), { recursive: true });
+  const result = generate(ctx, ctx.target);
+
+  assert.notEqual(result.status, 0);
+  const message = (result.stderr + result.stdout).replace(/\x1b\[[0-9;]*m|[\s|]/g, "");
+  assert.ok(message.includes(`lacks${modelRouter},whichthetargettspconfig.yamldeclares`), message);
+  assert.equal(result.calls.filter((call) => call.includes("tsp-client")).length, 1);
+  assert.doesNotMatch(result.location, /model-router/);
 });
