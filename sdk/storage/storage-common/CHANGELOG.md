@@ -5,16 +5,22 @@
 ### Features Added
 
 - Added a `./compatibility` subpath export containing the compatibility layer previously provided by `@azure/core-http-compat`, for use by other Azure Storage client libraries. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+- Added `storageServiceErrorPolicy`, a pipeline policy that turns a failed request's storage error response into a `RestError` with the error message, error code and error details that the service returned, for use by other Azure Storage client libraries.
 
 ### Breaking Changes
 
 ### Bugs Fixed
 
+- Fixed uncaught exceptions that could stop the process when an upload or download with CRC64 content validation was aborted. [#38481](https://github.com/Azure/azure-sdk-for-js/issues/38481)
+- Fixed CRC64 content validation adding process-wide `uncaughtException` and `unhandledRejection` handlers that re-throw, which stopped applications from handling their own errors. [#40863](https://github.com/Azure/azure-sdk-for-js/pull/40863)
 - If `bufferSize` is not a positive integer or `maxBuffers` is not a positive number, `BufferScheduler` throws a `RangeError`. `BufferScheduler.do()` takes an optional `{ abortSignal }` and throws an `AbortError` if it is triggered. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760), [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
 
 ### Other Changes
 
 - Removed the dependency on `@azure/core-http-compat`. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+- `storageRequestFailureDetailsParserPolicy` now also puts its explanation of a service version the storage account doesn't support in the error's `details.message`, not only in its `message`. [#40864](https://github.com/Azure/azure-sdk-for-js/pull/40864)
+- If data does not match its CRC64 checksum, `structuredMessageDecodingStream` fails with an error named `StorageCrc64ValidationError`. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
+- `structuredMessageDecodingStream` holds the last segment's data, whatever `highWaterMark` is, until the segment's and the message's CRC64 checksums match. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
 
 ## 12.6.0-beta.1 (2026-11-11)
 

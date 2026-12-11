@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Microsoft.AppLink": "2026-08-01-preview"
+    "Microsoft.AppLink": "2026-11-01"
   },
-  "emitterVersion": "0.57.0",
+  "emitterVersion": "0.58.1",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.AppLink",
     "CrossLanguageDefinitionId": {

@@ -11,6 +11,12 @@ In order to compute this changelog, we do the following steps:
 5. Changelog Tool parses the typescript blocks in the api.md to ASTs, and extracts useful information from the ASTs.
 6. Changelog Tool compares extracted information and generates the changelog.
 
+For matching signatures, the tool reports a breaking change when positional
+parameters with retained names change relative order, even if their types are
+identical. A parameter rename alone is not considered breaking. The order check
+skips overloads (including multiple `Routes` signatures for one path); existing
+type and signature comparisons still apply.
+
 ## Convert the TypeScript Block in api.md to AST And Extract Useful information from the AST
 
 The data structure of the extracted information:
