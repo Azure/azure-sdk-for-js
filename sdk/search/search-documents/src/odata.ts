@@ -9,6 +9,19 @@ function formatNullAndUndefined(input: unknown): string | unknown {
   return input;
 }
 
+/**
+ * Formats a Date as an OData Edm.DateTimeOffset literal, for example
+ * `2024-01-02T03:04:05.678Z`. These literals are not quoted in filters.
+ * The default `Date` string conversion is locale and time-zone dependent
+ * and is not a valid literal.
+ */
+function formatDate(input: Date): string {
+  if (Number.isNaN(input.getTime())) {
+    throw new RangeError("Cannot use an invalid Date in an OData filter expression.");
+  }
+  return input.toISOString();
+}
+
 function escapeQuotesIfString(input: unknown, previous: string): string | unknown {
   let result = input;
 
@@ -45,6 +58,8 @@ export function odata(strings: TemplateStringsArray, ...values: unknown[]): stri
     if (i < values.length) {
       if (values[i] === null || values[i] === undefined) {
         results.push(formatNullAndUndefined(values[i]));
+      } else if (values[i] instanceof Date) {
+        results.push(formatDate(values[i] as Date));
       } else {
         results.push(escapeQuotesIfString(values[i], strings[i]));
       }
