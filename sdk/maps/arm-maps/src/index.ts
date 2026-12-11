@@ -16,6 +16,7 @@ export { restorePoller } from "./restorePollerHelpers.js";
 export type {
   MapsAccount,
   MapsAccountProperties,
+  ResourceProvisioningState,
   LinkedResource,
   CorsRules,
   CorsRule,
@@ -46,15 +47,14 @@ export type {
   ErrorDetail,
   ErrorAdditionalInfo,
   MapsAccountUpdateParameters,
+  SkuUpdate,
+  MapsAccountUpdateProperties,
   AccountSasParameters,
   SigningKey,
   MapsAccountSasToken,
   MapsAccountKeys,
   MapsKeySpecification,
   KeyType,
-  Creator,
-  CreatorProperties,
-  CreatorUpdateParameters,
   PrivateLinkResource,
   PrivateLinkResourceProperties,
   ProxyResource,
@@ -65,6 +65,7 @@ export type {
   OperationStatusResult,
 } from "./models/index.js";
 export {
+  KnownResourceProvisioningState,
   KnownInfrastructureEncryption,
   KnownIdentityType,
   KnownPrivateEndpointServiceConnectionStatus,
@@ -92,15 +93,7 @@ export type {
   AccountsCreateOrUpdateOptionalParams,
   AccountsGetOptionalParams,
 } from "./api/accounts/index.js";
-export type {
-  CreatorsListByAccountOptionalParams,
-  CreatorsDeleteOptionalParams,
-  CreatorsUpdateOptionalParams,
-  CreatorsCreateOrUpdateOptionalParams,
-  CreatorsGetOptionalParams,
-} from "./api/creators/index.js";
 export type { MapsListOperationsOptionalParams } from "./api/maps/index.js";
-export type { OperationResultGetOptionalParams } from "./api/operationResult/index.js";
 export type { OperationStatusGetOptionalParams } from "./api/operationStatus/index.js";
 export type {
   PrivateEndpointConnectionsListByAccountOptionalParams,
@@ -114,9 +107,7 @@ export type {
 } from "./api/privateLinkResources/index.js";
 export type {
   AccountsOperations,
-  CreatorsOperations,
   MapsOperations,
-  OperationResultOperations,
   OperationStatusOperations,
   PrivateEndpointConnectionsOperations,
   PrivateLinkResourcesOperations,
@@ -124,3 +115,4 @@ export type {
 export type { PageSettings, ContinuablePage, PagedAsyncIterableIterator };
 export { AzureClouds };
 export type { AzureSupportedClouds };
+export { RestError, isRestError } from "@azure/core-rest-pipeline";

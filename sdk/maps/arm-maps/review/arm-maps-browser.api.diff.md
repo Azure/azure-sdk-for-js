@@ -7,9 +7,9 @@ For the complete API surface, see the corresponding -node.api.md file.
 ===================================================================
 --- NodeJS
 +++ browser
-@@ -220,9 +220,10 @@
- // @public
- export type InfrastructureEncryption = string;
+@@ -186,9 +186,10 @@
+ 
+ export { isRestError }
  
  // @public
 -export type KeyType = string;
@@ -19,7 +19,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export type Kind = string;
  
-@@ -390,9 +391,9 @@
+@@ -376,9 +377,9 @@
  }
  
  // @public

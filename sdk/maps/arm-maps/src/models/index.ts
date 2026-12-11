@@ -4,6 +4,7 @@
 export type {
   MapsAccount,
   MapsAccountProperties,
+  ResourceProvisioningState,
   LinkedResource,
   CorsRules,
   CorsRule,
@@ -34,15 +35,14 @@ export type {
   ErrorDetail,
   ErrorAdditionalInfo,
   MapsAccountUpdateParameters,
+  SkuUpdate,
+  MapsAccountUpdateProperties,
   AccountSasParameters,
   SigningKey,
   MapsAccountSasToken,
   MapsAccountKeys,
   MapsKeySpecification,
   KeyType,
-  Creator,
-  CreatorProperties,
-  CreatorUpdateParameters,
   PrivateLinkResource,
   PrivateLinkResourceProperties,
   ProxyResource,
@@ -53,6 +53,7 @@ export type {
   OperationStatusResult,
 } from "./models.js";
 export {
+  KnownResourceProvisioningState,
   KnownInfrastructureEncryption,
   KnownIdentityType,
   KnownPrivateEndpointServiceConnectionStatus,
