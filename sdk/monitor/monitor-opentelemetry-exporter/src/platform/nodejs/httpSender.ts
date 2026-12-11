@@ -230,7 +230,7 @@ export class HttpSender extends BaseSender {
     if (!isSameRegisteredDomain(currentHost, locUrl.host)) {
       if (!this.isRouted) {
         diag.error(
-          `Refusing cross-origin redirect to https://${locUrl.host}: target is neither the configured ingestion host nor under a known Azure Monitor ingestion domain.`,
+          "Refusing cross-origin redirect: the target is neither the configured ingestion host nor under a known Azure Monitor ingestion domain.",
         );
       }
       return false;

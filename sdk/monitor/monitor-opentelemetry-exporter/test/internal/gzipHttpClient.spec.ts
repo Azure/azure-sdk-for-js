@@ -166,7 +166,6 @@ describe("gzip HTTP client", () => {
       }
       expect(warning).toHaveBeenCalledExactlyOnceWith(
         "Failed to gzip telemetry. Sending the uncompressed request.",
-        error,
       );
       expect(transport.sendRequest).toHaveBeenCalledExactlyOnceWith(request);
       expect(transport.sendRequest.mock.calls[0][0]).toBe(request);

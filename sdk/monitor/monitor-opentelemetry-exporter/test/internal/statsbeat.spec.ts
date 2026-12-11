@@ -754,8 +754,11 @@ describe("#AzureMonitorStatsbeatExporter", () => {
         statsbeat.countRetry(204);
         statsbeat.countThrottle(402);
         statsbeat.countThrottle(439);
-        statsbeat.countException({ name: "Statsbeat", message: "Statsbeat Exception" });
-        statsbeat.countException({ name: "Statsbeat2", message: "Second Statsbeat Exception" });
+        statsbeat.countException(new TypeError("Transport failure"));
+        statsbeat.countException({
+          name: "private transport detail",
+          message: "Transport failure",
+        });
         statsbeat.countReadFailure();
         statsbeat.countWriteFailure();
         statsbeat.countWriteFailure();
@@ -798,10 +801,10 @@ describe("#AzureMonitorStatsbeatExporter", () => {
 
         // Exception
         assert.strictEqual(metrics[4].dataPoints[0].value, 1);
-        assert.strictEqual(metrics[4].dataPoints[0].attributes.exceptionType, "Statsbeat");
+        assert.strictEqual(metrics[4].dataPoints[0].attributes.exceptionType, "TypeError");
 
         assert.strictEqual(metrics[4].dataPoints[1].value, 1);
-        assert.strictEqual(metrics[4].dataPoints[1].attributes.exceptionType, "Statsbeat2");
+        assert.strictEqual(metrics[4].dataPoints[1].attributes.exceptionType, "Error");
 
         // Average Duration
         assert.strictEqual(metrics[5].dataPoints[0].value, 137.5);
