@@ -67,7 +67,7 @@ export function _listByResourceGroupServerSend(
       resourceGroupName: resourceGroupName,
       locationName: locationName,
       longTermRetentionServerName: longTermRetentionServerName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
       "%24skiptoken": options?.skiptoken,
@@ -122,7 +122,7 @@ export function listByResourceGroupServer(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   );
 }
@@ -141,7 +141,7 @@ export function _listByResourceGroupLocationSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       locationName: locationName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
       "%24skiptoken": options?.skiptoken,
@@ -190,7 +190,7 @@ export function listByResourceGroupLocation(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   );
 }
@@ -207,7 +207,7 @@ export function _listByServerSend(
       subscriptionId: context.subscriptionId,
       locationName: locationName,
       longTermRetentionServerName: longTermRetentionServerName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
       "%24skiptoken": options?.skiptoken,
@@ -254,7 +254,7 @@ export function listByServer(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   );
 }
@@ -269,7 +269,7 @@ export function _listByLocationSend(
     {
       subscriptionId: context.subscriptionId,
       locationName: locationName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
       "%24skiptoken": options?.skiptoken,
@@ -315,7 +315,7 @@ export function listByLocation(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   );
 }
@@ -339,7 +339,7 @@ export function _updateByResourceGroupSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -398,7 +398,7 @@ export function updateByResourceGroup(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<
     OperationState<LongTermRetentionBackupOperationResult>,
     LongTermRetentionBackupOperationResult
@@ -425,7 +425,7 @@ export function _setLegalHoldImmutabilityByResourceGroupSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -483,7 +483,7 @@ export function setLegalHoldImmutabilityByResourceGroup(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   ) as PollerLike<OperationState<LongTermRetentionBackup>, LongTermRetentionBackup>;
 }
@@ -508,7 +508,7 @@ export function _removeTimeBasedImmutabilityByResourceGroupSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -566,7 +566,7 @@ export function removeTimeBasedImmutabilityByResourceGroup(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   ) as PollerLike<OperationState<LongTermRetentionBackup>, LongTermRetentionBackup>;
 }
@@ -591,7 +591,7 @@ export function _removeLegalHoldImmutabilityByResourceGroupSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -649,7 +649,7 @@ export function removeLegalHoldImmutabilityByResourceGroup(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   ) as PollerLike<OperationState<LongTermRetentionBackup>, LongTermRetentionBackup>;
 }
@@ -674,7 +674,7 @@ export function _lockTimeBasedImmutabilityByResourceGroupSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -732,7 +732,7 @@ export function lockTimeBasedImmutabilityByResourceGroup(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   ) as PollerLike<OperationState<LongTermRetentionBackup>, LongTermRetentionBackup>;
 }
@@ -756,7 +756,7 @@ export function _copyByResourceGroupSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -815,7 +815,7 @@ export function copyByResourceGroup(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<
     OperationState<LongTermRetentionBackupOperationResult>,
     LongTermRetentionBackupOperationResult
@@ -843,7 +843,7 @@ export function _changeAccessTierByResourceGroupSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -905,7 +905,7 @@ export function changeAccessTierByResourceGroup(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   ) as PollerLike<OperationState<LongTermRetentionBackup>, LongTermRetentionBackup>;
 }
@@ -928,7 +928,7 @@ export function _listByResourceGroupDatabaseSend(
       locationName: locationName,
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
     },
@@ -985,7 +985,7 @@ export function listByResourceGroupDatabase(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   );
 }
@@ -1008,7 +1008,7 @@ export function _deleteByResourceGroupSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1057,7 +1057,7 @@ export function deleteByResourceGroup(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -1079,7 +1079,7 @@ export function _getByResourceGroupSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1146,7 +1146,7 @@ export function _updateSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1203,7 +1203,7 @@ export function update(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<
     OperationState<LongTermRetentionBackupOperationResult>,
     LongTermRetentionBackupOperationResult
@@ -1226,7 +1226,7 @@ export function _setLegalHoldImmutabilitySend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1280,7 +1280,7 @@ export function setLegalHoldImmutability(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   ) as PollerLike<OperationState<LongTermRetentionBackup>, LongTermRetentionBackup>;
 }
@@ -1303,7 +1303,7 @@ export function _removeTimeBasedImmutabilitySend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1359,7 +1359,7 @@ export function removeTimeBasedImmutability(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   ) as PollerLike<OperationState<LongTermRetentionBackup>, LongTermRetentionBackup>;
 }
@@ -1382,7 +1382,7 @@ export function _removeLegalHoldImmutabilitySend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1438,7 +1438,7 @@ export function removeLegalHoldImmutability(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   ) as PollerLike<OperationState<LongTermRetentionBackup>, LongTermRetentionBackup>;
 }
@@ -1459,7 +1459,7 @@ export function _lockTimeBasedImmutabilitySend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1513,7 +1513,7 @@ export function lockTimeBasedImmutability(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   ) as PollerLike<OperationState<LongTermRetentionBackup>, LongTermRetentionBackup>;
 }
@@ -1535,7 +1535,7 @@ export function _copySend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1592,7 +1592,7 @@ export function copy(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<
     OperationState<LongTermRetentionBackupOperationResult>,
     LongTermRetentionBackupOperationResult
@@ -1616,7 +1616,7 @@ export function _changeAccessTierSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1670,7 +1670,7 @@ export function changeAccessTier(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<LongTermRetentionBackup>, LongTermRetentionBackup>;
 }
 
@@ -1688,7 +1688,7 @@ export function _listByDatabaseSend(
       locationName: locationName,
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
     },
@@ -1741,7 +1741,7 @@ export function listByDatabase(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   );
 }
@@ -1762,7 +1762,7 @@ export function _$deleteSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1807,7 +1807,7 @@ export function $delete(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-08-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -1827,7 +1827,7 @@ export function _getSend(
       longTermRetentionServerName: longTermRetentionServerName,
       longTermRetentionDatabaseName: longTermRetentionDatabaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
