@@ -14,6 +14,10 @@ import {
 } from "@azure/msal-node-extensions";
 import type { TokenCachePersistenceOptions } from "@azure/identity";
 
+const DEFAULT_TOKEN_CACHE_NAME = "msal.cache";
+const CACHE_NON_CAE_SUFFIX = "nocae";
+const DEFAULT_NON_CAE_CACHE_NAME = `${DEFAULT_TOKEN_CACHE_NAME}.${CACHE_NON_CAE_SUFFIX}`;
+
 /**
  * Local application data folder
  * Expected values:
@@ -30,7 +34,7 @@ const localApplicationDataFolder =
  */
 export const defaultMsalValues = {
   tokenCache: {
-    name: "msal.cache",
+    name: DEFAULT_TOKEN_CACHE_NAME,
     // Expected values:
     // - Darwin: '/Users/user/.IdentityService'
     // - Windows 8+: 'C:\Users\user\AppData\Local\.IdentityService'
@@ -75,6 +79,13 @@ function getPersistencePath(name: string): string {
   return path.join(defaultMsalValues.tokenCache.directory, name);
 }
 
+function getSecretStoreAccount(name: string, defaultAccount: string): string {
+  // Preserve the legacy account for both forms of the default cache name.
+  return name === DEFAULT_TOKEN_CACHE_NAME || name === DEFAULT_NON_CAE_CACHE_NAME
+    ? defaultAccount
+    : name;
+}
+
 /**
  * Set of the platforms we attempt to deliver persistence on.
  *
@@ -96,10 +107,15 @@ export const msalPersistencePlatforms: Partial<Record<NodeJS.Platform, MsalPersi
   darwin: async (options: MsalPersistenceOptions = {}): Promise<Persistence> => {
     const { name, unsafeAllowUnencryptedStorage } = options;
     const { service, account } = defaultMsalValues.keyChain;
-    const persistencePath = getPersistencePath(name || defaultMsalValues.tokenCache.name);
+    const cacheName = name || defaultMsalValues.tokenCache.name;
+    const persistencePath = getPersistencePath(cacheName);
 
     try {
-      const persistence = await KeychainPersistence.create(persistencePath, service, account);
+      const persistence = await KeychainPersistence.create(
+        persistencePath,
+        service,
+        getSecretStoreAccount(cacheName, account),
+      );
       // If we don't encounter an error when trying to read from the keychain, then we should be good to go.
       await persistence.load();
       return persistence;
@@ -116,10 +132,15 @@ export const msalPersistencePlatforms: Partial<Record<NodeJS.Platform, MsalPersi
   linux: async (options: MsalPersistenceOptions = {}): Promise<Persistence> => {
     const { name, unsafeAllowUnencryptedStorage } = options;
     const { service, account } = defaultMsalValues.keyRing;
-    const persistencePath = getPersistencePath(name || defaultMsalValues.tokenCache.name);
+    const cacheName = name || defaultMsalValues.tokenCache.name;
+    const persistencePath = getPersistencePath(cacheName);
 
     try {
-      const persistence = await LibSecretPersistence.create(persistencePath, service, account);
+      const persistence = await LibSecretPersistence.create(
+        persistencePath,
+        service,
+        getSecretStoreAccount(cacheName, account),
+      );
       // If we don't encounter an error when trying to read from the keyring, then we should be good to go.
       await persistence.load();
       return persistence;
