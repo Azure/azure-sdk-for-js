@@ -145,6 +145,11 @@ describe("Edge Actions recording sanitizers", () => {
       const playback = await admin("/playback/start", recordingId);
       playbackId = playback.headers.get("x-recording-id")!;
       expect(playbackId).toBeTruthy();
+      vi.stubEnv("TEST_MODE", "playback");
+      recorder.recordingId = playbackId;
+      await recorder.setMatcher("CustomDefaultMatcher", {
+        ignoredQueryParameters: ["api-version"],
+      });
       const replayed = await fetch(
         `${proxy}/subscriptions/${sanitizedSubscription}/resourceGroups/edgeactions-test-rg/status?api-version=2026-10-01&t=Sanitized`,
         {
