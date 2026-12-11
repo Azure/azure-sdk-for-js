@@ -18,6 +18,7 @@ import { recordOperationDuration, recordTokenUsage } from "./metrics.js";
 import {
   AGENTS_PROVIDER,
   AZ_NAMESPACE,
+  AZURE_RESOURCE_PROVIDER_NAMESPACE,
   AZ_NAMESPACE_VALUE,
   GEN_AI_PROVIDER_NAME,
   GEN_AI_OPERATION_NAME,
@@ -86,6 +87,7 @@ function recordTelemetry(action: () => void): void {
 function commonAttributes(span: Span, endpoint: string): void {
   span.setAttribute(GEN_AI_PROVIDER_NAME, AGENTS_PROVIDER);
   span.setAttribute(AZ_NAMESPACE, AZ_NAMESPACE_VALUE);
+  span.setAttribute(AZURE_RESOURCE_PROVIDER_NAMESPACE, AZ_NAMESPACE_VALUE);
   setServerAttributes(span, endpoint);
 }
 
