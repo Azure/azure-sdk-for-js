@@ -91,7 +91,7 @@ export class FileSystemPersist implements PersistentStorage {
     }
     if (this._enabled) {
       if (!this._storagePartition) {
-        diag.debug("Pushing value to persistent storage", value.toString());
+        diag.debug(`Persisting ${value.length} envelope(s) for retry.`);
       }
       return this._storeToDisk(JSON.stringify(value), value as Envelope[]);
     }
@@ -176,11 +176,13 @@ export class FileSystemPersist implements PersistentStorage {
           }
           return value;
         }
-      } catch (e: any) {
+      } catch {
         if (this._storagePartition) {
           diag.error(routingDiagnostic("STORAGE_READ_FAILED", itemCount));
         } else {
-          diag.debug("Failed to read persisted file", e);
+          diag.debug(
+            "Failed to read persisted file. Check retry storage permissions and file integrity.",
+          );
         }
       }
       return null;
@@ -262,7 +264,7 @@ export class FileSystemPersist implements PersistentStorage {
             : "STORAGE_READ_FAILED";
         diag.error(routingDiagnostic(reason, envelopes?.length));
       } else {
-        diag.warn("Disabling offline storage because its directory could not be protected.", error);
+        diag.warn("Disabling offline storage because its directory could not be protected.");
       }
       return false;
     }
@@ -336,11 +338,11 @@ export class FileSystemPersist implements PersistentStorage {
         }
         return false;
       }
-    } catch (error: any) {
+    } catch {
       if (this._storagePartition) {
         diag.error(routingDiagnostic("STORAGE_READ_FAILED", envelopes.length));
       } else {
-        diag.warn(`Error while checking size of persistence directory: `, error && error.message);
+        diag.warn("Could not check the size of the retry storage directory.");
       }
       return false;
     }
@@ -354,9 +356,6 @@ export class FileSystemPersist implements PersistentStorage {
     const fileFullPath = join(this._tempDirectory, fileName);
 
     // Mode 600 is w/r for creator and no read access for others
-    if (!this._storagePartition) {
-      diag.info(`saving data to disk at: ${fileFullPath}`);
-    }
     try {
       const handle = await open(
         fileFullPath,
@@ -368,18 +367,18 @@ export class FileSystemPersist implements PersistentStorage {
       } finally {
         await handle.close();
       }
-    } catch (writeError: any) {
+    } catch {
       // If the envelopes cannot be written to disk, we send customer SDK Stats and warn the user
       this._customerSDKStatsMetricsProvider?.()?.countDroppedItems(
         envelopes,
         DropCode.CLIENT_EXCEPTION,
-        writeError?.message,
+        undefined,
         ExceptionType.STORAGE_EXCEPTION,
       );
       if (this._storagePartition) {
         diag.error(routingDiagnostic("STORAGE_WRITE_FAILED", envelopes.length));
       } else {
-        diag.warn(`Error writing file to persistent file storage`, writeError);
+        diag.warn("Could not write telemetry to retry storage. Check disk space and write access.");
       }
       return false;
     }
@@ -478,11 +477,11 @@ export class FileSystemPersist implements PersistentStorage {
         }
       }
       return false;
-    } catch (error: any) {
+    } catch {
       if (this._storagePartition) {
         diag.warn(routingDiagnostic("STORAGE_READ_FAILED"));
       } else {
-        diag.info(`Failed cleanup of persistent file storage expired files`, error);
+        diag.info("Failed to clean up expired retry files.");
       }
       return false;
     }

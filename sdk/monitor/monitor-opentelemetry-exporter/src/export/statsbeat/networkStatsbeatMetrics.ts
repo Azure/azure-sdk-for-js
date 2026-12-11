@@ -32,6 +32,15 @@ import { AzureMonitorStatsbeatExporter } from "./statsbeatExporter.js";
 import { ENV_DISABLE_STATSBEAT } from "../../Declarations/Constants.js";
 import { getAttachType } from "../../utils/metricUtils.js";
 
+// A custom transport or credential can put arbitrary text in Error.name.
+const knownExceptionNames = new Set([
+  "RestError",
+  "AbortError",
+  "TypeError",
+  "RangeError",
+  "SyntaxError",
+]);
+
 export class NetworkStatsbeatMetrics {
   private static instance: NetworkStatsbeatMetrics | null = null;
   private disableNonEssentialStatsbeat: boolean = !!process.env[ENV_DISABLE_STATSBEAT];
@@ -420,18 +429,20 @@ export class NetworkStatsbeatMetrics {
     counter.totalWriteFailureCount++;
   }
 
-  public countException(exceptionType: Error): void {
+  public countException(error: Error): void {
     if (!this.isInitialized) {
       return;
     }
     const counter = this.getActiveNetworkStatsbeatCounter();
+    const { name } = error;
+    const exceptionType = knownExceptionNames.has(name) ? name : "Error";
     const currentErrorCounter = counter.exceptionCount.find(
-      (exceptionCounter) => exceptionType.name === exceptionCounter.exceptionType,
+      (exceptionCounter) => exceptionType === exceptionCounter.exceptionType,
     );
     if (currentErrorCounter) {
       currentErrorCounter.count++;
     } else {
-      counter.exceptionCount.push({ exceptionType: exceptionType.name, count: 1 });
+      counter.exceptionCount.push({ exceptionType, count: 1 });
     }
   }
 
