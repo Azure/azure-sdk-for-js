@@ -32545,6 +32545,9 @@ importers:
       events:
         specifier: ^3.3.0
         version: 3.3.0
+      fast-xml-parser:
+        specifier: ^5.12.0
+        version: 5.12.1
       tslib:
         specifier: ^2.8.1
         version: 2.9.1

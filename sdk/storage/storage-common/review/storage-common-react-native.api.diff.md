@@ -104,8 +104,8 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export interface RequestPolicy {
      // (undocumented)
-@@ -256,42 +254,35 @@
- }
+@@ -262,42 +260,35 @@
+ export const storageServiceErrorPolicyName = "storageServiceErrorPolicy";
  
  // @public
  export class StorageSharedKeyCredential extends Credential {
@@ -158,7 +158,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  }
  
  // @public
-@@ -300,13 +291,8 @@
+@@ -306,13 +297,8 @@
      encodedContentLength: number;
  }>;
  
@@ -172,7 +172,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      loadedBytes: number;
  };
  
-@@ -324,10 +310,13 @@
+@@ -330,10 +316,13 @@
  
  // @public
  export class UserDelegationKeyCredential {
