@@ -378,4 +378,85 @@ describe("PipelineQueryExecutionContext", () => {
       assert.strictEqual(result.length, 2);
     });
   });
+
+  describe("fetchMore with maxItemCount -1", () => {
+    const collectionLink = "/dbs/testDb/colls/testCollection";
+    const query = "SELECT * FROM c";
+    const queryInfo: QueryInfo = {
+      distinctType: "None",
+      top: null,
+      offset: null,
+      limit: null,
+      orderBy: [],
+      rewrittenQuery: "SELECT * FROM c",
+      groupByExpressions: [],
+      aggregates: [],
+      groupByAliasToAggregateType: {},
+      hasNonStreamingOrderBy: false,
+      hasSelectValue: false,
+    };
+    const partitionedQueryExecutionInfo = {
+      queryRanges: [{ min: "", max: "FF", isMinInclusive: true, isMaxInclusive: false }],
+      queryInfo: queryInfo,
+      partitionedQueryExecutionInfoVersion: 1,
+    };
+    const cosmosClientOptions = {
+      endpoint: "https://your-cosmos-db.documents.azure.com:443/",
+      key: "your-cosmos-db-key",
+      userAgentSuffix: "MockClient",
+    };
+
+    // An endpoint that serves two pages of documents and is then exhausted.
+    const createPagedEndpoint = (): {
+      fetchMore: () => Promise<any>;
+      nextItem: () => Promise<any>;
+      hasMoreResults: () => boolean;
+      calls: () => number;
+    } => {
+      const pages = [
+        [{ id: "1" }, { id: "2" }],
+        [{ id: "3" }, { id: "4" }, { id: "5" }],
+      ];
+      let calls = 0;
+      return {
+        fetchMore: async () => {
+          const buffer = pages[calls++] ?? [];
+          return { result: { buffer }, headers: {}, diagnostics: getEmptyCosmosDiagnostics() };
+        },
+        nextItem: async () => null,
+        hasMoreResults: () => calls < pages.length,
+        calls: () => calls,
+      };
+    };
+
+    it("reads every document instead of looping without fetching", async () => {
+      const clientContext = createTestClientContext(
+        cosmosClientOptions,
+        CosmosDbDiagnosticLevel.info,
+      );
+      const context = new PipelinedQueryExecutionContext(
+        clientContext,
+        collectionLink,
+        query,
+        { maxItemCount: -1, maxDegreeOfParallelism: 1 },
+        partitionedQueryExecutionInfo,
+        "sample-activity-id",
+        false,
+      );
+      const endpoint = createPagedEndpoint();
+      context["endpoint"] = endpoint;
+      context["fetchImplementation"]["endpoint"] = endpoint;
+
+      const ids: string[] = [];
+      // Bounded so that a fetcher that never makes progress fails instead of hanging.
+      for (let i = 0; i < 10 && context.hasMoreResults(); i++) {
+        const response = await context.fetchMore(createDummyDiagnosticNode());
+        ids.push(...(response.result ?? []).map((doc: { id: string }) => doc.id));
+      }
+
+      assert.deepEqual(ids, ["1", "2", "3", "4", "5"]);
+      assert.strictEqual(endpoint.calls(), 2);
+      assert.isFalse(context.hasMoreResults());
+    });
+  });
 });

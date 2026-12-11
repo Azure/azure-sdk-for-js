@@ -5,6 +5,7 @@
 ### Bugs Fixed
 
 - Fixed cross-partition queries omitting results when an inclusive query range ends at a partition boundary, including `IN` queries where a partition key's effective partition key equals the boundary. [#40983](https://github.com/Azure/azure-sdk-for-js/pull/40983)
+- [#40697](https://github.com/Azure/azure-sdk-for-js/issues/40697) Fixed queries that run through the query pipeline (such as cross-partition queries) looping forever without reading from the service when `maxItemCount` is `-1`, for example in `fetchAll()`. A negative `maxItemCount` now means no page size limit for these queries.
 - Fixed hybrid search reciprocal rank fusion (RRF) results being ranked incorrectly when component scores are tied. Each result now receives a unique ordinal rank, with deterministic tie-breaking based on the decoded document ID portion of `_rid`. [#40450](https://github.com/Azure/azure-sdk-for-js/pull/40450)
 
 ## 4.10.2 (2026-11-05)
