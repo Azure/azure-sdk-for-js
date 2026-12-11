@@ -5,6 +5,7 @@ import { AzureKeyCredential } from "@azure/core-auth";
 import type { PathUncheckedResponse } from "@azure-rest/core-client";
 import type { HttpClient, PipelineRequest, PipelineResponse } from "@azure/core-rest-pipeline";
 import { createHttpHeaders, RestError } from "@azure/core-rest-pipeline";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { assert, describe, expect, it, vi } from "vitest";
 import type {
@@ -34,6 +35,8 @@ const versionCases: { name: string; options: { apiVersion?: string } }[] = [
 
 interface CurrentTypeSpecExample {
   parameters: {
+    "api-version": string;
+    body: Record<string, unknown>;
     targetResourceId?: string;
     policyId?: string;
     selectedPolicyId?: string;
@@ -46,6 +49,11 @@ interface CurrentTypeSpecExample {
         extensions: {
           aacs: {
             receipt: {
+              requestBinding: {
+                algorithm: string;
+                canonicalization: string;
+                digest: string;
+              };
               evaluatedPolicyLayers: Array<{ activatedArtifactDigest: string }>;
               authenticatedProducerResourceId: string;
             };
@@ -54,6 +62,66 @@ interface CurrentTypeSpecExample {
       };
     };
   };
+}
+
+const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
+function canonicalizeRfc8785(value: unknown): string {
+  if (value === null || typeof value === "boolean") {
+    return JSON.stringify(value);
+  }
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) {
+      throw new TypeError("RFC 8785 JSON cannot serialize non-finite numbers.");
+    }
+    return JSON.stringify(value);
+  }
+  if (typeof value === "string") {
+    if (loneSurrogate.test(value)) {
+      throw new TypeError("RFC 8785 JSON cannot serialize lone UTF-16 surrogates.");
+    }
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalizeRfc8785(item)).join(",")}]`;
+  }
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record)
+    .filter((key) => record[key] !== undefined)
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${keys.map((key) => `${canonicalizeRfc8785(key)}:${canonicalizeRfc8785(record[key])}`).join(",")}}`;
+}
+
+function computeRequestBindingDigest(
+  apiVersion: string,
+  context: unknown,
+  selectors: Record<string, string>,
+): string {
+  const canonical = canonicalizeRfc8785({ apiVersion, context, selectors });
+  return `sha256:${createHash("sha256").update(canonical, "utf8").digest("hex")}`;
+}
+
+function computeRequestBindingFromWireRequest(request: PipelineRequest): string {
+  const url = new URL(request.url);
+  const apiVersion = url.searchParams.get("api-version");
+  assert.isString(apiVersion);
+  const selectors: Record<string, string> = {};
+  if (url.searchParams.has("policyId")) {
+    selectors.policyId = url.searchParams.get("policyId")!;
+  } else {
+    for (const key of [
+      "targetResourceId",
+      "selectedPolicyId",
+      "selectedPolicyRevision",
+      "selectedPolicySemanticDigest",
+    ]) {
+      const value = url.searchParams.get(key);
+      if (value !== null) {
+        selectors[key] = value;
+      }
+    }
+  }
+  return computeRequestBindingDigest(apiVersion!, parseRequestBody(request), selectors);
 }
 
 function sha256Fixture(hexDigit: string): string {
@@ -764,6 +832,171 @@ describe("preview operations", () => {
     const body = parseRequestBody(requests[0]);
     assert.deepEqual(body.response, wireResponse);
     assert.deepEqual(body.target, body.response);
+  });
+
+  it("matches requestBinding digests in the authoritative TypeSpec examples", () => {
+    for (const name of ["UnifiedModerate_Input", "UnifiedModerate_NamedPolicy"]) {
+      const example = loadCurrentTypeSpecExample(name);
+      const selectors: Record<string, string> = example.parameters.policyId
+        ? { policyId: example.parameters.policyId }
+        : {
+            targetResourceId: example.parameters.targetResourceId!,
+            selectedPolicyId: example.parameters.selectedPolicyId!,
+            selectedPolicyRevision: example.parameters.selectedPolicyRevision!,
+            selectedPolicySemanticDigest: example.parameters.selectedPolicySemanticDigest!,
+          };
+      const computed = computeRequestBindingDigest(
+        example.parameters["api-version"],
+        example.parameters.body,
+        selectors,
+      );
+      const binding = example.responses["200"].body.extensions.aacs.receipt.requestBinding;
+      assert.equal(binding.algorithm, "sha256");
+      assert.equal(binding.canonicalization, "rfc8785");
+      assert.equal(computed, binding.digest);
+    }
+  });
+
+  it("lets a host recompute requestBinding from the serialized wire request via onResponse", async () => {
+    const foundryTarget =
+      "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.CognitiveServices/accounts/acct/projects/proj";
+    const foundryPolicyId =
+      "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.CognitiveServices/accounts/acct/raiPolicies/guardrail";
+    const foundryRevision = '"etag-7"';
+    const foundryDigest = sha256Fixture("7");
+
+    // Independently constructed expected wire canonical inputs (do not reuse the host extractor).
+    const expectedNamedDigest = computeRequestBindingDigest(
+      KnownVersions.V20261015Preview,
+      {
+        spec: "agent-hooks/0.1",
+        interception_point: "post_model_call",
+        timestamp: "2026-10-08T04:00:01.000Z",
+        sequence: 7,
+        agent: { id: "agent-1", framework: "test" },
+        session: { id: "session-1" },
+        model: { id: "model-1" },
+        response: {
+          content: null,
+          tool_calls: [{ id: "call-1", name: "weather", args: { city: "Seattle" } }],
+          finish_reason: "tool_calls",
+        },
+        target: {
+          content: null,
+          tool_calls: [{ id: "call-1", name: "weather", args: { city: "Seattle" } }],
+          finish_reason: "tool_calls",
+        },
+      },
+      { policyId: "policy-1" },
+    );
+    const expectedFoundryDigest = computeRequestBindingDigest(
+      KnownVersions.V20261015Preview,
+      {
+        spec: "agent-hooks/0.1",
+        interception_point: "input",
+        timestamp: "2026-10-08T04:00:01.000Z",
+        sequence: 1,
+        agent: { id: "agent-1", framework: "test" },
+        session: { id: "session-1" },
+        input: { content: "test", role: "user" },
+        target: { content: "test", role: "user" },
+      },
+      {
+        targetResourceId: foundryTarget,
+        selectedPolicyId: foundryPolicyId,
+        selectedPolicyRevision: foundryRevision,
+        selectedPolicySemanticDigest: foundryDigest,
+      },
+    );
+
+    const httpClient: HttpClient = {
+      async sendRequest(request) {
+        const body = parseRequestBody(request);
+        const url = new URL(request.url);
+        const point = body.interception_point as string;
+        const isNamed = url.searchParams.has("policyId");
+        const receipt = isNamed
+          ? createNamedPolicyReceipt(point)
+          : createFoundryProjectReceipt(point);
+        receipt.requestBinding = {
+          algorithm: "sha256",
+          canonicalization: "rfc8785",
+          digest: isNamed ? expectedNamedDigest : expectedFoundryDigest,
+        };
+        return createJsonResponse(request, 200, {
+          verdict: { decision: "allow" },
+          extensions: { aacs: { receipt } },
+        });
+      },
+    };
+    const client = new ContentSafetyClient(endpoint, credential, { httpClient });
+
+    const callerContext: AgentContextUnion = {
+      spec: "agent-hooks/0.1",
+      interceptionPoint: "post_model_call",
+      createdAt: new Date("2026-10-08T04:00:01Z"),
+      sequence: 7,
+      agent: { id: "agent-1", framework: "test" },
+      session: { id: "session-1" },
+      model: { id: "model-1" },
+      response: {
+        content: null,
+        toolCalls: [
+          { id: "call-1", name: "weather", args: { additionalProperties: { city: "Seattle" } } },
+        ],
+        finishReason: "tool_calls",
+      },
+      target: {
+        content: null,
+        toolCalls: [
+          { id: "call-1", name: "weather", args: { additionalProperties: { city: "Seattle" } } },
+        ],
+        finishReason: "tool_calls",
+      },
+    };
+
+    let capturedNamedRequest: PipelineRequest | undefined;
+    const namedResult = await client.unifiedModerate(callerContext, {
+      policyId: "policy-1",
+      onResponse: (rawResponse) => {
+        if (rawResponse.status === 200) {
+          capturedNamedRequest = rawResponse.request;
+        }
+      },
+    });
+    assert.isDefined(capturedNamedRequest);
+    const recomputedNamed = computeRequestBindingFromWireRequest(capturedNamedRequest!);
+    assert.equal(recomputedNamed, expectedNamedDigest);
+    assert.equal(namedResult.extensions.aacs.receipt.requestBinding.digest, recomputedNamed);
+    // Hashing the caller's JSON-serialized SDK model still diverges because wire field names differ.
+    const naiveDigest = computeRequestBindingDigest(
+      KnownVersions.V20261015Preview,
+      JSON.parse(JSON.stringify(callerContext)),
+      { policyId: "policy-1" },
+    );
+    assert.notEqual(naiveDigest, recomputedNamed);
+
+    let capturedFoundryRequest: PipelineRequest | undefined;
+    const foundryResult = await client.unifiedModerate(createInputContext(), {
+      targetResourceId: foundryTarget,
+      selectedPolicyId: foundryPolicyId,
+      selectedPolicyRevision: foundryRevision,
+      selectedPolicySemanticDigest: foundryDigest,
+      onResponse: (rawResponse) => {
+        if (rawResponse.status === 200) {
+          capturedFoundryRequest = rawResponse.request;
+        }
+      },
+    });
+    assert.isDefined(capturedFoundryRequest);
+    const recomputedFoundry = computeRequestBindingFromWireRequest(capturedFoundryRequest!);
+    assert.equal(recomputedFoundry, expectedFoundryDigest);
+    assert.equal(foundryResult.extensions.aacs.receipt.requestBinding.digest, recomputedFoundry);
+
+    // RFC 8785 rejects non-finite numbers and lone UTF-16 surrogates in keys or values.
+    assert.throws(() => canonicalizeRfc8785(Number.POSITIVE_INFINITY), TypeError);
+    assert.throws(() => canonicalizeRfc8785("\uD800"), TypeError);
+    assert.throws(() => canonicalizeRfc8785({ ["\uDC00"]: "bad-key" }), TypeError);
   });
 
   it("preserves own harm-result keys including __proto__", async () => {

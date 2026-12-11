@@ -9,6 +9,7 @@ import {
 } from "../src/index.js";
 import { DefaultAzureCredential, InteractiveBrowserCredential } from "@azure/identity";
 import { setLogLevel } from "@azure/logger";
+import { createHash } from "node:crypto";
 import { describe, it } from "vitest";
 
 describe("snippets", () => {
@@ -49,6 +50,97 @@ describe("snippets", () => {
     }
 
     void moderateInput;
+  });
+
+  it("ReadmeSampleVerifyRequestBinding", async () => {
+    const client = new ContentSafetyClient("<endpoint>", new DefaultAzureCredential());
+    const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
+    function canonicalizeJcs(value: unknown): string {
+      if (value === null || typeof value === "boolean") {
+        return JSON.stringify(value);
+      }
+      if (typeof value === "number") {
+        if (!Number.isFinite(value)) {
+          throw new TypeError("RFC 8785 JSON cannot serialize non-finite numbers.");
+        }
+        return JSON.stringify(value);
+      }
+      if (typeof value === "string") {
+        if (loneSurrogate.test(value)) {
+          throw new TypeError("RFC 8785 JSON cannot serialize lone UTF-16 surrogates.");
+        }
+        return JSON.stringify(value);
+      }
+      if (Array.isArray(value)) {
+        return `[${value.map((item) => canonicalizeJcs(item)).join(",")}]`;
+      }
+      const record = value as Record<string, unknown>;
+      const keys = Object.keys(record)
+        .filter((key) => record[key] !== undefined)
+        .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+      return `{${keys.map((key) => `${canonicalizeJcs(key)}:${canonicalizeJcs(record[key])}`).join(",")}}`;
+    }
+
+    async function moderateAndVerifyBinding(): Promise<void> {
+      const input = { content: "Text to evaluate", role: "user" as const };
+      let wireUrl = "";
+      let wireBody = "";
+      const result = await client.unifiedModerate(
+        {
+          spec: "agent-hooks/0.1",
+          interceptionPoint: "input",
+          createdAt: new Date(),
+          sequence: 1,
+          agent: { id: "<agent-id>", framework: "custom" },
+          session: { id: "<session-id>" },
+          input,
+          target: input,
+        },
+        {
+          policyId: "<policy-id>",
+          onResponse: (rawResponse) => {
+            if (rawResponse.status === 200 && typeof rawResponse.request.body === "string") {
+              wireUrl = rawResponse.request.url;
+              wireBody = rawResponse.request.body;
+            }
+          },
+        },
+      );
+
+      if (!wireUrl || !wireBody) {
+        throw new Error("Missing serialized wire request from onResponse.");
+      }
+
+      const searchParams = new URL(wireUrl).searchParams;
+      const selectors = searchParams.has("policyId")
+        ? { policyId: searchParams.get("policyId") ?? undefined }
+        : {
+            targetResourceId: searchParams.get("targetResourceId") ?? undefined,
+            selectedPolicyId: searchParams.get("selectedPolicyId") ?? undefined,
+            selectedPolicyRevision: searchParams.get("selectedPolicyRevision") ?? undefined,
+            selectedPolicySemanticDigest:
+              searchParams.get("selectedPolicySemanticDigest") ?? undefined,
+          };
+      const bindingInput = {
+        apiVersion: searchParams.get("api-version"),
+        context: JSON.parse(wireBody) as unknown,
+        selectors,
+      };
+      const expectedDigest = `sha256:${createHash("sha256")
+        .update(canonicalizeJcs(bindingInput), "utf8")
+        .digest("hex")}`;
+      const { requestBinding } = result.extensions.aacs.receipt;
+      if (
+        requestBinding.algorithm !== "sha256" ||
+        requestBinding.canonicalization !== "rfc8785" ||
+        requestBinding.digest !== expectedDigest
+      ) {
+        throw new Error("Receipt requestBinding does not match the serialized wire request.");
+      }
+    }
+
+    void moderateAndVerifyBinding;
   });
 
   it("ReadmeSampleDetectProvenance", async () => {

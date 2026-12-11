@@ -113,6 +113,99 @@ async function moderateInput(): Promise<void> {
 void moderateInput;
 ```
 
+#### Verifying `requestBinding`
+
+Because the SDK serializes TypeScript models into wire JSON (for example, renaming `interceptionPoint`, `createdAt`, `toolCalls`, and `finishReason`, emitting `Date` values with `toISOString()`, and deriving `target` from the serialized payload), hashing the caller's TypeScript input object does not reproduce `extensions.aacs.receipt.requestBinding.digest`. With the default pipeline, capture the exact serialized request sent on the wire via `options.onResponse` (`rawResponse.request.body` and `rawResponse.request.url`), assemble `{ apiVersion, context, selectors }` (`{ policyId }` for `namedPolicy`, or `{ targetResourceId, selectedPolicyId, selectedPolicyRevision, selectedPolicySemanticDigest }` for `foundryProject`), canonicalize the JSON object with RFC 8785 (JCS), and compare `sha256:<lowercase-hex>` against `requestBinding.digest`. If a custom pipeline policy replaces or rewrites the request before transport, capture the final URL and body at the transport boundary for the successful attempt instead:
+
+```ts snippet:ReadmeSampleVerifyRequestBinding
+import { ContentSafetyClient } from "@azure/ai-content-safety";
+import { DefaultAzureCredential } from "@azure/identity";
+import { createHash } from "node:crypto";
+
+const client = new ContentSafetyClient("<endpoint>", new DefaultAzureCredential());
+const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+function canonicalizeJcs(value: unknown): string {
+  if (value === null || typeof value === "boolean") {
+    return JSON.stringify(value);
+  }
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) {
+      throw new TypeError("RFC 8785 JSON cannot serialize non-finite numbers.");
+    }
+    return JSON.stringify(value);
+  }
+  if (typeof value === "string") {
+    if (loneSurrogate.test(value)) {
+      throw new TypeError("RFC 8785 JSON cannot serialize lone UTF-16 surrogates.");
+    }
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalizeJcs(item)).join(",")}]`;
+  }
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record)
+    .filter((key) => record[key] !== undefined)
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${keys.map((key) => `${canonicalizeJcs(key)}:${canonicalizeJcs(record[key])}`).join(",")}}`;
+}
+async function moderateAndVerifyBinding(): Promise<void> {
+  const input = { content: "Text to evaluate", role: "user" as const };
+  let wireUrl = "";
+  let wireBody = "";
+  const result = await client.unifiedModerate(
+    {
+      spec: "agent-hooks/0.1",
+      interceptionPoint: "input",
+      createdAt: new Date(),
+      sequence: 1,
+      agent: { id: "<agent-id>", framework: "custom" },
+      session: { id: "<session-id>" },
+      input,
+      target: input,
+    },
+    {
+      policyId: "<policy-id>",
+      onResponse: (rawResponse) => {
+        if (rawResponse.status === 200 && typeof rawResponse.request.body === "string") {
+          wireUrl = rawResponse.request.url;
+          wireBody = rawResponse.request.body;
+        }
+      },
+    },
+  );
+  if (!wireUrl || !wireBody) {
+    throw new Error("Missing serialized wire request from onResponse.");
+  }
+  const searchParams = new URL(wireUrl).searchParams;
+  const selectors = searchParams.has("policyId")
+    ? { policyId: searchParams.get("policyId") ?? undefined }
+    : {
+        targetResourceId: searchParams.get("targetResourceId") ?? undefined,
+        selectedPolicyId: searchParams.get("selectedPolicyId") ?? undefined,
+        selectedPolicyRevision: searchParams.get("selectedPolicyRevision") ?? undefined,
+        selectedPolicySemanticDigest: searchParams.get("selectedPolicySemanticDigest") ?? undefined,
+      };
+  const bindingInput = {
+    apiVersion: searchParams.get("api-version"),
+    context: JSON.parse(wireBody) as unknown,
+    selectors,
+  };
+  const expectedDigest = `sha256:${createHash("sha256")
+    .update(canonicalizeJcs(bindingInput), "utf8")
+    .digest("hex")}`;
+  const { requestBinding } = result.extensions.aacs.receipt;
+  if (
+    requestBinding.algorithm !== "sha256" ||
+    requestBinding.canonicalization !== "rfc8785" ||
+    requestBinding.digest !== expectedDigest
+  ) {
+    throw new Error("Receipt requestBinding does not match the serialized wire request.");
+  }
+}
+void moderateAndVerifyBinding;
+```
+
 ### ContentProvenanceClient
 
 `ContentProvenanceClient` starts and monitors long-running detection operations for Microsoft-issued C2PA and watermark signals.
