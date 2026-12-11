@@ -5,6 +5,7 @@
 ### Features Added
 
 - Added a `./compatibility` subpath export containing the compatibility layer previously provided by `@azure/core-http-compat`, for use by other Azure Storage client libraries. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+- Added `storageServiceErrorPolicy`, a pipeline policy that turns a failed request's storage error response into a `RestError` with the error message, error code and error details that the service returned, for use by other Azure Storage client libraries.
 
 ### Breaking Changes
 
@@ -16,6 +17,9 @@
 ### Other Changes
 
 - Removed the dependency on `@azure/core-http-compat`. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+- `storageRequestFailureDetailsParserPolicy` now also puts its explanation of a service version the storage account doesn't support in the error's `details.message`, not only in its `message`. [#40864](https://github.com/Azure/azure-sdk-for-js/pull/40864)
+- If data does not match its CRC64 checksum, `structuredMessageDecodingStream` fails with an error named `StorageCrc64ValidationError`. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
+- `structuredMessageDecodingStream` holds the last segment's data, whatever `highWaterMark` is, until the segment's and the message's CRC64 checksums match. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
 
 ## 12.6.0-beta.1 (2026-11-11)
 

@@ -1375,7 +1375,6 @@ By setting `unsafeAllowUnencryptedStorage` to `true`, the credential will encryp
 National clouds are physically isolated instances of Azure. These regions of Azure are designed to make sure that data residency, sovereignty, and compliance requirements are honored within geographical boundaries. Including the global cloud, Microsoft Entra ID is deployed in the following national clouds:
 
 - Azure Government
-- Azure Germany
 - Azure China 21Vianet
 
 All credentials have `authorityHost` as a setting in the constructor at some level. To authenticate for various national cloud or a private cloud, we can send the most appropriate `authorityHost`. We provide a set of common values through the `AzureAuthorityHosts` interface. So, for the US Government cloud, you could instantiate a credential this way:
@@ -1397,7 +1396,6 @@ The following table shows common values provided through the `AzureAuthorityHost
 | National Cloud                                | Microsoft Entra authentication endpoint | AzureAuthorityHost                     |
 | --------------------------------------------- | --------------------------------------- | -------------------------------------- |
 | Microsoft Entra ID for US Government          | https://login.microsoftonline.us        | `AzureAuthorityHosts.AzureGovernment`  |
-| Microsoft Entra ID Germany                    | https://login.microsoftonline.de        | `AzureAuthorityHosts.AzureGermany`     |
 | Microsoft Entra ID China operated by 21Vianet | https://login.chinacloudapi.cn          | `AzureAuthorityHosts.AzureChina`       |
 | Microsoft Entra ID (global service)           | https://login.microsoftonline.com       | `AzureAuthorityHosts.AzurePublicCloud` |
 

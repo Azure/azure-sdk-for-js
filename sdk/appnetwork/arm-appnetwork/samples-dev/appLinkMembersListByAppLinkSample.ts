@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list the members of an Azure Kubernetes Application Network resource.
  *
  * @summary list the members of an Azure Kubernetes Application Network resource.
- * x-ms-original-file: 2026-08-01-preview/AppLinkMembers_ListByAppLink.json
+ * x-ms-original-file: 2026-11-01/AppLinkMembers_ListByAppLink.json
  */
 async function appLinkMembersListByAppLink(): Promise<void> {
   const credential = new DefaultAzureCredential();

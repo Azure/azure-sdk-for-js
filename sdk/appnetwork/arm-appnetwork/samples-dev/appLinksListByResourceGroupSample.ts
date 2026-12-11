@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list Azure Kubernetes Application Network resources by resource group.
  *
  * @summary list Azure Kubernetes Application Network resources by resource group.
- * x-ms-original-file: 2026-08-01-preview/AppLinks_ListByResourceGroup.json
+ * x-ms-original-file: 2026-11-01/AppLinks_ListByResourceGroup.json
  */
 async function appLinksListByResourceGroup(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -25,15 +25,20 @@ export async function structuredMessageDecodingBrowser(
 export interface StructuredMessageDecodingStreamOptions {
   /**
    * A threshold, not a limit. Dictates the amount of data that a stream buffers before it stops asking for more data.
+   * It doesn't apply to the last segment of the message, which is held in full until its CRC64 and
+   * the message's CRC64 match.
    */
   highWaterMark?: number;
 }
 
 /**
- * To decode structured body for CRC64 content validtion in storage downloading.
- * @param source -
- * @param options -
- * @returns
+ * Decodes the structured body of a download for CRC64 content validation. Each segment's content is
+ * passed on before its CRC64 is checked, except the last segment's, which is passed on only after its
+ * CRC64 and the message's CRC64 match. If a CRC64 check fails, the stream fails with an error named
+ * `StorageCrc64ValidationError`.
+ * @param source - The structured body of the download response.
+ * @param options - Options for the decoded stream.
+ * @returns The decoded content.
  */
 export function structuredMessageDecodingStream(
   source: NodeJS.ReadableStream,
@@ -55,7 +60,7 @@ class StructuredMessageDecodingStream extends Readable {
       if (!this.push(dataToHandle)) {
         source.pause();
       }
-    });
+    }, /* holdLastSegment */ true);
     this.setSourceEventHandlers();
   }
 
@@ -106,6 +111,7 @@ class StructuredMessageDecodingStream extends Readable {
     // remove listener from source and release source
     this.removeSourceEventHandlers();
     (this.source as Readable).destroy();
+    this.decodingMethods.discardHeldData();
 
     callback(error === null ? undefined : error);
   }
