@@ -12,6 +12,8 @@
 - If a download that validates content with CRC64 gets data that does not match its checksum, the download fails with an error and is not resumed. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
 - Fixed file downloads failing with `AbortError` when the connection drops while the body is read. They now resume from where they stopped, up to `maxRetryRequests` times (`maxRetryRequestsPerRange` in `downloadToBuffer`, 5 by default), and fail with a "Data corruption failure" error once those retries are used up; only the caller's `abortSignal` cancels them. Resumed requests also send the lease ID from `leaseAccessConditions`. Downloads with CRC64 content validation don't resume yet. [#33515](https://github.com/Azure/azure-sdk-for-js/issues/33515)
 - Fixed an uncaught exception when a download with CRC64 content validation is aborted and its body stream is destroyed. [#40863](https://github.com/Azure/azure-sdk-for-js/pull/40863)
+- If `bufferSize` or `maxBuffers` is not a number in the correct range, `ShareFileClient.uploadStream` throws a `RangeError` before it creates the file. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
+- `ShareFileClient.uploadStream` throws an `AbortError` if `abortSignal` is triggered, and does not start more range uploads. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
 
 ### Other Changes
 

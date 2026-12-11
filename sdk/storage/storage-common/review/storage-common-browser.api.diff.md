@@ -36,7 +36,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  }
  
  // @public
-@@ -50,20 +49,18 @@
+@@ -50,22 +49,20 @@
      shouldLog(logLevel: HttpPipelineLogLevel): boolean;
  }
  
@@ -50,7 +50,9 @@ For the complete API surface, see the corresponding -node.api.md file.
 -    constructor(readable: NodeJS.ReadableStream, bufferSize: number, maxBuffers: number, outgoingHandler: OutgoingHandler, concurrency: number, encoding?: BufferEncoding);
 +    constructor(_readable: NodeReadableStream, _bufferSize: number, _maxBuffers: number, _outgoingHandler: OutgoingHandler, _concurrency: number, _encoding?: string);
 +    // (undocumented)
-     do(): Promise<void>;
+     do(options?: {
+         abortSignal?: AbortSignalLike;
+     }): Promise<void>;
  }
  
  // @public
@@ -61,7 +63,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      headers: HttpHeadersLike;
      request: WebResourceLike;
  }
-@@ -71,11 +68,12 @@
+@@ -73,11 +70,12 @@
  // @public
  export function createBlobFromData(data: Blob | ArrayBuffer | ArrayBufferView): Blob;
  
@@ -75,7 +77,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export abstract class CredentialPolicy extends BaseRequestPolicy {
      sendRequest(request: WebResourceLike): Promise<CompatResponse>;
-@@ -85,9 +83,9 @@
+@@ -87,9 +85,9 @@
  // @public
  export type CredentialPolicyCreator = (nextPolicy: RequestPolicy, options: RequestPolicyOptionsLike) => CredentialPolicy;
  
@@ -86,7 +88,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public (undocumented)
  export function getCachedDefaultHttpClient(): HttpClient;
  
-@@ -125,27 +123,28 @@
+@@ -127,27 +125,28 @@
      WARNING = 2
  }
  
@@ -122,7 +124,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export interface RequestPolicy {
      // (undocumented)
-@@ -261,58 +260,46 @@
+@@ -263,58 +262,46 @@
  // @public
  export const storageServiceErrorPolicyName = "storageServiceErrorPolicy";
  
@@ -192,7 +194,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      loadedBytes: number;
  };
  
-@@ -330,10 +317,13 @@
+@@ -332,10 +319,13 @@
  
  // @public
  export class UserDelegationKeyCredential {

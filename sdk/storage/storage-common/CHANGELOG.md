@@ -13,6 +13,7 @@
 
 - Fixed uncaught exceptions that could stop the process when an upload or download with CRC64 content validation was aborted. [#38481](https://github.com/Azure/azure-sdk-for-js/issues/38481)
 - Fixed CRC64 content validation adding process-wide `uncaughtException` and `unhandledRejection` handlers that re-throw, which stopped applications from handling their own errors. [#40863](https://github.com/Azure/azure-sdk-for-js/pull/40863)
+- If `bufferSize` is not a positive integer or `maxBuffers` is not a positive number, `BufferScheduler` throws a `RangeError`. `BufferScheduler.do()` takes an optional `{ abortSignal }` and throws an `AbortError` if it is triggered. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760), [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
 
 ### Other Changes
 

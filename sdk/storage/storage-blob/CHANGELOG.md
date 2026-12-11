@@ -14,6 +14,9 @@
 - If a download that validates content with CRC64 gets data that does not match its checksum, the download fails with an error and is not resumed. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
 - Fixed downloads failing with `AbortError` when the connection drops while the body is read. They now resume from where they stopped, up to `maxRetryRequests` times (`maxRetryRequestsPerBlock` in `downloadToBuffer`, 5 by default), and fail with a "Data corruption failure" error once those retries are used up; only the caller's `abortSignal` cancels them. Downloads with CRC64 content validation don't resume yet. [#32268](https://github.com/Azure/azure-sdk-for-js/issues/32268)
 - Fixed an uncaught exception when a download with CRC64 content validation is aborted and its body stream is destroyed. [#40863](https://github.com/Azure/azure-sdk-for-js/pull/40863)
+- If `bufferSize` is not a positive integer or `maxConcurrency` is not a positive number, `BlockBlobClient.uploadStream` throws a `RangeError`. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
+- If `blockSize` is not a whole number, `BlockBlobClient.uploadData`, `uploadFile` and `uploadBrowserData` throw a `RangeError`. [#31763](https://github.com/Azure/azure-sdk-for-js/issues/31763)
+- `BlockBlobClient.uploadStream` throws an `AbortError` if `abortSignal` is triggered, and cancels its block uploads. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
 
 ### Other Changes
 

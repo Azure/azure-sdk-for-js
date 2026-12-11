@@ -32,7 +32,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export class AnonymousCredential extends Credential {
      create(nextPolicy: RequestPolicy, options: RequestPolicyOptionsLike): AnonymousCredentialPolicy;
-@@ -50,20 +49,18 @@
+@@ -50,22 +49,20 @@
      shouldLog(logLevel: HttpPipelineLogLevel): boolean;
  }
  
@@ -46,7 +46,9 @@ For the complete API surface, see the corresponding -node.api.md file.
 -    constructor(readable: NodeJS.ReadableStream, bufferSize: number, maxBuffers: number, outgoingHandler: OutgoingHandler, concurrency: number, encoding?: BufferEncoding);
 +    constructor(_readable: NodeReadableStream, _bufferSize: number, _maxBuffers: number, _outgoingHandler: OutgoingHandler, _concurrency: number, _encoding?: string);
 +    // (undocumented)
-     do(): Promise<void>;
+     do(options?: {
+         abortSignal?: AbortSignalLike;
+     }): Promise<void>;
  }
  
  // @public
@@ -57,7 +59,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      headers: HttpHeadersLike;
      request: WebResourceLike;
  }
-@@ -85,9 +82,9 @@
+@@ -87,9 +84,9 @@
  // @public
  export type CredentialPolicyCreator = (nextPolicy: RequestPolicy, options: RequestPolicyOptionsLike) => CredentialPolicy;
  
@@ -68,7 +70,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public (undocumented)
  export function getCachedDefaultHttpClient(): HttpClient;
  
-@@ -125,27 +122,28 @@
+@@ -127,27 +124,28 @@
      WARNING = 2
  }
  
@@ -104,7 +106,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export interface RequestPolicy {
      // (undocumented)
-@@ -262,42 +260,35 @@
+@@ -264,42 +262,35 @@
  export const storageServiceErrorPolicyName = "storageServiceErrorPolicy";
  
  // @public
@@ -158,7 +160,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  }
  
  // @public
-@@ -306,13 +297,8 @@
+@@ -308,13 +299,8 @@
      encodedContentLength: number;
  }>;
  
@@ -172,7 +174,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      loadedBytes: number;
  };
  
-@@ -330,10 +316,13 @@
+@@ -332,10 +318,13 @@
  
  // @public
  export class UserDelegationKeyCredential {
