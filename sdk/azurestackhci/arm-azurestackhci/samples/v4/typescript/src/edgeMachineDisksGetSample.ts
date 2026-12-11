@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get a specific disk on an Edge Machine.
  *
  * @summary get a specific disk on an Edge Machine.
- * x-ms-original-file: 2026-10-01/EdgeMachineDisks_Get.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineDisks_Get.json
  */
 async function edgeMachineDisksGet(): Promise<void> {
   const credential = new DefaultAzureCredential();

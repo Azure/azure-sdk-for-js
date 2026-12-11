@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get a specific privileged job.
  *
  * @summary get a specific privileged job.
- * x-ms-original-file: 2026-10-01/EdgeMachineDiskPrivilegedJobs_Get_DeleteVolume.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineDiskPrivilegedJobs_Get_DeleteVolume.json
  */
 async function edgeMachineDiskPrivilegedJobsGetDeleteVolume() {
   const credential = new DefaultAzureCredential();

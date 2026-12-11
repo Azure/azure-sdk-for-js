@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create or update a volume on an Edge Machine.
  *
  * @summary create or update a volume on an Edge Machine.
- * x-ms-original-file: 2026-10-01/EdgeMachineVolumes_CreateOrUpdate.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineVolumes_CreateOrUpdate.json
  */
 async function edgeMachineVolumesCreateOrUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();
