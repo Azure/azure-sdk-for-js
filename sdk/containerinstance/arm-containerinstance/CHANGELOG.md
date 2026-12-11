@@ -1,5 +1,13 @@
 # Release History
 
+## 11.0.0 (2026-12-09)
+
+### Features Added
+  - Interface AzureFileVolume has a new optional parameter userManagedIdentityClientId
+
+### Breaking Changes
+  - Interface AzureFileVolume no longer has parameter userAssignedIdentityClientId
+
 ## 10.0.0 (2026-07-10)
 
 ### Features Added

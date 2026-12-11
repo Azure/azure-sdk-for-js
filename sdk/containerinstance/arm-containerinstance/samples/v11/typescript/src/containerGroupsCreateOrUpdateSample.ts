@@ -1,8 +1,8 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-const { ContainerInstanceManagementClient } = require("@azure/arm-containerinstance");
-const { DefaultAzureCredential } = require("@azure/identity");
+import { ContainerInstanceManagementClient } from "@azure/arm-containerinstance";
+import { DefaultAzureCredential } from "@azure/identity";
 
 /**
  * This sample demonstrates how to create or update container groups with specified configurations.
@@ -10,7 +10,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * @summary create or update container groups with specified configurations.
  * x-ms-original-file: 2026-07-01/ContainerGroupCreateConfidential.json
  */
-async function confidentialContainerGroup() {
+async function confidentialContainerGroup(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ContainerInstanceManagementClient(credential, subscriptionId);
@@ -45,7 +45,7 @@ async function confidentialContainerGroup() {
  * @summary create or update container groups with specified configurations.
  * x-ms-original-file: 2026-07-01/ContainerGroupCreateOrUpdateStandbyPool.json
  */
-async function containerGroupCreateOrUpdateWithStandbyPool() {
+async function containerGroupCreateOrUpdateWithStandbyPool(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ContainerInstanceManagementClient(credential, subscriptionId);
@@ -69,7 +69,7 @@ async function containerGroupCreateOrUpdateWithStandbyPool() {
  * @summary create or update container groups with specified configurations.
  * x-ms-original-file: 2026-07-01/ContainerGroupEncryptionProperties.json
  */
-async function containerGroupWithEncryptionProperties() {
+async function containerGroupWithEncryptionProperties(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ContainerInstanceManagementClient(credential, subscriptionId);
@@ -112,7 +112,7 @@ async function containerGroupWithEncryptionProperties() {
  * @summary create or update container groups with specified configurations.
  * x-ms-original-file: 2026-07-01/ContainerGroupExtensions.json
  */
-async function containerGroupCreateWithExtensions() {
+async function containerGroupCreateWithExtensions(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ContainerInstanceManagementClient(credential, subscriptionId);
@@ -156,7 +156,7 @@ async function containerGroupCreateWithExtensions() {
  * @summary create or update container groups with specified configurations.
  * x-ms-original-file: 2026-07-01/ContainerGroupsCreateOrUpdate.json
  */
-async function containerGroupsCreateOrUpdate() {
+async function containerGroupsCreateOrUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ContainerInstanceManagementClient(credential, subscriptionId);
@@ -237,7 +237,7 @@ async function containerGroupsCreateOrUpdate() {
  * @summary create or update container groups with specified configurations.
  * x-ms-original-file: 2026-07-01/ContainerGroupsCreateOrUpdateManagedIdentityAzureFileshare.json
  */
-async function containerGroupsCreateOrUpdateManagedIdentityAzureFileshare() {
+async function containerGroupsCreateOrUpdateManagedIdentityAzureFileshare(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ContainerInstanceManagementClient(credential, subscriptionId);
@@ -299,7 +299,7 @@ async function containerGroupsCreateOrUpdateManagedIdentityAzureFileshare() {
         azureFile: {
           shareName: "shareName",
           storageAccountName: "accountName",
-          userAssignedIdentityClientId: "00000000-0000-0000-0000-000000000000",
+          userManagedIdentityClientId: "00000000-0000-0000-0000-000000000000",
         },
       },
       { name: "volume2", emptyDir: {} },
@@ -318,7 +318,7 @@ async function containerGroupsCreateOrUpdateManagedIdentityAzureFileshare() {
  * @summary create or update container groups with specified configurations.
  * x-ms-original-file: 2026-07-01/ContainerGroupsCreateOrUpdateSecretReference.json
  */
-async function containerGroupsCreateOrUpdateSecretReference() {
+async function containerGroupsCreateOrUpdateSecretReference(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ContainerInstanceManagementClient(credential, subscriptionId);
@@ -432,7 +432,7 @@ async function containerGroupsCreateOrUpdateSecretReference() {
  * @summary create or update container groups with specified configurations.
  * x-ms-original-file: 2026-07-01/ContainerGroupsCreatePriority.json
  */
-async function containerGroupsCreateWithPriority() {
+async function containerGroupsCreateWithPriority(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ContainerInstanceManagementClient(credential, subscriptionId);
@@ -454,7 +454,7 @@ async function containerGroupsCreateWithPriority() {
   console.log(result);
 }
 
-async function main() {
+async function main(): Promise<void> {
   await confidentialContainerGroup();
   await containerGroupCreateOrUpdateWithStandbyPool();
   await containerGroupWithEncryptionProperties();
