@@ -1,0 +1,378 @@
+{
+  "name": "@azure/arm-guestconfigurationinventory",
+  "version": "1.0.0-beta.1",
+  "description": "A generated SDK for GuestConfigurationClient.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "sideEffects": false,
+  "autoPublish": false,
+  "type": "module",
+  "main": "./dist/commonjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/commonjs/index.d.ts",
+  "browser": "./dist/browser/index.js",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "browser": {
+        "types": "./dist/browser/index.d.ts",
+        "default": "./dist/browser/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/index.d.ts",
+        "default": "./dist/commonjs/index.js"
+      }
+    },
+    "./api": {
+      "browser": {
+        "types": "./dist/browser/api/index.d.ts",
+        "default": "./dist/browser/api/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/index.d.ts",
+        "default": "./dist/esm/api/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/index.d.ts",
+        "default": "./dist/commonjs/api/index.js"
+      }
+    },
+    "./api/arcFirmwareResources": {
+      "browser": {
+        "types": "./dist/browser/api/arcFirmwareResources/index.d.ts",
+        "default": "./dist/browser/api/arcFirmwareResources/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcFirmwareResources/index.d.ts",
+        "default": "./dist/esm/api/arcFirmwareResources/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcFirmwareResources/index.d.ts",
+        "default": "./dist/commonjs/api/arcFirmwareResources/index.js"
+      }
+    },
+    "./api/arcDeviceInfos": {
+      "browser": {
+        "types": "./dist/browser/api/arcDeviceInfos/index.d.ts",
+        "default": "./dist/browser/api/arcDeviceInfos/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcDeviceInfos/index.d.ts",
+        "default": "./dist/esm/api/arcDeviceInfos/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcDeviceInfos/index.d.ts",
+        "default": "./dist/commonjs/api/arcDeviceInfos/index.js"
+      }
+    },
+    "./api/arcGroups": {
+      "browser": {
+        "types": "./dist/browser/api/arcGroups/index.d.ts",
+        "default": "./dist/browser/api/arcGroups/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcGroups/index.d.ts",
+        "default": "./dist/esm/api/arcGroups/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcGroups/index.d.ts",
+        "default": "./dist/commonjs/api/arcGroups/index.js"
+      }
+    },
+    "./api/arcServices": {
+      "browser": {
+        "types": "./dist/browser/api/arcServices/index.d.ts",
+        "default": "./dist/browser/api/arcServices/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcServices/index.d.ts",
+        "default": "./dist/esm/api/arcServices/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcServices/index.d.ts",
+        "default": "./dist/commonjs/api/arcServices/index.js"
+      }
+    },
+    "./api/arcUsers": {
+      "browser": {
+        "types": "./dist/browser/api/arcUsers/index.d.ts",
+        "default": "./dist/browser/api/arcUsers/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcUsers/index.d.ts",
+        "default": "./dist/esm/api/arcUsers/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcUsers/index.d.ts",
+        "default": "./dist/commonjs/api/arcUsers/index.js"
+      }
+    },
+    "./api/arcWindowsRoles": {
+      "browser": {
+        "types": "./dist/browser/api/arcWindowsRoles/index.d.ts",
+        "default": "./dist/browser/api/arcWindowsRoles/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcWindowsRoles/index.d.ts",
+        "default": "./dist/esm/api/arcWindowsRoles/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcWindowsRoles/index.d.ts",
+        "default": "./dist/commonjs/api/arcWindowsRoles/index.js"
+      }
+    },
+    "./api/arcCertificates": {
+      "browser": {
+        "types": "./dist/browser/api/arcCertificates/index.d.ts",
+        "default": "./dist/browser/api/arcCertificates/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcCertificates/index.d.ts",
+        "default": "./dist/esm/api/arcCertificates/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcCertificates/index.d.ts",
+        "default": "./dist/commonjs/api/arcCertificates/index.js"
+      }
+    },
+    "./api/arcApplications": {
+      "browser": {
+        "types": "./dist/browser/api/arcApplications/index.d.ts",
+        "default": "./dist/browser/api/arcApplications/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/arcApplications/index.d.ts",
+        "default": "./dist/esm/api/arcApplications/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/arcApplications/index.d.ts",
+        "default": "./dist/commonjs/api/arcApplications/index.js"
+      }
+    },
+    "./api/vmFirmwareResources": {
+      "browser": {
+        "types": "./dist/browser/api/vmFirmwareResources/index.d.ts",
+        "default": "./dist/browser/api/vmFirmwareResources/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/vmFirmwareResources/index.d.ts",
+        "default": "./dist/esm/api/vmFirmwareResources/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/vmFirmwareResources/index.d.ts",
+        "default": "./dist/commonjs/api/vmFirmwareResources/index.js"
+      }
+    },
+    "./api/vmDeviceInfos": {
+      "browser": {
+        "types": "./dist/browser/api/vmDeviceInfos/index.d.ts",
+        "default": "./dist/browser/api/vmDeviceInfos/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/vmDeviceInfos/index.d.ts",
+        "default": "./dist/esm/api/vmDeviceInfos/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/vmDeviceInfos/index.d.ts",
+        "default": "./dist/commonjs/api/vmDeviceInfos/index.js"
+      }
+    },
+    "./api/vmGroups": {
+      "browser": {
+        "types": "./dist/browser/api/vmGroups/index.d.ts",
+        "default": "./dist/browser/api/vmGroups/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/vmGroups/index.d.ts",
+        "default": "./dist/esm/api/vmGroups/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/vmGroups/index.d.ts",
+        "default": "./dist/commonjs/api/vmGroups/index.js"
+      }
+    },
+    "./api/vmServices": {
+      "browser": {
+        "types": "./dist/browser/api/vmServices/index.d.ts",
+        "default": "./dist/browser/api/vmServices/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/vmServices/index.d.ts",
+        "default": "./dist/esm/api/vmServices/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/vmServices/index.d.ts",
+        "default": "./dist/commonjs/api/vmServices/index.js"
+      }
+    },
+    "./api/vmUsers": {
+      "browser": {
+        "types": "./dist/browser/api/vmUsers/index.d.ts",
+        "default": "./dist/browser/api/vmUsers/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/vmUsers/index.d.ts",
+        "default": "./dist/esm/api/vmUsers/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/vmUsers/index.d.ts",
+        "default": "./dist/commonjs/api/vmUsers/index.js"
+      }
+    },
+    "./api/vmWindowsRoles": {
+      "browser": {
+        "types": "./dist/browser/api/vmWindowsRoles/index.d.ts",
+        "default": "./dist/browser/api/vmWindowsRoles/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/vmWindowsRoles/index.d.ts",
+        "default": "./dist/esm/api/vmWindowsRoles/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/vmWindowsRoles/index.d.ts",
+        "default": "./dist/commonjs/api/vmWindowsRoles/index.js"
+      }
+    },
+    "./api/vmCertificates": {
+      "browser": {
+        "types": "./dist/browser/api/vmCertificates/index.d.ts",
+        "default": "./dist/browser/api/vmCertificates/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/vmCertificates/index.d.ts",
+        "default": "./dist/esm/api/vmCertificates/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/vmCertificates/index.d.ts",
+        "default": "./dist/commonjs/api/vmCertificates/index.js"
+      }
+    },
+    "./api/vmApplications": {
+      "browser": {
+        "types": "./dist/browser/api/vmApplications/index.d.ts",
+        "default": "./dist/browser/api/vmApplications/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/vmApplications/index.d.ts",
+        "default": "./dist/esm/api/vmApplications/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/vmApplications/index.d.ts",
+        "default": "./dist/commonjs/api/vmApplications/index.js"
+      }
+    },
+    "./api/operations": {
+      "browser": {
+        "types": "./dist/browser/api/operations/index.d.ts",
+        "default": "./dist/browser/api/operations/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/operations/index.d.ts",
+        "default": "./dist/esm/api/operations/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/operations/index.d.ts",
+        "default": "./dist/commonjs/api/operations/index.js"
+      }
+    },
+    "./models": {
+      "browser": {
+        "types": "./dist/browser/models/index.d.ts",
+        "default": "./dist/browser/models/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/models/index.d.ts",
+        "default": "./dist/esm/models/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/models/index.d.ts",
+        "default": "./dist/commonjs/models/index.js"
+      }
+    }
+  },
+  "keywords": [
+    "node",
+    "azure",
+    "cloud",
+    "typescript",
+    "browser",
+    "isomorphic"
+  ],
+  "author": "Microsoft Corporation",
+  "license": "MIT",
+  "files": [
+    "dist/",
+    "!dist/**/*.d.*ts.map",
+    "README.md",
+    "LICENSE"
+  ],
+  "sdk-type": "mgmt",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Azure/azure-sdk-for-js",
+    "directory": "sdk/guestconfiguration/arm-guestconfigurationinventory"
+  },
+  "bugs": {
+    "url": "https://github.com/Azure/azure-sdk-for-js/issues"
+  },
+  "homepage": "https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/guestconfiguration/arm-guestconfigurationinventory/README.md",
+  "prettier": "@azure/eslint-plugin-azure-sdk/prettier.json",
+  "dependencies": {
+    "@azure/core-util": "^1.12.0",
+    "@azure-rest/core-client": "^2.7.0",
+    "@azure/core-auth": "^1.9.0",
+    "@azure/core-rest-pipeline": "^1.24.0",
+    "@azure/logger": "^1.2.0",
+    "tslib": "catalog:"
+  },
+  "devDependencies": {
+    "@azure-tools/test-credential": "workspace:^",
+    "@azure-tools/test-recorder": "workspace:^",
+    "@azure-tools/test-utils-vitest": "workspace:^",
+    "@azure/dev-tool": "workspace:^",
+    "@azure/eslint-plugin-azure-sdk": "workspace:^",
+    "@azure/identity": "catalog:internal",
+    "@types/node": "catalog:",
+    "cross-env": "catalog:",
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "rimraf": "catalog:",
+    "@vitest/browser-playwright": "catalog:testing",
+    "@vitest/coverage-istanbul": "catalog:testing",
+    "dotenv": "catalog:testing",
+    "playwright": "catalog:testing",
+    "typescript": "catalog:",
+    "vitest": "catalog:testing"
+  },
+  "scripts": {
+    "clean": "rimraf --glob dist dist-browser dist-esm test-dist temp types *.tgz *.log",
+    "extract-api": "rimraf review && dev-tool run extract-api",
+    "pack": "pnpm pack 2>&1",
+    "lint": "echo skipped",
+    "lint:fix": "echo skipped",
+    "build:samples": "tsc -p config/tsconfig.samples.json && dev-tool samples publish -f",
+    "check-format": "prettier --list-different --config ../../../.prettierrc.json --ignore-path ../../../.prettierignore \"src/**/*.{ts,cts,mts}\" \"test/**/*.{ts,cts,mts}\" \"*.{js,cjs,mjs,json}\" \"samples-dev/*.ts\"",
+    "customize": "echo skipped",
+    "execute:samples": "dev-tool samples run samples-dev",
+    "format": "prettier --write --config ../../../.prettierrc.json --ignore-path ../../../.prettierignore \"src/**/*.{ts,cts,mts}\" \"test/**/*.{ts,cts,mts}\" \"*.{js,cjs,mjs,json}\" \"samples-dev/*.ts\"",
+    "generate:client": "echo skipped",
+    "test:browser": "dev-tool run test:vitest --browser",
+    "build": "npm run clean && dev-tool run build-package && dev-tool run extract-api",
+    "test:node": "dev-tool run test:vitest",
+    "test": "tsc -b --noEmit && npm run test:node && npm run test:browser",
+    "update-snippets": "dev-tool run update-snippets"
+  },
+  "//sampleConfiguration": {
+    "productName": "@azure/arm-guestconfigurationinventory",
+    "productSlugs": [
+      "azure"
+    ],
+    "disableDocsMs": true,
+    "apiRefLink": "https://learn.microsoft.com/javascript/api/@azure/arm-guestconfigurationinventory?view=azure-node-preview"
+  }
+}

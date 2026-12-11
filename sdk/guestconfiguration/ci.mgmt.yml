@@ -13,6 +13,7 @@ trigger:
     include:
       - sdk/guestconfiguration/arm-guestconfiguration
       - sdk/guestconfiguration/ci.mgmt.yml
+      - sdk/guestconfiguration/arm-guestconfigurationinventory
 pr:
   branches:
     include:
@@ -26,6 +27,7 @@ pr:
     include:
       - sdk/guestconfiguration/arm-guestconfiguration
       - sdk/guestconfiguration/ci.mgmt.yml
+      - sdk/guestconfiguration/arm-guestconfigurationinventory
 extends:
   template: /eng/pipelines/templates/stages/archetype-sdk-client.yml
   parameters:
@@ -33,3 +35,5 @@ extends:
     Artifacts:
       - name: azure-arm-guestconfiguration
         safeName: azurearmguestconfiguration
+      - name: azure-arm-guestconfigurationinventory
+        safeName: azurearmguestconfigurationinventory
