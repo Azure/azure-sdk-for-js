@@ -48,6 +48,19 @@ export interface VoiceAgentWebSocketFactory {
   create(): VoiceAgentWebSocketTransport;
 }
 
+/** @internal */
+export interface WebSocketCloseInfo {
+  code: number;
+  reason: string;
+  wasClean: boolean;
+}
+
+/** Native browser closes whose ordered `onClose` notification is still pending. @internal */
+export const pendingBrowserWebSocketCloses = new WeakMap<
+  VoiceAgentWebSocketTransport,
+  WebSocketCloseInfo
+>();
+
 /** Whether the close code represents a non-error closure. @internal */
 export function isCleanCloseCode(code: number): boolean {
   switch (code) {
