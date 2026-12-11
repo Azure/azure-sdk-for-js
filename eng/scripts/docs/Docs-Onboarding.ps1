@@ -127,18 +127,19 @@ function Validate-javascript-DocMsPackages (
         -Path (Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName()))
 
       Write-Host "type2docfx `"$($packageInfo.Name)@$($packageInfo.Version)`" $outputLocation"
-      $output = & type2docfx "$($packageInfo.Name)@$($packageInfo.Version)" $outputLocation 2>&1 | Tee-Object -Variable output | Out-Host
+      & type2docfx "$($packageInfo.Name)@$($packageInfo.Version)" $outputLocation 2>&1 | Tee-Object -Variable output | Out-Host
       if ($LASTEXITCODE) {
         $allSucceeded = $false
-        $failedPackages += $packageInfo.Name
-        Write-Host "Package $($packageInfo.Name)@$($packageInfo.Version) failed validation"
-        $output | Write-Host
+        $failedPackages += "$($packageInfo.Name)@$($packageInfo.Version)"
+        $errorLines = @($output | ForEach-Object { "$_" } | Where-Object { $_ -match 'error' })
+        $details = if ($errorLines.Count -gt 0) { "`n" + ($errorLines -join "`n") } else { "" }
+        LogError "Package $($packageInfo.Name)@$($packageInfo.Version) failed docs validation (type2docfx exit code $LASTEXITCODE).$details"
       }
     }
 
     # Show failed packages at the end of the run
     if ($failedPackages.Count -gt 0) {
-      Write-Host "Failed package: $($failedPackages.Count)"
+      Write-Host "Failed packages: $($failedPackages.Count)"
       foreach ($failedPackage in $failedPackages) {
         Write-Host "Failed package: $failedPackage"
       }
