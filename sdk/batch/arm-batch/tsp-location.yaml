@@ -1,4 +1,4 @@
 directory: specification/batch/resource-manager/Microsoft.Batch/Batch
-commit: 67e2ef5b765f2963b79cd52864b9c65f4a3f6e1e
+commit: 990b5f40cf5e39be201826cb52b827253b775ed1
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 

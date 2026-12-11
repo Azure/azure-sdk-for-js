@@ -8,7 +8,7 @@ Key links:
 
 - [Source code](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/batch/arm-batch)
 - [Package (NPM)](https://www.npmjs.com/package/@azure/arm-batch)
-- [API reference documentation](https://learn.microsoft.com/javascript/api/@azure/arm-batch)
+- [API reference documentation](https://learn.microsoft.com/javascript/api/@azure/arm-batch?view=azure-node-preview)
 - [Samples](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/batch/arm-batch/samples)
 
 ## Getting started
