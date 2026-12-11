@@ -34,14 +34,12 @@ For the complete API surface, see the corresponding -node.api.md file.
  import { OperationOptions } from '@azure-rest/core-client';
  import type { OperationTracingOptions } from '@azure/core-tracing';
  import type { PagedAsyncIterableIterator } from '@azure/core-paging';
-@@ -61,10 +59,9 @@
- import { StorageRetryOptions } from '@azure/storage-common';
+@@ -62,9 +60,8 @@
  import { StorageRetryPolicy } from '@azure/storage-common';
  import { StorageRetryPolicyFactory } from '@azure/storage-common';
  import { StorageRetryPolicyType } from '@azure/storage-common';
--import { StorageSharedKeyCredential } from '@azure/storage-common';
+ import { StorageSharedKeyCredential } from '@azure/storage-common';
 -import { StorageSharedKeyCredentialPolicy } from '@azure/storage-common';
-+import type { StorageSharedKeyCredential as StorageSharedKeyCredential_2 } from '@azure/storage-common';
  import { Tags } from '@azure/storage-blob';
  import { TokenCredential } from '@azure/core-auth';
  import type { TransferProgressEvent } from '@azure/core-rest-pipeline';
@@ -124,17 +122,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  export class DataLakeAclChangeFailedError extends Error {
      constructor(error: RestError | Error, continuationToken?: string);
      continuationToken?: string;
-@@ -319,8 +270,9 @@
- }
- 
- // @public
- export class DataLakeFileClient extends DataLakePathClient {
-+    // Warning: (ae-forgotten-export) The symbol "StorageSharedKeyCredential" needs to be exported by the entry point index.d.ts
-     constructor(url: string, credential?: StorageSharedKeyCredential | AnonymousCredential | TokenCredential, options?: DataLakeFileClientOptions);
-     constructor(url: string, pipeline: Pipeline, options?: DataLakeClientConfig);
-     append(body: HttpRequestBody, offset: number, length: number, options?: FileAppendOptions): Promise<FileAppendResponse>;
-     create(resourceType: PathResourceTypeModel, options?: PathCreateOptions): Promise<PathCreateResponse>;
-@@ -440,56 +392,13 @@
+@@ -440,56 +391,13 @@
  export interface DataLakeRequestConditions extends ModifiedAccessConditions, LeaseAccessConditions {
  }
  
@@ -192,7 +180,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      generateSasStringToSign(expiresOn?: Date, permissions?: AccountSASPermissions, resourceTypes?: string, options?: ServiceGenerateAccountSasUrlOptions): string;
      getFileSystemClient(fileSystemName: string): DataLakeFileSystemClient;
      getProperties(options?: ServiceGetPropertiesOptions): Promise<DataLakeServiceGetPropertiesResponse>;
-@@ -545,28 +454,13 @@
+@@ -545,28 +453,13 @@
  }
  
  // @public
@@ -222,7 +210,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  // @public (undocumented)
  export interface FileAppendOptions extends CommonOptions {
-@@ -631,8 +525,9 @@
+@@ -631,8 +524,9 @@
  export type FileFlushResponse = WithResponse<PathFlushDataHeaders, PathFlushDataHeaders>;
  
  // @public
@@ -232,7 +220,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  }
  
  // @public
-@@ -902,8 +797,9 @@
+@@ -902,8 +796,9 @@
  }
  
  // @public
@@ -242,7 +230,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  }
  
  // @public (undocumented)
-@@ -1050,25 +946,8 @@
+@@ -1050,25 +945,8 @@
  
  // @public
  export type FileSystemRenameResponse = ContainerRenameResponse;
@@ -268,7 +256,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  export interface FileSystemSetAccessPolicyHeaders {
      // (undocumented)
      clientRequestId?: string;
-@@ -1139,17 +1018,8 @@
+@@ -1139,17 +1017,8 @@
  // @public (undocumented)
  export type FileUploadResponse = WithResponse<PathFlushDataHeaders, PathFlushDataHeaders>;
  
@@ -286,7 +274,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  export { HttpHeaders }
  
-@@ -1158,10 +1028,8 @@
+@@ -1158,10 +1027,8 @@
  export { HttpRequestBody }
  
  export { isPipelineLike }
@@ -297,7 +285,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  export { Lease }
  
-@@ -1262,10 +1130,8 @@
+@@ -1262,10 +1129,8 @@
  
  // @public
  export function newPipeline(credential?: StorageSharedKeyCredential | AnonymousCredential | TokenCredential, pipelineOptions?: StoragePipelineOptions): Pipeline;
@@ -308,7 +296,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  export interface Path {
      // (undocumented)
      contentLength?: number;
-@@ -2017,78 +1883,8 @@
+@@ -2017,78 +1882,8 @@
      // (undocumented)
      write: boolean;
  }
@@ -387,7 +375,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  // @public
  export interface ServiceGenerateAccountSasUrlOptions {
-@@ -2201,12 +1997,8 @@
+@@ -2201,12 +1996,8 @@
  export { StorageRetryPolicyFactory }
  
  export { StorageRetryPolicyType }
