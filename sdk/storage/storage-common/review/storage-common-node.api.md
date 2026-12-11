@@ -56,7 +56,9 @@ export function bufferFromArrayBuffer(ab: ArrayBuffer, byteOffset?: number, leng
 // @public
 export class BufferScheduler {
     constructor(readable: NodeJS.ReadableStream, bufferSize: number, maxBuffers: number, outgoingHandler: OutgoingHandler, concurrency: number, encoding?: BufferEncoding);
-    do(): Promise<void>;
+    do(options?: {
+        abortSignal?: AbortSignalLike;
+    }): Promise<void>;
 }
 
 // @public
@@ -254,6 +256,12 @@ export enum StorageRetryPolicyType {
     EXPONENTIAL = 0,
     FIXED = 1
 }
+
+// @public
+export function storageServiceErrorPolicy(): PipelinePolicy;
+
+// @public
+export const storageServiceErrorPolicyName = "storageServiceErrorPolicy";
 
 // @public
 export class StorageSharedKeyCredential extends Credential {

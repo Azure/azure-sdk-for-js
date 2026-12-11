@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import { describe, it, assert, expect, beforeEach, vi, afterEach } from "vitest";
+import { diag } from "@opentelemetry/api";
 
 import fs from "node:fs";
 import os from "node:os";
@@ -462,7 +463,10 @@ describe("FileSystemPersist", () => {
       const helpersMod = await import("../../src/platform/nodejs/persist/fileSystemHelpers.js");
 
       // Mock confirmDirExists to throw EACCES permission error
-      const error = new Error("EACCES: permission denied, mkdir") as NodeJS.ErrnoException;
+      const warning = vi.spyOn(diag, "warn");
+      const error = new Error(
+        "EACCES: permission denied, mkdir /private/tenant",
+      ) as NodeJS.ErrnoException;
       error.code = "EACCES";
       const mockConfirmDirExists = vi
         .spyOn(helpersMod, "confirmDirExists")
@@ -474,6 +478,9 @@ describe("FileSystemPersist", () => {
 
       // Should return false due to permission error
       expect(result).toBe(false);
+      expect(warning).toHaveBeenCalledExactlyOnceWith(
+        "Disabling offline storage because its directory could not be protected.",
+      );
 
       // Should have called countDroppedItems with CLIENT_READONLY
       expect(mockCustomerSDKStats.countDroppedItems).toHaveBeenCalledWith(

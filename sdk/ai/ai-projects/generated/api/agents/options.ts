@@ -18,6 +18,15 @@ import {
 import { OperationOptions } from "@azure-rest/core-client";
 
 /** Optional parameters. */
+export interface AgentsRevokeAuthorizationOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface AgentsGrantAuthorizationOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface AgentsGetAuthorizationOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
 export interface AgentsDeleteSessionFileOptionalParams extends OperationOptions {
   /** Whether to recursively delete directory contents. The service defaults to `false` if a value is not specified by the caller. */
   recursive?: boolean;
@@ -130,6 +139,9 @@ export interface GetMicrosoft365PackageOptionalParams extends OperationOptions {
    */
   outlineIconBase64?: string;
 }
+
+/** Optional parameters. */
+export interface UnpublishFromMicrosoft365OptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
 export interface PublishToMicrosoft365OptionalParams extends OperationOptions {
@@ -346,7 +358,7 @@ export interface AgentsCreateVersionFromCodeOptionalParams extends OperationOpti
 /** Optional parameters. */
 export interface AgentsPatchAgentObjectOptionalParams extends OperationOptions {
   /** A feature flag opt-in required when using preview operations or modifying persisted preview resources. */
-  foundryFeatures?: "A2AAgents=V1Preview";
+  foundryFeatures?: "A2AAgents=V1Preview" | "DigitalWorker=V1Preview";
   /** The endpoint configuration for the agent */
   agentEndpoint?: AgentEndpointConfig;
   /** Optional agent card for the agent */

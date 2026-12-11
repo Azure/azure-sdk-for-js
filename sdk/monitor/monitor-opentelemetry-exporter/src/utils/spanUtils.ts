@@ -404,8 +404,8 @@ export function readableSpanToEnvelope(
       break;
     default:
       // never
-      diag.error(`Unsupported span kind ${span.kind}`);
-      throw new Error(`Unsupported span kind ${span.kind}`);
+      diag.error("Unsupported span kind.");
+      throw new Error("Unsupported span kind.");
   }
 
   let sampleRate = 100;
