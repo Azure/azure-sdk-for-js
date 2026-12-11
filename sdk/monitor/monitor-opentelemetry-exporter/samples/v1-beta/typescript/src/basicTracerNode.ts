@@ -12,7 +12,7 @@
 
 import * as opentelemetry from "@opentelemetry/api";
 import { resourceFromAttributes } from "@opentelemetry/resources";
-import { SemanticResourceAttributes } from "@opentelemetry/semantic-conventions";
+import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
 import { TracerProvider, SimpleSpanProcessor } from "@opentelemetry/sdk-trace";
 import { AzureMonitorTraceExporter } from "@azure/monitor-opentelemetry-exporter";
 
@@ -28,7 +28,7 @@ const exporter = new AzureMonitorTraceExporter({
 });
 const provider = new TracerProvider({
   resource: resourceFromAttributes({
-    [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+    [ATTR_SERVICE_NAME]: "basic-service",
   }),
   spanProcessors: [new SimpleSpanProcessor({ exporter })],
 });

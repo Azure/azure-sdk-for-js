@@ -1,42 +1,50 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import {
+  ATTR_DEVICE_ID,
+  ATTR_DEVICE_MODEL_NAME,
+  ATTR_SERVER_SERVICE_NAME,
+  ATTR_USER_AGENT_SYNTHETIC_TYPE,
+  DB_SYSTEM_NAME_VALUE_DERBY,
+  DB_SYSTEM_NAME_VALUE_H2DATABASE,
+  DB_SYSTEM_NAME_VALUE_HSQLDB,
+  DB_SYSTEM_NAME_VALUE_IBM_DB2,
+  DB_SYSTEM_NAME_VALUE_ORACLE_DB,
+  DB_SYSTEM_NAME_VALUE_OTHER_SQL,
+  DB_SYSTEM_NAME_VALUE_SQLITE,
+} from "../semconv.js";
+
 import os from "node:os";
 import { stringToUint8Array, uint8ArrayToString } from "@azure/core-util";
 import {
-  SEMRESATTRS_DEVICE_ID,
-  SEMRESATTRS_DEVICE_MODEL_NAME,
-  SEMRESATTRS_SERVICE_VERSION,
-  SEMRESATTRS_K8S_POD_NAME,
-  SEMRESATTRS_SERVICE_INSTANCE_ID,
-  DBSYSTEMVALUES_DB2,
-  DBSYSTEMVALUES_DERBY,
-  DBSYSTEMVALUES_MARIADB,
-  DBSYSTEMVALUES_MSSQL,
-  DBSYSTEMVALUES_ORACLE,
-  DBSYSTEMVALUES_SQLITE,
-  DBSYSTEMVALUES_OTHER_SQL,
-  DBSYSTEMVALUES_HSQLDB,
-  SEMATTRS_PEER_SERVICE,
-  SEMRESATTRS_SERVICE_NAME,
-  SEMRESATTRS_SERVICE_NAMESPACE,
-  SEMRESATTRS_K8S_DEPLOYMENT_NAME,
-  SEMRESATTRS_K8S_REPLICASET_NAME,
-  SEMRESATTRS_K8S_STATEFULSET_NAME,
-  SEMRESATTRS_K8S_JOB_NAME,
-  SEMRESATTRS_K8S_CRONJOB_NAME,
-  SEMRESATTRS_K8S_DAEMONSET_NAME,
-  ATTR_TELEMETRY_SDK_VERSION,
+  ATTR_CLIENT_ADDRESS,
+  ATTR_CLIENT_PORT,
+  ATTR_K8S_CRONJOB_NAME,
+  ATTR_K8S_DAEMONSET_NAME,
+  ATTR_K8S_DEPLOYMENT_NAME,
+  ATTR_K8S_JOB_NAME,
+  ATTR_K8S_POD_NAME,
+  ATTR_K8S_REPLICASET_NAME,
+  ATTR_K8S_STATEFULSET_NAME,
+  ATTR_NETWORK_PEER_ADDRESS,
+  ATTR_SERVER_ADDRESS,
+  ATTR_SERVER_PORT,
+  ATTR_SERVICE_INSTANCE_ID,
+  ATTR_SERVICE_NAME,
+  ATTR_SERVICE_NAMESPACE,
+  ATTR_SERVICE_VERSION,
   ATTR_TELEMETRY_SDK_LANGUAGE,
   ATTR_TELEMETRY_SDK_NAME,
-  DBSYSTEMVALUES_H2,
+  ATTR_TELEMETRY_SDK_VERSION,
+  ATTR_URL_FULL,
+  ATTR_URL_PATH,
+  ATTR_URL_QUERY,
+  ATTR_URL_SCHEME,
+  DB_SYSTEM_NAME_VALUE_MARIADB,
+  DB_SYSTEM_NAME_VALUE_MICROSOFT_SQL_SERVER,
 } from "@opentelemetry/semantic-conventions";
-import {
-  experimentalOpenTelemetryValues,
-  MaxPropertyLengths,
-  type Measurements,
-  type Tags,
-} from "../types.js";
+import { MaxPropertyLengths, type Measurements, type Tags } from "../types.js";
 import { getInstance } from "../platform/index.js";
 import type { TelemetryItem as Envelope, MetricsData } from "../generated/index.js";
 import { KnownContextTagKeys } from "../generated/index.js";
@@ -55,16 +63,6 @@ import {
   ApplicationInsightsCustomMeasurements,
   DEFAULT_BREEZE_DATA_VERSION,
 } from "./constants/applicationinsights.js";
-import {
-  getHttpHost,
-  getHttpMethod,
-  getHttpScheme,
-  getHttpTarget,
-  getHttpUrl,
-  getNetPeerName,
-  getNetPeerPort,
-  getPeerIp,
-} from "./spanUtils.js";
 
 export function hrTimeToDate(hrTime: HrTime): Date {
   return new Date(hrTimeToNanoseconds(hrTime) / 1000000);
@@ -77,14 +75,14 @@ export function createTagsFromResource(resource: Resource): Tags {
   if (attributes) {
     tags[KnownContextTagKeys.AiCloudRole] = getCloudRole(resource);
     tags[KnownContextTagKeys.AiCloudRoleInstance] = getCloudRoleInstance(resource);
-    if (attributes[SEMRESATTRS_DEVICE_ID]) {
-      tags[KnownContextTagKeys.AiDeviceId] = String(attributes[SEMRESATTRS_DEVICE_ID]);
+    if (attributes[ATTR_DEVICE_ID]) {
+      tags[KnownContextTagKeys.AiDeviceId] = String(attributes[ATTR_DEVICE_ID]);
     }
-    if (attributes[SEMRESATTRS_DEVICE_MODEL_NAME]) {
-      tags[KnownContextTagKeys.AiDeviceModel] = String(attributes[SEMRESATTRS_DEVICE_MODEL_NAME]);
+    if (attributes[ATTR_DEVICE_MODEL_NAME]) {
+      tags[KnownContextTagKeys.AiDeviceModel] = String(attributes[ATTR_DEVICE_MODEL_NAME]);
     }
-    if (attributes[SEMRESATTRS_SERVICE_VERSION]) {
-      tags[KnownContextTagKeys.AiApplicationVer] = String(attributes[SEMRESATTRS_SERVICE_VERSION]);
+    if (attributes[ATTR_SERVICE_VERSION]) {
+      tags[KnownContextTagKeys.AiApplicationVer] = String(attributes[ATTR_SERVICE_VERSION]);
     }
   }
   return tags;
@@ -93,8 +91,8 @@ export function createTagsFromResource(resource: Resource): Tags {
 function getCloudRole(resource: Resource): string {
   let cloudRole = "";
   // Service attributes
-  const serviceName = resource.attributes[SEMRESATTRS_SERVICE_NAME];
-  const serviceNamespace = resource.attributes[SEMRESATTRS_SERVICE_NAMESPACE];
+  const serviceName = resource.attributes[ATTR_SERVICE_NAME];
+  const serviceNamespace = resource.attributes[ATTR_SERVICE_NAMESPACE];
   if (serviceName) {
     // Custom Service name provided by customer is highest precedence
     if (!String(serviceName).startsWith("unknown_service")) {
@@ -113,27 +111,27 @@ function getCloudRole(resource: Resource): string {
     }
   }
   // Kubernetes attributes should take precedence
-  const kubernetesDeploymentName = resource.attributes[SEMRESATTRS_K8S_DEPLOYMENT_NAME];
+  const kubernetesDeploymentName = resource.attributes[ATTR_K8S_DEPLOYMENT_NAME];
   if (kubernetesDeploymentName) {
     return String(kubernetesDeploymentName);
   }
-  const kuberneteReplicasetName = resource.attributes[SEMRESATTRS_K8S_REPLICASET_NAME];
+  const kuberneteReplicasetName = resource.attributes[ATTR_K8S_REPLICASET_NAME];
   if (kuberneteReplicasetName) {
     return String(kuberneteReplicasetName);
   }
-  const kubernetesStatefulSetName = resource.attributes[SEMRESATTRS_K8S_STATEFULSET_NAME];
+  const kubernetesStatefulSetName = resource.attributes[ATTR_K8S_STATEFULSET_NAME];
   if (kubernetesStatefulSetName) {
     return String(kubernetesStatefulSetName);
   }
-  const kubernetesJobName = resource.attributes[SEMRESATTRS_K8S_JOB_NAME];
+  const kubernetesJobName = resource.attributes[ATTR_K8S_JOB_NAME];
   if (kubernetesJobName) {
     return String(kubernetesJobName);
   }
-  const kubernetesCronjobName = resource.attributes[SEMRESATTRS_K8S_CRONJOB_NAME];
+  const kubernetesCronjobName = resource.attributes[ATTR_K8S_CRONJOB_NAME];
   if (kubernetesCronjobName) {
     return String(kubernetesCronjobName);
   }
-  const kubernetesDaemonsetName = resource.attributes[SEMRESATTRS_K8S_DAEMONSET_NAME];
+  const kubernetesDaemonsetName = resource.attributes[ATTR_K8S_DAEMONSET_NAME];
   if (kubernetesDaemonsetName) {
     return String(kubernetesDaemonsetName);
   }
@@ -142,12 +140,12 @@ function getCloudRole(resource: Resource): string {
 
 function getCloudRoleInstance(resource: Resource): string {
   // Kubernetes attributes should take precedence
-  const kubernetesPodName = resource.attributes[SEMRESATTRS_K8S_POD_NAME];
+  const kubernetesPodName = resource.attributes[ATTR_K8S_POD_NAME];
   if (kubernetesPodName) {
     return String(kubernetesPodName);
   }
   // Service attributes
-  const serviceInstanceId = resource.attributes[SEMRESATTRS_SERVICE_INSTANCE_ID];
+  const serviceInstanceId = resource.attributes[ATTR_SERVICE_INSTANCE_ID];
   if (serviceInstanceId) {
     return String(serviceInstanceId);
   }
@@ -155,77 +153,49 @@ function getCloudRoleInstance(resource: Resource): string {
   return os && os.hostname();
 }
 
+const sqlSystems = new Set<string>([
+  DB_SYSTEM_NAME_VALUE_IBM_DB2,
+  DB_SYSTEM_NAME_VALUE_DERBY,
+  DB_SYSTEM_NAME_VALUE_MARIADB,
+  DB_SYSTEM_NAME_VALUE_MICROSOFT_SQL_SERVER,
+  DB_SYSTEM_NAME_VALUE_ORACLE_DB,
+  DB_SYSTEM_NAME_VALUE_SQLITE,
+  DB_SYSTEM_NAME_VALUE_OTHER_SQL,
+  DB_SYSTEM_NAME_VALUE_HSQLDB,
+  DB_SYSTEM_NAME_VALUE_H2DATABASE,
+]);
+
 export function isSqlDB(dbSystem: string): boolean {
-  return (
-    dbSystem === DBSYSTEMVALUES_DB2 ||
-    dbSystem === DBSYSTEMVALUES_DERBY ||
-    dbSystem === DBSYSTEMVALUES_MARIADB ||
-    dbSystem === DBSYSTEMVALUES_MSSQL ||
-    dbSystem === DBSYSTEMVALUES_ORACLE ||
-    dbSystem === DBSYSTEMVALUES_SQLITE ||
-    dbSystem === DBSYSTEMVALUES_OTHER_SQL ||
-    dbSystem === DBSYSTEMVALUES_HSQLDB ||
-    dbSystem === DBSYSTEMVALUES_H2
-  );
+  return sqlSystems.has(dbSystem);
 }
 
 export function getUrl(attributes: Attributes): string {
-  if (!attributes) {
+  if (attributes[ATTR_URL_FULL]) {
+    return String(attributes[ATTR_URL_FULL]);
+  }
+  const scheme = attributes[ATTR_URL_SCHEME];
+  const host = attributes[ATTR_SERVER_ADDRESS];
+  const target = attributes[ATTR_URL_PATH] || attributes[ATTR_URL_QUERY];
+  if (!scheme || !target) {
     return "";
   }
-  const httpMethod = getHttpMethod(attributes);
-  if (httpMethod) {
-    const httpUrl = getHttpUrl(attributes);
-    if (httpUrl) {
-      return String(httpUrl);
-    } else {
-      const httpScheme = getHttpScheme(attributes);
-      const httpTarget = getHttpTarget(attributes);
-      if (httpScheme && httpTarget) {
-        const httpHost = getHttpHost(attributes);
-        if (httpHost) {
-          return `${httpScheme}://${httpHost}${httpTarget}`;
-        } else {
-          const netPeerPort = getNetPeerPort(attributes);
-          if (netPeerPort) {
-            const netPeerName = getNetPeerName(attributes);
-            if (netPeerName) {
-              return `${httpScheme}://${netPeerName}:${netPeerPort}${httpTarget}`;
-            } else {
-              const netPeerIp = getPeerIp(attributes);
-              if (netPeerIp) {
-                return `${httpScheme}://${netPeerIp}:${netPeerPort}${httpTarget}`;
-              }
-            }
-          }
-        }
-      }
-    }
+  if (host) {
+    return `${scheme}://${host}${target}`;
   }
-  return "";
+  const peer = attributes[ATTR_CLIENT_ADDRESS] || attributes[ATTR_NETWORK_PEER_ADDRESS];
+  const port = attributes[ATTR_CLIENT_PORT] || attributes[ATTR_SERVER_PORT];
+  return peer && port ? `${scheme}://${peer}:${port}${target}` : "";
 }
 
 export function getDependencyTarget(attributes: Attributes): string {
-  if (!attributes) {
-    return "";
-  }
-  const peerService = attributes[SEMATTRS_PEER_SERVICE];
-  const httpHost = getHttpHost(attributes);
-  const httpUrl = getHttpUrl(attributes);
-  const netPeerName = getNetPeerName(attributes);
-  const netPeerIp = getPeerIp(attributes);
-  if (peerService) {
-    return String(peerService);
-  } else if (httpHost) {
-    return String(httpHost);
-  } else if (httpUrl) {
-    return String(httpUrl);
-  } else if (netPeerName) {
-    return String(netPeerName);
-  } else if (netPeerIp) {
-    return String(netPeerIp);
-  }
-  return "";
+  return String(
+    attributes[ATTR_SERVER_SERVICE_NAME] ||
+      attributes[ATTR_SERVER_ADDRESS] ||
+      attributes[ATTR_URL_FULL] ||
+      attributes[ATTR_CLIENT_ADDRESS] ||
+      attributes[ATTR_NETWORK_PEER_ADDRESS] ||
+      "",
+  );
 }
 
 export function createResourceMetricEnvelope(
@@ -309,7 +279,7 @@ export function shouldCreateResourceMetric(): boolean {
 }
 
 export function isSyntheticSource(attributes: Attributes): boolean {
-  return !!attributes[experimentalOpenTelemetryValues.SYNTHETIC_TYPE];
+  return !!attributes[ATTR_USER_AGENT_SYNTHETIC_TYPE];
 }
 
 const MAX_CUSTOM_MEASUREMENT_KEY_LENGTH = 150;

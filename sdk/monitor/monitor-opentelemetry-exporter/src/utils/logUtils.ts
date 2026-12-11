@@ -1,6 +1,8 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { ATTR_SESSION_ID, ATTR_USER_HASH, ATTR_USER_ID } from "../semconv.js";
+
 import type {
   AvailabilityData,
   TelemetryItem as Envelope,
@@ -25,9 +27,9 @@ import {
   ATTR_EXCEPTION_STACKTRACE,
   ATTR_EXCEPTION_TYPE,
 } from "@opentelemetry/semantic-conventions";
-import { experimentalOpenTelemetryValues } from "../types.js";
+
 import type { Measurements, Properties, Tags } from "../types.js";
-import { httpSemanticValues, legacySemanticValues, MaxPropertyLengths } from "../types.js";
+import { excludedSemanticAttributes, MaxPropertyLengths } from "../types.js";
 import type { Attributes } from "@opentelemetry/api";
 import { diag } from "@opentelemetry/api";
 import {
@@ -233,21 +235,19 @@ function createTagsFromLog(log: ReadableLogRecord): Tags {
 
   // Map user ID attributes
   const attributes = log.attributes as Attributes;
-  if (attributes[experimentalOpenTelemetryValues.ATTR_ENDUSER_ID]) {
-    const endUserId = String(attributes[experimentalOpenTelemetryValues.ATTR_ENDUSER_ID]);
+  if (attributes[ATTR_USER_ID]) {
+    const endUserId = String(attributes[ATTR_USER_ID]);
     if (endUserId && endUserId.length > 0) {
       tags[KnownContextTagKeys.AiUserAuthUserId] = endUserId;
     }
   }
-  if (attributes[experimentalOpenTelemetryValues.ATTR_ENDUSER_PSEUDO_ID]) {
-    const endUserPseudoId = String(
-      attributes[experimentalOpenTelemetryValues.ATTR_ENDUSER_PSEUDO_ID],
-    );
+  if (attributes[ATTR_USER_HASH]) {
+    const endUserPseudoId = String(attributes[ATTR_USER_HASH]);
     if (endUserPseudoId && endUserPseudoId.length > 0) {
       tags[KnownContextTagKeys.AiUserId] = endUserPseudoId;
     }
   }
-  const sessionId = attributes[experimentalOpenTelemetryValues.ATTR_SESSION_ID];
+  const sessionId = attributes[ATTR_SESSION_ID];
   if (typeof sessionId === "string") {
     tags[KnownContextTagKeys.AiSessionId] = sessionId;
   }
@@ -265,8 +265,7 @@ function createPropertiesFromLog(log: ReadableLogRecord): [Properties, Measureme
         key === ApplicationInsightsCustomMeasurements ||
         key.startsWith("_MS.") ||
         key.startsWith("microsoft") ||
-        legacySemanticValues.includes(key) ||
-        httpSemanticValues.includes(key as any) ||
+        excludedSemanticAttributes.has(key) ||
         key === (KnownContextTagKeys.AiOperationName as string)
       )) {
         properties[key] = serializeAttribute(log.attributes[key]);

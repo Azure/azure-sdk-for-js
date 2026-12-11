@@ -1,6 +1,14 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import {
+  ATTR_CLOUD_PLATFORM,
+  ATTR_CLOUD_RESOURCE_ID,
+  ATTR_HOST_ID,
+  ATTR_OS_TYPE,
+  CLOUD_PLATFORM_VALUE_AZURE_VM,
+} from "../../semconv.js";
+
 import os from "node:os";
 import { azureVmDetector } from "@opentelemetry/resource-detector-azure";
 import { detectResources } from "@opentelemetry/resources";
@@ -43,16 +51,16 @@ export async function detectStatsbeatResource(): Promise<StatsbeatResource> {
   const vm = detectResources({ detectors: [azureVmDetector] });
   await vm.waitForAsyncAttributes?.();
   const attributes = vm.attributes;
-  if (attributes["cloud.platform"] !== "azure.vm") {
+  if (attributes[ATTR_CLOUD_PLATFORM] !== CLOUD_PLATFORM_VALUE_AZURE_VM) {
     return {
       resourceProvider: StatsbeatResourceProvider.unknown,
       resourceIdentifier: "",
       os: hostOS,
     };
   }
-  const osType = attributes["os.type"];
-  const vmId = attributes["host.id"];
-  const resourceId = attributes["cloud.resource_id"];
+  const osType = attributes[ATTR_OS_TYPE];
+  const vmId = attributes[ATTR_HOST_ID];
+  const resourceId = attributes[ATTR_CLOUD_RESOURCE_ID];
   const subscription =
     typeof resourceId === "string" && /^\/subscriptions\/([^/]+)\//i.exec(resourceId)?.[1];
   return {
