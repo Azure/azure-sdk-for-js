@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   outputJsonPath: "",
   modular: vi.fn(async () => ({ result: "succeeded" })),
   provisioning: vi.fn(async () => ({ result: "succeeded" })),
+  management: vi.fn(),
+  error: vi.fn(),
 }));
 
 vi.mock("command-line-args", () => ({
@@ -41,11 +43,8 @@ vi.mock("../../utils/backupNodeModules.js", () => ({
   backupNodeModules: vi.fn(),
   restoreNodeModules: vi.fn(),
 }));
-vi.mock("../../hlc/generateMgmt.js", () => ({ generateMgmt: vi.fn() }));
-vi.mock("../../llc/generateRLCInPipeline/generateRLCInPipeline.js", () => ({
-  generateRLCInPipeline: vi.fn(),
-}));
-vi.mock("../../utils/logger.js", () => ({ logger: { error: vi.fn(), info: vi.fn() } }));
+vi.mock("../../hlc/generateMgmt.js", () => ({ generateMgmt: mocks.management }));
+vi.mock("../../utils/logger.js", () => ({ logger: { error: mocks.error, info: vi.fn() } }));
 
 describe("autoGenerateInPipeline package routing", () => {
   let temporaryDirectory: string;
@@ -54,6 +53,8 @@ describe("autoGenerateInPipeline package routing", () => {
     vi.resetModules();
     mocks.modular.mockClear();
     mocks.provisioning.mockClear();
+    mocks.management.mockClear();
+    mocks.error.mockClear();
     temporaryDirectory = mkdtempSync(join(tmpdir(), "release-tool-dispatch-"));
     mocks.inputJsonPath = join(temporaryDirectory, "input.json");
     mocks.outputJsonPath = join(temporaryDirectory, "output.json");
@@ -61,6 +62,7 @@ describe("autoGenerateInPipeline package routing", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     rmSync(temporaryDirectory, { recursive: true, force: true });
   });
 
@@ -74,5 +76,24 @@ describe("autoGenerateInPipeline package routing", () => {
 
     expect(mocks.modular).toHaveBeenCalledTimes(generator === "modular" ? 1 : 0);
     expect(mocks.provisioning).toHaveBeenCalledTimes(generator === "provisioning" ? 1 : 0);
+  });
+
+  test("rejects RLC generation with migration guidance", async () => {
+    mocks.sdkType = SDKType.RestLevelClient;
+    const exitSpy = vi.spyOn(process, "exit").mockImplementation(() => undefined as never);
+
+    await import("../../autoGenerateInPipeline.js");
+    await vi.waitFor(() => expect(exitSpy).toHaveBeenCalledWith(1));
+
+    expect(mocks.error).toHaveBeenCalledWith(
+      "Rest Level Client (RLC) generation is no longer supported in the SDK automation pipeline. " +
+        "If you are using a TypeSpec project, ensure 'is-modular-library' is not set to false in tspconfig.yaml (or remove the option entirely to use the default modular client). " +
+        "If you are using a Swagger-based (non-management) configuration, please migrate the service to TypeSpec. " +
+        "For guidance, see https://aka.ms/azsdk/typespec-migration.",
+    );
+    expect(mocks.management).not.toHaveBeenCalled();
+    expect(mocks.modular).not.toHaveBeenCalled();
+    expect(mocks.provisioning).not.toHaveBeenCalled();
+    expect(existsSync(mocks.outputJsonPath)).toBe(true);
   });
 });
