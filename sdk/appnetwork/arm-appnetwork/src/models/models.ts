@@ -762,6 +762,8 @@ export interface ConnectivityProfile {
   privateConnect?: PrivateConnectProfile;
   /** The network name for an Azure Kubernetes Application Network member. */
   network?: string;
+  /** Fully qualified hostname of the member's managed control plane. Available after its DNS record is assigned; doesn't include a scheme, port, or path. */
+  readonly controlPlaneFqdn?: string;
 }
 
 export function connectivityProfileSerializer(item: ConnectivityProfile): any {
@@ -785,6 +787,7 @@ export function connectivityProfileDeserializer(item: any): ConnectivityProfile 
       ? item["privateConnect"]
       : privateConnectProfileDeserializer(item["privateConnect"]),
     network: item["network"],
+    controlPlaneFqdn: item["controlPlaneFqdn"],
   };
 }
 
@@ -1188,8 +1191,6 @@ export function versionInfoDeserializer(item: any): VersionInfo {
 
 /** The available API versions. */
 export enum KnownVersions {
-  /** 2025-08-01-preview version */
-  V20250801Preview = "2025-08-01-preview",
-  /** 2026-08-01-preview version */
-  V20260801Preview = "2026-08-01-preview",
+  /** 2026-11-01 version */
+  V20261101 = "2026-11-01",
 }
