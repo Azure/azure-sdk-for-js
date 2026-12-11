@@ -257,6 +257,7 @@ describe("overwriteOpenAIClient - tracing integration", () => {
     const attrs = span!.attributes;
     assert.equal(attrs[GEN_AI_OPERATION_NAME], OperationName.CHAT);
     assert.equal(attrs[AZ_NAMESPACE], AZ_NAMESPACE_VALUE);
+    assert.equal(attrs["azure.resource_provider.namespace"], "Microsoft.CognitiveServices");
     assert.equal(attrs[GEN_AI_PROVIDER_NAME], AGENTS_PROVIDER);
     assert.equal(attrs[SERVER_ADDRESS], "test.services.ai.azure.com");
     assert.equal(attrs[GEN_AI_RESPONSE_MODEL], "gpt-4.1");
@@ -503,6 +504,11 @@ describe("overwriteOpenAIClient - tracing integration", () => {
 
     const span = getSpanByName("chat gpt-4.1");
     assert.isDefined(span, "Expected a span named 'chat gpt-4.1'");
+    assert.equal(span!.attributes["az.namespace"], "Microsoft.CognitiveServices");
+    assert.equal(
+      span!.attributes["azure.resource_provider.namespace"],
+      "Microsoft.CognitiveServices",
+    );
     assert.equal(span!.attributes[GEN_AI_RESPONSE_MODEL], "gpt-4.1");
     assert.equal(span!.attributes[GEN_AI_RESPONSE_ID], "resp_test123");
     assert.equal(span!.attributes[GEN_AI_USAGE_INPUT_TOKENS], 10);
@@ -639,6 +645,10 @@ describe("overwriteOpenAIClient - tracing integration", () => {
     assert.equal(span!.attributes[GEN_AI_OPERATION_NAME], OperationName.CREATE_CONVERSATION);
     assert.equal(span!.attributes[GEN_AI_CONVERSATION_ID], "conv_abc123");
     assert.equal(span!.attributes[AZ_NAMESPACE], AZ_NAMESPACE_VALUE);
+    assert.equal(
+      span!.attributes["azure.resource_provider.namespace"],
+      "Microsoft.CognitiveServices",
+    );
     assert.equal(span!.attributes[GEN_AI_PROVIDER_NAME], AGENTS_PROVIDER);
   });
 

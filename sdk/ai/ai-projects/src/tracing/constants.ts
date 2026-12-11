@@ -60,6 +60,7 @@ export const SERVER_PORT = "server.port";
 
 // Azure
 export const AZ_NAMESPACE = "az.namespace";
+export const AZURE_RESOURCE_PROVIDER_NAMESPACE = "azure.resource_provider.namespace";
 
 // Error
 export const ERROR_TYPE = "error.type";
