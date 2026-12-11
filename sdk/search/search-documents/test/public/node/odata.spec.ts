@@ -67,8 +67,8 @@ describe("odata", function () {
   });
 
   it("dates", function () {
-    const result: string = odata`Foo eq ${new Date(1912, 6, 23, 11, 59, 59)}`;
-    assert.strictEqual(result.includes("Tue Jul 23 1912 11:59:59"), true);
+    const result: string = odata`Foo eq ${new Date(Date.UTC(1912, 6, 23, 11, 59, 59))}`;
+    assert.strictEqual(result, "Foo eq 1912-07-23T11:59:59.000Z");
   });
 
   it("text", function () {
@@ -78,5 +78,25 @@ describe("odata", function () {
     assert.strictEqual(odata`Foo eq ${"bar"}`, "Foo eq 'bar'");
     assert.strictEqual(odata`Foo eq ${"bar's"}`, "Foo eq 'bar''s'");
     assert.strictEqual(odata`Foo eq ${'"bar"'}`, "Foo eq '\"bar\"'");
+  });
+
+  it("dates are formatted as DateTimeOffset literals", function () {
+    const date = new Date("2024-01-02T03:04:05.678Z");
+    assert.strictEqual(
+      odata`lastRenovationDate ge ${date}`,
+      "lastRenovationDate ge 2024-01-02T03:04:05.678Z",
+    );
+  });
+
+  it("dates are formatted in UTC regardless of the input offset", function () {
+    const date = new Date("2024-01-02T03:04:05+02:00");
+    assert.strictEqual(
+      odata`lastRenovationDate lt ${date} and Rating ge ${4}`,
+      "lastRenovationDate lt 2024-01-02T01:04:05.000Z and Rating ge 4",
+    );
+  });
+
+  it("invalid dates throw", function () {
+    assert.throws(() => odata`lastRenovationDate ge ${new Date("not a date")}`, RangeError);
   });
 });
