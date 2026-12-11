@@ -133,7 +133,7 @@ function Validate-javascript-DocMsPackages (
         $failedPackages += "$($packageInfo.Name)@$($packageInfo.Version)"
         $errorLines = @($output | ForEach-Object { "$_" } | Where-Object { $_ -match 'error' })
         $details = if ($errorLines.Count -gt 0) { "`n" + ($errorLines -join "`n") } else { "" }
-        LogError "Package $($packageInfo.Name)@$($packageInfo.Version) failed docs validation (type2docfx exit code $LASTEXITCODE).$details"
+        LogWarning "Package $($packageInfo.Name)@$($packageInfo.Version) failed docs validation (type2docfx exit code $LASTEXITCODE).$details"
       }
     }
 
