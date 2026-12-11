@@ -8,6 +8,7 @@
 
 ### Bugs Fixed
 
+- Decode decimal and hexadecimal character references in XML text and attributes in Node.js, matching browser behavior. [#40799](https://github.com/Azure/azure-sdk-for-js/issues/40799)
 - Preserve repeated empty and CDATA child elements when parsing XML in browsers, matching Node.js behavior. [#40917](https://github.com/Azure/azure-sdk-for-js/issues/40917)
 
 ### Other Changes

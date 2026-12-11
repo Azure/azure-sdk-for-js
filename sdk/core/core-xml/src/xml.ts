@@ -51,6 +51,7 @@ function getParserOptions(options: XmlOptions = {}): {
   attributeNamePrefix: string;
   stopNodes?: string[];
   processEntities: boolean;
+  htmlEntities: boolean;
   trimValues: boolean;
 } {
   return {
@@ -60,6 +61,7 @@ function getParserOptions(options: XmlOptions = {}): {
     attributeNamePrefix: "",
     stopNodes: options.stopNodes,
     processEntities: true,
+    htmlEntities: true,
     trimValues: false,
   };
 }

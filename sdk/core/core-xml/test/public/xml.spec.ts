@@ -63,6 +63,39 @@ describe("XML serializer", function () {
   });
 
   describe("parseXML(string)", function () {
+    it.each([
+      { references: "&#65;&#00066;", value: "AB" },
+      { references: "&#x41;&#x1f600;", value: "A\u{1F600}" },
+      { references: "&#128512;&#x1F600;", value: "\u{1F600}\u{1F600}" },
+      { references: "&#9;&#10;&#13;", value: "\t\n\r" },
+      { references: "&lt;&#x41;&amp;&quot;&apos;", value: "<A&\"'" },
+      { references: "&amp;#65;&amp;#x41;", value: "&#65;&#x41;" },
+    ])(
+      "decodes character references in text and attributes: $references",
+      async ({ references, value }) => {
+        assert.strictEqual(await parseXML(`<root>${references}</root>`), value);
+        assert.deepStrictEqual(await parseXML(`<root value="${references}">text</root>`), {
+          $: { value },
+          _: "text",
+        });
+      },
+    );
+
+    it("preserves character references inside CDATA", async function () {
+      assert.strictEqual(
+        await parseXML("<root><![CDATA[&#65;&#x1F600;&amp;]]></root>"),
+        "&#65;&#x1F600;&amp;",
+      );
+    });
+
+    it("round-trips decoded character references without double-escaping", async function () {
+      const value = await parseXML("<a>&lt;&#x41;</a>");
+      assert.strictEqual(
+        stringifyXML(value, { rootName: "a" }),
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><a>&lt;A</a>',
+      );
+    });
+
     it("with undefined", async function () {
       // @ts-expect-error - intentional error for test
       await expect(parseXML(undefined)).rejects.toThrow();
