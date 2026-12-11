@@ -136,7 +136,7 @@ export class BlobCheckpointStore implements CheckpointStore {
       } catch (err: any) {
         const restError = err as RestError;
 
-        if (restError.statusCode === 412) {
+        if (restError.statusCode === 412 && restError.code === "ConditionNotMet") {
           // etag failures (precondition not met) aren't fatal errors. They happen
           // as multiple consumers attempt to claim the same partition (first one wins)
           // and losers get this error.
@@ -145,6 +145,10 @@ export class BlobCheckpointStore implements CheckpointStore {
           );
           continue;
         }
+
+        // Other 412 responses, such as 412 LeaseIdMissing when the ownership blob
+        // is protected by an active lease, are genuine storage errors and must not
+        // be silently swallowed as a lost ownership race.
 
         logger.warning(
           `Error occurred while claiming ownership for partition: ${ownership.partitionId}`,
