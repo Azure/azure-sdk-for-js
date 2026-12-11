@@ -124,7 +124,9 @@ export class RetriableReadableStream extends Readable {
   };
 
   private sourceErrorOrEndHandler = (err?: Error) => {
-    if (err && err.name === "AbortError") {
+    // Fail on an abort, and on data that failed its CRC64 check (named by @azure/storage-common's
+    // decoder): ending or resuming would accept the bytes that failed the check.
+    if (err && (err.name === "AbortError" || err.name === "StorageCrc64ValidationError")) {
       this.destroy(err);
       return;
     }
