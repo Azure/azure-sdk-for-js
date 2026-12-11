@@ -4,7 +4,7 @@
 
 ### Bugs Fixed
 
-- Removed raw transport and storage errors, ingestion response bodies, and retry file paths from exporter diagnostics. Export failures still report a valid HTTP status when available.
+- Removed raw transport and storage errors, ingestion response bodies, and retry file paths from exporter diagnostics. Export failures still report a valid HTTP status when available. [#41117](https://github.com/Azure/azure-sdk-for-js/pull/41117)
 - Fixed SDK Stats repeating the previous interval's counts and request duration when no new activity occurred. [#41065](https://github.com/Azure/azure-sdk-for-js/pull/41065)
 - Fixed Statsbeat reporting Azure VMs as `unknown` when VM metadata is available. [#40992](https://github.com/Azure/azure-sdk-for-js/pull/40992)
 
