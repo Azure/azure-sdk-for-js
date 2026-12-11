@@ -297,10 +297,7 @@ import {
 } from "@azure/ai-agents";
 
 class FunctionToolExecutor {
-  private functionTools: {
-    func: Function;
-    definition: FunctionToolDefinition;
-  }[];
+  private functionTools: { func: Function; definition: FunctionToolDefinition }[];
 
   constructor() {
     this.functionTools = [
