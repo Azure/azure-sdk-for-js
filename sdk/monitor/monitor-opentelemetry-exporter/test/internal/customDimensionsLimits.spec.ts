@@ -74,6 +74,37 @@ describe("Custom Dimensions Size Limits", () => {
       });
     });
 
+    it("keeps a surrogate pair in a measurement key only if both code units fit", () => {
+      const emoji = "\u{1f600}";
+      const fits = "x".repeat(148) + emoji;
+      const prefix = "y".repeat(149);
+      assert.deepStrictEqual(
+        createCustomMeasurements({
+          [ApplicationInsightsCustomMeasurements]: { [fits + "!"]: 1, [prefix + emoji]: 2 },
+        }),
+        { [fits]: 1, [prefix]: 2 },
+      );
+    });
+
+    it("preserves exact keys and all values when truncated measurement keys collide", () => {
+      const emoji = "\u{1f600}";
+      const stem = "x".repeat(146);
+      const prefix = stem + emoji + "y";
+      const entries: [string, number][] = [
+        [prefix + emoji, 1],
+        [prefix + emoji + "!", 2],
+        [prefix, 3],
+        [stem + "001", 4],
+      ];
+      const expected = { [stem + "002"]: 1, [stem + "003"]: 2, [prefix]: 3, [stem + "001"]: 4 };
+      for (const ordered of [entries, [...entries.slice(2), ...entries.slice(0, 2)]]) {
+        assert.deepStrictEqual(
+          createCustomMeasurements({ [ApplicationInsightsCustomMeasurements]: new Map(ordered) }),
+          expected,
+        );
+      }
+    });
+
     it("should support Map values and ignore non-map attributes", () => {
       assert.deepStrictEqual(
         createCustomMeasurements({

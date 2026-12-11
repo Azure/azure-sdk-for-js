@@ -13,8 +13,9 @@ import {
 } from "@azure/core-rest-pipeline";
 import type { HttpClient, PipelineRequest } from "@azure/core-rest-pipeline";
 import { ExportResultCode } from "@opentelemetry/core";
+import { resourceFromAttributes } from "@opentelemetry/resources";
 import nock from "nock";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConfigurationManager } from "../../src/_configuration/configurationManager.js";
 import {
   DEFAULT_BREEZE_ENDPOINT,
@@ -29,7 +30,13 @@ import { StatsbeatManager } from "../../src/export/statsbeat/statsbeatManager.js
 import { CustomSDKStatsCounter, StatsbeatCounter } from "../../src/export/statsbeat/types.js";
 import type { TelemetryItem as Envelope } from "../../src/generated/index.js";
 import { HttpSender } from "../../src/platform/nodejs/httpSender.js";
-import { partialBreezeResponse, successfulBreezeResponse } from "../utils/breezeTestUtils.js";
+import { MaxPropertyLengths } from "../../src/types.js";
+import { logToEnvelope } from "../../src/utils/logUtils.js";
+import {
+  failedBreezeResponse,
+  partialBreezeResponse,
+  successfulBreezeResponse,
+} from "../utils/breezeTestUtils.js";
 
 vi.mock("node:zlib", async (importOriginal) => {
   const original = await importOriginal<typeof Zlib>();
@@ -244,6 +251,52 @@ describe("HttpSender compression", () => {
       }
     },
   );
+
+  it("round-trips multilingual log text through ingestion and offline replay", async () => {
+    const text = "العربية हिन्दी 日本語 \u{1f642} e\u0301";
+    const prefix = text.padEnd(MaxPropertyLengths.FIFTEEN_BIT - 1, ".");
+    const item = logToEnvelope(
+      {
+        resource: resourceFromAttributes({}),
+        instrumentationScope: { name: "test" },
+        hrTime: [1, 0],
+        hrTimeObserved: [1, 0],
+        body: prefix + "\u{1f680}",
+        attributes: { [text]: text },
+        droppedAttributesCount: 0,
+      },
+      instrumentationKey,
+    );
+    assert.isDefined(item);
+
+    storageDirectory = await mkdtemp(join(tmpdir(), "azmon-unicode-"));
+    const batches: Envelope[][] = [];
+    const sender = createSender({
+      storageDirectory,
+      disableOfflineStorage: false,
+      httpClient: {
+        async sendRequest(request) {
+          batches.push(readRequest(request));
+          return {
+            request,
+            status: batches.length === 1 ? 503 : 200,
+            headers: createHttpHeaders(),
+            bodyAsText: JSON.stringify(
+              batches.length === 1 ? failedBreezeResponse(1, 503) : successfulBreezeResponse(1),
+            ),
+          };
+        },
+      },
+    });
+    expect(await sender.exportEnvelopes([item])).toEqual({ code: ExportResultCode.SUCCESS });
+    await sender["sendFirstPersistedFile"]();
+    expect(batches).toHaveLength(2);
+    for (const batch of batches) {
+      expect(batch).toMatchObject([
+        { data: { baseData: { message: prefix, properties: { [text]: text } } } },
+      ]);
+    }
+  });
 
   it("leaves policy-encoded bodies and headers untouched", async () => {
     const sendRequest = vi.fn<HttpClient["sendRequest"]>(async (request) => ({
