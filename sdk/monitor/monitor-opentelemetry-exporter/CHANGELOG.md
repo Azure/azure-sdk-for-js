@@ -4,7 +4,7 @@
 
 ### Bugs Fixed
 
-- Fixed truncation of log messages, span fields, and custom measurement keys so a length limit cannot split a Unicode surrogate pair.
+- Fixed truncation of log messages, span fields, and custom measurement keys so a length limit cannot split a Unicode surrogate pair. [#41115](https://github.com/Azure/azure-sdk-for-js/pull/41115)
 - Fixed SDK Stats repeating the previous interval's counts and request duration when no new activity occurred. [#41065](https://github.com/Azure/azure-sdk-for-js/pull/41065)
 - Fixed Statsbeat reporting Azure VMs as `unknown` when VM metadata is available. [#40992](https://github.com/Azure/azure-sdk-for-js/pull/40992)
 
