@@ -122,7 +122,11 @@ export class BulkHelper {
     const formattedResults = bulkOperationResults.map((result) => {
       if (result && result.error) {
         const { stack, ...otherProps } = result.error;
-        const trimmedError = { message: result.error.message, ...otherProps };
+        const trimmedError = {
+          message: result.error.message,
+          ...otherProps,
+          ...("cause" in result.error ? { cause: result.error.cause } : {}),
+        };
         return {
           ...result,
           error: trimmedError,
