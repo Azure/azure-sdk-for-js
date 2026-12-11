@@ -354,6 +354,7 @@ export function createCustomMeasurements(
     customMeasurements instanceof Map
       ? customMeasurements.entries()
       : Object.entries(customMeasurements);
+  const truncatedEntries: [string, number][] = [];
   for (const [key, value] of entries) {
     if (
       typeof key === "string" &&
@@ -361,8 +362,23 @@ export function createCustomMeasurements(
       typeof value === "number" &&
       Number.isFinite(value)
     ) {
-      measurements[truncateUtf16(key, MAX_CUSTOM_MEASUREMENT_KEY_LENGTH)] = value;
+      if (key.length <= MAX_CUSTOM_MEASUREMENT_KEY_LENGTH) {
+        measurements[key] = value;
+      } else {
+        truncatedEntries.push([truncateUtf16(key, MAX_CUSTOM_MEASUREMENT_KEY_LENGTH), value]);
+      }
     }
+  }
+
+  // Give exact keys priority regardless of their position in the input.
+  let nextSuffix = 1;
+  for (const [key, value] of truncatedEntries) {
+    let candidate = key;
+    while (Object.hasOwn(measurements, candidate)) {
+      const suffix = String(nextSuffix++).padStart(3, "0");
+      candidate = truncateUtf16(key, MAX_CUSTOM_MEASUREMENT_KEY_LENGTH - suffix.length) + suffix;
+    }
+    measurements[candidate] = value;
   }
   return measurements;
 }
