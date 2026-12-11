@@ -8,6 +8,8 @@
 
 ### Bugs Fixed
 
+- Fixed `LogsQueryClient` ignoring the `audience` option and always requesting a token for the Azure public cloud, which broke authentication in sovereign clouds such as Azure Government. [#39506](https://github.com/Azure/azure-sdk-for-js/issues/39506)
+
 ### Other Changes
 
 ## 1.0.0 (2025-07-29)
