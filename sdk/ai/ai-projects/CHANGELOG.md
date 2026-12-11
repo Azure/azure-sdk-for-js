@@ -1,17 +1,29 @@
 # Release History
 
-## 2.11.1 (Unreleased)
+## 2.12.0 (2026-12-11)
+
+### Breaking Changes
+
+- Rename the multipart request type for `project.skills.createFromFiles` from `CreateSkillVersionFromFilesBody` to `CreateSkillFromFilesBody`. `project.skills.listVersions` now uses its own `SkillsListVersionsOptionalParams` declaration, with no change to the method or option fields. [#41108](https://github.com/Azure/azure-sdk-for-js/issues/41108)
+- Remove `allowed_tools` from `SkillInlineContent` and `Skills=V1Preview` from `FoundryFeaturesOptInKeys`. Use `Skills=V1Preview` only with agent definition operations that opt into skills. [#41093](https://github.com/Azure/azure-sdk-for-js/issues/41093)
+- Move Skills operations from `project.beta.skills` to `project.skills`. These operations no longer send the `Skills=V1Preview` header; attaching skills to agents still requires the preview opt-in. [#41022](https://github.com/Azure/azure-sdk-for-js/issues/41022)
 
 ### Features Added
 
-### Breaking Changes
+- Add `project.agents.unpublishFromMicrosoft365` to remove a Personal-scope Foundry agent publication from Microsoft 365 and Microsoft Teams. [#41049](https://github.com/Azure/azure-sdk-for-js/issues/41049)
+- Add preview connection authorization operations (`getAuthorization`, `grantAuthorization`, and `revokeAuthorization`) on `project.agents` and opt-in egress credential rules for hosted agents. [#41049](https://github.com/Azure/azure-sdk-for-js/issues/41049)
+- Add `simulator_type` to user conversation simulation configurations to select the default or adversarial strategy. [#41049](https://github.com/Azure/azure-sdk-for-js/issues/41049)
+
+- Add `AccessBoundary` authorization for Autopilot agent endpoints and accept the `DigitalWorker=V1Preview` opt-in when patching an agent. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
+- Expose the Realtime `output_audio_buffer.started` and `output_audio_buffer.stopped` events with their response IDs. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
+- Add GIF and SVG output, image complexity controls, and new image models to `ImageGenTool`. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
+- Expose cache-write input token counts by cache lifetime in response usage. [#40976](https://github.com/Azure/azure-sdk-for-js/issues/40976)
 
 ### Bugs Fixed
 
 - Report unexpected Realtime WebSocket error closes in browsers instead of silently ending event iteration. [#40832](https://github.com/Azure/azure-sdk-for-js/pull/40832)
 - Allow `sendResponseItem()`, `sendToolOutput()`, and `requestResponse()` on GPT Live sessions with Foundry-managed agent delegation. Foundry handles these commands in managed sessions, so the client no longer rejects function results for the managed agent's local tools or typed user input. Client delegation still rejects them. [#40837](https://github.com/Azure/azure-sdk-for-js/pull/40837)
-
-### Other Changes
+- Fix a security issue in dataset uploads. [#40962](https://github.com/Azure/azure-sdk-for-js/pull/40962)
 
 ## 2.11.0 (2026-11-12)
 

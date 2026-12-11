@@ -9,6 +9,14 @@ import type { DatasetVersionUnion, PendingUploadRequest } from "../../models/mod
 import { logger } from "../../logger.js";
 import { createOrUpdate, pendingUpload } from "./operations.js";
 
+// Removes the SAS token (and any other query or fragment) so the dataset does not reference upload credentials.
+function getUnsignedUrl(url: string): string {
+  const unsignedUrl = new URL(url);
+  unsignedUrl.search = "";
+  unsignedUrl.hash = "";
+  return unsignedUrl.toString();
+}
+
 // Internal helper method to create a new dataset and return a ContainerClient from azure-storage-blob package, to the dataset's blob storage.
 async function createDatasetAndGetItsContainer(
   context: Client,
@@ -103,7 +111,7 @@ export async function uploadFile(
     name: name,
     version: outputVersion,
     type: "uri_file",
-    dataUri: blockBlobClient.url,
+    dataUri: getUnsignedUrl(blockBlobClient.url),
   });
   return datasetVersion;
 }
@@ -192,7 +200,7 @@ export async function uploadFolder(
     name: name,
     version: outputVersion,
     type: "uri_folder",
-    dataUri: containerClient.url,
+    dataUri: getUnsignedUrl(containerClient.url),
   });
 
   return datasetVersion;

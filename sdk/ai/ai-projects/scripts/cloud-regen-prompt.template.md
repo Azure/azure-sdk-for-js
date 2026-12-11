@@ -22,9 +22,17 @@ pnpm install --filter "@azure/ai-projects..."
 pnpm turbo build --filter="@azure/ai-projects..." --token 1
 ```
 
-If either command fails because of network sandboxing, **STOP** and surface
+If any command fails because of network sandboxing, **STOP** and surface
 the error — do not invent workarounds. The launcher has a documented caveat
 about this.
+
+Never clone, fetch, or download `Azure/azure-rest-api-specs` or any other
+repository. Before this session starts, the repository's Copilot setup steps
+stage the TypeSpec input for `{{TSP_COMMIT}}` in `ai-projects-regen-input/`,
+next to the repository root: `input.json`, `typespec-commit-descriptions.md`,
+and the sources in `spec/`. If `error.txt` exists there, or `input.json` is
+missing or names a different commit, **STOP** and report it; start the
+regeneration from an issue instead, as the package README describes.
 
 Then `cd sdk/ai/ai-projects/`. All subsequent commands run from this directory
 unless a SKILL.md says otherwise. Confirm the package working tree is clean:
@@ -49,11 +57,14 @@ runtime — you must read them explicitly. Pass the inputs listed below.
 
 Read: `sdk/ai/ai-projects/.github/skills/regenerate-from-typespec/SKILL.md`
 
-Pass the resolved commit SHA explicitly:
+Pass the resolved commit SHA explicitly, and follow the skill's cloud-agent
+instructions: Step 1 copies the staged commit descriptions, and the emitter
+reads the staged sources:
 
 ```powershell
+$specInput = Join-Path (git rev-parse --show-toplevel) '../ai-projects-regen-input'
 ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -Commit {{TSP_COMMIT_PS_LITERAL}}
-./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1
+./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1 -SpecInput $specInput
 ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -RestoreOnly
 ```
 
