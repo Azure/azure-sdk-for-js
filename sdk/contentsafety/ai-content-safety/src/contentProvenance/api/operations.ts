@@ -3,6 +3,7 @@
 
 import { ContentProvenanceContext as Client } from "./index.js";
 import {
+  KnownVersions,
   DetectOptions,
   detectOptionsSerializer,
   DetectProvenanceResult,
@@ -30,7 +31,7 @@ export function _getOperationStatusSend(
     "/provenance/operations/{operationId}{?api%2Dversion}",
     {
       operationId: operationId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-15-preview",
+      "api%2Dversion": context.apiVersion ?? KnownVersions.V20260901Preview,
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -71,7 +72,7 @@ export function _detectSend(
   const path = expandUrlTemplate(
     "/provenance:detect{?api%2Dversion}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-10-15-preview",
+      "api%2Dversion": context.apiVersion ?? KnownVersions.V20260901Preview,
     },
     {
       allowReserved: optionalParams?.requestOptions?.skipUrlEncoding,
@@ -115,6 +116,6 @@ export function detect(
     abortSignal: optionalParams?.abortSignal,
     getInitialResponse: () => _detectSend(context, options, optionalParams),
     resourceLocationConfig: "operation-location",
-    apiVersion: context.apiVersion ?? "2026-10-15-preview",
+    apiVersion: context.apiVersion ?? KnownVersions.V20260901Preview,
   }) as PollerLike<OperationState<DetectProvenanceResult>, DetectProvenanceResult>;
 }

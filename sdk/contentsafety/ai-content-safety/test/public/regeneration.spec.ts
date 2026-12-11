@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { assert, describe, it } from "vitest";
 
 describe("pagination customization regeneration", () => {
-  it("merges a generated default API version update without losing paging options", () => {
+  it("isolates pinned blocklist defaults from paging options during a generated version update", () => {
     const source = readFileSync(
       new URL("../../src/blocklist/api/operations.ts", import.meta.url),
       "utf8",
@@ -28,13 +28,21 @@ describe("pagination customization regeneration", () => {
       for (const [index, text] of [source, baseline, regenerated].entries()) {
         writeFileSync(paths[index], text);
       }
-      const merged = execFileSync("git", ["merge-file", "-p", ...paths], { encoding: "utf8" });
+      // Only the pinned GA defaults should require a choice on a generated version bump.
+      const merge = (side: "--ours" | "--theirs"): string =>
+        execFileSync("git", ["merge-file", "-p", side, ...paths], { encoding: "utf8" });
+      const merged = merge("--ours");
+      assert.equal(
+        merge("--theirs"),
+        merged.replaceAll("KnownVersions.V20240901", '"2099-01-01-preview"'),
+      );
 
       assert.notMatch(merged, /^(<<<<<<<|=======|>>>>>>>)/m);
       assert.equal(merged.match(/requestOptions: options/g)?.length, 2);
       assert.include(merged, 'maxPageSizeParamName: "maxpagesize"');
       assert.notInclude(merged, version![1]);
-      assert.include(merged, "2099-01-01-preview");
+      assert.include(merged, "context.apiVersion ?? KnownVersions.V20240901");
+      assert.notInclude(merged, "2099-01-01-preview");
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
@@ -68,12 +76,10 @@ describe("pagination customization regeneration", () => {
         merged,
         "return serializeRecord(item, undefined, agentHarmResultDeserializer);",
       );
-      assert.include(
-        merged,
-        'target: agentInitializationSerializer(item["target"] as AgentInitialization)',
-      );
-      assert.include(merged, 'target: agentJsonObjectSerializer(item["toolCall"].args)');
-      assert.include(merged, 'target: item["toolResult"].value');
+      assert.include(merged, "target: initialization,");
+      assert.include(merged, "target: response,");
+      assert.include(merged, "target: toolCall.args,");
+      assert.include(merged, "target: toolResult.value,");
       assert.notMatch(merged, /\|\s*AgentContext;/);
       assert.notMatch(merged, /\|\s*AgentVerdict;/);
       assert.notMatch(merged, /\|\s*AgentPolicyEvaluationReceipt;/);

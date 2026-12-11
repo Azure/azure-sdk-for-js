@@ -3,6 +3,7 @@
 
 import { ContentSafetyContext as Client } from "./index.js";
 import {
+  KnownVersions,
   AnalyzeImageOptions,
   analyzeImageOptionsSerializer,
   AnalyzeImageResult,
@@ -60,7 +61,7 @@ export function _unifiedModerateSend(
   const path = expandUrlTemplate(
     "/content:unifiedModerate{?api%2Dversion,targetResourceId,policyId,selectedPolicyId,selectedPolicyRevision,selectedPolicySemanticDigest}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-10-15-preview",
+      "api%2Dversion": context.apiVersion ?? KnownVersions.V20261015Preview,
       targetResourceId: options?.targetResourceId,
       policyId: options?.policyId,
       selectedPolicyId: options?.selectedPolicyId,
@@ -119,7 +120,7 @@ export function _shieldPromptSend(
   const path = expandUrlTemplate(
     "/text:shieldPrompt{?api%2Dversion}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-10-15-preview",
+      "api%2Dversion": context.apiVersion ?? KnownVersions.V20240901,
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -162,7 +163,7 @@ export function _detectTextProtectedMaterialSend(
   const path = expandUrlTemplate(
     "/text:detectProtectedMaterial{?api%2Dversion}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-10-15-preview",
+      "api%2Dversion": context.apiVersion ?? KnownVersions.V20240901,
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -205,7 +206,7 @@ export function _analyzeTextSend(
   const path = expandUrlTemplate(
     "/text:analyze{?api%2Dversion}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-10-15-preview",
+      "api%2Dversion": context.apiVersion ?? KnownVersions.V20240901,
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -248,7 +249,7 @@ export function _analyzeImageSend(
   const path = expandUrlTemplate(
     "/image:analyze{?api%2Dversion}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-10-15-preview",
+      "api%2Dversion": context.apiVersion ?? KnownVersions.V20240901,
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

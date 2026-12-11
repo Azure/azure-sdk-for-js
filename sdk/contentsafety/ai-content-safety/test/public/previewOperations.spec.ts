@@ -6,7 +6,7 @@ import type { PathUncheckedResponse } from "@azure-rest/core-client";
 import type { HttpClient, PipelineRequest, PipelineResponse } from "@azure/core-rest-pipeline";
 import { createHttpHeaders, RestError } from "@azure/core-rest-pipeline";
 import { readFileSync } from "node:fs";
-import { assert, describe, expect, it } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import type {
   AacsSubjectRole,
   AgentAllowVerdict,
@@ -26,6 +26,11 @@ import {
 
 const endpoint = "https://example.cognitiveservices.azure.com";
 const credential = new AzureKeyCredential("fake-key");
+
+const versionCases: { name: string; options: { apiVersion?: string } }[] = [
+  { name: "operation default", options: {} },
+  { name: "explicit override", options: { apiVersion: "2099-01-01-preview" } },
+];
 
 interface CurrentTypeSpecExample {
   parameters: {
@@ -179,7 +184,10 @@ function createFoundryProjectReceipt(interventionPoint: string): Record<string, 
   };
 }
 
-function createProvenanceClient(pollResponseBody: Record<string, unknown>): {
+function createProvenanceClient(
+  pollResponseBody: Record<string, unknown>,
+  options: { apiVersion?: string } = {},
+): {
   client: ContentProvenanceClient;
   requests: PipelineRequest[];
 } {
@@ -201,12 +209,132 @@ function createProvenanceClient(pollResponseBody: Record<string, unknown>): {
   };
   return {
     client: new ContentProvenanceClient(endpoint, credential, {
-      apiVersion: KnownVersions.V20260901Preview,
+      ...options,
       httpClient,
     }),
     requests,
   };
 }
+
+describe.each(versionCases)("request API version: $name", ({ options }) => {
+  it("routes GA and preview operations on a single ContentSafetyClient", async () => {
+    const sendRequest = vi.fn<HttpClient["sendRequest"]>();
+    const client = new ContentSafetyClient(endpoint, credential, {
+      ...options,
+      httpClient: { sendRequest },
+    });
+
+    async function check(
+      invoke: () => Promise<unknown>,
+      version: string,
+      body: Record<string, unknown>,
+    ): Promise<void> {
+      sendRequest.mockClear();
+      sendRequest.mockImplementationOnce(async (request) => createJsonResponse(request, 200, body));
+      await invoke();
+      expect(sendRequest).toHaveBeenCalledOnce();
+      const [[request]] = sendRequest.mock.calls;
+      assert.deepEqual(
+        new URL(request.url).searchParams.getAll("api-version"),
+        [options.apiVersion ?? version],
+        request.url,
+      );
+    }
+
+    await check(() => client.shieldPrompt({ userPrompt: "hello" }), "2024-09-01", {
+      userPromptAnalysis: { attackDetected: false },
+    });
+    await check(
+      () => client.unifiedModerate(createInputContext(), { policyId: "policy-1" }),
+      "2026-10-15-preview",
+      {
+        verdict: { decision: "allow" },
+        extensions: { aacs: { receipt: createNamedPolicyReceipt() } },
+      },
+    );
+    await check(() => client.analyzeText({ text: "hello" }), "2024-09-01", {
+      categoriesAnalysis: [],
+    });
+    await check(
+      () => client.analyzeImage({ image: { content: new Uint8Array([1]) } }),
+      "2024-09-01",
+      { categoriesAnalysis: [] },
+    );
+    await check(() => client.detectTextProtectedMaterial({ text: "hello" }), "2024-09-01", {
+      protectedMaterialAnalysis: { detected: false },
+    });
+  });
+
+  it.each([
+    [
+      "getTextBlocklist",
+      (c: BlocklistClient) => c.getTextBlocklist("list"),
+      { blocklistName: "list" },
+      200,
+    ],
+    [
+      "createOrUpdateTextBlocklist",
+      (c: BlocklistClient) => c.createOrUpdateTextBlocklist("list", { description: "test" }),
+      { blocklistName: "list" },
+      201,
+    ],
+    ["deleteTextBlocklist", (c: BlocklistClient) => c.deleteTextBlocklist("list"), {}, 204],
+    [
+      "addOrUpdateBlocklistItems",
+      (c: BlocklistClient) =>
+        c.addOrUpdateBlocklistItems("list", { blocklistItems: [{ text: "test" }] }),
+      { blocklistItems: [] },
+      200,
+    ],
+    [
+      "removeBlocklistItems",
+      (c: BlocklistClient) => c.removeBlocklistItems("list", { blocklistItemIds: ["item"] }),
+      {},
+      204,
+    ],
+    [
+      "getTextBlocklistItem",
+      (c: BlocklistClient) => c.getTextBlocklistItem("list", "item"),
+      { blocklistItemId: "item", text: "test" },
+      200,
+    ],
+  ] as const)("%s", async (_name, invoke, body, status) => {
+    const sendRequest = vi.fn<HttpClient["sendRequest"]>(async (request) =>
+      createJsonResponse(request, status, body),
+    );
+    await invoke(
+      new BlocklistClient(endpoint, credential, { ...options, httpClient: { sendRequest } }),
+    );
+    expect(sendRequest).toHaveBeenCalledOnce();
+    const [[request]] = sendRequest.mock.calls;
+    assert.deepEqual(new URL(request.url).searchParams.getAll("api-version"), [
+      options.apiVersion ?? "2024-09-01",
+    ]);
+  });
+
+  it("uses the same version for provenance detection, polling, and operation status", async () => {
+    const { client, requests } = createProvenanceClient(
+      {
+        id: "operation-1",
+        status: "Succeeded",
+        kind: "Detect",
+        result: { outcome: "NoProvenanceDetected" },
+      },
+      options,
+    );
+    await client
+      .detect({ content: { uri: "https://example.com/image.png" } }, { updateIntervalInMs: 0 })
+      .pollUntilDone();
+    await client.getOperationStatus("operation-1");
+
+    assert.lengthOf(requests, 3);
+    for (const request of requests) {
+      assert.deepEqual(new URL(request.url).searchParams.getAll("api-version"), [
+        options.apiVersion ?? "2026-09-01-preview",
+      ]);
+    }
+  });
+});
 
 describe("preview operations", () => {
   it("sends the Foundry selector tuple and decodes the Verdict and receipt", async () => {
@@ -597,6 +725,47 @@ describe("preview operations", () => {
     }
   });
 
+  it("preserves tool calls and finish reason for a wire-shaped post_model_call target", async () => {
+    const wireResponse = {
+      content: null,
+      tool_calls: [{ id: "call-1", name: "weather", args: { city: "Seattle" } }],
+      finish_reason: "tool_calls",
+    };
+    const requests: PipelineRequest[] = [];
+    const client = new ContentSafetyClient(endpoint, credential, {
+      httpClient: {
+        async sendRequest(request) {
+          requests.push(request);
+          return createJsonResponse(request, 200, {
+            verdict: { decision: "allow" },
+            extensions: { aacs: { receipt: createNamedPolicyReceipt("post_model_call") } },
+          });
+        },
+      },
+    });
+    await client.unifiedModerate(
+      {
+        ...createInputContext(),
+        interceptionPoint: "post_model_call",
+        model: { id: "model-1" },
+        response: {
+          content: null,
+          toolCalls: [
+            { id: "call-1", name: "weather", args: { additionalProperties: { city: "Seattle" } } },
+          ],
+          finishReason: "tool_calls",
+        },
+        target: wireResponse,
+      },
+      { policyId: "policy-1" },
+    );
+
+    assert.lengthOf(requests, 1);
+    const body = parseRequestBody(requests[0]);
+    assert.deepEqual(body.response, wireResponse);
+    assert.deepEqual(body.target, body.response);
+  });
+
   it("preserves own harm-result keys including __proto__", async () => {
     const harmResults = JSON.parse(
       '{"__proto__":{"blocked":true,"detected":true},"violence":{"blocked":false,"detected":true}}',
@@ -774,7 +943,7 @@ describe("preview operations", () => {
     assert.isTrue(protectedMaterialResult.protectedMaterialAnalysis.detected);
   });
 
-  it("forwards request options to blocklist continuation pages", async () => {
+  it.each(versionCases)("forwards blocklist page options ($name)", async ({ options }) => {
     const requests: PipelineRequest[] = [];
     const httpClient: HttpClient = {
       async sendRequest(request) {
@@ -792,7 +961,7 @@ describe("preview operations", () => {
       },
     };
     const client = new BlocklistClient(endpoint, credential, {
-      apiVersion: KnownVersions.V20260901Preview,
+      ...options,
       httpClient,
     });
 
@@ -810,13 +979,14 @@ describe("preview operations", () => {
     assert.lengthOf(requests, 2);
     assert.equal(requests[0].headers.get("x-test-header"), "preserved");
     assert.equal(requests[1].headers.get("x-test-header"), "preserved");
-    assert.equal(
-      new URL(requests[1].url).searchParams.get("api-version"),
-      KnownVersions.V20260901Preview,
-    );
+    for (const request of requests) {
+      assert.deepEqual(new URL(request.url).searchParams.getAll("api-version"), [
+        options.apiVersion ?? KnownVersions.V20240901,
+      ]);
+    }
   });
 
-  it("applies byPage maxPageSize to initial, continuation, and resumed requests", async () => {
+  it.each(versionCases)("applies maxPageSize on new and resumed pages ($name)", async (version) => {
     const requests: PipelineRequest[] = [];
     const httpClient: HttpClient = {
       async sendRequest(request) {
@@ -832,7 +1002,7 @@ describe("preview operations", () => {
         });
       },
     };
-    const client = new BlocklistClient(endpoint, credential, { httpClient });
+    const client = new BlocklistClient(endpoint, credential, { ...version.options, httpClient });
     const options = {
       maxpagesize: 10,
       requestOptions: { headers: { "x-test-header": "preserved" } },
@@ -862,7 +1032,7 @@ describe("preview operations", () => {
       assert.equal(request.headers.get("x-test-header"), "preserved");
       assert.equal(
         new URL(request.url).searchParams.get("api-version"),
-        KnownVersions.V20261015Preview,
+        version.options.apiVersion ?? KnownVersions.V20240901,
       );
     }
     assert.equal(options.maxpagesize, 10);

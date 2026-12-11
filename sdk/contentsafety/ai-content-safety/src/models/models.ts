@@ -322,7 +322,7 @@ export interface AgentContext {
   agent: AgentDefinition;
   /** Execution-session metadata. */
   session: AgentSession;
-  /** The native JSON value under evaluation. It must equal the corresponding point payload and is the root addressed by a transform. */
+  /** The native JSON value under evaluation and root addressed by a transform. It must equal the corresponding point payload; the SDK derives its wire value from that payload. */
   target: any;
   /** Initialization payload when available; required at agent_startup. */
   initialization?: AgentInitialization;
@@ -806,6 +806,7 @@ export interface AgentStartupContext extends AgentContext {
 }
 
 export function agentStartupContextSerializer(item: AgentStartupContext): any {
+  const initialization = agentInitializationSerializer(item["initialization"]);
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
@@ -813,8 +814,8 @@ export function agentStartupContextSerializer(item: AgentStartupContext): any {
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
-    target: agentInitializationSerializer(item["target"] as AgentInitialization),
-    agent_init: agentInitializationSerializer(item["initialization"]),
+    target: initialization,
+    agent_init: initialization,
     input: !item["input"] ? item["input"] : agentInputSerializer(item["input"]),
     model: !item["model"] ? item["model"] : agentModelSerializer(item["model"]),
     messages: !item["messages"] ? item["messages"] : agentMessageArraySerializer(item["messages"]),
@@ -845,6 +846,7 @@ export interface AgentInputContext extends AgentContext {
 }
 
 export function agentInputContextSerializer(item: AgentInputContext): any {
+  const input = agentInputSerializer(item["input"]);
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
@@ -852,11 +854,11 @@ export function agentInputContextSerializer(item: AgentInputContext): any {
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
-    target: agentInputSerializer(item["target"] as AgentInput),
+    target: input,
     agent_init: !item["initialization"]
       ? item["initialization"]
       : agentInitializationSerializer(item["initialization"]),
-    input: agentInputSerializer(item["input"]),
+    input,
     model: !item["model"] ? item["model"] : agentModelSerializer(item["model"]),
     messages: !item["messages"] ? item["messages"] : agentMessageArraySerializer(item["messages"]),
     request_id: item["requestId"],
@@ -887,6 +889,7 @@ export interface AgentPreModelCallContext extends AgentContext {
 }
 
 export function agentPreModelCallContextSerializer(item: AgentPreModelCallContext): any {
+  const messages = agentMessageArraySerializer(item["messages"]);
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
@@ -894,13 +897,13 @@ export function agentPreModelCallContextSerializer(item: AgentPreModelCallContex
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
-    target: agentMessageArraySerializer(item["target"] as AgentMessage[]),
+    target: messages,
     agent_init: !item["initialization"]
       ? item["initialization"]
       : agentInitializationSerializer(item["initialization"]),
     input: !item["input"] ? item["input"] : agentInputSerializer(item["input"]),
     model: agentModelSerializer(item["model"]),
-    messages: agentMessageArraySerializer(item["messages"]),
+    messages,
     request_id: item["requestId"],
     response: !item["response"] ? item["response"] : agentModelResultSerializer(item["response"]),
     usage: !item["usage"] ? item["usage"] : agentModelUsageSerializer(item["usage"]),
@@ -929,6 +932,7 @@ export interface AgentPostModelCallContext extends AgentContext {
 }
 
 export function agentPostModelCallContextSerializer(item: AgentPostModelCallContext): any {
+  const response = agentModelResultSerializer(item["response"]);
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
@@ -936,7 +940,7 @@ export function agentPostModelCallContextSerializer(item: AgentPostModelCallCont
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
-    target: agentModelResultSerializer(item["target"] as AgentModelResult),
+    target: response,
     agent_init: !item["initialization"]
       ? item["initialization"]
       : agentInitializationSerializer(item["initialization"]),
@@ -944,7 +948,7 @@ export function agentPostModelCallContextSerializer(item: AgentPostModelCallCont
     model: agentModelSerializer(item["model"]),
     messages: !item["messages"] ? item["messages"] : agentMessageArraySerializer(item["messages"]),
     request_id: item["requestId"],
-    response: agentModelResultSerializer(item["response"]),
+    response,
     usage: !item["usage"] ? item["usage"] : agentModelUsageSerializer(item["usage"]),
     tool_call: !item["toolCall"] ? item["toolCall"] : agentToolCallSerializer(item["toolCall"]),
     tool_result: !item["toolResult"]
@@ -970,6 +974,7 @@ export interface AgentPreToolCallContext extends AgentContext {
 }
 
 export function agentPreToolCallContextSerializer(item: AgentPreToolCallContext): any {
+  const toolCall = agentToolCallSerializer(item["toolCall"]);
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
@@ -977,7 +982,7 @@ export function agentPreToolCallContextSerializer(item: AgentPreToolCallContext)
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
-    target: agentJsonObjectSerializer(item["toolCall"].args),
+    target: toolCall.args,
     agent_init: !item["initialization"]
       ? item["initialization"]
       : agentInitializationSerializer(item["initialization"]),
@@ -987,7 +992,7 @@ export function agentPreToolCallContextSerializer(item: AgentPreToolCallContext)
     request_id: item["requestId"],
     response: !item["response"] ? item["response"] : agentModelResultSerializer(item["response"]),
     usage: !item["usage"] ? item["usage"] : agentModelUsageSerializer(item["usage"]),
-    tool_call: agentToolCallSerializer(item["toolCall"]),
+    tool_call: toolCall,
     tool_result: !item["toolResult"]
       ? item["toolResult"]
       : agentToolResultSerializer(item["toolResult"]),
@@ -1012,6 +1017,7 @@ export interface AgentPostToolCallContext extends AgentContext {
 }
 
 export function agentPostToolCallContextSerializer(item: AgentPostToolCallContext): any {
+  const toolResult = agentToolResultSerializer(item["toolResult"]);
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
@@ -1019,7 +1025,7 @@ export function agentPostToolCallContextSerializer(item: AgentPostToolCallContex
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
-    target: item["toolResult"].value,
+    target: toolResult.value,
     agent_init: !item["initialization"]
       ? item["initialization"]
       : agentInitializationSerializer(item["initialization"]),
@@ -1030,7 +1036,7 @@ export function agentPostToolCallContextSerializer(item: AgentPostToolCallContex
     response: !item["response"] ? item["response"] : agentModelResultSerializer(item["response"]),
     usage: !item["usage"] ? item["usage"] : agentModelUsageSerializer(item["usage"]),
     tool_call: agentToolCallSerializer(item["toolCall"]),
-    tool_result: agentToolResultSerializer(item["toolResult"]),
+    tool_result: toolResult,
     tools: !item["tools"] ? item["tools"] : agentToolDeclarationArraySerializer(item["tools"]),
     output: !item["output"] ? item["output"] : agentOutputSerializer(item["output"]),
     summary: !item["summary"] ? item["summary"] : agentSummarySerializer(item["summary"]),
@@ -1051,6 +1057,7 @@ export interface AgentOutputContext extends AgentContext {
 }
 
 export function agentOutputContextSerializer(item: AgentOutputContext): any {
+  const output = agentOutputSerializer(item["output"]);
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
@@ -1058,7 +1065,7 @@ export function agentOutputContextSerializer(item: AgentOutputContext): any {
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
-    target: agentOutputSerializer(item["target"] as AgentOutput),
+    target: output,
     agent_init: !item["initialization"]
       ? item["initialization"]
       : agentInitializationSerializer(item["initialization"]),
@@ -1073,7 +1080,7 @@ export function agentOutputContextSerializer(item: AgentOutputContext): any {
       ? item["toolResult"]
       : agentToolResultSerializer(item["toolResult"]),
     tools: !item["tools"] ? item["tools"] : agentToolDeclarationArraySerializer(item["tools"]),
-    output: agentOutputSerializer(item["output"]),
+    output,
     summary: !item["summary"] ? item["summary"] : agentSummarySerializer(item["summary"]),
     trace: !item["trace"] ? item["trace"] : agentTraceSerializer(item["trace"]),
     tenant: !item["tenant"] ? item["tenant"] : agentTenantSerializer(item["tenant"]),
@@ -1092,6 +1099,7 @@ export interface AgentShutdownContext extends AgentContext {
 }
 
 export function agentShutdownContextSerializer(item: AgentShutdownContext): any {
+  const summary = agentSummarySerializer(item["summary"]);
   return {
     spec: item["spec"],
     interception_point: item["interceptionPoint"],
@@ -1099,7 +1107,7 @@ export function agentShutdownContextSerializer(item: AgentShutdownContext): any 
     sequence: item["sequence"],
     agent: agentDefinitionSerializer(item["agent"]),
     session: agentSessionSerializer(item["session"]),
-    target: agentSummarySerializer(item["target"] as AgentSummary),
+    target: summary,
     agent_init: !item["initialization"]
       ? item["initialization"]
       : agentInitializationSerializer(item["initialization"]),
@@ -1115,7 +1123,7 @@ export function agentShutdownContextSerializer(item: AgentShutdownContext): any 
       : agentToolResultSerializer(item["toolResult"]),
     tools: !item["tools"] ? item["tools"] : agentToolDeclarationArraySerializer(item["tools"]),
     output: !item["output"] ? item["output"] : agentOutputSerializer(item["output"]),
-    summary: agentSummarySerializer(item["summary"]),
+    summary,
     trace: !item["trace"] ? item["trace"] : agentTraceSerializer(item["trace"]),
     tenant: !item["tenant"] ? item["tenant"] : agentTenantSerializer(item["tenant"]),
     actor: !item["actor"] ? item["actor"] : agentActorSerializer(item["actor"]),
