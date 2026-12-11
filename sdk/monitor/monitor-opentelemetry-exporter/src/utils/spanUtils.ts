@@ -60,6 +60,7 @@ import {
   isSyntheticSource,
   serializeAttribute,
   truncateCustomDimensions,
+  truncateUtf16,
 } from "./common.js";
 import type { Tags, Properties, MSLink, Measurements } from "../types.js";
 import {
@@ -142,15 +143,17 @@ function createTagsFromSpan(span: ReadableSpan): Tags {
       if (httpRoute) {
         // AiOperationName max length is 1024
         // https://github.com/MohanGsk/ApplicationInsights-Home/blob/master/EndpointSpecs/Schemas/Bond/ContextTagKeys.bond
-        tags[KnownContextTagKeys.AiOperationName] = String(
+        tags[KnownContextTagKeys.AiOperationName] = truncateUtf16(
           `${httpMethod as string} ${httpRoute as string}`,
-        ).substring(0, MaxPropertyLengths.TEN_BIT);
+          MaxPropertyLengths.TEN_BIT,
+        );
       } else if (httpUrl) {
         try {
           const url = new URL(String(httpUrl));
-          tags[KnownContextTagKeys.AiOperationName] = String(
+          tags[KnownContextTagKeys.AiOperationName] = truncateUtf16(
             `${httpMethod} ${url.pathname}`,
-          ).substring(0, MaxPropertyLengths.TEN_BIT);
+            MaxPropertyLengths.TEN_BIT,
+          );
         } catch {
           /* no-op */
         }
@@ -423,31 +426,31 @@ export function readableSpanToEnvelope(
 
   // Truncate properties
   if (baseData.id) {
-    baseData.id = baseData.id.substring(0, MaxPropertyLengths.NINE_BIT);
+    baseData.id = truncateUtf16(baseData.id, MaxPropertyLengths.NINE_BIT);
   }
   if (baseData.name) {
-    baseData.name = baseData.name.substring(0, MaxPropertyLengths.TEN_BIT);
+    baseData.name = truncateUtf16(baseData.name, MaxPropertyLengths.TEN_BIT);
   }
   if (baseData && "resultCode" in baseData) {
     const dependencyData = baseData as RemoteDependencyData;
     if (dependencyData.resultCode) {
-      dependencyData.resultCode = String(dependencyData.resultCode).substring(
-        0,
+      dependencyData.resultCode = truncateUtf16(
+        String(dependencyData.resultCode),
         MaxPropertyLengths.TEN_BIT,
       );
     }
     if (dependencyData.data) {
-      dependencyData.data = String(dependencyData.data).substring(
-        0,
+      dependencyData.data = truncateUtf16(
+        String(dependencyData.data),
         MaxPropertyLengths.THIRTEEN_BIT,
       );
     }
     if (dependencyData.type) {
-      dependencyData.type = String(dependencyData.type).substring(0, MaxPropertyLengths.TEN_BIT);
+      dependencyData.type = truncateUtf16(String(dependencyData.type), MaxPropertyLengths.TEN_BIT);
     }
     if (dependencyData.target) {
-      dependencyData.target = String(dependencyData.target).substring(
-        0,
+      dependencyData.target = truncateUtf16(
+        String(dependencyData.target),
         MaxPropertyLengths.TEN_BIT,
       );
     }
@@ -562,10 +565,7 @@ export function spanEventsToEnvelopes(
       }
       // Truncate properties
       if (baseData && "message" in baseData && baseData.message) {
-        (baseData as MessageData).message = String(baseData.message).substring(
-          0,
-          MaxPropertyLengths.FIFTEEN_BIT,
-        );
+        baseData.message = truncateUtf16(String(baseData.message), MaxPropertyLengths.FIFTEEN_BIT);
       }
       const env: Envelope = {
         name: name,

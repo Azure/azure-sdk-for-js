@@ -314,6 +314,15 @@ export function isSyntheticSource(attributes: Attributes): boolean {
 
 const MAX_CUSTOM_MEASUREMENT_KEY_LENGTH = 150;
 
+/** Limits UTF-16 code units without splitting a surrogate pair at the boundary. */
+export function truncateUtf16(value: string, maxLength: number): string {
+  if (value.length <= maxLength) {
+    return value;
+  }
+  const splitsPair = value.codePointAt(maxLength - 1)! > 0xffff;
+  return value.slice(0, splitsPair ? maxLength - 1 : maxLength);
+}
+
 /**
  * Extracts finite numeric custom measurements from OpenTelemetry attributes.
  * @internal
@@ -352,7 +361,7 @@ export function createCustomMeasurements(
       typeof value === "number" &&
       Number.isFinite(value)
     ) {
-      measurements[key.substring(0, MAX_CUSTOM_MEASUREMENT_KEY_LENGTH)] = value;
+      measurements[truncateUtf16(key, MAX_CUSTOM_MEASUREMENT_KEY_LENGTH)] = value;
     }
   }
   return measurements;

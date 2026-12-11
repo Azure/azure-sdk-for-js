@@ -74,6 +74,18 @@ describe("Custom Dimensions Size Limits", () => {
       });
     });
 
+    it("keeps a surrogate pair in a measurement key only if both code units fit", () => {
+      const emoji = "\u{1f600}";
+      const fits = "x".repeat(148) + emoji;
+      const prefix = "y".repeat(149);
+      assert.deepStrictEqual(
+        createCustomMeasurements({
+          [ApplicationInsightsCustomMeasurements]: { [fits + "!"]: 1, [prefix + emoji]: 2 },
+        }),
+        { [fits]: 1, [prefix]: 2 },
+      );
+    });
+
     it("should support Map values and ignore non-map attributes", () => {
       assert.deepStrictEqual(
         createCustomMeasurements({
