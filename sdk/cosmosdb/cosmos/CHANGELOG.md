@@ -8,7 +8,7 @@
 
 ### Bugs Fixed
 
-- Improved client-side encryption path handling for patch operations.
+- Improved client-side encryption path handling for patch operations. [#41066](https://github.com/Azure/azure-sdk-for-js/pull/41066)
 
 ### Other Changes
 

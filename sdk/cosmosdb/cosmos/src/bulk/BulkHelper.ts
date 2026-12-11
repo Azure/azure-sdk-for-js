@@ -227,6 +227,18 @@ export class BulkHelper {
       operationError = error;
     }
 
+    if (operationError) {
+      this.operationPromisesList[idx] = Promise.resolve({
+        operationInput: unencryptedOperation ?? operation,
+        error: Object.assign(new ErrorResponse(operationError.message), {
+          code: StatusCodes.InternalServerError,
+          diagnostics: diagnosticNode?.toDiagnostic(this.clientContext.getClientConfig()),
+        }),
+      });
+      this.processedOperationCountRef.count++;
+      return;
+    }
+
     // Get helper & context.
     const helperForPartition = this.getHelperForPKRange(partitionKeyRangeId);
     const retryPolicy = this.getRetryPolicy();
@@ -240,18 +252,6 @@ export class BulkHelper {
     // Assign the promise (ensuring position matches input order)
     this.operationPromisesList[idx] = context.operationPromise;
 
-    if (operationError) {
-      const response: BulkOperationResult = {
-        operationInput: unencryptedOperation,
-        error: Object.assign(new ErrorResponse(operationError.message), {
-          code: StatusCodes.InternalServerError,
-          diagnostics: diagnosticNode?.toDiagnostic(this.clientContext.getClientConfig()),
-        }),
-      };
-      context.fail(response);
-      this.processedOperationCountRef.count++;
-      return;
-    }
     // Add the operation to the helper.
     return helperForPartition.add(itemOperation);
   }

@@ -1,16 +1,19 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { Container, PatchRequestBody } from "../../../../src/index.js";
+import type { Container, OperationInput, PatchRequestBody } from "../../../../src/index.js";
 import {
   CosmosClient,
   EncryptionAlgorithm,
   EncryptionKeyResolverName,
   EncryptionType,
   KeyEncryptionAlgorithm,
+  PartitionKeyDefinitionVersion,
+  PartitionKeyKind,
   StatusCodes,
 } from "../../../../src/index.js";
 import type { EncryptionProcessor } from "../../../../src/encryption/EncryptionProcessor.js";
+import { InMemoryCollectionRoutingMap } from "../../../../src/routing/inMemoryCollectionRoutingMap.js";
 import { BulkOperationType, encryptOperationInput } from "../../../../src/utils/batch.js";
 import { masterKey } from "../../../public/common/_fakeTestSecrets.js";
 import { MockKeyVaultEncryptionKeyResolver } from "../../../public/common/encryptionTestHelpers.js";
@@ -179,6 +182,137 @@ describe("EncryptionProcessor patch paths", () => {
       expect(operation).toMatchObject({ id: "item" });
     },
   );
+
+  describe("patch validation at public API boundaries", () => {
+    beforeEach(() => {
+      vi.spyOn(container, "checkAndInitializeEncryption").mockResolvedValue(undefined);
+      const context = client["clientContext"];
+      context.partitionKeyDefinitionCache[container.url] = {
+        paths: ["/PK"],
+        kind: PartitionKeyKind.Hash,
+        version: PartitionKeyDefinitionVersion.V2,
+      };
+      vi.spyOn(context.partitionKeyRangeCache, "onCollectionRoutingMap").mockResolvedValue(
+        new InMemoryCollectionRoutingMap(
+          [
+            {
+              id: "0",
+              minInclusive: "",
+              maxExclusive: "FF",
+              ridPrefix: 0,
+              throughputFraction: 1,
+              status: "online",
+              parents: [],
+            },
+          ],
+          undefined,
+        ),
+      );
+    });
+
+    it.each(["item", "batch", "legacy bulk"] as const)(
+      "rejects a malformed %s patch without sending a write request",
+      async (mode) => {
+        const context = client["clientContext"];
+        const unexpectedWrite = new Error("Unexpected write request.");
+        const patch = vi.spyOn(context, "patch").mockRejectedValue(unexpectedWrite);
+        const batch = vi.spyOn(context, "batch").mockRejectedValue(unexpectedWrite);
+        const bulk = vi.spyOn(context, "bulk").mockRejectedValue(unexpectedWrite);
+        const operations = [{ op: "set" as const, path: "/sensitive~2field", value: "value" }];
+        const operation: OperationInput = {
+          operationType: BulkOperationType.Patch,
+          id: "item",
+          ...(mode === "batch" ? {} : { partitionKey: "pk" }),
+          resourceBody: operations,
+        };
+        const originalOperation = structuredClone(operation);
+        const request =
+          mode === "item"
+            ? container.item("item", "pk").patch(operations)
+            : mode === "batch"
+              ? container.items.batch([operation], "pk")
+              : container.items.bulk([operation]);
+
+        await expect(request).rejects.toThrow("Invalid patch path");
+        expect(patch).not.toHaveBeenCalled();
+        expect(batch).not.toHaveBeenCalled();
+        expect(bulk).not.toHaveBeenCalled();
+        expect(operation).toEqual(originalOperation);
+      },
+    );
+
+    it.each([false, true])(
+      "returns a malformed bulk patch as an operation error (mixed with valid operations: %s)",
+      async (includeValidOperations) => {
+        const bulk = vi
+          .spyOn(client["clientContext"], "bulk")
+          .mockImplementation(async ({ body }) => {
+            if (!Array.isArray(body)) {
+              throw new Error("Expected an array of bulk operations.");
+            }
+            return {
+              code: StatusCodes.Ok,
+              headers: {},
+              result: body.map(() => ({ statusCode: StatusCodes.Ok, requestCharge: 1 })),
+            };
+          });
+        const invalidOperation: OperationInput = {
+          operationType: BulkOperationType.Patch,
+          id: "invalid",
+          partitionKey: "pk",
+          resourceBody: [
+            { op: "set", path: "/sensitive~0field", value: "first value" },
+            { op: "set", path: "/sensitive~2field", value: "invalid value" },
+          ],
+        };
+        const validOperations: OperationInput[] = ["before", "after"].map((id) => ({
+          operationType: BulkOperationType.Patch,
+          id,
+          partitionKey: "pk",
+          resourceBody: [{ op: "set", path: "/sensitive~0field", value: "updated value" }],
+        }));
+        const operations = includeValidOperations
+          ? [validOperations[0], invalidOperation, validOperations[1]]
+          : [invalidOperation];
+        const originalOperations = structuredClone(operations);
+
+        const results = await container.items.executeBulkOperations(operations);
+
+        expect(results).toHaveLength(operations.length);
+        expect(results.map((result) => result.operationInput)).toEqual(originalOperations);
+        const failure = results[includeValidOperations ? 1 : 0];
+        expect(failure.error?.message).toContain("Invalid patch path");
+        expect(failure.error?.diagnostics).toBeDefined();
+        expect(failure.response).toBeUndefined();
+        expect(operations).toEqual(originalOperations);
+        if (includeValidOperations) {
+          for (const index of [0, 2]) {
+            expect(results[index].error).toBeUndefined();
+            expect(results[index].response?.statusCode).toBe(StatusCodes.Ok);
+          }
+          expect(bulk).toHaveBeenCalledOnce();
+          const encryptedValue = await processor.encryptProperty(
+            "/sensitive~0field",
+            "updated value",
+          );
+          expect(encryptedValue).not.toBe("updated value");
+          expect(bulk.mock.calls[0][0].body).toMatchObject(
+            ["before", "after"].map((id) => ({
+              id,
+              resourceBody: [
+                {
+                  path: "/sensitive~0field",
+                  value: encryptedValue,
+                },
+              ],
+            })),
+          );
+        } else {
+          expect(bulk).not.toHaveBeenCalled();
+        }
+      },
+    );
+  });
 
   it("preserves literal policy paths for query parameters and partition keys", async () => {
     const settings = await processor.getEncryptionSetting();
