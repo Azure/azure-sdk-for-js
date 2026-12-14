@@ -1,14 +1,10 @@
 # Release History
 
-## 1.1.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
+## 1.1.1 (2026-12-04)
 
 ### Bugs Fixed
 
-### Other Changes
+Voice Live traces now record only the tool type and server label for MCP tools. Session requests and MCP authentication are unchanged.
 
 ## 1.1.0 (2026-08-03)
 
