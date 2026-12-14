@@ -68,6 +68,8 @@ describe("XML serializer", function () {
       { references: "&#x41;&#x1f600;", value: "A\u{1F600}" },
       { references: "&#128512;&#x1F600;", value: "\u{1F600}\u{1F600}" },
       { references: "&#9;&#10;&#13;", value: "\t\n\r" },
+      { references: "&#160;", value: "\u00A0" },
+      { references: "&#38;#x41;", value: "&#x41;" },
       { references: "&lt;&#x41;&amp;&quot;&apos;", value: "<A&\"'" },
       { references: "&amp;#65;&amp;#x41;", value: "&#65;&#x41;" },
     ])(
