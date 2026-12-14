@@ -3,9 +3,11 @@
 
 import type { ClientContext } from "../../../../src/ClientContext.js";
 import type { PartitionKeyRange } from "../../../../src/client/Container/PartitionKeyRange.js";
+import type { Resource } from "../../../../src/client/Resource.js";
+import { ResourceType } from "../../../../src/common/index.js";
 import { CosmosDbDiagnosticLevel } from "../../../../src/diagnostics/CosmosDbDiagnosticLevel.js";
 import { PipelinedQueryExecutionContext } from "../../../../src/queryExecutionContext/pipelinedQueryExecutionContext.js";
-import type { QueryIterator } from "../../../../src/queryIterator.js";
+import { QueryIterator } from "../../../../src/queryIterator.js";
 import type { QueryInfo } from "../../../../src/request/ErrorResponse.js";
 import { getEmptyCosmosDiagnostics } from "../../../../src/utils/diagnostics.js";
 import {
@@ -483,6 +485,50 @@ describe("PipelineQueryExecutionContext", () => {
       assert.deepEqual(ids, ["1", "2", "3", "4", "5"]);
       assert.strictEqual(endpoint.calls(), 2);
       assert.isFalse(context.hasMoreResults());
+    });
+
+    it("fetchAll returns every document when the pages add up to a very large response", async () => {
+      const clientContext = createTestClientContext(
+        cosmosClientOptions,
+        CosmosDbDiagnosticLevel.info,
+      );
+      stubPartitionKeyRanges(clientContext);
+      vi.spyOn(clientContext, "getQueryPlan").mockResolvedValue({
+        result: partitionedQueryExecutionInfo,
+        headers: {},
+        code: 200,
+      });
+      // Many small backend pages. With no page size limit they reach QueryIterator as a single
+      // response with more items than can be passed as arguments to one function call.
+      const pageCount = 250;
+      const itemsPerPage = 1000;
+      let pagesServed = 0;
+      vi.spyOn(clientContext, "queryFeed").mockImplementation(async () => {
+        const firstId = pagesServed * itemsPerPage;
+        pagesServed++;
+        return {
+          result: Array.from({ length: itemsPerPage }, (_, i) => ({
+            id: String(firstId + i),
+          })) as unknown as Resource,
+          headers: pagesServed < pageCount ? { "x-ms-continuation": `token-${pagesServed}` } : {},
+          code: 200,
+        };
+      });
+
+      const iterator = new QueryIterator<{ id: string }>(
+        clientContext,
+        query,
+        { maxItemCount: -1, forceQueryPlan: true },
+        async () => ({ result: [] as unknown as Resource, headers: {} }),
+        collectionLink,
+        ResourceType.item,
+      );
+      const { resources } = await iterator.fetchAll();
+
+      assert.strictEqual(pagesServed, pageCount);
+      assert.strictEqual(resources.length, pageCount * itemsPerPage);
+      assert.strictEqual(resources[0].id, "0");
+      assert.strictEqual(resources[resources.length - 1].id, String(pageCount * itemsPerPage - 1));
     });
   });
 });
