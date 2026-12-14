@@ -667,6 +667,17 @@ describe("VoiceAgents handoff and system-tool protocol coverage", () => {
     expect(decoded).toMatchObject(event);
   });
 
+  it.each(["output_audio_buffer.started", "output_audio_buffer.stopped"] as const)(
+    "decodes %s with its response id",
+    (type) => {
+      const event = { type, event_id: "audio-buffer-event", response_id: "response-1" };
+      expect(deserializeVoiceAgentServerEvent(JSON.stringify(event))).toStrictEqual(event);
+      expect(() =>
+        deserializeVoiceAgentServerEvent(JSON.stringify({ type, event_id: event.event_id })),
+      ).toThrow('required "response_id"');
+    },
+  );
+
   it.each(events.filter((event) => event.type.startsWith("session.handoff.")))(
     "delivers $type through a Realtime connection",
     async (event) => {
@@ -1317,6 +1328,73 @@ describe("AIProjectClient realtime", () => {
     closeFactory.transport.disconnect(1011, "service failure");
     await expect(closeRead).rejects.toBeInstanceOf(VoiceAgentConnectionError);
     assert.equal((await closeConnection.closed).wasClean, false);
+  });
+
+  it.each([
+    { closeCode: 1000, rejects: false },
+    { closeCode: 1011, rejects: false },
+    { closeCode: 1000, rejects: true },
+    { closeCode: 1011, rejects: true },
+  ])(
+    "rejects connect when the transport closes with $closeCode during startup (transport rejects: $rejects)",
+    async ({ closeCode, rejects }) => {
+      const factory = new MockWebSocketFactory();
+      vi.spyOn(factory.transport, "connect").mockImplementationOnce(async () => {
+        factory.transport.handlers?.onClose(closeCode, "closed during startup", true);
+        if (rejects) throw new Error("transport rejected after closing");
+      });
+      const onConnectionStateChange = vi.fn();
+
+      await expect(
+        createClient(factory).voiceAgents.realtime.connect("support-agent", {
+          onConnectionStateChange,
+        }),
+      ).rejects.toMatchObject({ code: "connectionClosed", closeCode });
+      expect(onConnectionStateChange.mock.calls).toEqual([
+        ["connecting", "disconnected"],
+        ["disconnected", "connecting"],
+      ]);
+    },
+  );
+
+  it("keeps a rejected handshake without a close notification classified as connectionFailed", async () => {
+    const factory = new MockWebSocketFactory();
+    const cause = new Error("handshake failed");
+    vi.spyOn(factory.transport, "connect").mockImplementationOnce(async () => {
+      factory.transport.handlers?.onError(cause);
+      throw cause;
+    });
+
+    await expect(
+      createClient(factory).voiceAgents.realtime.connect("support-agent"),
+    ).rejects.toMatchObject({ code: "connectionFailed", cause, closeCode: undefined });
+  });
+
+  it("reports explicit cancellation when the transport closes and rejects during startup", async () => {
+    const controller = new AbortController();
+    const factory = new MockWebSocketFactory();
+    vi.spyOn(factory.transport, "connect").mockImplementationOnce(async () => {
+      controller.abort();
+      factory.transport.handlers?.onClose(1011, "closed during startup", false);
+      throw new Error("transport rejected after cancellation");
+    });
+
+    await expect(
+      createClient(factory).voiceAgents.realtime.connect("support-agent", {
+        abortSignal: controller.signal,
+      }),
+    ).rejects.toMatchObject({ code: "operationCancelled", closeCode: undefined });
+  });
+
+  it("closes a custom transport only once when it reports closure synchronously", async () => {
+    const factory = new MockWebSocketFactory();
+    const closeTransport = vi.spyOn(factory.transport, "close");
+    const connection = await createClient(factory).voiceAgents.realtime.connect("support-agent");
+
+    await Promise.all([connection.close(), connection.dispose()]);
+
+    expect(closeTransport).toHaveBeenCalledOnce();
+    await expect(connection.closed).resolves.toMatchObject({ code: 1000, wasClean: true });
   });
 
   it("honors a pre-cancelled connection attempt", async () => {

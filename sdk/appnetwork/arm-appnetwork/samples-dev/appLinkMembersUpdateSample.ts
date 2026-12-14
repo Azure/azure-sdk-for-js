@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to update a member of an Azure Kubernetes Application Network resource.
  *
  * @summary update a member of an Azure Kubernetes Application Network resource.
- * x-ms-original-file: 2026-08-01-preview/AppLinkMembers_Update.json
+ * x-ms-original-file: 2026-11-01/AppLinkMembers_Update.json
  */
 async function appLinkMembersUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();

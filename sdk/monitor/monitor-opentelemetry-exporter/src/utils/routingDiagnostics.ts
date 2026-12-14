@@ -4,6 +4,7 @@
 import { diag } from "@opentelemetry/api";
 import { ExportResultCode, type ExportResult } from "@opentelemetry/core";
 import { DropCode, RetryCode } from "../export/statsbeat/types.js";
+import { isHttpStatusCode } from "./breezeUtils.js";
 
 const reasons = {
   INVALID_INSTRUMENTATION_KEY:
@@ -37,17 +38,18 @@ export function routingDiagnostic(
   itemCount?: number,
   httpStatus?: number,
 ): string {
-  const status =
-    httpStatus !== undefined &&
-    Number.isInteger(httpStatus) &&
-    httpStatus >= 100 &&
-    httpStatus <= 599
-      ? ` httpStatus=${httpStatus}`
-      : "";
+  const status = isHttpStatusCode(httpStatus) ? ` httpStatus=${httpStatus}` : "";
   return `Multi-endpoint routing: reason=${reason} itemCount=${itemCount ?? "unknown"}${status}. ${reasons[reason]}`;
 }
 
 /** Keep raw transport and storage errors out of export callbacks as well as logs. */
+export function createExportError(message: string): Error {
+  const error = new Error(message);
+  // OpenTelemetry processors may log the entire callback error, including local file paths.
+  delete error.stack;
+  return error;
+}
+
 export function failedRoutedExport(
   reason: keyof typeof reasons,
   itemCount: number,
@@ -55,5 +57,5 @@ export function failedRoutedExport(
 ): ExportResult {
   const message = routingDiagnostic(reason, itemCount, httpStatus);
   diag.error(message);
-  return { code: ExportResultCode.FAILED, error: new Error(message) };
+  return { code: ExportResultCode.FAILED, error: createExportError(message) };
 }

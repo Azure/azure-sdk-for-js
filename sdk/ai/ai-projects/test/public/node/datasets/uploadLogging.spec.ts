@@ -71,6 +71,7 @@ const uploadCases = [
     name: "file",
     type: "uri_file",
     fileCount: 1,
+    dataUri: `${unsignedContainerUrl}/sample_file1.txt`,
     run: (client: AIProjectClient) =>
       client.datasets.uploadFile(datasetName, datasetVersion, fixtureFile),
   },
@@ -78,6 +79,7 @@ const uploadCases = [
     name: "folder",
     type: "uri_folder",
     fileCount: 2,
+    dataUri: unsignedContainerUrl,
     run: (client: AIProjectClient) =>
       client.datasets.uploadFolder(datasetName, datasetVersion, fixtureFolder),
   },
@@ -183,6 +185,21 @@ describe("dataset upload diagnostics", () => {
         expect(output).not.toContain(sasUri);
         expect(output).not.toContain(signature);
         expect(output).not.toContain("sp=rwl");
+      },
+    );
+
+    it.each(credentialCases)(
+      `keeps credentials out of the ${upload.name} dataset URI for $name`,
+      async ({ sasUri, signedBlobUri }) => {
+        const { client, requests } = createClient(sasUri, signedBlobUri, upload.type);
+        await upload.run(client);
+
+        const [, createRequest] = requests;
+        expect(createRequest?.method).toBe("PATCH");
+        expect(JSON.parse(String(createRequest?.body))).toMatchObject({
+          type: upload.type,
+          dataUri: upload.dataUri,
+        });
       },
     );
 
