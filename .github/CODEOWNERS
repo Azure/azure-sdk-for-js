@@ -637,12 +637,6 @@
 # ServiceLabel: %Machine Learning %Service Attention
 # ServiceOwners:          @azureml-github
 
-# ServiceLabel: %Machine Learning Compute %Service Attention
-# ServiceOwners:          @azureml-github
-
-# ServiceLabel: %Machine Learning Experimentation %Service Attention
-# ServiceOwners:          @aashishb
-
 # ServiceLabel: %ManagedServices %Service Attention
 # ServiceOwners:          @Lighthouse-Azure
 
@@ -931,10 +925,6 @@
 /common/tools/warp/ @Azure/azure-sdk-for-js-core
 
 /tsconfig*.json @Azure/azure-sdk-eng @Azure/azure-sdk-for-js-core
-/sdk/*/*/tsconfig*.json @Azure/azure-sdk-for-js-core
-
-# Managment tsconfig.json
-/sdk/*/arm-*/tsconfig*.json @qiaozha @MaryGao @JialinHuang803 @Azure/azure-sdk-for-js-core
 
 /.scripts/ @Azure/azure-sdk-eng
 /.scripts/automation_generate.sh @MaryGao @lirenhe @qiaozha @JialinHuang803
@@ -944,11 +934,6 @@
 
 # PRLabel: %Mgmt
 /**/ci.mgmt.yml   @qiaozha @MaryGao @JialinHuang803 @Azure/azure-arm-sdk-reviewers
-
-
-# Make sure to not check in anymore test-resources.json files
-# and review bicep scripts for any exposed secrets
-/sdk/**/*.bicep @Azure/azure-sdk-for-js-core
 
 #########################
 # Eng Sys and CODEOWNERS
@@ -1001,7 +986,8 @@
 
 /.github/CODEOWNERS                      @xirzec @jeremymeng @qiaozha @MaryGao @JialinHuang803 @Azure/azure-sdk-eng
 /.github/copilot-instructions.md         @praveenkuttappan
-/eng/scripts/docs/type2docfx.version.txt @danieljurek @Azure/azure-sdk-eng
+/eng/scripts/docs/                       @XiaofeiCao @live1206
+/eng/scripts/docs/type2docfx.version.txt @XiaofeiCao @live1206
 
 /eng/tools @Azure/azure-sdk-for-js-core
 

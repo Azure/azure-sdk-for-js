@@ -26,8 +26,8 @@ export const getShallowDirectorySize = async (directory: string): Promise<number
     }
 
     return totalSize;
-  } catch (err) {
-    diag.error(`Error getting directory size: ${err}`);
+  } catch {
+    diag.error("Could not determine the size of the retry storage directory.");
     return 0;
   }
 };

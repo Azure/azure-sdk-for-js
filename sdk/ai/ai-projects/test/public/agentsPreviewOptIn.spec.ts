@@ -16,6 +16,7 @@ import {
 } from "../../src/api/agents/operations.js";
 import type {
   AgentsCreateAgentFromManifestOptionalParams,
+  AgentsPatchAgentObjectOptionalParams,
   CreateAgentVersionFromCodeContent,
 } from "../../src/index.js";
 
@@ -83,8 +84,15 @@ const operations: {
 
 describe("agent write conditional preview opt-ins", () => {
   for (const operation of operations) {
-    for (const foundryFeatures of [undefined, "A2AAgents=V1Preview"] as const) {
-      it(`${operation.name} ${foundryFeatures ? "forwards the explicit opt-in" : "does not opt into preview by default"}`, async () => {
+    const flags: AgentsPatchAgentObjectOptionalParams["foundryFeatures"][] = [
+      undefined,
+      "A2AAgents=V1Preview",
+    ];
+    if (operation.name === "patchAgentObject") {
+      flags.push("DigitalWorker=V1Preview");
+    }
+    for (const foundryFeatures of flags) {
+      it(`${operation.name} ${foundryFeatures ? `forwards ${foundryFeatures}` : "does not opt into preview by default"}`, async () => {
         const requests: PipelineRequest[] = [];
         const context = createAIProject(
           "https://example.com",
@@ -109,11 +117,15 @@ describe("agent write conditional preview opt-ins", () => {
           },
         );
         const abortController = new AbortController();
-        await operation.send(context, {
-          foundryFeatures,
+        const requestOptions = {
           abortSignal: abortController.signal,
           requestOptions: { headers: { "x-custom-header": "preserved" } },
-        });
+        };
+        if (foundryFeatures === "DigitalWorker=V1Preview") {
+          await _patchAgentObjectSend(context, "agent", { ...requestOptions, foundryFeatures });
+        } else {
+          await operation.send(context, { ...requestOptions, foundryFeatures });
+        }
 
         expect(requests).toHaveLength(1);
         const request = requests[0];
