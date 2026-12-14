@@ -1811,6 +1811,11 @@ export interface FileSetExpiryOptions extends CommonOptions {
    * The number of milliseconds to elapse before the file expires, used in combination with the "RelativeToCreation" or "RelativeToNow" {@link FileExpiryMode}.
    */
   timeToExpireInMs?: number;
+
+  /**
+   * Optional lease access conditions to meet when setting the file expiry.
+   */
+  conditions?: LeaseAccessConditions;
 }
 
 /**
