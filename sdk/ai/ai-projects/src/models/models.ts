@@ -32853,7 +32853,7 @@ export interface LiveMCPToolInputParam {
   server_description?: string;
   /** Names or a filter limiting the available tools. */
   allowed_tools?: string[] | MCPToolFilter | null;
-  /** Defaults to always. Respond to approval requests before requesting the next response. */
+  /** When omitted, the voice agent uses `never` for recognized Foundry IQ knowledge bases and `always` otherwise. */
   require_approval?: "always" | "never" | MCPToolRequireApproval | null;
 }
 
@@ -32891,7 +32891,7 @@ export interface LiveToolboxToolInputParam {
   toolbox_version: string;
   /** Names or a filter restricting which tools may be used. */
   allowed_tools?: string[] | MCPToolFilter | null;
-  /** Approval policy. Defaults to always. */
+  /** The voice agent defaults to `never`. Use `always` or a per-tool policy for sensitive operations. */
   require_approval?: "always" | "never" | MCPToolRequireApproval | null;
 }
 

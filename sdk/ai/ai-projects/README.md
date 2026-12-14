@@ -482,9 +482,12 @@ in `delegation.responses.tools`, for example
 For Foundry IQ, set `server_url` to the knowledge base MCP URL, add `project_connection_id` and
 restrict `allowed_tools` to `["knowledge_base_retrieve"]`. A project connection can also provide the
 endpoint when you omit `server_url`. To attach a pinned toolbox, use a `LiveToolboxToolInputParam` in
-the same list: `{ type: "toolbox", toolbox_name: "support", toolbox_version: "3", allowed_tools: ["lookup"], require_approval: "always" }`.
+the same list: `{ type: "toolbox", toolbox_name: "support", toolbox_version: "3", allowed_tools: ["lookup"] }`.
 Use the actual published tool names. Toolbox names and server labels must be unique. Set these references
 on the agent, not in a session update. The service resolves them when connecting.
+Omitting `require_approval` lets the voice agent use `never` for recognized Foundry IQ knowledge bases
+and toolboxes, and `always` for other MCP servers. Restrict unattended calls to trusted tools.
+Set `require_approval: "always"` or a per-tool policy for sensitive operations.
 Keep credentials out of saved definitions. Inspect `mcp_approval_request`
 items in `response.event` and send each decision with
 `connection.sendResponseItem({ type: "mcp_approval_response", approval_request_id: item.id, approve })`.

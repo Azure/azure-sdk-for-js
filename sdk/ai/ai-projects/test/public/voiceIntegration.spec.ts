@@ -1551,6 +1551,12 @@ describe("voice post-emitter integration", () => {
                 allowed_tools: { read_only: true },
                 require_approval: "always",
               },
+              {
+                type: "toolbox",
+                toolbox_name: "catalog",
+                toolbox_version: "1",
+                allowed_tools: ["lookup"],
+              },
             ],
           },
         },
