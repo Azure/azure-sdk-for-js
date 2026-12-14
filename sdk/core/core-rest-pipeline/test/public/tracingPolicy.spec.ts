@@ -168,9 +168,10 @@ describe("tracingPolicy", function () {
   });
 
   it("will create a span with the correct data", async () => {
-    vi.mocked(getUserAgentValue).mockResolvedValue("test-user-agent");
+    vi.mocked(getUserAgentValue).mockResolvedValueOnce("test-user-agent");
     const policy = tracingPolicy();
     const { request, next } = createTestRequest();
+    request.headers.set("User-Agent", "caller-user-agent");
     await policy.sendRequest(request, next);
 
     const createdSpan = activeInstrumenter.lastSpanCreated;
@@ -185,10 +186,55 @@ describe("tracingPolicy", function () {
     assert.equal(mockSpan.getAttribute("http.url"), request.url);
     assert.equal(mockSpan.getAttribute("url.full"), request.url);
     assert.equal(mockSpan.getAttribute("http.user_agent"), "test-user-agent");
-    assert.equal(mockSpan.getAttribute("user_agent.original"), "test-user-agent");
+    assert.equal(mockSpan.getAttribute("user_agent.original"), "caller-user-agent");
     assert.equal(mockSpan.getAttribute("requestId"), request.requestId);
     assert.equal(mockSpan.getAttribute("http.status_code"), 200); // createTestRequest's response will return 200 OK
     assert.equal(mockSpan.getAttribute("http.response.status_code"), 200);
+  });
+
+  it.each([undefined, "test-ms-user-agent"])(
+    "omits user_agent.original without a User-Agent header (x-ms-useragent: %s)",
+    async (msUserAgent) => {
+      vi.mocked(getUserAgentValue).mockResolvedValueOnce("test-user-agent");
+      const policy = tracingPolicy();
+      const { request, next } = createTestRequest();
+      if (msUserAgent !== undefined) {
+        request.headers.set("x-ms-useragent", msUserAgent);
+      }
+
+      await policy.sendRequest(request, next);
+
+      const span = activeInstrumenter.lastSpanCreated;
+      assert.exists(span);
+      assert.equal(span.getAttribute("http.user_agent"), "test-user-agent");
+      assert.notProperty(span.spanAttributes, "user_agent.original");
+    },
+  );
+
+  it("omits the current status attribute for an opaque response", async () => {
+    const policy = tracingPolicy();
+    const { request, next } = createTestRequest();
+    next.mockResolvedValue({ headers: createHttpHeaders(), request, status: 0 });
+
+    await policy.sendRequest(request, next);
+
+    const span = activeInstrumenter.lastSpanCreated;
+    assert.exists(span);
+    assert.equal(span.getAttribute("http.status_code"), 0);
+    assert.notProperty(span.spanAttributes, "http.response.status_code");
+  });
+
+  it("omits URL credentials from both span attributes without a query string", async () => {
+    const policy = tracingPolicy();
+    const { request, next } = createTestRequest();
+    request.url = "https://example-user:example-password@bing.com/search";
+
+    await policy.sendRequest(request, next);
+
+    const span = activeInstrumenter.lastSpanCreated;
+    assert.exists(span);
+    assert.equal(span.getAttribute("http.url"), "https://bing.com/search");
+    assert.equal(span.getAttribute("url.full"), "https://bing.com/search");
   });
 
   it("will sanitize URLs", async () => {

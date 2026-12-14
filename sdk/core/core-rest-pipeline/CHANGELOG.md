@@ -10,7 +10,7 @@
 
 ### Bugs Fixed
 
-- Emit current OpenTelemetry HTTP span attributes alongside legacy attributes. [#41112](https://github.com/Azure/azure-sdk-for-js/issues/41112)
+- Emit current OpenTelemetry HTTP span attributes alongside legacy attributes, with URL credentials removed from both URL attributes. [#41112](https://github.com/Azure/azure-sdk-for-js/issues/41112)
 
 - Skip bearer token authentication challenges after a redirect changes the request origin, preventing re-authorization of cross-origin redirect destinations. [#41026](https://github.com/Azure/azure-sdk-for-js/issues/41026)
 

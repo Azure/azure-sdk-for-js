@@ -60,18 +60,18 @@ export function tracingPolicy(options: TracingPolicyOptions = {}): PipelinePolic
 
       const userAgent = await userAgentPromise;
       const sanitizedUrl = sanitizer.sanitizeUrl(request.url);
+      const requestUserAgent = request.headers.get("User-Agent");
 
-      const spanAttributes = {
+      const spanAttributes: Record<string, unknown> = {
         "http.url": sanitizedUrl,
         "url.full": sanitizedUrl,
         "http.method": request.method,
         "http.request.method": request.method,
         "http.user_agent": userAgent,
-        "user_agent.original": userAgent,
         requestId: request.requestId,
       };
-      if (userAgent) {
-        spanAttributes["http.user_agent"] = userAgent;
+      if (requestUserAgent !== undefined) {
+        spanAttributes["user_agent.original"] = requestUserAgent;
       }
 
       const { span, tracingContext } = tryCreateSpan(tracingClient, request, spanAttributes) ?? {};
@@ -160,7 +160,9 @@ function tryProcessError(span: TracingSpan, error: unknown): void {
 function tryProcessResponse(span: TracingSpan, response: PipelineResponse): void {
   try {
     span.setAttribute("http.status_code", response.status);
-    span.setAttribute("http.response.status_code", response.status);
+    if (response.status !== 0) {
+      span.setAttribute("http.response.status_code", response.status);
+    }
     const serviceRequestId = response.headers.get("x-ms-request-id");
     if (serviceRequestId) {
       span.setAttribute("serviceRequestId", serviceRequestId);

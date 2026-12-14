@@ -23,6 +23,17 @@ describe("Sanitizer", function () {
     assert.strictEqual(result, expected);
   });
 
+  it("Strips URL credentials while redacting query parameters in logs", function () {
+    const expected = `{
+  "url": "https://example.com/@foo?api-version=123&secret=REDACTED"
+}`;
+    const sanitizer = new Sanitizer();
+    const result = sanitizer.sanitize({
+      url: "https://example-user:example-password@example.com/@foo?api-version=123&secret=42",
+    });
+    assert.strictEqual(result, expected);
+  });
+
   it("Handles recursive data structures", function () {
     const recursive: { a: number; b: unknown } = {
       a: 42,

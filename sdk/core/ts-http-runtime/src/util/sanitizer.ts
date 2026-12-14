@@ -149,18 +149,20 @@ export class Sanitizer {
     }
 
     const url = new URL(value);
+    const hasQuery = Boolean(url.search);
 
-    if (!url.search) {
-      return value;
-    }
-
-    for (const [key] of url.searchParams) {
-      if (!this.allowedQueryParameters.has(key.toLowerCase())) {
-        url.searchParams.set(key, RedactedString);
+    if (hasQuery) {
+      for (const [key] of url.searchParams) {
+        if (!this.allowedQueryParameters.has(key.toLowerCase())) {
+          url.searchParams.set(key, RedactedString);
+        }
       }
     }
 
-    return url.toString();
+    const serialized = url.toString();
+    // React Native's URL does not support setting username or password.
+    const sanitized = serialized.replace(/^([a-z][a-z\d+.-]*:\/\/)[^/?#]*@/i, "$1");
+    return hasQuery || sanitized !== serialized ? sanitized : value;
   }
 
   private sanitizeHeaders(obj: UnknownObject): UnknownObject {

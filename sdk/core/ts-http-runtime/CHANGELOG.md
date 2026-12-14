@@ -8,6 +8,7 @@
 
 ### Bugs Fixed
 
+- Strip usernames and passwords from sanitized URLs. [#41122](https://github.com/Azure/azure-sdk-for-js/pull/41122)
 - Preserve leading U+FEFF characters when decoding UTF-8 bytes in browser and React Native environments, matching Node.js behavior. [#40915](https://github.com/Azure/azure-sdk-for-js/issues/40915)
 
 ### Other Changes
