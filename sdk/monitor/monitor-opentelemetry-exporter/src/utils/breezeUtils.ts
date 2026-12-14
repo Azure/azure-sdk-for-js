@@ -37,6 +37,11 @@ export interface BreezeResponse {
  */
 export const MAX_RETRY_AFTER_MS = 24 * 60 * 60 * 1000;
 
+/** Only include valid numeric HTTP statuses in exporter diagnostics. */
+export function isHttpStatusCode(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 100 && value <= 599;
+}
+
 /**
  * Parse a Retry-After header value into milliseconds.
  * Supports both delay-seconds (integer) and HTTP-date formats.
