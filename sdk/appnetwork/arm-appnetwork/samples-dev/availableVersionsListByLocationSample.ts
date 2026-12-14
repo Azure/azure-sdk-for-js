@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list the Azure Kubernetes Application Network versions available in a location.
  *
  * @summary list the Azure Kubernetes Application Network versions available in a location.
- * x-ms-original-file: 2026-08-01-preview/AvailableVersions_ListByLocation.json
+ * x-ms-original-file: 2026-11-01/AvailableVersions_ListByLocation.json
  */
 async function availableVersionsListByLocation(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -26,7 +26,7 @@ async function availableVersionsListByLocation(): Promise<void> {
  * This sample demonstrates how to list the Azure Kubernetes Application Network versions available in a location.
  *
  * @summary list the Azure Kubernetes Application Network versions available in a location.
- * x-ms-original-file: 2026-08-01-preview/AvailableVersions_ListByLocationWithFilter.json
+ * x-ms-original-file: 2026-11-01/AvailableVersions_ListByLocationWithFilter.json
  */
 async function availableVersionsListByLocationWithFilter(): Promise<void> {
   const credential = new DefaultAzureCredential();
