@@ -383,6 +383,8 @@ describe("BaseSender", () => {
       await sender.exportEnvelopes(envelopes);
 
       expect(sender.getNetworkStats().countSuccess).toHaveBeenCalled();
+      expect(diag.info).toHaveBeenCalledWith("Ingestion returned HTTP 206 for 2 envelope(s).");
+      expect(JSON.stringify(vi.mocked(diag.info).mock.calls)).not.toContain("Bad request");
     });
 
     it("should count retry and persist filtered envelopes for retriable errors", async () => {
@@ -723,6 +725,15 @@ describe("BaseSender", () => {
       ).toEqual([firstLocation, secondLocation]);
     });
 
+    it("reports a redirect setup failure without forwarding the endpoint error", async () => {
+      sender.sendMock.mockRejectedValueOnce(createRedirectError(307, "https://newlocation.com"));
+      mockStatsbeatManager.updateEndpoint.mockRejectedValueOnce(new Error("private endpoint"));
+      const result = await sender.exportEnvelopes([{ name: "test", time: new Date() }]);
+      expect(result.code).toBe(ExportResultCode.FAILED);
+      expect(result.error?.message).toBe("Failed to follow the ingestion redirect.");
+      expect(result.error?.stack).toBeUndefined();
+    });
+
     it("should handle invalid instrumentation key error", async () => {
       const invalidKeyError: any = new Error("Invalid instrumentation key");
       invalidKeyError.statusCode = 400;
@@ -746,10 +757,7 @@ describe("BaseSender", () => {
       await Promise.resolve();
 
       expect(result.code).toBe(ExportResultCode.SUCCESS);
-      expect(diag.warn).toHaveBeenCalledWith(
-        "Failed to shut down internal Statsbeat metrics:",
-        shutdownError,
-      );
+      expect(diag.warn).toHaveBeenCalledWith("Failed to shut down internal Statsbeat metrics.");
     });
 
     it("should globally shut down Statsbeat after repeated internal failures", async () => {
@@ -772,9 +780,9 @@ describe("BaseSender", () => {
       expect(mockCustomerSDKStatsMetrics.shutdown).not.toHaveBeenCalled();
     });
 
-    it("should count exception for non-retriable errors", async () => {
-      const nonRetriableError: any = new Error("Bad request");
-      nonRetriableError.statusCode = 400;
+    it("reports a non-retriable status without disclosing the transport error", async () => {
+      const nonRetriableError = new RestError("private response text", { statusCode: 400 });
+      nonRetriableError.details = { privateResponse: "private diagnostic details" };
 
       // Mock isTimeoutError to return false so timeout logic isn't triggered
       mockCustomerSDKStatsMetrics.isTimeoutError.mockReturnValue(false);
@@ -785,7 +793,11 @@ describe("BaseSender", () => {
 
       expect(sender.getNetworkStats().countException).toHaveBeenCalled();
       expect(result.code).toBe(ExportResultCode.FAILED);
-      expect(diag.error).toHaveBeenCalled();
+      expect(diag.error).toHaveBeenCalledExactlyOnceWith("Telemetry export failed with HTTP 400.");
+      expect(result.error?.message).toBe("Telemetry export failed with HTTP 400.");
+      expect(result.error).not.toHaveProperty("details");
+      expect(result.error).not.toHaveProperty("cause");
+      expect(result.error?.stack).toBeUndefined();
     });
 
     it.each(Object.values(RetriableRestErrorTypes))(
@@ -803,8 +815,11 @@ describe("BaseSender", () => {
         expect(mockCustomerSDKStatsMetrics.countRetryItems).toHaveBeenCalledWith(
           testEnvelopes,
           RetryCode.CLIENT_EXCEPTION,
-          retriableError.message,
+          undefined,
           ExceptionType.NETWORK_EXCEPTION,
+        );
+        expect(diag.error).toHaveBeenCalledExactlyOnceWith(
+          "Telemetry transport failed. Queuing envelopes for retry.",
         );
         expect(mockCustomerSDKStatsMetrics.countDroppedItems).not.toHaveBeenCalled();
         expect((sender as any).retryTimer).not.toBeNull();
@@ -1028,6 +1043,17 @@ describe("BaseSender", () => {
       expect(result.code).toBe(ExportResultCode.SUCCESS);
       expect(mockNetworkStats.countThrottle).toHaveBeenCalledWith(429);
       expect(mockPersist.push).toHaveBeenCalled();
+    });
+
+    it("does not return filesystem error details when queuing a retry fails", async () => {
+      sender.sendMock.mockRejectedValueOnce({ statusCode: 503 });
+      mockPersist.push.mockRejectedValueOnce(new Error("private retry directory"));
+
+      const result = await sender.exportEnvelopes([{ name: "test", time: new Date() }]);
+      expect(mockPersist.push).toHaveBeenCalledOnce();
+      expect(result.code).toBe(ExportResultCode.FAILED);
+      expect(result.error?.message).toBe("Failed to persist telemetry to disk.");
+      expect(result.error?.stack).toBeUndefined();
     });
 
     it("should schedule retry timer with retryAfterMs on 429", async () => {
@@ -1492,7 +1518,7 @@ describe("BaseSender", () => {
 
       // Verify warning was logged
       expect(diag.warn).toHaveBeenCalledWith(
-        "Invalid value for APPLICATIONINSIGHTS_SDKSTATS_EXPORT_INTERVAL environment variable: 'invalid'. Expected a positive number (seconds). Using default export interval.",
+        "APPLICATIONINSIGHTS_SDKSTATS_EXPORT_INTERVAL must be a positive number of seconds. Using the default export interval.",
       );
 
       // Wait for async initialization to complete

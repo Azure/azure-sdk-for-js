@@ -3,11 +3,17 @@
 import * as buffer from "node:buffer";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { Readable } from "node:stream";
+import { arrayBuffer } from "node:stream/consumers";
 
 import { isLiveMode } from "@azure-tools/test-recorder";
 import type { Recorder } from "@azure-tools/test-recorder";
+import type { FullOperationResponse } from "@azure-rest/core-client";
+import { createHttpHeaders, createPipelineRequest } from "@azure/core-rest-pipeline";
+import { StorageCRC64Calculator, structuredMessageEncoding } from "@azure/storage-common";
 import type { ShareClient } from "../../src/index.js";
 import { ShareFileClient } from "../../src/index.js";
+import { addStorageCompatResponse } from "../../src/generated/static-helpers/storageCompatResponse.js";
 import {
   createRandomLocalFile,
   // compareBodyWithUint8Array,
@@ -15,7 +21,7 @@ import {
   getUniqueName,
   createAndStartRecorder,
 } from "../utils/index.js";
-import { describe, it, assert, beforeEach, afterEach, beforeAll, afterAll } from "vitest";
+import { describe, it, assert, expect, beforeEach, afterEach, beforeAll, afterAll } from "vitest";
 import { readStreamToLocalFileWithLogs } from "../utils/testutils.node.js";
 import { RetriableReadableStreamOptions } from "../../src/utils/RetriableReadableStream.js";
 
@@ -685,5 +691,79 @@ describe("ContentChecksumValidation with client config - CRC64", () => {
     assert.ok(localFileContent.equals(downloadedFileContent));
 
     fs.unlinkSync(downloadedFilePath);
+  });
+});
+
+describe("ShareFileClient.download with CRC64 validation of data that doesn't match its checksum", () => {
+  /** The structured message for `content`, with byte `index` of the first segment's content flipped. */
+  async function encodeWithFlippedByte(content: Buffer, index: number): Promise<Buffer> {
+    await StorageCRC64Calculator.init();
+    const { body } = await structuredMessageEncoding(content, content.length);
+    const encoded = Buffer.from(await arrayBuffer(body as NodeJS.ReadableStream));
+    // The 13-byte message header and the first 10-byte segment header come before the content.
+    encoded[13 + 10 + index] ^= 0xff;
+    return encoded;
+  }
+
+  /** A client whose downloads return `encoded` as the structured body of `contentLength` bytes. */
+  function clientReturning(
+    encoded: Buffer,
+    contentLength: number,
+  ): { client: ShareFileClient; downloads: { count: number } } {
+    const client = new ShareFileClient("https://myaccount.file.core.windows.net/share/file");
+    const downloads = { count: 0 };
+    (client as any).context = {
+      download: async () => {
+        downloads.count++;
+        const rawResponse = {
+          request: createPipelineRequest({ url: client.url }),
+          status: 200,
+          headers: createHttpHeaders(),
+          bodyAsText: "",
+        } as FullOperationResponse;
+        return addStorageCompatResponse(
+          rawResponse,
+          { readableStreamBody: Readable.from([encoded]) },
+          {
+            contentLength: encoded.length,
+            etag: "etag-1",
+            structuredBodyType: "XSM/1.0; properties=crc64",
+            structuredContentLength: contentLength,
+          },
+        );
+      },
+    };
+    return { client, downloads };
+  }
+
+  it("fails when the only segment doesn't match its checksum", async () => {
+    const content = Buffer.alloc(1024, 1);
+    const { client } = clientReturning(await encodeWithFlippedByte(content, 100), content.length);
+
+    const response = await client.download(0, undefined, {
+      contentChecksumAlgorithm: "StorageCrc64",
+    });
+
+    await expect(arrayBuffer(response.readableStreamBody!)).rejects.toThrow(
+      "Segment check sum mismatch",
+    );
+  });
+
+  it("fails without resuming when an earlier segment doesn't match its checksum", async () => {
+    // A segment holds at most 4 MiB, so this content has two.
+    const content = Buffer.alloc(4 * 1024 * 1024 + 1024, 1);
+    const encoded = await encodeWithFlippedByte(content, 100);
+    // Bytes 11-12 of the message header hold the number of segments.
+    assert.equal(encoded.readUInt16LE(11), 2);
+    const { client, downloads } = clientReturning(encoded, content.length);
+
+    const response = await client.download(0, undefined, {
+      contentChecksumAlgorithm: "StorageCrc64",
+    });
+
+    await expect(arrayBuffer(response.readableStreamBody!)).rejects.toThrow(
+      "Segment check sum mismatch",
+    );
+    assert.equal(downloads.count, 1);
   });
 });

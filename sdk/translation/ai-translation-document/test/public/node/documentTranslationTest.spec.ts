@@ -22,11 +22,12 @@ import {
   getTranslationIdFromPoller,
   sleep,
 } from "../utils/testHelper.js";
-import { describe, it, assert, beforeEach, afterEach } from "vitest";
+import { describe, it, assert, expect, beforeEach, afterEach } from "vitest";
 import { getBlobEndpoint, getContainers, isLiveMode } from "../../utils/injectables.js";
 import { documents3 } from "../../utils/documents.js";
 import { BlobServiceClient } from "@azure/storage-blob";
 import { createTestCredential } from "@azure-tools/test-credential";
+import { createHttpHeaders } from "@azure/core-rest-pipeline";
 
 export const testPollingOptions = {
   updateIntervalInMs: isLiveMode() ? undefined : 1,
@@ -49,21 +50,33 @@ describe("DocumentTranslation tests", () => {
   });
 
   it("Client Cannot Authenticate With FakeApiKey", async () => {
-    const testEndpoint = "https://t7d8641d8f25ec940-doctranslation.cognitiveservices.azure.com";
+    const testEndpoint = "https://endpoint.cognitiveservices.azure.com";
     const testApiKey = "fakeApiKey";
     const testClient = await createDocumentTranslationClientWithEndpointAndCredentials({
       endpointParam: testEndpoint,
       credentials: { key: testApiKey },
+      clientOptions: {
+        httpClient: {
+          async sendRequest(request) {
+            return {
+              status: 401,
+              request,
+              headers: createHttpHeaders(),
+              bodyAsText: JSON.stringify({
+                error: {
+                  code: "401",
+                  message: "Access denied due to invalid subscription key",
+                },
+              }),
+            };
+          },
+        },
+      },
     });
 
-    // The modular client throws for unexpected responses; a fake key yields a 401.
-    let statusCode: number | undefined;
-    try {
-      await testClient.getSupportedFormats("Document");
-    } catch (error: any) {
-      statusCode = error.statusCode;
-    }
-    assert.equal(statusCode, 401);
+    await expect(testClient.getSupportedFormats("Document")).rejects.toMatchObject({
+      statusCode: 401,
+    });
   });
 
   it("Single Source Single Target", async () => {

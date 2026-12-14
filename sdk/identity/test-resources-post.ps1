@@ -79,8 +79,12 @@ Write-Host "##[group]Deploying Identity Web App"
 Push-Location "$webappRoot/AzureWebApps"
 npm install
 npm run build
-az webapp up --resource-group $DeploymentOutputs['IDENTITY_RESOURCE_GROUP'] --name $DeploymentOutputs['IDENTITY_WEBAPP_NAME'] --plan $DeploymentOutputs['IDENTITY_WEBAPP_PLAN'] --runtime NODE:22-lts
 Pop-Location
+$webappZip = "$workingFolder/AzureWebApps.zip"
+Get-ChildItem -Path "$webappRoot/AzureWebApps" -Force -Exclude 'node_modules', '.azure' |
+  Compress-Archive -DestinationPath $webappZip -Force
+az webapp deploy --resource-group $identityResourceGroup --name $DeploymentOutputs['IDENTITY_WEBAPP_NAME'] --src-path $webappZip --type zip
+Remove-Item -Force $webappZip
 Write-Host "Deployed Identity Web App"
 Write-Host "##[endgroup]"
 
