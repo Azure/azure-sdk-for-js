@@ -146,7 +146,7 @@ describe("operation requests", () => {
     }
     for (const request of requests) {
       const url = new URL(request.url);
-      assert.equal(url.searchParams.get("api-version"), "2026-08-01-preview");
+      assert.equal(url.searchParams.get("api-version"), "2026-11-01");
       assert.equal(url.searchParams.get("earliestMessageId"), "message0");
       assert.equal(url.searchParams.get("maxpagesize"), "1");
       assert.equal(request.headers.get("x-test-header"), "messages");
@@ -411,7 +411,7 @@ describe("operation requests", () => {
       await client.getTopic("room", "topic");
       assert.lengthOf(urls, 2);
       for (const url of urls) {
-        assert.equal(url.searchParams.get("api-version"), apiVersion ?? "2026-08-01-preview");
+        assert.equal(url.searchParams.get("api-version"), apiVersion ?? "2026-11-01");
       }
     }
   });
@@ -507,7 +507,7 @@ describe("operation requests", () => {
     }
     for (const request of requests) {
       const url = new URL(request.url);
-      assert.equal(url.searchParams.get("api-version"), "2026-08-01-preview");
+      assert.equal(url.searchParams.get("api-version"), "2026-11-01");
       assert.equal(url.searchParams.get("maxpagesize"), "1");
     }
   });
@@ -540,7 +540,7 @@ describe("operation requests", () => {
     assert.equal(requestUrl?.pathname, "/api/hubs/hub/chat/users/user%20with%20spaces/rooms");
     assert.equal(requestUrl?.searchParams.get("maxpagesize"), "2");
     assert.isFalse(requestUrl?.searchParams.has("continuationToken"));
-    assert.equal(requestUrl?.searchParams.get("api-version"), "2026-08-01-preview");
+    assert.equal(requestUrl?.searchParams.get("api-version"), "2026-11-01");
   });
 
   it("surfaces service errors for topic and list operations", async () => {

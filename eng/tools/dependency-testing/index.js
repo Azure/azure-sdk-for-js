@@ -14,9 +14,9 @@ import { getPackageSpec, readFileJson, writePackageJson } from "@azure-tools/eng
 import { getConfig } from "@pnpm/config";
 import { resolveFromCatalog } from "@pnpm/catalogs.resolver";
 
-// crossSpawn is used because of its ability to better handle corner cases that break when using spawn in Windows environments.
+// cross-spawn is used because of its ability to better handle corner cases that break when using spawn in Windows environments.
 // For more details see - https://www.npmjs.com/package/cross-spawn
-import crossSpawn from "cross-spawn";
+import { spawn } from "cross-spawn";
 
 /**
  * @typedef {Parameters<typeof resolveFromCatalog>[0]} Catalogs
@@ -425,7 +425,7 @@ async function replaceSourceReferences(targetPackagePath, packageName, testFolde
 async function getVersions(packageName) {
   /** @type {Promise<{code: number | null, stdOut: string, stdErr: string}>} */
   const promise = new Promise(async (res, rej) => {
-    const npmProcess = crossSpawn("npm", ["view", packageName, "versions", "--json"]);
+    const npmProcess = spawn("npm", ["view", packageName, "versions", "--json"]);
     if (!npmProcess.stdout || !npmProcess.stderr) {
       rej(new Error("npm view did not create output streams"));
       return;
@@ -469,7 +469,7 @@ async function getPackageFromPnpm(normalizedRoot, packageName) {
   if (results === undefined) {
     /** @type {Promise<{code: number | null, stdOut: string, stdErr: string}>} */
     const listPackagesCommandExec = new Promise(async (res, rej) => {
-      const pnpmProcess = crossSpawn("pnpm", ["list", "--recursive", "--json", "--depth=-1"], {
+      const pnpmProcess = spawn("pnpm", ["list", "--recursive", "--json", "--depth=-1"], {
         cwd: normalizedRoot,
       });
       if (!pnpmProcess.stdout || !pnpmProcess.stderr) {
