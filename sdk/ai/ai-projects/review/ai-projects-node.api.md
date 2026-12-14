@@ -5174,10 +5174,11 @@ export interface LiveMCPToolChoiceParam {
 // @public
 export interface LiveMCPToolInputParam {
     allowed_tools?: string[] | MCPToolFilter | null;
+    project_connection_id?: string;
     require_approval?: "always" | "never" | MCPToolRequireApproval | null;
     server_description?: string;
     server_label: string;
-    server_url: string;
+    server_url?: string;
     type: "mcp";
 }
 
@@ -5215,7 +5216,7 @@ export interface LiveResponsesDelegationSettingsInputParam {
     service_tier?: LiveResponsesServiceTier;
     text?: LiveDelegationTextInputParam;
     tool_choice?: LiveToolChoiceEnum | LiveFunctionToolChoiceParam | LiveMCPToolChoiceParam | LiveSpecificFileSearchParam | LiveSpecificWebSearchParam | LiveSpecificWebSearchPreviewParam | LiveSpecificImageGenParam | LiveSpecificComputerParam | LiveSpecificCodeInterpreterParam | LiveSpecificProgrammaticToolCallingParam | LiveSpecificFunctionShellParam | LiveSpecificCustomToolParam | LiveSpecificApplyPatchParam | LiveAllowedToolsChoiceParam;
-    tools?: (LiveFunctionToolInputParam | LiveWebSearchToolInputParam | LiveFileSearchToolInputParam | LiveCodeInterpreterToolInputParam | LiveHostedShellToolInputParam | LiveImageGenerationToolInputParam | LiveMCPToolInputParam | LiveCustomToolInputParam | LiveNamespaceToolInputParam | LiveToolSearchToolInputParam | LiveProgrammaticToolInputParam | LiveComputerToolInputParam | LiveApplyPatchToolInputParam)[];
+    tools?: (LiveFunctionToolInputParam | LiveWebSearchToolInputParam | LiveFileSearchToolInputParam | LiveCodeInterpreterToolInputParam | LiveHostedShellToolInputParam | LiveImageGenerationToolInputParam | LiveMCPToolInputParam | LiveToolboxToolInputParam | LiveCustomToolInputParam | LiveNamespaceToolInputParam | LiveToolSearchToolInputParam | LiveProgrammaticToolInputParam | LiveComputerToolInputParam | LiveApplyPatchToolInputParam)[];
 }
 
 // @public
@@ -5618,6 +5619,15 @@ export interface LiveSpecificWebSearchPreviewParam {
 
 // @public
 export type LiveTextVerbosity = "low" | "medium" | "high";
+
+// @public
+export interface LiveToolboxToolInputParam {
+    allowed_tools?: string[] | MCPToolFilter | null;
+    require_approval?: "always" | "never" | MCPToolRequireApproval | null;
+    toolbox_name: string;
+    toolbox_version: string;
+    type: "toolbox";
+}
 
 // @public
 export type LiveToolChoiceEnum = "auto" | "none" | "required";

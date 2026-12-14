@@ -32200,6 +32200,7 @@ export interface LiveResponsesDelegationSettingsInputParam {
     | LiveHostedShellToolInputParam
     | LiveImageGenerationToolInputParam
     | LiveMCPToolInputParam
+    | LiveToolboxToolInputParam
     | LiveCustomToolInputParam
     | LiveNamespaceToolInputParam
     | LiveToolSearchToolInputParam
@@ -32348,6 +32349,7 @@ export type _LiveResponsesDelegationSettingsInputParamTool =
   | LiveHostedShellToolInputParam
   | LiveImageGenerationToolInputParam
   | LiveMCPToolInputParam
+  | LiveToolboxToolInputParam
   | LiveCustomToolInputParam
   | LiveNamespaceToolInputParam
   | LiveToolSearchToolInputParam
@@ -32358,12 +32360,14 @@ export type _LiveResponsesDelegationSettingsInputParamTool =
 export function _liveResponsesDelegationSettingsInputParamToolSerializer(
   item: _LiveResponsesDelegationSettingsInputParamTool,
 ): any {
+  if (item.type === "toolbox") return liveToolboxToolInputParamSerializer(item);
   return item.type === "mcp" ? liveMCPToolInputParamSerializer(item) : item;
 }
 
 export function _liveResponsesDelegationSettingsInputParamToolDeserializer(
   item: any,
 ): _LiveResponsesDelegationSettingsInputParamTool {
+  if (item.type === "toolbox") return liveToolboxToolInputParamDeserializer(item);
   return item.type === "mcp" ? liveMCPToolInputParamDeserializer(item) : item;
 }
 
@@ -32841,8 +32845,10 @@ export interface LiveMCPToolInputParam {
   type: "mcp";
   /** A unique label identifying the MCP server in tool calls and approval requests. */
   server_label: string;
-  /** Public HTTPS endpoint of the MCP server. Do not include credentials. */
-  server_url: string;
+  /** HTTPS endpoint, required unless the project connection supplies it. */
+  server_url?: string;
+  /** Project connection name or ID resolved at agent session startup. */
+  project_connection_id?: string;
   /** Optional description of the MCP server for the backend. */
   server_description?: string;
   /** Names or a filter limiting the available tools. */
@@ -32856,6 +32862,7 @@ export function liveMCPToolInputParamSerializer(item: LiveMCPToolInputParam): an
     type: item["type"],
     server_label: item["server_label"],
     server_url: item["server_url"],
+    project_connection_id: item["project_connection_id"],
     server_description: item["server_description"],
     allowed_tools: item["allowed_tools"],
     require_approval: item["require_approval"],
@@ -32867,7 +32874,42 @@ export function liveMCPToolInputParamDeserializer(item: any): LiveMCPToolInputPa
     type: item["type"],
     server_label: item["server_label"],
     server_url: item["server_url"],
+    project_connection_id: item["project_connection_id"],
     server_description: item["server_description"],
+    allowed_tools: item["allowed_tools"],
+    require_approval: item["require_approval"],
+  };
+}
+
+/** A Foundry toolbox resolved as a native MCP server at agent session startup. */
+export interface LiveToolboxToolInputParam {
+  /** The tool type. Always `toolbox`. */
+  type: "toolbox";
+  /** Name in the agent project, also used as the MCP label. */
+  toolbox_name: string;
+  /** Immutable version to attach. */
+  toolbox_version: string;
+  /** Names or a filter restricting which tools may be used. */
+  allowed_tools?: string[] | MCPToolFilter | null;
+  /** Approval policy. Defaults to always. */
+  require_approval?: "always" | "never" | MCPToolRequireApproval | null;
+}
+
+export function liveToolboxToolInputParamSerializer(item: LiveToolboxToolInputParam): any {
+  return {
+    type: item["type"],
+    toolbox_name: item["toolbox_name"],
+    toolbox_version: item["toolbox_version"],
+    allowed_tools: item["allowed_tools"],
+    require_approval: item["require_approval"],
+  };
+}
+
+export function liveToolboxToolInputParamDeserializer(item: any): LiveToolboxToolInputParam {
+  return {
+    type: item["type"],
+    toolbox_name: item["toolbox_name"],
+    toolbox_version: item["toolbox_version"],
     allowed_tools: item["allowed_tools"],
     require_approval: item["require_approval"],
   };

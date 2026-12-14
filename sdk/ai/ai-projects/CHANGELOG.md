@@ -4,11 +4,11 @@
 
 ### Breaking Changes
 
-- Require `server_label` and `server_url` on `LiveMCPToolInputParam`. The previous type contained only the discriminator and could not configure a remote server.
+- Require `server_label` on `LiveMCPToolInputParam` and provide `server_url` or `project_connection_id`. The previous type contained only the discriminator and could not configure a remote server.
 
 ### Features Added
 
-- Configure remote MCP tools, tool filters, and approval policies in GPT Live Responses delegation for managed and self-deployed voice agents.
+- Configure remote MCP tools, Foundry IQ connections, pinned toolboxes, filters, and approval policies in GPT Live Responses delegation for managed and self-deployed voice agents.
 
 ## 2.12.0 (2026-12-11)
 

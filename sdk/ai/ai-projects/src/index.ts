@@ -1151,6 +1151,7 @@ export type {
   LiveLocalSkillParam,
   LiveImageGenerationToolInputParam,
   LiveMCPToolInputParam,
+  LiveToolboxToolInputParam,
   LiveCustomToolInputParam,
   LiveNamespaceToolInputParam,
   LiveToolSearchToolInputParam,

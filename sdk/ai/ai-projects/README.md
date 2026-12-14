@@ -479,7 +479,13 @@ internally; callers do not need a flag on `live.connect()`.
 With `delegation.type: "responses"`, either model source accepts a `LiveMCPToolInputParam`
 in `delegation.responses.tools`, for example
 `{ type: "mcp", server_label: "docs", server_url: "https://learn.microsoft.com/api/mcp", allowed_tools: ["microsoft_docs_search"], require_approval: "always" }`.
-The backend calls the server. Keep credentials out of saved definitions. Inspect `mcp_approval_request`
+For Foundry IQ, set `server_url` to the knowledge base MCP URL, add `project_connection_id` and
+restrict `allowed_tools` to `["knowledge_base_retrieve"]`. A project connection can also provide the
+endpoint when you omit `server_url`. To attach a pinned toolbox, use a `LiveToolboxToolInputParam` in
+the same list: `{ type: "toolbox", toolbox_name: "support", toolbox_version: "3", allowed_tools: ["lookup"], require_approval: "always" }`.
+Use the actual published tool names. Toolbox names and server labels must be unique. Set these references
+on the agent, not in a session update. The service resolves them when connecting.
+Keep credentials out of saved definitions. Inspect `mcp_approval_request`
 items in `response.event` and send each decision with
 `connection.sendResponseItem({ type: "mcp_approval_response", approval_request_id: item.id, approve })`.
 After the response completes and all decisions and function outputs are submitted, call
