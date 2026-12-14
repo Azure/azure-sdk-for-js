@@ -4180,6 +4180,7 @@ export enum KnownVersions {
   V20270307 = "2027-03-07",
 }
 
+/** The response for the download operation. */
 export type FileDownloadResponse = {
   /**
    * BROWSER ONLY

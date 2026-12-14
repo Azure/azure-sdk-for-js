@@ -76,68 +76,192 @@ import { StorageCompatResponseInfo } from "../../static-helpers/storageCompatRes
 
 /** Interface representing a Blob operations. */
 export interface BlobOperations {
-  /** The Get Blob Layout operation returns all user-defined metadata, standard HTTP properties, and system properties for the blob.  In addition, it may optionally return the layout of the blob. */
+  /**
+   * The Get Blob Layout operation returns all user-defined metadata, standard HTTP properties, and system properties for the blob.  In addition, it may optionally return the layout of the blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   getLayout: (
     options?: BlobGetLayoutOptionalParams,
   ) => Promise<
-    {
-      lastModified: Date;
-      blobContentLength?: number;
-      blobContentType?: string;
-      blobContentEncoding?: string;
-      blobContentMD5?: Uint8Array;
-      blobCreationTime?: Date;
-      createdOn: Date;
-      objectReplicationPolicyId?: string;
-      objectReplicationRules?: Record<string, string>;
-      blobType?: BlobType;
-      copyCompletionTime?: Date;
-      copyStatusDescription?: string;
-      copyId?: string;
-      copyProgress?: string;
-      copySource?: string;
-      copyStatus?: CopyStatus;
-      isIncrementalCopy?: boolean;
-      destinationSnapshot?: string;
-      leaseDuration?: LeaseDuration;
-      leaseState?: LeaseState;
-      leaseStatus?: LeaseStatus;
-      contentLength: number;
-      etag: string;
-      contentMD5: Uint8Array;
-      contentEncoding: string;
-      contentDisposition: string;
-      contentLanguage: string;
-      cacheControl: string;
-      blobSequenceNumber: number;
-      acceptRanges?: string;
-      blobCommittedBlockCount?: number;
-      isServerEncrypted?: boolean;
-      encryptionKeySha256?: string;
-      encryptionScope?: string;
-      accessTier?: string;
-      accessTierInferred?: boolean;
-      smartAccessTier?: string;
-      archiveStatus?: ArchiveStatus;
-      accessTierChangeTime?: Date;
-      versionId: string;
-      isCurrentVersion?: boolean;
-      tagCount?: number;
-      expiresOn?: Date;
-      isSealed?: boolean;
-      rehydratePriority?: RehydratePriority;
-      lastAccessed?: Date;
-      immutabilityPolicyExpiresOn?: Date;
-      immutabilityPolicyMode: ImmutabilityPolicyMode;
-      legalHold?: boolean;
-      clientRequestId?: string;
-      requestId?: string;
-      version: string;
-      date: Date;
-      contentType: "application/xml";
-    } & BlobLayout &
-      StorageCompatResponseInfo<
-        BlobLayout,
+    | ({
+        lastModified: Date;
+        blobContentLength?: number;
+        blobContentType?: string;
+        blobContentEncoding?: string;
+        blobContentMD5?: Uint8Array;
+        blobCreationTime?: Date;
+        createdOn: Date;
+        objectReplicationPolicyId?: string;
+        objectReplicationRules?: Record<string, string>;
+        blobType?: BlobType;
+        copyCompletionTime?: Date;
+        copyStatusDescription?: string;
+        copyId?: string;
+        copyProgress?: string;
+        copySource?: string;
+        copyStatus?: CopyStatus;
+        isIncrementalCopy?: boolean;
+        destinationSnapshot?: string;
+        leaseDuration?: LeaseDuration;
+        leaseState?: LeaseState;
+        leaseStatus?: LeaseStatus;
+        contentLength: number;
+        etag: string;
+        contentMD5: Uint8Array;
+        contentEncoding: string;
+        contentDisposition: string;
+        contentLanguage: string;
+        cacheControl: string;
+        blobSequenceNumber: number;
+        acceptRanges?: string;
+        blobCommittedBlockCount?: number;
+        isServerEncrypted?: boolean;
+        encryptionKeySha256?: string;
+        encryptionScope?: string;
+        accessTier?: string;
+        accessTierInferred?: boolean;
+        smartAccessTier?: string;
+        archiveStatus?: ArchiveStatus;
+        accessTierChangeTime?: Date;
+        versionId: string;
+        isCurrentVersion?: boolean;
+        tagCount?: number;
+        expiresOn?: Date;
+        isSealed?: boolean;
+        rehydratePriority?: RehydratePriority;
+        lastAccessed?: Date;
+        immutabilityPolicyExpiresOn?: Date;
+        immutabilityPolicyMode: ImmutabilityPolicyMode;
+        legalHold?: boolean;
+        clientRequestId?: string;
+        requestId?: string;
+        version: string;
+        date: Date;
+        contentType: "application/xml";
+      } & BlobLayout &
+        StorageCompatResponseInfo<
+          BlobLayout,
+          {
+            lastModified: Date;
+            blobContentLength?: number;
+            blobContentType?: string;
+            blobContentEncoding?: string;
+            blobContentMD5?: Uint8Array;
+            blobCreationTime?: Date;
+            createdOn: Date;
+            objectReplicationPolicyId?: string;
+            objectReplicationRules?: Record<string, string>;
+            blobType?: BlobType;
+            copyCompletionTime?: Date;
+            copyStatusDescription?: string;
+            copyId?: string;
+            copyProgress?: string;
+            copySource?: string;
+            copyStatus?: CopyStatus;
+            isIncrementalCopy?: boolean;
+            destinationSnapshot?: string;
+            leaseDuration?: LeaseDuration;
+            leaseState?: LeaseState;
+            leaseStatus?: LeaseStatus;
+            contentLength: number;
+            etag: string;
+            contentMD5: Uint8Array;
+            contentEncoding: string;
+            contentDisposition: string;
+            contentLanguage: string;
+            cacheControl: string;
+            blobSequenceNumber: number;
+            acceptRanges?: string;
+            blobCommittedBlockCount?: number;
+            isServerEncrypted?: boolean;
+            encryptionKeySha256?: string;
+            encryptionScope?: string;
+            accessTier?: string;
+            accessTierInferred?: boolean;
+            smartAccessTier?: string;
+            archiveStatus?: ArchiveStatus;
+            accessTierChangeTime?: Date;
+            versionId: string;
+            isCurrentVersion?: boolean;
+            tagCount?: number;
+            expiresOn?: Date;
+            isSealed?: boolean;
+            rehydratePriority?: RehydratePriority;
+            lastAccessed?: Date;
+            immutabilityPolicyExpiresOn?: Date;
+            immutabilityPolicyMode: ImmutabilityPolicyMode;
+            legalHold?: boolean;
+            clientRequestId?: string;
+            requestId?: string;
+            version: string;
+            date: Date;
+            contentType: "application/xml";
+          }
+        >)
+    | ({
+        lastModified: Date;
+        blobContentLength?: number;
+        blobContentType?: string;
+        blobContentEncoding?: string;
+        blobContentMD5?: Uint8Array;
+        blobCreationTime?: Date;
+        createdOn: Date;
+        objectReplicationPolicyId?: string;
+        objectReplicationRules?: Record<string, string>;
+        blobType?: BlobType;
+        copyCompletionTime?: Date;
+        copyStatusDescription?: string;
+        copyId?: string;
+        copyProgress?: string;
+        copySource?: string;
+        copyStatus?: CopyStatus;
+        isIncrementalCopy?: boolean;
+        destinationSnapshot?: string;
+        leaseDuration?: LeaseDuration;
+        leaseState?: LeaseState;
+        leaseStatus?: LeaseStatus;
+        contentLength: number;
+        etag: string;
+        contentMD5: Uint8Array;
+        contentEncoding: string;
+        contentDisposition: string;
+        contentLanguage: string;
+        cacheControl: string;
+        blobSequenceNumber: number;
+        acceptRanges?: string;
+        blobCommittedBlockCount?: number;
+        isServerEncrypted?: boolean;
+        encryptionKeySha256?: string;
+        encryptionScope?: string;
+        accessTier?: string;
+        accessTierInferred?: boolean;
+        smartAccessTier?: string;
+        archiveStatus?: ArchiveStatus;
+        accessTierChangeTime?: Date;
+        versionId: string;
+        isCurrentVersion?: boolean;
+        tagCount?: number;
+        expiresOn?: Date;
+        isSealed?: boolean;
+        rehydratePriority?: RehydratePriority;
+        lastAccessed?: Date;
+        immutabilityPolicyExpiresOn?: Date;
+        immutabilityPolicyMode: ImmutabilityPolicyMode;
+        legalHold?: boolean;
+        clientRequestId?: string;
+        requestId?: string;
+        version: string;
+        date: Date;
+        contentType: "application/xml";
+      } & StorageCompatResponseInfo<
+        void,
         {
           lastModified: Date;
           blobContentLength?: number;
@@ -194,7 +318,7 @@ export interface BlobOperations {
           date: Date;
           contentType: "application/xml";
         }
-      >
+      >)
   >;
   /** Sets the tags of the specified blob. */
   setTags: (
@@ -288,7 +412,17 @@ export interface BlobOperations {
       { date: Date; version: string; requestId?: string; clientRequestId?: string }
     >
   >;
-  /** Synchronously copies a blob from a source URL to the destination blob. */
+  /**
+   * Synchronously copies a blob from a source URL to the destination blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   copyFromUrl: (
     copySource: string,
     options?: BlobCopyFromUrlOptionalParams,
@@ -324,7 +458,17 @@ export interface BlobOperations {
       }
     >
   >;
-  /** Starts an asynchronous copy from a source URL to a destination blob. */
+  /**
+   * Starts an asynchronous copy from a source URL to a destination blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   startCopyFromUrl: (
     copySource: string,
     options?: BlobStartCopyFromUrlOptionalParams,
@@ -354,7 +498,17 @@ export interface BlobOperations {
       }
     >
   >;
-  /** Creates a read-only snapshot of the specified blob. */
+  /**
+   * Creates a read-only snapshot of the specified blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   createSnapshot: (
     options?: BlobCreateSnapshotOptionalParams,
   ) => Promise<
@@ -383,7 +537,17 @@ export interface BlobOperations {
       }
     >
   >;
-  /** Ends a lease and ensures that another client can't acquire a new lease until the current lease period has expired. */
+  /**
+   * Ends a lease and ensures that another client can't acquire a new lease until the current lease period has expired.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   breakLease: (
     options?: BlobBreakLeaseOptionalParams,
   ) => Promise<
@@ -408,7 +572,17 @@ export interface BlobOperations {
       }
     >
   >;
-  /** Change the ID of an existing lease. */
+  /**
+   * Change the ID of an existing lease.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   changeLease: (
     leaseId: string,
     proposedLeaseId: string,
@@ -435,7 +609,17 @@ export interface BlobOperations {
       }
     >
   >;
-  /** Renews an existing lease. */
+  /**
+   * Renews an existing lease.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   renewLease: (
     leaseId: string,
     options?: BlobRenewLeaseOptionalParams,
@@ -461,7 +645,17 @@ export interface BlobOperations {
       }
     >
   >;
-  /** Frees the lease if it's no longer needed, so that another client can immediately acquire a lease against the blob. */
+  /**
+   * Frees the lease if it's no longer needed, so that another client can immediately acquire a lease against the blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   releaseLease: (
     leaseId: string,
     options?: BlobReleaseLeaseOptionalParams,
@@ -485,7 +679,17 @@ export interface BlobOperations {
       }
     >
   >;
-  /** Requests a new lease on the specified blob. */
+  /**
+   * Requests a new lease on the specified blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   acquireLease: (
     duration: number,
     options?: BlobAcquireLeaseOptionalParams,
@@ -511,7 +715,17 @@ export interface BlobOperations {
       }
     >
   >;
-  /** Sets user-defined metadata for the specified blob. */
+  /**
+   * Sets user-defined metadata for the specified blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   setMetadata: (
     options?: BlobSetMetadataOptionalParams,
   ) => Promise<
@@ -578,7 +792,17 @@ export interface BlobOperations {
       { date: Date; version: string; requestId?: string; clientRequestId?: string }
     >
   >;
-  /** Set the immutability policy on the specified blob. */
+  /**
+   * Set the immutability policy on the specified blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   setImmutabilityPolicy: (
     options?: BlobSetImmutabilityPolicyOptionalParams,
   ) => Promise<
@@ -601,7 +825,17 @@ export interface BlobOperations {
       }
     >
   >;
-  /** Sets system properties on the specified blob. */
+  /**
+   * Sets system properties on the specified blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   setProperties: (
     options?: BlobSetPropertiesOptionalParams,
   ) => Promise<
@@ -664,7 +898,17 @@ export interface BlobOperations {
       { date: Date; version: string; requestId?: string; clientRequestId?: string }
     >
   >;
-  /** Deletes the specified blob. If blob soft delete is enabled, the blob is marked for deletion and can be recovered until the retention period expires. */
+  /**
+   * Deletes the specified blob. If blob soft delete is enabled, the blob is marked for deletion and can be recovered until the retention period expires.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   deleteBlob: (
     options?: BlobDeleteOptionalParams,
   ) => Promise<
@@ -678,7 +922,17 @@ export interface BlobOperations {
       { date: Date; version: string; requestId?: string; clientRequestId?: string }
     >
   >;
-  /** Returns all user-defined metadata, standard HTTP properties, and system properties for the specified blob. It does not return the content of the blob. */
+  /**
+   * Returns all user-defined metadata, standard HTTP properties, and system properties for the specified blob. It does not return the content of the blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   getProperties: (
     options?: BlobGetPropertiesOptionalParams,
   ) => Promise<
@@ -787,7 +1041,17 @@ export interface BlobOperations {
       }
     >
   >;
-  /** Downloads the specified blob. */
+  /**
+   * Downloads the specified blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   download: (
     options?: BlobDownloadOptionalParams,
   ) => Promise<
