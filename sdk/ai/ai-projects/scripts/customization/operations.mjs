@@ -669,6 +669,14 @@ export function planOperations({ baseGenerated, baseSource, generated, modelRena
     };
   }
   const relocatedHelpers = new Map();
+  const modelBarrel = baseSource.get("models/index.ts");
+  const directModelReexports = new Set(
+    modelBarrel
+      ? exportEntries(parse(modelBarrel, "models/index.ts"))
+          .filter((entry) => entry.module === "./models.js" && entry.name === entry.imported)
+          .map((entry) => entry.name)
+      : [],
+  );
   const helperDestinations = new Set();
   for (const oldFile of new Set(matches.map((match) => match.customized?.file).filter(Boolean))) {
     if (generated.has(oldFile)) continue;
@@ -792,7 +800,26 @@ export function planOperations({ baseGenerated, baseSource, generated, modelRena
     const candidates = contexts
       .get(file)
       .flatMap((source) => importsOf(source).map((item) => mapImport(item, source.fileName, file)));
-    const imports = renderImports(file, body, candidates);
+    const barrelImports = new Set(
+      file.endsWith("/options.ts")
+        ? candidates
+            .filter(
+              (item) =>
+                resolveImport(file, item.module) === "models/index.js" &&
+                directModelReexports.has(item.imported),
+            )
+            .map((item) => `${item.local}:${item.imported}`)
+        : [],
+    );
+    const imports = renderImports(
+      file,
+      body,
+      candidates.filter(
+        (item) =>
+          resolveImport(file, item.module) !== "models/models.js" ||
+          !barrelImports.has(`${item.local}:${item.imported}`),
+      ),
+    );
     files.set(file, `${header}${imports}\n\n${body}\n`);
   }
   return { files, diagnostics, matches, moves, relocatedHelpers };

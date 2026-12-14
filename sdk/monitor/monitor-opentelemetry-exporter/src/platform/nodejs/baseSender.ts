@@ -13,6 +13,7 @@ import { ConfigurationManager } from "../../_configuration/configurationManager.
 import type { ConfigurationChangeCallback } from "../../_configuration/configurationManager.js";
 import { evaluateFeature } from "../../_configuration/featureEvaluation.js";
 import { isRestError } from "@azure/core-rest-pipeline";
+import { isError } from "@azure/core-util";
 import type { HttpHeaders, RestError } from "@azure/core-rest-pipeline";
 import {
   DropCode,
@@ -22,8 +23,13 @@ import {
   isStatsbeatShutdownStatus,
 } from "../../export/statsbeat/types.js";
 import type { BreezeResponse } from "../../utils/breezeUtils.js";
-import { failedRoutedExport, routingDiagnostic } from "../../utils/routingDiagnostics.js";
 import {
+  createExportError,
+  failedRoutedExport,
+  routingDiagnostic,
+} from "../../utils/routingDiagnostics.js";
+import {
+  isHttpStatusCode,
   isRetriable,
   isSamplingRejection,
   parseRetryAfterHeader,
@@ -52,8 +58,8 @@ const REPLAY_BATCH_BASE_DELAY_MS = 200;
 const REPLAY_BATCH_JITTER_MS = 200;
 // Prevent re-persisted files from creating an unbounded startup replay loop.
 const MAX_STARTUP_REPLAY_BATCHES = 10;
-const SENDER_SHUTDOWN_ERROR = new Error("Sender is shut down");
-const REPLAY_PAUSED_ERROR = new Error("Offline telemetry replay is paused");
+const SENDER_SHUTDOWN_ERROR = createExportError("Sender is shut down");
+const REPLAY_PAUSED_ERROR = createExportError("Offline telemetry replay is paused");
 
 /**
  * Base sender class
@@ -154,7 +160,7 @@ export abstract class BaseSender {
             exportInterval = exportIntervalSeconds * 1000; // Convert seconds to milliseconds
           } else {
             diag.warn(
-              `Invalid value for APPLICATIONINSIGHTS_SDKSTATS_EXPORT_INTERVAL environment variable: '${envValue}'. Expected a positive number (seconds). Using default export interval.`,
+              "APPLICATIONINSIGHTS_SDKSTATS_EXPORT_INTERVAL must be a positive number of seconds. Using the default export interval.",
             );
           }
         }
@@ -166,8 +172,8 @@ export abstract class BaseSender {
             disableOfflineStorage,
             networkCollectionInterval: exportInterval,
           })
-          .catch((error) => {
-            diag.warn("Failed to initialize customer SDK stats metrics:", error);
+          .catch(() => {
+            diag.warn("Failed to initialize customer SDK stats metrics.");
           });
       }
     }
@@ -291,7 +297,7 @@ export abstract class BaseSender {
         }
         if (result) {
           if (!this.isRouted) {
-            diag.info(result);
+            diag.info(`Ingestion returned HTTP ${statusCode} for ${envelopes.length} envelope(s).`);
           }
           const { breezeResponse, retriableEnvelopes: filteredEnvelopes } =
             this.parseRetriableEnvelopes(envelopes, result);
@@ -370,8 +376,10 @@ export abstract class BaseSender {
           code: ExportResultCode.FAILED,
         });
       }
-    } catch (error: any) {
-      const restError = error as RestError;
+    } catch (error) {
+      const restError: Partial<RestError> =
+        typeof error === "object" && error !== null ? error : {};
+      const exception = isError(error) ? error : new Error("Telemetry export failed.");
       if (
         this.isShutdown &&
         (!restError.statusCode || restError.statusCode === 307 || restError.statusCode === 308)
@@ -400,10 +408,23 @@ export abstract class BaseSender {
               nextRedirectCount,
               isReplay,
               deadline,
-            );
+            ).catch(() => {
+              if (this.isRouted) {
+                return failedRoutedExport(
+                  "REDIRECT_REFUSED",
+                  envelopes.length,
+                  restError.statusCode,
+                );
+              }
+              const redirectError = createExportError("Failed to follow the ingestion redirect.");
+              return this.buildExportResult({
+                code: ExportResultCode.FAILED,
+                error: redirectError,
+              });
+            });
           }
         } else {
-          const redirectError = new Error("Circular redirect");
+          const redirectError = createExportError("Circular redirect");
           if (this.isRouted) {
             return failedRoutedExport("REDIRECT_REFUSED", envelopes.length, restError.statusCode);
           }
@@ -437,6 +458,7 @@ export abstract class BaseSender {
       } else if (
         !this.isRouted &&
         restError.statusCode === 400 &&
+        typeof restError.message === "string" &&
         restError.message.includes("Invalid instrumentation key")
       ) {
         // Invalid instrumentation key, shutdown statsbeat, fail silently
@@ -464,14 +486,14 @@ export abstract class BaseSender {
           return this.persist(envelopes, isReplay);
         }
         if (this.collectStats) {
-          this.statsbeatManager.countException(restError);
+          this.statsbeatManager.countException(exception);
         }
         // A status-less AbortError is the transport's real timeout signal, but its message
         // ("The operation was aborted...") isn't recognized by isTimeoutError. Treat it as a
         // timeout explicitly so it's classified as CLIENT_TIMEOUT rather than CLIENT_EXCEPTION.
         const isTimeout =
           restError.name === ABORT_ERROR_NAME ||
-          this.customerSDKStatsMetrics?.isTimeoutError(restError);
+          this.customerSDKStatsMetrics?.isTimeoutError(exception);
         if (isTimeout && !this.isStatsbeatSender) {
           this.customerSDKStatsMetrics?.countRetryItems(
             envelopes,
@@ -479,19 +501,16 @@ export abstract class BaseSender {
             "timeout_exception",
             ExceptionType.TIMEOUT_EXCEPTION,
           );
-          diag.error("Request timed out. Error message:", restError.message);
+          diag.error("Telemetry request timed out. Queuing envelopes for retry.");
         } else {
           this.customerSDKStatsMetrics?.countRetryItems(
             envelopes,
             RetryCode.CLIENT_EXCEPTION,
-            restError.message,
+            undefined,
             ExceptionType.NETWORK_EXCEPTION,
           );
+          diag.error("Telemetry transport failed. Queuing envelopes for retry.");
         }
-        diag.error(
-          "Retrying due to transient client side error. Error message:",
-          restError.message,
-        );
         this.scheduleRetryTimer(undefined, true);
         return this.persist(envelopes, isReplay);
       }
@@ -499,21 +518,24 @@ export abstract class BaseSender {
       if (this.isRouted) {
         return failedRoutedExport("EXPORT_FAILED", envelopes.length, restError.statusCode);
       }
+      const message = isHttpStatusCode(restError.statusCode)
+        ? `Telemetry export failed with HTTP ${restError.statusCode}.`
+        : "Telemetry export failed.";
       if (!this.isStatsbeatSender) {
         if (this.collectStats) {
-          this.statsbeatManager.countException(restError);
+          this.statsbeatManager.countException(exception);
         }
         this.customerSDKStatsMetrics?.countDroppedItems(
           envelopes,
           DropCode.CLIENT_EXCEPTION,
-          restError.message,
+          exception.message,
         );
-        diag.error(
-          "Envelopes could not be exported and are not retriable. Error message:",
-          restError.message,
-        );
+        diag.error(message);
       }
-      return this.buildExportResult({ code: ExportResultCode.FAILED, error: restError });
+      return this.buildExportResult({
+        code: ExportResultCode.FAILED,
+        error: createExportError(message),
+      });
     }
   }
 
@@ -536,9 +558,9 @@ export abstract class BaseSender {
         ? { code: ExportResultCode.SUCCESS }
         : this.buildExportResult({
             code: ExportResultCode.FAILED,
-            error: new Error("Failed to persist envelope in disk."),
+            error: createExportError("Failed to persist telemetry to disk."),
           });
-    } catch (ex: any) {
+    } catch {
       if (this.isRouted) {
         return failedRoutedExport("STORAGE_WRITE_FAILED", envelopes.length);
       }
@@ -551,7 +573,10 @@ export abstract class BaseSender {
           );
         }
       }
-      return this.buildExportResult({ code: ExportResultCode.FAILED, error: ex });
+      return this.buildExportResult({
+        code: ExportResultCode.FAILED,
+        error: createExportError("Failed to persist telemetry to disk."),
+      });
     }
   }
 
@@ -566,8 +591,8 @@ export abstract class BaseSender {
   }
 
   private shutdownInternalStatsbeat(): void {
-    void this.statsbeatManager.shutdown().catch((error) => {
-      diag.warn("Failed to shut down internal Statsbeat metrics:", error);
+    void this.statsbeatManager.shutdown().catch(() => {
+      diag.warn("Failed to shut down internal Statsbeat metrics.");
     });
     this.statsbeatFailureCount = 0;
   }
@@ -577,8 +602,8 @@ export abstract class BaseSender {
    */
   private shutdownStatsbeat(): void {
     this.shutdownInternalStatsbeat();
-    void this.customerSDKStatsManager?.shutdown().catch((error) => {
-      diag.warn("Failed to shut down customer SDK stats metrics:", error);
+    void this.customerSDKStatsManager?.shutdown().catch(() => {
+      diag.warn("Failed to shut down customer SDK stats metrics.");
     });
   }
 
@@ -591,8 +616,9 @@ export abstract class BaseSender {
       return;
     }
     const generation = this.storageGeneration;
-    const envelopes = (await this.persister.shift()) as Envelope[] | null;
+    let envelopes: Envelope[] | null = null;
     try {
+      envelopes = (await this.persister.shift()) as Envelope[] | null;
       if (!envelopes) {
         return;
       }
@@ -604,17 +630,19 @@ export abstract class BaseSender {
       if (result.error === SENDER_SHUTDOWN_ERROR || result.error === REPLAY_PAUSED_ERROR) {
         await this.restoreShiftedEnvelopes(envelopes);
       }
-    } catch (err: any) {
+    } catch {
       if (envelopes && this.isShutdown) {
         await this.restoreShiftedEnvelopes(envelopes);
       }
       if (this.collectStats) {
         this.statsbeatManager.countReadFailure();
       }
-      if (this.isRouted) {
-        diag.warn(routingDiagnostic("STORAGE_READ_FAILED"));
-      } else {
-        diag.warn(`Failed to fetch persisted file`, err);
+      const message = this.isRouted
+        ? routingDiagnostic("STORAGE_READ_FAILED")
+        : "Failed to fetch persisted file. Check retry storage permissions.";
+      diag.warn(message);
+      if (!envelopes) {
+        throw createExportError(message);
       }
     } finally {
       if (envelopes) {
@@ -689,11 +717,13 @@ export abstract class BaseSender {
         }
         envelopes = (await this.persister.shift()) as Envelope[] | null;
       }
-    } catch (err: any) {
+    } catch {
       if (this.isRouted) {
         diag.warn(routingDiagnostic("STORAGE_READ_FAILED"));
       } else {
-        diag.warn(`Failed to read persisted files during startup`, err);
+        diag.warn(
+          "Failed to read persisted files during startup. Check retry storage permissions.",
+        );
       }
     } finally {
       if (envelopes) {
@@ -883,7 +913,7 @@ export abstract class BaseSender {
         if (this.isRouted) {
           return failedRoutedExport("REDIRECT_REFUSED", envelopes.length);
         }
-        const refusalError = new Error("Refused cross-origin redirect");
+        const refusalError = createExportError("Refused cross-origin redirect");
         if (this.collectStats) {
           this.statsbeatManager.countException(refusalError);
           this.customerSDKStatsMetrics?.countDroppedItems(
