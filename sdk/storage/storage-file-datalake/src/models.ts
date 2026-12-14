@@ -263,6 +263,12 @@ export interface FileSystemProperties {
   defaultEncryptionScope?: string;
   deletedOn?: Date;
   remainingRetentionDays?: number;
+  /** Indicates whether this file system is a Blob Access Point container. `undefined` for ordinary file systems. */
+  isBlobAccessPointContainer?: boolean;
+  /** The name of the Blob Access Point configuration associated with this file system. Not set for ordinary file systems. */
+  blobAccessPointConfigurationName?: string;
+  /** The unique identifier of the Blob Access Point configuration associated with this file system. Not set for ordinary file systems. */
+  blobAccessPointConfigurationUniqueId?: string;
 }
 
 export interface FileSystemItem {
@@ -353,6 +359,16 @@ export interface FileSystemCreateOptions extends CommonOptions {
    * File System encryption scope info.
    */
   fileSystemEncryptionScope?: FileSystemEncryptionScope;
+  /**
+   * The name of the Blob Access Point configuration to associate with the file system.
+   * Must be provided together with `blobAccessPointConfigurationUniqueId`, and cannot be changed after the file system is created.
+   */
+  blobAccessPointConfigurationName?: string;
+  /**
+   * The unique identifier (GUID) of the Blob Access Point configuration to associate with the file system.
+   * Must be provided together with `blobAccessPointConfigurationName`, and cannot be changed after the file system is created.
+   */
+  blobAccessPointConfigurationUniqueId?: string;
 }
 
 export interface FileSystemCreateHeaders {
@@ -409,6 +425,12 @@ export interface FileSystemGetPropertiesHeaders {
    * The default encryption scope for the file system.
    */
   defaultEncryptionScope?: string;
+  /** Indicates whether this file system is a Blob Access Point container. `undefined` for ordinary file systems. */
+  isBlobAccessPointContainer?: boolean;
+  /** The name of the Blob Access Point configuration associated with this file system. Not set for ordinary file systems. */
+  blobAccessPointConfigurationName?: string;
+  /** The unique identifier of the Blob Access Point configuration associated with this file system. Not set for ordinary file systems. */
+  blobAccessPointConfigurationUniqueId?: string;
 }
 
 export type FileSystemGetPropertiesResponse = WithResponse<

@@ -13,11 +13,13 @@ import { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { BlobClientOptionalParams } from "./api/blobContext.js";
 
+/** Client for Blob. */
 export class BlobClient {
   private _client: BlobContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Creates an instance of BlobClient. */
   constructor(
     endpointParam: string,
     credential: TokenCredential,

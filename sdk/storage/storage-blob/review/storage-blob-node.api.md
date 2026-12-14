@@ -1837,6 +1837,8 @@ export interface ContainerCreateIfNotExistsResponse extends ContainerCreateRespo
 export interface ContainerCreateOptions extends CommonOptions {
     abortSignal?: AbortSignalLike;
     access?: PublicAccessType;
+    blobAccessPointConfigurationName?: string;
+    blobAccessPointConfigurationUniqueId?: string;
     containerEncryptionScope?: ContainerEncryptionScope;
     metadata?: Metadata;
 }
@@ -1954,6 +1956,8 @@ export type ContainerGetAccountInfoResponse = WithResponse<ContainerGetAccountIn
 
 // @public
 export interface ContainerGetPropertiesHeaders {
+    blobAccessPointConfigurationName?: string;
+    blobAccessPointConfigurationUniqueId?: string;
     blobPublicAccess?: PublicAccessType;
     clientRequestId?: string;
     date?: Date;
@@ -1963,6 +1967,7 @@ export interface ContainerGetPropertiesHeaders {
     etag?: string;
     hasImmutabilityPolicy?: boolean;
     hasLegalHold?: boolean;
+    isBlobAccessPointContainer?: boolean;
     isImmutableStorageWithVersioningEnabled?: boolean;
     lastModified?: Date;
     leaseDuration?: LeaseDurationType;
@@ -2046,6 +2051,8 @@ export interface ContainerListBlobsOptions extends CommonOptions {
 
 // @public
 export interface ContainerProperties {
+    blobAccessPointConfigurationName?: string;
+    blobAccessPointConfigurationUniqueId?: string;
     // (undocumented)
     defaultEncryptionScope?: string;
     // (undocumented)
@@ -2056,6 +2063,7 @@ export interface ContainerProperties {
     hasImmutabilityPolicy?: boolean;
     // (undocumented)
     hasLegalHold?: boolean;
+    isBlobAccessPointContainer?: boolean;
     isImmutableStorageWithVersioningEnabled?: boolean;
     // (undocumented)
     lastModified: Date;

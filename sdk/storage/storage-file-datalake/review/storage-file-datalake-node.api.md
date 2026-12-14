@@ -854,6 +854,8 @@ export interface FileSystemCreateOptions extends CommonOptions {
     abortSignal?: AbortSignalLike;
     // (undocumented)
     access?: PublicAccessType;
+    blobAccessPointConfigurationName?: string;
+    blobAccessPointConfigurationUniqueId?: string;
     fileSystemEncryptionScope?: FileSystemEncryptionScope;
     // (undocumented)
     metadata?: Metadata;
@@ -939,6 +941,8 @@ export type FileSystemGetAccessPolicyResponse = WithResponse<{
 
 // @public (undocumented)
 export interface FileSystemGetPropertiesHeaders {
+    blobAccessPointConfigurationName?: string;
+    blobAccessPointConfigurationUniqueId?: string;
     // (undocumented)
     clientRequestId?: string;
     // (undocumented)
@@ -950,6 +954,7 @@ export interface FileSystemGetPropertiesHeaders {
     hasImmutabilityPolicy?: boolean;
     // (undocumented)
     hasLegalHold?: boolean;
+    isBlobAccessPointContainer?: boolean;
     // (undocumented)
     lastModified?: Date;
     // (undocumented)
@@ -1024,6 +1029,8 @@ export type FileSystemListPathsResponse = WithResponse<PathList & FileSystemList
 
 // @public (undocumented)
 export interface FileSystemProperties {
+    blobAccessPointConfigurationName?: string;
+    blobAccessPointConfigurationUniqueId?: string;
     // (undocumented)
     defaultEncryptionScope?: string;
     // (undocumented)
@@ -1034,6 +1041,7 @@ export interface FileSystemProperties {
     hasImmutabilityPolicy?: boolean;
     // (undocumented)
     hasLegalHold?: boolean;
+    isBlobAccessPointContainer?: boolean;
     // (undocumented)
     lastModified: Date;
     // (undocumented)

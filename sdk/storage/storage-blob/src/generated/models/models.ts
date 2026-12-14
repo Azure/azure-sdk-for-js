@@ -845,6 +845,8 @@ export type StorageErrorCode =
   | "AccountIsDisabled"
   | "AuthenticationFailed"
   | "AuthorizationFailure"
+  | "BlobAccessPointConfigurationNameNotFound"
+  | "BlobAccessPointConfigurationUniqueIdMismatch"
   | "ConditionHeadersNotSupported"
   | "ConditionNotMet"
   | "EmptyMetadataKey"
@@ -872,6 +874,7 @@ export type StorageErrorCode =
   | "MissingRequiredQueryParameter"
   | "MultipleConditionHeadersNotSupported"
   | "NoAuthenticationInformation"
+  | "OperationNotSupportedForBlobAccessPoint"
   | "OperationTimedOut"
   | "OutOfRangeInput"
   | "OutOfRangeQueryParameterValue"
@@ -904,6 +907,7 @@ export type StorageErrorCode =
   | "CopyAcrossAccountsNotSupported"
   | "CopyIdMismatch"
   | "FeatureVersionMismatch"
+  | "FeatureNotEnabled"
   | "IncrementalCopyBlobMismatch"
   | "IncrementalCopyOfEarlierVersionSnapshotNotAllowed"
   | "IncrementalCopySourceMustBeSnapshot"
@@ -1240,6 +1244,12 @@ export interface ContainerProperties {
   remainingRetentionDays?: number;
   /** Whether immutable storage with versioning is enabled. */
   isImmutableStorageWithVersioningEnabled?: boolean;
+  /** Indicates whether this is a Blob Access Point container. Omitted for ordinary containers. */
+  isBlobAccessPointContainer?: boolean;
+  /** The name of the Blob Access Point configuration bound to the container. Omitted for ordinary containers. */
+  blobAccessPointConfigurationName?: string;
+  /** The unique ID of the Blob Access Point configuration bound to the container. Omitted for ordinary containers. */
+  blobAccessPointConfigurationUniqueId?: string;
 }
 
 export function containerPropertiesDeserializer(item: any): ContainerProperties {
@@ -1257,6 +1267,9 @@ export function containerPropertiesDeserializer(item: any): ContainerProperties 
     deletedOn: !item["deletedOn"] ? item["deletedOn"] : new Date(item["deletedOn"]),
     remainingRetentionDays: item["remainingRetentionDays"],
     isImmutableStorageWithVersioningEnabled: item["isImmutableStorageWithVersioningEnabled"],
+    isBlobAccessPointContainer: item["isBlobAccessPointContainer"],
+    blobAccessPointConfigurationName: item["blobAccessPointConfigurationName"],
+    blobAccessPointConfigurationUniqueId: item["blobAccessPointConfigurationUniqueId"],
   };
 }
 
@@ -1339,6 +1352,24 @@ export function containerPropertiesXmlDeserializer(xmlString: string): Container
       xmlOptions: { name: "ImmutableStorageWithVersioningEnabled" },
       type: "primitive",
       primitiveSubtype: "boolean",
+    },
+    {
+      propertyName: "isBlobAccessPointContainer",
+      xmlOptions: { name: "IsBlobAccessPointContainer" },
+      type: "primitive",
+      primitiveSubtype: "boolean",
+    },
+    {
+      propertyName: "blobAccessPointConfigurationName",
+      xmlOptions: { name: "BlobAccessPointConfigurationName" },
+      type: "primitive",
+      primitiveSubtype: "string",
+    },
+    {
+      propertyName: "blobAccessPointConfigurationUniqueId",
+      xmlOptions: { name: "BlobAccessPointConfigurationUniqueId" },
+      type: "primitive",
+      primitiveSubtype: "string",
     },
   ];
   return deserializeFromXml<ContainerProperties>(xmlString, properties, "ContainerProperties");
@@ -1425,6 +1456,24 @@ export function containerPropertiesXmlObjectDeserializer(
       xmlOptions: { name: "ImmutableStorageWithVersioningEnabled" },
       type: "primitive",
       primitiveSubtype: "boolean",
+    },
+    {
+      propertyName: "isBlobAccessPointContainer",
+      xmlOptions: { name: "IsBlobAccessPointContainer" },
+      type: "primitive",
+      primitiveSubtype: "boolean",
+    },
+    {
+      propertyName: "blobAccessPointConfigurationName",
+      xmlOptions: { name: "BlobAccessPointConfigurationName" },
+      type: "primitive",
+      primitiveSubtype: "string",
+    },
+    {
+      propertyName: "blobAccessPointConfigurationUniqueId",
+      xmlOptions: { name: "BlobAccessPointConfigurationUniqueId" },
+      type: "primitive",
+      primitiveSubtype: "string",
     },
   ];
   return deserializeXmlObject<ContainerProperties>(xmlObject, properties);
@@ -4489,8 +4538,11 @@ export enum KnownVersions {
   V20261206 = "2026-12-06",
   /** The 2027-03-07 version of the Azure.Storage.Blob service. */
   V20270307 = "2027-03-07",
+  /** The 2027-05-07 version of the Azure.Storage.Blob service. */
+  V20270507 = "2027-05-07",
 }
 
+/** The response for the query operation. */
 export type BlockBlobQueryResponse = {
   /**
    * BROWSER ONLY
@@ -4508,6 +4560,7 @@ export type BlockBlobQueryResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the download operation. */
 export type BlobDownloadResponse = {
   /**
    * BROWSER ONLY
@@ -4525,6 +4578,7 @@ export type BlobDownloadResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the listBlobHierarchySegmentApacheArrow operation. */
 export type ContainerListBlobHierarchySegmentApacheArrowResponse = {
   /**
    * BROWSER ONLY
@@ -4542,6 +4596,7 @@ export type ContainerListBlobHierarchySegmentApacheArrowResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the listBlobFlatSegmentApacheArrow operation. */
 export type ContainerListBlobFlatSegmentApacheArrowResponse = {
   /**
    * BROWSER ONLY
