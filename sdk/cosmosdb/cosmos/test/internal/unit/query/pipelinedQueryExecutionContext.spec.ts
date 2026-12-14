@@ -1,8 +1,11 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import type { ClientContext } from "../../../../src/ClientContext.js";
+import type { PartitionKeyRange } from "../../../../src/client/Container/PartitionKeyRange.js";
 import { CosmosDbDiagnosticLevel } from "../../../../src/diagnostics/CosmosDbDiagnosticLevel.js";
 import { PipelinedQueryExecutionContext } from "../../../../src/queryExecutionContext/pipelinedQueryExecutionContext.js";
+import type { QueryIterator } from "../../../../src/queryIterator.js";
 import type { QueryInfo } from "../../../../src/request/ErrorResponse.js";
 import { getEmptyCosmosDiagnostics } from "../../../../src/utils/diagnostics.js";
 import {
@@ -429,11 +432,34 @@ describe("PipelineQueryExecutionContext", () => {
       };
     };
 
+    // Serves a single partition key range so that building the pipeline does not call the service.
+    const stubPartitionKeyRanges = (clientContext: ClientContext): void => {
+      vi.spyOn(clientContext, "queryPartitionKeyRanges").mockReturnValue({
+        fetchAllInternal: vi.fn().mockResolvedValue({
+          resources: [
+            {
+              id: "0",
+              _rid: "range-rid",
+              minInclusive: "",
+              maxExclusive: "FF",
+              _etag: "sample-etag",
+              _self: "/dbs/testDb/colls/testCollection/pkranges/0",
+              throughputFraction: 1.0,
+              status: "Online",
+            },
+          ],
+          headers: { "x-ms-request-charge": "0" },
+          code: 200,
+        }),
+      } as unknown as QueryIterator<PartitionKeyRange>);
+    };
+
     it("reads every document instead of looping without fetching", async () => {
       const clientContext = createTestClientContext(
         cosmosClientOptions,
         CosmosDbDiagnosticLevel.info,
       );
+      stubPartitionKeyRanges(clientContext);
       const context = new PipelinedQueryExecutionContext(
         clientContext,
         collectionLink,
