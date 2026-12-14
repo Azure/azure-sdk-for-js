@@ -47,7 +47,6 @@ const SDK_OWNED = [
   "@azure/core-auth",
   "@azure/core-amqp",
   "@azure/core-client",
-  "@azure/core-http-compat",
   "@azure/core-lro",
   "@azure/core-paging",
   "@azure/core-process",

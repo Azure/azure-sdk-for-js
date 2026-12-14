@@ -51,7 +51,7 @@ import {
 import { removeAllDatabases } from "../common/TestHelpers.js";
 import type { CosmosEncryptedNumber } from "../../../src/encryption/CosmosEncryptedNumber.js";
 import { CosmosEncryptedNumberType } from "../../../src/encryption/CosmosEncryptedNumber.js";
-import { describe, it, assert, beforeEach, beforeAll, afterAll } from "vitest";
+import { describe, it, assert, expect, beforeEach, beforeAll, afterAll } from "vitest";
 
 let encryptionClient: CosmosClient;
 let metadata1: EncryptionKeyWrapMetadata;
@@ -2891,6 +2891,107 @@ describe("ClientSideEncryption", () => {
 
     const res4 = await encryptionContainer.item(testDoc4.id, "pk2").read();
     assert(res4.statusCode === StatusCodes.Ok);
+  });
+
+  it("isolates response decryption failures through executeBulkOperations", async () => {
+    const { container } = await database.containers.create({
+      id: randomUUID(),
+      partitionKey: { paths: ["/pk"] },
+      clientEncryptionPolicy: {
+        policyFormatVersion: 2,
+        includedPaths: ["/protectedFirst", "/protectedSecond"].map((path) => ({
+          path,
+          clientEncryptionKeyId: "key1",
+          encryptionType: EncryptionType.RANDOMIZED,
+          encryptionAlgorithm: EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA256,
+        })),
+      },
+    });
+    let writer: CosmosClient | undefined;
+    try {
+      const documents = ["before", "invalid", "after"].map((id) => ({
+        id,
+        pk: "same-partition",
+        protectedFirst: `first-${id}`,
+        protectedSecond: `second-${id}`,
+        unprotected: "visible",
+      }));
+      for (const document of documents) {
+        await container.items.create({ ...document });
+      }
+      const operations: OperationInput[] = documents.map(({ id, pk }) => ({
+        operationType: BulkOperationType.Read,
+        id,
+        partitionKey: pk,
+      }));
+
+      const { user } = await database.users.create({ id: randomUUID() });
+      const { resource: permission } = await user.permissions.create({
+        id: randomUUID(),
+        permissionMode: PermissionMode.All,
+        resource: container.url,
+      });
+      writer = new CosmosClient({
+        endpoint,
+        resourceTokens: { [database.id]: permission._token },
+        connectionPolicy: {
+          enableEndpointDiscovery: false,
+          enableBackgroundEndpointRefreshing: false,
+        },
+      });
+      const rawItem = writer
+        .database(database.id)
+        .container(container.id)
+        .item(documents[1].id, documents[1].pk);
+      const { resource: encryptedItem } = await rawItem.read<(typeof documents)[number]>();
+      assert.notStrictEqual(encryptedItem.protectedFirst, documents[1].protectedFirst);
+      assert.notStrictEqual(encryptedItem.protectedSecond, documents[1].protectedSecond);
+      const { statusCode, headers } = await rawItem.patch(
+        [{ op: PatchOperationType.replace, path: "/protectedSecond", value: "plaintext" }],
+        {
+          initialHeaders: {
+            [Constants.HttpHeaders.IsClientEncryptedHeader]: true,
+            [Constants.HttpHeaders.IntendedCollectionHeader]: container._rid,
+          },
+        },
+      );
+      assert.strictEqual(statusCode, StatusCodes.Ok);
+      const sessionToken = headers[Constants.HttpHeaders.SessionToken];
+      if (typeof sessionToken !== "string") {
+        assert.fail("Patch response must include a session token.");
+      }
+      const { resource: modifiedItem } = await rawItem.read<(typeof documents)[number]>();
+      assert.strictEqual(modifiedItem.protectedFirst, encryptedItem.protectedFirst);
+      assert.strictEqual(modifiedItem.protectedSecond, "plaintext");
+
+      await expect(
+        container.item(documents[1].id, documents[1].pk).read({ sessionToken }),
+      ).rejects.toThrow("Invalid cipher text length");
+      const results = await container.items.executeBulkOperations(operations, { sessionToken });
+      assert.lengthOf(results, documents.length);
+      results.forEach((result, index) => {
+        assert.deepEqual(result.operationInput, operations[index]);
+        if (index === 1) {
+          assert.isUndefined(result.response);
+          assert.isDefined(result.error);
+          assert.strictEqual(result.error.code, StatusCodes.InternalServerError);
+          assert.strictEqual(result.error.message, "Invalid cipher text length");
+          assert.instanceOf(result.error.cause, Error);
+          assert.strictEqual(result.error.cause.message, result.error.message);
+          assert.isDefined(result.error.diagnostics);
+        } else {
+          assert.isUndefined(result.error);
+          assert.strictEqual(result.response.statusCode, StatusCodes.Ok);
+          assert.include(result.response.resourceBody, documents[index]);
+        }
+      });
+    } finally {
+      try {
+        await container.delete();
+      } finally {
+        writer?.dispose();
+      }
+    }
   });
 
   it("validate caching of protected dek", async () => {

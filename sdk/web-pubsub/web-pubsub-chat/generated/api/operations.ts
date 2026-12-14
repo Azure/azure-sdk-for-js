@@ -150,7 +150,7 @@ export function _listRoomsForUserSend(
     {
       hub: context.hub,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -187,11 +187,7 @@ export function listRoomsForUser(
     () => _listRoomsForUserSend(context, userId, options),
     _listRoomsForUserDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -205,7 +201,7 @@ export function _deleteUserSend(
     {
       hub: context.hub,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -253,7 +249,7 @@ export function _createOrReplaceUserSend(
     {
       hub: context.hub,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -306,7 +302,7 @@ export function _getUserSend(
     {
       hub: context.hub,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -347,7 +343,7 @@ export function _listUsersSend(
     "/api/hubs/{hub}/chat/users{?api%2Dversion,maxpagesize,continuationToken}",
     {
       hub: context.hub,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -383,11 +379,7 @@ export function listUsers(
     () => _listUsersSend(context, options),
     _listUsersDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -403,7 +395,7 @@ export function _deleteRoomMemberSend(
       hub: context.hub,
       roomId: roomId,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -454,7 +446,7 @@ export function _createOrReplaceRoomMemberSend(
       hub: context.hub,
       roomId: roomId,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -508,7 +500,7 @@ export function _listRoomMembersSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -545,11 +537,7 @@ export function listRoomMembers(
     () => _listRoomMembersSend(context, roomId, options),
     _listRoomMembersDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -565,7 +553,7 @@ export function _deleteTopicSend(
       hub: context.hub,
       roomId: roomId,
       topicId: topicId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -616,7 +604,7 @@ export function _updateTopicSend(
       hub: context.hub,
       roomId: roomId,
       topicId: topicId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -670,7 +658,7 @@ export function _getTopicSend(
       hub: context.hub,
       roomId: roomId,
       topicId: topicId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -717,7 +705,7 @@ export function _createOrReplaceTopicSend(
       hub: context.hub,
       roomId: roomId,
       topicId: topicId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -771,7 +759,7 @@ export function _listTopicsSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -808,11 +796,7 @@ export function listTopics(
     () => _listTopicsSend(context, roomId, options),
     _listTopicsDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -826,7 +810,7 @@ export function _deleteRoomSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -873,7 +857,7 @@ export function _getRoomSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -917,7 +901,7 @@ export function _createOrReplaceRoomSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -968,7 +952,7 @@ export function _listRoomsSend(
     "/api/hubs/{hub}/chat/rooms{?api%2Dversion,maxpagesize,continuationToken}",
     {
       hub: context.hub,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -1004,11 +988,7 @@ export function listRooms(
     () => _listRoomsSend(context, options),
     _listRoomsDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -1022,7 +1002,7 @@ export function _deleteRoleSend(
     {
       hub: context.hub,
       roleName: roleName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1070,7 +1050,7 @@ export function _createOrReplaceRoleSend(
     {
       hub: context.hub,
       roleName: roleName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1123,7 +1103,7 @@ export function _getRoleSend(
     {
       hub: context.hub,
       roleName: roleName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1164,7 +1144,7 @@ export function _listRolesSend(
     "/api/hubs/{hub}/chat/roles{?api%2Dversion,maxpagesize,continuationToken}",
     {
       hub: context.hub,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -1200,11 +1180,7 @@ export function listRoles(
     () => _listRolesSend(context, options),
     _listRolesDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -1221,7 +1197,7 @@ export function _updateMessageSend(
       hub: context.hub,
       conversationId: conversationId,
       messageId: messageId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1277,7 +1253,7 @@ export function _deleteMessageSend(
       hub: context.hub,
       conversationId: conversationId,
       messageId: messageId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1325,7 +1301,7 @@ export function _listMessagesSend(
     {
       hub: context.hub,
       conversationId: conversationId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       latestMessageId: options?.latestMessageId,
       earliestMessageId: options?.earliestMessageId,
       maxpagesize: options?.maxPageSize,
@@ -1367,11 +1343,7 @@ export function listMessages(
     () => _listMessagesSend(context, conversationId, options),
     _listMessagesDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -1385,7 +1357,7 @@ export function _getConversationSend(
     {
       hub: context.hub,
       conversationId: conversationId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
