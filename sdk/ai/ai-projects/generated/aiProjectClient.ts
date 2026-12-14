@@ -17,6 +17,7 @@ import {
 } from "./classic/evaluationRules/index.js";
 import { EvaluatorsOperations, _getEvaluatorsOperations } from "./classic/evaluators/index.js";
 import { IndexesOperations, _getIndexesOperations } from "./classic/indexes/index.js";
+import { SkillsOperations, _getSkillsOperations } from "./classic/skills/index.js";
 import { ToolboxesOperations, _getToolboxesOperations } from "./classic/toolboxes/index.js";
 import { VoiceAgentsOperations, _getVoiceAgentsOperations } from "./classic/voiceAgents/index.js";
 import { TokenCredential } from "@azure/core-auth";
@@ -36,6 +37,7 @@ export class AIProjectClient {
   ) {
     this._client = createAIProject(endpointParam, credential, options);
     this.pipeline = this._client.pipeline;
+    this.skills = _getSkillsOperations(this._client);
     this.toolboxes = _getToolboxesOperations(this._client);
     this.evaluators = _getEvaluatorsOperations(this._client);
     this.indexes = _getIndexesOperations(this._client);
@@ -49,6 +51,8 @@ export class AIProjectClient {
     this.beta = _getBetaOperations(this._client);
   }
 
+  /** The operation groups for skills */
+  public readonly skills: SkillsOperations;
   /** The operation groups for toolboxes */
   public readonly toolboxes: ToolboxesOperations;
   /** The operation groups for evaluators */

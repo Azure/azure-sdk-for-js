@@ -94,7 +94,7 @@ describe("OneSettings feature subscriptions", () => {
     _registerFeatureCallback(featureKey, callback);
     manager["notifyCallbacks"](enabled);
     await Promise.resolve();
-    expect(debug).toHaveBeenCalledWith("OneSettings configuration callback failed:", failure);
+    expect(debug).toHaveBeenCalledWith("OneSettings configuration callback failed.");
     expect(callback).toHaveBeenCalledExactlyOnceWith(true);
   });
 });
