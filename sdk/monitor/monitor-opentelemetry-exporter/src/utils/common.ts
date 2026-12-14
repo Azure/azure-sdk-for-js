@@ -313,6 +313,7 @@ export function isSyntheticSource(attributes: Attributes): boolean {
 }
 
 const MAX_CUSTOM_MEASUREMENT_KEY_LENGTH = 150;
+const MIN_MEASUREMENT_SUFFIX_LENGTH = 3;
 
 /** Limits UTF-16 code units without splitting a surrogate pair at the boundary. */
 export function truncateUtf16(value: string, maxLength: number): string {
@@ -371,13 +372,24 @@ export function createCustomMeasurements(
   }
 
   // Give exact keys priority regardless of their position in the input.
-  let nextSuffix = 1;
+  const nextSuffixByPrefix = new Map<string, number>();
   for (const [key, value] of truncatedEntries) {
-    let candidate = key;
-    while (Object.hasOwn(measurements, candidate)) {
-      const suffix = String(nextSuffix++).padStart(3, "0");
-      candidate = truncateUtf16(key, MAX_CUSTOM_MEASUREMENT_KEY_LENGTH - suffix.length) + suffix;
+    if (!Object.hasOwn(measurements, key)) {
+      measurements[key] = value;
+      continue;
     }
+
+    const prefix = truncateUtf16(
+      key,
+      MAX_CUSTOM_MEASUREMENT_KEY_LENGTH - MIN_MEASUREMENT_SUFFIX_LENGTH,
+    );
+    let nextSuffix = nextSuffixByPrefix.get(prefix) ?? 1;
+    let candidate: string;
+    do {
+      const suffix = String(nextSuffix++).padStart(MIN_MEASUREMENT_SUFFIX_LENGTH, "0");
+      candidate = truncateUtf16(prefix, MAX_CUSTOM_MEASUREMENT_KEY_LENGTH - suffix.length) + suffix;
+    } while (Object.hasOwn(measurements, candidate));
+    nextSuffixByPrefix.set(prefix, nextSuffix);
     measurements[candidate] = value;
   }
   return measurements;

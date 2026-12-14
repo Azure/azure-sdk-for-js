@@ -105,6 +105,24 @@ describe("Custom Dimensions Size Limits", () => {
       }
     });
 
+    it("keeps measurement suffixes stable when an unrelated prefix also collides", () => {
+      const a = "a".repeat(150);
+      const b = "b".repeat(150);
+      const measurements = { [b]: 1, [b + "!"]: 2 };
+      const expected = { [b]: 1, ["b".repeat(147) + "001"]: 2 };
+
+      assert.deepStrictEqual(
+        createCustomMeasurements({ [ApplicationInsightsCustomMeasurements]: measurements }),
+        expected,
+      );
+      assert.deepStrictEqual(
+        createCustomMeasurements({
+          [ApplicationInsightsCustomMeasurements]: { [a]: 3, [a + "!"]: 4, ...measurements },
+        }),
+        { [a]: 3, ["a".repeat(147) + "001"]: 4, ...expected },
+      );
+    });
+
     it("should support Map values and ignore non-map attributes", () => {
       assert.deepStrictEqual(
         createCustomMeasurements({
