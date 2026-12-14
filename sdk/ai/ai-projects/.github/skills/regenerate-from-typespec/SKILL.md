@@ -24,6 +24,7 @@ description: "Regenerate the @azure/ai-projects client from the latest TypeSpec 
 - `git` on PATH.
 - `npm` on PATH.
 - The pinned `@azure-tools/typespec-client-generator-cli` (provides `tsp-client`) must be installed from its separate npm project. From the repository root, run `npm --prefix eng/common/tsp-client ci` if it is not already installed. The generation script invokes it with `npm --prefix ... exec`, so it does not need to be on `PATH`.
+- The TypeSpec sources for the target commit. Locally, Step 1 and `tsp-client sync` in Step 3 clone the public `Azure/azure-rest-api-specs` repository. The Copilot cloud agent must not clone or fetch other repositories. Before a cloud session starts, the repository's Copilot setup steps run [scripts/stage-spec-input.ps1](./scripts/stage-spec-input.ps1), which writes the sources, the commit descriptions, and `input.json` to `ai-projects-regen-input/` next to the repository root. In the cloud agent, use that staged input as Step 1 and Step 3 describe, and never clone.
 - **Clean working tree under `sdk/ai/ai-projects/`.** `dev-tool customization apply` does a 3-way merge against the committed `generated/` baseline; running it on a tree with uncommitted changes from a prior failed regen produces silently-incorrect output (e.g. new model types from upstream do not get propagated into `src/`). Verify with `git status -- sdk/ai/ai-projects/` and revert any leftover changes before proceeding. After a package build, run `scripts/assert-clean-tree.ps1` from `sdk/ai/ai-projects/` instead: it restores tracked browser and react-native API diff reports under `review/`, removes only untracked copies, and fails on anything else. Keep the tracked reports when publishing regenerated API changes.
 
 ## Procedure
@@ -54,6 +55,23 @@ if (-not (Get-Content $commitDescriptionsPath -Raw).Trim()) {
 
 With an explicit commit, set `$targetCommit = '<40-char-sha>'` instead of using `-ResolveOnly`. If `git log` returns no commits, stop and verify that `$currentCommit` is an ancestor of `$targetCommit` on the selected TypeSpec branch; do not proceed with an empty commit-description artifact unless the user explicitly confirms the hashes are intentionally identical.
 
+In the Copilot cloud agent, the target commit is always explicit. Do not clone or fetch `Azure/azure-rest-api-specs`, and do not use `-ResolveOnly`, which queries it. Check the staged input and copy its commit descriptions instead:
+
+```powershell
+$specInput = Join-Path (git rev-parse --show-toplevel) '../ai-projects-regen-input'
+if (Test-Path (Join-Path $specInput 'error.txt')) {
+	throw "Staging the TypeSpec input failed: $(Get-Content (Join-Path $specInput 'error.txt') -Raw)"
+}
+$staged = Get-Content (Join-Path $specInput 'input.json') -Raw | ConvertFrom-Json
+if ($staged.commit -ne $targetCommit -or $staged.baseCommit -ne $currentCommit) {
+	throw "The staged TypeSpec input covers $($staged.baseCommit)..$($staged.commit), not $currentCommit..$targetCommit"
+}
+New-Item -ItemType Directory -Force (Split-Path $commitDescriptionsPath) | Out-Null
+Copy-Item (Join-Path $specInput 'typespec-commit-descriptions.md') $commitDescriptionsPath
+```
+
+If the staged input is missing or does not match, stop and report it. Do not clone the spec repository instead.
+
 ### Step 2: Apply the target commit
 
 Invoke the bundled script. It (a) resolves the latest commit hash for `branch` (or accepts an explicit `-Commit`), (b) renames `tsp-location.saved.yaml` → `tsp-location.yaml`, and (c) rewrites the `commit:` field in place.
@@ -68,8 +86,12 @@ See [scripts/update-tsp-commit.ps1](./scripts/update-tsp-commit.ps1).
 
 ### Step 3: Run the emitter
 
+In the Copilot cloud agent, pass the staged input with `-SpecInput`. `tsp-client sync` then copies those sources (`--local-spec-repo`) instead of cloning, after the script checks that their commit and directory match `tsp-location.yaml`.
+
 ```powershell
 ./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1
+# In the Copilot cloud agent:
+./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1 -SpecInput $specInput
 ```
 
 See [scripts/generate-client.ps1](./scripts/generate-client.ps1). It is equivalent to `npm run generate:client` (`tsp-client update -d` followed by the customization steps), but invokes the separately pinned CLI with `npm --prefix eng/common/tsp-client exec` and runs `tsp-client sync` and `tsp-client generate` separately. Between them, it rewrites Azure Artifacts tarball URLs (`https://<host>/.../_packaging/<feed>/npm/registry/`) in the temporary `TempTypeSpecFiles/package-lock.json` to `https://registry.npmjs.org/`. The committed `eng/emitter-package-lock.json` can pin internal feeds such as `ms-feed-25.pkgs.visualstudio.com`, which the Copilot cloud agent firewall cannot resolve (`npm ci` fails with `ENOTFOUND`). Integrity hashes are unchanged, so npm still verifies every tarball, and the repository lockfile is never modified. Always use this script rather than `npm run generate:client` in the cloud agent. If it reports a remaining non-public host, stop and report it.

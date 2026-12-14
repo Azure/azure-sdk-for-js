@@ -28,7 +28,7 @@ export function _listByAppLinkMemberSend(
       resourceGroupName: resourceGroupName,
       appLinkName: appLinkName,
       appLinkMemberName: appLinkMemberName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -70,10 +70,6 @@ export function listByAppLinkMember(
       _listByAppLinkMemberSend(context, resourceGroupName, appLinkName, appLinkMemberName, options),
     _listByAppLinkMemberDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
