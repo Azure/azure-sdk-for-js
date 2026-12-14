@@ -1,7 +1,5 @@
 # Overview - How Changelog Tool Works
 
-_Note: changelog tool only supports hlc now._
-
 In order to compute this changelog, we do the following steps:
 
 1. Input the package path.
