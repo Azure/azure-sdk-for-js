@@ -544,8 +544,8 @@ describe("tracingPolicy", function () {
       assert.isTrue(span?.endCalled);
     });
 
-    it("does not overwrite http.user_agent when userAgent is empty", async () => {
-      vi.mocked(getUserAgentValue).mockResolvedValue("");
+    it("preserves an empty legacy user agent without emitting user_agent.original", async () => {
+      vi.mocked(getUserAgentValue).mockResolvedValueOnce("");
 
       const policy = tracingPolicy();
       const request = createPipelineRequest({
@@ -561,12 +561,10 @@ describe("tracingPolicy", function () {
       next.mockResolvedValue(response);
 
       await policy.sendRequest(request, next);
-      assert.isDefined(activeInstrumenter.lastSpanCreated, "Expected span to be created");
       const span = activeInstrumenter.lastSpanCreated;
-      // userAgent is "" — the initial spanAttributes object sets http.user_agent to "",
-      // and the if(userAgent) guard skips the redundant overwrite
-      assert.equal(span?.getAttribute("http.user_agent"), "");
-      assert.equal(span?.getAttribute("user_agent.original"), "");
+      assert.exists(span);
+      assert.equal(span.getAttribute("http.user_agent"), "");
+      assert.notProperty(span.spanAttributes, "user_agent.original");
     });
   });
 });
