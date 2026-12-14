@@ -9,7 +9,11 @@ import { ipRangeToString } from "./SasIPRange.js";
 import type { SASProtocol } from "./SASQueryParameters.js";
 import { SASQueryParameters } from "./SASQueryParameters.js";
 import { SERVICE_VERSION } from "../utils/constants.js";
-import { truncatedISO8061Date } from "../utils/utils.common.js";
+import {
+  assertNoNewline,
+  joinSasStringToSign,
+  truncatedISO8061Date,
+} from "../utils/utils.common.js";
 import { DirectorySASPermissions } from "./DirectorySASPermissions.js";
 import { UserDelegationKeyCredential, type UserDelegationKey } from "@azure/storage-common";
 import type { RequestHeaders, RequestQueryParameters } from "../models.js";
@@ -148,11 +152,15 @@ export interface DataLakeSASSignatureValues {
    */
   contentType?: string;
   /**
-   * Request headers used in generating a SAS token
+   * Request headers used in generating a SAS token. Only supported for User Delegation SAS (service
+   * version 2026-04-06 and later); non-empty values throw a RangeError when signing with
+   * StorageSharedKeyCredential.
    */
   requestHeaders?: RequestHeaders;
   /**
-   * Request query parameters used in generating a SAS token
+   * Request query parameters used in generating a SAS token. Only supported for User Delegation
+   * SAS (service version 2026-04-06 and later); non-empty values throw a RangeError when signing
+   * with StorageSharedKeyCredential.
    */
   requestQueryParameters?: RequestQueryParameters;
 }
@@ -289,6 +297,25 @@ export function generateDataLakeSASQueryParametersInternal(
     throw TypeError("Invalid sharedKeyCredential, userDelegationKey or accountName.");
   }
 
+  if (sharedKeyCredential !== undefined) {
+    if (
+      dataLakeSASSignatureValues.requestHeaders &&
+      Object.keys(dataLakeSASSignatureValues.requestHeaders).length > 0
+    ) {
+      throw new RangeError(
+        "requestHeaders is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
+      );
+    }
+    if (
+      dataLakeSASSignatureValues.requestQueryParameters &&
+      Object.keys(dataLakeSASSignatureValues.requestQueryParameters).length > 0
+    ) {
+      throw new RangeError(
+        "requestQueryParameters is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
+      );
+    }
+  }
+
   // Version 2020-12-06 adds support for encryptionscope in SAS.
   if (version >= "2020-12-06") {
     if (sharedKeyCredential !== undefined) {
@@ -415,7 +442,7 @@ function generateBlobSASQueryParameters20150405(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     dataLakeSASSignatureValues.startsOn
       ? truncatedISO8061Date(dataLakeSASSignatureValues.startsOn, false)
@@ -439,7 +466,7 @@ function generateBlobSASQueryParameters20150405(
     dataLakeSASSignatureValues.contentEncoding ? dataLakeSASSignatureValues.contentEncoding : "",
     dataLakeSASSignatureValues.contentLanguage ? dataLakeSASSignatureValues.contentLanguage : "",
     dataLakeSASSignatureValues.contentType ? dataLakeSASSignatureValues.contentType : "",
-  ].join("\n");
+  ]);
 
   const signature = sharedKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -537,7 +564,7 @@ function generateBlobSASQueryParameters20181109(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     dataLakeSASSignatureValues.startsOn
       ? truncatedISO8061Date(dataLakeSASSignatureValues.startsOn, false)
@@ -563,7 +590,7 @@ function generateBlobSASQueryParameters20181109(
     dataLakeSASSignatureValues.contentEncoding ? dataLakeSASSignatureValues.contentEncoding : "",
     dataLakeSASSignatureValues.contentLanguage ? dataLakeSASSignatureValues.contentLanguage : "",
     dataLakeSASSignatureValues.contentType ? dataLakeSASSignatureValues.contentType : "",
-  ].join("\n");
+  ]);
 
   const signature = sharedKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -657,7 +684,7 @@ function generateBlobSASQueryParametersUDK20181109(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     dataLakeSASSignatureValues.startsOn
       ? truncatedISO8061Date(dataLakeSASSignatureValues.startsOn, false)
@@ -690,7 +717,7 @@ function generateBlobSASQueryParametersUDK20181109(
     dataLakeSASSignatureValues.contentEncoding,
     dataLakeSASSignatureValues.contentLanguage,
     dataLakeSASSignatureValues.contentType,
-  ].join("\n");
+  ]);
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -787,7 +814,7 @@ function generateBlobSASQueryParametersUDK20200210(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     dataLakeSASSignatureValues.startsOn
       ? truncatedISO8061Date(dataLakeSASSignatureValues.startsOn, false)
@@ -823,7 +850,7 @@ function generateBlobSASQueryParametersUDK20200210(
     dataLakeSASSignatureValues.contentEncoding,
     dataLakeSASSignatureValues.contentLanguage,
     dataLakeSASSignatureValues.contentType,
-  ].join("\n");
+  ]);
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -926,7 +953,7 @@ function generateBlobSASQueryParameters20201206(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     dataLakeSASSignatureValues.startsOn
       ? truncatedISO8061Date(dataLakeSASSignatureValues.startsOn, false)
@@ -953,7 +980,7 @@ function generateBlobSASQueryParameters20201206(
     dataLakeSASSignatureValues.contentEncoding ? dataLakeSASSignatureValues.contentEncoding : "",
     dataLakeSASSignatureValues.contentLanguage ? dataLakeSASSignatureValues.contentLanguage : "",
     dataLakeSASSignatureValues.contentType ? dataLakeSASSignatureValues.contentType : "",
-  ].join("\n");
+  ]);
 
   const signature = sharedKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -1051,7 +1078,7 @@ function generateBlobSASQueryParametersUDK20201206(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     dataLakeSASSignatureValues.startsOn
       ? truncatedISO8061Date(dataLakeSASSignatureValues.startsOn, false)
@@ -1088,7 +1115,7 @@ function generateBlobSASQueryParametersUDK20201206(
     dataLakeSASSignatureValues.contentEncoding,
     dataLakeSASSignatureValues.contentLanguage,
     dataLakeSASSignatureValues.contentType,
-  ].join("\n");
+  ]);
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -1186,7 +1213,7 @@ function generateBlobSASQueryParametersUDK20250705(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     dataLakeSASSignatureValues.startsOn
       ? truncatedISO8061Date(dataLakeSASSignatureValues.startsOn, false)
@@ -1225,7 +1252,7 @@ function generateBlobSASQueryParametersUDK20250705(
     dataLakeSASSignatureValues.contentEncoding,
     dataLakeSASSignatureValues.contentLanguage,
     dataLakeSASSignatureValues.contentType,
-  ].join("\n");
+  ]);
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -1325,46 +1352,51 @@ function generateBlobSASQueryParametersUDK20260406(
 
   // Signature is generated on the un-url-encoded values.
   const stringToSign = [
-    verifiedPermissions ? verifiedPermissions : "",
-    dataLakeSASSignatureValues.startsOn
-      ? truncatedISO8061Date(dataLakeSASSignatureValues.startsOn, false)
-      : "",
-    dataLakeSASSignatureValues.expiresOn
-      ? truncatedISO8061Date(dataLakeSASSignatureValues.expiresOn, false)
-      : "",
-    getCanonicalName(
-      userDelegationKeyCredential.accountName,
-      dataLakeSASSignatureValues.fileSystemName,
-      dataLakeSASSignatureValues.pathName,
-    ),
-    userDelegationKeyCredential.userDelegationKey.signedObjectId,
-    userDelegationKeyCredential.userDelegationKey.signedTenantId,
-    userDelegationKeyCredential.userDelegationKey.signedStartsOn
-      ? truncatedISO8061Date(userDelegationKeyCredential.userDelegationKey.signedStartsOn, false)
-      : "",
-    userDelegationKeyCredential.userDelegationKey.signedExpiresOn
-      ? truncatedISO8061Date(userDelegationKeyCredential.userDelegationKey.signedExpiresOn, false)
-      : "",
-    userDelegationKeyCredential.userDelegationKey.signedService,
-    userDelegationKeyCredential.userDelegationKey.signedVersion,
-    dataLakeSASSignatureValues.preauthorizedAgentObjectId,
-    dataLakeSASSignatureValues.agentObjectId,
-    dataLakeSASSignatureValues.correlationId,
-    userDelegationKeyCredential.userDelegationKey.signedDelegatedUserTenantId, // SignedKeyDelegatedUserTenantId, will be added in a future release.
-    dataLakeSASSignatureValues.delegatedUserObjectId, // SignedDelegatedUserObjectId, will be added in future release.
-    dataLakeSASSignatureValues.ipRange ? ipRangeToString(dataLakeSASSignatureValues.ipRange) : "",
-    dataLakeSASSignatureValues.protocol ? dataLakeSASSignatureValues.protocol : "",
-    version,
-    resource,
-    dataLakeSASSignatureValues.snapshotTime,
-    dataLakeSASSignatureValues.encryptionScope,
-    formatRequestHeadersForSasSigning(dataLakeSASSignatureValues.requestHeaders),
-    formatRequestQueryParametersForSasSigning(dataLakeSASSignatureValues.requestQueryParameters),
-    dataLakeSASSignatureValues.cacheControl,
-    dataLakeSASSignatureValues.contentDisposition,
-    dataLakeSASSignatureValues.contentEncoding,
-    dataLakeSASSignatureValues.contentLanguage,
-    dataLakeSASSignatureValues.contentType,
+    joinSasStringToSign([
+      verifiedPermissions ? verifiedPermissions : "",
+      dataLakeSASSignatureValues.startsOn
+        ? truncatedISO8061Date(dataLakeSASSignatureValues.startsOn, false)
+        : "",
+      dataLakeSASSignatureValues.expiresOn
+        ? truncatedISO8061Date(dataLakeSASSignatureValues.expiresOn, false)
+        : "",
+      getCanonicalName(
+        userDelegationKeyCredential.accountName,
+        dataLakeSASSignatureValues.fileSystemName,
+        dataLakeSASSignatureValues.pathName,
+      ),
+      userDelegationKeyCredential.userDelegationKey.signedObjectId,
+      userDelegationKeyCredential.userDelegationKey.signedTenantId,
+      userDelegationKeyCredential.userDelegationKey.signedStartsOn
+        ? truncatedISO8061Date(userDelegationKeyCredential.userDelegationKey.signedStartsOn, false)
+        : "",
+      userDelegationKeyCredential.userDelegationKey.signedExpiresOn
+        ? truncatedISO8061Date(userDelegationKeyCredential.userDelegationKey.signedExpiresOn, false)
+        : "",
+      userDelegationKeyCredential.userDelegationKey.signedService,
+      userDelegationKeyCredential.userDelegationKey.signedVersion,
+      dataLakeSASSignatureValues.preauthorizedAgentObjectId,
+      dataLakeSASSignatureValues.agentObjectId,
+      dataLakeSASSignatureValues.correlationId,
+      userDelegationKeyCredential.userDelegationKey.signedDelegatedUserTenantId, // SignedKeyDelegatedUserTenantId, will be added in a future release.
+      dataLakeSASSignatureValues.delegatedUserObjectId, // SignedDelegatedUserObjectId, will be added in future release.
+      dataLakeSASSignatureValues.ipRange ? ipRangeToString(dataLakeSASSignatureValues.ipRange) : "",
+      dataLakeSASSignatureValues.protocol ? dataLakeSASSignatureValues.protocol : "",
+      version,
+      resource,
+      dataLakeSASSignatureValues.snapshotTime,
+      dataLakeSASSignatureValues.encryptionScope,
+    ]),
+    formatRequestHeadersForSasSigning(dataLakeSASSignatureValues.requestHeaders) ?? "",
+    formatRequestQueryParametersForSasSigning(dataLakeSASSignatureValues.requestQueryParameters) ??
+      "",
+    joinSasStringToSign([
+      dataLakeSASSignatureValues.cacheControl,
+      dataLakeSASSignatureValues.contentDisposition,
+      dataLakeSASSignatureValues.contentEncoding,
+      dataLakeSASSignatureValues.contentLanguage,
+      dataLakeSASSignatureValues.contentType,
+    ]),
   ].join("\n");
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
@@ -1412,7 +1444,9 @@ function formatRequestHeadersForSasSigning(
   Object.keys(requestHeaders).forEach(function (key) {
     // key: the name of the object key
     // index: the ordinal position of the key within the object
-    canonicalValue = canonicalValue + key + ":" + requestHeaders[key] + "\n";
+    const validatedKey = assertNoNewline(key);
+    const validatedValue = assertNoNewline(String(requestHeaders[key]));
+    canonicalValue = canonicalValue + validatedKey + ":" + validatedValue + "\n";
   });
   return canonicalValue;
 }
@@ -1428,7 +1462,9 @@ function formatRequestQueryParametersForSasSigning(
   Object.keys(queryParameters).forEach(function (key) {
     // key: the name of the object key
     // index: the ordinal position of the key within the object
-    canonicalValue = canonicalValue + "\n" + key + ":" + queryParameters[key];
+    const validatedKey = assertNoNewline(key);
+    const validatedValue = assertNoNewline(String(queryParameters[key]));
+    canonicalValue = canonicalValue + "\n" + validatedKey + ":" + validatedValue;
   });
   return canonicalValue;
 }
