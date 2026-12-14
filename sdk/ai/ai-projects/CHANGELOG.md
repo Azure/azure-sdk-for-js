@@ -1,5 +1,11 @@
 # Release History
 
+## 2.12.1 (Unreleased)
+
+### Bugs Fixed
+
+- Add `azure.resource_provider.namespace` alongside `az.namespace` on custom tracing spans. [#41114](https://github.com/Azure/azure-sdk-for-js/issues/41114)
+
 ## 2.12.0 (2026-12-11)
 
 ### Breaking Changes
