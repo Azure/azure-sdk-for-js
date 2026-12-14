@@ -105,6 +105,25 @@ describe("Custom Dimensions Size Limits", () => {
       }
     });
 
+    it("reserves natural truncated keys before assigning suffixes in either input order", () => {
+      const stem = "x".repeat(147);
+      const exact = stem + "000";
+      const entries: [string, number][] = [
+        [exact, 1],
+        [exact + "a", 2],
+        [exact + "b", 3],
+        [stem + "001-extra", 4],
+      ];
+      const expected = { [exact]: 1, [stem + "001"]: 4, [stem + "002"]: 2, [stem + "003"]: 3 };
+
+      for (const ordered of [entries, [...entries].reverse()]) {
+        assert.deepStrictEqual(
+          createCustomMeasurements({ [ApplicationInsightsCustomMeasurements]: new Map(ordered) }),
+          expected,
+        );
+      }
+    });
+
     it("keeps measurement suffixes stable when an unrelated prefix also collides", () => {
       const a = "a".repeat(150);
       const b = "b".repeat(150);

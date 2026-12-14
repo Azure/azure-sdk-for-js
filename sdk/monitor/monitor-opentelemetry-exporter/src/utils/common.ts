@@ -355,7 +355,7 @@ export function createCustomMeasurements(
     customMeasurements instanceof Map
       ? customMeasurements.entries()
       : Object.entries(customMeasurements);
-  const truncatedEntries: [string, number][] = [];
+  const oversizedEntries: [string, number][] = [];
   for (const [key, value] of entries) {
     if (
       typeof key === "string" &&
@@ -366,19 +366,30 @@ export function createCustomMeasurements(
       if (key.length <= MAX_CUSTOM_MEASUREMENT_KEY_LENGTH) {
         measurements[key] = value;
       } else {
-        truncatedEntries.push([truncateUtf16(key, MAX_CUSTOM_MEASUREMENT_KEY_LENGTH), value]);
+        oversizedEntries.push([key, value]);
       }
     }
   }
 
-  // Give exact keys priority regardless of their position in the input.
-  const nextSuffixByPrefix = new Map<string, number>();
-  for (const [key, value] of truncatedEntries) {
-    if (!Object.hasOwn(measurements, key)) {
-      measurements[key] = value;
-      continue;
-    }
+  if (oversizedEntries.length === 0) {
+    return measurements;
+  }
 
+  // Break ties by the original key, not the order measurements arrived in.
+  oversizedEntries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const collisions: [string, number][] = [];
+  for (const [originalKey, value] of oversizedEntries) {
+    const key = truncateUtf16(originalKey, MAX_CUSTOM_MEASUREMENT_KEY_LENGTH);
+    if (Object.hasOwn(measurements, key)) {
+      collisions.push([key, value]);
+    } else {
+      measurements[key] = value;
+    }
+  }
+
+  // Generate suffixes only after every natural truncated name is taken.
+  const nextSuffixByPrefix = new Map<string, number>();
+  for (const [key, value] of collisions) {
     const prefix = truncateUtf16(
       key,
       MAX_CUSTOM_MEASUREMENT_KEY_LENGTH - MIN_MEASUREMENT_SUFFIX_LENGTH,
