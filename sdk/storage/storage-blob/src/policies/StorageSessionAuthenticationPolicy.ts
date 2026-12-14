@@ -13,11 +13,11 @@ import {
   buildStorageSharedKeyStringToSign,
 } from "@azure/storage-common";
 import {
-  ContainerSessionProvider,
+  TokenCredentialSessionCache,
   getServiceEndpoint,
-  isSessionEligible,
-} from "../session/ContainerSessionProvider.js";
-import type { ActiveSession } from "../session/models.js";
+  parseContainerAndBlob,
+} from "../session/TokenCredentialSessionCache.js";
+import type { ActiveSession, SessionContext } from "../session/models.js";
 import type { PipelineLike, StoragePipelineOptions } from "../Pipeline.js";
 import { logger } from "../log.js";
 import { HeaderConstants, HTTPURLConnection } from "../utils/constants.js";
@@ -34,8 +34,32 @@ export const storageSessionAuthenticationPolicyName = "storageSessionAuthenticat
 export interface StorageSessionAuthenticationPolicyOptions {
   /** Policy used whenever a request cannot be authenticated with a session. */
   bearerPolicy: PipelinePolicy;
-  /** Pipeline of the owning client, reused by a provider created on demand. */
+  /** Pipeline of the owning client, reused for Create Session. */
   pipeline: PipelineLike;
+}
+
+/** Returns the resource URL for eligible blob downloads, or undefined to use bearer. */
+export function getSessionContext(request: PipelineRequest): SessionContext | undefined {
+  if (request.method !== "GET") {
+    return undefined;
+  }
+
+  const url = new URL(request.url);
+  // Data Lake shares this pipeline. Skip the account label so an account named "dfs" still works.
+  if (url.hostname.split(".").slice(1).includes("dfs")) {
+    return undefined;
+  }
+
+  // Sub-resources and container or service operations are not downloads. Query names ignore case.
+  for (const key of url.searchParams.keys()) {
+    const lowered = key.toLowerCase();
+    if (lowered === "comp" || lowered === "restype") {
+      return undefined;
+    }
+  }
+
+  const { containerName, blobName } = parseContainerAndBlob(url);
+  return containerName && blobName ? { url } : undefined;
 }
 
 /**
@@ -51,7 +75,7 @@ export function storageSessionAuthenticationPolicy(
   const { bearerPolicy, pipeline } = options;
   const accountName = (pipeline.options as StoragePipelineOptions).sessionOptions?.accountName;
 
-  // One provider per account. A single Pipeline can be shared across clients for different
+  // One cache per account. A single Pipeline can be shared across clients for different
   // accounts, and a session is only ever valid for the account that issued it. Deferred because
   // the pipeline is built before any URL is known.
   //
@@ -59,27 +83,29 @@ export function storageSessionAuthenticationPolicy(
   // the size is bounded by the caller's own account set. Evicting would re-mint every container
   // session behind the evicted account, trading a caller-controlled footprint for load on the
   // service.
-  const providers = new Map<string, ContainerSessionProvider>();
-  const getProvider = (request: PipelineRequest): ContainerSessionProvider => {
-    const endpoint = getServiceEndpoint(request.url);
-    let provider = providers.get(endpoint);
-    if (!provider) {
+  const caches = new Map<string, TokenCredentialSessionCache>();
+  const getSessionCache = (url: string): TokenCredentialSessionCache => {
+    const endpoint = getServiceEndpoint(url);
+    let cache = caches.get(endpoint);
+    if (!cache) {
       // Reusing the caller's pipeline keeps their custom policies on Create Session, which is a
       // POST and so never session-eligible, which is what stops the reuse from recursing.
-      provider = new ContainerSessionProvider(request.url, pipeline);
-      providers.set(endpoint, provider);
+      cache = new TokenCredentialSessionCache(url, pipeline);
+      caches.set(endpoint, cache);
     }
-    return provider;
+    return cache;
   };
 
   return {
     name: storageSessionAuthenticationPolicyName,
     async sendRequest(request: PipelineRequest, next: SendRequest): Promise<PipelineResponse> {
-      if (!isSessionEligible(request)) {
+      const context = getSessionContext(request);
+      if (!context) {
         return bearerPolicy.sendRequest(request, next);
       }
 
-      const session = await getProvider(request).getSession(request, request.abortSignal);
+      const cache = getSessionCache(context.url.href);
+      const session = await cache.getSession(context, request.abortSignal);
       if (session.kind === "bearerFallback") {
         return bearerPolicy.sendRequest(request, next);
       }
@@ -93,7 +119,7 @@ export function storageSessionAuthenticationPolicy(
       // The session used for this container request was rejected or expired early. Invalidate
       // only that session so the next request to this container mints a fresh one, then retry
       // this request once with bearer authentication.
-      getProvider(request).invalidateSession(request, session);
+      cache.invalidateSession(context, session);
       const rejectedBody = response.readableStreamBody;
       if (rejectedBody) {
         // An unread body keeps its connection busy, so drain the rejected response before
