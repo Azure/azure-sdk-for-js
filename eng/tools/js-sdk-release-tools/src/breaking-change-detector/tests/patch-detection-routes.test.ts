@@ -4,7 +4,27 @@ import { patchRoutes } from "../azure/patch/patch-detection.js";
 import { createTestAstContext } from "./utils.js";
 import { DiffLocation, DiffReasons } from "../azure/common/types.js";
 
+const defaultAlerts = '(path: "/alerts", resourceGroupName: "default", ascLocation: string): void;';
+const allAlerts = '(path: "/alerts", ascLocation: string, resourceGroupName: string): void;';
+const routes = (...signatures: string[]) =>
+  `export interface Routes {\n${signatures.join("\n")}\n}`;
+
 describe("detect routes", async () => {
+  test("does not report changes for identical overloads sharing a path", async () => {
+    const code = routes(defaultAlerts, allAlerts);
+    const astContext = await createTestAstContext(code, code);
+
+    expect(patchRoutes(astContext)).toHaveLength(0);
+  });
+
+  test("preserves compatibility when a redundant overload is removed", async () => {
+    const remaining = '(path: "/alerts", name: string, region: string): void;';
+    const redundant = '(path: "/alerts", region: string, name: string): void;';
+    const astContext = await createTestAstContext(routes(remaining, redundant), routes(remaining));
+
+    expect(patchRoutes(astContext)).toHaveLength(0);
+  });
+
   // TODO: split into multiple unit tests
   test("routes identified by path", async () => {
     const baselineApiView = `

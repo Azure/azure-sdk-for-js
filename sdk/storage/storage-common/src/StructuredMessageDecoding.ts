@@ -16,8 +16,21 @@ enum SMRegion {
   SegmentContent,
 }
 
+/**
+ * An error for data whose CRC64 check fails or can't run. The Node decoding stream passes on every
+ * segment but the last before its check, so the download streams of the storage packages fail on
+ * this name instead of ending or resuming.
+ */
+function crc64ValidationError(message: string): Error {
+  const error = new Error(message);
+  error.name = "StorageCrc64ValidationError";
+  return error;
+}
+
 export class StructuredMessageDecoding {
   private pushData: (data: any) => any;
+  private holdLastSegment: boolean;
+  private heldData: Uint8Array[];
   private segmentsCount: number;
   //   private currentState: SMRegion;
   private currentOffset: number;
@@ -45,8 +58,16 @@ export class StructuredMessageDecoding {
 
   private state: SMRegion;
 
-  public constructor(pushData: (data: any) => any) {
+  /**
+   * @param pushData - Receives the decoded content, then `null` at the end of the message.
+   * @param holdLastSegment - When `true`, passes the last segment's content on only after its CRC64
+   * and the message's CRC64 match, for readers that stop once they have every byte. Defaults to
+   * `false`.
+   */
+  public constructor(pushData: (data: any) => any, holdLastSegment: boolean = false) {
     this.pushData = pushData;
+    this.holdLastSegment = holdLastSegment;
+    this.heldData = [];
     this.currentOffset = 0;
     this.segmentsCount = 0;
 
@@ -72,6 +93,13 @@ export class StructuredMessageDecoding {
 
     this.segmentCrc64 = new StorageCRC64Calculator();
     this.messageCrc64 = new StorageCRC64Calculator();
+  }
+
+  /**
+   * Drops the content held back from the last segment, for a message that won't complete.
+   */
+  public discardHeldData(): void {
+    this.heldData = [];
   }
 
   public sourceDataHandler = (data: Uint8Array): void => {
@@ -176,7 +204,11 @@ export class StructuredMessageDecoding {
     this.segmentCrc64.append(dataToHandle, length);
     this.messageCrc64.append(dataToHandle, length);
 
-    this.pushData(dataToHandle);
+    if (this.holdLastSegment && this.segmentNumber === this.segmentsCount - 1) {
+      this.heldData.push(dataToHandle);
+    } else {
+      this.pushData(dataToHandle);
+    }
 
     this.currentDataOffset += length;
     this.segmentContentOffset += length;
@@ -209,7 +241,9 @@ export class StructuredMessageDecoding {
     if (this.segmentFooterOffset === FOOTER_LENGTH) {
       const crc64Result = this.segmentCrc64.final(new Uint8Array([]), 0);
       if (!this.checkCrc64CheckSum(crc64Result, this.segmentFooterBuffer)) {
-        throw new Error(`Segment check sum mismatch, segmentNumber: ${this.segmentNumber}`);
+        throw crc64ValidationError(
+          `Segment check sum mismatch, segmentNumber: ${this.segmentNumber}`,
+        );
       }
 
       ++this.segmentNumber;
@@ -245,7 +279,10 @@ export class StructuredMessageDecoding {
     if (this.messageFooterOffset === FOOTER_LENGTH) {
       const crc64Result = this.messageCrc64.final(new Uint8Array([]), 0);
       if (!this.checkCrc64CheckSum(crc64Result, this.messageFooterBuffer)) {
-        throw new Error("Check sum mismatch");
+        throw crc64ValidationError("Check sum mismatch");
+      }
+      for (const held of this.heldData.splice(0)) {
+        this.pushData(held);
       }
       this.pushData(null);
     }
@@ -270,7 +307,7 @@ export class StructuredMessageDecoding {
 
   private checkCrc64CheckSum(first: Uint8Array, second: Uint8Array): boolean {
     if (first.length !== 8 || second.length !== 8) {
-      throw new Error("CRC64 buffer error, something wrong with crc64 calculator");
+      throw crc64ValidationError("CRC64 buffer error, something wrong with crc64 calculator");
     }
 
     for (let index = 0; index < 8; ++index) {

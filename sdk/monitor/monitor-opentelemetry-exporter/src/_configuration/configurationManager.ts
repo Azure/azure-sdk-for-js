@@ -254,11 +254,11 @@ export class ConfigurationManager {
   ): void {
     try {
       // `try/catch` handles synchronous throws; `.catch` handles rejections from async callbacks.
-      Promise.resolve(callback(settings)).catch((error) => {
-        diag.debug("OneSettings configuration callback failed:", error);
+      Promise.resolve(callback(settings)).catch(() => {
+        diag.debug("OneSettings configuration callback failed.");
       });
-    } catch (error) {
-      diag.debug("OneSettings configuration callback failed:", error);
+    } catch {
+      diag.debug("OneSettings configuration callback failed.");
     }
   }
 }

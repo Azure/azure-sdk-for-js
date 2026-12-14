@@ -334,7 +334,7 @@ If gzip compression fails, the exporter logs a diagnostic warning and sends the 
 
 ### Enable debug logging
 
-You can enable debug logging by changing the logging level of your provider.
+The exporter does not enable debug logging by default. To troubleshoot, temporarily change the logging level of your provider. This sets the **global** OpenTelemetry logger, so other libraries may also write diagnostics. Exporter diagnostics report the failed operation rather than raw ingestion responses, transport errors, or retry file paths. This does not redact the application telemetry you choose to export.
 
 ```ts snippet:EnableDebugLogging
 import { TracerProvider } from "@opentelemetry/sdk-trace";
