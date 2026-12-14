@@ -14,7 +14,7 @@ If your package has not been set up for customization yet, run the following com
 npx dev-tool customization init
 ```
 
-This copies the contents of `src/` into `generated/`, establishing the baseline for the customization workflow. It also adds a default `customize` script to the package's `package.json` when one is not already present. If `generated/` already exists, the package is already set up and the command makes no changes to it.
+This copies the contents of `src/` into `generated/`, establishing the baseline for the customization workflow. It also adds a default `customize` script to the package's `package.json` when one is not already present. If `generated/` already exists, the package is already set up and the command does not copy `src/` again; it only adds the default `customize` script if one is missing.
 
 ## Folder Structure
 

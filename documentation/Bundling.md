@@ -194,7 +194,7 @@ export default {
   input: "src/index.js",
   output: {
     file: "dist/bundle.js",
-    format: "esm",
+    format: "iife",
     name: "main",
   },
   plugins: [nodeResolve({ browser: true })],
@@ -228,7 +228,7 @@ export default {
   input: "src/index.js",
   output: {
     file: "dist/bundle.js",
-    format: "esm",
+    format: "iife",
     name: "main"
   },
   plugins: [
@@ -327,7 +327,7 @@ export default {
   input: "src/index.ts",
   output: {
     file: "dist/bundle.js",
-    format: "esm",
+    format: "iife",
     name: "main"
   },
   plugins: [
@@ -498,7 +498,7 @@ and also an `index.html` that references it:
 <!DOCTYPE html>
 <html>
   <body>
-    <script src="./index.ts"></script>
+    <script type="module" src="./index.ts"></script>
   </body>
 </html>
 ```
