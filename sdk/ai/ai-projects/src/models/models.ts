@@ -30133,15 +30133,15 @@ export function voiceAgentSendSmsSystemToolDeserializer(item: any): VoiceAgentSe
 export interface VoiceAgentLiveDefinition extends VoiceAgentBaseDefinition {
   /** Selects the Live protocol. */
   sub_protocol: "live";
-  /** Uses a Foundry model deployment. */
-  model_type: "self_deployed";
-  /** The GPT Live deployment name. */
+  /** Whether Voice Live hosts the model or the project supplies its own deployment. */
+  model_type: VoiceModelType;
+  /** The managed GPT Live model name or project deployment name. */
   model: string;
   /** Template-only startup greeting, rendered with session structured inputs. Foundry-only; not sent in native Live settings. */
   greeting?: VoiceAgentTemplateGreetingConfig;
   /** Startup audio formats and output voice. */
   audio?: LiveInitialSessionAudioParam;
-  /** Delegation settings. Omit for client mode. responses.model is a backend deployment name in the Live resource, not a model catalog ID. */
+  /** Omit for client mode. Use a managed Responses model or a deployment in the Live resource. */
   delegation?: VoiceAgentLiveDelegationUnion;
 }
 
@@ -32358,13 +32358,13 @@ export type _LiveResponsesDelegationSettingsInputParamTool =
 export function _liveResponsesDelegationSettingsInputParamToolSerializer(
   item: _LiveResponsesDelegationSettingsInputParamTool,
 ): any {
-  return item;
+  return item.type === "mcp" ? liveMCPToolInputParamSerializer(item) : item;
 }
 
 export function _liveResponsesDelegationSettingsInputParamToolDeserializer(
   item: any,
 ): _LiveResponsesDelegationSettingsInputParamTool {
-  return item;
+  return item.type === "mcp" ? liveMCPToolInputParamDeserializer(item) : item;
 }
 
 /** A function tool available to the Responses backend when the Live model delegates a task. */
@@ -32835,19 +32835,41 @@ export function liveImageGenerationToolInputParamDeserializer(
   };
 }
 
-/** model interface LiveMCPToolInputParam */
+/** A remote MCP server called by the GPT Live Responses backend. */
 export interface LiveMCPToolInputParam {
   /** The tool type. Always `mcp`. */
   type: "mcp";
+  /** A unique label identifying the MCP server in tool calls and approval requests. */
+  server_label: string;
+  /** Public HTTPS endpoint of the MCP server. Do not include credentials. */
+  server_url: string;
+  /** Optional description of the MCP server for the backend. */
+  server_description?: string;
+  /** Names or a filter limiting the available tools. */
+  allowed_tools?: string[] | MCPToolFilter | null;
+  /** Defaults to always. Respond to approval requests before requesting the next response. */
+  require_approval?: "always" | "never" | MCPToolRequireApproval | null;
 }
 
 export function liveMCPToolInputParamSerializer(item: LiveMCPToolInputParam): any {
-  return { type: item["type"] };
+  return {
+    type: item["type"],
+    server_label: item["server_label"],
+    server_url: item["server_url"],
+    server_description: item["server_description"],
+    allowed_tools: item["allowed_tools"],
+    require_approval: item["require_approval"],
+  };
 }
 
 export function liveMCPToolInputParamDeserializer(item: any): LiveMCPToolInputParam {
   return {
     type: item["type"],
+    server_label: item["server_label"],
+    server_url: item["server_url"],
+    server_description: item["server_description"],
+    allowed_tools: item["allowed_tools"],
+    require_approval: item["require_approval"],
   };
 }
 

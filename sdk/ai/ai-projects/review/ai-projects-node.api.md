@@ -5173,6 +5173,11 @@ export interface LiveMCPToolChoiceParam {
 
 // @public
 export interface LiveMCPToolInputParam {
+    allowed_tools?: string[] | MCPToolFilter | null;
+    require_approval?: "always" | "never" | MCPToolRequireApproval | null;
+    server_description?: string;
+    server_label: string;
+    server_url: string;
     type: "mcp";
 }
 
@@ -9746,7 +9751,7 @@ export interface VoiceAgentLiveDefinition extends VoiceAgentBaseDefinition {
     delegation?: VoiceAgentLiveDelegationUnion;
     greeting?: VoiceAgentTemplateGreetingConfig;
     model: string;
-    model_type: "self_deployed";
+    model_type: VoiceModelType;
     sub_protocol: "live";
 }
 

@@ -469,11 +469,21 @@ and proxy access logs can retain URLs.
 ### GPT Live voice agents
 
 Use `project.beta.voiceAgents.live` for GPT Live agents. When creating the agent, set
-`sub_protocol: "live"`, `model_type: "self_deployed"`, and `model` to your GPT Live
-deployment name. Creation requires `VoiceAgents=V1Preview`.
+`sub_protocol: "live"`. For `model_type: "self_deployed"`, use deployment names for `model`
+and `delegation.responses.model`. For `model_type: "managed"`, use a managed GPT Live model
+and one of its supported Responses backends. Creation requires `VoiceAgents=V1Preview`.
 Pass `{ foundryFeatures: "VoiceAgents=V1Preview" }` to `project.agents.create()` or
 `createVersion()`. Native Live connections always send the required preview flag
 internally; callers do not need a flag on `live.connect()`.
+
+With `delegation.type: "responses"`, either model source accepts a `LiveMCPToolInputParam`
+in `delegation.responses.tools`, for example
+`{ type: "mcp", server_label: "docs", server_url: "https://learn.microsoft.com/api/mcp", allowed_tools: ["microsoft_docs_search"], require_approval: "always" }`.
+The backend calls the server. Keep credentials out of saved definitions. Inspect `mcp_approval_request`
+items in `response.event` and send each decision with
+`connection.sendResponseItem({ type: "mcp_approval_response", approval_request_id: item.id, approve })`.
+After the response completes and all decisions and function outputs are submitted, call
+`connection.requestResponse()` once.
 
 This short example requires an existing agent configured for mono PCM16LE audio
 at 24 kHz. Live advances on an audio clock even when adding text instructions, so

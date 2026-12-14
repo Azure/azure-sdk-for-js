@@ -892,6 +892,37 @@ describe("VoiceAgentLiveClient native commands", () => {
     await connection.close();
   });
 
+  it("sends a remote MCP declaration and decision as native Responses events", async () => {
+    const factory = createFactory();
+    const connection = await connect(factory);
+    const tool = {
+      type: "mcp" as const,
+      server_label: "docs",
+      server_url: "https://docs.example.com/mcp",
+      allowed_tools: { read_only: true },
+      require_approval: "always" as const,
+    };
+    await connection.configureSession({
+      delegation: { type: "responses", responses: { tools: [tool] } },
+    });
+    const item = {
+      type: "mcp_approval_response",
+      approval_request_id: "request-1",
+      approve: false,
+    };
+    await connection.sendResponseItem(item);
+    await connection.requestResponse();
+    expect(factory.transport.sentMessages.map((data) => JSON.parse(data))).toEqual([
+      {
+        type: "session.update",
+        session: { delegation: { type: "responses", responses: { tools: [tool] } } },
+      },
+      { type: "response.item.create", item },
+      { type: "response.create" },
+    ]);
+    await connection.close();
+  });
+
   it("base64 encodes raw audio views and ArrayBuffers without Realtime buffer commands", async () => {
     const factory = createFactory();
     const connection = await connect(factory);

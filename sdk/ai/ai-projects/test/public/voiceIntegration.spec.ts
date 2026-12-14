@@ -1514,6 +1514,38 @@ describe("voice post-emitter integration", () => {
     expect(agentDefinitionUnionDeserializer(wire)).toMatchObject(definition);
   });
 
+  it.each(["managed", "self_deployed"] as const)(
+    "round-trips remote MCP alongside a local function on %s GPT Live",
+    (source) => {
+      const definition: VoiceAgentLiveDefinition = {
+        kind: "voice",
+        sub_protocol: "live",
+        model_type: source,
+        model: source === "managed" ? "gpt-live-1" : "live-deployment",
+        delegation: {
+          type: "responses",
+          responses: {
+            model: source === "managed" ? "gpt-6.1-sol" : "text-deployment",
+            tools: [
+              { type: "function", name: "clock" },
+              {
+                type: "mcp",
+                server_label: "docs",
+                server_url: "https://docs.example.com/mcp",
+                server_description: "Documentation",
+                allowed_tools: ["search"],
+                require_approval: { never: { tool_names: ["search"] } },
+              },
+            ],
+          },
+        },
+      };
+      const wire = JSON.parse(JSON.stringify(agentDefinitionUnionSerializer(definition)));
+      expect(wire).toEqual(definition);
+      expect(agentDefinitionUnionDeserializer(wire)).toMatchObject(definition);
+    },
+  );
+
   it("routes Live persistence separately and preserves dates and error details", async () => {
     const { client, requests } = createClient({
       body: {
