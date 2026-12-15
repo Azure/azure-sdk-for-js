@@ -95,9 +95,13 @@ jobs:
     needs: discover
     if: needs.discover.outputs.prs != '' && needs.discover.outputs.prs != '[]'
     runs-on: ubuntu-latest
+    environment: AzureSDKEngKeyVault
     timeout-minutes: 45
     permissions:
+      # contents: write is used as a fork fallback when AUTOPR_PUSH_TOKEN is not minted;
+      # on Azure/azure-sdk-for-js, pushes use a downscoped azure-sdk-automation[bot] token.
       contents: write
+      id-token: write
       pull-requests: write
     steps:
       - name: Checkout default branch
@@ -105,6 +109,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -122,12 +127,45 @@ jobs:
         with:
           version: ${{ steps.pnpm-version.outputs.version }}
 
+      - name: Login to Azure for Key Vault signing
+        if: github.repository == 'Azure/azure-sdk-for-js'
+        uses: azure/login@7ddb5af1ef8758cf1353cf3b42f940aee27ba21c # v3.0.2
+        with:
+          client-id: 5786d1fb-187e-4ca9-9a81-ab89ea278986
+          tenant-id: 72f988bf-86f1-41af-91ab-2d7cd011db47
+          subscription-id: a18897a6-7e44-457d-9260-f2854c0aca42
+
+      - name: Mint downscoped azure-sdk-automation[bot] push token
+        if: github.repository == 'Azure/azure-sdk-for-js'
+        uses: ./eng/common/actions/login-to-github
+        with:
+          token-owners: Azure
+          variable-name-prefix: AUTOPR_PUSH_TOKEN
+        env:
+          GITHUB_TOKEN_REQUEST: '{"repositories":["azure-sdk-for-js"],"permissions":{"contents":"write"}}'
+
+      - name: Logout from Azure CLI
+        if: always() && github.repository == 'Azure/azure-sdk-for-js'
+        shell: bash
+        run: az logout || true
+
       - name: Resolve pnpm-lock.yaml conflicts
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PRS_JSON: ${{ needs.discover.outputs.prs }}
+          PUSH_TOKEN: ${{ env.AUTOPR_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
         with:
           retries: 3
           script: |
             const { resolveAutoPrLockfiles } = require('./eng/tools/autopr-lockfile/resolve-lockfile.cjs');
             await resolveAutoPrLockfiles({ github, context, core });
+
+      - name: Revoke GitHub App installation token
+        if: always() && env.AUTOPR_PUSH_TOKEN != ''
+        shell: bash
+        run: |
+          curl --fail --silent --show-error -X DELETE \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $AUTOPR_PUSH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "${GITHUB_API_URL:-https://api.github.com}/installation/token"

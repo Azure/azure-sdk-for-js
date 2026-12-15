@@ -5,6 +5,8 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const {
   ALLOWED_AUTHOR,
+  buildGitAuthEnv,
+  buildSanitizedEnv,
   computeGitBlobSha,
   discoverConflictingAutoPrs,
   escapeHtml,
@@ -564,4 +566,128 @@ test("resolveAutoPrLockfiles refreshes clean-merge stale lockfile and skips when
       (c) => c[0] === "git" && c[1] === "push" && c.includes("HEAD:refs/heads/sdkauto/nochange"),
     ),
   );
+});
+
+test("buildSanitizedEnv strips token variables while preserving non-secret env", () => {
+  const sanitized = buildSanitizedEnv({
+    PATH: "/usr/bin",
+    HOME: "/home/runner",
+    AUTOPR_PUSH_TOKEN: "ghs_secret_app_token",
+    PUSH_TOKEN: "ghs_secret_push_token",
+    GITHUB_TOKEN: "ghs_secret_github_token",
+    GH_TOKEN: "ghs_secret_gh_token",
+    ACTIONS_RUNTIME_TOKEN: "eyJ_runtime",
+  });
+
+  assert.equal(sanitized.PATH, "/usr/bin");
+  assert.equal(sanitized.HOME, "/home/runner");
+  assert.equal(sanitized.AUTOPR_PUSH_TOKEN, undefined);
+  assert.equal(sanitized.PUSH_TOKEN, undefined);
+  assert.equal(sanitized.GITHUB_TOKEN, undefined);
+  assert.equal(sanitized.GH_TOKEN, undefined);
+  assert.equal(sanitized.ACTIONS_RUNTIME_TOKEN, undefined);
+});
+
+test("buildGitAuthEnv scopes extraheader to server URL, preserves existing GIT_CONFIG entries, and handles empty token", () => {
+  const expectedHeader = `AUTHORIZATION: basic ${Buffer.from("x-access-token:ghs_tok123", "utf8").toString("base64")}`;
+
+  const authEnv = buildGitAuthEnv(
+    {
+      PATH: "/usr/bin",
+      PUSH_TOKEN: "ghs_tok123",
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "core.autocrlf",
+      GIT_CONFIG_VALUE_0: "false",
+    },
+    "ghs_tok123",
+    "https://github.com///",
+  );
+
+  assert.equal(authEnv.PUSH_TOKEN, undefined);
+  assert.equal(authEnv.GIT_CONFIG_COUNT, "2");
+  assert.equal(authEnv.GIT_CONFIG_KEY_0, "core.autocrlf");
+  assert.equal(authEnv.GIT_CONFIG_VALUE_0, "false");
+  assert.equal(authEnv.GIT_CONFIG_KEY_1, "http.https://github.com/.extraheader");
+  assert.equal(authEnv.GIT_CONFIG_VALUE_1, expectedHeader);
+
+  const noTokenEnv = buildGitAuthEnv({ PATH: "/usr/bin", PUSH_TOKEN: "stale" }, "");
+  assert.equal(noTokenEnv.PUSH_TOKEN, undefined);
+  assert.equal(noTokenEnv.GIT_CONFIG_COUNT, undefined);
+});
+
+test("resolveAutoPrLockfiles isolates push token to git fetch/push and strips secrets from pnpm", async () => {
+  const github = {
+    rest: {
+      pulls: { get: async () => ({ data: makePr({ number: 40 }) }) },
+      issues: { createComment: async () => ({}) },
+    },
+  };
+
+  const calls = [];
+  const execFileSync = (cmd, args, options) => {
+    calls.push({ cmd, args, env: options?.env || {} });
+    if (cmd === "git" && args[0] === "rev-parse") return `${HEAD_SHA}\n`;
+    if (cmd === "git" && args[0] === "merge-base") throw new Error("not ancestor");
+    if (cmd === "git" && args[0] === "merge" && args[1] === "--no-commit") {
+      throw new Error("CONFLICT");
+    }
+    if (cmd === "git" && args[0] === "diff" && args.includes("--diff-filter=U")) {
+      return "pnpm-lock.yaml\n";
+    }
+    if (cmd === "git" && args[0] === "ls-files") return "";
+    if (cmd === "git" && args[0] === "diff" && args[1] === "--name-only") return "pnpm-lock.yaml\n";
+    return "";
+  };
+
+  const core = makeCore();
+  const results = await resolveAutoPrLockfiles({
+    github,
+    context: makeContext("workflow_dispatch"),
+    core,
+    prNumbers: [40],
+    pushToken: "ghs_app_push_token",
+    serverUrl: "https://github.com",
+    env: {
+      PATH: "/usr/bin",
+      AUTOPR_PUSH_TOKEN: "ghs_app_push_token",
+      PUSH_TOKEN: "ghs_app_push_token",
+      GITHUB_TOKEN: "ghs_default_token",
+      GH_TOKEN: "ghs_cli_token",
+    },
+    execFileSync,
+    readFileSync: () => "lockfileVersion: '9.0'\n",
+  });
+
+  assert.equal(core.failed, null);
+  assert.equal(results[0].status, "✅ Resolved");
+
+  const expectedHeader = `AUTHORIZATION: basic ${Buffer.from("x-access-token:ghs_app_push_token", "utf8").toString("base64")}`;
+
+  const pnpmCall = calls.find((c) => c.cmd === "pnpm");
+  assert.ok(pnpmCall, "expected pnpm install call");
+  assert.equal(pnpmCall.env.AUTOPR_PUSH_TOKEN, undefined);
+  assert.equal(pnpmCall.env.PUSH_TOKEN, undefined);
+  assert.equal(pnpmCall.env.GITHUB_TOKEN, undefined);
+  assert.equal(pnpmCall.env.GH_TOKEN, undefined);
+  assert.equal(pnpmCall.env.GIT_CONFIG_COUNT, undefined);
+  assert.equal(pnpmCall.env.GIT_CONFIG_VALUE_0, undefined);
+
+  const authCalls = calls.filter((c) => c.cmd === "git" && (c.args[0] === "fetch" || c.args[0] === "push"));
+  assert.equal(authCalls.length, 2);
+  for (const call of authCalls) {
+    assert.equal(call.env.GIT_CONFIG_COUNT, "1");
+    assert.equal(call.env.GIT_CONFIG_KEY_0, "http.https://github.com/.extraheader");
+    assert.equal(call.env.GIT_CONFIG_VALUE_0, expectedHeader);
+    assert.equal(call.env.PUSH_TOKEN, undefined);
+    assert.equal(call.env.AUTOPR_PUSH_TOKEN, undefined);
+  }
+
+  const nonAuthCalls = calls.filter(
+    (c) => !(c.cmd === "git" && (c.args[0] === "fetch" || c.args[0] === "push")),
+  );
+  for (const call of nonAuthCalls) {
+    assert.equal(call.env.GIT_CONFIG_COUNT, undefined);
+    assert.equal(call.env.PUSH_TOKEN, undefined);
+    assert.equal(call.env.AUTOPR_PUSH_TOKEN, undefined);
+  }
 });

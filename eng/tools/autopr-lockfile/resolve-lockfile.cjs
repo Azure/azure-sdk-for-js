@@ -578,31 +578,79 @@ async function discoverConflictingAutoPrs({
   return selectedPrs;
 }
 
+const SENSITIVE_ENV_VARS = [
+  "AUTOPR_PUSH_TOKEN",
+  "PUSH_TOKEN",
+  "GITHUB_TOKEN",
+  "GH_TOKEN",
+  "ACTIONS_RUNTIME_TOKEN",
+];
+
+function buildSanitizedEnv(baseEnv = process.env) {
+  const env = { ...baseEnv };
+  for (const key of SENSITIVE_ENV_VARS) {
+    delete env[key];
+  }
+  return env;
+}
+
+function buildGitAuthEnv(
+  baseEnv = process.env,
+  pushToken = "",
+  serverUrl = "https://github.com",
+) {
+  const env = buildSanitizedEnv(baseEnv);
+  if (!pushToken) {
+    return env;
+  }
+  const normalizedServerUrl = (serverUrl || "https://github.com").replace(/\/+$/, "");
+  const basicAuth = Buffer.from(`x-access-token:${pushToken}`, "utf8").toString("base64");
+  const existingCount = Number.parseInt(env.GIT_CONFIG_COUNT || "0", 10);
+  const count = Number.isFinite(existingCount) && existingCount > 0 ? existingCount : 0;
+  return {
+    ...env,
+    GIT_CONFIG_COUNT: String(count + 1),
+    [`GIT_CONFIG_KEY_${count}`]: `http.${normalizedServerUrl}/.extraheader`,
+    [`GIT_CONFIG_VALUE_${count}`]: `AUTHORIZATION: basic ${basicAuth}`,
+  };
+}
+
 async function resolveAutoPrLockfiles({
   github,
   context,
   core,
   prNumbers = JSON.parse(process.env.PRS_JSON || "[]"),
+  pushToken = process.env.PUSH_TOKEN || "",
+  serverUrl = process.env.GITHUB_SERVER_URL || "https://github.com",
+  env = process.env,
   execFileSync = childProcess.execFileSync,
   readFileSync = fs.readFileSync,
 }) {
   const baseRepo = `${context.repo.owner}/${context.repo.repo}`;
+  const sanitizedEnv = buildSanitizedEnv(env);
+  const gitAuthEnv = buildGitAuthEnv(env, pushToken, serverUrl);
 
-  const runCapture = (cmd, args) =>
-    execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  const runCapture = (cmd, args, cmdEnv = sanitizedEnv) =>
+    execFileSync(cmd, args, {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      env: cmdEnv,
+    }).trim();
 
-  const runStream = (cmd, args) => execFileSync(cmd, args, { stdio: "inherit" });
+  const runStream = (cmd, args, cmdEnv = sanitizedEnv) =>
+    execFileSync(cmd, args, { stdio: "inherit", env: cmdEnv });
 
   const resetWorktree = () => {
     try {
-      execFileSync("git", ["merge", "--abort"], { stdio: "ignore" });
+      execFileSync("git", ["merge", "--abort"], { stdio: "ignore", env: sanitizedEnv });
     } catch {
       // No merge in progress.
     }
     execFileSync("git", ["checkout", "--detach", "--force", `origin/${ALLOWED_BASE_BRANCH}`], {
       stdio: "ignore",
+      env: sanitizedEnv,
     });
-    execFileSync("git", ["clean", "-fdx"], { stdio: "ignore" });
+    execFileSync("git", ["clean", "-fdx"], { stdio: "ignore", env: sanitizedEnv });
   };
 
   runStream("git", ["config", "user.name", "github-actions[bot]"]);
@@ -628,12 +676,16 @@ async function resolveAutoPrLockfiles({
       }
 
       const prHeadSha = pr.head.sha;
-      runStream("git", [
-        "fetch",
-        "--no-tags",
-        "origin",
-        `refs/heads/${prBranch}:refs/remotes/origin/${prBranch}`,
-      ]);
+      runStream(
+        "git",
+        [
+          "fetch",
+          "--no-tags",
+          "origin",
+          `refs/heads/${prBranch}:refs/remotes/origin/${prBranch}`,
+        ],
+        gitAuthEnv,
+      );
       runStream("git", ["checkout", "-B", prBranch, `refs/remotes/origin/${prBranch}`]);
 
       const currentSha = runCapture("git", ["rev-parse", "HEAD"]);
@@ -650,9 +702,14 @@ async function resolveAutoPrLockfiles({
 
       let alreadyUpToDate = false;
       try {
-        execFileSync("git", ["merge-base", "--is-ancestor", `origin/${ALLOWED_BASE_BRANCH}`, "HEAD"], {
-          stdio: "ignore",
-        });
+        execFileSync(
+          "git",
+          ["merge-base", "--is-ancestor", `origin/${ALLOWED_BASE_BRANCH}`, "HEAD"],
+          {
+            stdio: "ignore",
+            env: sanitizedEnv,
+          },
+        );
         alreadyUpToDate = true;
       } catch {
         alreadyUpToDate = false;
@@ -744,12 +801,16 @@ async function resolveAutoPrLockfiles({
         ? `Merge branch '${ALLOWED_BASE_BRANCH}' into ${prBranch} and resolve ${LOCKFILE_PATH} conflict`
         : `Merge branch '${ALLOWED_BASE_BRANCH}' into ${prBranch} and refresh stale ${LOCKFILE_PATH}`;
       runStream("git", ["commit", "-m", commitMessage]);
-      runStream("git", [
-        "push",
-        `--force-with-lease=refs/heads/${prBranch}:${prHeadSha}`,
-        "origin",
-        `HEAD:refs/heads/${prBranch}`,
-      ]);
+      runStream(
+        "git",
+        [
+          "push",
+          `--force-with-lease=refs/heads/${prBranch}:${prHeadSha}`,
+          "origin",
+          `HEAD:refs/heads/${prBranch}`,
+        ],
+        gitAuthEnv,
+      );
 
       const commentBody = mergeHadConflict
         ? "✅ Automatically merged `main` and resolved the `pnpm-lock.yaml` merge conflict."
@@ -822,6 +883,8 @@ module.exports = {
   ALLOWED_AUTHOR,
   ALLOWED_BASE_BRANCH,
   ALLOWED_BRANCH_PREFIX,
+  buildGitAuthEnv,
+  buildSanitizedEnv,
   computeGitBlobSha,
   discoverConflictingAutoPrs,
   escapeHtml,
