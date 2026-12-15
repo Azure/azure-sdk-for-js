@@ -139,6 +139,7 @@ describe("Sanitizer", function () {
       proxy: "http://proxyUser:proxyPass@proxy.example.com:8080",
       agent: { proxy: "http://agentUser:agentPass@proxy.example.com:8080" },
       details: "Using proxy https://textUser:textPass@proxy.example.com:8443 for the request.",
+      diagnostic: "Request to https://service.example.com failed; contact support@example.net",
       safeUrl: "https://proxy.example.com:8080",
     });
 
@@ -146,6 +147,7 @@ describe("Sanitizer", function () {
       proxy: "http://proxy.example.com:8080",
       agent: { proxy: "http://proxy.example.com:8080" },
       details: "Using proxy https://proxy.example.com:8443 for the request.",
+      diagnostic: "Request to https://service.example.com failed; contact support@example.net",
       safeUrl: "https://proxy.example.com:8080",
     });
   });
@@ -162,8 +164,8 @@ describe("Sanitizer", function () {
 
     assert.deepEqual(JSON.parse(result), {
       singleSlash: "https://proxy.example.com/",
-      spaceInPassword: "https://proxy.example.com",
-      tabInPassword: "https://proxy.example.com",
+      spaceInPassword: "https://proxy.example.com/",
+      tabInPassword: "https://proxy.example.com/",
       extraSlashes: "https:////proxy.example.com",
       alreadyRedacted: "https://proxy.example.com:8080",
     });

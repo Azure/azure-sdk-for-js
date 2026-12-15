@@ -108,7 +108,7 @@ function stripUrlCredentialsFromString(value: string): string {
     return /^[a-z][a-z\d+.-]*:/i.test(value) ? stripUrlCredentials(value) : value;
   } else {
     // Match from the URL delimiter so long credential-free strings are scanned linearly.
-    const sanitized = value.replace(/(:\/\/+)[^/?#]*@/gi, "$1");
+    const sanitized = value.replace(/(:\/\/+)[^/?#\s]*@/gi, "$1");
     return stripUrlCredentials(sanitized);
   }
 }
