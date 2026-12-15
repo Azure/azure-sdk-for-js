@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create a FileSystemResource
  *
  * @summary create a FileSystemResource
- * x-ms-original-file: 2025-03-21/FileSystems_CreateOrUpdate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-03-01-preview/FileSystems_CreateOrUpdate_MaximumSet_Gen.json
  */
 async function fileSystemsCreateOrUpdateMaximumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -21,11 +21,12 @@ async function fileSystemsCreateOrUpdateMaximumSetGen(): Promise<void> {
         planId: "eekvwfndjoxijeasksnt",
         offerId: "bcganbkmvznyqfnvhjuag",
         publisherId: "trdzykoeskmcwpo",
-        marketplaceSubscriptionStatus: "PendingFulfillmentStart",
         privateOfferId: "privateOfferId",
         planName: "planeName",
+        saasResourceId:
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/saas-rg/providers/Microsoft.SaaS/resources/contoso-saas-resource",
       },
-      delegatedSubnetId: "rqkpvczbtqcxiaivtbuixblb",
+      delegatedSubnetId: "rqkpvczbtqcxiaivtbquixblb",
       delegatedSubnetCidr: "10.0.0.1/24",
       user: { email: "jwogfgznmjabdbcjcljjlkxdpc" },
       smartConnectFqdn: "fqdn",
@@ -52,7 +53,7 @@ async function fileSystemsCreateOrUpdateMaximumSetGen(): Promise<void> {
  * This sample demonstrates how to create a FileSystemResource
  *
  * @summary create a FileSystemResource
- * x-ms-original-file: 2025-03-21/FileSystems_CreateOrUpdate_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-03-01-preview/FileSystems_CreateOrUpdate_MinimumSet_Gen.json
  */
 async function fileSystemsCreateOrUpdateMinimumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -60,12 +61,7 @@ async function fileSystemsCreateOrUpdateMinimumSetGen(): Promise<void> {
   const client = new StorageClient(credential, subscriptionId);
   const result = await client.fileSystems.createOrUpdate("rgDell", "abcd", {
     properties: {
-      marketplace: {
-        planId: "lgozf",
-        offerId: "pzhjvibxqgeqkndqnjlduwnxqbr",
-        privateOfferId: "privateOfferId",
-        planName: "planeName",
-      },
+      marketplace: { privateOfferId: "privateOfferId" },
       delegatedSubnetId: "yp",
       delegatedSubnetCidr: "10.0.0.1/24",
       user: { email: "hoznewwtzmyjzctzosfuh" },

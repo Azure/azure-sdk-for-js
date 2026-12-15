@@ -10,8 +10,9 @@ import { _getOperationsOperations } from "./classic/operations/index.js";
 import type { TokenCredential } from "@azure/core-auth";
 import type { Pipeline } from "@azure/core-rest-pipeline";
 
-export { type StorageClientOptionalParams } from "./api/storageContext.js";
+export type { StorageClientOptionalParams } from "./api/storageContext.js";
 
+/** Dell Storage service */
 export class StorageClient {
   private _client: StorageContext;
   /** The pipeline used by this client to make requests */
@@ -23,14 +24,7 @@ export class StorageClient {
     subscriptionId: string,
     options: StorageClientOptionalParams = {},
   ) {
-    const prefixFromOptions = options?.userAgentOptions?.userAgentPrefix;
-    const userAgentPrefix = prefixFromOptions
-      ? `${prefixFromOptions} azsdk-js-client`
-      : `azsdk-js-client`;
-    this._client = createStorage(credential, subscriptionId, {
-      ...options,
-      userAgentOptions: { userAgentPrefix },
-    });
+    this._client = createStorage(credential, subscriptionId, options);
     this.pipeline = this._client.pipeline;
     this.fileSystems = _getFileSystemsOperations(this._client);
     this.operations = _getOperationsOperations(this._client);

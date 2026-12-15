@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to update a FileSystemResource
  *
  * @summary update a FileSystemResource
- * x-ms-original-file: 2025-03-21/FileSystems_Update_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-03-01-preview/FileSystems_Update_MaximumSet_Gen.json
  */
 async function fileSystemsUpdateMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -38,7 +38,7 @@ async function fileSystemsUpdateMaximumSetGen() {
  * This sample demonstrates how to update a FileSystemResource
  *
  * @summary update a FileSystemResource
- * x-ms-original-file: 2025-03-21/FileSystems_Update_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-03-01-preview/FileSystems_Update_MinimumSet_Gen.json
  */
 async function fileSystemsUpdateMinimumSetGen() {
   const credential = new DefaultAzureCredential();
