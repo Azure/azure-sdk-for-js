@@ -18,6 +18,8 @@ import {
 import { logger } from "../../../../src/logger.js";
 
 const uploaded = vi.hoisted(() => new Map<string, string>());
+const onUpload = vi.hoisted(() => vi.fn<(name: string) => void>());
+const deleteBlob = vi.hoisted(() => vi.fn<(name: string, etag: string | undefined) => void>());
 let requestCount = 0;
 let datasetCreated = false;
 
@@ -33,9 +35,16 @@ vi.mock("@azure/storage-blob", async (importOriginal) => {
         this.url = url;
       }
 
+      async *listBlobsFlat(): AsyncIterable<{ name: string }> {
+        for (const name of uploaded.keys()) {
+          yield { name };
+        }
+      }
+
       getBlockBlobClient(name: string): {
         url: string;
-        uploadStream: (stream: Readable) => Promise<void>;
+        uploadStream: (stream: Readable) => Promise<{ etag: string }>;
+        deleteIfExists: (options: StorageBlob.BlobDeleteOptions) => Promise<void>;
       } {
         return {
           url: `${this.url}/${name}`,
@@ -45,7 +54,10 @@ vi.mock("@azure/storage-blob", async (importOriginal) => {
               chunks.push(Buffer.from(chunk));
             }
             uploaded.set(name, Buffer.concat(chunks).toString("utf8"));
+            onUpload(name);
+            return { etag: `"${name}"` };
           },
+          deleteIfExists: async (options) => deleteBlob(name, options.conditions?.ifMatch),
         };
       }
     },
@@ -203,6 +215,10 @@ describe("dataset uploads do not follow symbolic links", () => {
 
   beforeEach(() => {
     uploaded.clear();
+    onUpload.mockReset();
+    deleteBlob.mockReset().mockImplementation((name) => {
+      uploaded.delete(name);
+    });
     requestCount = 0;
     datasetCreated = false;
     fs.mkdirSync(tempBase, { recursive: true });
@@ -238,6 +254,40 @@ describe("dataset uploads do not follow symbolic links", () => {
     await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
     expect(Object.fromEntries(uploaded)).toEqual({ "top.txt": "top", "nested/inner.txt": "inner" });
   });
+
+  it.each([true, false])(
+    "never registers stale blobs on retry when cleanup is allowed: %s",
+    async (canDelete) => {
+      const target = nodePath.join(uploadDir, "top.txt");
+      onUpload.mockImplementation((name) => {
+        if (name === "top.txt") {
+          fs.writeFileSync(target, "new contents");
+        }
+      });
+      if (!canDelete) {
+        deleteBlob.mockImplementation(() => {
+          throw new Error("Delete is not authorized.");
+        });
+      }
+      const datasets = createClient().datasets;
+      const upload = () => datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
+      await expect(upload()).rejects.toThrow(/top\.txt.*changed during upload/);
+      expect(datasetCreated).toBe(false);
+      expect(deleteBlob).toHaveBeenCalledWith("top.txt", '"top.txt"');
+      expect(deleteBlob).toHaveBeenCalledWith("nested/inner.txt", '"nested/inner.txt"');
+
+      fs.unlinkSync(target);
+      if (canDelete) {
+        await upload();
+        expect(datasetCreated).toBe(true);
+        expect([...uploaded.keys()]).toEqual(["nested/inner.txt"]);
+      } else {
+        await expect(upload()).rejects.toThrow(/unexpected blobs.*new version/);
+        expect(datasetCreated).toBe(false);
+        expect(uploaded.has("top.txt")).toBe(true);
+      }
+    },
+  );
 
   it("rejects an empty folder path before accessing the filesystem", async () => {
     const lstat = vi.spyOn(fs.promises, "lstat").mockRejectedValue(new Error("Unexpected lstat"));
@@ -485,6 +535,15 @@ describe("dataset uploads do not follow symbolic links", () => {
     function rootKeys(): Set<string> {
       return new Set([pathKey(uploadDir), pathKey(fs.realpathSync.native(uploadDir))]);
     }
+
+    it("explains why a single file without a file ID cannot be uploaded", async () => {
+      const target = nodePath.join(uploadDir, "top.txt");
+      zeroLstatIno((path) => path === pathKey(target));
+      await expect(
+        createClient().datasets.uploadFile(datasetName, datasetVersion, target),
+      ).rejects.toThrow(/does not report file IDs/);
+      expect(requestCount).toBe(0);
+    });
 
     it("rejects the folder when its subdirectories do not report file IDs", async () => {
       fs.mkdirSync(nodePath.join(uploadDir, "other"));

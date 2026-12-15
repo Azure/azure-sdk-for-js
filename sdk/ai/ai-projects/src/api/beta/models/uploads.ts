@@ -7,9 +7,8 @@ import type { ModelVersion } from "../../../models/models.js";
 import type { BetaModelsCreateFromSourceOptions } from "./options.js";
 import {
   collectUploadFiles,
-  openUploadEntry,
   resolveUploadRoot,
-  uploadFromHandle,
+  uploadFolderEntries,
 } from "../../localUploadFiles.js";
 import { get, pendingCreateVersion, pendingUpload } from "./operations.js";
 
@@ -45,12 +44,7 @@ export async function createFromSource(
   const containerClient = new BlobServiceClient(
     uploadResponse.blobReference.credential.sasUri,
   ).getContainerClient("");
-  for (const entry of files) {
-    const blockBlobClient = containerClient.getBlockBlobClient(entry.relativePath);
-    // Throws (aborting the whole upload) if the file no longer matches what was enumerated.
-    const handle = await openUploadEntry(root, entry);
-    await uploadFromHandle(handle, (stream) => blockBlobClient.uploadStream(stream), entry);
-  }
+  await uploadFolderEntries(root, files, containerClient);
 
   // Step 3: Trigger async model version creation
   await pendingCreateVersion(context, name, version, {

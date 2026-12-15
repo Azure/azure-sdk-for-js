@@ -11,8 +11,8 @@ import { logger } from "../../logger.js";
 import {
   collectUploadFiles,
   openRegularFile,
-  openUploadEntry,
   resolveUploadRoot,
+  uploadFolderEntries,
   uploadFromHandle,
 } from "../localUploadFiles.js";
 import { createOrUpdate, pendingUpload } from "./operations.js";
@@ -178,16 +178,7 @@ export async function uploadFolder(
     options,
   );
 
-  // Upload each file to blob storage while maintaining relative paths
-  for (const entry of filteredFiles) {
-    const blobName = entry.relativePath;
-    logger.verbose(`[uploadFolderAndCreate] Start uploading file as blob '${blobName}'`);
-    const blobClient = containerClient.getBlockBlobClient(blobName);
-    // Throws (aborting the whole upload) if the file no longer matches what was enumerated.
-    const handle = await openUploadEntry(root, entry);
-    await uploadFromHandle(handle, (stream) => blobClient.uploadStream(stream), entry);
-    logger.verbose(`[uploadFolderAndCreate] Done uploading file as blob '${blobName}'`);
-  }
+  await uploadFolderEntries(root, filteredFiles, containerClient);
 
   // Create dataset version that references this folder
   const datasetVersion = await createOrUpdate(context, name, outputVersion, {

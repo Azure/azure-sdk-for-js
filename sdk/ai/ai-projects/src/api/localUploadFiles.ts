@@ -8,6 +8,7 @@ import fs from "node:fs";
 import type { BigIntStats, Dirent, ReadStream } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
 import nodePath from "node:path";
+import type { BlockBlobClient, ContainerClient } from "@azure/storage-blob";
 import { logger } from "../logger.js";
 
 /**
@@ -90,7 +91,7 @@ function hasFileId(stat: BigIntStats): boolean {
 
 function unverifiableIdentityError(path: string): UploadIntegrityError {
   return new UploadIntegrityError(
-    `Unable to verify the identity of '${path}' because its file system does not report file IDs (for example network drives, WebDAV, or VirtualBox shared folders). Copy the files to a local folder and upload that folder instead.`,
+    `Unable to verify the identity of '${path}' because its file system does not report file IDs (for example network drives, WebDAV, or VirtualBox shared folders). Copy the files to a local file system before uploading.`,
   );
 }
 
@@ -136,15 +137,68 @@ export async function openRegularFile(
   filePath: string,
   expected: BigIntStats,
 ): Promise<FileHandle> {
+  if (!hasFileId(expected)) {
+    throw unverifiableIdentityError(filePath);
+  }
   const handle = await fs.promises.open(filePath, SAFE_OPEN_FLAGS);
   try {
     const actual = await handle.stat({ bigint: true });
+    if (!hasFileId(actual)) {
+      throw unverifiableIdentityError(filePath);
+    }
     if (!actual.isFile() || !isSameFile(expected, actual)) {
       throw new UploadIntegrityError(`File changed while preparing upload: ${filePath}`);
     }
     return handle;
   } catch (error) {
     await handle.close();
+    throw error;
+  }
+}
+
+/** Uploads the manifest and checks that a reused pending container contains no stale blobs. */
+export async function uploadFolderEntries(
+  root: UploadRoot,
+  entries: UploadEntry[],
+  container: ContainerClient,
+): Promise<void> {
+  const uploaded: Array<{ blob: BlockBlobClient; etag: string }> = [];
+  try {
+    for (const entry of entries) {
+      const blob = container.getBlockBlobClient(entry.relativePath);
+      const handle = await openUploadEntry(root, entry);
+      await uploadFromHandle(
+        handle,
+        async (stream) => {
+          const { etag } = await blob.uploadStream(stream);
+          if (etag) {
+            uploaded.push({ blob, etag });
+          }
+        },
+        entry,
+      );
+    }
+
+    const remaining = new Set(entries.map(({ relativePath }) => relativePath));
+    for await (const { name } of container.listBlobsFlat()) {
+      if (!remaining.delete(name)) {
+        throw new UploadIntegrityError(
+          "The pending upload contains unexpected blobs. Retry with a new version.",
+        );
+      }
+    }
+    if (remaining.size > 0) {
+      throw new UploadIntegrityError("The pending upload is missing expected blobs.");
+    }
+  } catch (error) {
+    for (const { blob, etag } of uploaded) {
+      try {
+        await blob.deleteIfExists({ conditions: { ifMatch: etag } });
+      } catch {
+        // The pending SAS may not grant delete permission. A later attempt still checks its manifest.
+        logger.warning("[upload] Unable to clean up a blob from the failed upload.");
+      }
+    }
     throw error;
   }
 }

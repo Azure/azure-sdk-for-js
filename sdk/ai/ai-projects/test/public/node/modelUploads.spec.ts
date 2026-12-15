@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const storage = vi.hoisted(() => ({
   construct: vi.fn<(url: string) => void>(),
   upload: vi.fn<(name: string, data: Buffer) => Promise<void>>(),
+  uploaded: new Set<string>(),
 }));
 
 vi.mock("@azure/storage-blob", () => ({
@@ -22,18 +23,26 @@ vi.mock("@azure/storage-blob", () => ({
     }
 
     getContainerClient(): {
+      listBlobsFlat: () => AsyncIterable<{ name: string }>;
       getBlockBlobClient: (name: string) => {
-        uploadStream: (stream: Readable) => Promise<void>;
+        uploadStream: (stream: Readable) => Promise<{ etag?: string }>;
       };
     } {
       return {
+        async *listBlobsFlat() {
+          for (const name of storage.uploaded) {
+            yield { name };
+          }
+        },
         getBlockBlobClient: (name: string) => ({
           uploadStream: async (stream: Readable) => {
             const chunks: Buffer[] = [];
             for await (const chunk of stream) {
               chunks.push(Buffer.from(chunk));
             }
-            return storage.upload(name, Buffer.concat(chunks));
+            await storage.upload(name, Buffer.concat(chunks));
+            storage.uploaded.add(name);
+            return {};
           },
         }),
       };
@@ -95,6 +104,7 @@ function createClient(): { client: AIProjectClient; requests: PipelineRequest[] 
 
 describe("Node.js model uploads", () => {
   beforeEach(() => {
+    storage.uploaded.clear();
     storage.construct.mockClear();
     storage.upload.mockReset().mockResolvedValue(undefined);
   });
@@ -165,6 +175,7 @@ describe("Node.js model uploads do not follow symbolic links", () => {
   }
 
   beforeEach(() => {
+    storage.uploaded.clear();
     storage.construct.mockClear();
     storage.upload.mockReset().mockResolvedValue(undefined);
     fs.mkdirSync(tempBase, { recursive: true });
