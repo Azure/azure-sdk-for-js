@@ -1163,7 +1163,7 @@ for (const [reviewerId, prefix] of Object.entries(reviewFlows)) {
     assert.doesNotMatch(agent, /uses: actions\/checkout@/);
     assert.doesNotMatch(
       agent,
-      /^\s+(?:contents|pull-requests|issues|actions): write(?:[ \t]+#[^\n]*)?$/m,
+      /^\s+(?:contents|pull-requests|issues|actions|id-token): write(?:[ \t]+#[^\n]*)?$/m,
     );
   });
 
