@@ -72,6 +72,44 @@ const defaultAllowedHeaderNames = [
 
 const defaultAllowedQueryParameters: string[] = ["api-version"];
 
+function isHttpAgentLike(value: unknown): value is UnknownObject {
+  return (
+    isObject(value) &&
+    typeof value.maxSockets === "number" &&
+    typeof value.maxFreeSockets === "number" &&
+    isObject(value.sockets) &&
+    isObject(value.requests)
+  );
+}
+
+function withoutCredentials(url: URL): URL {
+  if (!url.username && !url.password) {
+    return url;
+  }
+  // Rebuild rather than assigning url.username/url.password, which are read-only in React Native
+  return new URL(`${url.protocol}//${url.host}${url.pathname}${url.search}${url.hash}`);
+}
+
+function stripUrlCredentials(value: string): string {
+  try {
+    const url = new URL(value);
+    if (!url.username && !url.password) {
+      return value;
+    }
+    return withoutCredentials(url).toString();
+  } catch {
+    // Not a parseable URL (e.g. a bare host name); it cannot carry credentials in URL form
+    return value;
+  }
+}
+
+function stripUrlCredentialsFromString(value: string): string {
+  if (!value.includes("://")) {
+    return value;
+  }
+  return value.replace(/([a-z][a-z\d+.-]*:\/\/)[^/?#\s]*@/gi, "$1");
+}
+
 /**
  * A utility class to sanitize objects for logging.
  */
@@ -109,7 +147,23 @@ export class Sanitizer {
           };
         }
 
-        if (key === "headers" && isObject(value)) {
+        if (key.toLowerCase() === "password") {
+          // Never log passwords, regardless of where they appear
+          return undefined;
+        } else if (key.toLowerCase() === "tlssettings") {
+          // TLS settings may contain private keys, passphrases, and certificates
+          return undefined;
+        } else if (key.toLowerCase() === "proxysettings" && isObject(value)) {
+          return this.sanitizeProxySettings(value);
+        } else if (key === "agent" && isHttpAgentLike(value)) {
+          // Agents (e.g. proxy agents) may hold proxy credentials or TLS material.
+          // The replacer only sees the property name, so match on the agent's shape
+          // rather than on the key alone to avoid rewriting unrelated "agent" values.
+          return {
+            maxFreeSockets: value.maxFreeSockets,
+            maxSockets: value.maxSockets,
+          };
+        } else if (key === "headers" && isObject(value)) {
           return this.sanitizeHeaders(value);
         } else if (key === "url" && typeof value === "string") {
           return this.sanitizeUrl(value);
@@ -132,7 +186,7 @@ export class Sanitizer {
           seen.add(value);
         }
 
-        return value;
+        return typeof value === "string" ? stripUrlCredentialsFromString(value) : value;
       },
       2,
     );
@@ -148,11 +202,13 @@ export class Sanitizer {
       return value;
     }
 
-    const url = new URL(value);
+    const parsed = new URL(value);
 
-    if (!url.search) {
+    if (!parsed.search && !parsed.username && !parsed.password) {
       return value;
     }
+
+    const url = withoutCredentials(parsed);
 
     for (const [key] of url.searchParams) {
       if (!this.allowedQueryParameters.has(key.toLowerCase())) {
@@ -161,6 +217,16 @@ export class Sanitizer {
     }
 
     return url.toString();
+  }
+
+  private sanitizeProxySettings(value: UnknownObject): UnknownObject {
+    const sanitized: UnknownObject = { ...value };
+    delete sanitized.username;
+    delete sanitized.password;
+    if (typeof sanitized.host === "string") {
+      sanitized.host = stripUrlCredentials(sanitized.host);
+    }
+    return sanitized;
   }
 
   private sanitizeHeaders(obj: UnknownObject): UnknownObject {

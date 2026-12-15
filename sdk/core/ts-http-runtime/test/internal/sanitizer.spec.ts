@@ -58,4 +58,95 @@ describe("Sanitizer", function () {
     const result = sanitizer.sanitize({ query: "not-an-object" });
     assert.strictEqual(result, `{\n  "query": "not-an-object"\n}`);
   });
+
+  it("Strips password properties at any depth, case-insensitively", function () {
+    const sanitizer = new Sanitizer({ additionalAllowedQueryParameters: ["password"] });
+    const result = sanitizer.sanitize({
+      password: "top",
+      nested: { Password: "nested", PASSWORD: "upper", keep: 1 },
+      headers: { password: "header" },
+      query: { password: "query" },
+    });
+    assert.deepEqual(JSON.parse(result), { nested: { keep: 1 }, headers: {}, query: {} });
+  });
+
+  it("Strips tlsSettings entirely", function () {
+    const sanitizer = new Sanitizer();
+    const result = sanitizer.sanitize({
+      url: "https://example.com/",
+      tlsSettings: { key: "PRIVATE", passphrase: "secret", pfx: "PFX", cert: "CERT", ca: "CA" },
+    });
+    assert.deepEqual(JSON.parse(result), { url: "https://example.com/" });
+  });
+
+  it("Strips proxy credentials, including those embedded in host", function () {
+    const sanitizer = new Sanitizer();
+    const result = sanitizer.sanitize({
+      proxySettings: {
+        host: "http://proxyUser:proxyPass@proxy.example.com",
+        port: 8080,
+        username: "user",
+        password: "pass",
+      },
+    });
+    assert.deepEqual(JSON.parse(result), {
+      proxySettings: { host: "http://proxy.example.com/", port: 8080 },
+    });
+  });
+
+  it("Leaves proxy host without credentials unchanged", function () {
+    const sanitizer = new Sanitizer();
+    const result = sanitizer.sanitize({ proxySettings: { host: "localhost", port: 8080 } });
+    assert.deepEqual(JSON.parse(result), { proxySettings: { host: "localhost", port: 8080 } });
+  });
+
+  it("Strips credentials from urls with and without a query string", function () {
+    const sanitizer = new Sanitizer();
+    assert.strictEqual(
+      sanitizer.sanitizeUrl("https://user:pass@example.com/foo"),
+      "https://example.com/foo",
+    );
+    assert.strictEqual(
+      sanitizer.sanitizeUrl("https://user:pass@example.com/foo?api-version=1&secret=2"),
+      "https://example.com/foo?api-version=1&secret=REDACTED",
+    );
+    assert.strictEqual(sanitizer.sanitizeUrl("https://example.com/foo"), "https://example.com/foo");
+  });
+
+  it("Summarizes http agents but leaves unrelated agent properties alone", function () {
+    const sanitizer = new Sanitizer();
+    const agent = {
+      maxSockets: 10,
+      maxFreeSockets: 5,
+      sockets: {},
+      requests: {},
+      proxy: "http://user:pass@proxy.example.com/",
+    };
+    assert.deepEqual(JSON.parse(sanitizer.sanitize({ agent })), {
+      agent: { maxSockets: 10, maxFreeSockets: 5 },
+    });
+    assert.deepEqual(JSON.parse(sanitizer.sanitize({ agent: { name: "my-agent" } })), {
+      agent: { name: "my-agent" },
+    });
+    assert.deepEqual(JSON.parse(sanitizer.sanitize({ agent: "my-agent" })), {
+      agent: "my-agent",
+    });
+  });
+
+  it("Strips URL credentials from string values under arbitrary property names", function () {
+    const sanitizer = new Sanitizer();
+    const result = sanitizer.sanitize({
+      proxy: "http://proxyUser:proxyPass@proxy.example.com:8080",
+      agent: { proxy: "http://agentUser:agentPass@proxy.example.com:8080" },
+      details: "Using proxy https://textUser:textPass@proxy.example.com:8443 for the request.",
+      safeUrl: "https://proxy.example.com:8080",
+    });
+
+    assert.deepEqual(JSON.parse(result), {
+      proxy: "http://proxy.example.com:8080",
+      agent: { proxy: "http://proxy.example.com:8080" },
+      details: "Using proxy https://proxy.example.com:8443 for the request.",
+      safeUrl: "https://proxy.example.com:8080",
+    });
+  });
 });

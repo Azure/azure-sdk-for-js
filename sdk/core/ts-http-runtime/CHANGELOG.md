@@ -9,6 +9,7 @@
 ### Bugs Fixed
 
 - Preserve leading U+FEFF characters when decoding UTF-8 bytes in browser and React Native environments, matching Node.js behavior. [#40915](https://github.com/Azure/azure-sdk-for-js/issues/40915)
+- The logging sanitizer no longer logs credentials: `password` properties, `tlsSettings`, proxy usernames, credentials embedded in URLs and proxy hosts, and HTTP agent internals are now omitted.
 
 ### Other Changes
 
