@@ -507,6 +507,7 @@ export const tracingPolicyName = "tracingPolicy";
 // @public
 export interface TracingPolicyOptions {
     additionalAllowedQueryParameters?: string[];
+    includeUserAgentOriginal?: boolean;
     userAgentPrefix?: string;
 }
 

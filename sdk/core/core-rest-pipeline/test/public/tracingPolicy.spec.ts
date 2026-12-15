@@ -186,10 +186,22 @@ describe("tracingPolicy", function () {
     assert.equal(mockSpan.getAttribute("http.url"), request.url);
     assert.equal(mockSpan.getAttribute("url.full"), request.url);
     assert.equal(mockSpan.getAttribute("http.user_agent"), "test-user-agent");
-    assert.equal(mockSpan.getAttribute("user_agent.original"), "caller-user-agent");
+    assert.notProperty(mockSpan.spanAttributes, "user_agent.original");
     assert.equal(mockSpan.getAttribute("requestId"), request.requestId);
     assert.equal(mockSpan.getAttribute("http.status_code"), 200); // createTestRequest's response will return 200 OK
     assert.equal(mockSpan.getAttribute("http.response.status_code"), 200);
+  });
+
+  it("emits user_agent.original when enabled", async () => {
+    const policy = tracingPolicy({ includeUserAgentOriginal: true });
+    const { request, next } = createTestRequest();
+    request.headers.set("User-Agent", "caller-user-agent");
+
+    await policy.sendRequest(request, next);
+
+    const span = activeInstrumenter.lastSpanCreated;
+    assert.exists(span);
+    assert.equal(span.getAttribute("user_agent.original"), "caller-user-agent");
   });
 
   it.each([undefined, "test-ms-user-agent"])(

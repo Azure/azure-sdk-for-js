@@ -32,6 +32,10 @@ export interface TracingPolicyOptions {
    */
   userAgentPrefix?: string;
   /**
+   * Whether to emit the `user_agent.original` span attribute. Defaults to false.
+   */
+  includeUserAgentOriginal?: boolean;
+  /**
    * Query string names whose values will be logged when logging is enabled. By default no
    * query string values are logged.
    */
@@ -70,7 +74,7 @@ export function tracingPolicy(options: TracingPolicyOptions = {}): PipelinePolic
         "http.user_agent": userAgent,
         requestId: request.requestId,
       };
-      if (requestUserAgent !== undefined) {
+      if (options.includeUserAgentOriginal && requestUserAgent !== undefined) {
         spanAttributes["user_agent.original"] = requestUserAgent;
       }
 
