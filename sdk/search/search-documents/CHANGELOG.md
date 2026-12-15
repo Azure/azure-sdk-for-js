@@ -1,5 +1,11 @@
 # Release History
 
+## 13.2.0-beta.2 (Unreleased)
+
+### Bugs Fixed
+
+- Fixed the `odata` template tag so interpolated `Date` values are formatted as unquoted UTC ISO 8601 date-time literals that Azure AI Search accepts, and made it throw a `RangeError` for invalid dates. [#41125](https://github.com/Azure/azure-sdk-for-js/issues/41125)
+
 ## 13.2.0-beta.1 (2026-11-14)
 
 ### Features Added
