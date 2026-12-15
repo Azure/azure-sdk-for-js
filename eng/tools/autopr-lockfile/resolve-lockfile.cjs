@@ -583,7 +583,10 @@ const SENSITIVE_ENV_VARS = [
   "PUSH_TOKEN",
   "GITHUB_TOKEN",
   "GH_TOKEN",
+  "INPUT_GITHUB-TOKEN",
   "ACTIONS_RUNTIME_TOKEN",
+  "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+  "ACTIONS_ID_TOKEN_REQUEST_URL",
 ];
 
 function buildSanitizedEnv(baseEnv = process.env) {

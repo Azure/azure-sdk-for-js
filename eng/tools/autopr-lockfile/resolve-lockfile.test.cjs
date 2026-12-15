@@ -576,7 +576,10 @@ test("buildSanitizedEnv strips token variables while preserving non-secret env",
     PUSH_TOKEN: "ghs_secret_push_token",
     GITHUB_TOKEN: "ghs_secret_github_token",
     GH_TOKEN: "ghs_secret_gh_token",
+    "INPUT_GITHUB-TOKEN": "ghs_secret_input_github_token",
     ACTIONS_RUNTIME_TOKEN: "eyJ_runtime",
+    ACTIONS_ID_TOKEN_REQUEST_TOKEN: "eyJ_oidc_token",
+    ACTIONS_ID_TOKEN_REQUEST_URL: "https://pipelines.actions.githubusercontent.com/oidc",
   });
 
   assert.equal(sanitized.PATH, "/usr/bin");
@@ -585,7 +588,10 @@ test("buildSanitizedEnv strips token variables while preserving non-secret env",
   assert.equal(sanitized.PUSH_TOKEN, undefined);
   assert.equal(sanitized.GITHUB_TOKEN, undefined);
   assert.equal(sanitized.GH_TOKEN, undefined);
+  assert.equal(sanitized["INPUT_GITHUB-TOKEN"], undefined);
   assert.equal(sanitized.ACTIONS_RUNTIME_TOKEN, undefined);
+  assert.equal(sanitized.ACTIONS_ID_TOKEN_REQUEST_TOKEN, undefined);
+  assert.equal(sanitized.ACTIONS_ID_TOKEN_REQUEST_URL, undefined);
 });
 
 test("buildGitAuthEnv scopes extraheader to server URL, preserves existing GIT_CONFIG entries, and handles empty token", () => {
@@ -653,6 +659,9 @@ test("resolveAutoPrLockfiles isolates push token to git fetch/push and strips se
       PUSH_TOKEN: "ghs_app_push_token",
       GITHUB_TOKEN: "ghs_default_token",
       GH_TOKEN: "ghs_cli_token",
+      "INPUT_GITHUB-TOKEN": "ghs_input_token",
+      ACTIONS_ID_TOKEN_REQUEST_TOKEN: "eyJ_oidc_token",
+      ACTIONS_ID_TOKEN_REQUEST_URL: "https://pipelines.actions.githubusercontent.com/oidc",
     },
     execFileSync,
     readFileSync: () => "lockfileVersion: '9.0'\n",
@@ -669,6 +678,9 @@ test("resolveAutoPrLockfiles isolates push token to git fetch/push and strips se
   assert.equal(pnpmCall.env.PUSH_TOKEN, undefined);
   assert.equal(pnpmCall.env.GITHUB_TOKEN, undefined);
   assert.equal(pnpmCall.env.GH_TOKEN, undefined);
+  assert.equal(pnpmCall.env["INPUT_GITHUB-TOKEN"], undefined);
+  assert.equal(pnpmCall.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, undefined);
+  assert.equal(pnpmCall.env.ACTIONS_ID_TOKEN_REQUEST_URL, undefined);
   assert.equal(pnpmCall.env.GIT_CONFIG_COUNT, undefined);
   assert.equal(pnpmCall.env.GIT_CONFIG_VALUE_0, undefined);
 
