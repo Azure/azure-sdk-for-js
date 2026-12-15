@@ -128,6 +128,7 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { CognitiveServicesManagementClientOptionalParams } from "./api/cognitiveServicesManagementContext.js";
 
+/** Cognitive Services Management Client */
 export class CognitiveServicesManagementClient {
   private _client: CognitiveServicesManagementContext;
   /** The pipeline used by this client to make requests */

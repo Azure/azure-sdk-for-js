@@ -23,7 +23,17 @@ export interface RaiPoliciesOperations {
     accountName: string,
     options?: RaiPoliciesListOptionalParams,
   ) => PagedAsyncIterableIterator<RaiPolicy>;
-  /** Deletes the specified Content Filters associated with the Azure OpenAI account. */
+  /**
+   * Deletes the specified Content Filters associated with the Azure OpenAI account.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   delete: (
     resourceGroupName: string,
     accountName: string,
@@ -44,7 +54,17 @@ export interface RaiPoliciesOperations {
     raiPolicyName: string,
     options?: RaiPoliciesDeleteOptionalParams,
   ) => Promise<void>;
-  /** Update the state of specified Content Filters associated with the Azure OpenAI account. */
+  /**
+   * Update the state of specified Content Filters associated with the Azure OpenAI account.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   createOrUpdate: (
     resourceGroupName: string,
     accountName: string,
