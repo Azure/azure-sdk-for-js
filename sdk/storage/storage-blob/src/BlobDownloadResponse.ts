@@ -11,6 +11,8 @@ import type {
   LeaseDurationType,
   LeaseStateType,
   LeaseStatusType,
+  TierManagedBy,
+  TurboStatus,
 } from "./generatedModels.js";
 import type { BlobDownloadResponseParsed, Metadata, ObjectReplicationPolicy } from "./models.js";
 import type {
@@ -484,7 +486,7 @@ export class BlobDownloadResponse implements BlobDownloadResponseParsed {
 
   /**
    * The access tier of the blob. Values include premium page-blob tiers and block-blob tiers
-   * such as Hot, Cool, Cold, Archive, and Smart. See
+   * such as Hot, Cool, Cold, Archive, Smart, and Turbo. See
    * https://learn.microsoft.com/azure/storage/blobs/storage-blob-storage-tiers.
    *
    * @readonly
@@ -512,6 +514,24 @@ export class BlobDownloadResponse implements BlobDownloadResponseParsed {
    */
   public get accessTierChangedOn(): Date | undefined {
     return this.originalResponse.accessTierChangedOn;
+  }
+
+  /**
+   * Indicates whether migration to Turbo storage is pending. Omitted after migration to SSD storage completes.
+   *
+   * @readonly
+   */
+  public get turboStatus(): TurboStatus | undefined {
+    return this.originalResponse.turboStatus;
+  }
+
+  /**
+   * Indicates whether Turbo was implicitly assigned on ingestion or explicitly selected by the user.
+   *
+   * @readonly
+   */
+  public get tierManagedBy(): TierManagedBy | undefined {
+    return this.originalResponse.tierManagedBy;
   }
 
   /**

@@ -478,10 +478,13 @@ export type {
   SequenceNumberAccessConditions,
   SkuName,
   StaticWebsite,
+  TierManagedBy,
+  TurboStatus,
   ContainerItem,
   ServiceSubmitBatchOptionalParams as ServiceSubmitBatchOptionalParamsModel,
   ContainerEncryptionScope,
 } from "./generated-classic-models.js";
+export { KnownTierManagedBy, KnownTurboStatus } from "./generated-classic-models.js";
 
 // Following definitions are to avoid breaking change.
 

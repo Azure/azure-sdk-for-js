@@ -210,7 +210,7 @@ export class BlobBatch {
    * The operation is allowed on block blobs in a blob storage or general purpose v2 account.
    * Only one kind of operation is allowed per batch request.
    *
-   * A block blob's tier determines Hot/Cool/Archive storage type.
+   * A block blob's tier determines Hot, Cool, Cold, Archive, Smart, or Turbo storage type.
    * This operation does not update the blob's ETag.
    * For detailed information about block blob level tiering
    * see [hot, cool, and archive access tiers](https://learn.microsoft.com/azure/storage/blobs/storage-blob-storage-tiers).
@@ -234,7 +234,7 @@ export class BlobBatch {
    * The operation is allowed on block blobs in a blob storage or general purpose v2 account.
    * Only one kind of operation is allowed per batch request.
    *
-   * A block blob's tier determines Hot/Cool/Archive storage type.
+   * A block blob's tier determines Hot, Cool, Cold, Archive, Smart, or Turbo storage type.
    * This operation does not update the blob's ETag.
    * For detailed information about block blob level tiering
    * see [hot, cool, and archive access tiers](https://learn.microsoft.com/azure/storage/blobs/storage-blob-storage-tiers).

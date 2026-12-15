@@ -904,6 +904,7 @@ export type StorageErrorCode =
   | "CopyAcrossAccountsNotSupported"
   | "CopyIdMismatch"
   | "FeatureVersionMismatch"
+  | "FeatureNotEnabled"
   | "IncrementalCopyBlobMismatch"
   | "IncrementalCopyOfEarlierVersionSnapshotNotAllowed"
   | "IncrementalCopySourceMustBeSnapshot"
@@ -2590,6 +2591,10 @@ export interface BlobProperties {
   accessTierInferred?: boolean;
   /** The archive status of the blob. */
   archiveStatus?: ArchiveStatus;
+  /** Indicates whether migration to Turbo storage is pending. Omitted after migration to SSD storage completes. */
+  turboStatus?: TurboStatus;
+  /** Indicates whether Turbo was implicitly assigned on ingestion or explicitly selected by the user. */
+  tierManagedBy?: TierManagedBy;
   /** The smart access tier of the blob. */
   smartAccessTier?: AccessTier;
   /** The SHA-256 hash of the blob's encryption key, if provided. */
@@ -2653,6 +2658,8 @@ export function blobPropertiesDeserializer(item: any): BlobProperties {
     accessTier: item["accessTier"],
     accessTierInferred: item["accessTierInferred"],
     archiveStatus: item["archiveStatus"],
+    turboStatus: item["turboStatus"],
+    tierManagedBy: item["tierManagedBy"],
     smartAccessTier: item["smartAccessTier"],
     customerProvidedKeySha256: item["customerProvidedKeySha256"],
     encryptionScope: item["encryptionScope"],
@@ -2847,6 +2854,18 @@ export function blobPropertiesXmlDeserializer(xmlString: string): BlobProperties
     {
       propertyName: "archiveStatus",
       xmlOptions: { name: "ArchiveStatus" },
+      type: "primitive",
+      primitiveSubtype: "string",
+    },
+    {
+      propertyName: "turboStatus",
+      xmlOptions: { name: "TurboStatus" },
+      type: "primitive",
+      primitiveSubtype: "string",
+    },
+    {
+      propertyName: "tierManagedBy",
+      xmlOptions: { name: "TierManagedBy" },
       type: "primitive",
       primitiveSubtype: "string",
     },
@@ -3105,6 +3124,18 @@ export function blobPropertiesXmlObjectDeserializer(
       primitiveSubtype: "string",
     },
     {
+      propertyName: "turboStatus",
+      xmlOptions: { name: "TurboStatus" },
+      type: "primitive",
+      primitiveSubtype: "string",
+    },
+    {
+      propertyName: "tierManagedBy",
+      xmlOptions: { name: "TierManagedBy" },
+      type: "primitive",
+      primitiveSubtype: "string",
+    },
+    {
       propertyName: "smartAccessTier",
       xmlOptions: { name: "SmartAccessTier" },
       type: "primitive",
@@ -3204,7 +3235,8 @@ export type AccessTier =
   | "Archive"
   | "Premium"
   | "Cold"
-  | "Smart";
+  | "Smart"
+  | "Turbo";
 
 /** The archive status. */
 export type ArchiveStatus =
@@ -3212,6 +3244,12 @@ export type ArchiveStatus =
   | "rehydrate-pending-to-cool"
   | "rehydrate-pending-to-cold"
   | "rehydrate-pending-to-smart";
+
+/** Indicates whether migration to Turbo storage is pending. */
+export type TurboStatus = "pending";
+
+/** Indicates whether Turbo was implicitly assigned on ingestion or explicitly selected by the user, independently of migration completion. */
+export type TierManagedBy = "system" | "user";
 
 /** The priority of the rehydrate operation. */
 export type RehydratePriority = "High" | "Standard";
@@ -4489,8 +4527,11 @@ export enum KnownVersions {
   V20261206 = "2026-12-06",
   /** The 2027-03-07 version of the Azure.Storage.Blob service. */
   V20270307 = "2027-03-07",
+  /** The 2027-05-07 version of the Azure.Storage.Blob service. */
+  V20270507 = "2027-05-07",
 }
 
+/** The response for the query operation. */
 export type BlockBlobQueryResponse = {
   /**
    * BROWSER ONLY
@@ -4508,6 +4549,7 @@ export type BlockBlobQueryResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the download operation. */
 export type BlobDownloadResponse = {
   /**
    * BROWSER ONLY
@@ -4525,6 +4567,7 @@ export type BlobDownloadResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the listBlobHierarchySegmentApacheArrow operation. */
 export type ContainerListBlobHierarchySegmentApacheArrowResponse = {
   /**
    * BROWSER ONLY
@@ -4542,6 +4585,7 @@ export type ContainerListBlobHierarchySegmentApacheArrowResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the listBlobFlatSegmentApacheArrow operation. */
 export type ContainerListBlobFlatSegmentApacheArrowResponse = {
   /**
    * BROWSER ONLY

@@ -58,7 +58,7 @@ export interface AccessPolicy {
 }
 
 // @public
-export type AccessTier = "P4" | "P6" | "P10" | "P15" | "P20" | "P30" | "P40" | "P50" | "P60" | "P70" | "P80" | "Hot" | "Cool" | "Archive" | "Premium" | "Cold" | "Smart";
+export type AccessTier = "P4" | "P6" | "P10" | "P15" | "P20" | "P30" | "P40" | "P50" | "P60" | "P70" | "P80" | "Hot" | "Cool" | "Archive" | "Premium" | "Cold" | "Smart" | "Turbo";
 
 // @public
 export interface AccessTierModifiedConditions {
@@ -603,6 +603,8 @@ export interface BlobDownloadHeaders {
     structuredBodyType?: string;
     structuredContentLength?: number;
     tagCount?: number;
+    tierManagedBy?: TierManagedBy;
+    turboStatus?: TurboStatus;
     version?: string;
     versionId?: string;
 }
@@ -763,6 +765,8 @@ export interface BlobGetPropertiesHeaders {
     requestId?: string;
     smartAccessTier?: string;
     tagCount?: number;
+    tierManagedBy?: TierManagedBy;
+    turboStatus?: TurboStatus;
     version?: string;
     versionId?: string;
 }
@@ -998,6 +1002,8 @@ export interface BlobProperties {
     smartAccessTier?: AccessTier;
     // (undocumented)
     tagCount?: number;
+    tierManagedBy?: TierManagedBy;
+    turboStatus?: TurboStatus;
 }
 
 // @public
@@ -1649,7 +1655,8 @@ export enum BlockBlobTier {
     Archive = "Archive",
     Cold = "Cold",
     Cool = "Cool",
-    Hot = "Hot"
+    Hot = "Hot",
+    Turbo = "Turbo"
 }
 
 // @public
@@ -2330,6 +2337,17 @@ export { isRestError }
 export enum KnownEncryptionAlgorithmType {
     // (undocumented)
     AES256 = "AES256"
+}
+
+// @public
+export enum KnownTierManagedBy {
+    System = "system",
+    User = "user"
+}
+
+// @public
+export enum KnownTurboStatus {
+    Pending = "pending"
 }
 
 // @public
@@ -3340,6 +3358,12 @@ export interface TagConditions {
 
 // @public
 export type Tags = Record<string, string>;
+
+// @public
+export type TierManagedBy = string;
+
+// @public
+export type TurboStatus = string;
 
 export { UserDelegationKey }
 

@@ -141,6 +141,8 @@ function projectArrowTable(table: Table): ParsedBlobListArrowSegment {
       accessTier: asString(i, "AccessTier") as BlobPropertiesTsp["accessTier"],
       accessTierInferred: asBoolean(i, "AccessTierInferred"),
       archiveStatus: asString(i, "ArchiveStatus") as BlobPropertiesTsp["archiveStatus"],
+      turboStatus: asString(i, "TurboStatus") as BlobPropertiesTsp["turboStatus"],
+      tierManagedBy: asString(i, "TierManagedBy") as BlobPropertiesTsp["tierManagedBy"],
       smartAccessTier: asString(i, "SmartAccessTier") as BlobPropertiesTsp["smartAccessTier"],
       customerProvidedKeySha256: asString(i, "CustomerProvidedKeySha256"),
       encryptionScope: asString(i, "EncryptionScope"),

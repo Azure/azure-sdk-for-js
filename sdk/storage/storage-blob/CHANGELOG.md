@@ -4,6 +4,8 @@
 
 ### Features Added
 
+- Added support for service version 2027-05-07.
+- Added support for the `Turbo` block blob access tier (`BlockBlobTier.Turbo` and `AccessTier`), along with `turboStatus` (`TurboStatus`, `KnownTurboStatus`) and `tierManagedBy` (`TierManagedBy`, `KnownTierManagedBy`) on blob properties, downloads, and flat or hierarchical blob listings (XML and Apache Arrow).
 - When `sessionOptions.mode` is `"enabled"`, downloads that validate content with CRC64 are now signed with a session token too. Before, they always used a bearer token.
 
 ### Breaking Changes

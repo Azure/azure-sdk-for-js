@@ -41,7 +41,7 @@ export function _sealSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -143,7 +143,17 @@ export function _sealDeserializeExceptionHeaders(result: PathUncheckedResponse):
   };
 }
 
-/** Seals the append blob to make it read-only. */
+/**
+ * Seals the append blob to make it read-only.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function seal(
   context: Client,
   options: AppendBlobSealOptionalParams = { requestOptions: {} },
@@ -196,7 +206,7 @@ export function _appendBlockFromUrlSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -415,7 +425,17 @@ export function _appendBlockFromUrlDeserializeExceptionHeaders(result: PathUnche
   };
 }
 
-/** Uploads a new block of data from the specified URL to the end of an append blob. */
+/**
+ * Uploads a new block of data from the specified URL to the end of an append blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function appendBlockFromUrl(
   context: Client,
   sourceUrl: string,
@@ -486,7 +506,7 @@ export function _appendBlockSend(
       ...operationOptionsToRequestParameters(options),
       contentType: "application/octet-stream",
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -672,7 +692,17 @@ export function _appendBlockDeserializeExceptionHeaders(result: PathUncheckedRes
   };
 }
 
-/** Uploads a new block of data to the end of an append blob. */
+/**
+ * Uploads a new block of data to the end of an append blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function appendBlock(
   context: Client,
   body: Uint8Array,
@@ -742,7 +772,7 @@ export function _createSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -909,7 +939,17 @@ export function _createDeserializeExceptionHeaders(result: PathUncheckedResponse
   };
 }
 
-/** Creates a new append blob. */
+/**
+ * Creates a new append blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function create(
   context: Client,
   options: AppendBlobCreateOptionalParams = { requestOptions: {} },

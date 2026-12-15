@@ -2010,11 +2010,11 @@ export class BlobClient extends StorageClient {
    * Sets the tier on a blob. The operation is allowed on a page blob in a premium
    * storage account and on a block blob in a blob storage account (locally redundant
    * storage only). A premium page blob's tier determines the allowed size, IOPS,
-   * and bandwidth of the blob. A block blob's tier determines Hot/Cool/Archive
-   * storage type. This operation does not update the blob's ETag.
+   * and bandwidth of the blob. A block blob's tier determines its Hot, Cool, Cold,
+   * Archive, Smart, or Turbo storage type. This operation does not update the blob's ETag.
    * @see https://learn.microsoft.com/rest/api/storageservices/set-blob-tier
    *
-   * @param tier - The tier to be set on the blob. Valid values are Hot, Cool, or Archive.
+   * @param tier - The tier to be set on the blob. Block blob values include Hot, Cool, Cold, Archive, Smart, and Turbo.
    * @param options - Optional options to the Blob Set Tier operation.
    */
   public async setAccessTier(

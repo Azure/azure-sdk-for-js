@@ -295,6 +295,10 @@ export interface BlobPropertiesInternal {
   accessTier?: AccessTier;
   accessTierInferred?: boolean;
   archiveStatus?: ArchiveStatus;
+  /** Indicates whether migration to Turbo storage is pending. Omitted after migration to SSD storage completes. */
+  turboStatus?: TurboStatus;
+  /** Indicates whether Turbo was implicitly assigned on ingestion or explicitly selected by the user. */
+  tierManagedBy?: TierManagedBy;
   smartAccessTier?: AccessTier;
   customerProvidedKeySha256?: string;
   /** The name of the encryption scope under which the blob is encrypted. */
@@ -1115,12 +1119,16 @@ export interface BlobDownloadHeaders {
   structuredBodyType?: string;
   /** The length of the blob/file content inside the message body when the response body is returned as a structured message. Will always be smaller than Content-Length. */
   structuredContentLength?: number;
-  /** The tier of page blob on a premium storage account or tier of block blob on blob storage LRS accounts. For a list of allowed premium page blob tiers, see https://learn.microsoft.com/azure/virtual-machines/disks-types#premium-ssd. For blob storage LRS accounts, valid values are Hot/Cool/Archive. */
+  /** The access tier of the blob. Values include premium page-blob tiers and block-blob tiers such as Hot, Cool, Cold, Archive, Smart, and Turbo. See https://learn.microsoft.com/azure/storage/blobs/storage-blob-storage-tiers. */
   accessTier?: string;
   /** For page blobs on a premium storage account only. If the access tier is not explicitly set on the blob, the tier is inferred based on its content length and this header will be returned with true value. */
   accessTierInferred?: boolean;
   /** The time the tier was changed on the object. This is only returned if the tier on the block blob was ever set. */
   accessTierChangedOn?: Date;
+  /** Indicates whether migration to Turbo storage is pending. Omitted after migration to SSD storage completes. */
+  turboStatus?: TurboStatus;
+  /** Indicates whether Turbo was implicitly assigned on ingestion or explicitly selected by the user. */
+  tierManagedBy?: TierManagedBy;
   /** The underlying tier of a smart tier blob. Only returned if the blob is in Smart tier. */
   smartAccessTier?: string;
   /** Error Code */
@@ -1205,7 +1213,7 @@ export interface BlobGetPropertiesHeaders {
   encryptionKeySha256?: string;
   /** Returns the name of the encryption scope used to encrypt the blob contents and application metadata.  Note that the absence of this header implies use of the default account encryption scope. */
   encryptionScope?: string;
-  /** The tier of page blob on a premium storage account or tier of block blob on blob storage LRS accounts. For a list of allowed premium page blob tiers, see https://learn.microsoft.com/azure/virtual-machines/disks-types#premium-ssd. For blob storage LRS accounts, valid values are Hot/Cool/Archive. */
+  /** The access tier of the blob. Values include premium page-blob tiers and block-blob tiers such as Hot, Cool, Cold, Archive, Smart, and Turbo. See https://learn.microsoft.com/azure/storage/blobs/storage-blob-storage-tiers. */
   accessTier?: string;
   /** For page blobs on a premium storage account only. If the access tier is not explicitly set on the blob, the tier is inferred based on its content length and this header will be returned with true value. */
   accessTierInferred?: boolean;
@@ -1213,6 +1221,10 @@ export interface BlobGetPropertiesHeaders {
   archiveStatus?: string;
   /** The time the tier was changed on the object. This is only returned if the tier on the block blob was ever set. */
   accessTierChangedOn?: Date;
+  /** Indicates whether migration to Turbo storage is pending. Omitted after migration to SSD storage completes. */
+  turboStatus?: TurboStatus;
+  /** Indicates whether Turbo was implicitly assigned on ingestion or explicitly selected by the user. */
+  tierManagedBy?: TierManagedBy;
   /** The underlying tier of a smart tier blob. Only returned if the blob is in Smart tier. */
   smartAccessTier?: string;
   /** A DateTime value returned by the service that uniquely identifies the blob. The value of this header indicates the blob version, and may be used in subsequent requests to access this version of the blob. */
@@ -2964,7 +2976,32 @@ export type AccessTier =
   | "Archive"
   | "Premium"
   | "Cold"
-  | "Smart";
+  | "Smart"
+  | "Turbo";
+/** Known values of {@link TurboStatus} that the service returns. */
+export enum KnownTurboStatus {
+  /** Migration of the blob to Turbo SSD storage is still in progress. */
+  Pending = "pending",
+}
+/**
+ * Indicates whether migration to Turbo storage is pending; omitted after migration to SSD storage completes.
+ * {@link KnownTurboStatus} can be used interchangeably with TurboStatus;
+ * this enum contains the known values that the service returns.
+ */
+export type TurboStatus = string;
+/** Known values of {@link TierManagedBy} that the service returns. */
+export enum KnownTierManagedBy {
+  /** Turbo tier was implicitly assigned by the service on ingestion. */
+  System = "system",
+  /** Turbo tier was explicitly selected by the user. */
+  User = "user",
+}
+/**
+ * Indicates whether Turbo tier was implicitly assigned on ingestion or explicitly selected by the user.
+ * {@link KnownTierManagedBy} can be used interchangeably with TierManagedBy;
+ * this enum contains the known values that the service returns.
+ */
+export type TierManagedBy = string;
 /** Defines values for ArchiveStatus. */
 export type ArchiveStatus =
   | "rehydrate-pending-to-hot"
