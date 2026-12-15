@@ -149,4 +149,23 @@ describe("Sanitizer", function () {
       safeUrl: "https://proxy.example.com:8080",
     });
   });
+
+  it("Strips credentials from malformed standalone URL strings", function () {
+    const sanitizer = new Sanitizer();
+    const result = sanitizer.sanitize({
+      singleSlash: "https:/user:secret@proxy.example.com",
+      spaceInPassword: "https://user:sec ret@proxy.example.com",
+      tabInPassword: "https://user:sec\tret@proxy.example.com",
+      extraSlashes: "https:////user:secret@proxy.example.com",
+      alreadyRedacted: "https://proxy.example.com:8080",
+    });
+
+    assert.deepEqual(JSON.parse(result), {
+      singleSlash: "https://proxy.example.com/",
+      spaceInPassword: "https://proxy.example.com",
+      tabInPassword: "https://proxy.example.com",
+      extraSlashes: "https:////proxy.example.com",
+      alreadyRedacted: "https://proxy.example.com:8080",
+    });
+  });
 });

@@ -105,9 +105,12 @@ function stripUrlCredentials(value: string): string {
 
 function stripUrlCredentialsFromString(value: string): string {
   if (!value.includes("://")) {
-    return value;
+    return /^[a-z][a-z\d+.-]*:/i.test(value) ? stripUrlCredentials(value) : value;
+  } else {
+    // Match from the URL delimiter so long credential-free strings are scanned linearly.
+    const sanitized = value.replace(/(:\/\/+)[^/?#]*@/gi, "$1");
+    return stripUrlCredentials(sanitized);
   }
-  return value.replace(/([a-z][a-z\d+.-]*:\/\/)[^/?#\s]*@/gi, "$1");
 }
 
 /**
