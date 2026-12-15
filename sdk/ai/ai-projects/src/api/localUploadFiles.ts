@@ -4,6 +4,7 @@
 // Node.js-only helpers for uploading local files without following symbolic links or junctions.
 // Only import this module from Node.js-specific files (never from *-browser.mts or *-react-native.mts).
 
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import type { BigIntStats, Dirent, ReadStream } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
@@ -156,16 +157,18 @@ export async function openRegularFile(
   }
 }
 
-/** Uploads the manifest and checks that a reused pending container contains no stale blobs. */
+/** Uploads the manifest into a separate prefix for this attempt and returns that prefix. */
 export async function uploadFolderEntries(
   root: UploadRoot,
   entries: UploadEntry[],
   container: ContainerClient,
-): Promise<void> {
+): Promise<string> {
+  // Pending containers can be shared by concurrent calls for the same version.
+  const prefix = `upload-${randomUUID()}/`;
   const uploaded: Array<{ blob: BlockBlobClient; etag: string }> = [];
   try {
     for (const entry of entries) {
-      const blob = container.getBlockBlobClient(entry.relativePath);
+      const blob = container.getBlockBlobClient(`${prefix}${entry.relativePath}`);
       const handle = await openUploadEntry(root, entry);
       await uploadFromHandle(
         handle,
@@ -179,28 +182,34 @@ export async function uploadFolderEntries(
       );
     }
 
-    const remaining = new Set(entries.map(({ relativePath }) => relativePath));
-    for await (const { name } of container.listBlobsFlat()) {
+    const remaining = new Set(entries.map(({ relativePath }) => `${prefix}${relativePath}`));
+    for await (const { name } of container.listBlobsFlat({ prefix })) {
       if (!remaining.delete(name)) {
-        throw new UploadIntegrityError(
-          "The pending upload contains unexpected blobs. Retry with a new version.",
-        );
+        throw new UploadIntegrityError("The upload folder contains unexpected blobs.");
       }
     }
     if (remaining.size > 0) {
       throw new UploadIntegrityError("The pending upload is missing expected blobs.");
     }
+    return prefix;
   } catch (error) {
     for (const { blob, etag } of uploaded) {
       try {
         await blob.deleteIfExists({ conditions: { ifMatch: etag } });
       } catch {
-        // The pending SAS may not grant delete permission. A later attempt still checks its manifest.
+        // The pending SAS may not grant delete permission. Later attempts use a different prefix.
         logger.warning("[upload] Unable to clean up a blob from the failed upload.");
       }
     }
     throw error;
   }
+}
+
+/** Builds the URI for a single upload attempt within a pending container. */
+export function getUploadFolderUri(containerUri: string, prefix: string): string {
+  const uri = new URL(containerUri);
+  uri.pathname = `${uri.pathname.replace(/\/$/, "")}/${prefix}`;
+  return uri.toString();
 }
 
 /** Streams the content of an open file handle to `upload`, closing the handle afterwards. */

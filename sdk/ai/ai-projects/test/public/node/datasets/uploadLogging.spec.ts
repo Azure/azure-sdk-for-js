@@ -32,9 +32,11 @@ vi.mock("@azure/storage-blob", async (importOriginal) => {
         storage.construct(url);
       }
 
-      async *listBlobsFlat(): AsyncIterable<{ name: string }> {
+      async *listBlobsFlat({ prefix = "" } = {}): AsyncIterable<{ name: string }> {
         for (const name of storage.uploaded) {
-          yield { name };
+          if (name.startsWith(prefix)) {
+            yield { name };
+          }
         }
       }
 
@@ -93,7 +95,9 @@ const uploadCases = [
     name: "folder",
     type: "uri_folder",
     fileCount: 2,
-    dataUri: unsignedContainerUrl,
+    dataUri: expect.stringMatching(
+      /^https:\/\/storage\.example\.test\/container\/upload-[\da-f-]+\/$/,
+    ),
     run: (client: AIProjectClient) =>
       client.datasets.uploadFolder(datasetName, datasetVersion, fixtureFolder),
   },

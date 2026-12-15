@@ -10,6 +10,7 @@ import type { DatasetVersionUnion, PendingUploadRequest } from "../../models/mod
 import { logger } from "../../logger.js";
 import {
   collectUploadFiles,
+  getUploadFolderUri,
   openRegularFile,
   resolveUploadRoot,
   uploadFolderEntries,
@@ -178,14 +179,14 @@ export async function uploadFolder(
     options,
   );
 
-  await uploadFolderEntries(root, filteredFiles, containerClient);
+  const prefix = await uploadFolderEntries(root, filteredFiles, containerClient);
 
   // Create dataset version that references this folder
   const datasetVersion = await createOrUpdate(context, name, outputVersion, {
     name: name,
     version: outputVersion,
     type: "uri_folder",
-    dataUri: getUnsignedUrl(containerClient.url),
+    dataUri: getUploadFolderUri(getUnsignedUrl(containerClient.url), prefix),
   });
 
   return datasetVersion;

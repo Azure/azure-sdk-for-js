@@ -18,10 +18,12 @@ import {
 import { logger } from "../../../../src/logger.js";
 
 const uploaded = vi.hoisted(() => new Map<string, string>());
-const onUpload = vi.hoisted(() => vi.fn<(name: string) => void>());
+const onUpload = vi.hoisted(() => vi.fn<(name: string, contents: string) => void>());
 const deleteBlob = vi.hoisted(() => vi.fn<(name: string, etag: string | undefined) => void>());
+const afterListing = vi.hoisted(() => vi.fn<() => Promise<void>>());
 let requestCount = 0;
 let datasetCreated = false;
+let registeredUri: string | undefined;
 
 vi.mock("@azure/storage-blob", async (importOriginal) => {
   const original = await importOriginal<typeof StorageBlob>();
@@ -35,10 +37,13 @@ vi.mock("@azure/storage-blob", async (importOriginal) => {
         this.url = url;
       }
 
-      async *listBlobsFlat(): AsyncIterable<{ name: string }> {
+      async *listBlobsFlat({ prefix = "" } = {}): AsyncIterable<{ name: string }> {
         for (const name of uploaded.keys()) {
-          yield { name };
+          if (name.startsWith(prefix)) {
+            yield { name };
+          }
         }
+        await afterListing();
       }
 
       getBlockBlobClient(name: string): {
@@ -53,8 +58,9 @@ vi.mock("@azure/storage-blob", async (importOriginal) => {
             for await (const chunk of stream) {
               chunks.push(Buffer.from(chunk));
             }
-            uploaded.set(name, Buffer.concat(chunks).toString("utf8"));
-            onUpload(name);
+            const contents = Buffer.concat(chunks).toString("utf8");
+            uploaded.set(name, contents);
+            onUpload(name, contents);
             return { etag: `"${name}"` };
           },
           deleteIfExists: async (options) => deleteBlob(name, options.conditions?.ifMatch),
@@ -76,6 +82,7 @@ function createClient(): AIProjectClient {
       requestCount++;
       if (request.method !== "POST") {
         datasetCreated = true;
+        registeredUri = JSON.parse(String(request.body)).dataUri;
       }
       const body =
         request.method === "POST"
@@ -101,6 +108,18 @@ function createClient(): AIProjectClient {
     "https://example.test/api/projects/test-project",
     { getToken: async () => ({ token: "offline-token", expiresOnTimestamp: Infinity }) },
     { httpClient, retryOptions: { maxRetries: 0 } },
+  );
+}
+
+function registeredFiles(): Record<string, string> {
+  if (!registeredUri?.startsWith(`${containerUrl}/`)) {
+    throw new Error("Expected a registered upload folder");
+  }
+  const prefix = registeredUri.slice(containerUrl.length + 1);
+  return Object.fromEntries(
+    [...uploaded].flatMap(([name, contents]) =>
+      name.startsWith(prefix) ? [[name.slice(prefix.length), contents]] : [],
+    ),
   );
 }
 
@@ -216,11 +235,13 @@ describe("dataset uploads do not follow symbolic links", () => {
   beforeEach(() => {
     uploaded.clear();
     onUpload.mockReset();
+    afterListing.mockReset();
     deleteBlob.mockReset().mockImplementation((name) => {
       uploaded.delete(name);
     });
     requestCount = 0;
     datasetCreated = false;
+    registeredUri = undefined;
     fs.mkdirSync(tempBase, { recursive: true });
     root = fs.mkdtempSync(nodePath.join(tempBase, "dataset-symlinks-"));
     uploadDir = nodePath.join(root, "upload");
@@ -252,42 +273,69 @@ describe("dataset uploads do not follow symbolic links", () => {
 
   it("uploads regular and nested files", async () => {
     await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-    expect(Object.fromEntries(uploaded)).toEqual({ "top.txt": "top", "nested/inner.txt": "inner" });
+    expect(registeredFiles()).toEqual({ "top.txt": "top", "nested/inner.txt": "inner" });
   });
 
-  it.each([true, false])(
-    "never registers stale blobs on retry when cleanup is allowed: %s",
-    async (canDelete) => {
-      const target = nodePath.join(uploadDir, "top.txt");
-      onUpload.mockImplementation((name) => {
-        if (name === "top.txt") {
-          fs.writeFileSync(target, "new contents");
-        }
+  it.each([true, false])("isolates retries (cleanup allowed: %s)", async (canDelete) => {
+    let failedBlob: string | undefined;
+    onUpload.mockImplementation((name) => {
+      if (uploaded.size === 2 && !failedBlob) {
+        failedBlob = name;
+        fs.writeFileSync(nodePath.join(uploadDir, name.slice(name.indexOf("/") + 1)), "changed");
+      }
+    });
+    if (!canDelete) {
+      deleteBlob.mockImplementation(() => {
+        throw new Error("Delete is not authorized.");
       });
-      if (!canDelete) {
-        deleteBlob.mockImplementation(() => {
-          throw new Error("Delete is not authorized.");
-        });
-      }
-      const datasets = createClient().datasets;
-      const upload = () => datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-      await expect(upload()).rejects.toThrow(/top\.txt.*changed during upload/);
-      expect(datasetCreated).toBe(false);
-      expect(deleteBlob).toHaveBeenCalledWith("top.txt", '"top.txt"');
-      expect(deleteBlob).toHaveBeenCalledWith("nested/inner.txt", '"nested/inner.txt"');
+    }
+    const datasets = createClient().datasets;
+    const upload = () => datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
+    await expect(upload()).rejects.toThrow(/changed during upload/);
+    expect(datasetCreated).toBe(false);
+    expect(deleteBlob).toHaveBeenCalledTimes(2);
+    if (!failedBlob) {
+      throw new Error("Expected a mutation on the second upload");
+    }
+    expect(deleteBlob).toHaveBeenCalledWith(failedBlob, `"${failedBlob}"`);
+    expect(uploaded.has(failedBlob)).toBe(!canDelete);
+    const relativePath = failedBlob.slice(failedBlob.indexOf("/") + 1);
+    fs.unlinkSync(nodePath.join(uploadDir, relativePath));
 
-      fs.unlinkSync(target);
-      if (canDelete) {
-        await upload();
-        expect(datasetCreated).toBe(true);
-        expect([...uploaded.keys()]).toEqual(["nested/inner.txt"]);
-      } else {
-        await expect(upload()).rejects.toThrow(/unexpected blobs.*new version/);
-        expect(datasetCreated).toBe(false);
-        expect(uploaded.has("top.txt")).toBe(true);
+    await upload();
+    const expected: Record<string, string> = { "top.txt": "top", "nested/inner.txt": "inner" };
+    delete expected[relativePath];
+    expect(registeredFiles()).toEqual(expected);
+    expect(uploaded.has(failedBlob)).toBe(!canDelete);
+  });
+
+  it("isolates a concurrent upload that fails after the first attempt lists its blobs", async () => {
+    const other = nodePath.join(root, "other");
+    fs.mkdirSync(nodePath.join(other, "nested"), { recursive: true });
+    fs.writeFileSync(nodePath.join(other, "nested", "inner.txt"), "other inner");
+    const target = nodePath.join(other, "top.txt");
+    fs.writeFileSync(target, "other top");
+    onUpload.mockImplementation((_name, contents) => {
+      if (contents === "other top") {
+        fs.writeFileSync(target, "changed during upload");
       }
-    },
-  );
+    });
+    const datasets = createClient().datasets;
+    afterListing.mockImplementationOnce(async () => {
+      await expect(datasets.uploadFolder(datasetName, datasetVersion, other)).rejects.toThrow(
+        /top\.txt.*changed during upload/,
+      );
+      expect(datasetCreated).toBe(false);
+    });
+
+    await datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
+    expect(registeredFiles()).toEqual({ "top.txt": "top", "nested/inner.txt": "inner" });
+    const registeredPrefix = registeredUri?.slice(containerUrl.length + 1);
+    expect(deleteBlob).toHaveBeenCalled();
+    for (const [name] of deleteBlob.mock.calls) {
+      expect(name.startsWith(registeredPrefix ?? "")).toBe(false);
+    }
+  });
 
   it("rejects an empty folder path before accessing the filesystem", async () => {
     const lstat = vi.spyOn(fs.promises, "lstat").mockRejectedValue(new Error("Unexpected lstat"));
@@ -308,7 +356,7 @@ describe("dataset uploads do not follow symbolic links", () => {
       expect(requestCount).toBe(0);
 
       await datasets.uploadFolder(datasetName, datasetVersion, `${uploadDir}/nested/..`);
-      expect(Object.fromEntries(uploaded)).toEqual({
+      expect(registeredFiles()).toEqual({
         "top.txt": "top",
         "nested/inner.txt": "inner",
       });
@@ -320,7 +368,7 @@ describe("dataset uploads do not follow symbolic links", () => {
       ctx.skip();
     }
     await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-    expect([...uploaded.keys()].sort()).toEqual(["nested/inner.txt", "top.txt"]);
+    expect(registeredFiles()).toEqual({ "top.txt": "top", "nested/inner.txt": "inner" });
     expect([...uploaded.values()]).not.toContain(externalContent);
   });
 
@@ -329,7 +377,7 @@ describe("dataset uploads do not follow symbolic links", () => {
       ctx.skip();
     }
     await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-    expect([...uploaded.keys()].sort()).toEqual(["nested/inner.txt", "top.txt"]);
+    expect(registeredFiles()).toEqual({ "top.txt": "top", "nested/inner.txt": "inner" });
     expect([...uploaded.values()]).not.toContain(externalContent);
   });
 
@@ -364,7 +412,7 @@ describe("dataset uploads do not follow symbolic links", () => {
         Object.assign(new Error("operation not permitted"), { code: "EPERM" }),
       );
       await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-      expect(Object.fromEntries(uploaded)).toEqual({
+      expect(registeredFiles()).toEqual({
         "top.txt": "top",
         "nested/inner.txt": "inner",
       });
@@ -403,7 +451,7 @@ describe("dataset uploads do not follow symbolic links", () => {
       expect(datasetCreated).toBe(false);
     } else {
       await upload;
-      expect(Object.fromEntries(uploaded)).toEqual({
+      expect(registeredFiles()).toEqual({
         "top.txt": "top",
         "nested/inner.txt": "inner",
       });
@@ -420,7 +468,7 @@ describe("dataset uploads do not follow symbolic links", () => {
         Object.assign(new Error("illegal operation on a directory"), { code: "EISDIR" }),
       );
       await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-      expect([...uploaded.keys()].sort()).toEqual(["nested/inner.txt", "top.txt"]);
+      expect(registeredFiles()).toEqual({ "top.txt": "top", "nested/inner.txt": "inner" });
       expect([...uploaded.values()]).not.toContain(externalContent);
     },
   );
@@ -444,7 +492,7 @@ describe("dataset uploads do not follow symbolic links", () => {
     const upload = createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
     if (process.platform === "win32") {
       await upload;
-      expect(Object.fromEntries(uploaded)).toEqual({
+      expect(registeredFiles()).toEqual({
         "top.txt": "top",
         "nested/inner.txt": "inner",
       });
@@ -659,7 +707,7 @@ describe("dataset uploads do not follow symbolic links", () => {
           ctx.skip();
         }
         await createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir);
-        expect([...uploaded.keys()].sort()).toEqual(["nested/inner.txt", "top.txt"]);
+        expect(registeredFiles()).toEqual({ "top.txt": "top", "nested/inner.txt": "inner" });
         expect([...uploaded.values()]).not.toContain(externalContent);
       });
 

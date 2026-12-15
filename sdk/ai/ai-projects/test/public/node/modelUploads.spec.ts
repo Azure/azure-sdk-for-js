@@ -23,15 +23,17 @@ vi.mock("@azure/storage-blob", () => ({
     }
 
     getContainerClient(): {
-      listBlobsFlat: () => AsyncIterable<{ name: string }>;
+      listBlobsFlat: (options: { prefix?: string }) => AsyncIterable<{ name: string }>;
       getBlockBlobClient: (name: string) => {
         uploadStream: (stream: Readable) => Promise<{ etag?: string }>;
       };
     } {
       return {
-        async *listBlobsFlat() {
+        async *listBlobsFlat({ prefix = "" }) {
           for (const name of storage.uploaded) {
-            yield { name };
+            if (name.startsWith(prefix)) {
+              yield { name };
+            }
           }
         },
         getBlockBlobClient: (name: string) => ({
@@ -40,7 +42,7 @@ vi.mock("@azure/storage-blob", () => ({
             for await (const chunk of stream) {
               chunks.push(Buffer.from(chunk));
             }
-            await storage.upload(name, Buffer.concat(chunks));
+            await storage.upload(name.slice(name.indexOf("/") + 1), Buffer.concat(chunks));
             storage.uploaded.add(name);
             return {};
           },
@@ -124,11 +126,18 @@ describe("Node.js model uploads", () => {
       expect(storage.upload).toHaveBeenCalledWith(name, readFileSync(new URL(name, fixtureFolder)));
     }
     expect(requests.map((request) => request.method)).toEqual(["POST", "POST", "GET", "GET"]);
-    expect(JSON.parse(String(requests[1].body))).toMatchObject({
-      blobUri,
+    const body = JSON.parse(String(requests[1].body));
+    expect(body).toMatchObject({
+      blobUri: expect.stringMatching(
+        /^https:\/\/storage\.example\.test\/model\/upload-[\da-f-]+\/$/,
+      ),
       weightType: "FullWeight",
       description: "Offline model",
     });
+    const prefix = body.blobUri.slice(blobUri.length + 1);
+    expect([...storage.uploaded].sort()).toEqual(
+      ["sample_file1.txt", "sample_file2.txt"].map((name) => `${prefix}${name}`),
+    );
   });
 
   it("propagates upload failures without registering a model version", async () => {

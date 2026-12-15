@@ -7,6 +7,7 @@ import type { ModelVersion } from "../../../models/models.js";
 import type { BetaModelsCreateFromSourceOptions } from "./options.js";
 import {
   collectUploadFiles,
+  getUploadFolderUri,
   resolveUploadRoot,
   uploadFolderEntries,
 } from "../../localUploadFiles.js";
@@ -44,11 +45,11 @@ export async function createFromSource(
   const containerClient = new BlobServiceClient(
     uploadResponse.blobReference.credential.sasUri,
   ).getContainerClient("");
-  await uploadFolderEntries(root, files, containerClient);
+  const prefix = await uploadFolderEntries(root, files, containerClient);
 
   // Step 3: Trigger async model version creation
   await pendingCreateVersion(context, name, version, {
-    blobUri: uploadResponse.blobReference.blobUri,
+    blobUri: getUploadFolderUri(uploadResponse.blobReference.blobUri, prefix),
     weightType: options.weightType,
     baseModel: options.baseModel,
     description: options.description,
