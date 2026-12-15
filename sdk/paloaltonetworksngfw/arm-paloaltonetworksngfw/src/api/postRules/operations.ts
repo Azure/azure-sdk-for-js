@@ -44,7 +44,7 @@ export function _resetCountersSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
       firewallName: options?.firewallName,
     },
     {
@@ -72,6 +72,7 @@ export async function _resetCountersDeserialize(
 
   return ruleCounterResetDeserializer(result.body);
 }
+
 /** Reset counters */
 export async function resetCounters(
   context: Client,
@@ -94,7 +95,7 @@ export function _refreshCountersSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
       firewallName: options?.firewallName,
     },
     {
@@ -117,6 +118,7 @@ export async function _refreshCountersDeserialize(result: PathUncheckedResponse)
 
   return;
 }
+
 /** Refresh counters */
 export async function refreshCounters(
   context: Client,
@@ -139,7 +141,7 @@ export function _getCountersSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
       firewallName: options?.firewallName,
     },
     {
@@ -165,6 +167,7 @@ export async function _getCountersDeserialize(result: PathUncheckedResponse): Pr
 
   return ruleCounterDeserializer(result.body);
 }
+
 /** Get counters */
 export async function getCounters(
   context: Client,
@@ -185,7 +188,7 @@ export function _listSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}/postRules{?api%2Dversion}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -212,6 +215,7 @@ export async function _listDeserialize(
 
   return _postRulesResourceListResultDeserializer(result.body);
 }
+
 /** List PostRulesResource resources by Tenant */
 export function list(
   context: Client,
@@ -226,7 +230,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-07-29-preview",
+      apiVersion: context.apiVersion ?? "2026-11-27-preview",
     },
   );
 }
@@ -242,7 +246,7 @@ export function _$deleteSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -264,6 +268,7 @@ export async function _$deleteDeserialize(result: PathUncheckedResponse): Promis
 
   return;
 }
+
 /** Delete a PostRulesResource */
 export function $delete(
   context: Client,
@@ -276,7 +281,7 @@ export function $delete(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _$deleteSend(context, globalRulestackName, priority, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-07-29-preview",
+    apiVersion: context.apiVersion ?? "2026-11-27-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -292,7 +297,7 @@ export function _createOrUpdateSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -321,6 +326,7 @@ export async function _createOrUpdateDeserialize(
 
   return postRulesResourceDeserializer(result.body);
 }
+
 /** Create a PostRulesResource */
 export function createOrUpdate(
   context: Client,
@@ -335,7 +341,7 @@ export function createOrUpdate(
     getInitialResponse: () =>
       _createOrUpdateSend(context, globalRulestackName, priority, resource, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-07-29-preview",
+    apiVersion: context.apiVersion ?? "2026-11-27-preview",
   }) as PollerLike<OperationState<PostRulesResource>, PostRulesResource>;
 }
 
@@ -350,7 +356,7 @@ export function _getSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -375,6 +381,7 @@ export async function _getDeserialize(result: PathUncheckedResponse): Promise<Po
 
   return postRulesResourceDeserializer(result.body);
 }
+
 /** Get a PostRulesResource */
 export async function get(
   context: Client,

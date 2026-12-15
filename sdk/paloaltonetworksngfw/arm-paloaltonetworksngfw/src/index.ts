@@ -40,6 +40,16 @@ export type {
   StorageAccount,
   EventHub,
   MonitorLogV2,
+  AiGatewayLogSettingsResource,
+  AiGatewayLogSettingsProperties,
+  AiGatewayLogTargetType,
+  AiGatewayLogStorageAccount,
+  ScmLinkCodeRequest,
+  StrataCloudManagerInstance,
+  OfferPlanGroup,
+  OfferPlanGroupProperties,
+  MarketplacePlanInfo,
+  FirewallMode,
   GlobalRulestackResource,
   RulestackProperties,
   ScopeType,
@@ -93,8 +103,10 @@ export type {
   VwanConfiguration,
   NetworkType,
   EgressNat,
+  TcpReset,
   PanoramaConfig,
   StrataCloudManagerConfig,
+  AiGatewayConfig,
   RulestackDetails,
   DNSSettings,
   DNSProxy,
@@ -102,6 +114,7 @@ export type {
   FrontendSetting,
   ProtocolType,
   EndpointConfiguration,
+  LoadDistribution,
   PlanData,
   UsageType,
   BillingCycle,
@@ -110,6 +123,7 @@ export type {
   TrackedResource,
   FirewallResourceUpdate,
   FirewallResourceUpdateProperties,
+  AiGatewayConfigUpdate,
   GlobalRulestackInfo,
   LogSettings,
   LogDestination,
@@ -150,6 +164,8 @@ export {
   KnownCreatedByType,
   KnownLogType,
   KnownLogOption,
+  KnownAiGatewayLogTargetType,
+  KnownFirewallMode,
   KnownScopeType,
   KnownDefaultMode,
   KnownProvisioningState,
@@ -160,9 +176,11 @@ export {
   KnownDecryptionRuleTypeEnum,
   KnownNetworkType,
   KnownEgressNat,
+  KnownTcpReset,
   KnownDNSProxy,
   KnownEnabledDNSType,
   KnownProtocolType,
+  KnownLoadDistribution,
   KnownUsageType,
   KnownBillingCycle,
   KnownMarketplaceSubscriptionStatus,
@@ -176,6 +194,12 @@ export {
   KnownVersions,
 } from "./models/index.js";
 export type { PaloAltoNetworksCloudngfwOptionalParams } from "./api/index.js";
+export type {
+  AiGatewayLogSettingsResourcesListByFirewallOptionalParams,
+  AiGatewayLogSettingsResourcesDeleteOptionalParams,
+  AiGatewayLogSettingsResourcesCreateOrUpdateOptionalParams,
+  AiGatewayLogSettingsResourcesGetOptionalParams,
+} from "./api/aiGatewayLogSettingsResources/index.js";
 export type {
   CertificateObjectGlobalRulestackListOptionalParams,
   CertificateObjectGlobalRulestackDeleteOptionalParams,
@@ -272,6 +296,10 @@ export type {
   LogIngestionSettingsResourcesGetOptionalParams,
 } from "./api/logIngestionSettingsResources/index.js";
 export type {
+  MarketplaceOffersListBySubscriptionOptionalParams,
+  MarketplaceOffersGetOptionalParams,
+} from "./api/marketplaceOffers/index.js";
+export type {
   MetricsObjectFirewallListByFirewallsOptionalParams,
   MetricsObjectFirewallDeleteOptionalParams,
   MetricsObjectFirewallCreateOrUpdateOptionalParams,
@@ -284,6 +312,7 @@ export type {
   PaloAltoNetworksCloudngfwOperationsListCloudManagerTenantsOptionalParams,
   PaloAltoNetworksCloudngfwOperationsCreateProductSerialNumberOptionalParams,
 } from "./api/paloAltoNetworksCloudngfwOperations/index.js";
+export type { PaloAltoNetworksCloudngfwOperationsOperationGroupResolveStrataCloudManagerOptionalParams } from "./api/paloAltoNetworksCloudngfwOperationsOperationGroup/index.js";
 export type {
   PostRulesResetCountersOptionalParams,
   PostRulesRefreshCountersOptionalParams,
@@ -315,6 +344,7 @@ export type {
   PreRulesGetOptionalParams,
 } from "./api/preRules/index.js";
 export type {
+  AiGatewayLogSettingsResourcesOperations,
   CertificateObjectGlobalRulestackOperations,
   CertificateObjectLocalRulestackOperations,
   CustomCaptureConfigurationsFirewallResourcesOperations,
@@ -326,9 +356,11 @@ export type {
   LocalRulesOperations,
   LocalRulestacksOperations,
   LogIngestionSettingsResourcesOperations,
+  MarketplaceOffersOperations,
   MetricsObjectFirewallOperations,
   OperationsOperations,
   PaloAltoNetworksCloudngfwOperationsOperations,
+  PaloAltoNetworksCloudngfwOperationsOperationGroupOperations,
   PostRulesOperations,
   PrefixListGlobalRulestackOperations,
   PrefixListLocalRulestackOperations,

@@ -8,7 +8,97 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create a FirewallResource
  *
  * @summary create a FirewallResource
- * x-ms-original-file: 2026-07-29-preview/Firewalls_CreateOrUpdate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_AiGateway.json
+ */
+async function firewallsCreateOrUpdateAiGateway() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000001";
+  const client = new PaloAltoNetworksCloudngfw(credential, subscriptionId);
+  const result = await client.firewalls.createOrUpdate("example-rg", "firewall1", {
+    location: "eastus",
+    identity: {
+      type: "UserAssigned",
+      userAssignedIdentities: {
+        "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/firewall-identity":
+          {},
+      },
+    },
+    dnsSettings: {},
+    networkProfile: {
+      networkType: "VNET",
+      enableEgressNat: "ENABLED",
+      publicIps: [
+        {
+          resourceId:
+            "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/firewall-ip",
+        },
+      ],
+    },
+    marketplaceDetails: { offerId: "example-offer", publisherId: "example-publisher" },
+    planData: { billingCycle: "MONTHLY", planId: "example-airsm-plan" },
+    aigwConfig: {
+      name: "gateway1",
+      fqdnPrefix: "gateway1",
+      publicIp: {
+        resourceId:
+          "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/gateway-ip",
+      },
+    },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to create a FirewallResource
+ *
+ * @summary create a FirewallResource
+ * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_AiGateway_Update.json
+ */
+async function firewallsCreateOrUpdateAiGatewayUpdate() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000001";
+  const client = new PaloAltoNetworksCloudngfw(credential, subscriptionId);
+  const result = await client.firewalls.createOrUpdate("example-rg", "firewall1", {
+    location: "eastus",
+    tags: { environment: "production" },
+    identity: {
+      type: "UserAssigned",
+      userAssignedIdentities: {
+        "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/firewall-identity":
+          {},
+      },
+    },
+    dnsSettings: {},
+    networkProfile: {
+      networkType: "VNET",
+      enableEgressNat: "ENABLED",
+      publicIps: [
+        {
+          resourceId:
+            "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/firewall-ip",
+        },
+      ],
+    },
+    marketplaceDetails: { offerId: "example-offer", publisherId: "example-publisher" },
+    planData: { billingCycle: "MONTHLY", planId: "example-airsm-plan" },
+    aigwConfig: {
+      name: "gateway1",
+      fqdnPrefix: "gateway1",
+      publicIp: {
+        resourceId:
+          "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/gateway-ip",
+      },
+      port: 8788,
+    },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to create a FirewallResource
+ *
+ * @summary create a FirewallResource
+ * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_MaximumSet_Gen.json
  */
 async function firewallsCreateOrUpdateMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -53,6 +143,9 @@ async function firewallsCreateOrUpdateMaximumSetGen() {
           port: "80",
         },
         protocol: "TCP",
+        idleTimeoutInMinutes: 15,
+        tcpReset: "Disabled",
+        loadDistribution: "SourceIP",
       },
     ],
     isPanoramaManaged: "TRUE",
@@ -125,10 +218,13 @@ async function firewallsCreateOrUpdateMaximumSetGen() {
             "/subscriptions/2bf4a339-294d-4c25-b0b2-ef649e9f5c27/resourceGroups/os-liftr-integration/providers/Microsoft.Network/virtualNetworks/os-liftr-integration-vnet/subnets/os-liftr-integration-untrust-subnet",
         },
       },
+      outboundIdleTimeoutInMinutes: 20,
+      outboundTcpReset: "Enabled",
     },
     panEtag: "2bf4a339-294d-4c25-b0b2-ef649e9f5c12",
     panoramaConfig: { configString: "bas64EncodedString" },
     planData: { billingCycle: "MONTHLY", planId: "liftrpantestplan", usageType: "PAYG" },
+    sessionDrainTimeoutInMinutes: 30,
     tags: { tagName: "value" },
   });
   console.log(result);
@@ -138,7 +234,7 @@ async function firewallsCreateOrUpdateMaximumSetGen() {
  * This sample demonstrates how to create a FirewallResource
  *
  * @summary create a FirewallResource
- * x-ms-original-file: 2026-07-29-preview/Firewalls_CreateOrUpdate_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_MinimumSet_Gen.json
  */
 async function firewallsCreateOrUpdateMinimumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -165,6 +261,8 @@ async function firewallsCreateOrUpdateMinimumSetGen() {
 }
 
 async function main() {
+  await firewallsCreateOrUpdateAiGateway();
+  await firewallsCreateOrUpdateAiGatewayUpdate();
   await firewallsCreateOrUpdateMaximumSetGen();
   await firewallsCreateOrUpdateMinimumSetGen();
 }

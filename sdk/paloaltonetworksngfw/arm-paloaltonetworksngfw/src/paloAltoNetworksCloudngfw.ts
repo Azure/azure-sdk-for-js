@@ -6,6 +6,8 @@ import type {
   PaloAltoNetworksCloudngfwOptionalParams,
 } from "./api/index.js";
 import { createPaloAltoNetworksCloudngfw } from "./api/index.js";
+import type { AiGatewayLogSettingsResourcesOperations } from "./classic/aiGatewayLogSettingsResources/index.js";
+import { _getAiGatewayLogSettingsResourcesOperations } from "./classic/aiGatewayLogSettingsResources/index.js";
 import type { CertificateObjectGlobalRulestackOperations } from "./classic/certificateObjectGlobalRulestack/index.js";
 import { _getCertificateObjectGlobalRulestackOperations } from "./classic/certificateObjectGlobalRulestack/index.js";
 import type { CertificateObjectLocalRulestackOperations } from "./classic/certificateObjectLocalRulestack/index.js";
@@ -28,12 +30,16 @@ import type { LocalRulestacksOperations } from "./classic/localRulestacks/index.
 import { _getLocalRulestacksOperations } from "./classic/localRulestacks/index.js";
 import type { LogIngestionSettingsResourcesOperations } from "./classic/logIngestionSettingsResources/index.js";
 import { _getLogIngestionSettingsResourcesOperations } from "./classic/logIngestionSettingsResources/index.js";
+import type { MarketplaceOffersOperations } from "./classic/marketplaceOffers/index.js";
+import { _getMarketplaceOffersOperations } from "./classic/marketplaceOffers/index.js";
 import type { MetricsObjectFirewallOperations } from "./classic/metricsObjectFirewall/index.js";
 import { _getMetricsObjectFirewallOperations } from "./classic/metricsObjectFirewall/index.js";
 import type { OperationsOperations } from "./classic/operations/index.js";
 import { _getOperationsOperations } from "./classic/operations/index.js";
 import type { PaloAltoNetworksCloudngfwOperationsOperations } from "./classic/paloAltoNetworksCloudngfwOperations/index.js";
 import { _getPaloAltoNetworksCloudngfwOperationsOperations } from "./classic/paloAltoNetworksCloudngfwOperations/index.js";
+import type { PaloAltoNetworksCloudngfwOperationsOperationGroupOperations } from "./classic/paloAltoNetworksCloudngfwOperationsOperationGroup/index.js";
+import { _getPaloAltoNetworksCloudngfwOperationsOperationGroupOperations } from "./classic/paloAltoNetworksCloudngfwOperationsOperationGroup/index.js";
 import type { PostRulesOperations } from "./classic/postRules/index.js";
 import { _getPostRulesOperations } from "./classic/postRules/index.js";
 import type { PreRulesOperations } from "./classic/preRules/index.js";
@@ -47,17 +53,21 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { PaloAltoNetworksCloudngfwOptionalParams } from "./api/paloAltoNetworksCloudngfwContext.js";
 
+/** Client for PaloAltoNetworksCloudngfw. */
 export class PaloAltoNetworksCloudngfw {
   private _client: PaloAltoNetworksCloudngfwContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Creates an instance of PaloAltoNetworksCloudngfw. */
   constructor(credential: TokenCredential, options?: PaloAltoNetworksCloudngfwOptionalParams);
+  /** Creates an instance of PaloAltoNetworksCloudngfw. */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,
     options?: PaloAltoNetworksCloudngfwOptionalParams,
   );
+  /** Creates an instance of PaloAltoNetworksCloudngfw. */
   constructor(
     credential: TokenCredential,
     subscriptionIdOrOptions?: string | PaloAltoNetworksCloudngfwOptionalParams,
@@ -95,6 +105,10 @@ export class PaloAltoNetworksCloudngfw {
       this._client,
     );
     this.globalRulestack = _getGlobalRulestackOperations(this._client);
+    this.marketplaceOffers = _getMarketplaceOffersOperations(this._client);
+    this.paloAltoNetworksCloudngfwOperationsOperationGroup =
+      _getPaloAltoNetworksCloudngfwOperationsOperationGroupOperations(this._client);
+    this.aiGatewayLogSettingsResources = _getAiGatewayLogSettingsResourcesOperations(this._client);
     this.logIngestionSettingsResources = _getLogIngestionSettingsResourcesOperations(this._client);
     this.customCaptureConfigurationsFirewallResources =
       _getCustomCaptureConfigurationsFirewallResourcesOperations(this._client);
@@ -131,6 +145,12 @@ export class PaloAltoNetworksCloudngfw {
   public readonly certificateObjectGlobalRulestack: CertificateObjectGlobalRulestackOperations;
   /** The operation groups for globalRulestack */
   public readonly globalRulestack: GlobalRulestackOperations;
+  /** The operation groups for marketplaceOffers */
+  public readonly marketplaceOffers: MarketplaceOffersOperations;
+  /** The operation groups for paloAltoNetworksCloudngfwOperationsOperationGroup */
+  public readonly paloAltoNetworksCloudngfwOperationsOperationGroup: PaloAltoNetworksCloudngfwOperationsOperationGroupOperations;
+  /** The operation groups for aiGatewayLogSettingsResources */
+  public readonly aiGatewayLogSettingsResources: AiGatewayLogSettingsResourcesOperations;
   /** The operation groups for logIngestionSettingsResources */
   public readonly logIngestionSettingsResources: LogIngestionSettingsResourcesOperations;
   /** The operation groups for customCaptureConfigurationsFirewallResources */

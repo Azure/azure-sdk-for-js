@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to update a FirewallResource
  *
  * @summary update a FirewallResource
- * x-ms-original-file: 2026-07-29-preview/Firewalls_Update_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-11-27-preview/Firewalls_Update_MaximumSet_Gen.json
  */
 async function firewallsUpdateMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -56,6 +56,9 @@ async function firewallsUpdateMaximumSetGen() {
             port: "80",
           },
           protocol: "TCP",
+          idleTimeoutInMinutes: 15,
+          tcpReset: "Disabled",
+          loadDistribution: "SourceIP",
         },
       ],
       isPanoramaManaged: "TRUE",
@@ -128,6 +131,8 @@ async function firewallsUpdateMaximumSetGen() {
               "/subscriptions/2bf4a339-294d-4c25-b0b2-ef649e9f5c27/resourceGroups/os-liftr-integration/providers/Microsoft.Network/virtualNetworks/os-liftr-integration-vnet/subnets/os-liftr-integration-untrust-subnet",
           },
         },
+        outboundIdleTimeoutInMinutes: 20,
+        outboundTcpReset: "Enabled",
       },
       panEtag: "2bf4a339-294d-4c25-b0b2-ef649e9f5c12",
       panoramaConfig: { configString: "bas64EncodedString" },
@@ -146,7 +151,7 @@ async function firewallsUpdateMaximumSetGen() {
  * This sample demonstrates how to update a FirewallResource
  *
  * @summary update a FirewallResource
- * x-ms-original-file: 2026-07-29-preview/Firewalls_Update_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-11-27-preview/Firewalls_Update_MinimumSet_Gen.json
  */
 async function firewallsUpdateMinimumSetGen() {
   const credential = new DefaultAzureCredential();

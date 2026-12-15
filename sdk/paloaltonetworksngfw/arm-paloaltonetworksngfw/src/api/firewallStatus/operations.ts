@@ -33,7 +33,7 @@ export function _listByFirewallsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       firewallName: firewallName,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -60,6 +60,7 @@ export async function _listByFirewallsDeserialize(
 
   return _firewallStatusResourceListResultDeserializer(result.body);
 }
+
 /** List FirewallStatusResource resources by Firewalls */
 export function listByFirewalls(
   context: Client,
@@ -75,7 +76,7 @@ export function listByFirewalls(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-07-29-preview",
+      apiVersion: context.apiVersion ?? "2026-11-27-preview",
     },
   );
 }
@@ -92,7 +93,7 @@ export function _getSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       firewallName: firewallName,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -119,6 +120,7 @@ export async function _getDeserialize(
 
   return firewallStatusResourceDeserializer(result.body);
 }
+
 /** Get a FirewallStatusResource */
 export async function get(
   context: Client,

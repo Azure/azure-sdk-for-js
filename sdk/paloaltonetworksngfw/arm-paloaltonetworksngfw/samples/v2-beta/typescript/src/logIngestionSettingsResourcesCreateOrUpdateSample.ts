@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create or update the Log Ingestion Settings for a firewall. SYNC — forwards to the partner and returns 200 OK (or 201 Created on first create) with the persisted settings. commonDestination.monitorConfigurationsV2 (dcrId, logIngestionEndpoint, dcrImmutableId, streamName) drives where the firewall logs are ingested.
  *
  * @summary create or update the Log Ingestion Settings for a firewall. SYNC — forwards to the partner and returns 200 OK (or 201 Created on first create) with the persisted settings. commonDestination.monitorConfigurationsV2 (dcrId, logIngestionEndpoint, dcrImmutableId, streamName) drives where the firewall logs are ingested.
- * x-ms-original-file: 2026-07-29-preview/LogIngestionSettingsResources_CreateOrUpdate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_CreateOrUpdate_MaximumSet_Gen.json
  */
 async function logIngestionSettingsResourcesCreateOrUpdateMaximumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -65,7 +65,7 @@ async function logIngestionSettingsResourcesCreateOrUpdateMaximumSetGen(): Promi
  * This sample demonstrates how to create or update the Log Ingestion Settings for a firewall. SYNC — forwards to the partner and returns 200 OK (or 201 Created on first create) with the persisted settings. commonDestination.monitorConfigurationsV2 (dcrId, logIngestionEndpoint, dcrImmutableId, streamName) drives where the firewall logs are ingested.
  *
  * @summary create or update the Log Ingestion Settings for a firewall. SYNC — forwards to the partner and returns 200 OK (or 201 Created on first create) with the persisted settings. commonDestination.monitorConfigurationsV2 (dcrId, logIngestionEndpoint, dcrImmutableId, streamName) drives where the firewall logs are ingested.
- * x-ms-original-file: 2026-07-29-preview/LogIngestionSettingsResources_CreateOrUpdate_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_CreateOrUpdate_MinimumSet_Gen.json
  */
 async function logIngestionSettingsResourcesCreateOrUpdateMinimumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -36,7 +36,7 @@ export function _listByFirewallSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       firewallName: firewallName,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -63,6 +63,7 @@ export async function _listByFirewallDeserialize(
 
   return _logIngestionSettingsResourceListResultDeserializer(result.body);
 }
+
 /** List the Log Ingestion Settings under a firewall. The resource is a singleton (name is fixed to 'default'), so the response contains at most one entry. */
 export function listByFirewall(
   context: Client,
@@ -78,7 +79,7 @@ export function listByFirewall(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-07-29-preview",
+      apiVersion: context.apiVersion ?? "2026-11-27-preview",
     },
   );
 }
@@ -95,7 +96,7 @@ export function _$deleteSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       firewallName: firewallName,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -117,6 +118,7 @@ export async function _$deleteDeserialize(result: PathUncheckedResponse): Promis
 
   return;
 }
+
 /** Delete (clear) the Log Ingestion Settings for a firewall. SYNC — soft-clears the DCR destination on the partner (logs have no partner delete API). Returns 200 on success or 204 when nothing is configured. */
 export async function $delete(
   context: Client,
@@ -141,7 +143,7 @@ export function _createOrUpdateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       firewallName: firewallName,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -170,6 +172,7 @@ export async function _createOrUpdateDeserialize(
 
   return logIngestionSettingsResourceDeserializer(result.body);
 }
+
 /** Create or update the Log Ingestion Settings for a firewall. SYNC — forwards to the partner and returns 200 OK (or 201 Created on first create) with the persisted settings. commonDestination.monitorConfigurationsV2 (dcrId, logIngestionEndpoint, dcrImmutableId, streamName) drives where the firewall logs are ingested. */
 export async function createOrUpdate(
   context: Client,
@@ -200,7 +203,7 @@ export function _getSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       firewallName: firewallName,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -227,6 +230,7 @@ export async function _getDeserialize(
 
   return logIngestionSettingsResourceDeserializer(result.body);
 }
+
 /** Get the Log Ingestion Settings for a firewall. Live read from the partner. Returns 200 OK with the current settings, or 404 when log ingestion has not been configured. */
 export async function get(
   context: Client,
