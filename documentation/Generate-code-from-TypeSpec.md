@@ -33,11 +33,11 @@ It is recommended to configure TypeSpec package on [REST API specifications](htt
 
 ### How to configure tspconfig.yaml
 
-Use modular generation for both management-plane and data-plane SDKs. You can reference this configuration:
+Use the same TypeSpec generation approach for both management-plane and data-plane SDKs. You can reference this configuration:
 
 - [Modular tspconfig.yaml](https://github.com/Azure/azure-rest-api-specs/blob/main/specification/contosowidgetmanager/Contoso.Management/tspconfig.yaml)
 
-Make sure `service-dir`, `emitter-output-dir`, `package-details`, and `flavor` (for `typespec-ts`) are configured correctly. `experimental-extensible-enums` is optional. Omit the `is-modular-library` option to use the default modular generation.
+Make sure `service-dir`, `emitter-output-dir`, `package-details`, and `flavor` (for `typespec-ts`) are configured correctly. `experimental-extensible-enums` is optional. Omit the `is-modular-library` option to use the default generation.
 
 - "parameters.service-dir.default" would be `sdk/<service>`
 - "options.@azure-tools/typespec-ts.emitter-output-dir" would be `{output-dir}/{service-dir}/<module>`

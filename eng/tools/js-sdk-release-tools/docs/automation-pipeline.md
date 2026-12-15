@@ -94,8 +94,8 @@ CLI Entry (autoGenerateInPipeline.ts)
   │       ├── tsp-client init code generation
   │       ├── buildPackage:
   │       │   ├── pnpm install
-  │       │   ├── lint fix (Release/Local)
   │       │   ├── customize (if `customize` script present)
+  │       │   ├── lint fix (Release/Local)
   │       │   ├── turbo build
   │       │   ├── extract ApiView info
   │       │   ├── test package
@@ -245,8 +245,8 @@ These steps apply only to local HLC generation. The pipeline CLI requires `--loc
 | Sub-step             | Required      | Command / Operation                                                                                  | Code Link           |
 | -------------------- | ------------- | ---------------------------------------------------------------------------------------------------- | ------------------- |
 | pnpm install         | ✅ Required   | `pnpm install`                                                                                       | [rushUtils.ts#L127] |
-| Lint fix             | ⚠️ Optional   | `npm run lint:fix` — only in `Release` / `Local` mode                                                | [rushUtils.ts#L139] |
 | Customize package    | ⚠️ If present | `npm run --if-present customize` — runs the package `customize` script when present, no-op otherwise | [rushUtils.ts#L139] |
+| Lint fix             | ⚠️ Optional   | `npm run lint:fix` — only in `Release` / `Local` mode                                                | [rushUtils.ts#L139] |
 | turbo build          | ✅ Required   | `pnpm turbo build --filter {packageName}... --token 1` (build errors are warnings for Data Plane)    | [rushUtils.ts#L150] |
 | Extract ApiView info | ✅ Required   | Find `temp/**/*-node.api.json` or `temp/**/*.api.json`                                               | [rushUtils.ts#L157] |
 | Test package         | ⚠️ Optional   | `pnpm run test:node` — `TEST_MODE=record`; failure does not block                                    | [rushUtils.ts#L169] |

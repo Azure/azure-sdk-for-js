@@ -89,7 +89,7 @@ describe("autoGenerateInPipeline package routing", () => {
       "Rest Level Client (RLC) generation is no longer supported in the SDK automation pipeline. " +
         "If you are using a TypeSpec project, ensure 'is-modular-library' is not set to false in tspconfig.yaml (or remove the option entirely to use the default modular client). " +
         "If you are using a Swagger-based (non-management) configuration, please migrate the service to TypeSpec. " +
-        "For guidance, see https://aka.ms/azsdk/typespec-migration.",
+        "For guidance, see https://azure.github.io/typespec-azure/docs/migrate-swagger/01-get-started/.",
     );
     expect(mocks.management).not.toHaveBeenCalled();
     expect(mocks.modular).not.toHaveBeenCalled();
