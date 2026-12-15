@@ -298,14 +298,28 @@ describe("Node.js model uploads do not follow symbolic links", () => {
     expect(lstat).not.toHaveBeenCalled();
   });
 
-  it("does not register a model when a file is modified in place during transfer", async () => {
+  it.each([
+    {
+      change: "overwritten",
+      update: (target: string, newTime: Date): void => {
+        fs.writeFileSync(target, "updated");
+        fs.utimesSync(target, newTime, newTime);
+      },
+    },
+    {
+      change: "truncated",
+      update: (target: string, newTime: Date): void => {
+        fs.writeFileSync(target, "");
+        fs.utimesSync(target, newTime, newTime);
+      },
+    },
+  ])("does not register a model when a file is $change during transfer", async ({ update }) => {
     const { client, requests } = createClient();
     const target = nodePath.join(sourceDir, "weights.bin");
     const newTime = new Date("2025-01-01T00:00:00Z");
     storage.upload.mockImplementation(async (name) => {
       if (name === "weights.bin") {
-        fs.writeFileSync(target, "updated");
-        fs.utimesSync(target, newTime, newTime);
+        update(target, newTime);
       }
     });
 
