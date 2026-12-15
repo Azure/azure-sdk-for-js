@@ -6,6 +6,7 @@ import type { PipelinePolicy } from "../pipeline.js";
 import { logger } from "../log.js";
 import { disposeResponseBody } from "../util/responseBody.js";
 import { removeRequestBodyHeaders } from "../util/requestBodyHeaders.js";
+import { updateRequestHeaders } from "../util/requestHeaders.js";
 
 /**
  * The programmatic identifier of the redirectPolicy.
@@ -16,6 +17,16 @@ export const redirectPolicyName = "redirectPolicy";
  * Methods that are allowed to follow redirects 301 and 302
  */
 const allowedRedirect = ["GET", "HEAD"];
+const sensitiveHeaders = new Set([
+  "authorization",
+  "proxy-authorization",
+  "cookie",
+  "x-ms-authorization-auxiliary",
+  "ocp-apim-subscription-key",
+  "subscription-key",
+  "api-key",
+  "x-api-key",
+]);
 
 /**
  * Options for how redirect responses are handled.
@@ -96,7 +107,9 @@ async function handleRedirect(
       delete request.body;
     }
 
-    request.headers.delete("Authorization");
+    updateRequestHeaders(request, (name, value) =>
+      sensitiveHeaders.has(name.toLowerCase()) ? undefined : value,
+    );
 
     await disposeResponseBody(response);
     const res = await next(request);
