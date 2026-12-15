@@ -19,12 +19,6 @@ on:
         required: false
         type: string
   bots: [github-actions]
-env:
-  GIT_CONFIG_COUNT: "2"
-  GIT_CONFIG_KEY_0: core.fsmonitor
-  GIT_CONFIG_VALUE_0: "false"
-  GIT_CONFIG_KEY_1: core.hooksPath
-  GIT_CONFIG_VALUE_1: /dev/null
 jobs:
   safe_outputs:
     needs: [validate_request]
@@ -88,7 +82,6 @@ tools:
   bash: ["cat", "date", "echo", "grep", "head", "ls", "pwd", "sort", "tail", "uniq", "wc"]
   web-fetch:
   cache-memory:
-  repo-memory:
 safe-outputs:
   steps:
     - name: Reject stale review outputs
@@ -166,10 +159,8 @@ Follow the guidelines in [security-review-guidelines.md](../prompts/security-rev
 2. **Check code scanning alerts** — use the Code Security toolset to
    query existing CodeQL alerts for this repository. Cross-reference
    with the files changed in this PR.
-3. **Recall past context** — use repo-memory to check for known
-   security exceptions or suppressed findings for this package. Use
-   cache-memory to check if this PR author or package has had prior
-   security findings.
+3. **Recall past context** — use cache-memory to check if this PR author
+   or package has had prior security findings.
 
 ## Step 1 — Identify Changed Files
 
@@ -239,14 +230,9 @@ body confirming no security vulnerabilities were detected.
 
 ## Step 4 — Update Memory
 
-After posting, store useful context for future reviews:
-
-- **repo-memory**: save any package-specific security exceptions
-  (e.g., "identity package legitimately uses `child_process` for
-  Azure CLI credential").
-- **cache-memory**: save a brief summary of this review (PR number,
-  package, findings with CWEs) so future runs can detect recurring
-  vulnerability patterns.
+After posting, save a brief summary of this review (PR number,
+package, findings with CWEs) in cache-memory so future runs can detect
+recurring vulnerability patterns.
 
 ## Final Step — Update Labels
 

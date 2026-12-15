@@ -19,12 +19,6 @@ on:
         required: false
         type: string
   bots: [github-actions]
-env:
-  GIT_CONFIG_COUNT: "2"
-  GIT_CONFIG_KEY_0: core.fsmonitor
-  GIT_CONFIG_VALUE_0: "false"
-  GIT_CONFIG_KEY_1: core.hooksPath
-  GIT_CONFIG_VALUE_1: /dev/null
 jobs:
   safe_outputs:
     needs: [validate_request]
@@ -80,7 +74,6 @@ tools:
     min-integrity: unapproved
   bash: ["cat", "date", "echo", "grep", "head", "ls", "pwd", "sort", "tail", "uniq", "wc"]
   cache-memory:
-  repo-memory:
 safe-outputs:
   steps:
     - name: Reject stale review outputs
@@ -154,9 +147,8 @@ Follow the guidelines in [dependency-review-guidelines.md](../prompts/dependency
    checks are passing. Dependency issues often surface as build failures.
 2. **Check Dependabot alerts** — use the Dependabot toolset to see if
    any existing alerts relate to the dependencies being changed in this PR.
-3. **Recall past context** — use repo-memory to check for known
-   dependency exceptions or patterns for this package. Use cache-memory
-   to check if similar dependency changes were reviewed before.
+3. **Recall past context** — use cache-memory to check if similar
+   dependency changes were reviewed before.
 
 ## Step 2 — Identify Changed Dependency Files
 
@@ -217,13 +209,9 @@ body confirming dependency changes look good.
 
 ## Step 6 — Update Memory
 
-After posting, store useful context for future reviews:
-
-- **repo-memory**: save any package-specific dependency exceptions
-  discovered (e.g., "this package pins `ws` to 7.x for Node 14 compat").
-- **cache-memory**: save a brief summary of this review (PR number,
-  packages, outcome, any new deps added) so future runs can detect
-  repeat patterns or track dependency growth.
+After posting, save a brief summary of this review (PR number,
+packages, outcome, any new deps added) in cache-memory so future runs
+can detect repeat patterns or track dependency growth.
 
 ## Final Step — Update Labels
 
