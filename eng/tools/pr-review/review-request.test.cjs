@@ -9,16 +9,20 @@ const { prepareReview, routeReviewRequest } = require("./review-request.cjs");
 
 const headSha = "a".repeat(40);
 const updatedSha = "b".repeat(40);
-const label = "architecture-review-needed";
+const label = "mgmt-review-needed";
+const inProgressLabel = "mgmt-review-in-progress";
 const reviewFlows = {
-  archie: "architecture",
-  dash: "performance",
-  dexter: "dependency",
   "mgmt-review": "mgmt",
-  scribe: "docs",
-  sentinel: "security",
-  tester: "test",
 };
+const removedReviewers = ["archie", "dash", "dexter", "scribe", "sentinel", "tester"];
+const removedLabels = [
+  "architecture-review-needed",
+  "performance-review-needed",
+  "dependency-review-needed",
+  "docs-review-needed",
+  "security-review-needed",
+  "test-review-needed",
+];
 const automationBot = { id: 5, login: "azure-sdk-automation[bot]", type: "Bot" };
 const workflowBot = { id: 7, login: "github-actions[bot]", type: "Bot" };
 const allLabels = () =>
@@ -54,7 +58,7 @@ function changeLabel(state, name, event, actor = workflowBot) {
   });
 }
 
-function fixture(reviewerId = "archie") {
+function fixture(reviewerId = "mgmt-review") {
   const state = {
     context: {
       eventName: "workflow_run",
@@ -174,7 +178,7 @@ function fixture(reviewerId = "archie") {
   return state;
 }
 
-function dispatchFixture(automatic = true, reviewerId = "archie") {
+function dispatchFixture(automatic = true, reviewerId = "mgmt-review") {
   const state = fixture(reviewerId);
   state.context.eventName = "workflow_dispatch";
   state.context.actor = automatic ? "github-actions[bot]" : "maintainer";
@@ -198,7 +202,7 @@ test("routes a fork PR with empty run.pull_requests using API-owned commit metad
     {
       owner: "Azure",
       repo: "azure-sdk-for-js",
-      workflow_id: "archie.lock.yml",
+      workflow_id: "mgmt-review.lock.yml",
       ref: "main",
       inputs: {
         aw_context: JSON.stringify({ item_type: "pull_request", item_number: 42 }),
@@ -240,7 +244,7 @@ for (const [name, change] of [
 for (const entryPoint of ["router", "reviewer"]) {
   const makeFixture = () => (entryPoint === "router" ? fixture() : dispatchFixture());
   const run = (state) =>
-    entryPoint === "router" ? routeReviewRequest(state) : prepareReview(state, "archie");
+    entryPoint === "router" ? routeReviewRequest(state) : prepareReview(state, "mgmt-review");
 
   test(`${entryPoint} ignores a skipped intake job despite a successful workflow conclusion`, async () => {
     const state = makeFixture();
@@ -321,9 +325,12 @@ for (const permission of ["admin", "maintain", "write"]) {
   });
 }
 
-test("does not dispatch unrelated labels", async () => {
+test("does not dispatch unrelated or removed area-reviewer labels", async () => {
   const state = fixture();
-  state.associatedPRs[0].labels = [{ name: "customer-reported" }];
+  state.associatedPRs[0].labels = [
+    { name: "customer-reported" },
+    ...removedLabels.map((name) => ({ name })),
+  ];
   await routeReviewRequest(state);
   assert.equal(state.calls.dispatches.length, 0);
   assert.match(state.calls.messages[0], /nothing to dispatch/);
@@ -340,38 +347,29 @@ test("a PR-controlled successful intake cannot authorize labels absent from GitH
   );
 });
 
-test("an unauthorized label cannot piggyback on a later writer's review request", async () => {
+test("an unauthorized label cannot piggyback on a later writer's intake run", async () => {
   const state = fixture();
-  state.pr.labels.push({ name: "test-review-needed" });
-  state.associatedPRs[0].labels = structuredClone(state.pr.labels);
-  state.labelEvents = recordedLabels(state);
-  state.labelEvents[1].actor = { id: 4, login: "triager", type: "User" };
+  state.labelEvents[0].actor = { id: 4, login: "triager", type: "User" };
   state.roles.triager = "triage";
   await routeReviewRequest(state);
-  assert.deepEqual(
-    state.calls.dispatches.map((request) => request.workflow_id),
-    ["archie.lock.yml"],
+  assert.equal(state.calls.dispatches.length, 0);
+  assert.ok(
+    state.calls.messages.some((message) => message.includes("added by a different requester")),
   );
-  assert.equal(state.calls.dispatches[0].inputs.request_event_id, "1000");
 });
 
-test("an old authorized label cannot piggyback on a later request from the same actor", async () => {
+test("an old authorized label cannot piggyback on a later intake run from the same actor", async () => {
   const state = fixture();
-  state.pr.labels.push({ name: "test-review-needed" });
-  state.associatedPRs[0].labels = structuredClone(state.pr.labels);
-  state.labelEvents = recordedLabels(state);
-  state.labelEvents[1].created_at = "2026-09-23T20:00:00Z";
+  state.labelEvents[0].created_at = "2026-09-23T20:00:00Z";
   await routeReviewRequest(state);
-  assert.deepEqual(
-    state.calls.dispatches.map((request) => request.workflow_id),
-    ["archie.lock.yml"],
-  );
+  assert.equal(state.calls.dispatches.length, 0);
+  assert.ok(state.calls.messages.some((message) => message.includes("outside the intake's")));
 });
 
 for (const entryPoint of ["router", "reviewer"]) {
   const makeFixture = () => (entryPoint === "router" ? fixture() : dispatchFixture());
   const invoke = (state) =>
-    entryPoint === "router" ? routeReviewRequest(state) : prepareReview(state, "archie");
+    entryPoint === "router" ? routeReviewRequest(state) : prepareReview(state, "mgmt-review");
 
   for (const [name, change] of [
     ["a missing label event", (state) => (state.labelEvents = [])],
@@ -464,25 +462,34 @@ for (const entryPoint of ["router", "reviewer"]) {
 test("reviewer refuses a replacement label event even when the actor and timestamp match", async () => {
   const state = dispatchFixture();
   state.labelEvents.push({ ...state.labelEvents[0], id: 2000 });
-  assert.equal(await prepareReview(state, "archie"), undefined);
+  assert.equal(await prepareReview(state, "mgmt-review"), undefined);
   assert.equal(state.calls.additions.length + state.calls.removals.length, 0);
 });
 
-test("reviewer refuses an event ID for a different reviewer", async () => {
+test("reviewer refuses a mismatched request_event_id", async () => {
   const state = dispatchFixture();
-  state.pr.labels = allLabels();
-  state.labelEvents = recordedLabels(state);
-  state.context.payload.inputs.request_event_id = String(eventIdFor("tester"));
-  assert.equal(await prepareReview(state, "archie"), undefined);
+  state.context.payload.inputs.request_event_id = "9999";
+  assert.equal(await prepareReview(state, "mgmt-review"), undefined);
   assert.equal(state.calls.additions.length + state.calls.removals.length, 0);
 });
+
+for (const reviewerId of removedReviewers) {
+  test(`rejects removed reviewer ${reviewerId}`, async () => {
+    const state = dispatchFixture();
+    await assert.rejects(
+      prepareReview(state, reviewerId),
+      /A known reviewer must be invoked through workflow_dispatch/,
+    );
+    assert.equal(state.calls.additions.length, 0);
+  });
+}
 
 for (const eventId of ["", "0", "-1", "1000junk", "9007199254740992"]) {
   test(`automatic reviews reject invalid request_event_id ${JSON.stringify(eventId)}`, async () => {
     const state = dispatchFixture();
     state.context.payload.inputs.request_event_id = eventId;
     await assert.rejects(
-      prepareReview(state, "archie"),
+      prepareReview(state, "mgmt-review"),
       /request_event_id must be a positive integer/,
     );
     assert.equal(state.calls.additions.length, 0);
@@ -492,7 +499,10 @@ for (const eventId of ["", "0", "-1", "1000junk", "9007199254740992"]) {
 test("a manual review cannot supply label-event provenance without an intake run", async () => {
   const state = dispatchFixture(false);
   state.context.payload.inputs.request_event_id = "1000";
-  await assert.rejects(prepareReview(state, "archie"), /request_event_id requires request_run_id/);
+  await assert.rejects(
+    prepareReview(state, "mgmt-review"),
+    /request_event_id requires request_run_id/,
+  );
   assert.equal(state.calls.additions.length, 0);
 });
 
@@ -530,58 +540,23 @@ for (const [reviewerId, prefix] of Object.entries(reviewFlows)) {
   });
 }
 
-test("one intake can dispatch all requested reviewers independently", async () => {
-  const state = fixture();
-  state.pr.labels = allLabels();
-  state.associatedPRs[0].labels = allLabels();
-  state.labelEvents = recordedLabels(state);
-  await routeReviewRequest(state);
-  assert.deepEqual(
-    state.calls.dispatches.map((request) => request.workflow_id).sort(),
-    Object.keys(reviewFlows)
-      .map((id) => `${id}.lock.yml`)
-      .sort(),
-  );
-  assert.deepEqual(state.calls.actors, ["maintainer"]);
-});
-
-test("a failed reviewer dispatch does not block other reviewers and is reported", async () => {
-  const state = fixture();
-  state.pr.labels = allLabels();
-  state.associatedPRs[0].labels = allLabels();
-  state.labelEvents = recordedLabels(state);
-  const dispatch = state.github.rest.actions.createWorkflowDispatch;
-  state.github.rest.actions.createWorkflowDispatch = async (request) => {
-    if (request.workflow_id === "archie.lock.yml") throw new Error("Archie dispatch unavailable");
-    await dispatch(request);
-  };
-  await assert.rejects(routeReviewRequest(state), /Archie dispatch unavailable/);
-  assert.equal(state.calls.dispatches.length, 6);
-  assert.deepEqual(state.calls.errors, ["Archie dispatch unavailable"]);
-  assert.deepEqual(state.pr.labels, allLabels());
-});
-
-test("claiming one review does not consume another reviewer's request", async () => {
+test("claiming a review does not consume unrelated PR labels", async () => {
   const state = dispatchFixture();
-  state.pr.labels = allLabels();
-  state.labelEvents = recordedLabels(state);
-  for (const reviewerId of Object.keys(reviewFlows)) {
-    state.context.payload.inputs.request_event_id = String(eventIdFor(reviewerId));
-    assert.deepEqual(await prepareReview(state, reviewerId), { number: 42, headSha });
-  }
-  assert.equal(state.calls.removals.length, 7);
-  for (const reviewerId of Object.keys(reviewFlows)) {
-    state.context.payload.inputs.request_event_id = String(eventIdFor(reviewerId));
-    assert.equal(await prepareReview(state, reviewerId), undefined);
-  }
-  assert.equal(state.calls.additions.length, 7);
+  state.pr.labels.push({ name: "Mgmt" }, { name: "architecture-review-needed" });
+  assert.deepEqual(await prepareReview(state, "mgmt-review"), { number: 42, headSha });
+  assert.deepEqual(
+    state.pr.labels.map((entry) => entry.name),
+    ["Mgmt", "architecture-review-needed", inProgressLabel],
+  );
+  assert.equal(await prepareReview(state, "mgmt-review"), undefined);
+  assert.equal(state.calls.additions.length, 1);
 });
 
-test("management automation can route only the management reviewer", async () => {
+test("management automation routes the management reviewer and ignores removed labels", async () => {
   const state = fixture("mgmt-review");
   state.run.actor = automationBot;
-  state.pr.labels = allLabels();
-  state.associatedPRs[0].labels = allLabels();
+  state.pr.labels.push({ name: "architecture-review-needed" });
+  state.associatedPRs[0].labels = structuredClone(state.pr.labels);
   state.labelEvents = recordedLabels(state);
   await routeReviewRequest(state);
   assert.deepEqual(
@@ -589,7 +564,6 @@ test("management automation can route only the management reviewer", async () =>
     ["mgmt-review.lock.yml"],
   );
   assert.deepEqual(state.calls.actors, []);
-  assert.ok(state.calls.messages.some((message) => message.includes("Skipping archie")));
 });
 
 test("management review independently authorizes the original automation bot", async () => {
@@ -606,24 +580,6 @@ test("management automation retains direct dispatch access", async () => {
   state.context.payload.sender = automationBot;
   assert.deepEqual(await prepareReview(state, "mgmt-review"), { number: 42, headSha });
 });
-
-for (const reviewerId of Object.keys(reviewFlows).filter((id) => id !== "mgmt-review")) {
-  test(`management automation cannot authorize ${reviewerId} through intake`, async () => {
-    const state = dispatchFixture(true, reviewerId);
-    state.run.actor = automationBot;
-    state.labelEvents = recordedLabels(state);
-    await assert.rejects(prepareReview(state, reviewerId), /not authorized to request/);
-    assert.equal(state.calls.additions.length, 0);
-  });
-
-  test(`management automation cannot directly dispatch ${reviewerId}`, async () => {
-    const state = dispatchFixture(false, reviewerId);
-    state.context.actor = automationBot.login;
-    state.context.payload.sender = automationBot;
-    await assert.rejects(prepareReview(state, reviewerId), /not authorized to request/);
-    assert.equal(state.calls.additions.length, 0);
-  });
-}
 
 test("a bot's name without GitHub's Bot identity does not grant access", async () => {
   const state = fixture("mgmt-review");
@@ -666,27 +622,6 @@ test("refuses to choose between multiple labeled PRs for the same head", async (
   assert.equal(state.calls.dispatches.length, 0);
 });
 
-test("rejects different reviewer labels on different PRs before dispatching any reviewer", async () => {
-  const state = fixture();
-  const secondPR = structuredClone(state.pr);
-  secondPR.number = 43;
-  secondPR.labels = [{ name: "test-review-needed" }];
-  state.associatedPRs.push(secondPR);
-  await assert.rejects(routeReviewRequest(state), /Multiple PRs match/);
-  assert.equal(state.calls.dispatches.length, 0);
-});
-
-test("does not resolve PR ambiguity by filtering to the requester's allowed reviewers", async () => {
-  const state = fixture("mgmt-review");
-  state.run.actor = automationBot;
-  const secondPR = structuredClone(state.pr);
-  secondPR.number = 43;
-  secondPR.labels = [{ name: label }];
-  state.associatedPRs.push(secondPR);
-  await assert.rejects(routeReviewRequest(state), /Multiple PRs match/);
-  assert.equal(state.calls.dispatches.length, 0);
-});
-
 test("ignores unlabeled commit associations when resolving a unique review target", async () => {
   const state = fixture();
   const secondPR = structuredClone(state.pr);
@@ -702,9 +637,9 @@ test("the reviewer independently rejects cross-PR ambiguity before claiming a la
   const state = dispatchFixture();
   const secondPR = structuredClone(state.pr);
   secondPR.number = 43;
-  secondPR.labels = [{ name: "test-review-needed" }];
+  secondPR.labels = [{ name: label }];
   state.associatedPRs.push(secondPR);
-  await assert.rejects(prepareReview(state, "archie"), /Multiple PRs match/);
+  await assert.rejects(prepareReview(state, "mgmt-review"), /Multiple PRs match/);
   assert.equal(state.calls.additions.length + state.calls.removals.length, 0);
 });
 
@@ -712,7 +647,7 @@ test("an automatic dispatch cannot choose a PR other than the resolved intake ta
   const state = dispatchFixture();
   state.associatedPRs[0].number = 43;
   await assert.rejects(
-    prepareReview(state, "archie"),
+    prepareReview(state, "mgmt-review"),
     /does not match the intake's uniquely resolved target/,
   );
   assert.equal(state.calls.additions.length + state.calls.removals.length, 0);
@@ -722,9 +657,9 @@ test("manual dispatch can explicitly select a PR when commit associations are am
   const state = dispatchFixture(false);
   const secondPR = structuredClone(state.pr);
   secondPR.number = 43;
-  secondPR.labels = [{ name: "test-review-needed" }];
+  secondPR.labels = [{ name: label }];
   state.associatedPRs.push(secondPR);
-  assert.deepEqual(await prepareReview(state, "archie"), { number: 42, headSha });
+  assert.deepEqual(await prepareReview(state, "mgmt-review"), { number: 42, headSha });
 });
 
 for (const [name, change] of [
@@ -746,17 +681,18 @@ test("surfaces dispatch failures without consuming the request label", async () 
     throw new Error("Dispatch unavailable");
   };
   await assert.rejects(routeReviewRequest(state), /Dispatch unavailable/);
+  assert.deepEqual(state.calls.errors, ["Dispatch unavailable"]);
   assert.deepEqual(state.pr.labels, [{ name: label }]);
 });
 
 test("the worker independently authorizes and consumes an automatic request", async () => {
   const state = dispatchFixture();
-  assert.deepEqual(await prepareReview(state, "archie"), { number: 42, headSha });
+  assert.deepEqual(await prepareReview(state, "mgmt-review"), { number: 42, headSha });
   assert.deepEqual(state.calls.actors, ["maintainer"]);
-  assert.deepEqual(state.calls.additions[0].labels, ["architecture-review-in-progress"]);
+  assert.deepEqual(state.calls.additions[0].labels, [inProgressLabel]);
   assert.equal(state.calls.removals[0].name, label);
 
-  assert.equal(await prepareReview(state, "archie"), undefined);
+  assert.equal(await prepareReview(state, "mgmt-review"), undefined);
   assert.equal(state.calls.additions.length, 1);
   assert.match(state.calls.messages.at(-1), /removed or already consumed/);
 });
@@ -764,14 +700,14 @@ test("the worker independently authorizes and consumes an automatic request", as
 test("requires an intake run for bot dispatches", async () => {
   const state = dispatchFixture();
   state.context.payload.inputs.request_run_id = "";
-  await assert.rejects(prepareReview(state, "archie"), /must include an intake run/);
+  await assert.rejects(prepareReview(state, "mgmt-review"), /must include an intake run/);
   assert.equal(state.calls.additions.length, 0);
 });
 
 test("requires the dispatched SHA to match the intake run", async () => {
   const state = dispatchFixture();
   state.context.payload.inputs.head_sha = updatedSha;
-  await assert.rejects(prepareReview(state, "archie"), /does not match the intake run/);
+  await assert.rejects(prepareReview(state, "mgmt-review"), /does not match the intake run/);
   assert.equal(state.calls.additions.length, 0);
 });
 
@@ -784,7 +720,7 @@ for (const [name, change] of [
   test(`skips an automatic worker when ${name}`, async () => {
     const state = dispatchFixture();
     change(state.pr);
-    assert.equal(await prepareReview(state, "archie"), undefined);
+    assert.equal(await prepareReview(state, "mgmt-review"), undefined);
     assert.equal(state.calls.additions.length + state.calls.removals.length, 0);
     assert.ok(state.calls.messages.length > 0);
   });
@@ -793,7 +729,7 @@ for (const [name, change] of [
 test("manual reviews capture the current head and do not require the request label", async () => {
   const state = dispatchFixture(false);
   state.pr.labels = [];
-  assert.deepEqual(await prepareReview(state, "archie"), { number: 42, headSha });
+  assert.deepEqual(await prepareReview(state, "mgmt-review"), { number: 42, headSha });
   assert.deepEqual(state.calls.actors, ["maintainer"]);
   assert.equal(state.calls.removals.length, 0);
 });
@@ -801,7 +737,7 @@ test("manual reviews capture the current head and do not require the request lab
 test("manual reviews still require repository write access", async () => {
   const state = dispatchFixture(false);
   state.context.actor = "outsider";
-  await assert.rejects(prepareReview(state, "archie"), /outsider needs repository write/);
+  await assert.rejects(prepareReview(state, "mgmt-review"), /outsider needs repository write/);
   assert.equal(state.calls.additions.length, 0);
 });
 
@@ -809,7 +745,7 @@ test("an intake run does not authorize an untrusted human dispatcher", async () 
   const state = dispatchFixture();
   state.context.actor = "outsider";
   state.context.payload.sender = { login: "outsider", type: "User" };
-  await assert.rejects(prepareReview(state, "archie"), /outsider needs repository write/);
+  await assert.rejects(prepareReview(state, "mgmt-review"), /outsider needs repository write/);
   assert.equal(state.calls.additions.length, 0);
 });
 
@@ -817,7 +753,10 @@ for (const number of ["0", "-1", "1.5", "42; echo unsafe", "9007199254740992"]) 
   test(`rejects invalid item_number ${JSON.stringify(number)}`, async () => {
     const state = dispatchFixture();
     state.context.payload.inputs.item_number = number;
-    await assert.rejects(prepareReview(state, "archie"), /item_number must be a positive integer/);
+    await assert.rejects(
+      prepareReview(state, "mgmt-review"),
+      /item_number must be a positive integer/,
+    );
     assert.equal(state.calls.additions.length, 0);
   });
 }
@@ -825,7 +764,7 @@ for (const number of ["0", "-1", "1.5", "42; echo unsafe", "9007199254740992"]) 
 test("rejects abbreviated head SHAs", async () => {
   const state = dispatchFixture();
   state.context.payload.inputs.head_sha = "abcdef";
-  await assert.rejects(prepareReview(state, "archie"), /head_sha must be a full commit SHA/);
+  await assert.rejects(prepareReview(state, "mgmt-review"), /head_sha must be a full commit SHA/);
 });
 
 test("both routing and execution require the default branch", async () => {
@@ -834,7 +773,7 @@ test("both routing and execution require the default branch", async () => {
   await assert.rejects(routeReviewRequest(router), /default branch/);
   const worker = dispatchFixture();
   worker.context.ref = "refs/heads/feature";
-  await assert.rejects(prepareReview(worker, "archie"), /default branch/);
+  await assert.rejects(prepareReview(worker, "mgmt-review"), /default branch/);
 });
 
 test("keeps the request label when starting the review fails", async () => {
@@ -842,7 +781,7 @@ test("keeps the request label when starting the review fails", async () => {
   state.github.rest.issues.addLabels = async () => {
     throw new Error("Labels unavailable");
   };
-  await assert.rejects(prepareReview(state, "archie"), /Labels unavailable/);
+  await assert.rejects(prepareReview(state, "mgmt-review"), /Labels unavailable/);
   assert.equal(state.calls.removals.length, 0);
   assert.deepEqual(state.pr.labels, [{ name: label }]);
 });
@@ -858,7 +797,7 @@ for (const automatic of [true, false]) {
       changeLabel(state, label, "unlabeled", state.run.actor);
       changeLabel(state, label, "labeled", state.run.actor);
     };
-    assert.equal(await prepareReview(state, "archie"), undefined);
+    assert.equal(await prepareReview(state, "mgmt-review"), undefined);
     assert.deepEqual(state.pr.labels, [{ name: label }]);
     assert.equal(
       state.calls.removals.some((request) => request.name === label),
@@ -873,7 +812,7 @@ for (const automatic of [true, false]) {
       await addLabels(request);
       changeLabel(state, label, "unlabeled", state.run.actor);
     };
-    assert.equal(await prepareReview(state, "archie"), undefined);
+    assert.equal(await prepareReview(state, "mgmt-review"), undefined);
     assert.deepEqual(state.pr.labels, []);
     assert.equal(
       state.calls.removals.some((request) => request.name === label),
@@ -891,7 +830,7 @@ for (const automatic of [true, false]) {
       }
       await removeLabel(request);
     };
-    await assert.rejects(prepareReview(state, "archie"), /request changed while claiming/);
+    await assert.rejects(prepareReview(state, "mgmt-review"), /request changed while claiming/);
     assert.deepEqual(state.pr.labels, [{ name: label }]);
     const restored = state.labelEvents.filter((event) => event.label.name === label).at(-1);
     assert.equal(restored.event, "labeled");
@@ -909,7 +848,7 @@ for (const automatic of [true, false]) {
       }
       await removeLabel(request);
     };
-    await assert.rejects(prepareReview(state, "archie"), /request changed while claiming/);
+    await assert.rejects(prepareReview(state, "mgmt-review"), /request changed while claiming/);
     assert.equal(state.pr.head.sha, updatedSha);
     assert.deepEqual(state.pr.labels, [{ name: label }]);
     const restored = state.labelEvents.filter((event) => event.label.name === label).at(-1);
@@ -935,7 +874,7 @@ for (const automatic of [true, false]) {
       }
       return getPR(request);
     };
-    await assert.rejects(prepareReview(state, "archie"), /request changed while claiming/);
+    await assert.rejects(prepareReview(state, "mgmt-review"), /request changed while claiming/);
     assert.deepEqual(state.pr.labels, [{ name: label }]);
     assert.equal(
       state.calls.additions.some((request) => request.labels.includes(label)),
@@ -958,7 +897,7 @@ for (const automatic of [true, false]) {
       }
       await removeLabel(request);
     };
-    await assert.rejects(prepareReview(state, "archie"), /request changed while claiming/);
+    await assert.rejects(prepareReview(state, "mgmt-review"), /request changed while claiming/);
     assert.deepEqual(state.pr.labels, []);
     assert.equal(
       state.calls.additions.some((request) => request.labels.includes(label)),
@@ -973,7 +912,7 @@ for (const automatic of [true, false]) {
       await removeLabel(request);
       if (request.name === label) changeLabel(state, label, "labeled", state.run.actor);
     };
-    await assert.rejects(prepareReview(state, "archie"), /request changed while claiming/);
+    await assert.rejects(prepareReview(state, "mgmt-review"), /request changed while claiming/);
     assert.deepEqual(state.pr.labels, [{ name: label }]);
     assert.equal(
       state.calls.additions.some((request) => request.labels.includes(label)),
@@ -993,7 +932,7 @@ test("a changed head while marking in-progress prevents request consumption", as
     await addLabels(request);
     state.pr.head.sha = updatedSha;
   };
-  assert.equal(await prepareReview(state, "archie"), undefined);
+  assert.equal(await prepareReview(state, "mgmt-review"), undefined);
   assert.deepEqual(state.pr.labels, [{ name: label }]);
   assert.equal(
     state.calls.removals.some((request) => request.name === label),
@@ -1003,16 +942,16 @@ test("a changed head while marking in-progress prevents request consumption", as
 
 test("a pre-existing in-progress label is not removed when a claim is superseded", async () => {
   const state = dispatchFixture();
-  state.pr.labels.push({ name: "architecture-review-in-progress" });
+  state.pr.labels.push({ name: inProgressLabel });
   const addLabels = state.github.rest.issues.addLabels;
   state.github.rest.issues.addLabels = async (request) => {
     await addLabels(request);
     changeLabel(state, label, "unlabeled", state.run.actor);
     changeLabel(state, label, "labeled", state.run.actor);
   };
-  assert.equal(await prepareReview(state, "archie"), undefined);
+  assert.equal(await prepareReview(state, "mgmt-review"), undefined);
   assert.equal(state.calls.removals.length, 0);
-  assert.ok(state.pr.labels.some((label) => label.name === "architecture-review-in-progress"));
+  assert.ok(state.pr.labels.some((label) => label.name === inProgressLabel));
 });
 
 test("a restored bot label cannot authorize the original automatic request", async () => {
@@ -1025,9 +964,9 @@ test("a restored bot label cannot authorize the original automatic request", asy
     }
     await removeLabel(request);
   };
-  await assert.rejects(prepareReview(state, "archie"), /request changed while claiming/);
+  await assert.rejects(prepareReview(state, "mgmt-review"), /request changed while claiming/);
   const additions = state.calls.additions.length;
-  assert.equal(await prepareReview(state, "archie"), undefined);
+  assert.equal(await prepareReview(state, "mgmt-review"), undefined);
   assert.equal(state.calls.additions.length, additions);
   assert.deepEqual(state.pr.labels, [{ name: label }]);
 });
@@ -1042,7 +981,7 @@ test("a concurrent request removal returning 404 skips review and cleans up its 
     }
     await removeLabel(request);
   };
-  assert.equal(await prepareReview(state, "archie"), undefined);
+  assert.equal(await prepareReview(state, "mgmt-review"), undefined);
   assert.deepEqual(state.pr.labels, []);
   assert.ok(state.calls.messages.some((message) => message.includes("withdrawn during the claim")));
 });
@@ -1055,7 +994,7 @@ test("a failed label deletion is not treated as a successful claim", async () =>
       throw Object.assign(new Error("Permission denied"), { status: 403 });
     await removeLabel(request);
   };
-  await assert.rejects(prepareReview(state, "archie"), /Permission denied/);
+  await assert.rejects(prepareReview(state, "mgmt-review"), /Permission denied/);
   assert.deepEqual(state.pr.labels, [{ name: label }]);
 });
 
@@ -1068,8 +1007,8 @@ test("failure to verify the removal does not start a review", async () => {
     }
     return listEvents(request);
   };
-  await assert.rejects(prepareReview(state, "archie"), /Event verification unavailable/);
-  assert.ok(!state.pr.labels.some((label) => label.name === "architecture-review-in-progress"));
+  await assert.rejects(prepareReview(state, "mgmt-review"), /Event verification unavailable/);
+  assert.ok(!state.pr.labels.some((label) => label.name === inProgressLabel));
 });
 
 test("failure to restore a consumed replacement is surfaced", async () => {
@@ -1087,8 +1026,8 @@ test("failure to restore a consumed replacement is surfaced", async () => {
     if (request.labels.includes(label)) throw new Error("Restoring request label failed");
     await addLabels(request);
   };
-  await assert.rejects(prepareReview(state, "archie"), /Restoring request label failed/);
-  assert.ok(!state.pr.labels.some((label) => label.name === "architecture-review-in-progress"));
+  await assert.rejects(prepareReview(state, "mgmt-review"), /Restoring request label failed/);
+  assert.ok(!state.pr.labels.some((label) => label.name === inProgressLabel));
 });
 
 test("does not hide API failures while validating the PR", async () => {
@@ -1096,7 +1035,7 @@ test("does not hide API failures while validating the PR", async () => {
   state.github.rest.pulls.get = async () => {
     throw new Error("API unavailable");
   };
-  await assert.rejects(prepareReview(state, "archie"), /API unavailable/);
+  await assert.rejects(prepareReview(state, "mgmt-review"), /API unavailable/);
   assert.equal(state.calls.additions.length, 0);
 });
 
@@ -1270,13 +1209,6 @@ for (const [reviewerId, prefix] of Object.entries(reviewFlows)) {
     });
   }
 }
-
-test("Dash requires external benchmark evidence instead of executing PR-derived benchmarks", () => {
-  const dash = workflowText("dash.md");
-  assert.match(dash, /existing benchmark\s+results from unprivileged CI/);
-  assert.match(dash, /performance claim\s+is unverified/);
-  assert.doesNotMatch(dash, /write and run a quick|Run it with `node/);
-});
 
 test("management review retains its specialized threat detection and format-fix dispatch", () => {
   const management = workflowText("mgmt-review.md");
