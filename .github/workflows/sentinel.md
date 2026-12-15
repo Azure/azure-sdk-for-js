@@ -19,6 +19,12 @@ on:
         required: false
         type: string
   bots: [github-actions]
+env:
+  GIT_CONFIG_COUNT: "2"
+  GIT_CONFIG_KEY_0: core.fsmonitor
+  GIT_CONFIG_VALUE_0: "false"
+  GIT_CONFIG_KEY_1: core.hooksPath
+  GIT_CONFIG_VALUE_1: /dev/null
 jobs:
   safe_outputs:
     needs: [validate_request]

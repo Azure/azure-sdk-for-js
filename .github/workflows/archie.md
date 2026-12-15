@@ -72,7 +72,6 @@ tools:
     min-integrity: unapproved
   bash: ["cat", "date", "echo", "grep", "head", "ls", "pwd", "sort", "tail", "uniq", "wc"]
   cache-memory:
-  repo-memory:
 safe-outputs:
   steps:
     - name: Reject stale review outputs
