@@ -292,6 +292,30 @@ describe("Node.js model uploads do not follow symbolic links", () => {
     expect(requests).toHaveLength(0);
   });
 
+  it("rejects an empty source path before accessing the filesystem", async () => {
+    const lstat = vi.spyOn(fs.promises, "lstat").mockRejectedValue(new Error("Unexpected lstat"));
+    await expectRejectedBeforeUpload("", /path must not be empty/);
+    expect(lstat).not.toHaveBeenCalled();
+  });
+
+  it("does not register a model when a file is modified in place during transfer", async () => {
+    const { client, requests } = createClient();
+    const target = nodePath.join(sourceDir, "weights.bin");
+    const newTime = new Date("2025-01-01T00:00:00Z");
+    storage.upload.mockImplementation(async (name) => {
+      if (name === "weights.bin") {
+        fs.writeFileSync(target, "updated");
+        fs.utimesSync(target, newTime, newTime);
+      }
+    });
+
+    await expect(
+      client.beta.models.create("model", "1", sourceDir, { pollingInterval: 0 }),
+    ).rejects.toThrow(/weights\.bin.*changed during upload/);
+    expect(storage.upload).toHaveBeenCalledWith("weights.bin", Buffer.from("weights"));
+    expect(requests.map((request) => request.method)).toEqual(["POST"]);
+  });
+
   it.skipIf(process.platform === "win32")("skips FIFOs", async () => {
     const { execFileSync } = await import("node:child_process");
     execFileSync("mkfifo", [nodePath.join(sourceDir, "pipe")]);

@@ -17,8 +17,7 @@ import { get, pendingCreateVersion, pendingUpload } from "./operations.js";
  * Uploads the regular files of `source` and registers a model version. `source` must contain only
  * regular files and directories: a symbolic link or junction anywhere in it (or as `source`
  * itself) is rejected. Local validation and enumeration happen before the pending upload is
- * started; if a file or directory changes between enumeration and upload, the whole operation is
- * aborted.
+ * started; detected changes to the enumerated entries abort the operation before registration.
  */
 export async function createFromSource(
   context: Client,
@@ -50,7 +49,7 @@ export async function createFromSource(
     const blockBlobClient = containerClient.getBlockBlobClient(entry.relativePath);
     // Throws (aborting the whole upload) if the file no longer matches what was enumerated.
     const handle = await openUploadEntry(root, entry);
-    await uploadFromHandle(handle, (stream) => blockBlobClient.uploadStream(stream));
+    await uploadFromHandle(handle, (stream) => blockBlobClient.uploadStream(stream), entry);
   }
 
   // Step 3: Trigger async model version creation

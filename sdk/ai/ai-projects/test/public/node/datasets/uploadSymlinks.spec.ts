@@ -239,6 +239,32 @@ describe("dataset uploads do not follow symbolic links", () => {
     expect(Object.fromEntries(uploaded)).toEqual({ "top.txt": "top", "nested/inner.txt": "inner" });
   });
 
+  it("rejects an empty folder path before accessing the filesystem", async () => {
+    const lstat = vi.spyOn(fs.promises, "lstat").mockRejectedValue(new Error("Unexpected lstat"));
+    await expect(
+      createClient().datasets.uploadFolder(datasetName, datasetVersion, ""),
+    ).rejects.toThrow(/path must not be empty/);
+    expect(lstat).not.toHaveBeenCalled();
+    expect(requestCount).toBe(0);
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "resolves parent components on the filesystem",
+    async () => {
+      const datasets = createClient().datasets;
+      await expect(
+        datasets.uploadFolder(datasetName, datasetVersion, `${uploadDir}/missing/..`),
+      ).rejects.toThrow(/does not exist/);
+      expect(requestCount).toBe(0);
+
+      await datasets.uploadFolder(datasetName, datasetVersion, `${uploadDir}/nested/..`);
+      expect(Object.fromEntries(uploaded)).toEqual({
+        "top.txt": "top",
+        "nested/inner.txt": "inner",
+      });
+    },
+  );
+
   it("skips a symbolic link to a file", async (ctx) => {
     if (!trySymlink(externalFile, nodePath.join(uploadDir, "link.txt"), "file")) {
       ctx.skip();
@@ -394,6 +420,45 @@ describe("dataset uploads do not follow symbolic links", () => {
     ).rejects.toThrow(/permission denied/);
     expect(requestCount).toBe(0);
     expect(uploaded.size).toBe(0);
+  });
+
+  it("rejects a folder when a listed regular file disappears before inspection", async () => {
+    const originalReaddir = fs.promises.readdir.bind(fs.promises);
+    vi.spyOn(fs.promises, "readdir").mockImplementation((async (
+      path: fs.PathLike,
+      opts?: unknown,
+    ) => {
+      const entries = await originalReaddir(path, opts as never);
+      if (path === uploadDir) {
+        fs.unlinkSync(nodePath.join(uploadDir, "top.txt"));
+      }
+      return entries;
+    }) as typeof fs.promises.readdir);
+    await expect(
+      createClient().datasets.uploadFolder(datasetName, datasetVersion, uploadDir),
+    ).rejects.toThrow(/top\.txt.*disappeared during enumeration/);
+    expect(requestCount).toBe(0);
+    expect(uploaded.size).toBe(0);
+  });
+
+  it("enumerates both sibling paths when they share a directory identity", async () => {
+    const first = nodePath.join(uploadDir, "nested");
+    const second = nodePath.join(uploadDir, "alias");
+    fs.mkdirSync(second);
+    fs.writeFileSync(nodePath.join(second, "inner.txt"), "inner");
+    const sameIdentity = fs.lstatSync(first, { bigint: true });
+    const originalLstat = fs.promises.lstat.bind(fs.promises);
+    vi.spyOn(fs.promises, "lstat").mockImplementation((async (
+      path: fs.PathLike,
+      opts?: fs.StatOptions,
+    ) => (path === second ? sameIdentity : originalLstat(path, opts))) as typeof fs.promises.lstat);
+
+    const { files } = await collectUploadFiles(await resolveUploadRoot(uploadDir), "[test]");
+    expect(files.map(({ relativePath }) => relativePath).sort()).toEqual([
+      "alias/inner.txt",
+      "nested/inner.txt",
+      "top.txt",
+    ]);
   });
 
   describe("on file systems that do not report file IDs", () => {

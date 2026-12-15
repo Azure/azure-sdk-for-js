@@ -11,8 +11,7 @@ import nodePath from "node:path";
 import { logger } from "../logger.js";
 
 /**
- * Thrown when a local file or directory changes between enumeration and upload in a way that could
- * redirect the upload to other content. The whole upload is aborted when this error is raised.
+ * Thrown when a change to a local file or directory invalidates the upload.
  */
 export class UploadIntegrityError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
@@ -33,7 +32,7 @@ type DirectoryIdentity = { path: string; stat: BigIntStats };
 export type UploadRootMode = "native" | "structural";
 
 export interface UploadRoot {
-  /** The absolute, resolved path of the root folder. */
+  /** The absolute path used to access the root folder. */
   path: string;
   /** The real path of the root folder (equal to `path` in structural mode). */
   realRoot: string;
@@ -154,12 +153,35 @@ export async function openRegularFile(
 export async function uploadFromHandle(
   handle: FileHandle,
   upload: (stream: ReadStream) => Promise<unknown>,
+  entry?: UploadEntry,
 ): Promise<void> {
-  const stream = handle.createReadStream({ start: 0, autoClose: false });
+  async function verifyContents(
+    file: UploadEntry,
+    expected: BigIntStats,
+    compareChangeTime: boolean,
+  ): Promise<BigIntStats> {
+    const current = await handle.stat({ bigint: true });
+    if (
+      current.size !== expected.size ||
+      current.mtimeNs !== expected.mtimeNs ||
+      (compareChangeTime && current.ctimeNs !== expected.ctimeNs)
+    ) {
+      throw new UploadIntegrityError(`File '${file.relativePath}' changed during upload`);
+    }
+    return current;
+  }
+
+  let stream: ReadStream | undefined;
   try {
+    // On Windows, opening a file can update ctime, so compare ctime only on the same handle.
+    const before = entry && (await verifyContents(entry, entry.stat, process.platform !== "win32"));
+    stream = handle.createReadStream({ start: 0, autoClose: false });
     await upload(stream);
+    if (entry && before) {
+      await verifyContents(entry, before, true);
+    }
   } finally {
-    stream.destroy();
+    stream?.destroy();
     await handle.close();
   }
 }
@@ -197,6 +219,26 @@ async function resolvesToItself(path: string, realPath: string): Promise<boolean
   );
 }
 
+function absoluteRootPath(folderPath: string): string {
+  if (process.platform === "win32") {
+    return nodePath.resolve(folderPath);
+  }
+  // Let the filesystem resolve ancestor components, and strip only suffixes that would make
+  // lstat follow a link at the root.
+  const path = nodePath.isAbsolute(folderPath) ? folderPath : `${process.cwd()}/${folderPath}`;
+  let end = path.length;
+  while (end > 1) {
+    if (path[end - 1] === "/") {
+      end--;
+    } else if (path[end - 1] === "." && path[end - 2] === "/") {
+      end -= 2;
+    } else {
+      break;
+    }
+  }
+  return path.slice(0, end) || "/";
+}
+
 /**
  * Resolves and validates the root folder of an upload. The folder must be a directory and must
  * not itself be a symbolic link or junction. Ancestor directories are not validated.
@@ -205,8 +247,10 @@ export async function resolveUploadRoot(
   folderPath: string,
   options: ResolveUploadRootOptions = {},
 ): Promise<UploadRoot> {
-  // Resolve first so trailing separators do not make lstat follow a link at the root.
-  const rootPath = nodePath.resolve(folderPath);
+  if (folderPath === "") {
+    throw new Error("The folder path must not be empty.");
+  }
+  const rootPath = absoluteRootPath(folderPath);
   const symlinkMessage = `The provided folder is a symbolic link, which is not supported: ${folderPath}`;
   let rootStat: BigIntStats;
   try {
@@ -305,7 +349,7 @@ export async function collectUploadFiles(
 ): Promise<CollectedUploadFiles> {
   const files: UploadEntry[] = [];
   const skipped: SkippedUploadEntry[] = [];
-  const visited = new Set<string>([`${root.identity.stat.dev}:${root.identity.stat.ino}`]);
+  const ancestors = new Set<string>([`${root.identity.stat.dev}:${root.identity.stat.ino}`]);
   const skip = (relativePath: string, reason: string): void => {
     skipped.push({ relativePath, reason });
     logger.warning(`${logPrefix} Skipping '${relativePath}' because ${reason}`);
@@ -324,12 +368,19 @@ export async function collectUploadFiles(
     const dirents = await fs.promises.readdir(directory, { withFileTypes: true });
     for (const dirent of dirents) {
       const relativePath = [...relativeParts, dirent.name].join("/");
-      const absolutePath = nodePath.join(directory, dirent.name);
+      // path.join normalizes `..`, which would undo native POSIX path resolution.
+      const separator = directory.endsWith(nodePath.sep) ? "" : nodePath.sep;
+      const absolutePath = `${directory}${separator}${dirent.name}`;
       let stat: BigIntStats;
       try {
         stat = await fs.promises.lstat(absolutePath, { bigint: true });
       } catch (error) {
         if (errorCode(error) === "ENOENT") {
+          if (dirent.isFile() || dirent.isDirectory()) {
+            throw new UploadIntegrityError(`'${relativePath}' disappeared during enumeration`, {
+              cause: error,
+            });
+          }
           skip(relativePath, "it no longer exists");
           continue;
         }
@@ -379,20 +430,20 @@ export async function collectUploadFiles(
             continue;
           }
         } else if (resolved.code === "ENOENT") {
-          skip(relativePath, "it no longer exists");
-          continue;
+          throw new UploadIntegrityError(`'${relativePath}' disappeared during enumeration`);
         }
         // Other realpath failures: the entry is not a link, so accept it structurally.
       }
 
       if (stat.isDirectory()) {
         const key = `${stat.dev}:${stat.ino}`;
-        if (stat.ino !== 0n && visited.has(key)) {
+        if (ancestors.has(key)) {
           skip(relativePath, "it was already visited");
           continue;
         }
-        visited.add(key);
+        ancestors.add(key);
         await walk([...chain, { path: absolutePath, stat }], [...relativeParts, dirent.name]);
+        ancestors.delete(key);
       } else {
         files.push({ relativePath, absolutePath, stat, chain });
       }

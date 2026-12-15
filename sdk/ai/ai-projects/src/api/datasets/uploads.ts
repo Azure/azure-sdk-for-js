@@ -140,8 +140,8 @@ export async function uploadFile(
  * Uploads the regular files of a folder, preserving their relative paths as blob names.
  * Symbolic links and junctions inside the folder are skipped, and the folder itself must not be a
  * symbolic link or junction. All local validation and enumeration happens before the dataset is
- * created. If a file or directory changes between enumeration and upload, the whole upload is
- * aborted and no dataset version is created.
+ * created. Detected changes to the enumerated entries abort the upload before a dataset version
+ * is created.
  */
 export async function uploadFolder(
   context: Client,
@@ -185,7 +185,7 @@ export async function uploadFolder(
     const blobClient = containerClient.getBlockBlobClient(blobName);
     // Throws (aborting the whole upload) if the file no longer matches what was enumerated.
     const handle = await openUploadEntry(root, entry);
-    await uploadFromHandle(handle, (stream) => blobClient.uploadStream(stream));
+    await uploadFromHandle(handle, (stream) => blobClient.uploadStream(stream), entry);
     logger.verbose(`[uploadFolderAndCreate] Done uploading file as blob '${blobName}'`);
   }
 
