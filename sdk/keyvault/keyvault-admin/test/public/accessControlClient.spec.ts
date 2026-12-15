@@ -3,6 +3,7 @@
 
 import { assertEnvironmentVariable, env, type Recorder } from "@azure-tools/test-recorder";
 import { getYieldedValue, toSupportTracing } from "@azure-tools/test-utils-vitest";
+import { isRestError } from "@azure/core-rest-pipeline";
 
 import {
   type KeyVaultAccessControlClient,
@@ -11,7 +12,7 @@ import {
   KnownKeyVaultDataAction,
 } from "../../src/index.js";
 import { authenticate } from "./utils/authentication.js";
-import { describe, it, beforeEach, afterEach, expect } from "vitest";
+import { describe, it, beforeEach, afterEach, expect, vi } from "vitest";
 import { KnownKeyVaultRoleScope } from "../../src/index.js";
 expect.extend({ toSupportTracing });
 
@@ -20,6 +21,7 @@ describe("KeyVaultAccessControlClient", () => {
   let recorder: Recorder;
   let generateFakeUUID: () => string;
   const globalScope = "/";
+  const visibilityWait = { timeout: 10_000, interval: 500 };
 
   beforeEach(async function (ctx) {
     const authentication = await authenticate(ctx);
@@ -123,13 +125,12 @@ describe("KeyVaultAccessControlClient", () => {
 
       await client.deleteRoleDefinition(globalScope, roleDefinition.name);
 
-      for await (const definition of client.listRoleDefinitions(globalScope)) {
-        if (definition.id === roleDefinition.id) {
-          expect.fail(
-            "expected to successfully delete custom role definition, but it still exists.",
-          );
+      await vi.waitUntil(async () => {
+        for await (const definition of client.listRoleDefinitions(globalScope)) {
+          if (definition.id === roleDefinition.id) return false;
         }
-      }
+        return true;
+      }, visibilityWait);
     });
 
     describe("setRoleDefinition", function () {
@@ -242,23 +243,43 @@ describe("KeyVaultAccessControlClient", () => {
       expect(assignment.properties?.principalId).toEqual(env.CLIENT_OBJECT_ID);
       expect(assignment.properties.scope).toEqual(globalScope);
 
-      await client.getRoleAssignment(globalScope, assignmentName);
-      expect(assignment.name).toEqual(assignmentName);
-      expect(assignment.properties?.roleDefinitionId).toEqual(roleDefinition.id);
-      expect(assignment.properties?.principalId).toEqual(env.CLIENT_OBJECT_ID);
-      expect(assignment.properties.scope).toEqual(globalScope);
+      const readBack = await vi.waitUntil(async () => {
+        try {
+          return await client.getRoleAssignment(globalScope, assignmentName);
+        } catch (error) {
+          if (
+            isRestError(error) &&
+            error.statusCode === 404 &&
+            error.code === "RoleAssignmentNotFound"
+          ) {
+            return false;
+          }
+          throw error;
+        }
+      }, visibilityWait);
+      expect(readBack).toMatchObject({
+        name: assignmentName,
+        properties: {
+          roleDefinitionId: roleDefinition.id,
+          principalId: env.CLIENT_OBJECT_ID,
+          scope: globalScope,
+        },
+      });
 
       await client.deleteRoleAssignment(globalScope, assignmentName);
-      expect(assignment.name).toEqual(assignmentName);
-      expect(assignment.properties?.roleDefinitionId).toEqual(roleDefinition.id);
-      expect(assignment.properties?.principalId).toEqual(env.CLIENT_OBJECT_ID);
-
-      try {
-        await client.getRoleAssignment(globalScope, generateFakeUUID());
-        expect.fail("Expected an error to be thrown.");
-      } catch (e: any) {
-        expect(e.message).toMatch(/Requested role assignment not found/);
-      }
+      await vi.waitUntil(async () => {
+        try {
+          await client.getRoleAssignment(globalScope, assignmentName);
+          return false;
+        } catch (error) {
+          expect(error).toMatchObject({
+            statusCode: 404,
+            code: "RoleAssignmentNotFound",
+            message: expect.stringMatching(/Requested role assignment not found/),
+          });
+          return true;
+        }
+      }, visibilityWait);
     });
 
     it("succeeds when deleting a role assignment that doesn't exist", async () => {
@@ -289,7 +310,7 @@ describe("KeyVaultAccessControlClient", () => {
         await client.getRoleAssignment(KnownKeyVaultRoleScope.Global, roleAssignmentName, options);
         await client.deleteRoleAssignment(
           KnownKeyVaultRoleScope.Global,
-          roleDefinitionName,
+          roleAssignmentName,
           options,
         );
         await client.deleteRoleDefinition(
