@@ -1,17 +1,18 @@
 # Release History
 
-## 4.10.3 (Unreleased)
+## 4.10.4 (2026-12-14)
 
-### Features Added
+### Bugs Fixed
 
-### Breaking Changes
+- Improved client-side encryption path handling for patch operations. [#41066](https://github.com/Azure/azure-sdk-for-js/pull/41066)
+- Fixed bulk reads returning successful results when response decryption fails and preserved the underlying error cause in bulk operation results. [#41067](https://github.com/Azure/azure-sdk-for-js/pull/41067)
+
+## 4.10.3 (2026-12-03)
 
 ### Bugs Fixed
 
 - Fixed cross-partition queries omitting results when an inclusive query range ends at a partition boundary, including `IN` queries where a partition key's effective partition key equals the boundary. [#40983](https://github.com/Azure/azure-sdk-for-js/pull/40983)
 - Fixed hybrid search reciprocal rank fusion (RRF) results being ranked incorrectly when component scores are tied. Each result now receives a unique ordinal rank, with deterministic tie-breaking based on the decoded document ID portion of `_rid`. [#40450](https://github.com/Azure/azure-sdk-for-js/pull/40450)
-
-### Other Changes
 
 ## 4.10.2 (2026-11-05)
 

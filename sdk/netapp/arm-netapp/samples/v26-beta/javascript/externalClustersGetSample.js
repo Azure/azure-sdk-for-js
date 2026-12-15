@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get the External Cluster
  *
  * @summary get the External Cluster
- * x-ms-original-file: 2026-09-15-preview/ExternalClusters_Get.json
+ * x-ms-original-file: 2026-10-15-preview/ExternalClusters_Get.json
  */
 async function externalClustersGet() {
   const credential = new DefaultAzureCredential();

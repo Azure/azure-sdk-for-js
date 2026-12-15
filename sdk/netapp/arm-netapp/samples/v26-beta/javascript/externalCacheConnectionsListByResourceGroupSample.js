@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list all External Cache Connections in the resource group
  *
  * @summary list all External Cache Connections in the resource group
- * x-ms-original-file: 2026-09-15-preview/ExternalCacheConnections_ListByResourceGroup.json
+ * x-ms-original-file: 2026-10-15-preview/ExternalCacheConnections_ListByResourceGroup.json
  */
 async function externalCacheConnectionsListByResourceGroup() {
   const credential = new DefaultAzureCredential();

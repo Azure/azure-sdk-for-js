@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to patch the specified External SVM
  *
  * @summary patch the specified External SVM
- * x-ms-original-file: 2026-09-15-preview/ExternalSvms_Update.json
+ * x-ms-original-file: 2026-10-15-preview/ExternalSvms_Update.json
  */
 async function externalSvmsUpdate() {
   const credential = new DefaultAzureCredential();

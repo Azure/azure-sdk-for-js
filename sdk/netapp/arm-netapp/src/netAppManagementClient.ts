@@ -82,12 +82,15 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { NetAppManagementClientOptionalParams } from "./api/netAppManagementContext.js";
 
+/** Microsoft NetApp Files Azure Resource Provider specification */
 export class NetAppManagementClient {
   private _client: NetAppManagementContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Microsoft NetApp Files Azure Resource Provider specification */
   constructor(credential: TokenCredential, options?: NetAppManagementClientOptionalParams);
+  /** Microsoft NetApp Files Azure Resource Provider specification */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,

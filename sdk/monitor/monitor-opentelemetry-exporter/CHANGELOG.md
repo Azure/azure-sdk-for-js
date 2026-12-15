@@ -1,5 +1,19 @@
 # Release History
 
+## 1.0.0-beta.49 (Unreleased)
+
+### Bugs Fixed
+
+- Fixed truncation of log messages, span fields, and custom measurement keys so a length limit cannot split a Unicode surrogate pair. When measurement keys collide, exact keys keep their names and naturally truncated names take priority over generated suffixes. Reordering the same measurements no longer changes their names. [#41115](https://github.com/Azure/azure-sdk-for-js/pull/41115)
+- Removed raw transport and storage errors, ingestion response bodies, and retry file paths from exporter diagnostics. Export failures still report a valid HTTP status when available. [#41117](https://github.com/Azure/azure-sdk-for-js/pull/41117)
+- Fixed SDK Stats repeating the previous interval's counts and request duration when no new activity occurred. [#41065](https://github.com/Azure/azure-sdk-for-js/pull/41065)
+- Fixed Statsbeat reporting Azure VMs as `unknown` when VM metadata is available. [#40992](https://github.com/Azure/azure-sdk-for-js/pull/40992)
+
+### Other Changes
+
+- Removed the direct `@azure/core-client` dependency while preserving the existing exporter client options. [#40664](https://github.com/Azure/azure-sdk-for-js/pull/40664)
+- Network and attach Statsbeat now share one host lookup per startup. Customer SDK Stats no longer waits for host detection. This follows the VM detection fix in [#40992](https://github.com/Azure/azure-sdk-for-js/pull/40992).
+
 ## 1.0.0-beta.48 (2026-12-01)
 
 ### Features Added

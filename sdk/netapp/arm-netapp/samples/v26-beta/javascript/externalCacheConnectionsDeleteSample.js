@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete the specified External Cache Connection
  *
  * @summary delete the specified External Cache Connection
- * x-ms-original-file: 2026-09-15-preview/ExternalCacheConnections_Delete.json
+ * x-ms-original-file: 2026-10-15-preview/ExternalCacheConnections_Delete.json
  */
 async function externalCacheConnectionsDelete() {
   const credential = new DefaultAzureCredential();
