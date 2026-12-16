@@ -184,7 +184,17 @@ export interface ContainerOperations {
         }
       >
   >;
-  /** Change the ID of an existing lease. */
+  /**
+   * Change the ID of an existing lease.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   changeLease: (
     leaseId: string,
     proposedLeaseId: string,
@@ -211,7 +221,17 @@ export interface ContainerOperations {
       }
     >
   >;
-  /** Ends a lease and ensures that another client can't acquire a new lease until the current lease period has expired. */
+  /**
+   * Ends a lease and ensures that another client can't acquire a new lease until the current lease period has expired.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   breakLease: (
     options?: ContainerBreakLeaseOptionalParams,
   ) => Promise<
@@ -236,7 +256,17 @@ export interface ContainerOperations {
       }
     >
   >;
-  /** Renews an existing lease. */
+  /**
+   * Renews an existing lease.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   renewLease: (
     leaseId: string,
     options?: ContainerRenewLeaseOptionalParams,
@@ -262,7 +292,17 @@ export interface ContainerOperations {
       }
     >
   >;
-  /** Frees the lease if it's no longer needed, so that another client can immediately acquire a lease against the container. */
+  /**
+   * Frees the lease if it's no longer needed, so that another client can immediately acquire a lease against the container.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   releaseLease: (
     leaseId: string,
     options?: ContainerReleaseLeaseOptionalParams,
@@ -286,7 +326,17 @@ export interface ContainerOperations {
       }
     >
   >;
-  /** Requests a new lease on the specified container. */
+  /**
+   * Requests a new lease on the specified container.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   acquireLease: (
     duration: number,
     options?: ContainerAcquireLeaseOptionalParams,
@@ -403,7 +453,17 @@ export interface ContainerOperations {
       { date: Date; version: string; requestId?: string; clientRequestId?: string }
     >
   >;
-  /** Sets the permissions for the specified container. */
+  /**
+   * Sets the permissions for the specified container.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   setAccessPolicy: (
     options?: ContainerSetAccessPolicyOptionalParams,
   ) => Promise<
@@ -454,7 +514,17 @@ export interface ContainerOperations {
         }
       >
   >;
-  /** Sets user-defined metadata for the specified container. */
+  /**
+   * Sets user-defined metadata for the specified container.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   setMetadata: (
     options?: ContainerSetMetadataOptionalParams,
   ) => Promise<
@@ -477,7 +547,19 @@ export interface ContainerOperations {
       }
     >
   >;
-  /** Deletes the specified container. */
+  /**
+   * Deletes the specified container.
+   *
+   * When a container is deleted, a container with the same name can't be created for at least 30 seconds. The container might not be available for more than 30 seconds if the service is still processing the request. While the container is being deleted, attempts to create a container of the same name fail with status code 409 (Conflict). The service indicates that the container is being deleted. Operations on blobs within the container, including reads and writes, may continue to succeed for up to 30 seconds after the delete request is accepted. After this period, all operations on the container and its blobs fail with status code 404 (Not Found).
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   deleteContainer: (
     options?: ContainerDeleteOptionalParams,
   ) => Promise<
@@ -507,6 +589,9 @@ export interface ContainerOperations {
       defaultEncryptionScope?: string;
       preventEncryptionScopeOverride?: boolean;
       isImmutableStorageWithVersioningEnabled?: boolean;
+      isBlobAccessPointContainer?: boolean;
+      blobAccessPointConfigurationName?: string;
+      blobAccessPointConfigurationUniqueId?: string;
       date: Date;
       version: string;
       requestId?: string;
@@ -525,6 +610,9 @@ export interface ContainerOperations {
         defaultEncryptionScope?: string;
         preventEncryptionScopeOverride?: boolean;
         isImmutableStorageWithVersioningEnabled?: boolean;
+        isBlobAccessPointContainer?: boolean;
+        blobAccessPointConfigurationName?: string;
+        blobAccessPointConfigurationUniqueId?: string;
         date: Date;
         version: string;
         requestId?: string;

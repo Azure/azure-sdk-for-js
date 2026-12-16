@@ -146,6 +146,12 @@ export interface ContainerProperties {
   remainingRetentionDays?: number;
   /** Indicates if version level worm is enabled on this container. */
   isImmutableStorageWithVersioningEnabled?: boolean;
+  /** Indicates whether this container is a Blob Access Point container. `undefined` for ordinary containers. */
+  isBlobAccessPointContainer?: boolean;
+  /** The name of the Blob Access Point configuration associated with this container. Not set for ordinary containers. */
+  blobAccessPointConfigurationName?: string;
+  /** The unique identifier of the Blob Access Point configuration associated with this container. Not set for ordinary containers. */
+  blobAccessPointConfigurationUniqueId?: string;
 }
 
 /** Key information */
@@ -639,6 +645,12 @@ export interface ContainerGetPropertiesHeaders {
   denyEncryptionScopeOverride?: boolean;
   /** Indicates whether version level worm is enabled on a container. */
   isImmutableStorageWithVersioningEnabled?: boolean;
+  /** Indicates whether this container is a Blob Access Point container. `undefined` for ordinary containers. */
+  isBlobAccessPointContainer?: boolean;
+  /** The name of the Blob Access Point configuration associated with this container. Not set for ordinary containers. */
+  blobAccessPointConfigurationName?: string;
+  /** The unique identifier of the Blob Access Point configuration associated with this container. Not set for ordinary containers. */
+  blobAccessPointConfigurationUniqueId?: string;
   /** Error Code */
   errorCode?: string;
 }

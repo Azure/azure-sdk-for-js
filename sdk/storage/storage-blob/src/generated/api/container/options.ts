@@ -291,4 +291,8 @@ export interface ContainerCreateOptionalParams extends OperationOptions {
   defaultEncryptionScope?: string;
   /** Whether to prevent encryption scope override. */
   preventEncryptionScopeOverride?: boolean;
+  /** The name of the Blob Access Point configuration to bind to the container at creation. If the unique ID is omitted, the service resolves and stores it. The binding cannot be changed after creation. */
+  blobAccessPointConfigurationName?: string;
+  /** The unique ID of the Blob Access Point configuration to bind to the container at creation. When supplied with the configuration name, the service validates that both identify the same configuration. */
+  blobAccessPointConfigurationUniqueId?: string;
 }

@@ -134,6 +134,16 @@ export interface ContainerCreateOptions extends CommonOptions {
    * Container encryption scope info.
    */
   containerEncryptionScope?: ContainerEncryptionScope;
+  /**
+   * The name of the Blob Access Point configuration to associate with the container.
+   * Must be provided together with `blobAccessPointConfigurationUniqueId`, and cannot be changed after the container is created.
+   */
+  blobAccessPointConfigurationName?: string;
+  /**
+   * The unique identifier (GUID) of the Blob Access Point configuration to associate with the container.
+   * Must be provided together with `blobAccessPointConfigurationName`, and cannot be changed after the container is created.
+   */
+  blobAccessPointConfigurationUniqueId?: string;
 }
 
 /**
@@ -911,7 +921,9 @@ export class ContainerClient extends StorageClient {
         adjustResponse(
           await this.containerContext.create({
             ...updatedOptions,
-            ...updatedOptions.containerEncryptionScope,
+            defaultEncryptionScope: updatedOptions.containerEncryptionScope?.defaultEncryptionScope,
+            preventEncryptionScopeOverride:
+              updatedOptions.containerEncryptionScope?.preventEncryptionScopeOverride,
             requestOptions: {
               headers: metadataHeaders,
             },

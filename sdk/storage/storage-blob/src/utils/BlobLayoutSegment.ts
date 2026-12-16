@@ -134,8 +134,10 @@ export async function fetchLayout(
         marker,
       });
       etag ??= layout.etag;
-      segments.push(...toBlobLayoutSegments(layout));
-      marker = layout.nextMarker || undefined;
+      if ("ranges" in layout) {
+        segments.push(...toBlobLayoutSegments(layout));
+      }
+      marker = "nextMarker" in layout ? layout.nextMarker || undefined : undefined;
     } while (marker);
   } catch (err) {
     if (isRecoverableLayoutFailure(err)) {

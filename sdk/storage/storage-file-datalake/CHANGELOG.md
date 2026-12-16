@@ -4,6 +4,7 @@
 
 ### Features Added
 
+- Added Blob Access Point support: pass `blobAccessPointConfigurationName` and `blobAccessPointConfigurationUniqueId` in `FileSystemCreateOptions` when creating a file system, and read `isBlobAccessPointContainer`, `blobAccessPointConfigurationName`, and `blobAccessPointConfigurationUniqueId` from `DataLakeFileSystemClient.getProperties()` and `DataLakeServiceClient.listFileSystems()`.
 - When `sessionOptions.mode` is `"enabled"`, file reads that validate content with CRC64 are now signed with a session token too, as in `@azure/storage-blob`. Before, they always used a bearer token.
 
 ### Breaking Changes

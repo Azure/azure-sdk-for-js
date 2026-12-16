@@ -4,6 +4,8 @@
 
 ### Features Added
 
+- Added support for service version `2027-05-07`.
+- Added Blob Access Point support: pass `blobAccessPointConfigurationName` and `blobAccessPointConfigurationUniqueId` in `ContainerCreateOptions` when creating a container, and read `isBlobAccessPointContainer`, `blobAccessPointConfigurationName`, and `blobAccessPointConfigurationUniqueId` from `ContainerClient.getProperties()` and `BlobServiceClient.listContainers()`.
 - When `sessionOptions.mode` is `"enabled"`, downloads that validate content with CRC64 are now signed with a session token too. Before, they always used a bearer token.
 
 ### Breaking Changes
