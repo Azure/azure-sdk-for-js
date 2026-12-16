@@ -255,7 +255,7 @@
 
 # ServiceLabel: %Maps
 # PRLabel: %Maps
-/sdk/maps/    @andykao1213 @dubiety
+/sdk/maps/     @dubiety
 
 # PRLabel: %Notification Hub
 /sdk/notificationhubs/notification-hubs    @jeremymeng
