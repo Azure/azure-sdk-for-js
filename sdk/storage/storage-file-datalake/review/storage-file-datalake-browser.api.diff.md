@@ -242,7 +242,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  }
  
  // @public (undocumented)
-@@ -1050,25 +946,8 @@
+@@ -1052,25 +948,8 @@
  
  // @public
  export type FileSystemRenameResponse = ContainerRenameResponse;
@@ -268,7 +268,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  export interface FileSystemSetAccessPolicyHeaders {
      // (undocumented)
      clientRequestId?: string;
-@@ -1139,17 +1018,8 @@
+@@ -1141,17 +1020,8 @@
  // @public (undocumented)
  export type FileUploadResponse = WithResponse<PathFlushDataHeaders, PathFlushDataHeaders>;
  
@@ -286,7 +286,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  export { HttpHeaders }
  
-@@ -1158,10 +1028,8 @@
+@@ -1160,10 +1030,8 @@
  export { HttpRequestBody }
  
  export { isPipelineLike }
@@ -297,7 +297,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  export { Lease }
  
-@@ -1262,10 +1130,8 @@
+@@ -1264,10 +1132,8 @@
  
  // @public
  export function newPipeline(credential?: StorageSharedKeyCredential | AnonymousCredential | TokenCredential, pipelineOptions?: StoragePipelineOptions): Pipeline;
@@ -308,7 +308,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  export interface Path {
      // (undocumented)
      contentLength?: number;
-@@ -2017,78 +1883,8 @@
+@@ -2019,78 +1885,8 @@
      // (undocumented)
      write: boolean;
  }
@@ -387,7 +387,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  // @public
  export interface ServiceGenerateAccountSasUrlOptions {
-@@ -2201,12 +1997,8 @@
+@@ -2203,12 +1999,8 @@
  export { StorageRetryPolicyFactory }
  
  export { StorageRetryPolicyType }

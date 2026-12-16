@@ -629,4 +629,34 @@ describe("DataLakeServiceClient", () => {
     }
     assert.isTrue(listed);
   });
+
+  it("ListFileSystems returns hasBlobLevelImmutableStorage", async () => {
+    const serviceClient = getDataLakeServiceClient(recorder);
+    const fileSystemName = recorder.variable("filesystem", getUniqueName("filesystem"));
+    const fileSystemClient = serviceClient.getFileSystemClient(fileSystemName);
+    await fileSystemClient.create();
+
+    try {
+      let found = false;
+      for await (const fileSystemItem of serviceClient.listFileSystems({
+        prefix: fileSystemName,
+      })) {
+        if (fileSystemItem.name === fileSystemName) {
+          found = true;
+          assert.strictEqual(fileSystemItem.properties.hasBlobLevelImmutableStorage, false);
+          assert.notProperty(fileSystemItem.properties, "isBlobLevelImmutableStorageEnabled");
+        }
+      }
+      assert.isTrue(found);
+
+      const page = (await serviceClient.listFileSystems({ prefix: fileSystemName }).byPage().next())
+        .value as ServiceListFileSystemsSegmentResponse;
+      const item = page.fileSystemItems.find((fs) => fs.name === fileSystemName);
+      assert.isDefined(item);
+      assert.strictEqual(item!.properties.hasBlobLevelImmutableStorage, false);
+      assert.notProperty(item!.properties, "isBlobLevelImmutableStorageEnabled");
+    } finally {
+      await fileSystemClient.deleteIfExists();
+    }
+  });
 });

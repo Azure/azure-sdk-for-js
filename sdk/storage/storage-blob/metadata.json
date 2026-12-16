@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Storage.Blob": "2027-03-07"
+    "Storage.Blob": "2027-05-07"
   },
-  "emitterVersion": "0.57.0",
+  "emitterVersion": "0.58.2",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Storage.Blob",
     "CrossLanguageDefinitionId": {

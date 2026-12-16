@@ -946,6 +946,7 @@ export interface FileSystemGetPropertiesHeaders {
     defaultEncryptionScope?: string;
     // (undocumented)
     etag?: string;
+    hasBlobLevelImmutableStorage?: boolean;
     // (undocumented)
     hasImmutabilityPolicy?: boolean;
     // (undocumented)
@@ -1030,6 +1031,7 @@ export interface FileSystemProperties {
     deletedOn?: Date;
     // (undocumented)
     etag: string;
+    hasBlobLevelImmutableStorage?: boolean;
     // (undocumented)
     hasImmutabilityPolicy?: boolean;
     // (undocumented)

@@ -87,7 +87,7 @@ export function _getLayoutSend(
     .get({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -416,69 +416,193 @@ export function _getLayoutDeserializeExceptionHeaders(result: PathUncheckedRespo
   };
 }
 
-/** The Get Blob Layout operation returns all user-defined metadata, standard HTTP properties, and system properties for the blob.  In addition, it may optionally return the layout of the blob. */
+/**
+ * The Get Blob Layout operation returns all user-defined metadata, standard HTTP properties, and system properties for the blob.  In addition, it may optionally return the layout of the blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function getLayout(
   context: Client,
   options: BlobGetLayoutOptionalParams = { requestOptions: {} },
 ): Promise<
-  {
-    lastModified: Date;
-    blobContentLength?: number;
-    blobContentType?: string;
-    blobContentEncoding?: string;
-    blobContentMD5?: Uint8Array;
-    blobCreationTime?: Date;
-    createdOn: Date;
-    objectReplicationPolicyId?: string;
-    objectReplicationRules?: Record<string, string>;
-    blobType?: BlobType;
-    copyCompletionTime?: Date;
-    copyStatusDescription?: string;
-    copyId?: string;
-    copyProgress?: string;
-    copySource?: string;
-    copyStatus?: CopyStatus;
-    isIncrementalCopy?: boolean;
-    destinationSnapshot?: string;
-    leaseDuration?: LeaseDuration;
-    leaseState?: LeaseState;
-    leaseStatus?: LeaseStatus;
-    contentLength: number;
-    etag: string;
-    contentMD5: Uint8Array;
-    contentEncoding: string;
-    contentDisposition: string;
-    contentLanguage: string;
-    cacheControl: string;
-    blobSequenceNumber: number;
-    acceptRanges?: string;
-    blobCommittedBlockCount?: number;
-    isServerEncrypted?: boolean;
-    encryptionKeySha256?: string;
-    encryptionScope?: string;
-    accessTier?: string;
-    accessTierInferred?: boolean;
-    smartAccessTier?: string;
-    archiveStatus?: ArchiveStatus;
-    accessTierChangeTime?: Date;
-    versionId: string;
-    isCurrentVersion?: boolean;
-    tagCount?: number;
-    expiresOn?: Date;
-    isSealed?: boolean;
-    rehydratePriority?: RehydratePriority;
-    lastAccessed?: Date;
-    immutabilityPolicyExpiresOn?: Date;
-    immutabilityPolicyMode: ImmutabilityPolicyMode;
-    legalHold?: boolean;
-    clientRequestId?: string;
-    requestId?: string;
-    version: string;
-    date: Date;
-    contentType: "application/xml";
-  } & BlobLayout &
-    StorageCompatResponseInfo<
-      BlobLayout,
+  | ({
+      lastModified: Date;
+      blobContentLength?: number;
+      blobContentType?: string;
+      blobContentEncoding?: string;
+      blobContentMD5?: Uint8Array;
+      blobCreationTime?: Date;
+      createdOn: Date;
+      objectReplicationPolicyId?: string;
+      objectReplicationRules?: Record<string, string>;
+      blobType?: BlobType;
+      copyCompletionTime?: Date;
+      copyStatusDescription?: string;
+      copyId?: string;
+      copyProgress?: string;
+      copySource?: string;
+      copyStatus?: CopyStatus;
+      isIncrementalCopy?: boolean;
+      destinationSnapshot?: string;
+      leaseDuration?: LeaseDuration;
+      leaseState?: LeaseState;
+      leaseStatus?: LeaseStatus;
+      contentLength: number;
+      etag: string;
+      contentMD5: Uint8Array;
+      contentEncoding: string;
+      contentDisposition: string;
+      contentLanguage: string;
+      cacheControl: string;
+      blobSequenceNumber: number;
+      acceptRanges?: string;
+      blobCommittedBlockCount?: number;
+      isServerEncrypted?: boolean;
+      encryptionKeySha256?: string;
+      encryptionScope?: string;
+      accessTier?: string;
+      accessTierInferred?: boolean;
+      smartAccessTier?: string;
+      archiveStatus?: ArchiveStatus;
+      accessTierChangeTime?: Date;
+      versionId: string;
+      isCurrentVersion?: boolean;
+      tagCount?: number;
+      expiresOn?: Date;
+      isSealed?: boolean;
+      rehydratePriority?: RehydratePriority;
+      lastAccessed?: Date;
+      immutabilityPolicyExpiresOn?: Date;
+      immutabilityPolicyMode: ImmutabilityPolicyMode;
+      legalHold?: boolean;
+      clientRequestId?: string;
+      requestId?: string;
+      version: string;
+      date: Date;
+      contentType: "application/xml";
+    } & BlobLayout &
+      StorageCompatResponseInfo<
+        BlobLayout,
+        {
+          lastModified: Date;
+          blobContentLength?: number;
+          blobContentType?: string;
+          blobContentEncoding?: string;
+          blobContentMD5?: Uint8Array;
+          blobCreationTime?: Date;
+          createdOn: Date;
+          objectReplicationPolicyId?: string;
+          objectReplicationRules?: Record<string, string>;
+          blobType?: BlobType;
+          copyCompletionTime?: Date;
+          copyStatusDescription?: string;
+          copyId?: string;
+          copyProgress?: string;
+          copySource?: string;
+          copyStatus?: CopyStatus;
+          isIncrementalCopy?: boolean;
+          destinationSnapshot?: string;
+          leaseDuration?: LeaseDuration;
+          leaseState?: LeaseState;
+          leaseStatus?: LeaseStatus;
+          contentLength: number;
+          etag: string;
+          contentMD5: Uint8Array;
+          contentEncoding: string;
+          contentDisposition: string;
+          contentLanguage: string;
+          cacheControl: string;
+          blobSequenceNumber: number;
+          acceptRanges?: string;
+          blobCommittedBlockCount?: number;
+          isServerEncrypted?: boolean;
+          encryptionKeySha256?: string;
+          encryptionScope?: string;
+          accessTier?: string;
+          accessTierInferred?: boolean;
+          smartAccessTier?: string;
+          archiveStatus?: ArchiveStatus;
+          accessTierChangeTime?: Date;
+          versionId: string;
+          isCurrentVersion?: boolean;
+          tagCount?: number;
+          expiresOn?: Date;
+          isSealed?: boolean;
+          rehydratePriority?: RehydratePriority;
+          lastAccessed?: Date;
+          immutabilityPolicyExpiresOn?: Date;
+          immutabilityPolicyMode: ImmutabilityPolicyMode;
+          legalHold?: boolean;
+          clientRequestId?: string;
+          requestId?: string;
+          version: string;
+          date: Date;
+          contentType: "application/xml";
+        }
+      >)
+  | ({
+      lastModified: Date;
+      blobContentLength?: number;
+      blobContentType?: string;
+      blobContentEncoding?: string;
+      blobContentMD5?: Uint8Array;
+      blobCreationTime?: Date;
+      createdOn: Date;
+      objectReplicationPolicyId?: string;
+      objectReplicationRules?: Record<string, string>;
+      blobType?: BlobType;
+      copyCompletionTime?: Date;
+      copyStatusDescription?: string;
+      copyId?: string;
+      copyProgress?: string;
+      copySource?: string;
+      copyStatus?: CopyStatus;
+      isIncrementalCopy?: boolean;
+      destinationSnapshot?: string;
+      leaseDuration?: LeaseDuration;
+      leaseState?: LeaseState;
+      leaseStatus?: LeaseStatus;
+      contentLength: number;
+      etag: string;
+      contentMD5: Uint8Array;
+      contentEncoding: string;
+      contentDisposition: string;
+      contentLanguage: string;
+      cacheControl: string;
+      blobSequenceNumber: number;
+      acceptRanges?: string;
+      blobCommittedBlockCount?: number;
+      isServerEncrypted?: boolean;
+      encryptionKeySha256?: string;
+      encryptionScope?: string;
+      accessTier?: string;
+      accessTierInferred?: boolean;
+      smartAccessTier?: string;
+      archiveStatus?: ArchiveStatus;
+      accessTierChangeTime?: Date;
+      versionId: string;
+      isCurrentVersion?: boolean;
+      tagCount?: number;
+      expiresOn?: Date;
+      isSealed?: boolean;
+      rehydratePriority?: RehydratePriority;
+      lastAccessed?: Date;
+      immutabilityPolicyExpiresOn?: Date;
+      immutabilityPolicyMode: ImmutabilityPolicyMode;
+      legalHold?: boolean;
+      clientRequestId?: string;
+      requestId?: string;
+      version: string;
+      date: Date;
+      contentType: "application/xml";
+    } & StorageCompatResponseInfo<
+      void,
       {
         lastModified: Date;
         blobContentLength?: number;
@@ -535,7 +659,7 @@ export async function getLayout(
         date: Date;
         contentType: "application/xml";
       }
-    >
+    >)
 > {
   const _storageCompat = createStorageCompatOnResponse(options.onResponse);
   const result = await _getLayoutSend(context, {
@@ -544,14 +668,7 @@ export async function getLayout(
   });
   const parsedBody = await _getLayoutDeserialize(result);
   const parsedHeaders = _getLayoutDeserializeHeaders(result);
-  // TEMPORARY HAND EDIT — remove once the emitter is fixed; regeneration will drop this.
-  // getLayout accepts 204, so the deserializer is typed `BlobLayout | void`, but the operation's
-  // return type is `& BlobLayout`. The emitter reconciles the 204 in one place but not the other.
-  return addStorageCompatResponse(
-    _storageCompat.getRawResponse()!,
-    parsedBody as BlobLayout,
-    parsedHeaders,
-  );
+  return addStorageCompatResponse(_storageCompat.getRawResponse()!, parsedBody, parsedHeaders);
 }
 
 export function _setTagsSend(
@@ -575,7 +692,7 @@ export function _setTagsSend(
       ...operationOptionsToRequestParameters(options),
       contentType: "application/xml",
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -728,7 +845,7 @@ export function _getTagsSend(
     .get({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -871,7 +988,7 @@ export function _getAccountInfoSend(
     .get({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -1013,7 +1130,7 @@ export function _setTierSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -1137,7 +1254,7 @@ export function _abortCopyFromUrlSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -1259,7 +1376,7 @@ export function _copyFromUrlSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -1438,7 +1555,17 @@ export function _copyFromUrlDeserializeExceptionHeaders(result: PathUncheckedRes
   };
 }
 
-/** Synchronously copies a blob from a source URL to the destination blob. */
+/**
+ * Synchronously copies a blob from a source URL to the destination blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function copyFromUrl(
   context: Client,
   copySource: string,
@@ -1504,7 +1631,7 @@ export function _startCopyFromUrlSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -1651,7 +1778,17 @@ export function _startCopyFromUrlDeserializeExceptionHeaders(result: PathUncheck
   };
 }
 
-/** Starts an asynchronous copy from a source URL to a destination blob. */
+/**
+ * Starts an asynchronous copy from a source URL to a destination blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function startCopyFromUrl(
   context: Client,
   copySource: string,
@@ -1710,7 +1847,7 @@ export function _createSnapshotSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -1832,7 +1969,17 @@ export function _createSnapshotDeserializeExceptionHeaders(result: PathUnchecked
   };
 }
 
-/** Creates a read-only snapshot of the specified blob. */
+/**
+ * Creates a read-only snapshot of the specified blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createSnapshot(
   context: Client,
   options: BlobCreateSnapshotOptionalParams = { requestOptions: {} },
@@ -1890,7 +2037,7 @@ export function _breakLeaseSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -1995,7 +2142,17 @@ export function _breakLeaseDeserializeExceptionHeaders(result: PathUncheckedResp
   };
 }
 
-/** Ends a lease and ensures that another client can't acquire a new lease until the current lease period has expired. */
+/**
+ * Ends a lease and ensures that another client can't acquire a new lease until the current lease period has expired.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function breakLease(
   context: Client,
   options: BlobBreakLeaseOptionalParams = { requestOptions: {} },
@@ -2051,7 +2208,7 @@ export function _changeLeaseSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -2155,7 +2312,17 @@ export function _changeLeaseDeserializeExceptionHeaders(result: PathUncheckedRes
   };
 }
 
-/** Change the ID of an existing lease. */
+/**
+ * Change the ID of an existing lease.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function changeLease(
   context: Client,
   leaseId: string,
@@ -2212,7 +2379,7 @@ export function _renewLeaseSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -2315,7 +2482,17 @@ export function _renewLeaseDeserializeExceptionHeaders(result: PathUncheckedResp
   };
 }
 
-/** Renews an existing lease. */
+/**
+ * Renews an existing lease.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function renewLease(
   context: Client,
   leaseId: string,
@@ -2371,7 +2548,7 @@ export function _releaseLeaseSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -2469,7 +2646,17 @@ export function _releaseLeaseDeserializeExceptionHeaders(result: PathUncheckedRe
   };
 }
 
-/** Frees the lease if it's no longer needed, so that another client can immediately acquire a lease against the blob. */
+/**
+ * Frees the lease if it's no longer needed, so that another client can immediately acquire a lease against the blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function releaseLease(
   context: Client,
   leaseId: string,
@@ -2523,7 +2710,7 @@ export function _acquireLeaseSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -2629,7 +2816,17 @@ export function _acquireLeaseDeserializeExceptionHeaders(result: PathUncheckedRe
   };
 }
 
-/** Requests a new lease on the specified blob. */
+/**
+ * Requests a new lease on the specified blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function acquireLease(
   context: Client,
   duration: number,
@@ -2684,7 +2881,7 @@ export function _setMetadataSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -2813,7 +3010,17 @@ export function _setMetadataDeserializeExceptionHeaders(result: PathUncheckedRes
   };
 }
 
-/** Sets user-defined metadata for the specified blob. */
+/**
+ * Sets user-defined metadata for the specified blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function setMetadata(
   context: Client,
   options: BlobSetMetadataOptionalParams = { requestOptions: {} },
@@ -2876,7 +3083,7 @@ export function _setLegalHoldSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -3007,7 +3214,7 @@ export function _deleteImmutabilityPolicySend(
     .delete({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -3127,7 +3334,7 @@ export function _setImmutabilityPolicySend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -3229,7 +3436,17 @@ export function _setImmutabilityPolicyDeserializeExceptionHeaders(result: PathUn
   };
 }
 
-/** Set the immutability policy on the specified blob. */
+/**
+ * Set the immutability policy on the specified blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function setImmutabilityPolicy(
   context: Client,
   options: BlobSetImmutabilityPolicyOptionalParams = { requestOptions: {} },
@@ -3281,7 +3498,7 @@ export function _setPropertiesSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -3402,7 +3619,17 @@ export function _setPropertiesDeserializeExceptionHeaders(result: PathUncheckedR
   };
 }
 
-/** Sets system properties on the specified blob. */
+/**
+ * Sets system properties on the specified blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function setProperties(
   context: Client,
   options: BlobSetPropertiesOptionalParams = { requestOptions: {} },
@@ -3457,7 +3684,7 @@ export function _setExpirySend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -3594,7 +3821,7 @@ export function _undeleteSend(
     .put({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -3712,7 +3939,7 @@ export function _deleteBlobSend(
     .delete({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -3822,7 +4049,17 @@ export function _deleteBlobDeserializeExceptionHeaders(result: PathUncheckedResp
   };
 }
 
-/** Deletes the specified blob. If blob soft delete is enabled, the blob is marked for deletion and can be recovered until the retention period expires. */
+/**
+ * Deletes the specified blob. If blob soft delete is enabled, the blob is marked for deletion and can be recovered until the retention period expires.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteBlob(
   context: Client,
   options: BlobDeleteOptionalParams = { requestOptions: {} },
@@ -3867,7 +4104,7 @@ export function _getPropertiesSend(
     .head({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -4162,7 +4399,17 @@ export function _getPropertiesDeserializeExceptionHeaders(result: PathUncheckedR
   };
 }
 
-/** Returns all user-defined metadata, standard HTTP properties, and system properties for the specified blob. It does not return the content of the blob. */
+/**
+ * Returns all user-defined metadata, standard HTTP properties, and system properties for the specified blob. It does not return the content of the blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function getProperties(
   context: Client,
   options: BlobGetPropertiesOptionalParams = { requestOptions: {} },
@@ -4302,7 +4549,7 @@ export function _downloadSend(
     .get({
       ...operationOptionsToRequestParameters(options),
       headers: {
-        "x-ms-version": context.version ?? "2027-03-07",
+        "x-ms-version": context.version ?? "2027-05-07",
         ...(options?.clientRequestId !== undefined
           ? { "x-ms-client-request-id": options?.clientRequestId }
           : {}),
@@ -4614,7 +4861,17 @@ export function _downloadDeserializeExceptionHeaders(result: PathUncheckedRespon
   };
 }
 
-/** Downloads the specified blob. */
+/**
+ * Downloads the specified blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function download(
   context: Client,
   options: BlobDownloadOptionalParams = { requestOptions: {} },

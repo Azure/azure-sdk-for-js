@@ -721,6 +721,12 @@ describe("DataLakeFileSystemClient", () => {
     const result = await newFileSystemClient.exists();
     assert.strictEqual(result, false, "exists() should returns false on non-existing file system");
   });
+
+  it("getProperties returns hasBlobLevelImmutableStorage", async () => {
+    const result = await fileSystemClient.getProperties();
+    assert.strictEqual(result.hasBlobLevelImmutableStorage, false);
+    assert.notProperty(result, "isBlobLevelImmutableStorageEnabled");
+  });
 });
 
 describe("DataLakeFileSystemClient with soft delete", () => {
