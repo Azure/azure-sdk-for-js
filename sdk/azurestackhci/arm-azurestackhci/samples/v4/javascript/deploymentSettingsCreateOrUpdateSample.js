@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create a DeploymentSetting
  *
  * @summary create a DeploymentSetting
- * x-ms-original-file: 2026-10-01/PutDeploymentSettings.json
+ * x-ms-original-file: 2027-01-01/PutDeploymentSettings.json
  */
 async function createDeploymentSettings() {
   const credential = new DefaultAzureCredential();
@@ -30,6 +30,7 @@ async function createDeploymentSettings() {
               cloudAccountName: "myasestoragacct",
               witnessPath: "Cloud",
               witnessType: "Cloud",
+              witnessLunId: "PURE1234567890ABCDEF",
             },
             domainFqdn: "ASZ1PLab8.nttest.microsoft.com",
             hostNetwork: {
@@ -108,7 +109,16 @@ async function createDeploymentSettings() {
               euLocation: false,
               streamingDataClient: true,
             },
-            optionalServices: { customLocation: "customLocationName" },
+            optionalServices: {
+              customLocation: "customLocationName",
+              confidentialVmIntent: "Disable",
+              capacityPolicy: {
+                cpuOvercommitRatio: 1.5,
+                systemReservationRatio: 0.1,
+                failureDomainReservationCount: 1,
+                reservedNodes: ["ms169host"],
+              },
+            },
             physicalNodes: [
               { name: "ms169host", ipv4Address: "10.57.51.224" },
               { name: "ms154host", ipv4Address: "10.57.53.236" },
@@ -191,7 +201,7 @@ async function createDeploymentSettings() {
  * This sample demonstrates how to create a DeploymentSetting
  *
  * @summary create a DeploymentSetting
- * x-ms-original-file: 2026-10-01/PutDeploymentSettingsWithADLess.json
+ * x-ms-original-file: 2027-01-01/PutDeploymentSettingsWithADLess.json
  */
 async function createDeploymentSettingsWithoutActiveDirectoryIntegration() {
   const credential = new DefaultAzureCredential();
@@ -373,7 +383,7 @@ async function createDeploymentSettingsWithoutActiveDirectoryIntegration() {
  * This sample demonstrates how to create a DeploymentSetting
  *
  * @summary create a DeploymentSetting
- * x-ms-original-file: 2026-10-01/PutDeploymentSettings_StorageS2D.json
+ * x-ms-original-file: 2027-01-01/PutDeploymentSettings_StorageS2D.json
  */
 async function createDeploymentSettingsWithS2DStorage() {
   const credential = new DefaultAzureCredential();
@@ -531,7 +541,7 @@ async function createDeploymentSettingsWithS2DStorage() {
  * This sample demonstrates how to create a DeploymentSetting
  *
  * @summary create a DeploymentSetting
- * x-ms-original-file: 2026-10-01/PutDeploymentSettings_StorageSAN.json
+ * x-ms-original-file: 2027-01-01/PutDeploymentSettings_StorageSAN.json
  */
 async function createDeploymentSettingsWithSANStorage() {
   const credential = new DefaultAzureCredential();

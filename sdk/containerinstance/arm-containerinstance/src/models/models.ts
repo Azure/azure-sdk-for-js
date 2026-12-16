@@ -1,14 +1,14 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { areAllPropsUndefined } from "../static-helpers/serialization/check-prop-undefined.js";
-
-/**
+/*
  * This file contains only generated model types and their (de)serializers.
  * Disable the following rules for internal models with '_' prefix and deserializers which require 'any' for raw JSON input.
  */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+import { areAllPropsUndefined } from "../static-helpers/serialization/check-prop-undefined.js";
+
 /** Paged collection of Operation items */
 export interface _OperationListResult {
   /** The Operation items on this page */
@@ -1471,9 +1471,9 @@ export interface Volume {
   azureFile?: AzureFileVolume;
   /** The empty directory volume. */
   emptyDir?: any;
-  /** The secret volume. */
+  /** Defines files for a secret volume. Dictionary keys are file names and values are Base64-encoded secret data used as file contents. The values are sensitive, and the service does not return the contents of this property in GET responses. */
   secret?: Record<string, string>;
-  /** The secret reference volume. */
+  /** Defines files for a secret reference volume. Dictionary keys are file names and values identify entries in the container group's secretReferences collection. This property contains reference names rather than secret values. */
   secretReference?: Record<string, string>;
   /** The git repo volume. */
   gitRepo?: GitRepoVolume;
@@ -1523,6 +1523,8 @@ export interface AzureFileVolume {
   storageAccountKey?: string;
   /** The reference to the storage account access key used to access the Azure File share. */
   storageAccountKeyReference?: string;
+  /** The client id of the user-assigned managed identity that has access to the Azure File share. */
+  userManagedIdentityClientId?: string;
 }
 
 export function azureFileVolumeSerializer(item: AzureFileVolume): any {
@@ -1532,6 +1534,7 @@ export function azureFileVolumeSerializer(item: AzureFileVolume): any {
     storageAccountName: item["storageAccountName"],
     storageAccountKey: item["storageAccountKey"],
     storageAccountKeyReference: item["storageAccountKeyReference"],
+    userManagedIdentityClientId: item["userManagedIdentityClientId"],
   };
 }
 
@@ -1542,6 +1545,7 @@ export function azureFileVolumeDeserializer(item: any): AzureFileVolume {
     storageAccountName: item["storageAccountName"],
     storageAccountKey: item["storageAccountKey"],
     storageAccountKeyReference: item["storageAccountKeyReference"],
+    userManagedIdentityClientId: item["userManagedIdentityClientId"],
   };
 }
 
@@ -2892,6 +2896,7 @@ export function fileSharePropertiesDeserializer(item: any): FileShareProperties 
 
 /** Specifies how Container Groups can access the Azure file share i.e. all CG will share same Azure file share or going to have exclusive file share. */
 export type AzureFileShareAccessType = "Shared" | "Exclusive";
+
 /** Access tier for specific share. GpV2 account can choose between TransactionOptimized (default), Hot, and Cool. FileStorage account can choose Premium. Learn more at: https://learn.microsoft.com/en-us/rest/api/storagerp/file-shares/create?tabs=HTTP#shareaccesstier */
 export type AzureFileShareAccessTier = "Cool" | "Hot" | "Premium" | "TransactionOptimized";
 
@@ -4096,8 +4101,8 @@ export function capabilitiesCapabilitiesDeserializer(item: any): CapabilitiesCap
 export enum KnownVersions {
   /** The 2025-09-01 API version. */
   V20250901 = "2025-09-01",
-  /** The 2026-06-01-preview API version. */
-  V20260601Preview = "2026-06-01-preview",
+  /** The 2026-07-01 API version. */
+  V20260701 = "2026-07-01",
 }
 
 export function _containerPropertiesSerializer(item: Container): any {

@@ -22,6 +22,7 @@ class MockBrowserWebSocket extends EventTarget {
   public static readonly CLOSING = 2;
   public static readonly CLOSED = 3;
   public static readonly instances: MockBrowserWebSocket[] = [];
+  public static closeOnOpen?: { code: number; message?: Blob };
   public static suppressCloseEvent = false;
 
   public readonly url: string;
@@ -39,6 +40,12 @@ class MockBrowserWebSocket extends EventTarget {
       if (this.readyState === MockBrowserWebSocket.CONNECTING) {
         this.readyState = MockBrowserWebSocket.OPEN;
         this.dispatchEvent(new Event("open"));
+        const closeOnOpen = MockBrowserWebSocket.closeOnOpen;
+        if (closeOnOpen) {
+          if (closeOnOpen.message) this.receive(closeOnOpen.message);
+          this.readyState = MockBrowserWebSocket.CLOSED;
+          this.dispatchEvent(new CloseEvent("close", { code: closeOnOpen.code, wasClean: true }));
+        }
       }
     });
   }
@@ -69,6 +76,7 @@ class MockBrowserWebSocket extends EventTarget {
 describe("AIProjectClient browser realtime", () => {
   beforeEach(() => {
     MockBrowserWebSocket.instances.length = 0;
+    MockBrowserWebSocket.closeOnOpen = undefined;
     MockBrowserWebSocket.suppressCloseEvent = false;
     vi.stubGlobal("WebSocket", MockBrowserWebSocket);
   });
@@ -79,7 +87,7 @@ describe("AIProjectClient browser realtime", () => {
   });
 
   it("sends bearer auth as a WebSocket subprotocol and supported connection query parameters", async () => {
-    const connection = await createClient().beta.voiceAgents.realtime.connect("browser-agent", {
+    const connection = await createClient().voiceAgents.realtime.connect("browser-agent", {
       agentSessionId: "session-1",
       store: false,
       structuredInputs: { customer: "Ada" },
@@ -98,14 +106,13 @@ describe("AIProjectClient browser realtime", () => {
     expect(url.searchParams.getAll("x-ms-client-sdk")).toEqual([
       `azsdk-js-ai-projects/${SDK_VERSION}`,
     ]);
-    expect(url.searchParams.get("foundry_features")).toBe("VoiceAgents=V1Preview");
-    expect(socket.url).toContain("foundry_features=VoiceAgents%3DV1Preview");
+    expect(url.searchParams.has("foundry_features")).toBe(false);
     expect(url.searchParams.get("client-request-id")).toBeTruthy();
-    expect(url.searchParams.getAll("structured_input")).toEqual([
+    expect(url.searchParams.getAll("structured_inputs")).toEqual([
       JSON.stringify({ customer: "Ada" }),
     ]);
     expect(url.searchParams.has("h-x-ms-voice-structured-inputs")).toBe(false);
-    expect(url.searchParams.has("structured_inputs")).toBe(false);
+    expect(url.searchParams.has("structured_input")).toBe(false);
     expect(url.searchParams.has("user-agent")).toBe(false);
     expect(url.searchParams.has("h-user-agent")).toBe(false);
     expect(url.searchParams.has("h-x-ms-client-sdk")).toBe(false);
@@ -134,12 +141,12 @@ describe("AIProjectClient browser realtime", () => {
       "x-ms-client-sdk": "sdk-version",
       foundry_features: "VoiceAgents=V1Preview",
       "client-request-id": "request-1",
-      structured_input: structuredInputs,
+      structured_inputs: structuredInputs,
     });
   });
 
   it("preserves custom connection query parameters alongside browser authentication", async () => {
-    const connection = await createClient().beta.voiceAgents.realtime.connect("browser-agent", {
+    const connection = await createClient().voiceAgents.realtime.connect("browser-agent", {
       query: { custom: "value + /?&=#", enabled: false, count: 0, omitted: undefined },
       structuredInputs: { customer: "Ada" },
       store: false,
@@ -152,11 +159,24 @@ describe("AIProjectClient browser realtime", () => {
       expect(url.searchParams.get("count")).toBe("0");
       expect(url.searchParams.has("omitted")).toBe(false);
       expect(url.searchParams.get("store")).toBe("false");
-      expect(url.searchParams.getAll("structured_input")).toEqual(['{"customer":"Ada"}']);
-      expect(url.searchParams.has("structured_inputs")).toBe(false);
-      expect(url.searchParams.getAll("foundry_features")).toEqual(["VoiceAgents=V1Preview"]);
+      expect(url.searchParams.getAll("structured_inputs")).toEqual(['{"customer":"Ada"}']);
+      expect(url.searchParams.has("structured_input")).toBe(false);
+      expect(url.searchParams.has("foundry_features")).toBe(false);
       expect(url.searchParams.has("authorization")).toBe(false);
       expect(socket.protocols).toEqual(["realtime", "authorization.bearer.browser-test-token"]);
+    } finally {
+      await connection.close();
+    }
+  });
+
+  it("maps explicit Realtime preview opt-in to one browser query parameter", async () => {
+    const connection = await createClient().voiceAgents.realtime.connect("preview-agent", {
+      foundryFeatures: "VoiceAgents=V1Preview",
+    });
+    try {
+      const url = new URL(getSocket().url);
+      expect(url.searchParams.getAll("foundry_features")).toEqual(["VoiceAgents=V1Preview"]);
+      expect(url.searchParams.has("authorization")).toBe(false);
     } finally {
       await connection.close();
     }
@@ -165,18 +185,15 @@ describe("AIProjectClient browser realtime", () => {
   it("snapshots structured inputs before loading the browser transport and acquiring a token", async () => {
     const structuredInputs = { customer: { name: "Ada" } };
     const options = { structuredInputs };
-    const pendingConnection = createClient().beta.voiceAgents.realtime.connect(
-      "browser-agent",
-      options,
-    );
+    const pendingConnection = createClient().voiceAgents.realtime.connect("browser-agent", options);
     structuredInputs.customer.name = "changed";
     options.structuredInputs = { customer: { name: "replacement" } };
 
     const connection = await pendingConnection;
     try {
       const url = new URL(getSocket().url);
-      expect(url.searchParams.getAll("structured_input")).toEqual(['{"customer":{"name":"Ada"}}']);
-      expect(url.searchParams.has("structured_inputs")).toBe(false);
+      expect(url.searchParams.getAll("structured_inputs")).toEqual(['{"customer":{"name":"Ada"}}']);
+      expect(url.searchParams.has("structured_input")).toBe(false);
     } finally {
       await connection.close();
     }
@@ -186,7 +203,7 @@ describe("AIProjectClient browser realtime", () => {
     "rejects reserved browser query parameter %s before creating a WebSocket",
     async (name) => {
       await expect(
-        createClient().beta.voiceAgents.realtime.connect("browser-agent", {
+        createClient().voiceAgents.realtime.connect("browser-agent", {
           structuredInputs: { customer: "Ada" },
           query: { [name]: '{"customer":"Mallory"}' },
         }),
@@ -211,7 +228,7 @@ describe("AIProjectClient browser realtime", () => {
 
   it("keeps only the SDK query parameter when a custom userAgentPrefix is configured", async () => {
     const connection =
-      await createClient("custom-prefix").beta.voiceAgents.realtime.connect("browser-agent");
+      await createClient("custom-prefix").voiceAgents.realtime.connect("browser-agent");
     const url = new URL(getSocket().url);
 
     expect(url.searchParams.getAll("x-ms-client-sdk")).toEqual([
@@ -225,7 +242,7 @@ describe("AIProjectClient browser realtime", () => {
   });
 
   it("sends client events and deserializes Blob server events", async () => {
-    const connection = await createClient().beta.voiceAgents.realtime.connect("browser-agent");
+    const connection = await createClient().voiceAgents.realtime.connect("browser-agent");
     const socket = getSocket();
     const iterator = connection[Symbol.asyncIterator]();
 
@@ -260,7 +277,7 @@ describe("AIProjectClient browser realtime", () => {
   });
 
   it("fails the iterator on malformed server data", async () => {
-    const connection = await createClient().beta.voiceAgents.realtime.connect("browser-agent");
+    const connection = await createClient().voiceAgents.realtime.connect("browser-agent");
     const nextEvent = connection[Symbol.asyncIterator]().next();
 
     getSocket().receive("not-json");
@@ -272,7 +289,7 @@ describe("AIProjectClient browser realtime", () => {
   it.each([true, false])(
     "preserves unknown Blob events and continues receiving and sending (unknown first: %s)",
     async (unknownFirst) => {
-      const connection = await createClient().beta.voiceAgents.realtime.connect("browser-agent");
+      const connection = await createClient().voiceAgents.realtime.connect("browser-agent");
       const socket = getSocket();
       const iterator = connection[Symbol.asyncIterator]();
       const closed = vi.fn();
@@ -319,9 +336,37 @@ describe("AIProjectClient browser realtime", () => {
     },
   );
 
+  it("rejects connect if the browser socket closes before startup completes", async () => {
+    MockBrowserWebSocket.closeOnOpen = { code: 1000 };
+
+    await expect(
+      createClient().voiceAgents.realtime.connect("browser-agent"),
+    ).rejects.toMatchObject({ code: "connectionClosed", closeCode: 1000 });
+  });
+
+  it("rejects connect on browser close without waiting for a queued startup message", async () => {
+    const message = new Blob(['{"type":"future.event"}']);
+    const data = await message.arrayBuffer();
+    let releaseMessage!: (value: ArrayBuffer) => void;
+    const pendingMessage = new Promise<ArrayBuffer>((resolve) => {
+      releaseMessage = resolve;
+    });
+    const decode = vi.spyOn(message, "arrayBuffer").mockReturnValue(pendingMessage);
+    MockBrowserWebSocket.closeOnOpen = { code: 1011, message };
+
+    try {
+      await expect(
+        createClient().voiceAgents.realtime.connect("browser-agent"),
+      ).rejects.toMatchObject({ code: "connectionClosed", closeCode: 1011 });
+      expect(decode).toHaveBeenCalledOnce();
+    } finally {
+      releaseMessage(data);
+    }
+  }, 5_000);
+
   it("finishes closing when the browser socket does not emit close", async () => {
     vi.useFakeTimers();
-    const connection = await createClient().beta.voiceAgents.realtime.connect("browser-agent");
+    const connection = await createClient().voiceAgents.realtime.connect("browser-agent");
     MockBrowserWebSocket.suppressCloseEvent = true;
 
     const closePromise = connection.close();
@@ -331,8 +376,25 @@ describe("AIProjectClient browser realtime", () => {
     expect(connection.state).toBe("disconnected");
   });
 
+  it("fails the iterator when the service closes with an error code after a clean handshake", async () => {
+    const connection = await createClient().voiceAgents.realtime.connect("browser-agent");
+    const nextEvent = connection[Symbol.asyncIterator]().next();
+    const socket = getSocket();
+
+    // Browsers report wasClean: true for any completed close handshake, including error codes.
+    socket.readyState = MockBrowserWebSocket.CLOSED;
+    socket.dispatchEvent(
+      new CloseEvent("close", { code: 1011, reason: "service failure", wasClean: true }),
+    );
+
+    await expect(nextEvent).rejects.toMatchObject({ code: "connectionClosed" });
+    await expect(connection.closed).resolves.toMatchObject({ code: 1011, wasClean: false });
+  });
+
   it("reports wasClean: true for a normal client-initiated close", async () => {
-    const connection = await createClient().beta.voiceAgents.realtime.connect("browser-agent");
+    const connection = await createClient().voiceAgents.realtime.connect("browser-agent");
+    const iterator = connection[Symbol.asyncIterator]();
+    const nextEvent = iterator.next();
     const socket = getSocket();
     // Receive a Blob message right before closing so the transport's internal message chain has
     // a real pending continuation (an async Blob->ArrayBuffer conversion), widening the gap
@@ -353,6 +415,11 @@ describe("AIProjectClient browser realtime", () => {
 
     await connection.close();
 
+    await expect(nextEvent).resolves.toMatchObject({
+      done: false,
+      value: { type: "response.output_text.delta", delta: "Hello" },
+    });
+    await expect(iterator.next()).resolves.toMatchObject({ done: true });
     await expect(connection.closed).resolves.toMatchObject({
       code: 1000,
       wasClean: true,

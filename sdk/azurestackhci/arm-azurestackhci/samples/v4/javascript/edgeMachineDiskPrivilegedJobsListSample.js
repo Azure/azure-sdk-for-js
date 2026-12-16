@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list all privileged jobs for a disk.
  *
  * @summary list all privileged jobs for a disk.
- * x-ms-original-file: 2026-10-01/EdgeMachineDiskPrivilegedJobs_List.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineDiskPrivilegedJobs_List.json
  */
 async function edgeMachineDiskPrivilegedJobsList() {
   const credential = new DefaultAzureCredential();

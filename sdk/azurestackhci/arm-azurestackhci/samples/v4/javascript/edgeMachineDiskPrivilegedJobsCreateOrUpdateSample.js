@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create or update a privileged job.
  *
  * @summary create or update a privileged job.
- * x-ms-original-file: 2026-10-01/EdgeMachineDiskPrivilegedJobs_CreateOrUpdate_DeleteVolume.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineDiskPrivilegedJobs_CreateOrUpdate_DeleteVolume.json
  */
 async function edgeMachineDiskPrivilegedJobsCreateOrUpdateDeleteVolume() {
   const credential = new DefaultAzureCredential();

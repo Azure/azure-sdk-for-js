@@ -18,6 +18,7 @@ import {
   isSyntheticSource,
   serializeAttribute,
   truncateCustomDimensions,
+  truncateUtf16,
 } from "./common.js";
 import type { ReadableLogRecord } from "@opentelemetry/sdk-logs";
 import {
@@ -50,18 +51,27 @@ import {
   ApplicationInsightsMessageName,
   ApplicationInsightsPageViewBaseType,
   ApplicationInsightsPageViewName,
+  AzureMonitorSampleRate,
   DEFAULT_BREEZE_DATA_VERSION,
   DEFAULT_LOG_MESSAGE,
   MicrosoftClientIp,
 } from "./constants/applicationinsights.js";
 
+// The distro puts its sampling decision on the record, outside the user's attribute quota.
+const logSampleRateKey = Symbol.for(AzureMonitorSampleRate);
+
 /**
  * Log to Azure envelope parsing.
  * @internal
  */
-export function logToEnvelope(log: ReadableLogRecord, ikey: string): Envelope | undefined {
+export function logToEnvelope(
+  log: ReadableLogRecord,
+  ikey: string,
+  increaseGenAiMessageLimit = false,
+): Envelope | undefined {
   const time = hrTimeToDate(log.hrTime);
-  const sampleRate = 100;
+  const sampleRate =
+    logSampleRateKey in log ? log[logSampleRateKey] : log.attributes[AzureMonitorSampleRate];
   const instrumentationKey = ikey;
   const tags = createTagsFromLog(log);
   // eslint-disable-next-line prefer-const
@@ -144,14 +154,15 @@ export function logToEnvelope(log: ReadableLogRecord, ikey: string): Envelope | 
   }
   // Truncate properties
   if (baseData && "message" in baseData && baseData.message) {
-    baseData.message = String(baseData.message).substring(0, MaxPropertyLengths.FIFTEEN_BIT);
+    baseData.message = truncateUtf16(String(baseData.message), MaxPropertyLengths.FIFTEEN_BIT);
   }
-  baseData.properties = truncateCustomDimensions(properties);
+  baseData.properties = truncateCustomDimensions(properties, increaseGenAiMessageLimit);
   baseData.measurements = measurements;
 
   return {
     name,
-    sampleRate,
+    sampleRate:
+      typeof sampleRate === "number" && sampleRate > 0 && sampleRate <= 100 ? sampleRate : 100,
     time,
     instrumentationKey,
     tags,

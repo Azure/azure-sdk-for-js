@@ -32,6 +32,24 @@ The pinned `tsp-client` CLI is installed in the separate npm project and the
 generation script invokes it through `npm --prefix ... exec`; it does not need
 to be added to `PATH`.
 
+The cloud agent must not clone or fetch any other repository, including
+`Azure/azure-rest-api-specs`, and this workflow never asks it to. Before the
+session starts, the repository's Copilot setup steps run
+`regenerate-from-typespec/scripts/stage-spec-input.ps1`. That script reads the
+`TypeSpec commit` from this issue and stages the upstream input in
+`ai-projects-regen-input/`, next to the repository root:
+
+- `input.json`: the staged `commit`, the `baseCommit` that the base branch pins,
+  and the TypeSpec directories.
+- `typespec-commit-descriptions.md`: upstream commit subjects and bodies for
+  `baseCommit..commit`.
+- `spec/`: the TypeSpec sources at `commit`.
+
+Before running any skill, confirm that `input.json` names the validated TypeSpec
+commit. If `error.txt` exists, if the directory or `input.json` is missing, or if
+the commit differs, STOP and report it, including the contents of `error.txt`.
+Never clone, fetch, or download the spec yourself.
+
 Then change to `sdk/ai/ai-projects/` and run the clean-tree preflight:
 
 ```bash
@@ -51,10 +69,10 @@ The package skills are intentionally nested and are not automatically loaded by 
 5. `.github/skills/update-changelog/SKILL.md`
 6. `.github/skills/open-regeneration-pr/SKILL.md`
 
-Pass the validated 40-character commit explicitly to `regenerate-from-typespec`. Run the emitter with that skill's `scripts/generate-client.ps1`, not `npm run generate:client`. The committed emitter lockfile can pin internal Azure Artifacts feeds that the cloud agent firewall cannot resolve, and the script rewrites them to the public npm registry in the temporary copy only. For example:
+Pass the validated 40-character commit explicitly to `regenerate-from-typespec`, and follow that skill's cloud-agent instructions: Step 1 copies the staged commit descriptions, and Step 3 passes the staged input with `-SpecInput`. Run the emitter with that skill's `scripts/generate-client.ps1`, not `npm run generate:client`. The committed emitter lockfile can pin internal Azure Artifacts feeds that the cloud agent firewall cannot resolve, and the script rewrites them to the public npm registry in the temporary copy only. For example:
 
 ```bash
-pwsh -NoProfile -Command '$ErrorActionPreference = "Stop"; try { & ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -Commit <validated-commit>; & ./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1 } finally { & ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -RestoreOnly }'
+pwsh -NoProfile -Command '$ErrorActionPreference = "Stop"; $specInput = Join-Path (git rev-parse --show-toplevel) "../ai-projects-regen-input"; try { & ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -Commit <validated-commit>; & ./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1 -SpecInput $specInput } finally { & ./.github/skills/regenerate-from-typespec/scripts/update-tsp-commit.ps1 -RestoreOnly }'
 ```
 
 Always restore `tsp-location.saved.yaml` in a `finally` path if generation fails. Do not proceed to the next skill until the current skill's success criteria pass.
@@ -62,6 +80,14 @@ Always restore `tsp-location.saved.yaml` in a `finally` path if generation fails
 A customization rejection is not a STOP condition. When the resolver cannot merge an emitted change (`Customization rejected N unresolved or unsafe change(s)`, or a symptom such as `missing resolved operation ...`), `generate-client.ps1` retries in recovery mode, keeps the customized code for each such change, writes `temp/customization-worklist.md`, and exits 0. Continue with the skills in order and use your best judgement on every worklist entry, as `apply-post-emitter-edits` Step 0a describes. The compiler errors those kept changes cause (an operation that no longer matches its serializer, hand-written code that builds a type the emitter changed) belong to the same work: trace each to its entry and fix it in `src/` rather than reporting it. Record every disposition for the pull request description.
 
 Protected-file drift, diff3 conflict markers, and recovery-worklist entries produced by customization are inputs to `apply-post-emitter-edits`, not reasons to stop or to publish partial emitter output. That skill must reject broad emitter rewrites, preserve existing custom behavior, resolve all markers, and remove its listed stray files before the samples, tests, and changelog skills run. Narrowly scoped protected-file edits necessary to integrate verified upstream APIs are permitted under that skill's audit and validation requirements.
+
+When the emitter removes an operation-group module because its operations moved into
+another group, verify that the move is mirrored in customized `src/`, including its
+options, classic surface, exports, and consumers. A custom-only helper can make recovery
+fail with `relocation requires a policy` before it writes a worklist; follow
+[`apply-post-emitter-edits` Step 0b](../apply-post-emitter-edits/SKILL.md#step-0b-mirror-verified-operation-group-relocations)
+to review and preserve it with the relocated operations. Do not treat successful
+emission or unchanged `src/` after recovery cleanup as completed integration.
 
 When a feature flag advances, apply the canonical [schema replacement rule](../../../scripts/post-emitter-workarounds.md#feature-flag-version-increments) during post-emitter reconciliation. Do not accept a recovery result that combines the new schema with previous-version-only fields or flag values.
 
@@ -94,6 +120,6 @@ The result may contain three to five non-empty regeneration commits, always in t
 
 Keep the pull request in draft and use the title `[ai-projects] Regenerate from azure-rest-api-specs@<7-character-commit>`. Its description must link the full upstream commit, summarize public API changes, explain any sample/test no-ops, and report each validation command honestly. When recovery mode ran, it must also include the judgement-call table from `apply-post-emitter-edits` Step 0a (one row per worklist entry with its disposition and reason, and **needs review** flagged where you were unsure) so a reviewer can see and overrule every call you made.
 
-Apply every STOP condition from the six skills, with two clarifications. Customization diagnostics are not STOP conditions (see above), and neither are build or type errors that trace to a worklist entry or to a described upstream change: fix those under the Step 0a rubric and continue. STOP when input validation fails, setup (including network sandboxing) or the emitter itself fails, or an error is unexplained or survives one focused remediation. On STOP, do not publish partial manual branches or pull requests, and report the failing command and its output in your final message and in the pull request description. The session's runtime commits whatever remains in the working tree when the session ends (it did, as `Apply remaining changes`, on the halted regeneration that prompted this guidance), so a working tree "left for diagnosis" is published rather than preserved. Before stopping, restore `src/` if it holds unresolved merge output (conflict markers, duplicated declarations) with `git restore -- src; git clean -fd -- src`, and delete a stray `metadata.json`. State in the description exactly what the branch contains, and never call leftover changes uncommitted or unpublished.
+Apply every STOP condition from the six skills, with two clarifications. Customization diagnostics are not STOP conditions (see above), and neither are build or type errors that trace to a worklist entry or to a described upstream change: fix those under the Step 0a rubric and continue. STOP when input validation fails, when the staged TypeSpec input is missing, failed, or does not match the validated commit, when a setup or emitter command fails, or when an error is unexplained or survives one focused remediation. On STOP, do not publish partial manual branches or pull requests, and report the failing command and its output in your final message and in the pull request description. The session's runtime commits whatever remains in the working tree when the session ends (it did, as `Apply remaining changes`, on the halted regeneration that prompted this guidance), so a working tree "left for diagnosis" is published rather than preserved. Before stopping, restore `src/` if it holds unresolved merge output (conflict markers, duplicated declarations) with `git restore -- src; git clean -fd -- src`, and delete a stray `metadata.json`. State in the description exactly what the branch contains, and never call leftover changes uncommitted or unpublished.
 
 Before finishing a managed session, verify that no conflict markers remain under `src/`, `src/restorePollerHelpers.ts` and `metadata.json` do not exist, and the changelog group is non-empty. Never report progress or commit emitter output as the completed regeneration while any required downstream skill is pending or failed.

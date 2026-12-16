@@ -115,7 +115,7 @@ export class ChangelogGenerator {
     "Type of parameter {newPropertyName} of interface {interfaceName} is changed from {oldPropertyType} to {newPropertyType}";
   private modelPropertyChangedTemplate =
     "Property {propertyName} of interface {interfaceName} has changed";
-  private modelCallSignatureChangedTemplate = "Interface {interfaceName} has a new call signature";
+  private modelCallSignatureChangedTemplate = "Interface {interfaceName} has a new signature";
   private modelPropertyRemovedTemplate =
     "Interface {interfaceName} no longer has parameter {propertyName}";
   private modelPropertyOptionalToRequiredTemplate =
@@ -296,7 +296,7 @@ export class ChangelogGenerator {
       // function parameter list changed
       if (
         p.location === DiffLocation.Signature_ParameterList &&
-        this.hasReasons(p.reasons, DiffReasons.CountChanged)
+        this.hasReasons(p.reasons, DiffReasons.CountChanged | DiffReasons.ParameterOrderChanged)
       ) {
         const message = template(this.functionSignatureChangedTemplate, { functionName });
         this.addChangelogItem(ChangelogItemCategory.FunctionSignatureChanged, message);
@@ -445,7 +445,7 @@ export class ChangelogGenerator {
           p.location === DiffLocation.Signature_ReturnType) &&
           this.hasReasons(p.reasons, DiffReasons.TypeChanged)) ||
         (p.location === DiffLocation.Signature_ParameterList &&
-          this.hasReasons(p.reasons, DiffReasons.CountChanged))
+          this.hasReasons(p.reasons, DiffReasons.CountChanged | DiffReasons.ParameterOrderChanged))
       ) {
         let declaration = p.source?.node ?? p.target?.node;
         if (declaration && Node.isParameterDeclaration(declaration)) {
@@ -563,7 +563,10 @@ export class ChangelogGenerator {
     // operation signature's parameter list changed
     if (
       diffPair.location === DiffLocation.Signature_ParameterList &&
-      this.hasReasons(diffPair.reasons, DiffReasons.CountChanged)
+      this.hasReasons(
+        diffPair.reasons,
+        DiffReasons.CountChanged | DiffReasons.ParameterOrderChanged,
+      )
     ) {
       const message = template(this.operationSignatureChangedTemplate, {
         interfaceName: baselineInterfaceName,
@@ -670,7 +673,10 @@ export class ChangelogGenerator {
     // operation signature's parameter list changed
     if (
       diffPair.location === DiffLocation.Signature_ParameterList &&
-      this.hasReasons(diffPair.reasons, DiffReasons.CountChanged)
+      this.hasReasons(
+        diffPair.reasons,
+        DiffReasons.CountChanged | DiffReasons.ParameterOrderChanged,
+      )
     ) {
       const path = getPath(diffPair.source?.node || diffPair.target?.node);
       const message = template(this.routesOperationSignatureChangedTemplate, { path });
@@ -844,9 +850,13 @@ export class ChangelogGenerator {
           p.location === DiffLocation.Signature_ReturnType ||
           p.location === DiffLocation.Signature_ParameterList ||
           p.location === DiffLocation.Signature) &&
-        (this.hasReasons(p.reasons, DiffReasons.TypeChanged) ||
-          this.hasReasons(p.reasons, DiffReasons.CountChanged) ||
-          this.hasReasons(p.reasons, DiffReasons.Removed)) &&
+        this.hasReasons(
+          p.reasons,
+          DiffReasons.TypeChanged |
+            DiffReasons.CountChanged |
+            DiffReasons.ParameterOrderChanged |
+            DiffReasons.Removed,
+        ) &&
         [p.source?.node, p.target?.node].some(
           (node) =>
             node &&
@@ -856,7 +866,7 @@ export class ChangelogGenerator {
         )
       ) {
         const message = template(this.modelCallSignatureChangedTemplate, { interfaceName });
-        this.addChangelogItem(ChangelogItemCategory.ModelPropertyTypeChanged, message);
+        this.addChangelogItem(ChangelogItemCategory.OperationSignatureChanged, message);
       } else if (
         isOperationGroup ||
         p.location === DiffLocation.Parameter ||
@@ -868,7 +878,7 @@ export class ChangelogGenerator {
     });
   }
 
-  // TODO: improve, only support one reason in expectedReasons
+  // Match any of the expected reasons.
   private hasReasons(actualReasons: DiffReasons, expectedReasons: DiffReasons) {
     return (actualReasons & expectedReasons) > 0;
   }

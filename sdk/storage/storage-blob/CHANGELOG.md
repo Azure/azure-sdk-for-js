@@ -1,10 +1,46 @@
 # Release History
 
-## 12.35.0-beta.1 (Unreleased)
+## 12.35.0-beta.2 (Unreleased)
 
 ### Features Added
 
+- When `sessionOptions.mode` is `"enabled"`, downloads that validate content with CRC64 are now signed with a session token too. Before, they always used a bearer token.
+
 ### Breaking Changes
+
+### Bugs Fixed
+
+- Fixed errors of failed requests having the message `Unexpected status code: <status>` instead of the error message the service returned, a regression in 12.35.0-beta.1. `details` again includes `authenticationErrorDetail` and the other fields the service returns, such as `HeaderName`, and errors of downloads, quick queries, batch requests and blob listings (`ContainerClient.listBlobsFlat()` and `ContainerClient.listBlobsByHierarchy()` in the Apache Arrow format, the default) again include `details.code` and `details.message`. Errors of requests whose response has no body, such as `BlobClient.getProperties()`, still have the message `Unexpected status code: <status>`, because the service returns no error message for them. [#40864](https://github.com/Azure/azure-sdk-for-js/pull/40864)
+- If a download that validates content with CRC64 gets data that does not match its checksum, the download fails with an error and is not resumed. [PR #41078](https://github.com/Azure/azure-sdk-for-js/pull/41078)
+- Fixed downloads failing with `AbortError` when the connection drops while the body is read. They now resume from where they stopped, up to `maxRetryRequests` times (`maxRetryRequestsPerBlock` in `downloadToBuffer`, 5 by default), and fail with a "Data corruption failure" error once those retries are used up; only the caller's `abortSignal` cancels them. Downloads with CRC64 content validation don't resume yet. [#32268](https://github.com/Azure/azure-sdk-for-js/issues/32268)
+- Fixed an uncaught exception when a download with CRC64 content validation is aborted and its body stream is destroyed. [#40863](https://github.com/Azure/azure-sdk-for-js/pull/40863)
+- If `bufferSize` is not a positive integer or `maxConcurrency` is not a positive number, `BlockBlobClient.uploadStream` throws a `RangeError`. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
+- If `blockSize` is not a whole number, `BlockBlobClient.uploadData`, `uploadFile` and `uploadBrowserData` throw a `RangeError`. [#31763](https://github.com/Azure/azure-sdk-for-js/issues/31763)
+- `BlockBlobClient.uploadStream` throws an `AbortError` if `abortSignal` is triggered, and cancels its block uploads. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
+
+### Other Changes
+
+- Replaced the dependency on `@azure/core-http-compat` with the `@azure/storage-common/compatibility` subpath export. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+- A `Pipeline` created by this package, for example with `newPipeline()`, no longer includes the `@azure/core-client` serialization and deserialization policies. Passing it to clients from older Swagger-based (AutoRest-generated) versions of the storage packages is not supported. [PR #41009](https://github.com/Azure/azure-sdk-for-js/pull/41009)
+
+## 12.35.0-beta.1 (2026-11-11)
+
+### Features Added
+
+- Added support for service version 2027-03-07.
+- Added opt-in session token authentication for blob downloads with a `TokenCredential`. Set `sessionOptions.mode` to `"enabled"` to sign eligible downloads with a container-scoped session token instead of a bearer token; disabled by default and Node.js only.
+- Added opt-in data locality support to `downloadToBuffer`. Set `layoutAwareRouting` to `"enabled"` to read blocks from the endpoints that hold them when the service hints at it; disabled by default and Node.js only.
+- `listBlobsFlat` and `listBlobsByHierarchy` now use the Apache Arrow response format by default (`StorageResponseFormat.Auto` now resolves to `StorageResponseFormat.Arrow`), so `endBefore` no longer requires setting `responseFormat`. The service falls back to XML for accounts that don't support Apache Arrow. Set `responseFormat` to `StorageResponseFormat.Xml` to keep requesting XML.
+- Added `expectContinueOptions` to the client options. By default, Node.js clients that don't set `httpClient` now send the `Expect: 100-continue` header on requests with a body, such as uploads, for one minute after the service responds with status 429, 500 or 503. Set `expectContinueOptions.mode` to `"auto"`, `"always"` or `"never"` to choose when the header is sent, or set the environment variable `AZURE_STORAGE_DISABLE_EXPECT_CONTINUE_HEADER` to `true` or `1` to turn it off.
+
+### Breaking Changes
+
+- `BlockBlobClient.uploadData`, `uploadFile` and `uploadBrowserData` now default `maxSingleShotSize` to 4MB instead of 256MB; set it to `256 * 1024 * 1024` to restore the previous behavior. Data larger than 4MB is now staged in parallel blocks of `blockSize` (4MB by default) with `stageBlock` and committed with `commitBlockList`, instead of being sent in a single `upload` call. For data between 4MB and 256MB this means: [#40286](https://github.com/Azure/azure-sdk-for-js/pull/40286)
+  - More requests are sent, and `onProgress` is called once per block.
+  - The service doesn't compute a Content-MD5 property for the blob, so `getProperties`, `download` and blob listings return no `contentMD5` unless `blobHTTPHeaders.blobContentMD5` is set.
+  - The response comes from `commitBlockList`: it has no `contentMD5` or `structuredBodyType`, and its `xMsContentCrc64` covers the block list rather than the data.
+  - Blob created events report the `PutBlockList` operation instead of `PutBlob`.
+  - When another upload to the same blob finishes while this one is still staging blocks, the service discards this upload's staged blocks, so it fails with a 400 error (`InvalidBlockList` or `InvalidBlobOrBlock`) instead of overwriting the blob.
 
 ### Bugs Fixed
 
@@ -14,6 +50,8 @@
 ### Other Changes
 
 - Migrate to Typespec-based code generation [PR #38232](https://github.com/Azure/azure-sdk-for-js/pull/38232)
+- Added a note to the create and delete methods of `ContainerClient` and `BlobServiceClient` about what happens after a container is deleted: a container with the same name can't be created for at least 30 seconds, and blob operations may keep succeeding for up to 30 seconds. [PR #40118](https://github.com/Azure/azure-sdk-for-js/pull/40118)
+- Updated minimum version of `@azure/core-rest-pipeline` to `^1.25.1`, whose default HTTP client for Node.js waits for the service to accept a request with the `Expect: 100-continue` header before it sends the body. [PR #40289](https://github.com/Azure/azure-sdk-for-js/pull/40289)
 
 ## 12.34.0 (2026-09-24)
 

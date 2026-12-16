@@ -204,7 +204,7 @@ export interface Client {
    * strong types. When used by the codegen this type gets overridden with the generated
    * types. For example:
    * ```typescript snippet:PathExample
-   * import { Client } from "@azure-rest/core-client";
+   * import { type Client } from "@azure-rest/core-client";
    *
    * type MyClient = Client & {
    *   path: Routes;

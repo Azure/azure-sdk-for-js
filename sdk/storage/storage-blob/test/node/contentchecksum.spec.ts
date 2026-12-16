@@ -4,6 +4,7 @@ import * as buffer from "node:buffer";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { PassThrough, Readable } from "node:stream";
+import { arrayBuffer } from "node:stream/consumers";
 import {
   createRandomLocalFile,
   recorderEnvSetup,
@@ -15,18 +16,21 @@ import {
 } from "../utils/index.js";
 import type { RetriableReadableStreamOptions } from "../../src/utils/RetriableReadableStream.js";
 import { isLiveMode, Recorder } from "@azure-tools/test-recorder";
-import type {
-  ContainerClient,
-  BlobClient,
-  BlockBlobClient,
-  BlobServiceClient,
-} from "../../src/index.js";
+import type { ContainerClient, BlockBlobClient, BlobServiceClient } from "../../src/index.js";
+import { AnonymousCredential, BlobClient } from "../../src/index.js";
 import { readStreamToLocalFileWithLogs } from "../utils/testutils.node.js";
-import { BLOCK_BLOB_MAX_STAGE_BLOCK_BYTES } from "../../src/utils/constants.js";
+import {
+  BLOCK_BLOB_MAX_STAGE_BLOCK_BYTES,
+  BLOCK_BLOB_MAX_UPLOAD_BLOB_BYTES,
+} from "../../src/utils/constants.js";
 import { streamToBuffer, streamToBuffer2 } from "../../src/utils/utils.js";
+import { addStorageCompatResponse } from "../../src/generated/static-helpers/storageCompatResponse.js";
 import { isNodeLike } from "@azure/core-util";
-import { describe, it, assert, beforeEach, afterEach, beforeAll, afterAll } from "vitest";
+import { StorageCRC64Calculator, structuredMessageEncoding } from "@azure/storage-common";
+import { describe, it, assert, expect, beforeEach, afterEach, beforeAll, afterAll } from "vitest";
 import type { Pipeline } from "@azure/core-rest-pipeline";
+import { createHttpHeaders, createPipelineRequest } from "@azure/core-rest-pipeline";
+import type { FullOperationResponse } from "@azure-rest/core-client";
 
 describe("ContentChecksumValidation with client config - CRC64", () => {
   let containerName: string;
@@ -138,11 +142,7 @@ describe("ContentChecksumValidation with client config - CRC64", () => {
       await blockBlobClient.downloadToBuffer();
     } catch (err) {}
 
-    try {
-      await blockBlobClient.downloadToBuffer();
-    } catch (err) {
-      assert.deepStrictEqual((err as any).message, "Segment check sum mismatch");
-    }
+    await expect(blockBlobClient.downloadToBuffer()).rejects.toThrow("Segment check sum mismatch");
   });
 
   it("upload should work with Buffer, ArrayBuffer and ArrayBufferView", async () => {
@@ -232,6 +232,7 @@ describe("ContentChecksumValidation with client config - CRC64", () => {
     await blockBlobClient.uploadFile(tempFileSmall, {
       blockSize: 4 * 1024 * 1024,
       concurrency: 20,
+      maxSingleShotSize: BLOCK_BLOB_MAX_UPLOAD_BLOB_BYTES,
     });
 
     const downloadResponse = await blockBlobClient.download(0);
@@ -293,6 +294,7 @@ describe("ContentChecksumValidation with client config - CRC64", () => {
         abortSignal: aborter,
         blockSize: 4 * 1024 * 1024,
         concurrency: 20,
+        maxSingleShotSize: BLOCK_BLOB_MAX_UPLOAD_BLOB_BYTES,
       });
       assert.fail();
     } catch (err: any) {
@@ -334,6 +336,7 @@ describe("ContentChecksumValidation with client config - CRC64", () => {
         abortSignal: aborter.signal,
         blockSize: 4 * 1024 * 1024,
         concurrency: 20,
+        maxSingleShotSize: BLOCK_BLOB_MAX_UPLOAD_BLOB_BYTES,
         onProgress: (ev) => {
           assert.ok(ev.loadedBytes);
           eventTriggered = true;
@@ -928,5 +931,91 @@ describe("ContentChecksumValidation with client config - CRC64", () => {
     await blockBlobClient.upload(buf, 5);
     const res3 = await blockBlobClient.downloadToBuffer();
     assert.ok(res3.equals(buf));
+  });
+});
+
+describe("BlobClient.download with CRC64 validation of data that doesn't match its checksum", () => {
+  /** The structured message for `content`, with byte `index` of the first segment's content flipped. */
+  async function encodeWithFlippedByte(content: Buffer, index: number): Promise<Buffer> {
+    await StorageCRC64Calculator.init();
+    const { body } = await structuredMessageEncoding(content, content.length);
+    const encoded = Buffer.from(await arrayBuffer(body as NodeJS.ReadableStream));
+    // The 13-byte message header and the first 10-byte segment header come before the content.
+    encoded[13 + 10 + index] ^= 0xff;
+    return encoded;
+  }
+
+  /** `encoded` in two chunks: all but its last 16 bytes, then those two 8-byte checksums on a later turn. */
+  async function* withChecksumsLater(encoded: Buffer): AsyncGenerator<Buffer> {
+    yield encoded.subarray(0, encoded.length - 16);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    yield encoded.subarray(encoded.length - 16);
+  }
+
+  /** A client whose downloads return `encoded` as the structured body of `contentLength` bytes. */
+  function clientReturning(
+    encoded: Buffer,
+    contentLength: number,
+    checksumsLater = false,
+  ): { client: BlobClient; downloads: { count: number } } {
+    const client = new BlobClient(
+      "https://myaccount.blob.core.windows.net/container/blob",
+      new AnonymousCredential(),
+    );
+    const downloads = { count: 0 };
+    (client as any).blobContext = {
+      download: async () => {
+        downloads.count++;
+        const rawResponse = {
+          request: createPipelineRequest({ url: client.url }),
+          status: 200,
+          headers: createHttpHeaders(),
+          bodyAsText: "",
+        } as FullOperationResponse;
+        return addStorageCompatResponse(
+          rawResponse,
+          {
+            readableStreamBody: Readable.from(
+              checksumsLater ? withChecksumsLater(encoded) : [encoded],
+            ),
+          },
+          {
+            contentLength: encoded.length,
+            etag: "etag-1",
+            structuredBodyType: "XSM/1.0; properties=crc64",
+            structuredContentLength: contentLength,
+          },
+        );
+      },
+    };
+    return { client, downloads };
+  }
+
+  it("fails without resuming when an earlier segment doesn't match its checksum", async () => {
+    // A segment holds at most 4 MiB, so this content has two.
+    const content = Buffer.alloc(4 * 1024 * 1024 + 1024, 1);
+    const encoded = await encodeWithFlippedByte(content, 100);
+    // Bytes 11-12 of the message header hold the number of segments.
+    assert.equal(encoded.readUInt16LE(11), 2);
+    const { client, downloads } = clientReturning(encoded, content.length);
+
+    const response = await client.download(0, undefined, {
+      contentChecksumAlgorithm: "StorageCrc64",
+    });
+
+    await expect(arrayBuffer(response.readableStreamBody!)).rejects.toThrow(
+      "Segment check sum mismatch",
+    );
+    assert.equal(downloads.count, 1);
+  });
+
+  it("downloadToBuffer fails when the checksums arrive after the data", async () => {
+    const content = Buffer.alloc(1024, 1);
+    const encoded = await encodeWithFlippedByte(content, 100);
+    const { client } = clientReturning(encoded, content.length, true);
+
+    await expect(
+      client.downloadToBuffer(0, content.length, { contentChecksumAlgorithm: "StorageCrc64" }),
+    ).rejects.toThrow("Segment check sum mismatch");
   });
 });

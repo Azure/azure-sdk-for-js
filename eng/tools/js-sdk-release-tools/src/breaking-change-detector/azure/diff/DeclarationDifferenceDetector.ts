@@ -12,7 +12,6 @@ import {
   TypeAliasDeclaration,
   CallSignatureDeclaration,
   ClassDeclaration,
-  ConstructorDeclaration,
   EnumDeclaration,
   EnumMember,
 } from "ts-morph";
@@ -119,15 +118,29 @@ export class DeclarationDifferenceDetector {
     return breakingReasons;
   }
 
-  // TODO: fix target signature map to the same signatures
   private defaultFindMappingCallSignatureLikeDeclaration = <T extends CallSignatureLikeDeclaration>(
     target: T,
     declarations: T[],
-  ): { id: string; declaration: T } | undefined => {
-    const declaration = declarations.find((s) => isSameCallSignatureLikeDeclaration(target, s));
+    targetDeclarations: T[],
+  ) => {
+    const compareParameterOrder = declarations.length === 1 && targetDeclarations.length === 1;
+    const declaration = compareParameterOrder
+      ? declarations[0]
+      : (declarations.find((s) => isSameCallSignatureLikeDeclaration(target, s)) ??
+        declarations.find(
+          (s) =>
+            this.findReturnTypeBreakingChangesCore(s, target).length === 0 &&
+            this.findParameterBreakingChangesCore(
+              s.getParameters(),
+              target.getParameters(),
+              "",
+              "",
+              s,
+              target,
+            ).length === 0,
+        ));
     if (!declaration) return undefined;
-    const id = declaration.getText();
-    return { id, declaration };
+    return { id: declaration.getText(), declaration, compareParameterOrder };
   };
 
   private findCallSignatureLikeDeclarationBreakingChanges<T extends CallSignatureLikeDeclaration>(
@@ -139,6 +152,7 @@ export class DeclarationDifferenceDetector {
       const sourceContext = findMappingConstructorLikeDeclaration(
         targetDeclaration,
         sourceDeclarations,
+        targetDeclarations,
       );
       if (sourceContext) {
         const sourceDeclaration = sourceContext.declaration;
@@ -158,6 +172,7 @@ export class DeclarationDifferenceDetector {
           path,
           sourceDeclaration,
           targetDeclaration,
+          sourceContext.compareParameterOrder,
         );
         if (parameterPairs.length > 0) result.push(...parameterPairs);
 
@@ -406,8 +421,20 @@ export class DeclarationDifferenceDetector {
     targetName: string,
     sourceNode: Node,
     targetNode: Node,
+    compareParameterOrder = false,
   ): DiffPair[] {
     const pairs: DiffPair[] = [];
+
+    if (compareParameterOrder && this.hasReorderedParameters(sourceParameters, targetParameters)) {
+      pairs.push(
+        this.createDiffPair(
+          DiffLocation.Signature_ParameterList,
+          DiffReasons.ParameterOrderChanged,
+          { name: sourceName, node: sourceNode },
+          { name: targetName, node: targetNode },
+        ),
+      );
+    }
 
     // handle parameter counts
     const isSameParameterCount = targetParameters.length === sourceParameters.length;
@@ -440,6 +467,27 @@ export class DeclarationDifferenceDetector {
     return pairs;
   }
 
+  private hasReorderedParameters(
+    sourceParameters: ParameterDeclaration[],
+    targetParameters: ParameterDeclaration[],
+  ): boolean {
+    const sourcePositions = new Map<string, number>();
+    sourceParameters.forEach((parameter, index) => {
+      if (Node.isIdentifier(parameter.getNameNode()))
+        sourcePositions.set(parameter.getName(), index);
+    });
+
+    let previousPosition = -1;
+    for (const parameter of targetParameters) {
+      if (!Node.isIdentifier(parameter.getNameNode())) continue;
+      const position = sourcePositions.get(parameter.getName());
+      if (position === undefined) continue;
+      if (position < previousPosition) return true;
+      previousPosition = position;
+    }
+    return false;
+  }
+
   // TODO: not support for overloads
   private findParameterBreakingChanges(sourceMethod: Symbol, targetMethod: Symbol): DiffPair[] {
     const targetParameters = getCallableEntityParametersFromSymbol(targetMethod);
@@ -451,6 +499,7 @@ export class DeclarationDifferenceDetector {
       targetMethod.getName(),
       sourceMethod.getValueDeclarationOrThrow(),
       targetMethod.getValueDeclarationOrThrow(),
+      sourceMethod.getDeclarations().length === 1 && targetMethod.getDeclarations().length === 1,
     );
   }
 
@@ -490,41 +539,15 @@ export class DeclarationDifferenceDetector {
       .getType()
       .getCallSignatures()
       .map((c) => getDeclaration(c));
-    const mapCallSignature: FindMappingCallSignatureLikeDeclaration<CallSignatureDeclaration> = (
-      targetSignature,
-      signatures,
-    ) => {
-      if (findMappingCallSignature === this.defaultFindMappingCallSignatureLikeDeclaration) {
-        if (sourceSignatures.length === 1 && targetSignatures.length === 1) {
-          return { declaration: signatures[0], id: signatures[0].getText() };
-        }
-        const exact = findMappingCallSignature(targetSignature, signatures);
-        if (exact) return exact;
-        const declaration = signatures.find(
-          (signature) =>
-            this.findReturnTypeBreakingChangesCore(signature, targetSignature).length === 0 &&
-            this.findParameterBreakingChangesCore(
-              signature.getParameters(),
-              targetSignature.getParameters(),
-              "",
-              "",
-              signature,
-              targetSignature,
-            ).length === 0,
-        );
-        return declaration ? { declaration, id: declaration.getText() } : undefined;
-      }
-      return findMappingCallSignature(targetSignature, signatures);
-    };
     const callSignatureBreakingChanges = this.findCallSignatureLikeDeclarationBreakingChanges(
       sourceSignatures,
       targetSignatures,
-      mapCallSignature,
+      findMappingCallSignature,
     );
     const callSignatureNewFeatures = this.findCallSignatureLikeDeclarationBreakingChanges(
       targetSignatures,
       sourceSignatures,
-      mapCallSignature,
+      findMappingCallSignature,
     )
       .filter((p) => p.reasons === DiffReasons.Removed)
       .map(this.updateDiffPairForNewFeature);
@@ -553,42 +576,17 @@ export class DeclarationDifferenceDetector {
     };
     const sourceConstructors = getConstructors(source);
     const targetConstructors = getConstructors(target);
-    const findConstructor: FindMappingCallSignatureLikeDeclaration<ConstructorDeclaration> = (
-      targetConstructor,
-      constructors,
-    ) => {
-      if (sourceConstructors.length === 1 && targetConstructors.length === 1) {
-        return { declaration: constructors[0], id: constructors[0].getText() };
-      }
-      const declaration =
-        constructors.find((constructor) =>
-          isSameCallSignatureLikeDeclaration(targetConstructor, constructor),
-        ) ??
-        constructors.find(
-          (constructor) =>
-            this.findParameterBreakingChangesCore(
-              constructor.getParameters(),
-              targetConstructor.getParameters(),
-              "",
-              "",
-              constructor,
-              targetConstructor,
-            ).length === 0,
-        );
-      return declaration ? { declaration, id: declaration.getText() } : undefined;
-    };
-
     // find constructor breaking changes
     const constructorBreakingChanges = this.findCallSignatureLikeDeclarationBreakingChanges(
       sourceConstructors,
       targetConstructors,
-      findConstructor,
+      this.defaultFindMappingCallSignatureLikeDeclaration,
     );
 
     const constructorNewFeatures = this.findCallSignatureLikeDeclarationBreakingChanges(
       targetConstructors,
       sourceConstructors,
-      findConstructor,
+      this.defaultFindMappingCallSignatureLikeDeclaration,
     )
       .filter((p) => p.reasons === DiffReasons.Removed)
       .map(this.updateDiffPairForNewFeature);
@@ -675,6 +673,7 @@ export class DeclarationDifferenceDetector {
       target.getName()!,
       source,
       target,
+      true,
     );
 
     return [...returnTypePairs, ...parameterPairs];

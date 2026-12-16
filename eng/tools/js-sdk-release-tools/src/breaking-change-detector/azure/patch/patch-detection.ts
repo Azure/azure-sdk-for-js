@@ -18,6 +18,7 @@ import {
 } from "../common/types.js";
 import { DeclarationDifferenceDetector } from "../diff/DeclarationDifferenceDetector.js";
 import { logger } from "../../logging/logger.js";
+import { isSameCallSignatureLikeDeclaration } from "../../utils/ast-utils.js";
 
 // TODO: keep the same with v1, and separate input and output models in the future
 const detectorOptions: DeclarationDifferenceDetectorOptions = {
@@ -31,25 +32,28 @@ const detector = new DeclarationDifferenceDetector(detectorOptions);
 
 const findMappingCallSignatureForRoutes: FindMappingCallSignatureLikeDeclaration<
   CallSignatureDeclaration
-> = (target: CallSignatureDeclaration, signatures: CallSignatureDeclaration[]) => {
-  const path = target
-    .getParameters()
-    .find((p) => p.getName() === "path")
-    ?.getText();
+> = (target, signatures, targetSignatures) => {
+  const path = target.getParameter("path")?.getText();
   if (!path) throw new Error(`Failed to find path in signature: ${target.getText()}`);
 
-  const foundPaths = signatures.filter((p) => {
-    const foundPath = p
-      .getParameters()
-      .find((p) => p.getName() === "path")
-      ?.getText();
-    return foundPath && path === foundPath;
-  });
-
+  const hasPath = (signature: CallSignatureDeclaration) =>
+    signature.getParameter("path")?.getText() === path;
+  const foundPaths = signatures.filter(hasPath);
   if (foundPaths.length === 0) return undefined;
-  if (foundPaths.length > 1)
+  let declaration = foundPaths[0];
+  if (foundPaths.length > 1) {
     logger.warn(`Found more than one mapping call signature for path '${path}'`);
-  return { declaration: foundPaths[0], id: path };
+    declaration =
+      foundPaths.find((signature) => isSameCallSignatureLikeDeclaration(target, signature)) ??
+      declaration;
+  }
+  return {
+    declaration,
+    id: path,
+    // The path alone cannot disambiguate overloads on either side.
+    compareParameterOrder:
+      foundPaths.length === 1 && !targetSignatures.some((s) => s !== target && hasPath(s)),
+  };
 };
 
 export function patchRoutes(astContext: AstContext): DiffPair[] {

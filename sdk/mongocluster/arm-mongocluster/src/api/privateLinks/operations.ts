@@ -26,7 +26,7 @@ export function _listByMongoClusterSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       mongoClusterName: mongoClusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-06-15-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-15-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -53,6 +53,7 @@ export async function _listByMongoClusterDeserialize(
 
   return _privateLinkResourceListResultDeserializer(result.body);
 }
+
 /** list private links on the given resource */
 export function listByMongoCluster(
   context: Client,
@@ -68,7 +69,7 @@ export function listByMongoCluster(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-06-15-preview",
+      apiVersion: context.apiVersion ?? "2026-10-15-preview",
     },
   );
 }

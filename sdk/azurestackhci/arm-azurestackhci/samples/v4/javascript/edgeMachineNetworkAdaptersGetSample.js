@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get a specific network adapter on an Edge Machine.
  *
  * @summary get a specific network adapter on an Edge Machine.
- * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapters_Get.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapters_Get.json
  */
 async function edgeMachineNetworkAdaptersGet() {
   const credential = new DefaultAzureCredential();

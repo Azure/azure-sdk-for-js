@@ -99,7 +99,7 @@ const client = new DocumentTranslationClient("<endpoint>", credential);
 You can also authenticate with the resource's API key using a `KeyCredential`:
 
 ```ts snippet:ReadmeSampleCreateClient_KeyCredential
-import { KeyCredential } from "@azure/core-auth";
+import { type KeyCredential } from "@azure/core-auth";
 import { DocumentTranslationClient } from "@azure/ai-translation-document";
 
 const endpoint = "https://<translator-instance>.cognitiveservices.azure.com";
