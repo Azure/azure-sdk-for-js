@@ -4,7 +4,7 @@
 
 ### Bugs Fixed
 
-- Fixed client-side encryption key caching so that each wrapped data encryption key is cached separately.
+- Fixed client-side encryption key caching so that each wrapped data encryption key is cached separately. [#41157](https://github.com/Azure/azure-sdk-for-js/pull/41157)
 
 ## 4.10.4 (2026-12-14)
 
