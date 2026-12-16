@@ -518,6 +518,7 @@ describe("SessionTelemetryTracker", () => {
 describe("Telemetry - span graph structure", () => {
   it("sets both Azure namespace attributes on session spans", () => {
     const instrumenter = new MockInstrumenter();
+    const startSpan = vi.spyOn(instrumenter, "startSpan");
     useInstrumenter(instrumenter);
     onTestFinished(() => useInstrumenter(undefined as any));
 
@@ -533,7 +534,11 @@ describe("Telemetry - span graph structure", () => {
       `recv ${KnownServerEventType.SessionCreated}`,
       "close",
     ]);
-    for (const span of instrumenter.startedSpans) {
+    expect(startSpan.mock.calls[0][1]?.spanAttributes).toMatchObject({
+      "az.namespace": "Microsoft.CognitiveServices",
+      "azure.resource_provider.namespace": "Microsoft.CognitiveServices",
+    });
+    for (const span of instrumenter.startedSpans.slice(1)) {
       expect(span.attributes).toMatchObject({
         "az.namespace": "Microsoft.CognitiveServices",
         "azure.resource_provider.namespace": "Microsoft.CognitiveServices",
