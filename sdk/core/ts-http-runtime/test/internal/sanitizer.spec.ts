@@ -175,6 +175,23 @@ describe("Sanitizer", function () {
     });
   });
 
+  it("Redacts embedded URL credentials that contain whitespace", function () {
+    const sanitizer = new Sanitizer();
+    const result = sanitizer.sanitize({
+      space: "Using proxy https://user:sec ret@proxy.example.com for the request",
+      tab: "Using proxy https://user:sec\tret@proxy.example.com for the request",
+      hostAndPort:
+        "Request to https://service.example.com:8443 failed; contact support@example.net",
+    });
+
+    assert.deepEqual(JSON.parse(result), {
+      space: "Using proxy https://REDACTED:REDACTED@proxy.example.com for the request",
+      tab: "Using proxy https://REDACTED:REDACTED@proxy.example.com for the request",
+      hostAndPort:
+        "Request to https://service.example.com:8443 failed; contact support@example.net",
+    });
+  });
+
   it("Redacts credentials in malformed standalone URL strings", function () {
     const sanitizer = new Sanitizer();
     const result = sanitizer.sanitize({
@@ -187,8 +204,8 @@ describe("Sanitizer", function () {
 
     assert.deepEqual(JSON.parse(result), {
       singleSlash: "https://REDACTED:REDACTED@proxy.example.com/",
-      spaceInPassword: "https://REDACTED:REDACTED@proxy.example.com/",
-      tabInPassword: "https://REDACTED:REDACTED@proxy.example.com/",
+      spaceInPassword: "https://REDACTED:REDACTED@proxy.example.com",
+      tabInPassword: "https://REDACTED:REDACTED@proxy.example.com",
       extraSlashes: "https:////REDACTED:REDACTED@proxy.example.com",
       alreadyRedacted: "https://REDACTED:REDACTED@proxy.example.com:8080",
     });
