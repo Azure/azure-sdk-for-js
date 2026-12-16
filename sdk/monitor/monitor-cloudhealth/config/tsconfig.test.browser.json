@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../eng/tsconfigs/test.browser.json",
+  "compilerOptions": {
+    "paths": {
+      "@azure/monitor-cloudhealth": ["../src/index.ts"],
+      "@azure/monitor-cloudhealth/*": ["../src/*"],
+      "$internal/*": ["../src/*"]
+    }
+  }
+}

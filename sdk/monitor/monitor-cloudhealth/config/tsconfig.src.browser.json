@@ -1,0 +1,19 @@
+{
+  "extends": "../../../../eng/tsconfigs/src.browser.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": [
+    "../src/index.ts",
+    "../src/api/index.ts",
+    "../src/api/healthReportIngestion/index.ts",
+    "../src/api/dataAnnotations/index.ts",
+    "../src/api/signalHistory/index.ts",
+    "../src/api/entityHealthAnalysis/index.ts",
+    "../src/api/entityHealthStateHistory/index.ts",
+    "../src/api/entity/index.ts",
+    "../src/api/entityTransitionHistory/index.ts",
+    "../src/api/model/index.ts",
+    "../src/models/index.ts"
+  ]
+}

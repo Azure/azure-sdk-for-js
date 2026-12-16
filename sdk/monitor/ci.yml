@@ -1,5 +1,5 @@
 # NOTE: Please refer to https://aka.ms/azsdk/engsys/ci-yaml before editing this file.
-                
+
 trigger:
   branches:
     include:
@@ -9,10 +9,13 @@ trigger:
   paths:
     include:
       - sdk/monitor/
+      - sdk/monitor/ci.yml
     exclude:
       - sdk/monitor/ci.mgmt.yml
       - sdk/monitor/arm-monitor-profile-2020-09-01-hybrid
       - sdk/monitor/arm-monitor
+      - sdk/monitor/arm-monitorslis
+      - sdk/monitor/arm-monitorworkspaces
 pr:
   branches:
     include:
@@ -25,10 +28,13 @@ pr:
   paths:
     include:
       - sdk/monitor/
+      - sdk/monitor/ci.yml
     exclude:
       - sdk/monitor/ci.mgmt.yml
       - sdk/monitor/arm-monitor-profile-2020-09-01-hybrid
       - sdk/monitor/arm-monitor
+      - sdk/monitor/arm-monitorslis
+      - sdk/monitor/arm-monitorworkspaces
 extends:
   template: /eng/pipelines/templates/stages/archetype-sdk-client.yml
   parameters:
@@ -45,3 +51,5 @@ extends:
         safeName: azuremonitorquerylogs
       - name: azure-monitor-query-metrics
         safeName: azuremonitorquerymetrics
+      - name: azure-monitor-cloudhealth
+        safeName: azuremonitorcloudhealth
