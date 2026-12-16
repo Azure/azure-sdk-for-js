@@ -144,6 +144,7 @@ safe-outputs:
     run-success: "⚡ [{workflow_name}]({run_url}) completed the management SDK PR review. ✅"
     run-failure: "⚡ [{workflow_name}]({run_url}) {status}. ❌"
 timeout-minutes: 35
+model-routing: false
 ---
 
 # Management Release Assistant

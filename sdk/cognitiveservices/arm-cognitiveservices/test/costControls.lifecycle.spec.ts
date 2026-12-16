@@ -77,6 +77,9 @@ describe("Cost Controls recorded lifecycle", () => {
     recorderStarted = false;
     recorder = new Recorder(context);
     await recorder.start(recorderOptions);
+    await recorder.setMatcher("CustomDefaultMatcher", {
+      ignoredQueryParameters: ["api-version"],
+    });
     recorderStarted = true;
     costControlName = recorder.variable("costControlName", `sdk-cost-control-${randomUUID()}`);
     const now = new Date();
