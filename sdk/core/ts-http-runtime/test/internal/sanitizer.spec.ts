@@ -59,7 +59,7 @@ describe("Sanitizer", function () {
     assert.strictEqual(result, `{\n  "query": "not-an-object"\n}`);
   });
 
-  it("Strips password properties at any depth, case-insensitively", function () {
+  it("Redacts password properties at any depth, case-insensitively", function () {
     const sanitizer = new Sanitizer({ additionalAllowedQueryParameters: ["password"] });
     const result = sanitizer.sanitize({
       password: "top",
@@ -67,19 +67,29 @@ describe("Sanitizer", function () {
       headers: { password: "header" },
       query: { password: "query" },
     });
-    assert.deepEqual(JSON.parse(result), { nested: { keep: 1 }, headers: {}, query: {} });
-  });
-
-  it("Strips tlsSettings entirely", function () {
-    const sanitizer = new Sanitizer();
-    const result = sanitizer.sanitize({
-      url: "https://example.com/",
-      tlsSettings: { key: "PRIVATE", passphrase: "secret", pfx: "PFX", cert: "CERT", ca: "CA" },
+    assert.deepEqual(JSON.parse(result), {
+      password: "REDACTED",
+      nested: { Password: "REDACTED", PASSWORD: "REDACTED", keep: 1 },
+      headers: { password: "REDACTED" },
+      query: { password: "REDACTED" },
     });
-    assert.deepEqual(JSON.parse(result), { url: "https://example.com/" });
   });
 
-  it("Strips proxy credentials, including those embedded in host", function () {
+  it("Redacts tlsSettings without walking into its children", function () {
+    const sanitizer = new Sanitizer();
+    const tlsSettings = {
+      key: "PRIVATE",
+      passphrase: "secret",
+      cert: "CERT",
+      get pfx(): string {
+        throw new Error("tlsSettings children should not be read");
+      },
+    };
+    const result = sanitizer.sanitize({ url: "https://example.com/", tlsSettings });
+    assert.deepEqual(JSON.parse(result), { url: "https://example.com/", tlsSettings: "REDACTED" });
+  });
+
+  it("Redacts proxy credentials, including those embedded in host", function () {
     const sanitizer = new Sanitizer();
     const result = sanitizer.sanitize({
       proxySettings: {
@@ -90,7 +100,12 @@ describe("Sanitizer", function () {
       },
     });
     assert.deepEqual(JSON.parse(result), {
-      proxySettings: { host: "http://proxy.example.com/", port: 8080 },
+      proxySettings: {
+        host: "http://REDACTED:REDACTED@proxy.example.com/",
+        port: 8080,
+        username: "REDACTED",
+        password: "REDACTED",
+      },
     });
   });
 
@@ -100,15 +115,23 @@ describe("Sanitizer", function () {
     assert.deepEqual(JSON.parse(result), { proxySettings: { host: "localhost", port: 8080 } });
   });
 
-  it("Strips credentials from urls with and without a query string", function () {
+  it("Redacts credentials in urls with and without a query string", function () {
     const sanitizer = new Sanitizer();
     assert.strictEqual(
       sanitizer.sanitizeUrl("https://user:pass@example.com/foo"),
-      "https://example.com/foo",
+      "https://REDACTED:REDACTED@example.com/foo",
     );
     assert.strictEqual(
       sanitizer.sanitizeUrl("https://user:pass@example.com/foo?api-version=1&secret=2"),
-      "https://example.com/foo?api-version=1&secret=REDACTED",
+      "https://REDACTED:REDACTED@example.com/foo?api-version=1&secret=REDACTED",
+    );
+    assert.strictEqual(
+      sanitizer.sanitizeUrl("https://user@example.com/foo"),
+      "https://REDACTED@example.com/foo",
+    );
+    assert.strictEqual(
+      sanitizer.sanitizeUrl("https://:pass@example.com/foo"),
+      "https://:REDACTED@example.com/foo",
     );
     assert.strictEqual(sanitizer.sanitizeUrl("https://example.com/foo"), "https://example.com/foo");
   });
@@ -133,7 +156,7 @@ describe("Sanitizer", function () {
     });
   });
 
-  it("Strips URL credentials from string values under arbitrary property names", function () {
+  it("Redacts URL credentials in string values under arbitrary property names", function () {
     const sanitizer = new Sanitizer();
     const result = sanitizer.sanitize({
       proxy: "http://proxyUser:proxyPass@proxy.example.com:8080",
@@ -144,30 +167,32 @@ describe("Sanitizer", function () {
     });
 
     assert.deepEqual(JSON.parse(result), {
-      proxy: "http://proxy.example.com:8080",
-      agent: { proxy: "http://proxy.example.com:8080" },
-      details: "Using proxy https://proxy.example.com:8443 for the request.",
+      proxy: "http://REDACTED:REDACTED@proxy.example.com:8080",
+      agent: { proxy: "http://REDACTED:REDACTED@proxy.example.com:8080" },
+      details: "Using proxy https://REDACTED:REDACTED@proxy.example.com:8443 for the request.",
       diagnostic: "Request to https://service.example.com failed; contact support@example.net",
       safeUrl: "https://proxy.example.com:8080",
     });
   });
 
-  it("Strips credentials from malformed standalone URL strings", function () {
+  it("Redacts credentials in malformed standalone URL strings", function () {
     const sanitizer = new Sanitizer();
     const result = sanitizer.sanitize({
       singleSlash: "https:/user:secret@proxy.example.com",
       spaceInPassword: "https://user:sec ret@proxy.example.com",
       tabInPassword: "https://user:sec\tret@proxy.example.com",
       extraSlashes: "https:////user:secret@proxy.example.com",
-      alreadyRedacted: "https://proxy.example.com:8080",
+      alreadyRedacted: "https://REDACTED:REDACTED@proxy.example.com:8080",
     });
 
     assert.deepEqual(JSON.parse(result), {
-      singleSlash: "https://proxy.example.com/",
-      spaceInPassword: "https://proxy.example.com/",
-      tabInPassword: "https://proxy.example.com/",
-      extraSlashes: "https:////proxy.example.com",
-      alreadyRedacted: "https://proxy.example.com:8080",
+      singleSlash: "https://REDACTED:REDACTED@proxy.example.com/",
+      spaceInPassword: "https://REDACTED:REDACTED@proxy.example.com/",
+      tabInPassword: "https://REDACTED:REDACTED@proxy.example.com/",
+      extraSlashes: "https:////REDACTED:REDACTED@proxy.example.com",
+      alreadyRedacted: "https://REDACTED:REDACTED@proxy.example.com:8080",
     });
+    assert.notInclude(result, "secret");
+    assert.notInclude(result, "sec ret");
   });
 });

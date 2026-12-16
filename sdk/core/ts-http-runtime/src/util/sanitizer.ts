@@ -82,34 +82,53 @@ function isHttpAgentLike(value: unknown): value is UnknownObject {
   );
 }
 
-function withoutCredentials(url: URL): URL {
+function hasOnlyRedactedCredentials(url: URL): boolean {
+  return (
+    (url.username === "" || url.username === RedactedString) &&
+    (url.password === "" || url.password === RedactedString)
+  );
+}
+
+function redactUserInfo(userInfo: string): string {
+  const separator = userInfo.indexOf(":");
+  const username = separator === -1 ? userInfo : userInfo.slice(0, separator);
+  const password = separator === -1 ? "" : userInfo.slice(separator + 1);
+  return `${username ? RedactedString : ""}${password ? `:${RedactedString}` : ""}`;
+}
+
+function withRedactedCredentials(url: URL): URL {
   if (!url.username && !url.password) {
     return url;
   }
   // Rebuild rather than assigning url.username/url.password, which are read-only in React Native
-  return new URL(`${url.protocol}//${url.host}${url.pathname}${url.search}${url.hash}`);
+  const userInfo = redactUserInfo(`${url.username}${url.password ? `:${url.password}` : ""}`);
+  return new URL(`${url.protocol}//${userInfo}@${url.host}${url.pathname}${url.search}${url.hash}`);
 }
 
-function stripUrlCredentials(value: string): string {
+function redactUrlCredentials(value: string): string {
   try {
     const url = new URL(value);
-    if (!url.username && !url.password) {
+    if (hasOnlyRedactedCredentials(url)) {
       return value;
     }
-    return withoutCredentials(url).toString();
+    return withRedactedCredentials(url).toString();
   } catch {
     // Not a parseable URL (e.g. a bare host name); it cannot carry credentials in URL form
     return value;
   }
 }
 
-function stripUrlCredentialsFromString(value: string): string {
+function redactUrlCredentialsInString(value: string): string {
   if (!value.includes("://")) {
-    return /^[a-z][a-z\d+.-]*:/i.test(value) ? stripUrlCredentials(value) : value;
+    return /^[a-z][a-z\d+.-]*:/i.test(value) ? redactUrlCredentials(value) : value;
   } else {
     // Match from the URL delimiter so long credential-free strings are scanned linearly.
-    const sanitized = value.replace(/(:\/\/+)[^/?#\s]*@/gi, "$1");
-    return stripUrlCredentials(sanitized);
+    const redacted = value.replace(
+      /(:\/\/+)([^/?#\s]*)@/gi,
+      (_match: string, delimiter: string, userInfo: string) =>
+        `${delimiter}${redactUserInfo(userInfo)}@`,
+    );
+    return redactUrlCredentials(redacted);
   }
 }
 
@@ -152,10 +171,11 @@ export class Sanitizer {
 
         if (key.toLowerCase() === "password") {
           // Never log passwords, regardless of where they appear
-          return undefined;
+          return value === undefined || value === null ? value : RedactedString;
         } else if (key.toLowerCase() === "tlssettings") {
-          // TLS settings may contain private keys, passphrases, and certificates
-          return undefined;
+          // TLS settings may contain private keys, passphrases, and certificates.
+          // Returning a string keeps JSON.stringify from walking into its children.
+          return value === undefined ? value : RedactedString;
         } else if (key.toLowerCase() === "proxysettings" && isObject(value)) {
           return this.sanitizeProxySettings(value);
         } else if (key === "agent" && isHttpAgentLike(value)) {
@@ -189,7 +209,7 @@ export class Sanitizer {
           seen.add(value);
         }
 
-        return typeof value === "string" ? stripUrlCredentialsFromString(value) : value;
+        return typeof value === "string" ? redactUrlCredentialsInString(value) : value;
       },
       2,
     );
@@ -211,7 +231,7 @@ export class Sanitizer {
       return value;
     }
 
-    const url = withoutCredentials(parsed);
+    const url = withRedactedCredentials(parsed);
 
     for (const [key] of url.searchParams) {
       if (!this.allowedQueryParameters.has(key.toLowerCase())) {
@@ -224,10 +244,13 @@ export class Sanitizer {
 
   private sanitizeProxySettings(value: UnknownObject): UnknownObject {
     const sanitized: UnknownObject = { ...value };
-    delete sanitized.username;
-    delete sanitized.password;
+    for (const credential of ["username", "password"]) {
+      if (sanitized[credential] !== undefined && sanitized[credential] !== null) {
+        sanitized[credential] = RedactedString;
+      }
+    }
     if (typeof sanitized.host === "string") {
-      sanitized.host = stripUrlCredentials(sanitized.host);
+      sanitized.host = redactUrlCredentials(sanitized.host);
     }
     return sanitized;
   }
