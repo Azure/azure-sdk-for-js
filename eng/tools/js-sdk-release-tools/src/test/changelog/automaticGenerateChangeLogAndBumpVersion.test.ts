@@ -4,19 +4,6 @@ import fs from "fs";
 import { mkdir, writeFile, rm } from "fs/promises";
 
 const realMkdirSync = fs.mkdirSync;
-const readReleaseFiles = () => [
-  JSON.stringify({ apiVersions: { TestService: "2023-04-01-preview" } }),
-];
-const readReleaseFilesFromTag = () => ({
-  commit: "baseline-commit",
-  contents: [
-    JSON.stringify({
-      apiVersions: { TestService: "2023-04-01-preview", OtherService: "2023-03-01" },
-    }),
-  ],
-  filesExist: [true],
-  fetchFailed: false,
-});
 
 describe("generateChangelogAndBumpVersion beta version test", () => {
   let tempTestDir: string;
@@ -53,11 +40,6 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
       execSync: vi.fn((cmd) => {
         return "";
       }),
-      execFileSync: vi.fn((_command, args) =>
-        args[0] === "rev-parse"
-          ? tempTestDir
-          : JSON.stringify({ apiVersions: { TestService: "2023-04-01-preview" } }),
-      ),
     }));
 
     vi.doMock("shelljs", () => ({
@@ -201,8 +183,6 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
       vi.doMock("../../common/npmUtils.js", () => ({
         tryGetNpmView: vi.fn().mockResolvedValue(undefined),
-        readReleaseFiles: vi.fn(),
-        readReleaseFilesFromTag,
       }));
       vi.resetModules();
       const { generateChangelogAndBumpVersion, UpdateMode } =
@@ -267,8 +247,6 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
         "dist-tags": { latest: "1.0.0-beta.1" },
       }),
       tryCreateLastestStableNpmViewFromGithub: vi.fn(),
-      readReleaseFiles,
-      readReleaseFilesFromTag,
     }));
     vi.doMock("../../changelog/v2/ChangelogGenerator.js", () => ({
       ChangelogGenerator: vi.fn().mockImplementation(function () {
@@ -345,8 +323,6 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithRecentBeta),
-      readReleaseFiles,
-      readReleaseFilesFromTag,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 
@@ -443,8 +419,6 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithRecentNext),
-      readReleaseFiles,
-      readReleaseFilesFromTag,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 
@@ -544,8 +518,6 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithOnlyBeta),
-      readReleaseFiles,
-      readReleaseFilesFromTag,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 
@@ -639,8 +611,6 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
 
     vi.doMock("../../common/npmUtils.js", () => ({
       tryGetNpmView: vi.fn().mockResolvedValue(npmViewWithStable),
-      readReleaseFiles,
-      readReleaseFilesFromTag,
       tryCreateLastestStableNpmViewFromGithub: vi.fn().mockResolvedValue(undefined),
     }));
 
