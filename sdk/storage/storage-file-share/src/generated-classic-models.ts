@@ -477,6 +477,8 @@ export interface ShareGetPropertiesHeaders {
   changeFeedRetentionInDays?: number;
   /** The name of the blob container where the change feed records of the share are stored. */
   changeFeedBlobContainerName?: string;
+  /** Optional. Version 2026-02-06 and newer. The time at which change feed was last enabled on the share. If change feed has been enabled multiple times, this reflects the most recent time it was enabled. Returned only for base shares where change feed has been enabled, and retained even if change feed is later disabled. */
+  changeFeedEnabledOn?: Date;
   /** Return the calculated burst IOPS of the share. */
   includedBurstIops?: number;
   /** Returned the calculated maximum burst credits. This is not the current burst credit level, but the maximum burst credits the share can have. */

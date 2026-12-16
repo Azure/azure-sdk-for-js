@@ -1054,16 +1054,39 @@ describe("ShareClient - change feed properties", () => {
 
   it("getProperties returns the change feed properties", async () => {
     const containerName = "$fileschangefeed-6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
+    const lastEnabledTime = "Fri, 11 Dec 2026 20:44:16 GMT";
     respondWith(200, {
       "x-ms-file-enable-change-feed": "True",
       "x-ms-file-change-feed-retention-in-days": "30",
       "x-ms-file-blob-container-for-xfiles-change-feed": containerName,
+      "x-ms-file-change-feed-last-enabled-time": lastEnabledTime,
     });
     const result = await shareClient.getProperties();
 
     assert.isTrue(result.enableChangeFeed);
     assert.strictEqual(result.changeFeedRetentionInDays, 30);
     assert.equal(result.changeFeedBlobContainerName, containerName);
+    assert.instanceOf(result.changeFeedEnabledOn, Date);
+    assert.strictEqual(result.changeFeedEnabledOn?.toUTCString(), lastEnabledTime);
+    assert.strictEqual(
+      result._response.parsedHeaders.changeFeedEnabledOn?.toUTCString(),
+      lastEnabledTime,
+    );
+  });
+
+  it("getProperties parses x-ms-file-change-feed-last-enabled-time case-insensitively", async () => {
+    const lastEnabledTime = "Wed, 04 Nov 2026 15:44:21 GMT";
+    respondWith(200, {
+      "X-Ms-File-Change-Feed-Last-Enabled-Time": lastEnabledTime,
+    });
+    const result = await shareClient.getProperties();
+
+    assert.instanceOf(result.changeFeedEnabledOn, Date);
+    assert.strictEqual(result.changeFeedEnabledOn?.toUTCString(), lastEnabledTime);
+    assert.strictEqual(
+      result._response.parsedHeaders.changeFeedEnabledOn?.toUTCString(),
+      lastEnabledTime,
+    );
   });
 
   it("getProperties returns enableChangeFeed false when the service returns False", async () => {
@@ -1080,5 +1103,20 @@ describe("ShareClient - change feed properties", () => {
     assert.isUndefined(result.enableChangeFeed);
     assert.isUndefined(result.changeFeedRetentionInDays);
     assert.isUndefined(result.changeFeedBlobContainerName);
+    assert.isUndefined(result.changeFeedEnabledOn);
+    assert.isUndefined(result._response.parsedHeaders.changeFeedEnabledOn);
+  });
+
+  it("getProperties leaves changeFeedEnabledOn undefined for empty or invalid header values", async () => {
+    respondWith(200, { "x-ms-file-change-feed-last-enabled-time": "   " });
+    const emptyResult = await shareClient.getProperties();
+    assert.isUndefined(emptyResult.changeFeedEnabledOn);
+    assert.isUndefined(emptyResult._response.parsedHeaders.changeFeedEnabledOn);
+
+    shareClient = new ShareClient("https://account.file.core.windows.net/share");
+    respondWith(200, { "x-ms-file-change-feed-last-enabled-time": "not-a-valid-date" });
+    const invalidResult = await shareClient.getProperties();
+    assert.isUndefined(invalidResult.changeFeedEnabledOn);
+    assert.isUndefined(invalidResult._response.parsedHeaders.changeFeedEnabledOn);
   });
 });

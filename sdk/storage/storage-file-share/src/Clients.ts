@@ -1117,6 +1117,20 @@ export class ShareClient extends StorageClient {
           ...updatedOptions.leaseAccessConditions,
         }),
       );
+      const changeFeedLastEnabledTime = response._response.headers.get(
+        "x-ms-file-change-feed-last-enabled-time",
+      );
+      const parsedChangeFeedEnabledOn = changeFeedLastEnabledTime?.trim()
+        ? new Date(changeFeedLastEnabledTime)
+        : undefined;
+      const changeFeedEnabledOn =
+        parsedChangeFeedEnabledOn && !Number.isNaN(parsedChangeFeedEnabledOn.getTime())
+          ? parsedChangeFeedEnabledOn
+          : undefined;
+      if (changeFeedEnabledOn !== undefined) {
+        (response._response.parsedHeaders as ShareGetPropertiesHeaders).changeFeedEnabledOn =
+          changeFeedEnabledOn;
+      }
       const wrappedRes = {
         ...response,
         _response: response._response, // _response is made non-enumerable,
@@ -1126,6 +1140,7 @@ export class ShareClient extends StorageClient {
         leaseState: response.leaseState ? (response.leaseState as LeaseStateType) : undefined,
         leaseStatus: response.leaseStatus ? (response.leaseStatus as LeaseStatusType) : undefined,
         rootSquash: response.rootSquash ? (response.rootSquash as ShareRootSquash) : undefined,
+        ...(changeFeedEnabledOn !== undefined ? { changeFeedEnabledOn } : {}),
       };
       const res = assertResponse<ShareGetPropertiesHeaders, ShareGetPropertiesHeaders>(wrappedRes);
       return {

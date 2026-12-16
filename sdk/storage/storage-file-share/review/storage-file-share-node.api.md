@@ -1947,6 +1947,7 @@ export interface ShareGetPropertiesHeaders {
     accessTierChangeTime?: Date;
     accessTierTransitionState?: string;
     changeFeedBlobContainerName?: string;
+    changeFeedEnabledOn?: Date;
     changeFeedRetentionInDays?: number;
     creationTime?: Date;
     date?: Date;
