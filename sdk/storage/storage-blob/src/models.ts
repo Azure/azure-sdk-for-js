@@ -146,6 +146,10 @@ export enum BlockBlobTier {
    * with flexible latency requirements (on the order of hours).
    */
   Archive = "Archive",
+  /**
+   * Optimized for storing data requiring low-latency SSD-backed access.
+   */
+  Turbo = "Turbo",
 }
 
 /**

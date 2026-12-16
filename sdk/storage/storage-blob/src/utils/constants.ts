@@ -181,6 +181,8 @@ export const StorageBlobLoggingAllowedHeaderNames = [
   "x-ms-copy-source-status-code",
   "x-ms-if-tags",
   "x-ms-source-if-tags",
+  "x-ms-turbo-status",
+  "x-ms-tier-managed-by",
 ];
 
 export const StorageBlobLoggingAllowedQueryParameters = [

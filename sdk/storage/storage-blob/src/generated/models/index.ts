@@ -41,6 +41,8 @@ export type {
   CopyStatus,
   AccessTier,
   ArchiveStatus,
+  TurboStatus,
+  TierManagedBy,
   RehydratePriority,
   ImmutabilityPolicyMode,
   BlobMetadata,

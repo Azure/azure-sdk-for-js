@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Storage.Blob": "2027-03-07"
+    "Storage.Blob": "2027-05-07"
   },
-  "emitterVersion": "0.57.0",
+  "emitterVersion": "0.58.2",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Storage.Blob",
     "CrossLanguageDefinitionId": {
@@ -75,6 +75,8 @@
       "@azure/storage-blob!KnownCopyStatus:enum": "Storage.Blob.CopyStatus",
       "@azure/storage-blob!KnownAccessTier:enum": "Storage.Blob.AccessTier",
       "@azure/storage-blob!KnownArchiveStatus:enum": "Storage.Blob.ArchiveStatus",
+      "@azure/storage-blob!KnownTurboStatus:enum": "Storage.Blob.TurboStatus",
+      "@azure/storage-blob!KnownTierManagedBy:enum": "Storage.Blob.TierManagedBy",
       "@azure/storage-blob!KnownRehydratePriority:enum": "Storage.Blob.RehydratePriority",
       "@azure/storage-blob!KnownImmutabilityPolicyMode:enum": "Storage.Blob.ImmutabilityPolicyMode",
       "@azure/storage-blob!KnownListBlobFlatSegmentApacheArrowResponseContentType:enum": "Storage.Blob.listBlobFlatSegmentApacheArrow.ResponseContentType.anonymous",
