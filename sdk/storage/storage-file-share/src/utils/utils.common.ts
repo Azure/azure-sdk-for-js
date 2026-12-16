@@ -1266,3 +1266,26 @@ export async function setUploadChecksumParameters(
     contentChecksumAlgorithm: contentChecksumAlgorithm,
   };
 }
+
+/**
+ * Validates that a SAS string-to-sign field does not contain a newline character (`\n`),
+ * returning the stringified field (or `""` for `undefined`/`null`).
+ */
+function assertNoNewline(value: unknown): string {
+  if (value === undefined || value === null) {
+    return "";
+  }
+  const str = String(value);
+  if (str.includes("\n")) {
+    throw new RangeError("SAS fields cannot contain newline characters.");
+  }
+  return str;
+}
+
+/**
+ * Validates that none of the raw SAS string-to-sign fields contain a newline character
+ * and joins them with `"\n"`.
+ */
+export function joinSasStringToSign(fields: unknown[]): string {
+  return fields.map(assertNoNewline).join("\n");
+}
