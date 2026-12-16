@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list all External SVMs under an External Cluster
  *
  * @summary list all External SVMs under an External Cluster
- * x-ms-original-file: 2026-09-15-preview/ExternalSvms_ListByParent.json
+ * x-ms-original-file: 2026-10-15-preview/ExternalSvms_ListByParent.json
  */
 async function externalSvmsListByParent() {
   const credential = new DefaultAzureCredential();

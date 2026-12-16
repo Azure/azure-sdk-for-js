@@ -534,8 +534,10 @@ describe("OneSettings local storage", () => {
     vi.spyOn(sender["persister"], "shift").mockReturnValueOnce(shift.promise);
     const replay = sender["sendFirstPersistedFile"]();
     await sender["sendFirstPersistedFile"]();
-    const rejected = expect(replay).rejects.toThrow("Disk read failed");
-    shift.reject(new Error("Disk read failed"));
+    const rejected = expect(replay).rejects.toThrow(
+      "Failed to fetch persisted file. Check retry storage permissions.",
+    );
+    shift.reject(new Error("Disk read failed at private retry path"));
     await rejected;
     expect(sender["retryTimer"]).not.toBeNull();
     await vi.advanceTimersByTimeAsync(0);

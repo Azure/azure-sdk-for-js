@@ -1,20 +1,17 @@
 # Reviewer Agents
 
-This repository includes eight specialized AI reviewer agents that can review
-pull requests for specific quality dimensions. Each agent is an expert in its
-domain and produces targeted, actionable feedback.
+This repository includes specialized management-plane AI reviewer agents for
+Azure ARM SDK pull requests. General cross-domain PR reviews (API design,
+performance, dependencies, documentation, security, and testing) are handled by
+GitHub Copilot Code Review (CCR) using `.github/skills/code-review/SKILL.md`,
+`.github/instructions/reviewer/*.instructions.md`, and the shared checklists in
+`.github/prompts/*-review-guidelines.md`.
 
 ## Available Agents
 
 | Agent | Label | Focus |
 |-------|-------|-------|
-| **Archie** | `architecture-review-needed` | Public API surface — naming, exports, breaking changes, type safety |
-| **Dash** | `performance-review-needed` | Runtime performance — latency, memory, bundle size, async patterns |
-| **Dexter** | `dependency-review-needed` | Dependency management — version ranges, workspace protocol, new deps |
 | **Mgmt-review** | `mgmt-review-needed` | Management-plane SDKs — API design guidelines, tooling validation |
-| **Scribe** | `docs-review-needed` | Documentation — README, CHANGELOG, TSDoc, snippets, samples |
-| **Sentinel** | `security-review-needed` | Security — credential exposure, injection, unsafe patterns, supply chain |
-| **Tester** | `test-review-needed` | Testing — coverage, recorder setup, test quality, browser tests |
 
 ### On-Demand Analysis Agent
 
@@ -27,51 +24,46 @@ domain and produces targeted, actionable feedback.
 ### Triggering a Review
 
 On GitHub, repository collaborators with label permissions can add the
-corresponding **label** to a pull request to request a review. The workflows
-authorize the requester separately; human requesters need **write**, **maintain**,
+corresponding **label** to a pull request to request a review. The workflow
+authorizes the requester separately; human requesters need **write**, **maintain**,
 or **admin** access.
 
-All seven label-triggered reviewers use the shared intake flow described below.
-Management review also accepts requests from the explicitly allowlisted
-`azure-sdk-automation[bot]`; that bot cannot request the other reviewers.
+The label-triggered management reviewer uses the shared intake flow described
+below and also accepts requests from the explicitly allowlisted
+`azure-sdk-automation[bot]`.
 
-For example, to request an architecture review:
+To request a management SDK review:
 
 1. Open your pull request on GitHub.
 2. If you have permission to manage labels, use the **Labels** sidebar to add
-   the `architecture-review-needed` label.
+   the `mgmt-review-needed` label.
 3. If you do not have label permissions (for example, you're an external
    contributor), leave a comment asking a maintainer to add the label for you.
-4. Once the label is applied, the **Archie** agent will run and post review
+4. Once the label is applied, the **Mgmt-review** agent will run and post review
    comments directly on the PR.
-
-Collaborators with label permissions can apply **multiple labels** to trigger
-several agents on the same PR. Each agent focuses only on its domain and will
-not duplicate findings from other agents.
 
 ### Shared Review Intake
 
 Review requests use a split intake, routing, and review flow:
 
 ```text
-one or more review-needed labels
+review-needed label
   -> PR Review Intake (pull_request, no repository permissions or checkout)
   -> PR Review Router (workflow_run, trusted code from the default branch)
-  -> Selected reviewers (workflow_dispatch, API-only reviews and constrained safe outputs)
+  -> Selected reviewer (workflow_dispatch, API-only reviews and constrained safe outputs)
 ```
 
 The router resolves the PR using GitHub's run metadata and commit-to-PR API,
 including for fork PRs whose run metadata has an empty `pull_requests` array.
 It does not download artifacts or execute PR code. It verifies the originating
 workflow, repository, requester, current head SHA, and requested labels before
-dispatching the matching reviewer workflows on the default branch. The intake's
+dispatching the matching reviewer workflow on the default branch. The intake's
 `request` job must succeed in the current run attempt; a successful workflow
 conclusion with a skipped request job does not activate reviews. If multiple
 current PRs share the commit and carry review labels, routing stops before any
 dispatch and requires an explicit manual review instead. Labels are
 mapped to fixed workflow names in `eng/tools/pr-review/review-request.cjs`, not
-to workflow names supplied by the PR. A failed dispatch is reported without
-preventing dispatch of the other requested reviewers.
+to workflow names supplied by the PR.
 
 The intake definition and its job results are not authorization: a PR can change
 its workflow YAML. For each pending review label, the router reads GitHub's issue
@@ -94,15 +86,13 @@ label on the current open PR even if new commits arrived, and fails without
 starting the review; the requester must reapply the label or
 dispatch manually, since the bot's restoration is not review authorization.
 When starting, it consumes its request label and replaces it with its in-progress
-label. For example, Archie replaces
-`architecture-review-needed` with `architecture-review-in-progress`. Runs for the
-same reviewer and PR are serialized, while different reviewers run independently.
-Duplicate automatic requests skip once their label has been consumed. Review
-output is rejected if the PR closes or its head changes during the review.
-Reapply the request label or use a manual dispatch to retry a failed or stale
-review.
+label (`mgmt-review-needed` -> `mgmt-review-in-progress`). Runs for the
+same reviewer and PR are serialized. Duplicate automatic requests skip once
+their label has been consumed. Review output is rejected if the PR closes or its
+head changes during the review. Reapply the request label or use a manual
+dispatch to retry a failed or stale review.
 
-For a manual retry, run the desired reviewer (for example, **Architecture Review**)
+For a manual retry, run **Management Release Assistant** (`mgmt-review.lock.yml`)
 from the Actions UI on the default branch, supplying `item_number`. `head_sha` is
 optional for manual reviews; when supplied, it must still be the current PR head. Leave
 `request_run_id` and `request_event_id` empty: the router supplies these inputs for automatic
@@ -113,11 +103,8 @@ default branch before this flow can run. Fork workflow approval requirements
 still apply to the intake, and `pull_request` events do not run for PRs with merge
 conflicts. A maintainer can use manual dispatch in those cases.
 
-All reviewers inspect PR content as data through the GitHub API. They do not
-check out or execute PR code. In particular, Dash evaluates existing benchmark
-evidence from unprivileged CI for the reviewed commit rather than running
-PR-derived microbenchmarks inside the privileged reviewer. When evidence is
-missing, it reports the performance claim as unverified.
+The reviewer inspects PR content as data through the GitHub API and does not
+check out or execute PR code.
 
 To add another reviewer, extend the intake's label filter and the fixed routing
 map in `eng/tools/pr-review/review-request.cjs`, then give that reviewer the same
@@ -125,7 +112,7 @@ validated dispatch contract. The bot allowlist is scoped to each reviewer.
 
 ### What to Expect
 
-- Agents post inline review comments on the PR diff (up to 10 comments each).
+- The agent posts inline review comments on the PR diff (up to 10 comments).
 - Each comment includes a **severity** indicator:
   - 🔴 Critical / Breaking / Missing — highest priority to address
   - 🟡 Concern / Design issue — should address when feasible
@@ -136,20 +123,10 @@ validated dispatch contract. The bot allowlist is scoped to each reviewer.
 - If no issues are found, the agent posts a single summary comment noting that
   no significant issues were identified.
 
-### Recommended Combinations
-
-| Scenario | Labels to Apply |
-|----------|----------------|
-| New client library feature | `architecture-review-needed`, `test-review-needed`, `docs-review-needed` |
-| Dependency update | `dependency-review-needed`, `security-review-needed` |
-| Management SDK changes | `mgmt-review-needed` |
-| Performance-sensitive change | `performance-review-needed`, `test-review-needed` |
-| Full review | `architecture-review-needed`, `performance-review-needed`, `dependency-review-needed`, `docs-review-needed`, `security-review-needed`, `test-review-needed` |
-
 ## Using Agents Locally in VS Code
 
-The same agents are available as **custom agents** in VS Code Copilot Chat
-(via Copilot CLI). Their definitions live in `.github/agents/*.agent.md`.
+The management agents are also available as **custom agents** in VS Code Copilot
+Chat (via Copilot CLI). Their definitions live in `.github/agents/*.agent.md`.
 
 ### Prerequisites
 
@@ -164,45 +141,19 @@ The same agents are available as **custom agents** in VS Code Copilot Chat
 In the Copilot Chat panel, use the `@` prefix to summon an agent by name:
 
 ```
-@archie Review the changes in this branch for API design issues
-```
-
-```
-@sentinel Check the staged changes for security vulnerabilities
-```
-
-```
-@tester Are there any untested public methods in sdk/storage/storage-blob/src/BlobClient.ts?
-```
-
-```
-@dexter Review the dependency changes in sdk/keyvault/keyvault-keys/package.json
-```
-
-```
-@scribe Check that the README and CHANGELOG are consistent with the code changes
-```
-
-```
-@dash Look for performance regressions in the current diff
-```
-
-```
 @mgmt-review Review this management SDK PR for API design guideline compliance
+```
+
+```
+@mgmt-breaking-change-analysis Analyze the breaking changes in this ARM migration PR
 ```
 
 ### Available Agent Names
 
 | Chat command | Agent |
 |--------------|-------|
-| `@archie` | Architecture / API design review |
-| `@dash` | Performance review |
-| `@dexter` | Dependency review |
 | `@mgmt-review` | Management SDK review |
 | `@mgmt-breaking-change-analysis` | ARM SDK breaking change analysis (on-demand) |
-| `@scribe` | Documentation review |
-| `@sentinel` | Security review |
-| `@tester` | Test coverage and quality review |
 
 ### Tips
 
@@ -216,51 +167,41 @@ In the Copilot Chat panel, use the `@` prefix to summon an agent by name:
 
 ## Agent Configuration
 
-Agent definitions and their detailed review guidelines are stored in:
+Agent definitions, review guidelines, and workflow triggers are stored in:
 
 ```
 .github/
 ├── agents/                          # Agent identity and checklist
-│   ├── archie.agent.md
-│   ├── dash.agent.md
-│   ├── dexter.agent.md
 │   ├── mgmt-breaking-change-analysis.agent.md
-│   ├── mgmt-review.agent.md
-│   ├── scribe.agent.md
-│   ├── sentinel.agent.md
-│   └── tester.agent.md
-├── prompts/                         # Detailed review and analysis guidance
+│   └── mgmt-review.agent.md
+├── instructions/reviewer/           # Canonical path-specific reviewer instructions (CCR)
+├── prompts/                         # Detailed review and analysis guidance (CCR & mgmt agents)
 │   ├── architecture-review-guidelines.md
-│   ├── performance-review-guidelines.md
 │   ├── dependency-review-guidelines.md
+│   ├── documentation-review-guidelines.md
 │   ├── mgmt-breaking-change-analysis-guidelines.md
 │   ├── mgmt-breaking-change-patterns.md
 │   ├── mgmt-review-guidelines.md
-│   ├── documentation-review-guidelines.md
+│   ├── performance-review-guidelines.md
 │   ├── security-review-guidelines.md
 │   └── test-review-guidelines.md
+├── skills/code-review/SKILL.md      # General Copilot Code Review (CCR) router
 └── workflows/                       # CI workflow triggers
     ├── pr-review-intake.yml          # Unprivileged PR review signal
     ├── pr-review-router.yml          # Trusted label-to-reviewer dispatcher
-    ├── archie.md / archie.lock.yml
-    ├── dash.md / dash.lock.yml
-    ├── dexter.md / dexter.lock.yml
-    ├── mgmt-review.md / mgmt-review.lock.yml
-    ├── scribe.md / scribe.lock.yml
-    ├── sentinel.md / sentinel.lock.yml
-    └── tester.md / tester.lock.yml
+    └── mgmt-review.md / mgmt-review.lock.yml
 ```
 
 - **`.github/agents/*.agent.md`** — Defines the agent persona, checklist, scope,
   and output format. Used by both VS Code Copilot Chat and CI workflows.
 - **`.github/prompts/*.md`** — Comprehensive review and analysis guidance plus
-  supporting references used by agents. Edit these to update review criteria or
-  analysis behavior.
+  supporting references used by Copilot Code Review and the management agents.
+  Edit these to update review criteria or analysis behavior.
 - **`.github/workflows/*.md`** — Agentic Workflow source files that define the
   CI trigger, permissions, and tools. Compiled to `.lock.yml` via
   `gh aw compile`.
 - **`eng/tools/pr-review/review-request.cjs`** — Shared deterministic routing and
-  request validation for all seven label-triggered reviewers. Its tests run
+  request validation for label-triggered reviewers (`mgmt-review`). Its tests run
   locally with `node --test eng/tools/pr-review/review-request.test.cjs`.
 - **`eng/tools/pr-review/ci.yml`** — Tool-owned Azure Pipelines definition for
   the routing tests, following the dev-tool CI pattern. Branch and PR triggers

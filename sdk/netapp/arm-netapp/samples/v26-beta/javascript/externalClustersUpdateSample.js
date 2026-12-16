@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to patch the specified External Cluster
  *
  * @summary patch the specified External Cluster
- * x-ms-original-file: 2026-09-15-preview/ExternalClusters_Update.json
+ * x-ms-original-file: 2026-10-15-preview/ExternalClusters_Update.json
  */
 async function externalClustersUpdate() {
   const credential = new DefaultAzureCredential();

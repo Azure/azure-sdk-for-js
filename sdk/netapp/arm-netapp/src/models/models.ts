@@ -10490,4 +10490,8 @@ export enum KnownVersions {
   V20260901 = "2026-09-01",
   /** The 2026-09-15-preview API version. */
   V20260915Preview = "2026-09-15-preview",
+  /** The 2026-10-01 API version. */
+  V20261001 = "2026-10-01",
+  /** The 2026-10-15-preview API version. */
+  V20261015Preview = "2026-10-15-preview",
 }

@@ -2,12 +2,29 @@
 // Licensed under the MIT License.
 
 import fs from "node:fs";
+import type { BigIntStats } from "node:fs";
 import nodePath from "node:path";
 import { ContainerClient } from "@azure/storage-blob";
 import type { DatasetUploadInternalOptions, AIProjectContext as Client } from "../index.js";
 import type { DatasetVersionUnion, PendingUploadRequest } from "../../models/models.js";
 import { logger } from "../../logger.js";
+import {
+  collectUploadFiles,
+  getUploadFolderUri,
+  openRegularFile,
+  resolveUploadRoot,
+  uploadFolderEntries,
+  uploadFromHandle,
+} from "../localUploadFiles.js";
 import { createOrUpdate, pendingUpload } from "./operations.js";
+
+// Removes the SAS token (and any other query or fragment) so the dataset does not reference upload credentials.
+function getUnsignedUrl(url: string): string {
+  const unsignedUrl = new URL(url);
+  unsignedUrl.search = "";
+  unsignedUrl.hash = "";
+  return unsignedUrl.toString();
+}
 
 // Internal helper method to create a new dataset and return a ContainerClient from azure-storage-blob package, to the dataset's blob storage.
 async function createDatasetAndGetItsContainer(
@@ -76,38 +93,57 @@ export async function uploadFile(
   filePath: string,
   options?: DatasetUploadInternalOptions,
 ): Promise<DatasetVersionUnion> {
-  // if file does not exist
-
-  const fileExists = fs.existsSync(filePath);
-  if (!fileExists) {
+  let stat: BigIntStats;
+  try {
+    stat = await fs.promises.lstat(filePath, { bigint: true });
+  } catch {
     throw new Error(`File does not exist at path: ${filePath}`);
   }
-  // Check if the file is a directory
-  const isDirectory = fs.lstatSync(filePath).isDirectory();
-  if (isDirectory) {
+  if (stat.isDirectory()) {
     throw new Error(`The provided file is actually a folder. Use method uploadFolder instead`);
   }
+  if (stat.isSymbolicLink()) {
+    throw new Error(`The provided file is a symbolic link, which is not supported: ${filePath}`);
+  }
+  if (!stat.isFile()) {
+    throw new Error(`The provided path is not a regular file: ${filePath}`);
+  }
 
-  const { containerClient, version: outputVersion } = await createDatasetAndGetItsContainer(
-    context,
-    name,
-    version,
-    options,
-  );
+  const handle = await openRegularFile(filePath, stat);
+  let containerClient: ContainerClient;
+  let outputVersion: string;
+  try {
+    ({ containerClient, version: outputVersion } = await createDatasetAndGetItsContainer(
+      context,
+      name,
+      version,
+      options,
+    ));
+  } catch (error) {
+    await handle.close();
+    throw error;
+  }
   // file name as blob name
   const blobName = nodePath.basename(filePath);
   const blockBlobClient = containerClient.getBlockBlobClient(blobName);
-  await blockBlobClient.uploadStream(fs.createReadStream(filePath));
+  await uploadFromHandle(handle, (stream) => blockBlobClient.uploadStream(stream));
 
   const datasetVersion = await createOrUpdate(context, name, outputVersion, {
     name: name,
     version: outputVersion,
     type: "uri_file",
-    dataUri: blockBlobClient.url,
+    dataUri: getUnsignedUrl(blockBlobClient.url),
   });
   return datasetVersion;
 }
 
+/**
+ * Uploads the regular files of a folder, preserving their relative paths as blob names.
+ * Symbolic links and junctions inside the folder are skipped, and the folder itself must not be a
+ * symbolic link or junction. All local validation and enumeration happens before the dataset is
+ * created. Detected changes to the enumerated entries abort the upload before a dataset version
+ * is created.
+ */
 export async function uploadFolder(
   context: Client,
   name: string,
@@ -115,49 +151,18 @@ export async function uploadFolder(
   folderPath: string,
   options?: DatasetUploadInternalOptions,
 ): Promise<DatasetVersionUnion> {
-  // Check if the folder exists
-  const folderExists = fs.existsSync(folderPath);
-  if (!folderExists) {
-    throw new Error(`Folder does not exist at path: ${folderPath}`);
-  }
-  // Check if the folder is a file
-  const isFile = fs.lstatSync(folderPath).isFile();
-  if (isFile) {
-    throw new Error(`The provided path is actually a file. Use method uploadFile instead`);
-  }
+  const root = await resolveUploadRoot(folderPath, {
+    fileMessage: "The provided path is actually a file. Use method uploadFile instead",
+  });
+  const { files: allFiles } = await collectUploadFiles(root, "[uploadFolder]");
 
-  const { containerClient, version: outputVersion } = await createDatasetAndGetItsContainer(
-    context,
-    name,
-    version,
-    options,
-  );
-
-  // Helper function to recursively get all files in a directory
-  async function getAllFiles(dir: string, fileList: string[] = []): Promise<string[]> {
-    const files = await fs.promises.readdir(dir);
-
-    for (const file of files) {
-      const filePath = `${dir}/${file}`;
-      const stat = await fs.promises.lstat(filePath);
-
-      if (stat.isDirectory()) {
-        await getAllFiles(filePath, fileList);
-      } else {
-        fileList.push(filePath);
-      }
-    }
-
-    return fileList;
-  }
-
-  // Get all files in the folder
-  const allFiles = await getAllFiles(folderPath);
   let filteredFiles = allFiles;
   if (options?.filePattern) {
     try {
       const filePattern = new RegExp(options.filePattern);
-      filteredFiles = allFiles.filter((file) => filePattern.test(file));
+      filteredFiles = allFiles.filter((file) =>
+        filePattern.test(`${folderPath}/${file.relativePath}`),
+      );
     } catch {
       // If regex pattern is invalid, ignore the pattern and upload all files
     }
@@ -167,32 +172,21 @@ export async function uploadFolder(
     throw new Error("The provided folder is empty.");
   }
 
-  // Upload each file to blob storage while maintaining relative paths
-  for (const filePath of filteredFiles) {
-    // Create blob name as relative path from the base folder
-    const relativePath = nodePath.relative(folderPath, filePath).split(nodePath.sep).join("/");
+  const { containerClient, version: outputVersion } = await createDatasetAndGetItsContainer(
+    context,
+    name,
+    version,
+    options,
+  );
 
-    logger.verbose(
-      `[uploadFolderAndCreate] Start uploading file '${filePath}' as blob '${relativePath}'`,
-    );
-
-    // Get a block blob client for the relative path
-    const blobClient = containerClient.getBlockBlobClient(relativePath);
-
-    // Upload the file using a readable stream for better performance
-    const fileStream = fs.createReadStream(filePath);
-    await blobClient.uploadStream(fileStream);
-    logger.verbose(
-      `[uploadFolderAndCreate] Done uploading file '${filePath}' as blob '${relativePath}'`,
-    );
-  }
+  const prefix = await uploadFolderEntries(root, filteredFiles, containerClient);
 
   // Create dataset version that references this folder
   const datasetVersion = await createOrUpdate(context, name, outputVersion, {
     name: name,
     version: outputVersion,
     type: "uri_folder",
-    dataUri: containerClient.url,
+    dataUri: getUploadFolderUri(getUnsignedUrl(containerClient.url), prefix),
   });
 
   return datasetVersion;

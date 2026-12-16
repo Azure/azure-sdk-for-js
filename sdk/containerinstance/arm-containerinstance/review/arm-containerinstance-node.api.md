@@ -60,7 +60,7 @@ export interface AzureFileVolume {
     storageAccountKey?: string;
     storageAccountKeyReference?: string;
     storageAccountName: string;
-    userAssignedIdentityClientId?: string;
+    userManagedIdentityClientId?: string;
 }
 
 // @public

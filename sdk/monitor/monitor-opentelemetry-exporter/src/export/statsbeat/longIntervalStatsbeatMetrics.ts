@@ -177,9 +177,9 @@ export class LongIntervalStatsbeatMetrics {
       try {
         this.feature = JSON.parse(statsbeatFeatures).feature;
         this.instrumentation = JSON.parse(statsbeatFeatures).instrumentation;
-      } catch (error: any) {
+      } catch {
         diag.debug(
-          `LongIntervalStatsbeat: Failed to parse features/instrumentations (error ${error})`,
+          "LongIntervalStatsbeat: Failed to parse configured features and instrumentations.",
         );
       }
     }
@@ -204,15 +204,15 @@ export class LongIntervalStatsbeatMetrics {
           collectionResult.resourceMetrics,
           (result: ExportResult) => {
             if (result.code !== ExportResultCode.SUCCESS) {
-              diag.debug(`LongIntervalStatsbeat: metrics export failed (error ${result.error})`);
+              diag.debug("LongIntervalStatsbeat: Metrics export failed.");
             }
           },
         );
       } else {
         diag.debug("LongIntervalStatsbeat: No metrics collected");
       }
-    } catch (error) {
-      diag.debug(`LongIntervalStatsbeat: Error collecting metrics: ${error}`);
+    } catch {
+      diag.debug("LongIntervalStatsbeat: Error collecting metrics.");
     }
   }
 

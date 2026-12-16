@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create or update a disk job.
  *
  * @summary create or update a disk job.
- * x-ms-original-file: 2026-10-01/EdgeMachineDiskJobs_CreateOrUpdate_CreateVolume.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineDiskJobs_CreateOrUpdate_CreateVolume.json
  */
 async function edgeMachineDiskJobsCreateOrUpdateCreateVolume(): Promise<void> {
   const credential = new DefaultAzureCredential();

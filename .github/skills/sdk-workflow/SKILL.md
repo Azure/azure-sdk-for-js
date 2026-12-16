@@ -50,7 +50,7 @@ package.json validation in one step.
 | Resolving pnpm-lock.yaml merge conflicts | `documentation/resolve-pnpm-lock-merge-conflict.md` |
 | Writing and running perf tests | `sdk/test-utils/perf/GettingStarted.md` |
 | TypeSpec client generator CLI | `eng/common/tsp-client/README.md` |
-| Code review agents (archie, scribe, sentinel, tester, dash, dexter) | `documentation/reviewer-agents.md` |
+| Management SDK review agents (`mgmt-review`, `mgmt-breaking-change-analysis`) | `documentation/reviewer-agents.md` |
 | Troubleshooting CI failures | `documentation/Troubleshoot-ci-failure.md` |
 | Asset sync workflow (test recordings) | `sdk/test-utils/recorder/ASSET_SYNC_WORKFLOW.md` |
 | CredScan suppression process | `documentation/credscan-process.md` |
@@ -106,8 +106,9 @@ package.json validation in one step.
   file in `sdk/keyvault/keyvault-keys`, `sdk/keyvault/keyvault-certificates`, etc.
 - **Test proxy**: `npx dev-tool run test:vitest` automatically manages the test proxy
   lifecycle. You do not need to start it manually.
-- **Code review agents**: Available locally for reviewing changes before pushing.
-  See `documentation/reviewer-agents.md` for details on each agent — **archie**
-  (API design), **scribe** (documentation), **sentinel** (security), **tester**
-  (test coverage), **dash** (performance), **dexter** (dependencies),
-  **mgmt-review** (management SDKs).
+- **Code review agents**: Management SDK review agents are available locally
+  for reviewing changes before pushing. See `documentation/reviewer-agents.md`
+  for details on **mgmt-review** (management SDK API and tooling review) and
+  **mgmt-breaking-change-analysis** (ARM Swagger-to-TypeSpec breaking change
+  analysis). For general PR reviews, use the `code-review` skill
+  (`.github/skills/code-review/SKILL.md`).

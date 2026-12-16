@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create or update the specified Cache within the Capacity Pool
  *
  * @summary create or update the specified Cache within the Capacity Pool
- * x-ms-original-file: 2026-09-15-preview/Caches_CreateOrUpdate.json
+ * x-ms-original-file: 2026-10-15-preview/Caches_CreateOrUpdate.json
  */
 async function cachesCreateOrUpdate() {
   const credential = new DefaultAzureCredential();
@@ -41,7 +41,7 @@ async function cachesCreateOrUpdate() {
  * This sample demonstrates how to create or update the specified Cache within the Capacity Pool
  *
  * @summary create or update the specified Cache within the Capacity Pool
- * x-ms-original-file: 2026-09-15-preview/Caches_CreateOrUpdate_SMB.json
+ * x-ms-original-file: 2026-10-15-preview/Caches_CreateOrUpdate_SMB.json
  */
 async function cachesCreateOrUpdateSMB() {
   const credential = new DefaultAzureCredential();
