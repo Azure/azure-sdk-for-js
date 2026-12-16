@@ -1,8 +1,7 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { extractExportAndGenerateChangelog } from "../../changelog/extractMetaData.js";
 import path from "path";
 import { SDKType } from "../../common/types.js";
-import { describe } from "node:test";
 import { tryReadNpmPackageChangelog } from "../../common/utils.js";
 import { removeSync, outputFileSync } from "fs-extra";
 import { getFirstReleaseContent } from "../../common/changelog/modifyChangelogFileAndBumpVersion.js";
@@ -1207,7 +1206,7 @@ export class DataProductClient {
     });
 
     test.each([
-      ["null removed", "UserAssignedIdentity | null", false],
+      ["null removed", "UserAssignedIdentity | null", true],
       ["undefined removed", "UserAssignedIdentity | undefined", true],
       ["incompatible value type", "number", true],
     ])("operation group dictionary: %s", async (_description, baselineValueType, breaking) => {
@@ -1257,51 +1256,97 @@ export class ChaosManagementClient {
     });
 
     test.each([
-      ["model property", "export interface Model { value: string | null; }"],
-      ["optional model property", "export interface Model { value?: string | null; }"],
-      ["class property", "export class Client { value: string | null; }"],
-      ["readonly class property", "export class Client { readonly value: string | null; }"],
-      ["model getter", "export interface Model { get value(): string | null; }"],
-      ["class getter", "export class Client { get value(): string | null; }"],
-      ["model setter", "export interface Model { set value(input: string | null); }"],
-      ["class setter", "export class Client { set value(input: string | null); }"],
-      [
-        "model getter and setter",
-        "export interface Model { get value(): string | null; set value(input: string | null); }",
-      ],
-      [
-        "class getter and setter",
-        "export class Client { get value(): string | null; set value(input: string | null); }",
-      ],
-      ["function parameter", "export function run(value: string | null): void;"],
+      ["input parameter", "export function run(value: TYPE): void;", true, false],
+      ["return value", "export function run(): TYPE;", false, true],
+      ["callback parameter", "export function run(cb: (value: TYPE) => void): void;", false, true],
       [
         "operation parameter",
-        "export interface TestOperations { run: (value: string | null) => void; }",
+        "export interface TestOperations { run: (value: TYPE) => void; }",
+        true,
+        false,
       ],
-      ["function return", "export function run(): string | null;"],
+      ["operation return", "export interface TestOperations { run: () => TYPE; }", false, true],
       [
-        "callback parameter",
-        "export function run(callback: (value: string | null) => void): void;",
+        "interface method parameter",
+        "export interface Handler { run(value: TYPE): void; }",
+        true,
+        false,
       ],
-      ["type alias", "export type Value = string | null;"],
+      ["interface method return", "export interface Handler { run(): TYPE; }", false, true],
       [
-        "model dictionary value",
-        "export interface Model { values?: Record<string, string | null>; }",
+        "call signature parameter",
+        "export interface Handler { (value: TYPE): void; }",
+        true,
+        false,
       ],
-    ])("removing null is not breaking: %s", async (_description, baseline) => {
+      ["call signature return", "export interface Handler { (): TYPE; }", false, true],
+      [
+        "overloaded call signature",
+        "export interface Handler { (value: TYPE): string; (value: number): number; }",
+        true,
+        false,
+      ],
+      [
+        "interface callback",
+        "export interface Handler { run: (value: TYPE) => void; }",
+        true,
+        false,
+      ],
+      [
+        "overloaded function parameter",
+        "export function run(value: TYPE): string; export function run(value: number): number;",
+        true,
+        false,
+      ],
+      [
+        "overloaded function return",
+        "export function run(value: string): TYPE; export function run(value: number): number;",
+        false,
+        true,
+      ],
+      ["class method parameter", "export class Client { run(value: TYPE): void; }", true, false],
+      ["class method return", "export class Client { run(): TYPE; }", false, true],
+      ["constructor parameter", "export class Client { constructor(value: TYPE); }", true, false],
+      [
+        "overloaded constructor parameter",
+        "export class Client { constructor(value: TYPE); constructor(value: number); }",
+        true,
+        false,
+      ],
+      ["nested input", "export function run(value: Array<TYPE>): void;", true, false],
+      ["nested output", "export function run(): Promise<TYPE>;", false, true],
+      ["class setter", "export class Client { set value(input: TYPE); }", true, false],
+      ["class getter", "export class Client { get value(): TYPE; }", false, true],
+      ["interface setter", "export interface Model { set value(input: TYPE); }", true, false],
+      ["interface getter", "export interface Model { get value(): TYPE; }", false, true],
+      ["readonly class property", "export class Client { readonly value: TYPE; }", false, true],
+      ["writable class property", "export class Client { value: TYPE; }", true, true],
+      ["model property", "export interface Model { value: TYPE; }", true, true],
+      ["optional model property", "export interface Model { value?: TYPE; }", true, true],
+      ["dictionary value", "export interface Model { values?: Record<string, TYPE>; }", true, true],
+      ["type alias", "export type Value = TYPE;", true, true],
+    ])("%s: nullability respects usage", async (_description, declaration, removing, adding) => {
       const createApiView = (code: string) => `\`\`\`ts\n${code}\n\`\`\``;
-      const detector = new DifferenceDetector(
-        { apiView: createApiView(baseline), sdkType: SDKType.ModularClient },
-        {
-          apiView: createApiView(baseline.replaceAll("string | null", "string")),
-          sdkType: SDKType.ModularClient,
-        },
-      );
-      const diff = await detector.detect();
-      const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
-
-      expect(changelog.hasBreakingChange).toBe(false);
-      expect(changelog.breakingChangeItems).toEqual([]);
+      for (const [baselineType, currentType, breaking] of [
+        ["string | null", "string", removing],
+        ["string", "string | null", adding],
+      ] as const) {
+        const detector = new DifferenceDetector(
+          {
+            apiView: createApiView(declaration.replaceAll("TYPE", baselineType)),
+            sdkType: SDKType.ModularClient,
+          },
+          {
+            apiView: createApiView(declaration.replaceAll("TYPE", currentType)),
+            sdkType: SDKType.ModularClient,
+          },
+        );
+        const diff = await detector.detect();
+        const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+        expect(changelog.hasBreakingChange, `${baselineType} -> ${currentType}`).toBe(breaking);
+        if (breaking) expect(changelog.breakingChangeItems?.length).toBeGreaterThan(0);
+        if (!breaking) expect(changelog.breakingChangeItems).toEqual([]);
+      }
     });
 
     test.each([
@@ -2043,8 +2088,6 @@ export function processData(data: string): string;
 
   // TODO: add tests
 });
-
-describe("Breaking change detection from high level client to modular client", () => {});
 
 describe("Generic Interface Detection", () => {
   test("should not detect breaking change for renamed generic interface with same structure", async () => {

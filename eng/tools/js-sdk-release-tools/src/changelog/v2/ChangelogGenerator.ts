@@ -1,18 +1,7 @@
 import template from "string-template";
 import { DetectContext, DetectResult } from "./DifferenceDetector.js";
-import {
-  AssignDirection,
-  AstContext,
-  DiffLocation,
-  DiffPair,
-  DiffReasons,
-  patchClass,
-  patchFunction,
-  patchInterface,
-  patchRoutes,
-  patchTypeAlias,
-} from "../../breaking-change-detector/index.js";
-import { InterfaceDeclaration, Node, Project, PropertySignature, SyntaxKind } from "ts-morph";
+import { DiffLocation, DiffPair, DiffReasons } from "../../breaking-change-detector/index.js";
+import { InterfaceDeclaration, Node, PropertySignature, SyntaxKind } from "ts-morph";
 import { SDKType } from "../../common/types.js";
 
 // NOTE: enum value matters for the order of output changelog items
@@ -126,6 +115,7 @@ export class ChangelogGenerator {
     "Type of parameter {newPropertyName} of interface {interfaceName} is changed from {oldPropertyType} to {newPropertyType}";
   private modelPropertyChangedTemplate =
     "Property {propertyName} of interface {interfaceName} has changed";
+  private modelCallSignatureChangedTemplate = "Interface {interfaceName} has a new call signature";
   private modelPropertyRemovedTemplate =
     "Interface {interfaceName} no longer has parameter {propertyName}";
   private modelPropertyOptionalToRequiredTemplate =
@@ -179,101 +169,19 @@ export class ChangelogGenerator {
     private detectResult: DetectResult,
   ) {}
 
-  private contextWithoutNull: AstContext | null | undefined;
-
-  private getContextWithoutNull(): AstContext | null {
-    if (this.contextWithoutNull !== undefined) return this.contextWithoutNull;
-    const original = this.detectContext.context;
-    const project = new Project({
-      useInMemoryFileSystem: true,
-      compilerOptions: original.baseline.getProject().getCompilerOptions(),
-    });
-    const context = {
-      baseline: project.createSourceFile(
-        original.baseline.getFilePath(),
-        original.baseline.getFullText(),
-      ),
-      current: project.createSourceFile(
-        original.current.getFilePath(),
-        original.current.getFullText(),
-      ),
-    };
-    let changed = false;
-    for (const sourceFile of [context.baseline, context.current]) {
-      for (const union of sourceFile.getDescendantsOfKind(SyntaxKind.UnionType).reverse()) {
-        const members = union.getTypeNodes();
-        const retainedMembers = members.filter(
-          (member) =>
-            !(Node.isLiteralTypeNode(member) && member.getLiteral().isKind(SyntaxKind.NullKeyword)),
-        );
-        if (retainedMembers.length > 0 && retainedMembers.length < members.length) {
-          union.replaceWithText(retainedMembers.map((member) => member.getText()).join(" | "));
-          changed = true;
-        }
-      }
-    }
-    this.contextWithoutNull = changed ? context : null;
-    return this.contextWithoutNull;
-  }
-
-  private filterNullTypeChanges(
-    diffPairs: DiffPair[],
-    compare: (context: AstContext) => DiffPair[],
-  ): DiffPair[] {
-    if (!diffPairs.some((pair) => this.hasReasons(pair.reasons, DiffReasons.TypeChanged))) {
-      return diffPairs;
-    }
-    const context = this.getContextWithoutNull();
-    if (!context) return diffPairs;
-    const remaining = compare(context);
-    return diffPairs.map((pair) => {
-      const stillTypeChanged = remaining.some(
-        (candidate) =>
-          candidate.location === pair.location &&
-          candidate.assignDirection === pair.assignDirection &&
-          candidate.source?.name === pair.source?.name &&
-          candidate.target?.name === pair.target?.name &&
-          this.hasReasons(candidate.reasons, DiffReasons.TypeChanged),
-      );
-      return stillTypeChanged
-        ? pair
-        : { ...pair, reasons: pair.reasons & ~DiffReasons.TypeChanged };
-    });
-  }
-
   // TODO: add enum support
   public generate(): ChangelogResult {
     this.detectResult.interfaces.forEach((diffPairs, name) => {
-      this.generateForInterfaces(
-        this.filterNullTypeChanges(diffPairs, (context) =>
-          name === "Routes" && this.detectContext.sdkTypes.source === SDKType.RestLevelClient
-            ? patchRoutes(context)
-            : patchInterface(name, context, AssignDirection.CurrentToBaseline),
-        ),
-        name,
-      );
+      this.generateForInterfaces(diffPairs, name);
     });
     this.detectResult.classes.forEach((diffPairs, name) => {
-      this.generateForClasses(
-        this.filterNullTypeChanges(diffPairs, (context) =>
-          patchClass(name, context, AssignDirection.CurrentToBaseline),
-        ),
-        name,
-      );
+      this.generateForClasses(diffPairs, name);
     });
     this.detectResult.typeAliases.forEach((diffPairs, name) => {
-      this.generateForTypeAliases(
-        this.filterNullTypeChanges(diffPairs, (context) =>
-          patchTypeAlias(name, context, AssignDirection.CurrentToBaseline),
-        ),
-        name,
-      );
+      this.generateForTypeAliases(diffPairs, name);
     });
     this.detectResult.functions.forEach((diffPairs, name) => {
-      this.generateForFunctions(
-        this.filterNullTypeChanges(diffPairs, (context) => patchFunction(name, context)),
-        name,
-      );
+      this.generateForFunctions(diffPairs, name);
     });
     this.detectResult.enums.forEach((diffPairs, name) => {
       this.generateForEnums(diffPairs, name);
@@ -532,6 +440,34 @@ export class ChangelogGenerator {
         });
         this.addChangelogItem(ChangelogItemCategory.ClassPropertyTypeChanged, message);
       }
+      if (
+        ((p.location === DiffLocation.Parameter ||
+          p.location === DiffLocation.Signature_ReturnType) &&
+          this.hasReasons(p.reasons, DiffReasons.TypeChanged)) ||
+        (p.location === DiffLocation.Signature_ParameterList &&
+          this.hasReasons(p.reasons, DiffReasons.CountChanged))
+      ) {
+        let declaration = p.source?.node ?? p.target?.node;
+        if (declaration && Node.isParameterDeclaration(declaration)) {
+          declaration = declaration.getParent();
+        }
+        if (declaration && Node.isFunctionTypeNode(declaration)) {
+          declaration = declaration.getParent();
+        }
+        if (declaration && Node.isConstructorDeclaration(declaration)) {
+          const message = template(this.classChangedTemplate, { className });
+          this.addChangelogItem(ChangelogItemCategory.ClassChanged, message);
+        } else if (
+          declaration &&
+          (Node.isMethodDeclaration(declaration) || Node.isPropertyDeclaration(declaration))
+        ) {
+          const message = template(this.operationSignatureChangedTemplate, {
+            interfaceName: className,
+            signatureName: declaration.getName(),
+          });
+          this.addChangelogItem(ChangelogItemCategory.OperationSignatureChanged, message);
+        }
+      }
       // class property optional to required (baseline to current)
       if (
         p.location === DiffLocation.Property &&
@@ -550,7 +486,8 @@ export class ChangelogGenerator {
     const getInterfaceNameInBaseline = (): string => {
       if (
         this.detectContext.sdkTypes.source === SDKType.ModularClient &&
-        this.detectContext.sdkTypes.target === SDKType.HighLevelClient
+        this.detectContext.sdkTypes.target === SDKType.HighLevelClient &&
+        interfaceName.endsWith("Operations")
       )
         return interfaceName.substring(0, interfaceName.length - "Operations".length);
       return interfaceName;
@@ -883,6 +820,7 @@ export class ChangelogGenerator {
   }
 
   private generateForInterfaces(diffPairs: DiffPair[], interfaceName: string): void {
+    if (diffPairs.length === 0) return;
     // TODO: remove when there's no high level client any more
 
     const isOperationGroupInterface = () => {
@@ -896,13 +834,37 @@ export class ChangelogGenerator {
     };
     const isRoutesInterface =
       this.detectContext.sdkTypes.source === SDKType.RestLevelClient && interfaceName === "Routes";
+    const isOperationGroup = !isRoutesInterface && isOperationGroupInterface();
 
     /** operation group and operationchanges */
     diffPairs.forEach((p) => {
       if (isRoutesInterface) this.generateForRoutesInterface(p, interfaceName);
-      else if (isOperationGroupInterface())
+      else if (
+        (p.location === DiffLocation.Parameter ||
+          p.location === DiffLocation.Signature_ReturnType ||
+          p.location === DiffLocation.Signature_ParameterList ||
+          p.location === DiffLocation.Signature) &&
+        (this.hasReasons(p.reasons, DiffReasons.TypeChanged) ||
+          this.hasReasons(p.reasons, DiffReasons.CountChanged) ||
+          this.hasReasons(p.reasons, DiffReasons.Removed)) &&
+        [p.source?.node, p.target?.node].some(
+          (node) =>
+            node &&
+            (Node.isCallSignatureDeclaration(node) ||
+              (Node.isParameterDeclaration(node) &&
+                Node.isCallSignatureDeclaration(node.getParent()))),
+        )
+      ) {
+        const message = template(this.modelCallSignatureChangedTemplate, { interfaceName });
+        this.addChangelogItem(ChangelogItemCategory.ModelPropertyTypeChanged, message);
+      } else if (
+        isOperationGroup ||
+        p.location === DiffLocation.Parameter ||
+        p.location === DiffLocation.Signature_ReturnType ||
+        p.location === DiffLocation.Signature_ParameterList
+      ) {
         this.generateForOperationGroupInterface(p, interfaceName);
-      else this.generateForModelInterface(p, interfaceName);
+      } else this.generateForModelInterface(p, interfaceName);
     });
   }
 
