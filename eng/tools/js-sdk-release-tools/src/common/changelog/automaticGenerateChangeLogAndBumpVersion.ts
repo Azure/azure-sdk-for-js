@@ -12,7 +12,6 @@ import {
   bumpPatchVersion,
   bumpPreviewVersion,
   getLatestStableVersion,
-  getMetadataApiVersionsIfChanged,
   getNewVersion,
   getNextBetaVersion,
   getUsedVersions,
@@ -183,15 +182,6 @@ export async function generateChangelogAndBumpVersion(
         if (reportOnly) {
           return changelog;
         }
-        const apiVersionsToInclude =
-          metadataApiVersions && updateMode !== UpdateMode.VersionOnly
-            ? getMetadataApiVersionsIfChanged(
-                packageFolderPath,
-                packageName,
-                stableVersion,
-                metadataApiVersions,
-              )
-            : undefined;
         const changelogPath = path.join(npmPackageRoot, "CHANGELOG.md");
         const lastStableChangelog: NpmViewParameters = {
           file: "CHANGELOG.md",
@@ -288,7 +278,7 @@ export async function generateChangelogAndBumpVersion(
           stableVersion,
           skdReleaseDate,
           updateMode,
-          apiVersionsToInclude,
+          metadataApiVersions,
         );
         return changelog;
       } else {

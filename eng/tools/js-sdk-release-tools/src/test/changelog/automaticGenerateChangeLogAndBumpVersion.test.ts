@@ -9,7 +9,11 @@ const readReleaseFiles = () => [
 ];
 const readReleaseFilesFromTag = () => ({
   commit: "baseline-commit",
-  contents: [JSON.stringify({ apiVersions: { TestService: "2023-04-01-preview" } })],
+  contents: [
+    JSON.stringify({
+      apiVersions: { TestService: "2023-04-01-preview", OtherService: "2023-03-01" },
+    }),
+  ],
   filesExist: [true],
   fetchFailed: false,
 });
@@ -504,7 +508,7 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     }
   });
 
-  test("should handle case when only beta tag exists", async () => {
+  test("includes unchanged API versions when only a beta tag exists", async () => {
     const npmViewWithOnlyBeta = {
       versions: ["1.0.0", "1.1.0", "1.2.0", "2.0.0-beta.1"],
       "dist-tags": {
@@ -528,7 +532,9 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     await writeFile(path.join(packageDir, "package.json"), JSON.stringify(packageJson, null, 2));
     await writeFile(
       path.join(packageDir, "metadata.json"),
-      JSON.stringify({ apiVersions: { TestService: "2023-04-01-preview" } }),
+      JSON.stringify({
+        apiVersions: { TestService: "2023-04-01-preview", OtherService: "2023-03-01" },
+      }),
     );
 
     await writeFile(
@@ -584,7 +590,12 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     });
 
     expect(mockMakeChangesForReleasingTrack2).toHaveBeenCalled();
-    expect(mockMakeChangesForReleasingTrack2.mock.calls[0][7]).toBeUndefined();
+    expect(mockMakeChangesForReleasingTrack2.mock.calls[0][7]).toEqual(
+      new Map([
+        ["TestService", "2023-04-01-preview"],
+        ["OtherService", "2023-03-01"],
+      ]),
+    );
 
     expect(mockTryReadNpmPackageChangelog).toHaveBeenCalled();
     const calls = mockTryReadNpmPackageChangelog.mock.calls;

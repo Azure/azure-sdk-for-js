@@ -1,10 +1,8 @@
-import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import { logger } from "./logger.js";
 import { inc as semverInc, prerelease, rcompare, valid } from "semver";
 import { ApiVersionType } from "../common/types.js";
-import { readReleaseFilesFromTag } from "../common/npmUtils.js";
 
 function parsePackageVersionMetadata(
   metadataContent: string,
@@ -74,52 +72,6 @@ export function readPackageVersionMetadata(
     throw new Error(`Failed to read API versions from ${metadataPath}`, { cause: error });
   }
   return parsePackageVersionMetadata(metadataContent, metadataPath);
-}
-
-export function getMetadataApiVersionsIfChanged(
-  packageFolderPath: string,
-  packageName: string,
-  previousPackageVersion: string,
-  currentVersions: Map<string, string>,
-): Map<string, string> | undefined {
-  const repositoryRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], {
-    cwd: packageFolderPath,
-    encoding: "utf8",
-  }).trim();
-  const metadataPath = path
-    .relative(repositoryRoot, path.join(packageFolderPath, "metadata.json"))
-    .split(path.sep)
-    .join("/");
-  const releaseTag = `${packageName}_${previousPackageVersion}`;
-  const releaseFiles = readReleaseFilesFromTag(repositoryRoot, releaseTag, [metadataPath]);
-  if (!releaseFiles.commit || releaseFiles.fetchFailed) {
-    throw new Error(
-      `Failed to read API versions from ${metadataPath} at release tag ${releaseTag}`,
-    );
-  }
-  if (releaseFiles.filesExist[0] === false) {
-    logger.warn(
-      `No metadata.json found at release tag ${releaseTag}; including current API versions in the changelog.`,
-    );
-    return currentVersions;
-  }
-  const [metadataContent] = releaseFiles.contents;
-  if (!metadataContent.trim()) {
-    throw new Error(
-      `Failed to read API versions from ${metadataPath} at release tag ${releaseTag}`,
-    );
-  }
-  const previousVersions = parsePackageVersionMetadata(
-    metadataContent,
-    `${releaseTag}:${metadataPath}`,
-  );
-  if (
-    currentVersions.size !== previousVersions.size ||
-    [...currentVersions].some(([service, version]) => previousVersions.get(service) !== version)
-  ) {
-    return currentVersions;
-  }
-  return undefined;
 }
 
 function getDistTags(npmViewResult: Record<string, unknown>): Record<string, string> | undefined {
