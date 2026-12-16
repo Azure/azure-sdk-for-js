@@ -57,9 +57,10 @@ az pipelines run --organization https://dev.azure.com/azure-sdk --project intern
 
 ## Shared files
 
-The [`shared`](shared) folder is copied unchanged from the `foundry-sdk-test-resources` repository's
-`ci/shared` folder. Do not edit it here: make changes in that repository, then copy them into the
-Python, .NET, and JavaScript repositories.
+The [`shared`](shared) folder originated in `foundry-sdk-test-resources/ci/shared`. Keep the
+JavaScript [infrastructure templates](shared/infra) and their provisioning helpers in sync with
+the Python `azure-ai-projects` live-test bundle. In particular, the templates deploy Azure AI
+Search Basic, and the preflight checks availability and quota for that same SKU.
 
 The adapter scripts in this folder are specific to JavaScript. Their offline tests are in
 [`validation/JsSampleCi.Tests.ps1`](validation/JsSampleCi.Tests.ps1) and use Pester 5:
