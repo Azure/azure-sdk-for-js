@@ -13,13 +13,14 @@ function escapeRegex(str: string): string {
 
 function getApiVersionsForChangelog(apiVersions: Map<string, string>): string {
   const entries = [...apiVersions].map(([service, version]) => `${service} to ${version}`);
+  const label = entries.length === 1 ? "Package API version" : "Package API versions";
   const list =
     entries.length === 1
       ? entries[0]
       : entries.length === 2
         ? entries.join(" and ")
         : `${entries.slice(0, -1).join(", ")}, and ${entries[entries.length - 1]}`;
-  return `Package API version${entries.length === 1 ? "" : "s"}: ${list}.`;
+  return `${label}: ${list}.`;
 }
 
 export function getFirstReleaseContent(packageFolderPath: string, isStableRelease: boolean) {
