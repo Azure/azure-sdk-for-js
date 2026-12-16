@@ -827,121 +827,6 @@ export function logIngestionSettingsResourceArrayDeserializer(
   });
 }
 
-/** AI Gateway log settings on an AIRSM firewall (singleton — the name is always 'default'). The firewall must be in AIRSM mode and have a user-assigned managed identity. Synchronous child resource — create or update waits for the partner to apply the settings; failures are returned as an error response. */
-export interface AiGatewayLogSettingsResource extends ProxyResource {
-  /** The resource-specific properties for this resource. */
-  properties: AiGatewayLogSettingsProperties;
-}
-
-export function aiGatewayLogSettingsResourceSerializer(item: AiGatewayLogSettingsResource): any {
-  return { properties: aiGatewayLogSettingsPropertiesSerializer(item["properties"]) };
-}
-
-export function aiGatewayLogSettingsResourceDeserializer(item: any): AiGatewayLogSettingsResource {
-  return {
-    id: item["id"],
-    name: item["name"],
-    type: item["type"],
-    systemData: !item["systemData"]
-      ? item["systemData"]
-      : systemDataDeserializer(item["systemData"]),
-    properties: aiGatewayLogSettingsPropertiesDeserializer(item["properties"]),
-  };
-}
-
-/** AI Gateway log settings for an AIRSM firewall. */
-export interface AiGatewayLogSettingsProperties {
-  /** Log destination type. */
-  targetType: AiGatewayLogTargetType;
-  /** Storage account destination for the logs. */
-  storageAccount: AiGatewayLogStorageAccount;
-}
-
-export function aiGatewayLogSettingsPropertiesSerializer(
-  item: AiGatewayLogSettingsProperties,
-): any {
-  return {
-    targetType: item["targetType"],
-    storageAccount: aiGatewayLogStorageAccountSerializer(item["storageAccount"]),
-  };
-}
-
-export function aiGatewayLogSettingsPropertiesDeserializer(
-  item: any,
-): AiGatewayLogSettingsProperties {
-  return {
-    targetType: item["targetType"],
-    storageAccount: aiGatewayLogStorageAccountDeserializer(item["storageAccount"]),
-  };
-}
-
-/** Destination type for AI Gateway logs. */
-export enum KnownAiGatewayLogTargetType {
-  /** Logs are written to an Azure Storage account blob container. */
-  StorageAccount = "STORAGE_ACCOUNT",
-}
-
-/**
- * Destination type for AI Gateway logs. \
- * {@link KnownAiGatewayLogTargetType} can be used interchangeably with AiGatewayLogTargetType,
- *  this enum contains the known values that the service supports.
- * ### Known values supported by the service
- * **STORAGE_ACCOUNT**: Logs are written to an Azure Storage account blob container.
- */
-export type AiGatewayLogTargetType = string;
-
-/** Storage account destination for AI Gateway logs. */
-export interface AiGatewayLogStorageAccount {
-  /** Resource ID of the storage account. */
-  armId: string;
-  /** Name of the blob container the logs are written to. */
-  containerName: string;
-}
-
-export function aiGatewayLogStorageAccountSerializer(item: AiGatewayLogStorageAccount): any {
-  return { armId: item["armId"], containerName: item["containerName"] };
-}
-
-export function aiGatewayLogStorageAccountDeserializer(item: any): AiGatewayLogStorageAccount {
-  return {
-    armId: item["armId"],
-    containerName: item["containerName"],
-  };
-}
-
-/** The response of a AiGatewayLogSettingsResource list operation. */
-export interface _AiGatewayLogSettingsResourceListResult {
-  /** The AiGatewayLogSettingsResource items on this page */
-  value: AiGatewayLogSettingsResource[];
-  /** The link to the next page of items */
-  nextLink?: string;
-}
-
-export function _aiGatewayLogSettingsResourceListResultDeserializer(
-  item: any,
-): _AiGatewayLogSettingsResourceListResult {
-  return {
-    value: aiGatewayLogSettingsResourceArrayDeserializer(item["value"]),
-    nextLink: item["nextLink"],
-  };
-}
-
-export function aiGatewayLogSettingsResourceArraySerializer(
-  result: Array<AiGatewayLogSettingsResource>,
-): any[] {
-  return result.map((item) => {
-    return aiGatewayLogSettingsResourceSerializer(item);
-  });
-}
-
-export function aiGatewayLogSettingsResourceArrayDeserializer(
-  result: Array<AiGatewayLogSettingsResource>,
-): any[] {
-  return result.map((item) => {
-    return aiGatewayLogSettingsResourceDeserializer(item);
-  });
-}
-
 /** The Strata Cloud Manager link code to resolve. */
 export interface ScmLinkCodeRequest {
   /** The Strata Cloud Manager link code supplied by the customer. */
@@ -2742,8 +2627,6 @@ export interface FirewallResource extends TrackedResource {
    * and a reader must treat an absent value as CNGFW.
    */
   readonly firewallMode?: FirewallMode;
-  /** AI Gateway configuration. Required when firewallMode is AIRSM; must be absent for CNGFW firewalls. */
-  aigwConfig?: AiGatewayConfig;
   /** Associated Rulestack */
   associatedRulestack?: RulestackDetails;
   /** DNS settings for Firewall */
@@ -2813,8 +2696,6 @@ export interface FirewallDeploymentProperties {
    * and a reader must treat an absent value as CNGFW.
    */
   readonly firewallMode?: FirewallMode;
-  /** AI Gateway configuration. Required when firewallMode is AIRSM; must be absent for CNGFW firewalls. */
-  aigwConfig?: AiGatewayConfig;
   /** Associated Rulestack */
   associatedRulestack?: RulestackDetails;
   /** DNS settings for Firewall */
@@ -2843,9 +2724,6 @@ export function firewallDeploymentPropertiesSerializer(item: FirewallDeploymentP
     strataCloudManagerConfig: !item["strataCloudManagerConfig"]
       ? item["strataCloudManagerConfig"]
       : strataCloudManagerConfigSerializer(item["strataCloudManagerConfig"]),
-    aigwConfig: !item["aigwConfig"]
-      ? item["aigwConfig"]
-      : aiGatewayConfigSerializer(item["aigwConfig"]),
     associatedRulestack: !item["associatedRulestack"]
       ? item["associatedRulestack"]
       : rulestackDetailsSerializer(item["associatedRulestack"]),
@@ -2873,9 +2751,6 @@ export function firewallDeploymentPropertiesDeserializer(item: any): FirewallDep
       ? item["strataCloudManagerConfig"]
       : strataCloudManagerConfigDeserializer(item["strataCloudManagerConfig"]),
     firewallMode: item["firewallMode"],
-    aigwConfig: !item["aigwConfig"]
-      ? item["aigwConfig"]
-      : aiGatewayConfigDeserializer(item["aigwConfig"]),
     associatedRulestack: !item["associatedRulestack"]
       ? item["associatedRulestack"]
       : rulestackDetailsDeserializer(item["associatedRulestack"]),
@@ -3211,39 +3086,6 @@ export function strataCloudManagerConfigDeserializer(item: any): StrataCloudMana
   return {
     cloudManagerName: item["cloudManagerName"],
     scmLinkCode: item["scmLinkCode"],
-  };
-}
-
-/**
- * AI Gateway configuration for an AIRSM firewall. If the port is omitted
- * from a create or replace request, the service uses its default.
- */
-export interface AiGatewayConfig {
-  /** AI Gateway name. */
-  name: string;
-  /** Prefix of the AI Gateway fully qualified domain name. */
-  fqdnPrefix: string;
-  /** Public IP address the AI Gateway is exposed on. */
-  publicIp: IPAddress;
-  /** Port the AI Gateway listens on. */
-  port?: number;
-}
-
-export function aiGatewayConfigSerializer(item: AiGatewayConfig): any {
-  return {
-    name: item["name"],
-    fqdnPrefix: item["fqdnPrefix"],
-    publicIp: ipAddressSerializer(item["publicIp"]),
-    port: item["port"],
-  };
-}
-
-export function aiGatewayConfigDeserializer(item: any): AiGatewayConfig {
-  return {
-    name: item["name"],
-    fqdnPrefix: item["fqdnPrefix"],
-    publicIp: ipAddressDeserializer(item["publicIp"]),
-    port: item["port"],
   };
 }
 
@@ -3645,8 +3487,6 @@ export interface FirewallResourceUpdateProperties {
   planData?: PlanData;
   /** Marketplace details */
   marketplaceDetails?: MarketplaceDetails;
-  /** AI Gateway configuration updates for an AIRSM firewall. */
-  aigwConfig?: AiGatewayConfigUpdate;
 }
 
 export function firewallResourceUpdatePropertiesSerializer(
@@ -3678,30 +3518,6 @@ export function firewallResourceUpdatePropertiesSerializer(
     marketplaceDetails: !item["marketplaceDetails"]
       ? item["marketplaceDetails"]
       : marketplaceDetailsSerializer(item["marketplaceDetails"]),
-    aigwConfig: !item["aigwConfig"]
-      ? item["aigwConfig"]
-      : aiGatewayConfigUpdateSerializer(item["aigwConfig"]),
-  };
-}
-
-/** AI Gateway configuration properties to update. */
-export interface AiGatewayConfigUpdate {
-  /** AI Gateway name. */
-  name?: string;
-  /** Prefix of the AI Gateway fully qualified domain name. */
-  fqdnPrefix?: string;
-  /** Public IP address the AI Gateway is exposed on. */
-  publicIp?: IPAddress;
-  /** Port the AI Gateway listens on. */
-  port?: number;
-}
-
-export function aiGatewayConfigUpdateSerializer(item: AiGatewayConfigUpdate): any {
-  return {
-    name: item["name"],
-    fqdnPrefix: item["fqdnPrefix"],
-    publicIp: !item["publicIp"] ? item["publicIp"] : ipAddressSerializer(item["publicIp"]),
-    port: item["port"],
   };
 }
 
@@ -4812,8 +4628,6 @@ export enum KnownVersions {
   V20260827Preview = "2026-08-27-preview",
   /** The 2026-09-25-preview API version. */
   V20260925Preview = "2026-09-25-preview",
-  /** The 2026-11-27-preview API version. */
-  V20261127Preview = "2026-11-27-preview",
 }
 
 export function _globalRulestackResourcePropertiesSerializer(item: GlobalRulestackResource): any {
@@ -5078,9 +4892,6 @@ export function _firewallResourcePropertiesSerializer(item: FirewallResource): a
     strataCloudManagerConfig: !item["strataCloudManagerConfig"]
       ? item["strataCloudManagerConfig"]
       : strataCloudManagerConfigSerializer(item["strataCloudManagerConfig"]),
-    aigwConfig: !item["aigwConfig"]
-      ? item["aigwConfig"]
-      : aiGatewayConfigSerializer(item["aigwConfig"]),
     associatedRulestack: !item["associatedRulestack"]
       ? item["associatedRulestack"]
       : rulestackDetailsSerializer(item["associatedRulestack"]),
@@ -5108,9 +4919,6 @@ export function _firewallResourcePropertiesDeserializer(item: any) {
       ? item["strataCloudManagerConfig"]
       : strataCloudManagerConfigDeserializer(item["strataCloudManagerConfig"]),
     firewallMode: item["firewallMode"],
-    aigwConfig: !item["aigwConfig"]
-      ? item["aigwConfig"]
-      : aiGatewayConfigDeserializer(item["aigwConfig"]),
     associatedRulestack: !item["associatedRulestack"]
       ? item["associatedRulestack"]
       : rulestackDetailsDeserializer(item["associatedRulestack"]),

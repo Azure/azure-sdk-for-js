@@ -63,7 +63,7 @@ export function _revertSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}/revert{?api%2Dversion}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -106,7 +106,7 @@ export function _listSecurityServicesSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}/listSecurityServices{?api%2Dversion,skip,top,type}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       skip: options?.skip,
       top: options?.top,
       type: typeParam,
@@ -157,7 +157,7 @@ export function _listPredefinedUrlCategoriesSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}/listPredefinedUrlCategories{?api%2Dversion,skip,top}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       skip: options?.skip,
       top: options?.top,
     },
@@ -206,7 +206,7 @@ export function _listFirewallsSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}/listFirewalls{?api%2Dversion}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -253,7 +253,7 @@ export function _listCountriesSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}/listCountries{?api%2Dversion,skip,top}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       skip: options?.skip,
       top: options?.top,
     },
@@ -302,7 +302,7 @@ export function _listAppIdsSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}/listAppIds{?api%2Dversion,appIdVersion,appPrefix,skip,top}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       appIdVersion: options?.appIdVersion,
       appPrefix: options?.appPrefix,
       skip: options?.skip,
@@ -354,7 +354,7 @@ export function _listAdvancedSecurityObjectsSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}/listAdvancedSecurityObjects{?api%2Dversion,skip,top,type}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       skip: options?.skip,
       top: options?.top,
       type: typeParam,
@@ -410,7 +410,7 @@ export function _getChangeLogSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}/getChangeLog{?api%2Dversion}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -455,7 +455,7 @@ export function _commitSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}/commit{?api%2Dversion}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -489,7 +489,7 @@ export function commit(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _commitSend(context, globalRulestackName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-27-preview",
+    apiVersion: context.apiVersion ?? "2026-09-25-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -500,7 +500,7 @@ export function _listSend(
   const path = expandUrlTemplate(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks{?api%2Dversion}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -541,7 +541,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-11-27-preview",
+      apiVersion: context.apiVersion ?? "2026-09-25-preview",
     },
   );
 }
@@ -555,7 +555,7 @@ export function _$deleteSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}{?api%2Dversion}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -589,7 +589,7 @@ export function $delete(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _$deleteSend(context, globalRulestackName, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-11-27-preview",
+    apiVersion: context.apiVersion ?? "2026-09-25-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -603,7 +603,7 @@ export function _updateSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}{?api%2Dversion}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -654,7 +654,7 @@ export function _createOrUpdateSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}{?api%2Dversion}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -696,7 +696,7 @@ export function createOrUpdate(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _createOrUpdateSend(context, globalRulestackName, resource, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-11-27-preview",
+    apiVersion: context.apiVersion ?? "2026-09-25-preview",
   }) as PollerLike<OperationState<GlobalRulestackResource>, GlobalRulestackResource>;
 }
 
@@ -709,7 +709,7 @@ export function _getSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}{?api%2Dversion}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

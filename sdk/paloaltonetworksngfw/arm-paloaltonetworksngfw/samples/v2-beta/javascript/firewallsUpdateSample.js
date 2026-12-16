@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to update a FirewallResource
  *
  * @summary update a FirewallResource
- * x-ms-original-file: 2026-11-27-preview/Firewalls_Update_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/Firewalls_Update_MaximumSet_Gen.json
  */
 async function firewallsUpdateMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -151,7 +151,7 @@ async function firewallsUpdateMaximumSetGen() {
  * This sample demonstrates how to update a FirewallResource
  *
  * @summary update a FirewallResource
- * x-ms-original-file: 2026-11-27-preview/Firewalls_Update_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/Firewalls_Update_MinimumSet_Gen.json
  */
 async function firewallsUpdateMinimumSetGen() {
   const credential = new DefaultAzureCredential();

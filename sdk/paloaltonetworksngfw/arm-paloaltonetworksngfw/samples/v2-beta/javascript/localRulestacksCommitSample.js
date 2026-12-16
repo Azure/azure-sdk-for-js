@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to commit rulestack configuration
  *
  * @summary commit rulestack configuration
- * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_commit_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/LocalRulestacks_commit_MaximumSet_Gen.json
  */
 async function localRulestacksCommitMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -21,7 +21,7 @@ async function localRulestacksCommitMaximumSetGen() {
  * This sample demonstrates how to commit rulestack configuration
  *
  * @summary commit rulestack configuration
- * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_commit_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/LocalRulestacks_commit_MinimumSet_Gen.json
  */
 async function localRulestacksCommitMinimumSetGen() {
   const credential = new DefaultAzureCredential();

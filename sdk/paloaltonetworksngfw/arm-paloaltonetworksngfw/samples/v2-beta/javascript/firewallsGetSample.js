@@ -8,21 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get a FirewallResource
  *
  * @summary get a FirewallResource
- * x-ms-original-file: 2026-11-27-preview/Firewalls_Get_AiGateway.json
- */
-async function firewallsGetAiGateway() {
-  const credential = new DefaultAzureCredential();
-  const subscriptionId = "00000000-0000-0000-0000-000000000001";
-  const client = new PaloAltoNetworksCloudngfw(credential, subscriptionId);
-  const result = await client.firewalls.get("example-rg", "firewall1");
-  console.log(result);
-}
-
-/**
- * This sample demonstrates how to get a FirewallResource
- *
- * @summary get a FirewallResource
- * x-ms-original-file: 2026-11-27-preview/Firewalls_Get_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/Firewalls_Get_MaximumSet_Gen.json
  */
 async function firewallsGetMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -36,7 +22,7 @@ async function firewallsGetMaximumSetGen() {
  * This sample demonstrates how to get a FirewallResource
  *
  * @summary get a FirewallResource
- * x-ms-original-file: 2026-11-27-preview/Firewalls_Get_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/Firewalls_Get_MinimumSet_Gen.json
  */
 async function firewallsGetMinimumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -47,7 +33,6 @@ async function firewallsGetMinimumSetGen() {
 }
 
 async function main() {
-  await firewallsGetAiGateway();
   await firewallsGetMaximumSetGen();
   await firewallsGetMinimumSetGen();
 }

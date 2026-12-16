@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete (clear) the Log Ingestion Settings for a firewall. SYNC — soft-clears the DCR destination on the partner (logs have no partner delete API). Returns 200 on success or 204 when nothing is configured.
  *
  * @summary delete (clear) the Log Ingestion Settings for a firewall. SYNC — soft-clears the DCR destination on the partner (logs have no partner delete API). Returns 200 on success or 204 when nothing is configured.
- * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_Delete_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/LogIngestionSettingsResources_Delete_MaximumSet_Gen.json
  */
 async function logIngestionSettingsResourcesDeleteMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -21,7 +21,7 @@ async function logIngestionSettingsResourcesDeleteMaximumSetGen() {
  * This sample demonstrates how to delete (clear) the Log Ingestion Settings for a firewall. SYNC — soft-clears the DCR destination on the partner (logs have no partner delete API). Returns 200 on success or 204 when nothing is configured.
  *
  * @summary delete (clear) the Log Ingestion Settings for a firewall. SYNC — soft-clears the DCR destination on the partner (logs have no partner delete API). Returns 200 on success or 204 when nothing is configured.
- * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_Delete_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/LogIngestionSettingsResources_Delete_MinimumSet_Gen.json
  */
 async function logIngestionSettingsResourcesDeleteMinimumSetGen() {
   const credential = new DefaultAzureCredential();

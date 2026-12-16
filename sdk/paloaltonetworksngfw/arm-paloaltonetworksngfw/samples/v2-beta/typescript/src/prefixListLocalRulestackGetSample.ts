@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get a PrefixListResource
  *
  * @summary get a PrefixListResource
- * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_Get_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/PrefixListLocalRulestack_Get_MaximumSet_Gen.json
  */
 async function prefixListLocalRulestackGetMaximumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -22,7 +22,7 @@ async function prefixListLocalRulestackGetMaximumSetGen(): Promise<void> {
  * This sample demonstrates how to get a PrefixListResource
  *
  * @summary get a PrefixListResource
- * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_Get_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/PrefixListLocalRulestack_Get_MinimumSet_Gen.json
  */
 async function prefixListLocalRulestackGetMinimumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();

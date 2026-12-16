@@ -72,7 +72,7 @@ export function _revertSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -119,7 +119,7 @@ export function _listSecurityServicesSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       skip: options?.skip,
       top: options?.top,
       type: typeParam,
@@ -180,7 +180,7 @@ export function _listPredefinedUrlCategoriesSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       skip: options?.skip,
       top: options?.top,
     },
@@ -226,7 +226,7 @@ export function listPredefinedUrlCategories(
       itemName: "value",
       nextLinkName: "nextLink",
       nextLinkMethod: "POST",
-      apiVersion: context.apiVersion ?? "2026-11-27-preview",
+      apiVersion: context.apiVersion ?? "2026-09-25-preview",
     },
   );
 }
@@ -243,7 +243,7 @@ export function _listFirewallsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -294,7 +294,7 @@ export function _listCountriesSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       skip: options?.skip,
       top: options?.top,
     },
@@ -340,7 +340,7 @@ export function listCountries(
       itemName: "value",
       nextLinkName: "nextLink",
       nextLinkMethod: "POST",
-      apiVersion: context.apiVersion ?? "2026-11-27-preview",
+      apiVersion: context.apiVersion ?? "2026-09-25-preview",
     },
   );
 }
@@ -357,7 +357,7 @@ export function _listAppIdsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       appIdVersion: options?.appIdVersion,
       appPrefix: options?.appPrefix,
       skip: options?.skip,
@@ -405,7 +405,7 @@ export function listAppIds(
       itemName: "value",
       nextLinkName: "nextLink",
       nextLinkMethod: "POST",
-      apiVersion: context.apiVersion ?? "2026-11-27-preview",
+      apiVersion: context.apiVersion ?? "2026-09-25-preview",
     },
   );
 }
@@ -423,7 +423,7 @@ export function _listAdvancedSecurityObjectsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       skip: options?.skip,
       top: options?.top,
       type: typeParam,
@@ -484,7 +484,7 @@ export function _getSupportInfoSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       email: options?.email,
     },
     {
@@ -536,7 +536,7 @@ export function _getChangeLogSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -585,7 +585,7 @@ export function _commitSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -620,7 +620,7 @@ export function commit(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _commitSend(context, resourceGroupName, localRulestackName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-27-preview",
+    apiVersion: context.apiVersion ?? "2026-09-25-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -632,7 +632,7 @@ export function _listBySubscriptionSend(
     "/subscriptions/{subscriptionId}/providers/PaloAltoNetworks.Cloudngfw/localRulestacks{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -673,7 +673,7 @@ export function listBySubscription(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-11-27-preview",
+      apiVersion: context.apiVersion ?? "2026-09-25-preview",
     },
   );
 }
@@ -688,7 +688,7 @@ export function _listByResourceGroupSend(
     {
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -730,7 +730,7 @@ export function listByResourceGroup(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-11-27-preview",
+      apiVersion: context.apiVersion ?? "2026-09-25-preview",
     },
   );
 }
@@ -747,7 +747,7 @@ export function _$deleteSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -782,7 +782,7 @@ export function $delete(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _$deleteSend(context, resourceGroupName, localRulestackName, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-11-27-preview",
+    apiVersion: context.apiVersion ?? "2026-09-25-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -799,7 +799,7 @@ export function _updateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -860,7 +860,7 @@ export function _createOrUpdateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -904,7 +904,7 @@ export function createOrUpdate(
     getInitialResponse: () =>
       _createOrUpdateSend(context, resourceGroupName, localRulestackName, resource, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-11-27-preview",
+    apiVersion: context.apiVersion ?? "2026-09-25-preview",
   }) as PollerLike<OperationState<LocalRulestackResource>, LocalRulestackResource>;
 }
 
@@ -920,7 +920,7 @@ export function _getSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

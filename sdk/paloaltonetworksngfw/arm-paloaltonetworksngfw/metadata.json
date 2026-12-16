@@ -1,6 +1,6 @@
 {
   "apiVersions": {
-    "PaloAltoNetworks.Cloudngfw": "2026-11-27-preview"
+    "PaloAltoNetworks.Cloudngfw": "2026-09-25-preview"
   },
   "emitterVersion": "0.58.2",
   "crossLanguageDefinitions": {
@@ -27,10 +27,6 @@
       "@azure/arm-paloaltonetworksngfw!EventHub:interface": "PaloAltoNetworks.Cloudngfw.EventHub",
       "@azure/arm-paloaltonetworksngfw!MonitorLogV2:interface": "PaloAltoNetworks.Cloudngfw.MonitorLogV2",
       "@azure/arm-paloaltonetworksngfw!LogIngestionSettingsResourceListResult:interface": "Azure.ResourceManager.ResourceListResult",
-      "@azure/arm-paloaltonetworksngfw!AiGatewayLogSettingsResource:interface": "PaloAltoNetworks.Cloudngfw.AiGatewayLogSettingsResource",
-      "@azure/arm-paloaltonetworksngfw!AiGatewayLogSettingsProperties:interface": "PaloAltoNetworks.Cloudngfw.AiGatewayLogSettingsProperties",
-      "@azure/arm-paloaltonetworksngfw!AiGatewayLogStorageAccount:interface": "PaloAltoNetworks.Cloudngfw.AiGatewayLogStorageAccount",
-      "@azure/arm-paloaltonetworksngfw!AiGatewayLogSettingsResourceListResult:interface": "Azure.ResourceManager.ResourceListResult",
       "@azure/arm-paloaltonetworksngfw!ScmLinkCodeRequest:interface": "PaloAltoNetworks.Cloudngfw.ScmLinkCodeRequest",
       "@azure/arm-paloaltonetworksngfw!StrataCloudManagerInstance:interface": "PaloAltoNetworks.Cloudngfw.StrataCloudManagerInstance",
       "@azure/arm-paloaltonetworksngfw!OfferPlanGroup:interface": "PaloAltoNetworks.Cloudngfw.OfferPlanGroup",
@@ -89,7 +85,6 @@
       "@azure/arm-paloaltonetworksngfw!VwanConfiguration:interface": "PaloAltoNetworks.Cloudngfw.VwanConfiguration",
       "@azure/arm-paloaltonetworksngfw!PanoramaConfig:interface": "PaloAltoNetworks.Cloudngfw.PanoramaConfig",
       "@azure/arm-paloaltonetworksngfw!StrataCloudManagerConfig:interface": "PaloAltoNetworks.Cloudngfw.StrataCloudManagerConfig",
-      "@azure/arm-paloaltonetworksngfw!AiGatewayConfig:interface": "PaloAltoNetworks.Cloudngfw.AiGatewayConfig",
       "@azure/arm-paloaltonetworksngfw!RulestackDetails:interface": "PaloAltoNetworks.Cloudngfw.RulestackDetails",
       "@azure/arm-paloaltonetworksngfw!DNSSettings:interface": "PaloAltoNetworks.Cloudngfw.DNSSettings",
       "@azure/arm-paloaltonetworksngfw!FrontendSetting:interface": "PaloAltoNetworks.Cloudngfw.FrontendSetting",
@@ -99,7 +94,6 @@
       "@azure/arm-paloaltonetworksngfw!TrackedResource:interface": "Azure.ResourceManager.CommonTypes.TrackedResource",
       "@azure/arm-paloaltonetworksngfw!FirewallResourceUpdate:interface": "PaloAltoNetworks.Cloudngfw.FirewallResourceUpdate",
       "@azure/arm-paloaltonetworksngfw!FirewallResourceUpdateProperties:interface": "PaloAltoNetworks.Cloudngfw.FirewallResourceUpdateProperties",
-      "@azure/arm-paloaltonetworksngfw!AiGatewayConfigUpdate:interface": "PaloAltoNetworks.Cloudngfw.AiGatewayConfigUpdate",
       "@azure/arm-paloaltonetworksngfw!FirewallResourceListResult:interface": "Azure.ResourceManager.ResourceListResult",
       "@azure/arm-paloaltonetworksngfw!GlobalRulestackInfo:interface": "PaloAltoNetworks.Cloudngfw.GlobalRulestackInfo",
       "@azure/arm-paloaltonetworksngfw!LogSettings:interface": "PaloAltoNetworks.Cloudngfw.LogSettings",
@@ -138,7 +132,6 @@
       "@azure/arm-paloaltonetworksngfw!KnowncreatedByType:enum": "Azure.ResourceManager.CommonTypes.createdByType",
       "@azure/arm-paloaltonetworksngfw!KnownLogType:enum": "PaloAltoNetworks.Cloudngfw.LogType",
       "@azure/arm-paloaltonetworksngfw!KnownLogOption:enum": "PaloAltoNetworks.Cloudngfw.LogOption",
-      "@azure/arm-paloaltonetworksngfw!KnownAiGatewayLogTargetType:enum": "PaloAltoNetworks.Cloudngfw.AiGatewayLogTargetType",
       "@azure/arm-paloaltonetworksngfw!KnownFirewallMode:enum": "PaloAltoNetworks.Cloudngfw.FirewallMode",
       "@azure/arm-paloaltonetworksngfw!KnownScopeType:enum": "PaloAltoNetworks.Cloudngfw.ScopeType",
       "@azure/arm-paloaltonetworksngfw!KnownDefaultMode:enum": "PaloAltoNetworks.Cloudngfw.DefaultMode",
@@ -266,10 +259,6 @@
       "@azure/arm-paloaltonetworksngfw!MarketplaceOffersOperations#listBySubscription:member": "PaloAltoNetworks.Cloudngfw.MarketplaceOffers.listBySubscription",
       "@azure/arm-paloaltonetworksngfw!MarketplaceOffersOperations#get:member": "PaloAltoNetworks.Cloudngfw.MarketplaceOffers.get",
       "@azure/arm-paloaltonetworksngfw!PaloAltoNetworksCloudngfwOperationsOperationGroupOperations#resolveStrataCloudManager:member": "PaloAltoNetworks.Cloudngfw.PaloAltoNetworksCloudngfwOperationsOperationGroup.resolveStrataCloudManager",
-      "@azure/arm-paloaltonetworksngfw!AiGatewayLogSettingsResourcesOperations#listByFirewall:member": "PaloAltoNetworks.Cloudngfw.AiGatewayLogSettingsResources.listByFirewall",
-      "@azure/arm-paloaltonetworksngfw!AiGatewayLogSettingsResourcesOperations#delete:member": "PaloAltoNetworks.Cloudngfw.AiGatewayLogSettingsResources.delete",
-      "@azure/arm-paloaltonetworksngfw!AiGatewayLogSettingsResourcesOperations#createOrUpdate:member": "PaloAltoNetworks.Cloudngfw.AiGatewayLogSettingsResources.createOrUpdate",
-      "@azure/arm-paloaltonetworksngfw!AiGatewayLogSettingsResourcesOperations#get:member": "PaloAltoNetworks.Cloudngfw.AiGatewayLogSettingsResources.get",
       "@azure/arm-paloaltonetworksngfw!LogIngestionSettingsResourcesOperations#listByFirewall:member": "PaloAltoNetworks.Cloudngfw.LogIngestionSettingsResources.listByFirewall",
       "@azure/arm-paloaltonetworksngfw!LogIngestionSettingsResourcesOperations#delete:member": "PaloAltoNetworks.Cloudngfw.LogIngestionSettingsResources.delete",
       "@azure/arm-paloaltonetworksngfw!LogIngestionSettingsResourcesOperations#createOrUpdate:member": "PaloAltoNetworks.Cloudngfw.LogIngestionSettingsResources.createOrUpdate",

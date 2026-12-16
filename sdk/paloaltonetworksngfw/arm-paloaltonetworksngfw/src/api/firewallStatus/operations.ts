@@ -33,7 +33,7 @@ export function _listByFirewallsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       firewallName: firewallName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -76,7 +76,7 @@ export function listByFirewalls(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-11-27-preview",
+      apiVersion: context.apiVersion ?? "2026-09-25-preview",
     },
   );
 }
@@ -93,7 +93,7 @@ export function _getSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       firewallName: firewallName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

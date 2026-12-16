@@ -24,7 +24,7 @@ export function _resolveStrataCloudManagerSend(
     "/subscriptions/{subscriptionId}/providers/PaloAltoNetworks.Cloudngfw/resolveStrataCloudManager{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

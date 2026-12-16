@@ -44,7 +44,7 @@ export function _resetCountersSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       firewallName: options?.firewallName,
     },
     {
@@ -95,7 +95,7 @@ export function _refreshCountersSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       firewallName: options?.firewallName,
     },
     {
@@ -141,7 +141,7 @@ export function _getCountersSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       firewallName: options?.firewallName,
     },
     {
@@ -188,7 +188,7 @@ export function _listSend(
     "/providers/PaloAltoNetworks.Cloudngfw/globalRulestacks/{globalRulestackName}/postRules{?api%2Dversion}",
     {
       globalRulestackName: globalRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -230,7 +230,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-11-27-preview",
+      apiVersion: context.apiVersion ?? "2026-09-25-preview",
     },
   );
 }
@@ -246,7 +246,7 @@ export function _$deleteSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -281,7 +281,7 @@ export function $delete(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _$deleteSend(context, globalRulestackName, priority, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-11-27-preview",
+    apiVersion: context.apiVersion ?? "2026-09-25-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -297,7 +297,7 @@ export function _createOrUpdateSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -341,7 +341,7 @@ export function createOrUpdate(
     getInitialResponse: () =>
       _createOrUpdateSend(context, globalRulestackName, priority, resource, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-11-27-preview",
+    apiVersion: context.apiVersion ?? "2026-09-25-preview",
   }) as PollerLike<OperationState<PostRulesResource>, PostRulesResource>;
 }
 
@@ -356,7 +356,7 @@ export function _getSend(
     {
       globalRulestackName: globalRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

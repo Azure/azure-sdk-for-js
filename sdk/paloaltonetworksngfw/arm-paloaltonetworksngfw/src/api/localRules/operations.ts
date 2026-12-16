@@ -47,7 +47,7 @@ export function _resetCountersSend(
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       firewallName: options?.firewallName,
     },
     {
@@ -108,7 +108,7 @@ export function _refreshCountersSend(
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       firewallName: options?.firewallName,
     },
     {
@@ -164,7 +164,7 @@ export function _getCountersSend(
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
       firewallName: options?.firewallName,
     },
     {
@@ -221,7 +221,7 @@ export function _listByLocalRulestacksSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -264,7 +264,7 @@ export function listByLocalRulestacks(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-11-27-preview",
+      apiVersion: context.apiVersion ?? "2026-09-25-preview",
     },
   );
 }
@@ -283,7 +283,7 @@ export function _$deleteSend(
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -320,7 +320,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, localRulestackName, priority, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-11-27-preview",
+    apiVersion: context.apiVersion ?? "2026-09-25-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -339,7 +339,7 @@ export function _createOrUpdateSend(
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -391,7 +391,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-11-27-preview",
+    apiVersion: context.apiVersion ?? "2026-09-25-preview",
   }) as PollerLike<OperationState<LocalRulesResource>, LocalRulesResource>;
 }
 
@@ -409,7 +409,7 @@ export function _getSend(
       resourceGroupName: resourceGroupName,
       localRulestackName: localRulestackName,
       priority: priority,
-      "api%2Dversion": context.apiVersion ?? "2026-11-27-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

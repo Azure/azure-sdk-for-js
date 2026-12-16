@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to a long-running provider action.
  *
  * @summary a long-running provider action.
- * x-ms-original-file: 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MaximumSet_Gen.json
  */
 async function paloAltoNetworksCloudngfwOperationsListCloudManagerTenantsMaximumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -22,7 +22,7 @@ async function paloAltoNetworksCloudngfwOperationsListCloudManagerTenantsMaximum
  * This sample demonstrates how to a long-running provider action.
  *
  * @summary a long-running provider action.
- * x-ms-original-file: 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MinimumSet_Gen.json
  */
 async function paloAltoNetworksCloudngfwOperationsListCloudManagerTenantsMinimumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -286,20 +286,6 @@
         "default": "./dist/commonjs/api/paloAltoNetworksCloudngfwOperationsOperationGroup/index.js"
       }
     },
-    "./api/aiGatewayLogSettingsResources": {
-      "browser": {
-        "types": "./dist/browser/api/aiGatewayLogSettingsResources/index.d.ts",
-        "default": "./dist/browser/api/aiGatewayLogSettingsResources/index.js"
-      },
-      "import": {
-        "types": "./dist/esm/api/aiGatewayLogSettingsResources/index.d.ts",
-        "default": "./dist/esm/api/aiGatewayLogSettingsResources/index.js"
-      },
-      "require": {
-        "types": "./dist/commonjs/api/aiGatewayLogSettingsResources/index.d.ts",
-        "default": "./dist/commonjs/api/aiGatewayLogSettingsResources/index.js"
-      }
-    },
     "./api/logIngestionSettingsResources": {
       "browser": {
         "types": "./dist/browser/api/logIngestionSettingsResources/index.d.ts",

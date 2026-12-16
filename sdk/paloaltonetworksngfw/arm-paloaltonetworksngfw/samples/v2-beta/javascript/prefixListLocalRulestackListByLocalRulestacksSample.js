@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list PrefixListResource resources by LocalRulestacks
  *
  * @summary list PrefixListResource resources by LocalRulestacks
- * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_ListByLocalRulestacks_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/PrefixListLocalRulestack_ListByLocalRulestacks_MaximumSet_Gen.json
  */
 async function prefixListLocalRulestackListByLocalRulestacksMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -29,7 +29,7 @@ async function prefixListLocalRulestackListByLocalRulestacksMaximumSetGen() {
  * This sample demonstrates how to list PrefixListResource resources by LocalRulestacks
  *
  * @summary list PrefixListResource resources by LocalRulestacks
- * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_ListByLocalRulestacks_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/PrefixListLocalRulestack_ListByLocalRulestacks_MinimumSet_Gen.json
  */
 async function prefixListLocalRulestackListByLocalRulestacksMinimumSetGen() {
   const credential = new DefaultAzureCredential();

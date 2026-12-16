@@ -6,8 +6,6 @@ import type {
   PaloAltoNetworksCloudngfwOptionalParams,
 } from "./api/index.js";
 import { createPaloAltoNetworksCloudngfw } from "./api/index.js";
-import type { AiGatewayLogSettingsResourcesOperations } from "./classic/aiGatewayLogSettingsResources/index.js";
-import { _getAiGatewayLogSettingsResourcesOperations } from "./classic/aiGatewayLogSettingsResources/index.js";
 import type { CertificateObjectGlobalRulestackOperations } from "./classic/certificateObjectGlobalRulestack/index.js";
 import { _getCertificateObjectGlobalRulestackOperations } from "./classic/certificateObjectGlobalRulestack/index.js";
 import type { CertificateObjectLocalRulestackOperations } from "./classic/certificateObjectLocalRulestack/index.js";
@@ -108,7 +106,6 @@ export class PaloAltoNetworksCloudngfw {
     this.marketplaceOffers = _getMarketplaceOffersOperations(this._client);
     this.paloAltoNetworksCloudngfwOperationsOperationGroup =
       _getPaloAltoNetworksCloudngfwOperationsOperationGroupOperations(this._client);
-    this.aiGatewayLogSettingsResources = _getAiGatewayLogSettingsResourcesOperations(this._client);
     this.logIngestionSettingsResources = _getLogIngestionSettingsResourcesOperations(this._client);
     this.customCaptureConfigurationsFirewallResources =
       _getCustomCaptureConfigurationsFirewallResourcesOperations(this._client);
@@ -149,8 +146,6 @@ export class PaloAltoNetworksCloudngfw {
   public readonly marketplaceOffers: MarketplaceOffersOperations;
   /** The operation groups for paloAltoNetworksCloudngfwOperationsOperationGroup */
   public readonly paloAltoNetworksCloudngfwOperationsOperationGroup: PaloAltoNetworksCloudngfwOperationsOperationGroupOperations;
-  /** The operation groups for aiGatewayLogSettingsResources */
-  public readonly aiGatewayLogSettingsResources: AiGatewayLogSettingsResourcesOperations;
   /** The operation groups for logIngestionSettingsResources */
   public readonly logIngestionSettingsResources: LogIngestionSettingsResourcesOperations;
   /** The operation groups for customCaptureConfigurationsFirewallResources */

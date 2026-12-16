@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to update a GlobalRulestackResource
  *
  * @summary update a GlobalRulestackResource
- * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_Update_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/GlobalRulestack_Update_MaximumSet_Gen.json
  */
 async function globalRulestackUpdateMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -46,7 +46,7 @@ async function globalRulestackUpdateMaximumSetGen() {
  * This sample demonstrates how to update a GlobalRulestackResource
  *
  * @summary update a GlobalRulestackResource
- * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_Update_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/GlobalRulestack_Update_MinimumSet_Gen.json
  */
 async function globalRulestackUpdateMinimumSetGen() {
   const credential = new DefaultAzureCredential();

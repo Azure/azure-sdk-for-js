@@ -38,66 +38,6 @@ export interface AdvSecurityObjectModel {
 export type AdvSecurityObjectTypeEnum = string;
 
 // @public
-export interface AiGatewayConfig {
-    fqdnPrefix: string;
-    name: string;
-    port?: number;
-    publicIp: IPAddress;
-}
-
-// @public
-export interface AiGatewayConfigUpdate {
-    fqdnPrefix?: string;
-    name?: string;
-    port?: number;
-    publicIp?: IPAddress;
-}
-
-// @public
-export interface AiGatewayLogSettingsProperties {
-    storageAccount: AiGatewayLogStorageAccount;
-    targetType: AiGatewayLogTargetType;
-}
-
-// @public
-export interface AiGatewayLogSettingsResource extends ProxyResource {
-    properties: AiGatewayLogSettingsProperties;
-}
-
-// @public
-export interface AiGatewayLogSettingsResourcesCreateOrUpdateOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface AiGatewayLogSettingsResourcesDeleteOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface AiGatewayLogSettingsResourcesGetOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface AiGatewayLogSettingsResourcesListByFirewallOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface AiGatewayLogSettingsResourcesOperations {
-    createOrUpdate: (resourceGroupName: string, firewallName: string, resource: AiGatewayLogSettingsResource, options?: AiGatewayLogSettingsResourcesCreateOrUpdateOptionalParams) => Promise<AiGatewayLogSettingsResource>;
-    delete: (resourceGroupName: string, firewallName: string, options?: AiGatewayLogSettingsResourcesDeleteOptionalParams) => Promise<void>;
-    get: (resourceGroupName: string, firewallName: string, options?: AiGatewayLogSettingsResourcesGetOptionalParams) => Promise<AiGatewayLogSettingsResource>;
-    listByFirewall: (resourceGroupName: string, firewallName: string, options?: AiGatewayLogSettingsResourcesListByFirewallOptionalParams) => PagedAsyncIterableIterator<AiGatewayLogSettingsResource>;
-}
-
-// @public
-export interface AiGatewayLogStorageAccount {
-    armId: string;
-    containerName: string;
-}
-
-// @public
-export type AiGatewayLogTargetType = string;
-
-// @public
 export interface ApplicationInsights {
     id?: string;
     key?: string;
@@ -416,7 +356,6 @@ export interface EventHub {
 
 // @public
 export interface FirewallDeploymentProperties {
-    aigwConfig?: AiGatewayConfig;
     associatedRulestack?: RulestackDetails;
     dnsSettings: DNSSettings;
     readonly firewallMode?: FirewallMode;
@@ -439,7 +378,6 @@ export type FirewallMode = string;
 
 // @public
 export interface FirewallResource extends TrackedResource {
-    aigwConfig?: AiGatewayConfig;
     associatedRulestack?: RulestackDetails;
     dnsSettings: DNSSettings;
     readonly firewallMode?: FirewallMode;
@@ -467,7 +405,6 @@ export interface FirewallResourceUpdate {
 
 // @public
 export interface FirewallResourceUpdateProperties {
-    aigwConfig?: AiGatewayConfigUpdate;
     associatedRulestack?: RulestackDetails;
     dnsSettings?: DNSSettings;
     frontEndSettings?: FrontendSetting[];
@@ -879,11 +816,6 @@ export enum KnownAdvSecurityObjectTypeEnum {
 }
 
 // @public
-export enum KnownAiGatewayLogTargetType {
-    StorageAccount = "STORAGE_ACCOUNT"
-}
-
-// @public
 export enum KnownBillingCycle {
     Monthly = "MONTHLY",
     Weekly = "WEEKLY"
@@ -1109,8 +1041,7 @@ export enum KnownVersions {
     V20260601 = "2026-06-01",
     V20260729Preview = "2026-07-29-preview",
     V20260827Preview = "2026-08-27-preview",
-    V20260925Preview = "2026-09-25-preview",
-    V20261127Preview = "2026-11-27-preview"
+    V20260925Preview = "2026-09-25-preview"
 }
 
 // @public
@@ -1621,7 +1552,6 @@ export interface PageSettings {
 export class PaloAltoNetworksCloudngfw {
     constructor(credential: TokenCredential, options?: PaloAltoNetworksCloudngfwOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: PaloAltoNetworksCloudngfwOptionalParams);
-    readonly aiGatewayLogSettingsResources: AiGatewayLogSettingsResourcesOperations;
     readonly certificateObjectGlobalRulestack: CertificateObjectGlobalRulestackOperations;
     readonly certificateObjectLocalRulestack: CertificateObjectLocalRulestackOperations;
     readonly customCaptureConfigurationsFirewallResources: CustomCaptureConfigurationsFirewallResourcesOperations;

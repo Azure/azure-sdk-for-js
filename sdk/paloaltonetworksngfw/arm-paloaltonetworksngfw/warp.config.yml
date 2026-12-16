@@ -21,7 +21,6 @@ exports:
   "./api/globalRulestack": "./src/api/globalRulestack/index.ts"
   "./api/marketplaceOffers": "./src/api/marketplaceOffers/index.ts"
   "./api/paloAltoNetworksCloudngfwOperationsOperationGroup": "./src/api/paloAltoNetworksCloudngfwOperationsOperationGroup/index.ts"
-  "./api/aiGatewayLogSettingsResources": "./src/api/aiGatewayLogSettingsResources/index.ts"
   "./api/logIngestionSettingsResources": "./src/api/logIngestionSettingsResources/index.ts"
   "./api/customCaptureConfigurationsFirewallResources": "./src/api/customCaptureConfigurationsFirewallResources/index.ts"
   "./api/operations": "./src/api/operations/index.ts"

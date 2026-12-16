@@ -40,10 +40,6 @@ export type {
   StorageAccount,
   EventHub,
   MonitorLogV2,
-  AiGatewayLogSettingsResource,
-  AiGatewayLogSettingsProperties,
-  AiGatewayLogTargetType,
-  AiGatewayLogStorageAccount,
   ScmLinkCodeRequest,
   StrataCloudManagerInstance,
   OfferPlanGroup,
@@ -106,7 +102,6 @@ export type {
   TcpReset,
   PanoramaConfig,
   StrataCloudManagerConfig,
-  AiGatewayConfig,
   RulestackDetails,
   DNSSettings,
   DNSProxy,
@@ -123,7 +118,6 @@ export type {
   TrackedResource,
   FirewallResourceUpdate,
   FirewallResourceUpdateProperties,
-  AiGatewayConfigUpdate,
   GlobalRulestackInfo,
   LogSettings,
   LogDestination,
@@ -164,7 +158,6 @@ export {
   KnownCreatedByType,
   KnownLogType,
   KnownLogOption,
-  KnownAiGatewayLogTargetType,
   KnownFirewallMode,
   KnownScopeType,
   KnownDefaultMode,
@@ -194,12 +187,6 @@ export {
   KnownVersions,
 } from "./models/index.js";
 export type { PaloAltoNetworksCloudngfwOptionalParams } from "./api/index.js";
-export type {
-  AiGatewayLogSettingsResourcesListByFirewallOptionalParams,
-  AiGatewayLogSettingsResourcesDeleteOptionalParams,
-  AiGatewayLogSettingsResourcesCreateOrUpdateOptionalParams,
-  AiGatewayLogSettingsResourcesGetOptionalParams,
-} from "./api/aiGatewayLogSettingsResources/index.js";
 export type {
   CertificateObjectGlobalRulestackListOptionalParams,
   CertificateObjectGlobalRulestackDeleteOptionalParams,
@@ -344,7 +331,6 @@ export type {
   PreRulesGetOptionalParams,
 } from "./api/preRules/index.js";
 export type {
-  AiGatewayLogSettingsResourcesOperations,
   CertificateObjectGlobalRulestackOperations,
   CertificateObjectLocalRulestackOperations,
   CustomCaptureConfigurationsFirewallResourcesOperations,

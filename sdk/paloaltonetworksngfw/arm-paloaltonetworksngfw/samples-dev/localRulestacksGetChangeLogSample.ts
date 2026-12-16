@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get changelog
  *
  * @summary get changelog
- * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_getChangeLog_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/LocalRulestacks_getChangeLog_MaximumSet_Gen.json
  */
 async function localRulestacksGetChangeLogMaximumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -22,7 +22,7 @@ async function localRulestacksGetChangeLogMaximumSetGen(): Promise<void> {
  * This sample demonstrates how to get changelog
  *
  * @summary get changelog
- * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_getChangeLog_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/LocalRulestacks_getChangeLog_MinimumSet_Gen.json
  */
 async function localRulestacksGetChangeLogMinimumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();

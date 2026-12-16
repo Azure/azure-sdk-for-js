@@ -10,7 +10,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  *
  * @summary resolve a Strata Cloud Manager link code into the Strata Cloud Manager instance it is bound to,
  * so the instance can be shown to the customer before it is committed onto a firewall.
- * x-ms-original-file: 2026-11-27-preview/PaloAltoNetworksCloudngfwOperationsOperationGroup_ResolveStrataCloudManager_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/PaloAltoNetworksCloudngfwOperationsOperationGroup_ResolveStrataCloudManager_MaximumSet_Gen.json
  */
 async function paloAltoNetworksCloudngfwOperationsOperationGroupResolveStrataCloudManagerMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -29,7 +29,7 @@ async function paloAltoNetworksCloudngfwOperationsOperationGroupResolveStrataClo
  *
  * @summary resolve a Strata Cloud Manager link code into the Strata Cloud Manager instance it is bound to,
  * so the instance can be shown to the customer before it is committed onto a firewall.
- * x-ms-original-file: 2026-11-27-preview/PaloAltoNetworksCloudngfwOperationsOperationGroup_ResolveStrataCloudManager_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/PaloAltoNetworksCloudngfwOperationsOperationGroup_ResolveStrataCloudManager_MinimumSet_Gen.json
  */
 async function paloAltoNetworksCloudngfwOperationsOperationGroupResolveStrataCloudManagerMinimumSetGen() {
   const credential = new DefaultAzureCredential();

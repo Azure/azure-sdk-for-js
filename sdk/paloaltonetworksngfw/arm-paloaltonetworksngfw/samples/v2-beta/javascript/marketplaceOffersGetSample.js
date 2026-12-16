@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get a single Marketplace offer and the plans visible to the subscription.
  *
  * @summary get a single Marketplace offer and the plans visible to the subscription.
- * x-ms-original-file: 2026-11-27-preview/MarketplaceOffers_Get_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/MarketplaceOffers_Get_MaximumSet_Gen.json
  */
 async function marketplaceOffersGetMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -22,7 +22,7 @@ async function marketplaceOffersGetMaximumSetGen() {
  * This sample demonstrates how to get a single Marketplace offer and the plans visible to the subscription.
  *
  * @summary get a single Marketplace offer and the plans visible to the subscription.
- * x-ms-original-file: 2026-11-27-preview/MarketplaceOffers_Get_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/MarketplaceOffers_Get_MinimumSet_Gen.json
  */
 async function marketplaceOffersGetMinimumSetGen() {
   const credential = new DefaultAzureCredential();

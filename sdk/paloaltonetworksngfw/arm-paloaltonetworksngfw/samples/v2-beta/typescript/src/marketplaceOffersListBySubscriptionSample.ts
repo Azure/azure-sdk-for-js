@@ -10,7 +10,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  *
  * @summary list the Marketplace offers, and the plans within each offer, that are available to the
  * subscription, each plan annotated with the firewall mode it provisions.
- * x-ms-original-file: 2026-11-27-preview/MarketplaceOffers_ListBySubscription_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/MarketplaceOffers_ListBySubscription_MaximumSet_Gen.json
  */
 async function marketplaceOffersListBySubscriptionMaximumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -30,7 +30,7 @@ async function marketplaceOffersListBySubscriptionMaximumSetGen(): Promise<void>
  *
  * @summary list the Marketplace offers, and the plans within each offer, that are available to the
  * subscription, each plan annotated with the firewall mode it provisions.
- * x-ms-original-file: 2026-11-27-preview/MarketplaceOffers_ListBySubscription_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/MarketplaceOffers_ListBySubscription_MinimumSet_Gen.json
  */
 async function marketplaceOffersListBySubscriptionMinimumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();

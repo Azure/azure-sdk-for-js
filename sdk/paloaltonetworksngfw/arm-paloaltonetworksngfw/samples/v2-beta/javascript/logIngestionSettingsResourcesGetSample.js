@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get the Log Ingestion Settings for a firewall. Live read from the partner. Returns 200 OK with the current settings, or 404 when log ingestion has not been configured.
  *
  * @summary get the Log Ingestion Settings for a firewall. Live read from the partner. Returns 200 OK with the current settings, or 404 when log ingestion has not been configured.
- * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_Get_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/LogIngestionSettingsResources_Get_MaximumSet_Gen.json
  */
 async function logIngestionSettingsResourcesGetMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -22,7 +22,7 @@ async function logIngestionSettingsResourcesGetMaximumSetGen() {
  * This sample demonstrates how to get the Log Ingestion Settings for a firewall. Live read from the partner. Returns 200 OK with the current settings, or 404 when log ingestion has not been configured.
  *
  * @summary get the Log Ingestion Settings for a firewall. Live read from the partner. Returns 200 OK with the current settings, or 404 when log ingestion has not been configured.
- * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_Get_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/LogIngestionSettingsResources_Get_MinimumSet_Gen.json
  */
 async function logIngestionSettingsResourcesGetMinimumSetGen() {
   const credential = new DefaultAzureCredential();

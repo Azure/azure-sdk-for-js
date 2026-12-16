@@ -23,7 +23,6 @@
     "../src/api/globalRulestack/index.ts",
     "../src/api/marketplaceOffers/index.ts",
     "../src/api/paloAltoNetworksCloudngfwOperationsOperationGroup/index.ts",
-    "../src/api/aiGatewayLogSettingsResources/index.ts",
     "../src/api/logIngestionSettingsResources/index.ts",
     "../src/api/customCaptureConfigurationsFirewallResources/index.ts",
     "../src/api/operations/index.ts",

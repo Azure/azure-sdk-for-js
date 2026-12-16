@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to refresh counters
  *
  * @summary refresh counters
- * x-ms-original-file: 2026-11-27-preview/LocalRules_refreshCounters_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/LocalRules_refreshCounters_MaximumSet_Gen.json
  */
 async function localRulesRefreshCountersMaximumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -23,7 +23,7 @@ async function localRulesRefreshCountersMaximumSetGen(): Promise<void> {
  * This sample demonstrates how to refresh counters
  *
  * @summary refresh counters
- * x-ms-original-file: 2026-11-27-preview/LocalRules_refreshCounters_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/LocalRules_refreshCounters_MinimumSet_Gen.json
  */
 async function localRulesRefreshCountersMinimumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -1,10 +1,9 @@
 # Release History
 
-## 2.0.0-beta.3 (2026-12-15)
+## 2.0.0-beta.3 (2026-12-16)
 Compared with version 1.2.0
 
 ### Features Added
-  - Added operation group AiGatewayLogSettingsResourcesOperations
   - Added operation group CustomCaptureConfigurationsFirewallResourcesOperations
   - Added operation group LogIngestionSettingsResourcesOperations
   - Added operation group MarketplaceOffersOperations
@@ -37,15 +36,6 @@ Compared with version 1.2.0
   - Added operation PrefixListLocalRulestackOperations.delete
   - Added operation PreRulesOperations.createOrUpdate
   - Added operation PreRulesOperations.delete
-  - Added Interface AiGatewayConfig
-  - Added Interface AiGatewayConfigUpdate
-  - Added Interface AiGatewayLogSettingsProperties
-  - Added Interface AiGatewayLogSettingsResource
-  - Added Interface AiGatewayLogSettingsResourcesCreateOrUpdateOptionalParams
-  - Added Interface AiGatewayLogSettingsResourcesDeleteOptionalParams
-  - Added Interface AiGatewayLogSettingsResourcesGetOptionalParams
-  - Added Interface AiGatewayLogSettingsResourcesListByFirewallOptionalParams
-  - Added Interface AiGatewayLogStorageAccount
   - Added Interface CertificateObject
   - Added Interface CustomCaptureConfigurationsFilter
   - Added Interface CustomCaptureConfigurationsFirewallResource
@@ -97,11 +87,9 @@ Compared with version 1.2.0
   - Interface CertificateObjectLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter requestOptions
   - Interface CertificateObjectLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter tracingOptions
   - Interface CertificateObjectLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter onResponse
-  - Interface FirewallResource has a new optional parameter aigwConfig
   - Interface FirewallResource has a new optional parameter firewallMode
   - Interface FirewallResource has a new optional parameter firewallSku
   - Interface FirewallResource has a new optional parameter sessionDrainTimeoutInMinutes
-  - Interface FirewallResourceUpdateProperties has a new optional parameter aigwConfig
   - Interface FirewallsGetGlobalRulestackOptionalParams has a new optional parameter abortSignal
   - Interface FirewallsGetGlobalRulestackOptionalParams has a new optional parameter requestOptions
   - Interface FirewallsGetGlobalRulestackOptionalParams has a new optional parameter tracingOptions
@@ -364,7 +352,6 @@ Compared with version 1.2.0
   - Interface PreRulesResetCountersOptionalParams has a new optional parameter tracingOptions
   - Interface PreRulesResetCountersOptionalParams has a new optional parameter onResponse
   - Interface StrataCloudManagerConfig has a new optional parameter scmLinkCode
-  - Added Type Alias AiGatewayLogTargetType
   - Added Type Alias AzureSupportedClouds
   - Added Type Alias CustomCaptureConfigurationsProtocol
   - Added Type Alias CustomCaptureConfigurationsStage
@@ -373,7 +360,6 @@ Compared with version 1.2.0
   - Added Type Alias LoadDistribution
   - Added Type Alias TcpReset
   - Added Enum AzureClouds
-  - Added Enum KnownAiGatewayLogTargetType
   - Added Enum KnownCustomCaptureConfigurationsProtocol
   - Added Enum KnownCustomCaptureConfigurationsStage
   - Added Enum KnownCustomCaptureConfigurationsStatus

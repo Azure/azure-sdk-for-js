@@ -1,7 +1,6 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-export type { AiGatewayLogSettingsResourcesOperations } from "./aiGatewayLogSettingsResources/index.js";
 export type { CertificateObjectGlobalRulestackOperations } from "./certificateObjectGlobalRulestack/index.js";
 export type { CertificateObjectLocalRulestackOperations } from "./certificateObjectLocalRulestack/index.js";
 export type { CustomCaptureConfigurationsFirewallResourcesOperations } from "./customCaptureConfigurationsFirewallResources/index.js";
