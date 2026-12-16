@@ -1,7 +1,9 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { spawnSync } from "node:child_process";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 import { describe, it, assert, vi, afterEach } from "vitest";
 import type { Agent, PipelineRequest } from "../../../src/index.js";
 import { type ProxySettings, type SendRequest, createPipelineRequest } from "../../../src/index.js";
@@ -63,6 +65,52 @@ describe("proxyPolicy (node)", function () {
 
     assert.deepStrictEqual(next.mock.calls, [[request]], "next called with request");
     assert.strictEqual(getProxyUrlForRequest(request).toString(), "http://proxy.example.com:8080/");
+  });
+
+  it("Reuses the HTTP proxy agent for concurrent requests", async function () {
+    const policy = proxyPolicy({
+      host: "http://proxy.example.com",
+      port: 8080,
+    });
+    const firstRequest = createPipelineRequest({ url: "http://first.example.com" });
+    const secondRequest = createPipelineRequest({ url: "http://second.example.com" });
+    const next = vi.fn<SendRequest>();
+
+    await Promise.all([
+      policy.sendRequest(firstRequest, next),
+      policy.sendRequest(secondRequest, next),
+    ]);
+
+    assert.strictEqual(firstRequest.agent, secondRequest.agent);
+  });
+
+  it("Loads the built CommonJS policies with an HTTP proxy when ESM require is disabled", function () {
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--no-experimental-require-module",
+        "-e",
+        `
+          const assert = require("node:assert/strict");
+          const { proxyPolicy } = require("./dist/commonjs/policies/internal.js");
+          const policy = proxyPolicy({ host: "http://proxy.example.com", port: 8080 });
+          const request = { url: "http://target.example.com" };
+          policy.sendRequest(request, async () => ({})).then(() => {
+            assert.strictEqual(request.agent.constructor.name, "HttpProxyAgent");
+            assert.strictEqual(request.agent.proxy.href, "http://proxy.example.com:8080/");
+          }).catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+          });
+        `,
+      ],
+      {
+        cwd: fileURLToPath(new URL("../../../", import.meta.url)),
+        encoding: "utf8",
+      },
+    );
+
+    assert.strictEqual(result.status, 0, result.stderr);
   });
 
   it("Doesn't override existing request proxy settings", async function () {
