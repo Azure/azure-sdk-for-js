@@ -8,7 +8,10 @@ owned by that run, using the same flow as the Python and .NET pipelines.
    `samples-dev/**/*.ts` files that export `main`, applies the selection, and splits the selected
    samples round-robin across at most `testQueueCount` queues (default **4**). Each queue gets a
    `qN/selected-tests.json` manifest.
-2. **Samples**: there is one worker job per queue. Each worker:
+2. **Batch admission**: the Plan stage creates one infrastructure plan per active queue and runs
+   shared `Admission` mode once, resolving identities and checking aggregate model and search capacity.
+   The resolved plans are published so every worker uses the same identity selection.
+3. **Samples**: there is one worker job per queue. Each worker:
    - builds the package;
    - provisions the shared bundle with [`Invoke-BundleProvisioning.ps1`](Invoke-BundleProvisioning.ps1);
    - runs only its assigned samples with [`Invoke-AssignedSamples.ps1`](Invoke-AssignedSamples.ps1);
@@ -32,8 +35,9 @@ The default selection is `samples-dev/responses/responseBasic.ts`.
 
 ## Running samples
 
-Samples run directly as TypeScript with Node's built-in type stripping (Node 22.18 or later), from the
-package root, after `pnpm build`.
+Samples run from the package root with Node 22.18 or later. Samples with local `.js` imports
+are compiled to a temporary JavaScript tree first; interactive samples that require terminal input
+are rejected instead of being reported as passed.
 
 A sample fails if any of these happens:
 

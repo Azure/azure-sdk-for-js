@@ -19,6 +19,7 @@ param(
     [Parameter(Mandatory)] [string] $ModelVersion,
     [Parameter(Mandatory)] [ValidateSet('GlobalStandard', 'Standard')] [string] $ModelSku,
     [Parameter(Mandatory)] [ValidateRange(1, 1000)] [int] $ModelCapacity,
+    [string] $PlanPath,
     [switch] $ConfirmProvisioning
 )
 
@@ -27,20 +28,32 @@ $ErrorActionPreference = 'Stop'
 if (-not $ConfirmProvisioning) { throw 'Supply -ConfirmProvisioning to create the billable full sample resource bundle.' }
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'Provisioning output already exists; refusing to adopt an earlier attempt.' }
 
-& (Join-Path $PSScriptRoot 'shared/New-ResourceDeploymentPlan.ps1') -OutputDirectory $OutputDirectory `
-    -IdentityResourceGroup $IdentityResourceGroup -QueueName $QueueName `
-    -ModelName $ModelName -ModelVersion $ModelVersion -ModelSku $ModelSku -ModelCapacity $ModelCapacity
-$planPath = Join-Path $OutputDirectory 'deployment-plan.json'
+if ($PlanPath) {
+    if (-not (Test-Path -LiteralPath $PlanPath -PathType Leaf)) { throw "Admitted deployment plan not found: $PlanPath" }
+    $planPath = $PlanPath
+    $plan = Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json -AsHashtable
+    Assert-SampleRunPlan -Plan $plan -QueueName $QueueName
+    if ($plan.identityResolution -cne 'Resolved') { throw 'Only an admitted, resolved identity plan may provision resources.' }
+} else {
+    & (Join-Path $PSScriptRoot 'shared/New-ResourceDeploymentPlan.ps1') -OutputDirectory $OutputDirectory `
+        -IdentityResourceGroup $IdentityResourceGroup -QueueName $QueueName `
+        -ModelName $ModelName -ModelVersion $ModelVersion -ModelSku $ModelSku -ModelCapacity $ModelCapacity
+    $planPath = Join-Path $OutputDirectory 'deployment-plan.json'
+    $plan = Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json -AsHashtable
+    $null = Set-SampleSubscriptionContext -Plan $plan
+    $plan = Resolve-SampleIdentitySelection -Plan $plan
+    $plan | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $planPath -Encoding utf8
+}
 $statePath = Join-Path $OutputDirectory 'deployment-state.json'
-$plan = Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json -AsHashtable
-$null = Set-SampleSubscriptionContext -Plan $plan
-$plan = Resolve-SampleIdentitySelection -Plan $plan
-$plan | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $planPath -Encoding utf8
 
 & (Join-Path $PSScriptRoot 'shared/Invoke-ResourceProvisioning.ps1') `
     -PlanPath $planPath -StatePath $statePath -QueueName $QueueName -ConfirmProvisioning
 $state = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json -AsHashtable
 if ($state.status -cne 'Ready') { throw 'The resource bundle is not ready; no test bindings were published.' }
+if ($state.environment.ContainsKey('AI_SEARCH_PROJECT_CONNECTION_ID') -and
+    -not $state.environment.ContainsKey('AI_SEARCH_CONNECTION_ID')) {
+    $state.environment['AI_SEARCH_CONNECTION_ID'] = $state.environment['AI_SEARCH_PROJECT_CONNECTION_ID']
+}
 Assert-SampleEnvironment -Environment $state.environment -Names @(Get-SampleEnvironmentNames)
 
 foreach ($name in $state.environment.Keys) {

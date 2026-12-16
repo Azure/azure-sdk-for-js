@@ -92,6 +92,46 @@ extends:
                   CustomCondition: always()
                   SbomEnabled: false
 
+              - task: AzureCLI@2
+                displayName: 'Admit all queue plans before provisioning workers'
+                inputs:
+                  azureSubscription: azure-sdk-tests
+                  scriptType: pscore
+                  scriptLocation: inlineScript
+                  inlineScript: |
+                    . '$(sampleCiRoot)/shared/SampleCiHelpers.ps1'
+                    $queueDirectories = @(Get-ChildItem -LiteralPath '$(Build.ArtifactStagingDirectory)/sample-plan' -Directory |
+                      Where-Object { $_.Name -cmatch '^q[1-4]$' })
+                    if ($queueDirectories.Count -gt 0) {
+                      $batchPlanDirectory = '$(Build.ArtifactStagingDirectory)/resource-plans'
+                      $resolvedPlanDirectory = '$(Build.ArtifactStagingDirectory)/resolved-resource-plans'
+                      foreach ($queueDirectory in $queueDirectories) {
+                        $outputDirectory = Join-Path $batchPlanDirectory $queueDirectory.Name
+                        & '$(sampleCiRoot)/shared/New-ResourceDeploymentPlan.ps1' `
+                          -OutputDirectory $outputDirectory -QueueName $queueDirectory.Name `
+                          -IdentityResourceGroup $env:SAMPLE_IDENTITY_RESOURCE_GROUP `
+                          -ModelName $env:SAMPLE_MODEL_NAME -ModelVersion $env:SAMPLE_MODEL_VERSION `
+                          -ModelSku $env:SAMPLE_MODEL_SKU -ModelCapacity ([int] $env:SAMPLE_MODEL_CAPACITY)
+                      }
+                      & '$(sampleCiRoot)/shared/Invoke-ResourceProvisioning.ps1' `
+                        -BatchPlanDirectory $batchPlanDirectory -ResolvedPlanDirectory $resolvedPlanDirectory
+                    }
+                env:
+                  AZURE_SUBSCRIPTION_ID: $(AZURE_SUBSCRIPTION_ID)
+                  AZURE_TENANT_ID: $(AZURE_TENANT_ID)
+                  SAMPLE_IDENTITY_RESOURCE_GROUP: ${{ parameters.identityResourceGroup }}
+                  SAMPLE_MODEL_NAME: ${{ parameters.modelName }}
+                  SAMPLE_MODEL_VERSION: ${{ parameters.modelVersion }}
+                  SAMPLE_MODEL_SKU: ${{ parameters.modelSku }}
+                  SAMPLE_MODEL_CAPACITY: ${{ parameters.modelCapacity }}
+
+              - template: /eng/common/pipelines/templates/steps/publish-1es-artifact.yml
+                parameters:
+                  ArtifactPath: '$(Build.ArtifactStagingDirectory)/resolved-resource-plans'
+                  ArtifactName: 'resolved-resource-plans-$(System.JobAttempt)'
+                  CustomCondition: succeeded()
+                  SbomEnabled: false
+
       - stage: Samples
         displayName: 'Provision, run assigned samples, and clean up'
         dependsOn: Plan
@@ -117,6 +157,14 @@ extends:
                   artifactName: $(SamplePlanArtifact)
                   targetPath: '$(Pipeline.Workspace)/sample-plan'
                   itemPattern: '**/$(SampleQueueName)/selected-tests.json'
+
+              - task: DownloadPipelineArtifact@2
+                displayName: "Download this worker's admitted resource plan"
+                inputs:
+                  buildType: current
+                  artifactName: resolved-resource-plans-$(System.JobAttempt)
+                  targetPath: '$(Pipeline.Workspace)/resolved-resource-plans'
+                  itemPattern: '**/$(SampleQueueName)/deployment-plan.json'
 
               - pwsh: |
                   . '$(sampleCiRoot)/JsSampleCiHelpers.ps1'
@@ -154,6 +202,7 @@ extends:
                     & '$(sampleCiRoot)/Invoke-BundleProvisioning.ps1' `
                       -OutputDirectory $env:STANDARD_FOUNDRY_DIRECTORY `
                       -IdentityResourceGroup $env:SAMPLE_IDENTITY_RESOURCE_GROUP -QueueName $env:SAMPLE_QUEUE_NAME `
+                      -PlanPath '$(Pipeline.Workspace)/resolved-resource-plans/$(SampleQueueName)/deployment-plan.json' `
                       -ModelName $env:SAMPLE_MODEL_NAME -ModelVersion $env:SAMPLE_MODEL_VERSION `
                       -ModelSku $env:SAMPLE_MODEL_SKU -ModelCapacity ([int] $env:SAMPLE_MODEL_CAPACITY) -ConfirmProvisioning
                 env:
