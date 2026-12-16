@@ -8,12 +8,9 @@
 
 ### Bugs Fixed
 
-- Load the proxy agent modules only when needed so the CommonJS build can use the ESM-only `http-proxy-agent` v9 release. [#40888](https://github.com/Azure/azure-sdk-for-js/issues/40888)
-
 ### Other Changes
 
-- Upgrade `http-proxy-agent` to version `9.1.0`. [#40888](https://github.com/Azure/azure-sdk-for-js/issues/40888)
-- Upgrade `https-proxy-agent` to version `9.1.0`. [#40888](https://github.com/Azure/azure-sdk-for-js/issues/40888)
+- Load the proxy agent modules only when needed so the CommonJS build can use the ESM-only `http-proxy-agent` v9 release. [#40888](https://github.com/Azure/azure-sdk-for-js/issues/40888)
 
 ## 0.3.11 (2026-11-17)
 
