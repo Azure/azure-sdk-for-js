@@ -9,7 +9,7 @@ permissions: {}
 jobs:
   request:
     if: >-
-      contains(fromJSON('["architecture-review-needed","performance-review-needed","dependency-review-needed","mgmt-review-needed","docs-review-needed","security-review-needed","test-review-needed"]'), github.event.label.name)
+      contains(fromJSON('["mgmt-review-needed"]'), github.event.label.name)
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:

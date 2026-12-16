@@ -5,6 +5,8 @@ import type { AzureStackHCIContext, AzureStackHCIClientOptionalParams } from "./
 import { createAzureStackHCI } from "./api/index.js";
 import type { ArcSettingsOperations } from "./classic/arcSettings/index.js";
 import { _getArcSettingsOperations } from "./classic/arcSettings/index.js";
+import type { CapacitySettingsOperations } from "./classic/capacitySettings/index.js";
+import { _getCapacitySettingsOperations } from "./classic/capacitySettings/index.js";
 import type { ClusterJobsOperations } from "./classic/clusterJobs/index.js";
 import { _getClusterJobsOperations } from "./classic/clusterJobs/index.js";
 import type { ClustersOperations } from "./classic/clusters/index.js";
@@ -23,6 +25,10 @@ import type { EdgeMachineDiskPrivilegedJobsOperations } from "./classic/edgeMach
 import { _getEdgeMachineDiskPrivilegedJobsOperations } from "./classic/edgeMachineDiskPrivilegedJobs/index.js";
 import type { EdgeMachineDisksOperations } from "./classic/edgeMachineDisks/index.js";
 import { _getEdgeMachineDisksOperations } from "./classic/edgeMachineDisks/index.js";
+import type { EdgeMachineGpuJobsOperations } from "./classic/edgeMachineGpuJobs/index.js";
+import { _getEdgeMachineGpuJobsOperations } from "./classic/edgeMachineGpuJobs/index.js";
+import type { EdgeMachineGpusOperations } from "./classic/edgeMachineGpus/index.js";
+import { _getEdgeMachineGpusOperations } from "./classic/edgeMachineGpus/index.js";
 import type { EdgeMachineJobsOperations } from "./classic/edgeMachineJobs/index.js";
 import { _getEdgeMachineJobsOperations } from "./classic/edgeMachineJobs/index.js";
 import type { EdgeMachineNetworkAdapterJobsOperations } from "./classic/edgeMachineNetworkAdapterJobs/index.js";
@@ -102,6 +108,9 @@ export class AzureStackHCIClient {
     this.edgeMachineDisks = _getEdgeMachineDisksOperations(this._client);
     this.edgeMachineNetworkAdapterJobs = _getEdgeMachineNetworkAdapterJobsOperations(this._client);
     this.edgeMachineNetworkAdapters = _getEdgeMachineNetworkAdaptersOperations(this._client);
+    this.edgeMachineGpuJobs = _getEdgeMachineGpuJobsOperations(this._client);
+    this.edgeMachineGpus = _getEdgeMachineGpusOperations(this._client);
+    this.capacitySettings = _getCapacitySettingsOperations(this._client);
     this.clusterJobs = _getClusterJobsOperations(this._client);
     this.ownershipVouchers = _getOwnershipVouchersOperations(this._client);
     this.edgeMachineJobs = _getEdgeMachineJobsOperations(this._client);
@@ -141,6 +150,12 @@ export class AzureStackHCIClient {
   public readonly edgeMachineNetworkAdapterJobs: EdgeMachineNetworkAdapterJobsOperations;
   /** The operation groups for edgeMachineNetworkAdapters */
   public readonly edgeMachineNetworkAdapters: EdgeMachineNetworkAdaptersOperations;
+  /** The operation groups for edgeMachineGpuJobs */
+  public readonly edgeMachineGpuJobs: EdgeMachineGpuJobsOperations;
+  /** The operation groups for edgeMachineGpus */
+  public readonly edgeMachineGpus: EdgeMachineGpusOperations;
+  /** The operation groups for capacitySettings */
+  public readonly capacitySettings: CapacitySettingsOperations;
   /** The operation groups for clusterJobs */
   public readonly clusterJobs: ClusterJobsOperations;
   /** The operation groups for ownershipVouchers */

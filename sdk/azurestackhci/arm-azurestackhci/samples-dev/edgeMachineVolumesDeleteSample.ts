@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to delete a volume from an Edge Machine.
  *
  * @summary delete a volume from an Edge Machine.
- * x-ms-original-file: 2026-10-01/EdgeMachineVolumes_Delete.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineVolumes_Delete.json
  */
 async function edgeMachineVolumesDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();

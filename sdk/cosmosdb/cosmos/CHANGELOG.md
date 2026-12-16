@@ -1,6 +1,6 @@
 # Release History
 
-## 4.10.4 (Unreleased)
+## 4.10.5 (Unreleased)
 
 ### Features Added
 
@@ -11,6 +11,13 @@
 - [#40697](https://github.com/Azure/azure-sdk-for-js/issues/40697) Fixed queries that run through the query pipeline (such as cross-partition queries) looping forever without reading from the service when `maxItemCount` is `-1`, for example in `fetchAll()`. A negative `maxItemCount` now means no page size limit for these queries.
 
 ### Other Changes
+
+## 4.10.4 (2026-12-14)
+
+### Bugs Fixed
+
+- Improved client-side encryption path handling for patch operations. [#41066](https://github.com/Azure/azure-sdk-for-js/pull/41066)
+- Fixed bulk reads returning successful results when response decryption fails and preserved the underlying error cause in bulk operation results. [#41067](https://github.com/Azure/azure-sdk-for-js/pull/41067)
 
 ## 4.10.3 (2026-12-03)
 

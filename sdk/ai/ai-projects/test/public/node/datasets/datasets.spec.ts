@@ -4,10 +4,16 @@
 import type { Recorder, VitestTestContext } from "@azure-tools/test-recorder";
 import { assertEnvironmentVariable } from "@azure-tools/test-recorder";
 import { createRecorder, createProjectsClient } from "../../utils/createClient.js";
-import { assert, beforeEach, afterEach, it, describe } from "vitest";
+import { assert, beforeEach, afterEach, it, describe, vi } from "vitest";
 import type { AIProjectClient } from "../../../../src/index.js";
 import { fileURLToPath } from "node:url";
+import { randomUUID } from "node:crypto";
 import * as path from "path";
+
+vi.mock(import("node:crypto"), async (importOriginal) => {
+  const crypto = await importOriginal();
+  return { ...crypto, randomUUID: vi.fn(crypto.randomUUID) };
+});
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,6 +28,7 @@ describe("datasets - basic operations", () => {
   });
 
   afterEach(async function () {
+    vi.mocked(randomUUID).mockReset();
     await recorder.stop();
   });
 
@@ -53,6 +60,8 @@ describe("datasets - basic operations", () => {
     const containerConnectionName = assertEnvironmentVariable("AZURE_STORAGE_CONNECTION_NAME");
     const folderDatasetName = "sample-dataset-basic-folder";
     const version2 = "2.0.2";
+    const uploadId = recorder.variable("folderUploadId", randomUUID());
+    vi.mocked(randomUUID).mockReturnValueOnce(uploadId as ReturnType<typeof randomUUID>);
 
     const dataset2 = await projectsClient.datasets.uploadFolder(
       folderDatasetName,
@@ -66,6 +75,7 @@ describe("datasets - basic operations", () => {
 
     assert.isNotNull(dataset2);
     assert.equal(dataset2.name, folderDatasetName);
+    assert.isTrue(new URL(dataset2.dataUri).pathname.endsWith(`/upload-${uploadId}/`));
     console.log("Dataset folder created:", JSON.stringify(dataset2));
 
     // Clean up
