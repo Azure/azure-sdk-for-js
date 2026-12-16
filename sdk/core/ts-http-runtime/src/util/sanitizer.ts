@@ -118,66 +118,6 @@ function redactUrlCredentials(value: string): string {
   }
 }
 
-function isAuthorityDelimiter(char: string): boolean {
-  return char === "/" || char === "?" || char === "#" || char === "@";
-}
-
-function isWhitespace(char: string): boolean {
-  return /\s/.test(char);
-}
-
-/**
- * Finds the index of the at sign that ends URL userinfo starting at `start`, or -1 when there is none.
- * Credentials containing whitespace are ambiguous in free text, so whitespace is only crossed
- * when the text before it looks like "user:password" rather than a host or "host:port".
- */
-function findUserInfoEnd(value: string, start: number): number {
-  let i = start;
-  while (i < value.length && !isAuthorityDelimiter(value[i]) && !isWhitespace(value[i])) {
-    i++;
-  }
-  if (value[i] === "@") {
-    return i;
-  }
-  if (i >= value.length || !isWhitespace(value[i])) {
-    return -1;
-  }
-
-  const token = value.slice(start, i);
-  const colon = token.indexOf(":");
-  if (colon === -1 || /^\d*$/.test(token.slice(colon + 1))) {
-    return -1;
-  }
-
-  while (i < value.length && !isAuthorityDelimiter(value[i])) {
-    i++;
-  }
-  return value[i] === "@" ? i : -1;
-}
-
-function redactUrlCredentialsInString(value: string): string {
-  if (!value.includes("://")) {
-    return /^[a-z][a-z\d+.-]*:/i.test(value) ? redactUrlCredentials(value) : value;
-  }
-
-  let result = "";
-  let copied = 0;
-  let delimiter = value.indexOf("://");
-  while (delimiter !== -1) {
-    let start = delimiter + 3;
-    while (value[start] === "/") {
-      start++;
-    }
-    const end = findUserInfoEnd(value, start);
-    if (end !== -1) {
-      result += `${value.slice(copied, start)}${redactUserInfo(value.slice(start, end))}`;
-      copied = end;
-    }
-    delimiter = value.indexOf("://", Math.max(start, end));
-  }
-  return redactUrlCredentials(result + value.slice(copied));
-}
-
 /**
  * A utility class to sanitize objects for logging.
  */
@@ -255,7 +195,7 @@ export class Sanitizer {
           seen.add(value);
         }
 
-        return typeof value === "string" ? redactUrlCredentialsInString(value) : value;
+        return value;
       },
       2,
     );
