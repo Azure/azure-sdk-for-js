@@ -1,5 +1,11 @@
 # Release History
 
+## 4.10.5 (Unreleased)
+
+### Bugs Fixed
+
+- Fixed client-side encryption key caching so that each wrapped data encryption key is cached separately.
+
 ## 4.10.4 (2026-12-14)
 
 ### Bugs Fixed
