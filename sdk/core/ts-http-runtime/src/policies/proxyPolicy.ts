@@ -3,7 +3,8 @@
 
 import type * as http from "http";
 import type * as https from "https";
-import { HttpsProxyAgent } from "https-proxy-agent";
+import type { HttpProxyAgent as HttpProxyAgentClass } from "http-proxy-agent";
+import type { HttpsProxyAgent as HttpsProxyAgentClass } from "https-proxy-agent";
 import type {
   PipelineRequest,
   PipelineResponse,
@@ -161,17 +162,26 @@ function getUrlFromProxySettings(settings: ProxySettings): URL {
   return parsedProxyUrl;
 }
 
-async function setProxyAgentOnRequest(
+interface ProxyAgentConstructors {
+  HttpProxyAgent: typeof HttpProxyAgentClass;
+  HttpsProxyAgent: typeof HttpsProxyAgentClass;
+}
+
+let proxyAgentConstructorsPromise: Promise<ProxyAgentConstructors> | undefined;
+
+function loadProxyAgentConstructors(): Promise<ProxyAgentConstructors> {
+  return (proxyAgentConstructorsPromise ??= Promise.all([
+    import("http-proxy-agent"),
+    import("https-proxy-agent"),
+  ]).then(([{ HttpProxyAgent }, { HttpsProxyAgent }]) => ({ HttpProxyAgent, HttpsProxyAgent })));
+}
+
+function setProxyAgentOnRequest(
   request: PipelineRequest,
   cachedAgents: CachedAgents,
   proxyUrl: URL,
-): Promise<void> {
-  // Custom Agent should take precedence so if one is present
-  // we should skip to avoid overwriting it.
-  if (request.agent) {
-    return;
-  }
-
+  { HttpProxyAgent, HttpsProxyAgent }: ProxyAgentConstructors,
+): void {
   const url = new URL(request.url);
 
   const isInsecure = url.protocol !== "https:";
@@ -184,7 +194,6 @@ async function setProxyAgentOnRequest(
 
   if (isInsecure) {
     if (!cachedAgents.httpProxyAgent) {
-      const { HttpProxyAgent } = await import("http-proxy-agent");
       cachedAgents.httpProxyAgent = new HttpProxyAgent(proxyUrl);
     }
     request.agent = cachedAgents.httpProxyAgent;
@@ -228,8 +237,10 @@ export function proxyPolicy(
   return {
     name: proxyPolicyName,
     async sendRequest(request: PipelineRequest, next: SendRequest): Promise<PipelineResponse> {
-      if (
-        !request.proxySettings &&
+      let proxyUrl: URL | undefined;
+      if (request.proxySettings) {
+        proxyUrl = getUrlFromProxySettings(request.proxySettings);
+      } else if (
         defaultProxy &&
         !isBypassed(
           request.url,
@@ -237,13 +248,13 @@ export function proxyPolicy(
           options?.customNoProxyList ? undefined : globalBypassedMap,
         )
       ) {
-        await setProxyAgentOnRequest(request, cachedAgents, defaultProxy);
-      } else if (request.proxySettings) {
-        await setProxyAgentOnRequest(
-          request,
-          cachedAgents,
-          getUrlFromProxySettings(request.proxySettings),
-        );
+        proxyUrl = defaultProxy;
+      }
+
+      // A custom agent takes precedence over the proxy policy.
+      if (proxyUrl && !request.agent) {
+        const constructors = await loadProxyAgentConstructors();
+        setProxyAgentOnRequest(request, cachedAgents, proxyUrl, constructors);
       }
       return next(request);
     },
