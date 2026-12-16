@@ -14,7 +14,7 @@ import type { Readable } from "node:stream";
 import type { UserDelegationKey } from "@azure/storage-common";
 import { BufferScheduler } from "@azure/storage-common";
 import { DataLakeLeaseClient } from "./DataLakeLeaseClient.js";
-import type { PathOperations } from "./generated/index.js";
+import type { PathOperations, PathSetExpiryOptionalParams } from "./generated/index.js";
 import type {
   AccessControlChanges,
   DataLakeClientConfig,
@@ -2110,12 +2110,33 @@ export class DataLakeFileClient extends DataLakePathClient {
           expiresOn = options.expiresOn!.toUTCString();
         }
 
-        const adaptedOptions = { ...options, expiresOn };
+        const { conditions, ...restOptions } = options ?? {};
+        const leaseId = conditions?.leaseId;
+        const existingRequestOptions = (restOptions as PathSetExpiryOptionalParams).requestOptions;
+        let requestOptions = existingRequestOptions;
+        if (leaseId !== undefined) {
+          const headers: Record<string, string | number | boolean> = {};
+          if (existingRequestOptions?.headers) {
+            for (const [key, value] of Object.entries(existingRequestOptions.headers)) {
+              if (key.toLowerCase() !== "x-ms-lease-id") {
+                headers[key] = value;
+              }
+            }
+          }
+          headers["x-ms-lease-id"] = leaseId;
+          requestOptions = {
+            ...existingRequestOptions,
+            headers,
+          };
+        }
+        const adaptedOptions: PathSetExpiryOptionalParams = {
+          ...restOptions,
+          expiresOn,
+          tracingOptions: updatedOptions.tracingOptions,
+          ...(requestOptions !== undefined ? { requestOptions } : {}),
+        };
         return adjustResponse(
-          await this.pathContextInternalToBlobEndpoint.setExpiry(mode, {
-            ...adaptedOptions,
-            tracingOptions: updatedOptions.tracingOptions,
-          }),
+          await this.pathContextInternalToBlobEndpoint.setExpiry(mode, adaptedOptions),
         );
       },
     );

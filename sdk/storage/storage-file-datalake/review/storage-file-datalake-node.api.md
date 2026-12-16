@@ -820,6 +820,7 @@ export interface FileSetExpiryHeaders {
 // @public
 export interface FileSetExpiryOptions extends CommonOptions {
     abortSignal?: AbortSignalLike;
+    conditions?: LeaseAccessConditions;
     expiresOn?: Date;
     timeToExpireInMs?: number;
 }

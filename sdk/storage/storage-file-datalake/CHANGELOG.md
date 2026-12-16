@@ -4,6 +4,7 @@
 
 ### Features Added
 
+- Added optional `conditions` (`LeaseAccessConditions`) to `FileSetExpiryOptions` so `DataLakeFileClient.setExpiry()` can set expiry on a leased file.
 - When `sessionOptions.mode` is `"enabled"`, file reads that validate content with CRC64 are now signed with a session token too, as in `@azure/storage-blob`. Before, they always used a bearer token.
 
 ### Breaking Changes

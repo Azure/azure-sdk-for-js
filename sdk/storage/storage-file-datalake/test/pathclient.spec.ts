@@ -2,11 +2,20 @@
 // Licensed under the MIT License.
 
 import { isNodeLike } from "@azure/core-util";
+import { createHttpHeaders } from "@azure/core-rest-pipeline";
+import { toHttpHeadersLike } from "@azure/storage-common/compatibility";
 import type { Recorder } from "@azure-tools/test-recorder";
 import { isPlaybackMode, delay } from "@azure-tools/test-recorder";
 
-import type { DataLakeDirectoryClient, DataLakeFileSystemClient } from "../src/index.js";
-import { DataLakeFileClient } from "../src/index.js";
+import type {
+  DataLakeDirectoryClient,
+  DataLakeFileSystemClient,
+  FileSetExpiryOptions,
+  HttpOperationResponse,
+  IHttpClient,
+  WebResource,
+} from "../src/index.js";
+import { AnonymousCredential, DataLakeFileClient, newPipeline } from "../src/index.js";
 import { toPermissionsString } from "../src/transforms.js";
 import {
   bodyToString,
@@ -1549,6 +1558,69 @@ describe("DataLakePathClient", () => {
     const getRes2 = await fileClient.getProperties();
     assert.equal(getRes2.expiresOn, undefined);
   });
+
+  it("set expiry - with leaseId", async () => {
+    const guid = "ca761232ed4211cebacd00aa0057b223";
+    const leaseClient = fileClient.getDataLakeLeaseClient(guid);
+    await leaseClient.acquireLease(30);
+
+    try {
+      const delta = 1000 * 3600;
+      await fileClient.setExpiry("RelativeToCreation", {
+        timeToExpireInMs: delta,
+        conditions: { leaseId: leaseClient.leaseId },
+      });
+
+      const getRes = await fileClient.getProperties();
+      assert.equal(getRes.expiresOn?.getTime(), getRes.createdOn!.getTime() + delta);
+    } finally {
+      await leaseClient.releaseLease();
+    }
+  });
+
+  it("set expiry - leased file without leaseId fails", async () => {
+    const guid = "ca761232ed4211cebacd00aa0057b223";
+    const leaseClient = fileClient.getDataLakeLeaseClient(guid);
+    await leaseClient.acquireLease(30);
+
+    try {
+      let errThrown = false;
+      try {
+        await fileClient.setExpiry("RelativeToCreation", { timeToExpireInMs: 1000 * 3600 });
+      } catch (err: any) {
+        errThrown = true;
+        assert.equal(err.statusCode, 412);
+        assert.equal(err.details?.errorCode, "LeaseIdMissing");
+      }
+      assert.isTrue(errThrown, "Expected setExpiry to fail with LeaseIdMissing");
+    } finally {
+      await leaseClient.releaseLease();
+    }
+  });
+
+  it("set expiry - leased file with mismatched leaseId fails", async () => {
+    const guid = "ca761232ed4211cebacd00aa0057b223";
+    const mismatchGuid = "3c7e72ebb4304526bc53d8ecef03798f";
+    const leaseClient = fileClient.getDataLakeLeaseClient(guid);
+    await leaseClient.acquireLease(30);
+
+    try {
+      let errThrown = false;
+      try {
+        await fileClient.setExpiry("RelativeToCreation", {
+          timeToExpireInMs: 1000 * 3600,
+          conditions: { leaseId: mismatchGuid },
+        });
+      } catch (err: any) {
+        errThrown = true;
+        assert.equal(err.statusCode, 412);
+        assert.equal(err.details?.errorCode, "LeaseIdMismatchWithBlobOperation");
+      }
+      assert.isTrue(errThrown, "Expected setExpiry to fail with LeaseIdMismatchWithBlobOperation");
+    } finally {
+      await leaseClient.releaseLease();
+    }
+  });
 });
 
 describe("DataLakePathClient with CPK", () => {
@@ -1997,5 +2069,102 @@ describe("DataLakePathClient - Encryption Scope", () => {
     await dirClient.create();
     const result = await dirClient.getProperties();
     assert.equal(result.encryptionScope, encryptionScopeName);
+  });
+});
+
+describe("DataLakeFileClient.setExpiry lease header", () => {
+  function createCapturingClient(): {
+    client: DataLakeFileClient;
+    requests: WebResource[];
+  } {
+    const requests: WebResource[] = [];
+    const httpClient: IHttpClient = {
+      sendRequest: async (request: WebResource): Promise<HttpOperationResponse> => {
+        requests.push(request);
+        return {
+          request,
+          status: 200,
+          headers: toHttpHeadersLike(createHttpHeaders()),
+        };
+      },
+    };
+    const client = new DataLakeFileClient(
+      "https://account.dfs.core.windows.net/filesystem/file",
+      newPipeline(new AnonymousCredential(), { httpClient, retryOptions: { maxTries: 1 } }),
+    );
+    return { client, requests };
+  }
+
+  it("sends x-ms-lease-id header when conditions.leaseId is provided without mutating options", async () => {
+    const { client, requests } = createCapturingClient();
+    const leaseId = "ca761232ed4211cebacd00aa0057b223";
+    const options: FileSetExpiryOptions = { conditions: { leaseId } };
+    const snapshot = structuredClone(options);
+
+    await client.setExpiry("NeverExpire", options);
+
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].headers.get("x-ms-lease-id"), leaseId);
+    assert.equal(requests[0].headers.get("x-ms-expiry-option"), "NeverExpire");
+    assert.deepStrictEqual(options, snapshot);
+  });
+
+  it("omits x-ms-lease-id header when conditions or leaseId is undefined", async () => {
+    const { client, requests } = createCapturingClient();
+
+    await client.setExpiry("NeverExpire");
+    await client.setExpiry("NeverExpire", null as unknown as FileSetExpiryOptions);
+    await client.setExpiry("NeverExpire", {});
+    await client.setExpiry("NeverExpire", { conditions: {} });
+    await client.setExpiry("NeverExpire", { conditions: { leaseId: undefined } });
+
+    assert.equal(requests.length, 5);
+    for (const req of requests) {
+      assert.isUndefined(req.headers.get("x-ms-lease-id"));
+    }
+  });
+
+  it("sends empty x-ms-lease-id header when conditions.leaseId is empty string", async () => {
+    const { client, requests } = createCapturingClient();
+
+    await client.setExpiry("NeverExpire", { conditions: { leaseId: "" } });
+
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].headers.get("x-ms-lease-id"), "");
+  });
+
+  it("preserves caller requestOptions headers and overrides duplicate-cased x-ms-lease-id", async () => {
+    const { client, requests } = createCapturingClient();
+    const leaseId = "ca761232ed4211cebacd00aa0057b223";
+
+    await client.setExpiry("RelativeToNow", {
+      timeToExpireInMs: 5000,
+      conditions: { leaseId },
+      requestOptions: {
+        headers: {
+          "x-custom-header": "keep-me",
+          "X-Ms-Expiry-Time": "1000",
+          "x-ms-expiry-time": "5000",
+          "x-ms-lease-id": "lower-stale",
+          "X-Ms-Lease-Id": "mixed-stale",
+        },
+      },
+    } as FileSetExpiryOptions);
+
+    await client.setExpiry("NeverExpire", {
+      conditions: { leaseId: "" },
+      requestOptions: {
+        headers: {
+          "X-Ms-Lease-Id": "mixed-stale",
+          "x-ms-lease-id": "lower-stale",
+        },
+      },
+    } as FileSetExpiryOptions);
+
+    assert.equal(requests.length, 2);
+    assert.equal(requests[0].headers.get("x-ms-lease-id"), leaseId);
+    assert.equal(requests[0].headers.get("x-custom-header"), "keep-me");
+    assert.equal(requests[0].headers.get("x-ms-expiry-time"), "1000");
+    assert.equal(requests[1].headers.get("x-ms-lease-id"), "");
   });
 });
