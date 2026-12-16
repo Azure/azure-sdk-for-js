@@ -57,6 +57,8 @@ import {
   _SessionDirectoryListResponse,
   _sessionDirectoryListResponseDeserializer,
   SessionDirectoryEntry,
+  ConnectionAuthorization,
+  connectionAuthorizationDeserializer,
   GenerateAgentRequest,
   generateAgentRequestSerializer,
   AgentsDownloadSessionFileResponse,
@@ -71,12 +73,16 @@ import {
 import { getLongRunningPoller } from "../../static-helpers/pollingHelpers.js";
 import { expandUrlTemplate } from "../../static-helpers/urlTemplate.js";
 import {
+  AgentsRevokeAuthorizationOptionalParams,
+  AgentsGrantAuthorizationOptionalParams,
+  AgentsGetAuthorizationOptionalParams,
   AgentsDeleteSessionFileOptionalParams,
   AgentsListSessionFilesOptionalParams,
   AgentsDownloadSessionFileOptionalParams,
   AgentsUploadSessionFileOptionalParams,
   GetMicrosoft365PublishDefaultsOptionalParams,
   GetMicrosoft365PackageOptionalParams,
+  UnpublishFromMicrosoft365OptionalParams,
   PublishToMicrosoft365OptionalParams,
   AgentsPromoteOptimizationCandidateOptionalParams,
   AgentsGetOptimizationCandidateOptionalParams,
@@ -121,6 +127,206 @@ import {
   getBinaryStreamResponse,
 } from "@azure-rest/core-client";
 import { PollerLike, OperationState } from "@azure/core-lro";
+
+export function _revokeAuthorizationSend(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsRevokeAuthorizationOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/agents/{agent_name}/endpoint/authorizations/{connection}:revoke{?api%2Dversion}",
+    {
+      agent_name: agentName,
+      connection: connection,
+      "api%2Dversion": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context
+    .path(path)
+    .post({
+      ...operationOptionsToRequestParameters(options),
+      headers: { "foundry-features": foundryFeatures, ...options.requestOptions?.headers },
+    });
+}
+
+export async function _revokeAuthorizationDeserialize(
+  result: PathUncheckedResponse,
+): Promise<void> {
+  const expectedStatuses = ["204"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return;
+}
+
+/**
+ * Revokes the calling user's authorization of a connection for the agent, so Foundry stops using the credential.
+ * Succeeds when no authorization exists. The connection and the agent remain.
+ */
+export async function revokeAuthorization(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsRevokeAuthorizationOptionalParams = { requestOptions: {} },
+): Promise<void> {
+  const result = await _revokeAuthorizationSend(
+    context,
+    foundryFeatures,
+    agentName,
+    connection,
+    options,
+  );
+  return _revokeAuthorizationDeserialize(result);
+}
+
+export function _grantAuthorizationSend(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsGrantAuthorizationOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/agents/{agent_name}/endpoint/authorizations/{connection}:grant{?api%2Dversion}",
+    {
+      agent_name: agentName,
+      connection: connection,
+      "api%2Dversion": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context
+    .path(path)
+    .post({
+      ...operationOptionsToRequestParameters(options),
+      headers: {
+        "foundry-features": foundryFeatures,
+        accept: "application/json",
+        ...options.requestOptions?.headers,
+      },
+    });
+}
+
+export async function _grantAuthorizationDeserialize(
+  result: PathUncheckedResponse,
+): Promise<ConnectionAuthorization> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return connectionAuthorizationDeserializer(result.body);
+}
+
+/**
+ * Starts authorization of a connection for the agent. Returns a sign-in `url` when the user must authorize. Each
+ * call can return a new link; use the latest. Returns `400` (`connection_not_oauth2`) and `404`
+ * (`connection_not_found`) under the same conditions as get.
+ */
+export async function grantAuthorization(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsGrantAuthorizationOptionalParams = { requestOptions: {} },
+): Promise<ConnectionAuthorization> {
+  const result = await _grantAuthorizationSend(
+    context,
+    foundryFeatures,
+    agentName,
+    connection,
+    options,
+  );
+  return _grantAuthorizationDeserialize(result);
+}
+
+export function _getAuthorizationSend(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsGetAuthorizationOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/agents/{agent_name}/endpoint/authorizations/{connection}{?api%2Dversion}",
+    {
+      agent_name: agentName,
+      connection: connection,
+      "api%2Dversion": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context
+    .path(path)
+    .get({
+      ...operationOptionsToRequestParameters(options),
+      headers: {
+        "foundry-features": foundryFeatures,
+        accept: "application/json",
+        ...options.requestOptions?.headers,
+      },
+    });
+}
+
+export async function _getAuthorizationDeserialize(
+  result: PathUncheckedResponse,
+): Promise<ConnectionAuthorization> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return connectionAuthorizationDeserializer(result.body);
+}
+
+/**
+ * Returns the calling user's authorization of a connection for the agent. Read-only; never creates a link or a
+ * grant. While `status` is `authorization_required`, the response carries `Retry-After`; poll no faster than that.
+ * Returns `400` (`connection_not_oauth2`) when the connection's auth type isn't OAuth2, and `404`
+ * (`connection_not_found`) when the connection doesn't exist or no version the agent endpoint routes to uses it.
+ */
+export async function getAuthorization(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsGetAuthorizationOptionalParams = { requestOptions: {} },
+): Promise<ConnectionAuthorization> {
+  const result = await _getAuthorizationSend(
+    context,
+    foundryFeatures,
+    agentName,
+    connection,
+    options,
+  );
+  return _getAuthorizationDeserialize(result);
+}
 
 export function _deleteSessionFileSend(
   context: Client,
@@ -495,6 +701,60 @@ export async function getMicrosoft365Package(
   const streamableMethod = _getMicrosoft365PackageSend(context, agentName, publishScope, options);
   const result = await getBinaryStreamResponse(streamableMethod);
   return _getMicrosoft365PackageDeserialize(result);
+}
+
+export function _unpublishFromMicrosoft365Send(
+  context: Client,
+  agentName: string,
+  options: UnpublishFromMicrosoft365OptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/agents/{agent_name}/microsoft365/unpublish{?api%2Dversion}",
+    {
+      agent_name: agentName,
+      "api%2Dversion": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({ ...operationOptionsToRequestParameters(options) });
+}
+
+export async function _unpublishFromMicrosoft365Deserialize(
+  result: PathUncheckedResponse,
+): Promise<void> {
+  const expectedStatuses = ["204"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return;
+}
+
+/**
+ * Unpublishes a Foundry agent from Microsoft 365 / Microsoft Teams.
+ *
+ * Tenant-scoped agent unpublishing is not supported. Requests to unpublish a Tenant publication fail with
+ * `400 Bad Request` and root error code `TenantScopedAgentUnpublishingNotSupported`.
+ * The caller must be authorized to unpublish the agent in its Foundry project.
+ * Authorization to the Foundry agent and authorization to remove the Microsoft 365 title are separate checks.
+ * In legacy delegated-user cleanup flows, if the published title is owned by a delegated publisher, the caller must
+ * also be authorized to remove that title. This is a conditional legacy ownership requirement, not a universal
+ * requirement for all unpublish operations.
+ */
+export async function unpublishFromMicrosoft365(
+  context: Client,
+  agentName: string,
+  options: UnpublishFromMicrosoft365OptionalParams = { requestOptions: {} },
+): Promise<void> {
+  const result = await _unpublishFromMicrosoft365Send(context, agentName, options);
+  return _unpublishFromMicrosoft365Deserialize(result);
 }
 
 export function _publishToMicrosoft365Send(

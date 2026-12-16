@@ -398,10 +398,7 @@ function dateToUnixTime(d: string | Date): number | undefined {
   return Math.floor((d as Date).getTime() / 1000);
 }
 
-function unixTimeToDate(n: number): Date | undefined {
-  if (!n) {
-    return undefined;
-  }
+function unixTimeToDate(n: number): Date {
   return new Date(n * 1000);
 }
 

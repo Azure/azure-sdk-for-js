@@ -159,8 +159,8 @@ cd ${PROJECT_ROOT} && pnpm lint:fix
 
 # Adding a new third-party runtime dependency
 
-Shipped client and management libraries (those with `"sdk-type": "client"` or
-`"sdk-type": "mgmt"` in `package.json`) may not take a new third-party runtime
+Shipped client, management, and provisioning libraries (those with
+`"sdk-type": "client"`, `"sdk-type": "mgmt"`, or `"sdk-type": "provisioning"` in `package.json`) may not take a new third-party runtime
 dependency without approval. This is enforced in CI by the
 `@azure/azure-sdk/ts-package-json-approved-dependencies` ESLint rule (part of
 `pnpm lint`), which validates the `dependencies` field of every in-scope
@@ -262,6 +262,8 @@ TypeScript emitter can only help you generate SDK code, there is something you n
 ## CHANGELOG.md
 
 CHANGELOG can help customers know the change of new version quickly, so you need to update it according to the change of this new version. It is also necessary to update release date like `1.0.0-beta.1 (2022-11-11)` (rough time is fine and no need to be very accurate).
+
+When `js-sdk-release-tools` generates a changelog for a management-plane package's first stable release, it replaces previous beta entries in `CHANGELOG.md` with a new stable `1.0.0` release history section. This automatic recreation does not apply to data-plane packages, which the changelog generator skips.
 
 ## Version Number
 

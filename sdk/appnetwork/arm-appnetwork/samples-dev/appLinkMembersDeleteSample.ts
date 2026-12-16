@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to remove a member from an Azure Kubernetes Application Network resource.
  *
  * @summary remove a member from an Azure Kubernetes Application Network resource.
- * x-ms-original-file: 2026-08-01-preview/AppLinkMembers_Delete.json
+ * x-ms-original-file: 2026-11-01/AppLinkMembers_Delete.json
  */
 async function appLinkMembersDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();

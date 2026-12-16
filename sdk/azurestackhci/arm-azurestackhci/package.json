@@ -1,6 +1,6 @@
 {
   "name": "@azure/arm-azurestackhci",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "description": "A generated SDK for AzureStackHCIClient.",
   "engines": {
     "node": ">=22.0.0"
@@ -166,6 +166,48 @@
       "require": {
         "types": "./dist/commonjs/api/edgeMachineNetworkAdapters/index.d.ts",
         "default": "./dist/commonjs/api/edgeMachineNetworkAdapters/index.js"
+      }
+    },
+    "./api/edgeMachineGpuJobs": {
+      "browser": {
+        "types": "./dist/browser/api/edgeMachineGpuJobs/index.d.ts",
+        "default": "./dist/browser/api/edgeMachineGpuJobs/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/edgeMachineGpuJobs/index.d.ts",
+        "default": "./dist/esm/api/edgeMachineGpuJobs/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/edgeMachineGpuJobs/index.d.ts",
+        "default": "./dist/commonjs/api/edgeMachineGpuJobs/index.js"
+      }
+    },
+    "./api/edgeMachineGpus": {
+      "browser": {
+        "types": "./dist/browser/api/edgeMachineGpus/index.d.ts",
+        "default": "./dist/browser/api/edgeMachineGpus/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/edgeMachineGpus/index.d.ts",
+        "default": "./dist/esm/api/edgeMachineGpus/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/edgeMachineGpus/index.d.ts",
+        "default": "./dist/commonjs/api/edgeMachineGpus/index.js"
+      }
+    },
+    "./api/capacitySettings": {
+      "browser": {
+        "types": "./dist/browser/api/capacitySettings/index.d.ts",
+        "default": "./dist/browser/api/capacitySettings/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/capacitySettings/index.d.ts",
+        "default": "./dist/esm/api/capacitySettings/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/capacitySettings/index.d.ts",
+        "default": "./dist/commonjs/api/capacitySettings/index.js"
       }
     },
     "./api/clusterJobs": {

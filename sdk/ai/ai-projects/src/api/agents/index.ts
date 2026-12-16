@@ -44,6 +44,10 @@ export {
   createOptimizationJob,
   createFromPrompt,
   downloadOptimizationJobFile,
+  revokeAuthorization,
+  grantAuthorization,
+  getAuthorization,
+  unpublishFromMicrosoft365,
 } from "./operations.js";
 export type {
   AgentsDeleteSessionFileOptionalParams,
@@ -94,4 +98,8 @@ export type {
   AgentsCreateOptimizationJobOptionalParams,
   AgentsCreateFromPromptOptionalParams,
   AgentsDownloadOptimizationJobFileOptionalParams,
+  AgentsRevokeAuthorizationOptionalParams,
+  AgentsGrantAuthorizationOptionalParams,
+  AgentsGetAuthorizationOptionalParams,
+  UnpublishFromMicrosoft365OptionalParams,
 } from "./options.js";

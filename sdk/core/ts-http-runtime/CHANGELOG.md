@@ -8,6 +8,8 @@
 
 ### Bugs Fixed
 
+- Preserve leading U+FEFF characters when decoding UTF-8 bytes in browser and React Native environments, matching Node.js behavior. [#40915](https://github.com/Azure/azure-sdk-for-js/issues/40915)
+
 ### Other Changes
 
 - Load the proxy agent modules only when needed so the CommonJS build can use the ESM-only `http-proxy-agent` v9 release. [#40888](https://github.com/Azure/azure-sdk-for-js/issues/40888)

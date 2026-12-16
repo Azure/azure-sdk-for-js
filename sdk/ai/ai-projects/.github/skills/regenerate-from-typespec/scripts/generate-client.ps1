@@ -2,10 +2,11 @@
 #
 # Usage (from sdk/ai/ai-projects/, after update-tsp-commit.ps1 created tsp-location.yaml):
 #   ./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1
+#   ./.github/skills/regenerate-from-typespec/scripts/generate-client.ps1 -SpecInput <dir>   # Copilot cloud agent
 #
 # Behavior:
-#   Equivalent to `npm run generate:client` (`tsp-client update -d && npm run customize`),
-#   split into `tsp-client sync` and `tsp-client generate` so that the temporary copy of
+#   Equivalent to `npm run generate:client` (`tsp-client update -d` followed by the strict customization
+#   steps), split into `tsp-client sync` and `tsp-client generate` so that the temporary copy of
 #   eng/emitter-package-lock.json can be normalized in between. The committed lockfile may pin
 #   tarballs to Azure Artifacts upstream feeds (for example
 #   https://ms-feed-25.pkgs.visualstudio.com/.../_packaging/npm-public/npm/registry/), which are
@@ -13,17 +14,25 @@
 #   https://registry.npmjs.org/ in TempTypeSpecFiles/package-lock.json only. Integrity hashes are
 #   unchanged, so npm still verifies every tarball. The repository lockfile is never modified.
 #
-#   Customization is a three-way merge of the emitted output with the committed customizations. When
-#   the strict merge rejects a change, that is recoverable rather than a reason to stop: unless
+#   Customization is a three-way merge of the emitted output with the committed customizations. It runs
+#   only locally: the package deliberately defines no `customize` script, so the SDK generation and
+#   validation pipelines, which run `npm run --if-present customize`, skip it. When the strict merge
+#   rejects a change, that is recoverable rather than a reason to stop: unless
 #   -Strict is passed, the script reruns customization in recovery mode, which keeps the customized
 #   code for every change it cannot merge and writes temp/customization-worklist.md. The apply-post-
 #   emitter-edits skill dispositions each worklist entry. Recovery never runs over uncommitted src/
 #   changes, because it rewrites src/ from the committed baseline. If recovery itself fails, src/ is
 #   restored to the committed state so the unresolved output of the generic merge is not left behind.
+#
+#   -SpecInput takes the directory that stage-spec-input.ps1 writes. The Copilot cloud agent must not
+#   clone other repositories, so there `tsp-client sync` copies the staged TypeSpec sources
+#   (--local-spec-repo) instead of cloning Azure/azure-rest-api-specs. The script first checks that
+#   the staged commit and directory match tsp-location.yaml.
 
 [CmdletBinding()]
 param(
   [string]$PublicRegistry = 'https://registry.npmjs.org/',
+  [string]$SpecInput,
   [switch]$Strict
 )
 
@@ -49,7 +58,34 @@ function Invoke-Checked {
   }
 }
 
-Invoke-Checked 'tsp-client sync' { npm --prefix $tspClientPrefix exec -- tsp-client sync -d }
+$localSpecProject = $null
+if ($SpecInput) {
+  $stagingError = Join-Path $SpecInput 'error.txt'
+  if (Test-Path $stagingError) {
+    throw "Staging the TypeSpec input failed before this session: $((Get-Content $stagingError -Raw).Trim())"
+  }
+  $stagedInputPath = Join-Path $SpecInput 'input.json'
+  if (-not (Test-Path $stagedInputPath)) {
+    throw "No staged TypeSpec input at $stagedInputPath. The repository's Copilot setup steps stage it with stage-spec-input.ps1; do not clone the spec repository instead."
+  }
+  $staged = Get-Content $stagedInputPath -Raw | ConvertFrom-Json
+  $tspLocation = Get-Content 'tsp-location.yaml' -Raw
+  $pinnedCommit = [regex]::Match($tspLocation, '(?m)^commit:\s*(\S+)').Groups[1].Value
+  $specDirectory = [regex]::Match($tspLocation, '(?m)^directory:\s*(\S+)').Groups[1].Value
+  if ($staged.commit -cne $pinnedCommit -or $staged.directory -cne $specDirectory) {
+    throw "The staged TypeSpec input is $($staged.directory) at $($staged.commit), but tsp-location.yaml pins $specDirectory at $pinnedCommit."
+  }
+  $localSpecProject = Join-Path (Join-Path $SpecInput 'spec') $specDirectory
+  if (-not (Test-Path (Join-Path $localSpecProject 'tspconfig.yaml'))) {
+    throw "The staged TypeSpec input has no tspconfig.yaml in $localSpecProject."
+  }
+}
+
+if ($localSpecProject) {
+  Invoke-Checked 'tsp-client sync' { npm --prefix $tspClientPrefix exec -- tsp-client sync -d --local-spec-repo $localSpecProject }
+} else {
+  Invoke-Checked 'tsp-client sync' { npm --prefix $tspClientPrefix exec -- tsp-client sync -d }
+}
 
 $lockPath = Join-Path 'TempTypeSpecFiles' 'package-lock.json'
 if (Test-Path $lockPath) {
@@ -80,24 +116,38 @@ Invoke-Checked 'tsp-client generate' { npm --prefix $tspClientPrefix exec -- tsp
 # A worklist left by an earlier run describes a different emission.
 Remove-Item -Path 'temp/customization-worklist.md' -Force -ErrorAction SilentlyContinue
 
+# The strict customization steps, in the same order as `npm run generate:client`. `--no` keeps npx from
+# installing the unrelated public `dev-tool` package when the workspace tool is not installed.
+$strictCustomization = [ordered]@{
+  'dev-tool customization apply' = { npx --no dev-tool customization apply -s ./generated -t ./src }
+  'customize.mjs'                = { node scripts/customize.mjs }
+  'npm run format'               = { npm run format }
+  'customize.mjs --check'        = { node scripts/customize.mjs --check }
+}
+$customizeFailure = $null
 $previousRecover = $env:CUSTOMIZE_RECOVER
 try {
   $env:CUSTOMIZE_RECOVER = '0'
-  npm run customize
-  $customizeExitCode = $LASTEXITCODE
+  foreach ($step in $strictCustomization.GetEnumerator()) {
+    & $step.Value
+    if ($LASTEXITCODE -ne 0) {
+      $customizeFailure = "$($step.Key) failed with exit code $LASTEXITCODE"
+      break
+    }
+  }
 } finally {
   $env:CUSTOMIZE_RECOVER = $previousRecover
 }
-if ($customizeExitCode -eq 0) { return }
+if (-not $customizeFailure) { return }
 
 if ($Strict) {
-  throw "npm run customize failed with exit code $customizeExitCode"
+  throw "Strict customization stopped: $customizeFailure"
 }
 if (-not $sourceWasClean) {
-  throw "npm run customize failed with exit code $customizeExitCode, and src/ had uncommitted changes before this run. Recovery would overwrite them, so it was not attempted. Commit or restore src/ (git restore -- src; git clean -fd -- src), then rerun this script."
+  throw "Strict customization stopped ($customizeFailure), and src/ had uncommitted changes before this run. Recovery would overwrite them, so it was not attempted. Commit or restore src/ (git restore -- src; git clean -fd -- src), then rerun this script."
 }
 
-Write-Warning 'Strict customization rejected the emitted changes. Continuing in recovery mode instead of stopping.'
+Write-Warning "Strict customization rejected the emitted changes ($customizeFailure). Continuing in recovery mode instead of stopping."
 node scripts/customize.mjs --recover
 if ($LASTEXITCODE -ne 0) {
   $recoverExitCode = $LASTEXITCODE
@@ -114,4 +164,4 @@ Write-Host ''
 Write-Host 'RECOVERY MODE: the customized code was kept for each change the resolver could not merge.'
 Write-Host 'This is expected and not a reason to stop. Next, read temp/customization-worklist.md and follow'
 Write-Host '"Step 0a" in the apply-post-emitter-edits skill. Verify later with "node scripts/customize.mjs --recover --check";'
-Write-Host 'never rerun customize over your edits to src/.'
+Write-Host 'never rerun customization over your edits to src/.'
