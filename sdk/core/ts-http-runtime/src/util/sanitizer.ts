@@ -163,6 +163,11 @@ export class Sanitizer {
           // Returning a string keeps JSON.stringify from walking into its children.
           return value === undefined ? value : RedactedString;
         } else if (key.toLowerCase() === "proxysettings" && isObject(value)) {
+          if (seen.has(value)) {
+            return "[Circular]";
+          }
+          // Register the original before cloning, since the clone is a new object to seen
+          seen.add(value);
           return this.sanitizeProxySettings(value);
         } else if (key === "agent" && isHttpAgentLike(value)) {
           // Agents (e.g. proxy agents) may hold proxy credentials or TLS material.

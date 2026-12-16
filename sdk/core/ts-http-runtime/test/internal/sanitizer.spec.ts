@@ -109,6 +109,16 @@ describe("Sanitizer", function () {
     });
   });
 
+  it("Handles circular proxySettings", function () {
+    const sanitizer = new Sanitizer();
+    const settings: Record<string, unknown> = { host: "localhost", port: 8080 };
+    settings.proxySettings = settings;
+    const result = sanitizer.sanitize({ proxySettings: settings });
+    assert.deepEqual(JSON.parse(result), {
+      proxySettings: { host: "localhost", port: 8080, proxySettings: "[Circular]" },
+    });
+  });
+
   it("Leaves proxy host without credentials unchanged", function () {
     const sanitizer = new Sanitizer();
     const result = sanitizer.sanitize({ proxySettings: { host: "localhost", port: 8080 } });
