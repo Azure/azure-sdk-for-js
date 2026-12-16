@@ -516,6 +516,31 @@ describe("SessionTelemetryTracker", () => {
  * to lock in the parent/child structure.
  */
 describe("Telemetry - span graph structure", () => {
+  it("sets both Azure namespace attributes on session spans", () => {
+    const instrumenter = new MockInstrumenter();
+    useInstrumenter(instrumenter);
+    onTestFinished(() => useInstrumenter(undefined as any));
+
+    const tracker = new SessionTelemetryTracker();
+    tracker.startConnectSpan();
+    tracker.traceSend({ type: KnownClientEventType.SessionUpdate });
+    tracker.traceRecv({ type: KnownServerEventType.SessionCreated, session: { id: "sess_test" } });
+    tracker.traceClose();
+
+    expect(instrumenter.startedSpans.map((span) => span.name)).toEqual([
+      "connect",
+      `send ${KnownClientEventType.SessionUpdate}`,
+      `recv ${KnownServerEventType.SessionCreated}`,
+      "close",
+    ]);
+    for (const span of instrumenter.startedSpans) {
+      expect(span.attributes).toMatchObject({
+        "az.namespace": "Microsoft.CognitiveServices",
+        "azure.resource_provider.namespace": "Microsoft.CognitiveServices",
+      });
+    }
+  });
+
   /** Names of all spans started during the callback, in start order. */
   function captureSpans(driver: () => void): { name: string; parentId: string | undefined }[] {
     const instrumenter = new MockInstrumenter();
