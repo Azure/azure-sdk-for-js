@@ -27,12 +27,15 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { ServiceFabricManagementClientOptionalParams } from "./api/serviceFabricManagementContext.js";
 
+/** Azure Service Fabric Resource Provider API Client */
 export class ServiceFabricManagementClient {
   private _client: ServiceFabricManagementContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Azure Service Fabric Resource Provider API Client */
   constructor(credential: TokenCredential, options?: ServiceFabricManagementClientOptionalParams);
+  /** Azure Service Fabric Resource Provider API Client */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,
@@ -53,14 +56,7 @@ export class ServiceFabricManagementClient {
     }
 
     options = options ?? {};
-    const prefixFromOptions = options?.userAgentOptions?.userAgentPrefix;
-    const userAgentPrefix = prefixFromOptions
-      ? `${prefixFromOptions} azsdk-js-client`
-      : `azsdk-js-client`;
-    this._client = createServiceFabricManagement(credential, subscriptionId ?? "", {
-      ...options,
-      userAgentOptions: { userAgentPrefix },
-    });
+    this._client = createServiceFabricManagement(credential, subscriptionId ?? "", options);
     this.pipeline = this._client.pipeline;
     this.clusterVersions = _getClusterVersionsOperations(this._client);
     this.services = _getServicesOperations(this._client);

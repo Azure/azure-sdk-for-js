@@ -36,7 +36,9 @@ export async function _listDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }

@@ -44,7 +44,9 @@ export async function _listDeserialize(result: PathUncheckedResponse): Promise<_
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -99,7 +101,9 @@ export async function _getDeserialize(result: PathUncheckedResponse): Promise<VM
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }

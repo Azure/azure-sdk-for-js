@@ -56,9 +56,9 @@ export function _listUpgradableVersionsSend(
     ...operationOptionsToRequestParameters(options),
     contentType: "application/json",
     headers: { accept: "application/json", ...options.requestOptions?.headers },
-    body: !options["versionsDescription"]
-      ? options["versionsDescription"]
-      : upgradableVersionsDescriptionSerializer(options["versionsDescription"]),
+    body: !options?.versionsDescription
+      ? options?.versionsDescription
+      : upgradableVersionsDescriptionSerializer(options?.versionsDescription),
   });
 }
 
@@ -68,7 +68,9 @@ export async function _listUpgradableVersionsDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -116,7 +118,9 @@ export async function _listDeserialize(result: PathUncheckedResponse): Promise<_
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -170,7 +174,9 @@ export async function _listByResourceGroupDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -222,7 +228,9 @@ export async function _$deleteDeserialize(result: PathUncheckedResponse): Promis
   const expectedStatuses = ["200", "204"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -272,7 +280,9 @@ export async function _updateDeserialize(result: PathUncheckedResponse): Promise
   const expectedStatuses = ["200", "202", "201"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -329,7 +339,9 @@ export async function _createOrUpdateDeserialize(result: PathUncheckedResponse):
   const expectedStatuses = ["200", "202", "201"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -383,7 +395,9 @@ export async function _getDeserialize(result: PathUncheckedResponse): Promise<Cl
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }

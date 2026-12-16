@@ -58,7 +58,9 @@ export async function _listDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -116,7 +118,9 @@ export async function _$deleteDeserialize(result: PathUncheckedResponse): Promis
   const expectedStatuses = ["202", "204", "200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -180,7 +184,9 @@ export async function _createOrUpdateDeserialize(
   const expectedStatuses = ["202", "200", "201"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -250,7 +256,9 @@ export async function _getDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }

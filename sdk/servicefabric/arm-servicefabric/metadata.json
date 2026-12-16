@@ -2,7 +2,7 @@
   "apiVersions": {
     "Microsoft.ServiceFabric": "2026-03-01-preview"
   },
-  "emitterVersion": "0.52.3",
+  "emitterVersion": "0.58.2",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.ServiceFabric",
     "CrossLanguageDefinitionId": {
@@ -87,7 +87,7 @@
       "@azure/arm-servicefabric!StatefulServiceUpdateProperties:interface": "Microsoft.ServiceFabric.StatefulServiceUpdateProperties",
       "@azure/arm-servicefabric!StatelessServiceUpdateProperties:interface": "Microsoft.ServiceFabric.StatelessServiceUpdateProperties",
       "@azure/arm-servicefabric!ServiceResourceList:interface": "Microsoft.ServiceFabric.ServiceResourceList",
-      "@azure/arm-servicefabric!ClusterCodeVersionsListResult:interface": "Azure.ResourceManager.ResourceListResult",
+      "@azure/arm-servicefabric!ClusterCodeVersionsListResult:interface": "Microsoft.ServiceFabric.ClusterCodeVersionsListResult",
       "@azure/arm-servicefabric!ClusterCodeVersionsResult:interface": "Microsoft.ServiceFabric.ClusterCodeVersions",
       "@azure/arm-servicefabric!KnownAddOnFeatures:enum": "Microsoft.ServiceFabric.AddOnFeatures",
       "@azure/arm-servicefabric!KnownClusterEnvironment:enum": "Microsoft.ServiceFabric.ClusterEnvironment",

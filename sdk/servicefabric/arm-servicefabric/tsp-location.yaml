@@ -1,4 +1,4 @@
 directory: specification/servicefabric/resource-manager/Microsoft.ServiceFabric/ServiceFabric
-commit: 41784cfad64229e05cb37b1532a686a0cc3a60a9
+commit: e7818e8665b9db32246199d90c0fe98aa88484d3
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 

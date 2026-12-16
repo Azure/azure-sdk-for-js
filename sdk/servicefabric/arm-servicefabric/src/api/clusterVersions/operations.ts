@@ -50,7 +50,9 @@ export async function _listByEnvironmentDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -97,7 +99,9 @@ export async function _listDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -147,7 +151,9 @@ export async function _getByEnvironmentDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -203,7 +209,9 @@ export async function _getDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorModelDeserializer(result.body);
+    if (result.body) {
+      error.details = errorModelDeserializer(result.body);
+    }
 
     throw error;
   }

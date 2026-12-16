@@ -7,11 +7,13 @@
 import type { AbortSignalLike } from '@azure/abort-controller';
 import type { CancelOnProgress } from '@azure/core-lro';
 import type { ClientOptions } from '@azure-rest/core-client';
+import { isRestError } from '@azure/core-rest-pipeline';
 import type { OperationOptions } from '@azure-rest/core-client';
 import type { OperationState } from '@azure/core-lro';
 import type { PathUncheckedResponse } from '@azure-rest/core-client';
 import type { Pipeline } from '@azure/core-rest-pipeline';
 import type { PollerLike } from '@azure/core-lro';
+import { RestError } from '@azure/core-rest-pipeline';
 import type { TokenCredential } from '@azure/core-auth';
 
 // @public
@@ -628,6 +630,8 @@ export interface ErrorModelError {
     message?: string;
 }
 
+export { isRestError }
+
 // @public
 export enum KnownAddOnFeatures {
     BackupRestoreService = "BackupRestoreService",
@@ -951,10 +955,12 @@ export interface Resource {
     readonly type?: string;
 }
 
+export { RestError }
+
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: ServiceFabricManagementClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
@@ -985,7 +991,7 @@ export interface ServiceCorrelationDescription {
 // @public
 export type ServiceCorrelationScheme = string;
 
-// @public (undocumented)
+// @public
 export class ServiceFabricManagementClient {
     constructor(credential: TokenCredential, options?: ServiceFabricManagementClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: ServiceFabricManagementClientOptionalParams);
