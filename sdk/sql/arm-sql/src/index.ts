@@ -75,6 +75,11 @@ export type {
   PrivateEndpointConnectionRequestStatus,
   ImportExistingDatabaseDefinition,
   ResourceMoveDefinition,
+  QueryStatisticsDatabase,
+  QueryTimeGrainType,
+  MetricQuery,
+  QueryMetricUnitType,
+  QueryTextDatabase,
   FirewallRule,
   ServerFirewallRuleProperties,
   ProxyResourceWithWritableName,
@@ -102,6 +107,7 @@ export type {
   ServerExternalAdministrator,
   AdministratorType,
   PrincipalType,
+  ExternalAdminStatus,
   ServerNetworkAccessFlag,
   ExternalGovernanceStatus,
   ServerCreateMode,
@@ -247,12 +253,14 @@ export type {
   RefreshExternalGovernanceStatusOperationResultMI,
   RefreshExternalGovernanceStatusOperationResultPropertiesMI,
   TopQueries,
-  QueryTimeGrainType,
   QueryStatisticsProperties,
   QueryMetricInterval,
   QueryMetricProperties,
-  QueryMetricUnitType,
   ManagedInstanceValidateAzureKeyVaultEncryptionKeyRequest,
+  DistributedAvailabilityGroupDatabaseOperation,
+  DistributedAvailabilityGroupDatabaseOperationProperties,
+  DatabaseOperationType,
+  ManagementOperationState,
   ElasticPool,
   ElasticPoolProperties,
   ElasticPoolState,
@@ -278,6 +286,12 @@ export type {
   FailoverGroupDatabasesSecondaryType,
   FailoverGroupUpdate,
   FailoverGroupUpdateProperties,
+  ReaderEndpoint,
+  ReaderEndpointProperties,
+  ReaderEndpointProvisioningState,
+  ReaderEndpointPrimaryInfo,
+  ReaderEndpointUpdate,
+  ReaderEndpointUpdateProperties,
   GeoBackupPolicy,
   GeoBackupPolicyProperties,
   GeoBackupPolicyState,
@@ -292,7 +306,6 @@ export type {
   ManagedInstancePairInfo,
   InstancePoolOperation,
   InstancePoolOperationProperties,
-  ManagementOperationState,
   ErrorType,
   InstancePool,
   InstancePoolProperties,
@@ -354,6 +367,11 @@ export type {
   ManagedBackupShortTermRetentionPolicy,
   ManagedBackupShortTermRetentionPolicyProperties,
   ManagedShortTermRetentionPolicyName,
+  RestorableDroppedManagedDatabaseFromDroppedManagedInstance,
+  RestorableDroppedManagedDatabaseProperties,
+  RestorableDroppedManagedDatabase,
+  RestorableDroppedManagedInstanceByLocation,
+  RestorableDroppedManagedInstanceProperties,
   ManagedDatabaseSecurityAlertPolicy,
   SecurityAlertPolicyProperties,
   SecurityAlertPolicyState,
@@ -385,6 +403,10 @@ export type {
   UpsertManagedServerOperationStepWithEstimatesAndDuration,
   UpsertManagedServerOperationStepWithEstimatesAndDurationStatus,
   ManagedInstancePrivateEndpointConnection,
+  ManagedInstanceServerProtectionSettings,
+  ServerProtectionSettingsProperties,
+  BlockDropWhenImmutablePitrBackupInRetention,
+  ServerProtectionSettingsName,
   ManagedInstanceVulnerabilityAssessment,
   ManagedInstanceVulnerabilityAssessmentProperties,
   ManagedServerDnsAlias,
@@ -413,8 +435,6 @@ export type {
   RecoverableManagedDatabaseProperties,
   RestorableDroppedDatabase,
   RestorableDroppedDatabaseProperties,
-  RestorableDroppedManagedDatabase,
-  RestorableDroppedManagedDatabaseProperties,
   ServerAzureADAdministrator,
   AdministratorProperties,
   ServerAzureADOnlyAuthentication,
@@ -434,6 +454,7 @@ export type {
   ServerDnsAliasAcquisition,
   ServerKey,
   ServerKeyProperties,
+  ServerProtectionSettings,
   ServerSecurityAlertPolicy,
   ServerTrustCertificate,
   ServerTrustCertificateProperties,
@@ -501,6 +522,13 @@ export type {
   SynapseLinkWorkspace,
   SynapseLinkWorkspaceProperties,
   SynapseLinkWorkspaceInfoProperties,
+  TopQueriesDatabase,
+  AggregationFunctionType,
+  ExecutionType,
+  MetricType,
+  QueryMetrics,
+  QueryMetricIntervalDetails,
+  QueryMetric,
   ServerOperation,
   ServerOperationProperties,
   ServerUsage,
@@ -626,8 +654,6 @@ export type {
   ReplicaType,
   SqlVulnerabilityAssessmentName,
   VulnerabilityAssessmentPolicyBaselineName,
-  AggregationFunctionType,
-  MetricType,
   DatabaseState,
   SyncGroupsType,
   CapabilityGroup,
@@ -655,6 +681,8 @@ export {
   KnownAvailabilityZoneType,
   KnownDatabaseIdentityType,
   KnownStorageKeyType,
+  KnownQueryTimeGrainType,
+  KnownQueryMetricUnitType,
   KnownReplicationState,
   KnownReplicationLinkType,
   KnownPrivateLinkServiceConnectionStateStatus,
@@ -665,6 +693,7 @@ export {
   KnownServerWorkspaceFeature,
   KnownAdministratorType,
   KnownPrincipalType,
+  KnownExternalAdminStatus,
   KnownServerNetworkAccessFlag,
   KnownExternalGovernanceStatus,
   KnownServerCreateMode,
@@ -703,8 +732,8 @@ export {
   KnownPricingModel,
   KnownAuthMetadataLookupModes,
   KnownManagedInstanceDatabaseFormat,
-  KnownQueryTimeGrainType,
-  KnownQueryMetricUnitType,
+  KnownDatabaseOperationType,
+  KnownManagementOperationState,
   KnownElasticPoolState,
   KnownElasticPoolLicenseType,
   KnownServerKeyType,
@@ -713,10 +742,10 @@ export {
   KnownReadOnlyEndpointFailoverPolicy,
   KnownFailoverGroupReplicationRole,
   KnownFailoverGroupDatabasesSecondaryType,
+  KnownReaderEndpointProvisioningState,
   KnownGeoBackupPolicyName,
   KnownSecondaryInstanceType,
   KnownInstanceFailoverGroupReplicationRole,
-  KnownManagementOperationState,
   KnownErrorType,
   KnownInstancePoolLicenseType,
   KnownJobExecutionLifecycle,
@@ -739,6 +768,8 @@ export {
   KnownDtcName,
   KnownManagedInstanceLongTermRetentionPolicyName,
   KnownUpsertManagedServerOperationStepWithEstimatesAndDurationStatus,
+  KnownBlockDropWhenImmutablePitrBackupInRetention,
+  KnownServerProtectionSettingsName,
   KnownServerConfigurationOptionName,
   KnownServerConnectionType,
   KnownConnectionPolicyName,
@@ -756,6 +787,9 @@ export {
   KnownDNSRefreshOperationStatus,
   KnownVirtualNetworkRuleState,
   KnownPhase,
+  KnownAggregationFunctionType,
+  KnownExecutionType,
+  KnownMetricType,
   KnownAdvancedThreatProtectionName,
   KnownOperationMode,
   KnownDataMaskingRuleState,
@@ -775,8 +809,6 @@ export {
   KnownStorageCapabilityStorageAccountType,
   KnownReplicaType,
   KnownSqlVulnerabilityAssessmentName,
-  KnownAggregationFunctionType,
-  KnownMetricType,
   KnownDatabaseState,
   KnownSyncGroupsType,
   KnownCapabilityGroup,
@@ -930,6 +962,10 @@ export type {
   DistributedAvailabilityGroupsCreateOrUpdateOptionalParams,
   DistributedAvailabilityGroupsGetOptionalParams,
 } from "./api/distributedAvailabilityGroups/index.js";
+export type {
+  DistributedAvailabilityGroupsDatabaseOperationsListByDistributedAvailabilityGroupOptionalParams,
+  DistributedAvailabilityGroupsDatabaseOperationsGetOptionalParams,
+} from "./api/distributedAvailabilityGroupsDatabaseOperations/index.js";
 export type {
   ElasticPoolOperationsCancelOptionalParams,
   ElasticPoolOperationsListByElasticPoolOptionalParams,
@@ -1111,6 +1147,10 @@ export type {
   LongTermRetentionManagedInstanceBackupsDeleteOptionalParams,
   LongTermRetentionManagedInstanceBackupsGetOptionalParams,
   LongTermRetentionManagedInstanceBackupsListByResourceGroupDatabaseOptionalParams,
+  LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams,
   LongTermRetentionManagedInstanceBackupsDeleteByResourceGroupOptionalParams,
   LongTermRetentionManagedInstanceBackupsGetByResourceGroupOptionalParams,
 } from "./api/longTermRetentionManagedInstanceBackups/index.js";
@@ -1140,6 +1180,10 @@ export type {
   ManagedDatabaseColumnsListByTableOptionalParams,
   ManagedDatabaseColumnsGetOptionalParams,
 } from "./api/managedDatabaseColumns/index.js";
+export type {
+  ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesListByRestorableDroppedManagedDatabaseOptionalParams,
+  ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesGetOptionalParams,
+} from "./api/managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies/index.js";
 export type {
   ManagedDatabaseMoveOperationsListByLocationOptionalParams,
   ManagedDatabaseMoveOperationsGetOptionalParams,
@@ -1245,6 +1289,12 @@ export type {
   ManagedInstanceKeysGetOptionalParams,
 } from "./api/managedInstanceKeys/index.js";
 export type {
+  ManagedInstanceLongTermRetentionBackupsSetLegalHoldImmutabilityOptionalParams,
+  ManagedInstanceLongTermRetentionBackupsRemoveTimeBasedImmutabilityOptionalParams,
+  ManagedInstanceLongTermRetentionBackupsRemoveLegalHoldImmutabilityOptionalParams,
+  ManagedInstanceLongTermRetentionBackupsLockTimeBasedImmutabilityOptionalParams,
+} from "./api/managedInstanceLongTermRetentionBackups/index.js";
+export type {
   ManagedInstanceLongTermRetentionPoliciesListByDatabaseOptionalParams,
   ManagedInstanceLongTermRetentionPoliciesDeleteOptionalParams,
   ManagedInstanceLongTermRetentionPoliciesCreateOrUpdateOptionalParams,
@@ -1282,6 +1332,11 @@ export type {
   ManagedInstancesCreateOrUpdateOptionalParams,
   ManagedInstancesGetOptionalParams,
 } from "./api/managedInstances/index.js";
+export type {
+  ManagedInstanceServerProtectionSettingsCreateOrUpdateOptionalParams,
+  ManagedInstanceServerProtectionSettingsListByManagedInstanceOptionalParams,
+  ManagedInstanceServerProtectionSettingsGetOptionalParams,
+} from "./api/managedInstanceServerProtectionSettings/index.js";
 export type { ManagedInstanceTdeCertificatesCreateOptionalParams } from "./api/managedInstanceTdeCertificates/index.js";
 export type {
   ManagedInstanceVulnerabilityAssessmentsListByInstanceOptionalParams,
@@ -1335,6 +1390,14 @@ export type {
   PrivateLinkResourcesListByServerOptionalParams,
   PrivateLinkResourcesGetOptionalParams,
 } from "./api/privateLinkResources/index.js";
+export type {
+  ReaderEndpointsListByServerOptionalParams,
+  ReaderEndpointsDeleteOptionalParams,
+  ReaderEndpointsUpdateOptionalParams,
+  ReaderEndpointsCreateOrUpdateOptionalParams,
+  ReaderEndpointsGetOptionalParams,
+} from "./api/readerEndpoints/index.js";
+export type { ReaderEndpointsListListByDatabaseOptionalParams } from "./api/readerEndpointsList/index.js";
 export type { RecommendedSensitivityLabelsUpdateOptionalParams } from "./api/recommendedSensitivityLabels/index.js";
 export type {
   RecoverableDatabasesListByServerOptionalParams,
@@ -1362,6 +1425,14 @@ export type {
   RestorableDroppedManagedDatabasesListByInstanceOptionalParams,
   RestorableDroppedManagedDatabasesGetOptionalParams,
 } from "./api/restorableDroppedManagedDatabases/index.js";
+export type {
+  RestorableDroppedManagedDatabasesFromDroppedManagedInstanceListByDroppedManagedInstanceOptionalParams,
+  RestorableDroppedManagedDatabasesFromDroppedManagedInstanceGetOptionalParams,
+} from "./api/restorableDroppedManagedDatabasesFromDroppedManagedInstance/index.js";
+export type {
+  RestorableDroppedManagedInstancesByLocationListByLocationOptionalParams,
+  RestorableDroppedManagedInstancesByLocationGetOptionalParams,
+} from "./api/restorableDroppedManagedInstancesByLocation/index.js";
 export type {
   RestorePointsCreateOptionalParams,
   RestorePointsListByDatabaseOptionalParams,
@@ -1394,6 +1465,8 @@ export type {
   ServerAutomaticTuningOperationsGetOptionalParams,
 } from "./api/serverAutomaticTuningOperations/index.js";
 export type {
+  ServerAzureADAdministratorsDisableOptionalParams,
+  ServerAzureADAdministratorsEnableOptionalParams,
   ServerAzureADAdministratorsListByServerOptionalParams,
   ServerAzureADAdministratorsDeleteOptionalParams,
   ServerAzureADAdministratorsCreateOrUpdateOptionalParams,
@@ -1439,6 +1512,11 @@ export type {
   ServerKeysGetOptionalParams,
 } from "./api/serverKeys/index.js";
 export type { ServerOperationsListByServerOptionalParams } from "./api/serverOperations/index.js";
+export type {
+  ServerProtectionSettingsCreateOrUpdateOptionalParams,
+  ServerProtectionSettingsListByServerOptionalParams,
+  ServerProtectionSettingsGetOptionalParams,
+} from "./api/serverProtectionSettings/index.js";
 export type {
   ServersCheckNameAvailabilityOptionalParams,
   ServersRefreshStatusOptionalParams,
@@ -1551,6 +1629,9 @@ export type {
   TimeZonesListByLocationOptionalParams,
   TimeZonesGetOptionalParams,
 } from "./api/timeZones/index.js";
+export type { TopQueriesListByDatabaseOptionalParams } from "./api/topQueries/index.js";
+export type { TopQueriesQueryTextListByQueryOptionalParams } from "./api/topQueriesQueryText/index.js";
+export type { TopQueryStatisticsListByQueryOptionalParams } from "./api/topQueryStatistics/index.js";
 export type {
   TransparentDataEncryptionsSuspendOptionalParams,
   TransparentDataEncryptionsResumeOptionalParams,
@@ -1617,6 +1698,7 @@ export type {
   DataWarehouseUserActivitiesOperationsOperations,
   DeletedServersOperations,
   DistributedAvailabilityGroupsOperations,
+  DistributedAvailabilityGroupsDatabaseOperationsOperations,
   ElasticPoolOperationsOperations,
   ElasticPoolsOperations,
   EncryptionProtectorsOperations,
@@ -1649,6 +1731,7 @@ export type {
   ManagedBackupShortTermRetentionPoliciesOperations,
   ManagedDatabaseAdvancedThreatProtectionSettingsOperations,
   ManagedDatabaseColumnsOperations,
+  ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesOperations,
   ManagedDatabaseMoveOperationsOperations,
   ManagedDatabaseQueriesOperations,
   ManagedDatabaseRecommendedSensitivityLabelsOperations,
@@ -1669,11 +1752,13 @@ export type {
   ManagedInstanceDtcsOperations,
   ManagedInstanceEncryptionProtectorsOperations,
   ManagedInstanceKeysOperations,
+  ManagedInstanceLongTermRetentionBackupsOperations,
   ManagedInstanceLongTermRetentionPoliciesOperations,
   ManagedInstanceOperationsOperations,
   ManagedInstancePrivateEndpointConnectionsOperations,
   ManagedInstancePrivateLinkResourcesOperations,
   ManagedInstancesOperations,
+  ManagedInstanceServerProtectionSettingsOperations,
   ManagedInstanceTdeCertificatesOperations,
   ManagedInstanceVulnerabilityAssessmentsOperations,
   ManagedLedgerDigestUploadsOperationsOperations,
@@ -1685,12 +1770,16 @@ export type {
   OutboundFirewallRulesOperations,
   PrivateEndpointConnectionsOperations,
   PrivateLinkResourcesOperations,
+  ReaderEndpointsOperations,
+  ReaderEndpointsListOperations,
   RecommendedSensitivityLabelsOperations,
   RecoverableDatabasesOperations,
   RecoverableManagedDatabasesOperations,
   ReplicationLinksOperations,
   RestorableDroppedDatabasesOperations,
   RestorableDroppedManagedDatabasesOperations,
+  RestorableDroppedManagedDatabasesFromDroppedManagedInstanceOperations,
+  RestorableDroppedManagedInstancesByLocationOperations,
   RestorePointsOperations,
   SensitivityLabelsOperations,
   ServerAdvancedThreatProtectionSettingsOperations,
@@ -1705,6 +1794,7 @@ export type {
   ServerDnsAliasesOperations,
   ServerKeysOperations,
   ServerOperationsOperations,
+  ServerProtectionSettingsOperations,
   ServersOperations,
   ServerSecurityAlertPoliciesOperations,
   ServerTrustCertificatesOperations,
@@ -1729,6 +1819,9 @@ export type {
   SyncMembersOperations,
   TdeCertificatesOperations,
   TimeZonesOperations,
+  TopQueriesOperations,
+  TopQueriesQueryTextOperations,
+  TopQueryStatisticsOperations,
   TransparentDataEncryptionsOperations,
   UsagesOperations,
   VirtualClustersOperations,
