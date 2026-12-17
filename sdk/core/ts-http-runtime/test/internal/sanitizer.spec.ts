@@ -34,6 +34,20 @@ describe("Sanitizer", function () {
     assert.strictEqual(result, expected);
   });
 
+  it("Strips URL credentials without a query string", function () {
+    const sanitizer = new Sanitizer();
+    assert.strictEqual(
+      sanitizer.sanitizeUrl("https://example-user:example-password@example.com/@foo"),
+      "https://example.com/@foo",
+    );
+  });
+
+  it("Preserves a path containing @ when the URL has no credentials", function () {
+    const sanitizer = new Sanitizer();
+    const url = "https://example.com/@foo";
+    assert.strictEqual(sanitizer.sanitizeUrl(url), url);
+  });
+
   it("Handles recursive data structures", function () {
     const recursive: { a: number; b: unknown } = {
       a: 42,

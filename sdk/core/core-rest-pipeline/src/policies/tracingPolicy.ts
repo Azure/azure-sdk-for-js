@@ -32,7 +32,9 @@ export interface TracingPolicyOptions {
    */
   userAgentPrefix?: string;
   /**
-   * Whether to emit the `user_agent.original` span attribute. Defaults to false.
+   * Whether to include the request's `User-Agent` header in HTTP client spans
+   * as `user_agent.original` when the header is available to the SDK. Defaults
+   * to false. The value is recorded as-is, including any caller-supplied content.
    */
   includeUserAgentOriginal?: boolean;
   /**
@@ -64,7 +66,6 @@ export function tracingPolicy(options: TracingPolicyOptions = {}): PipelinePolic
 
       const userAgent = await userAgentPromise;
       const sanitizedUrl = sanitizer.sanitizeUrl(request.url);
-      const requestUserAgent = request.headers.get("User-Agent");
 
       const spanAttributes: Record<string, unknown> = {
         "http.url": sanitizedUrl,
@@ -74,8 +75,11 @@ export function tracingPolicy(options: TracingPolicyOptions = {}): PipelinePolic
         "http.user_agent": userAgent,
         requestId: request.requestId,
       };
-      if (options.includeUserAgentOriginal && requestUserAgent !== undefined) {
-        spanAttributes["user_agent.original"] = requestUserAgent;
+      if (options.includeUserAgentOriginal) {
+        const requestUserAgent = request.headers.get("User-Agent");
+        if (requestUserAgent !== undefined) {
+          spanAttributes["user_agent.original"] = requestUserAgent;
+        }
       }
 
       const { span, tracingContext } = tryCreateSpan(tracingClient, request, spanAttributes) ?? {};

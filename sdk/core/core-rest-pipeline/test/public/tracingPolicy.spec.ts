@@ -8,6 +8,7 @@ import {
   RestError,
   type SendRequest,
   createHttpHeaders,
+  createPipelineFromOptions,
   createPipelineRequest,
   tracingPolicy,
 } from "../../src/index.js";
@@ -204,11 +205,32 @@ describe("tracingPolicy", function () {
     assert.equal(span.getAttribute("user_agent.original"), "caller-user-agent");
   });
 
+  it.each([undefined, true])(
+    "honors telemetryOptions.includeUserAgentOriginal on the default pipeline (%s)",
+    async (includeUserAgentOriginal) => {
+      const pipeline = createPipelineFromOptions({
+        telemetryOptions: { includeUserAgentOriginal },
+      });
+      const { request, next } = createTestRequest();
+      request.headers.set("User-Agent", "caller-user-agent");
+
+      await pipeline.sendRequest({ sendRequest: next }, request);
+
+      const span = activeInstrumenter.lastSpanCreated;
+      assert.exists(span);
+      if (includeUserAgentOriginal) {
+        assert.equal(span.getAttribute("user_agent.original"), "caller-user-agent");
+      } else {
+        assert.notProperty(span.spanAttributes, "user_agent.original");
+      }
+    },
+  );
+
   it.each([undefined, "test-ms-user-agent"])(
     "omits user_agent.original without a User-Agent header (x-ms-useragent: %s)",
     async (msUserAgent) => {
       vi.mocked(getUserAgentValue).mockResolvedValueOnce("test-user-agent");
-      const policy = tracingPolicy();
+      const policy = tracingPolicy({ includeUserAgentOriginal: true });
       const { request, next } = createTestRequest();
       if (msUserAgent !== undefined) {
         request.headers.set("x-ms-useragent", msUserAgent);

@@ -470,6 +470,7 @@ export interface SystemErrorRetryPolicyOptions {
 // @public
 export interface TelemetryOptions {
     clientRequestIdHeaderName?: string;
+    includeUserAgentOriginal?: boolean;
 }
 
 // @public
