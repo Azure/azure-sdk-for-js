@@ -39,7 +39,7 @@ export function _purgeSend(
       location: location,
       accountName: accountName,
       databaseName: databaseName,
-      "api%2Dversion": context.apiVersion ?? "2026-04-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
       softDeleteActionKind: options?.softDeleteActionKind,
     },
     {
@@ -78,7 +78,7 @@ export function purge(
     getInitialResponse: () =>
       _purgeSend(context, resourceGroupName, location, accountName, databaseName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-04-01-preview",
+    apiVersion: context.apiVersion ?? "2026-09-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -98,7 +98,7 @@ export function _restoreSend(
       location: location,
       accountName: accountName,
       databaseName: databaseName,
-      "api%2Dversion": context.apiVersion ?? "2026-04-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
       softDeleteActionKind: options?.softDeleteActionKind,
     },
     {
@@ -137,7 +137,7 @@ export function restore(
     getInitialResponse: () =>
       _restoreSend(context, resourceGroupName, location, accountName, databaseName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-04-01-preview",
+    apiVersion: context.apiVersion ?? "2026-09-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -155,7 +155,7 @@ export function _listSend(
       resourceGroupName: resourceGroupName,
       location: location,
       accountName: accountName,
-      "api%2Dversion": context.apiVersion ?? "2026-04-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -211,7 +211,7 @@ export function _getSend(
       location: location,
       accountName: accountName,
       databaseName: databaseName,
-      "api%2Dversion": context.apiVersion ?? "2026-04-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

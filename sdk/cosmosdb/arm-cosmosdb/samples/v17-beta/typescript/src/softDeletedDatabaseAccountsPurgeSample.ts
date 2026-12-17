@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to permanently deletes (purges) a soft-deleted Azure Cosmos DB database account.
  *
  * @summary permanently deletes (purges) a soft-deleted Azure Cosmos DB database account.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSoftDeletedDatabaseAccountPurge.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSoftDeletedDatabaseAccountPurge.json
  */
 async function cosmosDBSoftDeletedDatabaseAccountPurge(): Promise<void> {
   const credential = new DefaultAzureCredential();

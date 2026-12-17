@@ -86,20 +86,124 @@ To use this client library in the browser, first you need to use a bundler. For 
 
 `ContentSafetyClient` analyzes text and images, detects protected material and prompt injection, and evaluates content against an Agent Control Specification policy.
 
+In `2026-10-15-preview`, `unifiedModerate` accepts an Agent Hooks context and returns a closed native Verdict plus a policy-evaluation receipt at `extensions.aacs.receipt`. Use `policyId` for a named-policy gateway evaluation. A governed Foundry request requires `targetResourceId` plus the exact all-or-none `selectedPolicyId`, `selectedPolicyRevision`, and `selectedPolicySemanticDigest` tuple. The target may resolve additional explicit administrator policies bound in its resource hierarchy. Do not combine the named-policy and Foundry selectors. The receipt identifies the selected Guardrail with the `selected` policy-layer kind, preserves each layer's `activatedArtifactDigest`, and binds its metadata to the exact context and selectors through `requestBinding`. Both profiles retain the authenticated producer identity; the Foundry profile also retains the target resource and project incarnation. The SDK transports and decodes this evidence but is not itself an enforcement boundary. The host validates the receipt, applies transforms, and owns approval and final enforcement. HTTP 200 means evaluation completed, not that the action was allowed.
+
 ```ts snippet:ReadmeSampleUnifiedModerate
 import { ContentSafetyClient } from "@azure/ai-content-safety";
 import { DefaultAzureCredential } from "@azure/identity";
 
 const client = new ContentSafetyClient("<endpoint>", new DefaultAzureCredential());
 async function moderateInput(): Promise<void> {
-  const result = await client.unifiedModerate({
-    policyId: "<policy-id>",
-    source: "input",
-    content: "Text to evaluate",
-  });
-  console.log(result.verdict);
+  const input = { content: "Text to evaluate", role: "user" as const };
+  const result = await client.unifiedModerate(
+    {
+      spec: "agent-hooks/0.1",
+      interceptionPoint: "input",
+      createdAt: new Date(),
+      sequence: 1,
+      agent: { id: "<agent-id>", framework: "custom" },
+      session: { id: "<session-id>" },
+      input,
+      target: input,
+    },
+    { policyId: "<policy-id>" },
+  );
+  console.log(result.verdict.decision, result.extensions.aacs.receipt.profile);
 }
 void moderateInput;
+```
+
+#### Verifying `requestBinding`
+
+Because the SDK serializes TypeScript models into wire JSON (for example, renaming `interceptionPoint`, `createdAt`, `toolCalls`, and `finishReason`, emitting `Date` values with `toISOString()`, and deriving `target` from the serialized payload), hashing the caller's TypeScript input object does not reproduce `extensions.aacs.receipt.requestBinding.digest`. With the default pipeline, capture the exact serialized request sent on the wire via `options.onResponse` (`rawResponse.request.body` and `rawResponse.request.url`), assemble `{ apiVersion, context, selectors }` (`{ policyId }` for `namedPolicy`, or `{ targetResourceId, selectedPolicyId, selectedPolicyRevision, selectedPolicySemanticDigest }` for `foundryProject`), canonicalize the JSON object with RFC 8785 (JCS), and compare `sha256:<lowercase-hex>` against `requestBinding.digest`. If a custom pipeline policy replaces or rewrites the request before transport, capture the final URL and body at the transport boundary for the successful attempt instead:
+
+```ts snippet:ReadmeSampleVerifyRequestBinding
+import { ContentSafetyClient } from "@azure/ai-content-safety";
+import { DefaultAzureCredential } from "@azure/identity";
+import { createHash } from "node:crypto";
+
+const client = new ContentSafetyClient("<endpoint>", new DefaultAzureCredential());
+const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+function canonicalizeJcs(value: unknown): string {
+  if (value === null || typeof value === "boolean") {
+    return JSON.stringify(value);
+  }
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) {
+      throw new TypeError("RFC 8785 JSON cannot serialize non-finite numbers.");
+    }
+    return JSON.stringify(value);
+  }
+  if (typeof value === "string") {
+    if (loneSurrogate.test(value)) {
+      throw new TypeError("RFC 8785 JSON cannot serialize lone UTF-16 surrogates.");
+    }
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalizeJcs(item)).join(",")}]`;
+  }
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record)
+    .filter((key) => record[key] !== undefined)
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${keys.map((key) => `${canonicalizeJcs(key)}:${canonicalizeJcs(record[key])}`).join(",")}}`;
+}
+async function moderateAndVerifyBinding(): Promise<void> {
+  const input = { content: "Text to evaluate", role: "user" as const };
+  let wireUrl = "";
+  let wireBody = "";
+  const result = await client.unifiedModerate(
+    {
+      spec: "agent-hooks/0.1",
+      interceptionPoint: "input",
+      createdAt: new Date(),
+      sequence: 1,
+      agent: { id: "<agent-id>", framework: "custom" },
+      session: { id: "<session-id>" },
+      input,
+      target: input,
+    },
+    {
+      policyId: "<policy-id>",
+      onResponse: (rawResponse) => {
+        if (rawResponse.status === 200 && typeof rawResponse.request.body === "string") {
+          wireUrl = rawResponse.request.url;
+          wireBody = rawResponse.request.body;
+        }
+      },
+    },
+  );
+  if (!wireUrl || !wireBody) {
+    throw new Error("Missing serialized wire request from onResponse.");
+  }
+  const searchParams = new URL(wireUrl).searchParams;
+  const selectors = searchParams.has("policyId")
+    ? { policyId: searchParams.get("policyId") ?? undefined }
+    : {
+        targetResourceId: searchParams.get("targetResourceId") ?? undefined,
+        selectedPolicyId: searchParams.get("selectedPolicyId") ?? undefined,
+        selectedPolicyRevision: searchParams.get("selectedPolicyRevision") ?? undefined,
+        selectedPolicySemanticDigest: searchParams.get("selectedPolicySemanticDigest") ?? undefined,
+      };
+  const bindingInput = {
+    apiVersion: searchParams.get("api-version"),
+    context: JSON.parse(wireBody) as unknown,
+    selectors,
+  };
+  const expectedDigest = `sha256:${createHash("sha256")
+    .update(canonicalizeJcs(bindingInput), "utf8")
+    .digest("hex")}`;
+  const { requestBinding } = result.extensions.aacs.receipt;
+  if (
+    requestBinding.algorithm !== "sha256" ||
+    requestBinding.canonicalization !== "rfc8785" ||
+    requestBinding.digest !== expectedDigest
+  ) {
+    throw new Error("Receipt requestBinding does not match the serialized wire request.");
+  }
+}
+void moderateAndVerifyBinding;
 ```
 
 ### ContentProvenanceClient

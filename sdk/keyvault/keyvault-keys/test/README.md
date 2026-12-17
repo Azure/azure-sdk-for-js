@@ -26,7 +26,7 @@ The Azure resource that is used by the tests in this project is:
 
 - An [Azure Key Vault](https://learn.microsoft.com/azure/key-vault/general/basic-concepts). Your Azure Active Directory application needs to be added to the Access Policies of the Key Vault. The steps are provided [below](#aad-based-authentication).
 - An [Azure Key Vault Managed HSM](https://learn.microsoft.com/azure/key-vault/general/basic-concepts). Your Azure Active Directory application needs to be added to the Access Policies of the Key Vault. The steps are provided [below](#aad-based-authentication).
-- An [Azure Web App for Containers](https://learn.microsoft.com/azure/app-service/tutorial-custom-container?pivots=container-linux) is used to deploy a mock attestation service that is used to generate tokens and verify tokens by the HSM. The source code for the attestation service is hosted on [GitHub](https://github.com/Azure/azure-sdk-tools/tree/main/tools/keyvault-mock-attestation) and is deployed by the same ARM template.
+- An [Azure App Service](https://learn.microsoft.com/azure/app-service/overview) web app is used to host a mock attestation service that is used to generate tokens and verify tokens by the HSM. The web app runs on App Service's built-in Node.js runtime and downloads the attestation service's source code from [GitHub](https://github.com/Azure/azure-sdk-tools/tree/main/tools/keyvault-mock-attestation) when it starts. It is deployed by the same Bicep template, whose `attestationSource` parameter sets the URL of the script to run.
 
 To run the live tests, you will also need to set the below environment variables:
 

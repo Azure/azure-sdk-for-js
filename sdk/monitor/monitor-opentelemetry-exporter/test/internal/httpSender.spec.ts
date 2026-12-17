@@ -154,13 +154,11 @@ describe("HttpSender", () => {
         exporterOptions: {},
       });
       scope.reply(200, JSON.stringify(successfulBreezeResponse(1)));
-      setTimeout(async () => {
-        const { result, statusCode } = await sender.send([envelope]);
-        assert.strictEqual(statusCode, 200);
-        assert.deepStrictEqual(JSON.parse(result), successfulBreezeResponse(1));
-      }, 1500);
 
-      await delay(2000); // wait enough time for timeout callback
+      const { result, statusCode } = await sender.send([envelope]);
+
+      assert.strictEqual(statusCode, 200);
+      assert.deepStrictEqual(JSON.parse(result), successfulBreezeResponse(1));
     });
 
     it("should send an invalid non-retriable envelope", async () => {
@@ -188,13 +186,11 @@ describe("HttpSender", () => {
         exporterOptions: {},
       });
       scope.reply(206, JSON.stringify(partialBreezeResponse([200, 408, 408])));
-      setTimeout(async () => {
-        const { result, statusCode } = await sender.send([envelope, envelope]);
-        assert.strictEqual(statusCode, 206);
-        assert.deepStrictEqual(JSON.parse(result), partialBreezeResponse([200, 408, 408]));
-      }, 1500);
 
-      await delay(2000); // wait enough time for timeout callback
+      const { result, statusCode } = await sender.send([envelope, envelope]);
+
+      assert.strictEqual(statusCode, 206);
+      assert.deepStrictEqual(JSON.parse(result), partialBreezeResponse([200, 408, 408]));
     });
 
     it.each([
@@ -769,6 +765,26 @@ describe("HttpSender", () => {
   });
 
   describe("#backward compatibility with ServiceClientOptions", () => {
+    it("continues ignoring legacy baseUri and requestContentType options", async () => {
+      const sender = new HttpSender({
+        endpointUrl: DEFAULT_BREEZE_ENDPOINT,
+        instrumentationKey: "InstrumentationKey=00000000-0000-0000-0000-000000000000",
+        trackStatsbeat: false,
+        exporterOptions: {
+          baseUri: "https://legacy.example",
+          requestContentType: "application/legacy",
+        },
+      });
+      scope
+        .matchHeader("content-type", "application/json")
+        .reply(200, JSON.stringify(successfulBreezeResponse(1)));
+
+      const { statusCode } = await sender.send([{ name: "name", time: new Date() }]);
+
+      assert.strictEqual(statusCode, 200);
+      assert.isTrue(nock.isDone());
+    });
+
     it("should map legacy credentialScopes (string[]) to credentials.scopes", () => {
       const sender = new HttpSender({
         endpointUrl: DEFAULT_BREEZE_ENDPOINT,
@@ -776,7 +792,7 @@ describe("HttpSender", () => {
         trackStatsbeat: false,
         exporterOptions: {
           credentialScopes: ["https://custom.scope/.default"],
-        } as any,
+        },
       });
       assert.deepStrictEqual(sender["appInsightsClientOptions"].credentials, {
         scopes: ["https://custom.scope/.default"],
@@ -790,7 +806,7 @@ describe("HttpSender", () => {
         trackStatsbeat: false,
         exporterOptions: {
           credentialScopes: "https://custom.scope/.default",
-        } as any,
+        },
       });
       assert.deepStrictEqual(sender["appInsightsClientOptions"].credentials, {
         scopes: ["https://custom.scope/.default"],
@@ -805,7 +821,7 @@ describe("HttpSender", () => {
         exporterOptions: {
           credentials: { scopes: ["https://new.scope/.default"] },
           credentialScopes: ["https://old.scope/.default"],
-        } as any,
+        },
       });
       assert.deepStrictEqual(sender["appInsightsClientOptions"].credentials, {
         scopes: ["https://new.scope/.default"],

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create an Azure Kubernetes Application Network resource.
  *
  * @summary create an Azure Kubernetes Application Network resource.
- * x-ms-original-file: 2026-08-01-preview/AppLinks_CreateOrUpdate.json
+ * x-ms-original-file: 2026-11-01/AppLinks_CreateOrUpdate.json
  */
 async function appLinksCreateOrUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();

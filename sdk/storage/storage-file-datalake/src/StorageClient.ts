@@ -2,8 +2,8 @@
 // Licensed under the MIT License.
 
 import type { TokenCredential } from "@azure/core-auth";
-import type { PipelineLike, StoragePipelineOptions } from "./Pipeline.js";
-import { Pipeline } from "./Pipeline.js";
+import type { PipelineLike } from "./Pipeline.js";
+import { Pipeline, getCoreClientOptions } from "./Pipeline.js";
 import type { AnonymousCredential, StorageSharedKeyCredential } from "@azure/storage-common";
 import { BlobServiceClient } from "@azure/storage-blob";
 import { toBlobEndpointUrl, toDfsEndpointUrl } from "./transforms.js";
@@ -78,29 +78,6 @@ export class StorageClientContext {
     (this.dataLakeClient as DataLakeClient & { pipeline: CorePipeline }).pipeline = corePipeline;
     this.dataLakeClient["_client"].pipeline = corePipeline;
   }
-}
-
-// This function relies on the Pipeline already being initialized by a storage-blob client
-function getCoreClientOptions(pipeline: PipelineLike): StorageClientContextOptions {
-  const { httpClient: _v1Client, ...restOptions } = pipeline.options as StoragePipelineOptions;
-  const httpClient: HttpClient = (pipeline as Pipeline & { _coreHttpClient: HttpClient })
-    ._coreHttpClient;
-  if (!httpClient) {
-    throw new Error("Pipeline not correctly initialized; missing V2 HttpClient");
-  }
-
-  const corePipeline: CorePipeline = (pipeline as Pipeline & { _corePipeline: CorePipeline })
-    ._corePipeline;
-  if (!corePipeline) {
-    throw new Error("Pipeline not correctly initialized; missing V2 Pipeline");
-  }
-
-  return {
-    ...restOptions,
-    allowInsecureConnection: true,
-    httpClient,
-    pipeline: corePipeline,
-  };
 }
 
 /**

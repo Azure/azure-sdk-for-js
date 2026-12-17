@@ -57,8 +57,13 @@ import {
   _SessionDirectoryListResponse,
   _sessionDirectoryListResponseDeserializer,
   SessionDirectoryEntry,
+  ConnectionAuthorization,
+  connectionAuthorizationDeserializer,
+  GenerateAgentRequest,
+  generateAgentRequestSerializer,
   AgentsDownloadSessionFileResponse,
   GetMicrosoft365PackageResponse,
+  AgentsDownloadOptimizationJobFileResponse,
   AgentsDownloadAgentCodeResponse,
 } from "../../models/models.js";
 import {
@@ -68,12 +73,16 @@ import {
 import { getLongRunningPoller } from "../../static-helpers/pollingHelpers.js";
 import { expandUrlTemplate } from "../../static-helpers/urlTemplate.js";
 import {
+  AgentsRevokeAuthorizationOptionalParams,
+  AgentsGrantAuthorizationOptionalParams,
+  AgentsGetAuthorizationOptionalParams,
   AgentsDeleteSessionFileOptionalParams,
   AgentsListSessionFilesOptionalParams,
   AgentsDownloadSessionFileOptionalParams,
   AgentsUploadSessionFileOptionalParams,
   GetMicrosoft365PublishDefaultsOptionalParams,
   GetMicrosoft365PackageOptionalParams,
+  UnpublishFromMicrosoft365OptionalParams,
   PublishToMicrosoft365OptionalParams,
   AgentsPromoteOptimizationCandidateOptionalParams,
   AgentsGetOptimizationCandidateOptionalParams,
@@ -81,6 +90,7 @@ import {
   AgentsDeleteOptimizationJobOptionalParams,
   AgentsCancelOptimizationJobOptionalParams,
   AgentsListOptimizationJobsOptionalParams,
+  AgentsDownloadOptimizationJobFileOptionalParams,
   AgentsGetOptimizationJobOptionalParams,
   AgentsEstimateOptimizationJobOptionalParams,
   AgentsCreateOptimizationJobOptionalParams,
@@ -105,6 +115,7 @@ import {
   AgentsUpdateAgentFromManifestOptionalParams,
   AgentsCreateAgentFromManifestOptionalParams,
   AgentsUpdateAgentOptionalParams,
+  AgentsCreateFromPromptOptionalParams,
   AgentsCreateAgentOptionalParams,
   AgentsGetOptionalParams,
 } from "./options.js";
@@ -116,6 +127,206 @@ import {
   getBinaryStreamResponse,
 } from "@azure-rest/core-client";
 import { PollerLike, OperationState } from "@azure/core-lro";
+
+export function _revokeAuthorizationSend(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsRevokeAuthorizationOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/agents/{agent_name}/endpoint/authorizations/{connection}:revoke{?api%2Dversion}",
+    {
+      agent_name: agentName,
+      connection: connection,
+      "api%2Dversion": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context
+    .path(path)
+    .post({
+      ...operationOptionsToRequestParameters(options),
+      headers: { "foundry-features": foundryFeatures, ...options.requestOptions?.headers },
+    });
+}
+
+export async function _revokeAuthorizationDeserialize(
+  result: PathUncheckedResponse,
+): Promise<void> {
+  const expectedStatuses = ["204"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return;
+}
+
+/**
+ * Revokes the calling user's authorization of a connection for the agent, so Foundry stops using the credential.
+ * Succeeds when no authorization exists. The connection and the agent remain.
+ */
+export async function revokeAuthorization(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsRevokeAuthorizationOptionalParams = { requestOptions: {} },
+): Promise<void> {
+  const result = await _revokeAuthorizationSend(
+    context,
+    foundryFeatures,
+    agentName,
+    connection,
+    options,
+  );
+  return _revokeAuthorizationDeserialize(result);
+}
+
+export function _grantAuthorizationSend(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsGrantAuthorizationOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/agents/{agent_name}/endpoint/authorizations/{connection}:grant{?api%2Dversion}",
+    {
+      agent_name: agentName,
+      connection: connection,
+      "api%2Dversion": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context
+    .path(path)
+    .post({
+      ...operationOptionsToRequestParameters(options),
+      headers: {
+        "foundry-features": foundryFeatures,
+        accept: "application/json",
+        ...options.requestOptions?.headers,
+      },
+    });
+}
+
+export async function _grantAuthorizationDeserialize(
+  result: PathUncheckedResponse,
+): Promise<ConnectionAuthorization> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return connectionAuthorizationDeserializer(result.body);
+}
+
+/**
+ * Starts authorization of a connection for the agent. Returns a sign-in `url` when the user must authorize. Each
+ * call can return a new link; use the latest. Returns `400` (`connection_not_oauth2`) and `404`
+ * (`connection_not_found`) under the same conditions as get.
+ */
+export async function grantAuthorization(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsGrantAuthorizationOptionalParams = { requestOptions: {} },
+): Promise<ConnectionAuthorization> {
+  const result = await _grantAuthorizationSend(
+    context,
+    foundryFeatures,
+    agentName,
+    connection,
+    options,
+  );
+  return _grantAuthorizationDeserialize(result);
+}
+
+export function _getAuthorizationSend(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsGetAuthorizationOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/agents/{agent_name}/endpoint/authorizations/{connection}{?api%2Dversion}",
+    {
+      agent_name: agentName,
+      connection: connection,
+      "api%2Dversion": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context
+    .path(path)
+    .get({
+      ...operationOptionsToRequestParameters(options),
+      headers: {
+        "foundry-features": foundryFeatures,
+        accept: "application/json",
+        ...options.requestOptions?.headers,
+      },
+    });
+}
+
+export async function _getAuthorizationDeserialize(
+  result: PathUncheckedResponse,
+): Promise<ConnectionAuthorization> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return connectionAuthorizationDeserializer(result.body);
+}
+
+/**
+ * Returns the calling user's authorization of a connection for the agent. Read-only; never creates a link or a
+ * grant. While `status` is `authorization_required`, the response carries `Retry-After`; poll no faster than that.
+ * Returns `400` (`connection_not_oauth2`) when the connection's auth type isn't OAuth2, and `404`
+ * (`connection_not_found`) when the connection doesn't exist or no version the agent endpoint routes to uses it.
+ */
+export async function getAuthorization(
+  context: Client,
+  foundryFeatures: "ConnectionAuthorizations=V1Preview",
+  agentName: string,
+  connection: string,
+  options: AgentsGetAuthorizationOptionalParams = { requestOptions: {} },
+): Promise<ConnectionAuthorization> {
+  const result = await _getAuthorizationSend(
+    context,
+    foundryFeatures,
+    agentName,
+    connection,
+    options,
+  );
+  return _getAuthorizationDeserialize(result);
+}
 
 export function _deleteSessionFileSend(
   context: Client,
@@ -492,6 +703,60 @@ export async function getMicrosoft365Package(
   return _getMicrosoft365PackageDeserialize(result);
 }
 
+export function _unpublishFromMicrosoft365Send(
+  context: Client,
+  agentName: string,
+  options: UnpublishFromMicrosoft365OptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/agents/{agent_name}/microsoft365/unpublish{?api%2Dversion}",
+    {
+      agent_name: agentName,
+      "api%2Dversion": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({ ...operationOptionsToRequestParameters(options) });
+}
+
+export async function _unpublishFromMicrosoft365Deserialize(
+  result: PathUncheckedResponse,
+): Promise<void> {
+  const expectedStatuses = ["204"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return;
+}
+
+/**
+ * Unpublishes a Foundry agent from Microsoft 365 / Microsoft Teams.
+ *
+ * Tenant-scoped agent unpublishing is not supported. Requests to unpublish a Tenant publication fail with
+ * `400 Bad Request` and root error code `TenantScopedAgentUnpublishingNotSupported`.
+ * The caller must be authorized to unpublish the agent in its Foundry project.
+ * Authorization to the Foundry agent and authorization to remove the Microsoft 365 title are separate checks.
+ * In legacy delegated-user cleanup flows, if the published title is owned by a delegated publisher, the caller must
+ * also be authorized to remove that title. This is a conditional legacy ownership requirement, not a universal
+ * requirement for all unpublish operations.
+ */
+export async function unpublishFromMicrosoft365(
+  context: Client,
+  agentName: string,
+  options: UnpublishFromMicrosoft365OptionalParams = { requestOptions: {} },
+): Promise<void> {
+  const result = await _unpublishFromMicrosoft365Send(context, agentName, options);
+  return _unpublishFromMicrosoft365Deserialize(result);
+}
+
 export function _publishToMicrosoft365Send(
   context: Client,
   agentName: string,
@@ -610,7 +875,7 @@ export async function _promoteOptimizationCandidateDeserialize(
   return agentOptimizationCandidateDeserializer(result.body);
 }
 
-/** Promotes a candidate to the Foundry agent stored in the parent job's target configuration. Promotion is unavailable when the job omitted target_configuration. Prompt-agent promotion creates a new agent version. Hosted-agent promotion currently records promotion metadata without deploying a new hosted-agent version. */
+/** Promotes a supported completed candidate to the Foundry agent stored in the parent job's target configuration. A skill-optimization candidate must be the evaluated learned candidate for a supported Prompt or Managed target; baseline, unevaluated, agentless, and unsupported-runtime skill candidates cannot be promoted. Skill promotion releases the exact evaluated candidate configuration without regenerating skills. Prompt-agent promotion creates a new agent version. Hosted-agent promotion currently records promotion metadata without deploying a new hosted-agent version. */
 export async function promoteOptimizationCandidate(
   context: Client,
   jobId: string,
@@ -662,7 +927,7 @@ export async function _getOptimizationCandidateDeserialize(
   return agentOptimizationCandidateDeserializer(result.body);
 }
 
-/** Retrieves a single candidate. Mutation values are always included. */
+/** Retrieves a single candidate. Mutation values are always included. Skill optimization detail includes independent skill results, resolved context, and the persisted execution snapshot when available; these detail fields are omitted from candidate lists. */
 export async function getOptimizationCandidate(
   context: Client,
   jobId: string,
@@ -721,7 +986,7 @@ export async function _listOptimizationCandidatesDeserialize(
   return _agentsPagedResultAgentOptimizationCandidateDeserializer(result.body);
 }
 
-/** Lists candidates for the given optimization job with cursor pagination, including the original baseline and generated candidates. Each `output.mutations` item identifies a changed attribute by `type`; mutation `value` fields are omitted unless the client passes `expand=mutations`. */
+/** Lists candidates for the given optimization job with cursor pagination. Agent optimization can include the original baseline and multiple generated candidates; prompt and skill optimization generate a single candidate. Evaluated skill jobs also expose the original baseline for reporting through the existing evaluation field; the baseline is not a generated alternative. A generated skill candidate contains zero or more skill outcomes, not one candidate per skill. Each `output.mutations` item identifies a changed attribute by `type`; mutation `value` fields are omitted unless the client passes `expand=mutations`. */
 export function listOptimizationCandidates(
   context: Client,
   jobId: string,
@@ -884,6 +1149,59 @@ export function listOptimizationJobs(
     ["200"],
     { itemName: "data", apiVersion: context.apiVersion ?? "v1" },
   );
+}
+
+export function _downloadOptimizationJobFileSend(
+  context: Client,
+  jobId: string,
+  path: string,
+  options: AgentsDownloadOptimizationJobFileOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path_1 = expandUrlTemplate(
+    "/agent_optimization_jobs/{jobId}/files{?candidate_id,path,api%2Dversion}",
+    {
+      jobId: jobId,
+      candidate_id: options?.candidateId,
+      path: path,
+      "api%2Dversion": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context
+    .path(path_1)
+    .get({
+      ...operationOptionsToRequestParameters(options),
+      headers: { accept: "application/octet-stream", ...options.requestOptions?.headers },
+    });
+}
+
+export async function _downloadOptimizationJobFileDeserialize(
+  result: PathUncheckedResponse & AgentsDownloadOptimizationJobFileResponse,
+): Promise<AgentsDownloadOptimizationJobFileResponse> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return { blobBody: result.blobBody, readableStreamBody: result.readableStreamBody };
+}
+
+/** Downloads a declared file as a binary stream. The path must match a file descriptor returned by the service. When candidate_id is omitted, the request is scoped to the job. */
+export async function downloadOptimizationJobFile(
+  context: Client,
+  jobId: string,
+  path: string,
+  options: AgentsDownloadOptimizationJobFileOptionalParams = { requestOptions: {} },
+): Promise<AgentsDownloadOptimizationJobFileResponse> {
+  const result = await _downloadOptimizationJobFileSend(context, jobId, path, options);
+  return _downloadOptimizationJobFileDeserialize(result);
 }
 
 export function _getOptimizationJobSend(
@@ -1576,6 +1894,9 @@ export function _createVersionFromCodeSend(
       ...operationOptionsToRequestParameters(options),
       contentType: "multipart/form-data",
       headers: {
+        ...(options?.foundryFeatures !== undefined
+          ? { "foundry-features": options?.foundryFeatures }
+          : {}),
         "x-ms-code-zip-sha256": codeZipSha256,
         accept: "application/json",
         ...options.requestOptions?.headers,
@@ -1644,7 +1965,13 @@ export function _patchAgentObjectSend(
     .patch({
       ...operationOptionsToRequestParameters(options),
       contentType: "application/merge-patch+json",
-      headers: { accept: "application/json", ...options.requestOptions?.headers },
+      headers: {
+        ...(options?.foundryFeatures !== undefined
+          ? { "foundry-features": options?.foundryFeatures }
+          : {}),
+        accept: "application/json",
+        ...options.requestOptions?.headers,
+      },
       body: {
         agent_endpoint: !options?.agentEndpoint
           ? options?.agentEndpoint
@@ -1874,7 +2201,13 @@ export function _createAgentVersionFromManifestSend(
     .post({
       ...operationOptionsToRequestParameters(options),
       contentType: "application/json",
-      headers: { accept: "application/json", ...options.requestOptions?.headers },
+      headers: {
+        ...(options?.foundryFeatures !== undefined
+          ? { "foundry-features": options?.foundryFeatures }
+          : {}),
+        accept: "application/json",
+        ...options.requestOptions?.headers,
+      },
       body: {
         metadata: options?.metadata,
         description: options?.description,
@@ -2118,7 +2451,13 @@ export function _updateAgentFromManifestSend(
     .post({
       ...operationOptionsToRequestParameters(options),
       contentType: "application/json",
-      headers: { accept: "application/json", ...options.requestOptions?.headers },
+      headers: {
+        ...(options?.foundryFeatures !== undefined
+          ? { "foundry-features": options?.foundryFeatures }
+          : {}),
+        accept: "application/json",
+        ...options.requestOptions?.headers,
+      },
       body: {
         metadata: options?.metadata,
         description: options?.description,
@@ -2186,7 +2525,13 @@ export function _createAgentFromManifestSend(
     .post({
       ...operationOptionsToRequestParameters(options),
       contentType: "application/json",
-      headers: { accept: "application/json", ...options.requestOptions?.headers },
+      headers: {
+        ...(options?.foundryFeatures !== undefined
+          ? { "foundry-features": options?.foundryFeatures }
+          : {}),
+        accept: "application/json",
+        ...options.requestOptions?.headers,
+      },
       body: {
         name: name,
         metadata: options?.metadata,
@@ -2296,6 +2641,57 @@ export async function updateAgent(
 ): Promise<Agent> {
   const result = await _updateAgentSend(context, agentName, definition, options);
   return _updateAgentDeserialize(result);
+}
+
+export function _createFromPromptSend(
+  context: Client,
+  body: GenerateAgentRequest,
+  options: AgentsCreateFromPromptOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/agents:generate{?api%2Dversion}",
+    {
+      "api%2Dversion": context.apiVersion ?? "v1",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context
+    .path(path)
+    .post({
+      ...operationOptionsToRequestParameters(options),
+      contentType: "application/json",
+      headers: { accept: "application/json", ...options.requestOptions?.headers },
+      body: generateAgentRequestSerializer(body),
+    });
+}
+
+export async function _createFromPromptDeserialize(result: PathUncheckedResponse): Promise<Agent> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = apiErrorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return agentDeserializer(result.body);
+}
+
+/**
+ * Generates and creates an agent from kind-specific high-level inputs.
+ * The generated definition remains fully editable through the standard agent versioning operations.
+ */
+export async function createFromPrompt(
+  context: Client,
+  body: GenerateAgentRequest,
+  options: AgentsCreateFromPromptOptionalParams = { requestOptions: {} },
+): Promise<Agent> {
+  const result = await _createFromPromptSend(context, body, options);
+  return _createFromPromptDeserialize(result);
 }
 
 export function _createAgentSend(

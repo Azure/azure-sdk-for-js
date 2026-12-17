@@ -25,6 +25,7 @@ export interface AdministratorProperties {
     readonly azureADOnlyAuthentication?: boolean;
     login: string;
     sid: string;
+    readonly status?: ExternalAdminStatus;
     tenantId?: string;
 }
 
@@ -192,12 +193,16 @@ export interface BackupShortTermRetentionPoliciesUpdateOptionalParams extends Op
 // @public
 export interface BackupShortTermRetentionPolicy extends ProxyResource {
     diffBackupIntervalInHours?: DiffBackupIntervalInHours;
+    readonly immutabilityStatus?: ImmutabilityStatus;
+    lockImmutability?: boolean;
     retentionDays?: number;
 }
 
 // @public
 export interface BackupShortTermRetentionPolicyProperties {
     diffBackupIntervalInHours?: DiffBackupIntervalInHours;
+    readonly immutabilityStatus?: ImmutabilityStatus;
+    lockImmutability?: boolean;
     retentionDays?: number;
 }
 
@@ -232,6 +237,9 @@ export interface BenchmarkReference {
 
 // @public
 export type BlobAuditingPolicyState = "Enabled" | "Disabled";
+
+// @public
+export type BlockDropWhenImmutablePitrBackupInRetention = string;
 
 // @public
 export interface CapabilitiesListByLocationOptionalParams extends OperationOptions {
@@ -493,6 +501,7 @@ export interface DatabaseBlobAuditingPolicy extends ProxyResource {
     isStorageSecondaryKeyInUse?: boolean;
     readonly kind?: string;
     queueDelayMs?: number;
+    requiredFields?: string[];
     retentionDays?: number;
     state?: BlobAuditingPolicyState;
     storageAccountAccessKey?: string;
@@ -507,6 +516,7 @@ export interface DatabaseBlobAuditingPolicyProperties {
     isManagedIdentityInUse?: boolean;
     isStorageSecondaryKeyInUse?: boolean;
     queueDelayMs?: number;
+    requiredFields?: string[];
     retentionDays?: number;
     state: BlobAuditingPolicyState;
     storageAccountAccessKey?: string;
@@ -713,6 +723,9 @@ export interface DatabaseOperationsOperations {
     cancel: (resourceGroupName: string, serverName: string, databaseName: string, operationId: string, options?: DatabaseOperationsCancelOptionalParams) => Promise<void>;
     listByDatabase: (resourceGroupName: string, serverName: string, databaseName: string, options?: DatabaseOperationsListByDatabaseOptionalParams) => PagedAsyncIterableIterator<DatabaseOperation>;
 }
+
+// @public
+export type DatabaseOperationType = string;
 
 // @public
 export interface DatabaseProperties {
@@ -1590,6 +1603,9 @@ export interface DistributedAvailabilityGroup extends ProxyResource {
     instanceAvailabilityGroupName?: string;
     instanceLinkRole?: LinkRole;
     linkMode?: LinkModeType;
+    readonly mostRecentError?: string;
+    readonly mostRecentErrorMessage?: string;
+    readonly mostRecentErrorTime?: Date;
     partnerAvailabilityGroupName?: string;
     partnerEndpoint?: string;
     readonly partnerLinkRole?: LinkRole;
@@ -1623,6 +1639,22 @@ export interface DistributedAvailabilityGroupDatabase {
 }
 
 // @public
+export interface DistributedAvailabilityGroupDatabaseOperation extends ProxyResource {
+    properties?: DistributedAvailabilityGroupDatabaseOperationProperties;
+}
+
+// @public
+export interface DistributedAvailabilityGroupDatabaseOperationProperties {
+    readonly databaseName?: string;
+    readonly error?: ErrorDetail;
+    readonly lastModifiedTime?: Date;
+    readonly operationType?: DatabaseOperationType;
+    readonly parentOperationId?: string;
+    readonly startTime?: Date;
+    readonly status?: ManagementOperationState;
+}
+
+// @public
 export interface DistributedAvailabilityGroupProperties {
     databases?: DistributedAvailabilityGroupDatabase[];
     readonly distributedAvailabilityGroupId?: string;
@@ -1631,6 +1663,9 @@ export interface DistributedAvailabilityGroupProperties {
     instanceAvailabilityGroupName?: string;
     instanceLinkRole?: LinkRole;
     linkMode?: LinkModeType;
+    readonly mostRecentError?: string;
+    readonly mostRecentErrorMessage?: string;
+    readonly mostRecentErrorTime?: Date;
     partnerAvailabilityGroupName?: string;
     partnerEndpoint?: string;
     readonly partnerLinkRole?: LinkRole;
@@ -1641,6 +1676,21 @@ export interface DistributedAvailabilityGroupProperties {
 // @public
 export interface DistributedAvailabilityGroupsCreateOrUpdateOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
+}
+
+// @public
+export interface DistributedAvailabilityGroupsDatabaseOperationsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface DistributedAvailabilityGroupsDatabaseOperationsListByDistributedAvailabilityGroupOptionalParams extends OperationOptions {
+    filter?: string;
+}
+
+// @public
+export interface DistributedAvailabilityGroupsDatabaseOperationsOperations {
+    get: (resourceGroupName: string, managedInstanceName: string, distributedAvailabilityGroupName: string, operationId: string, options?: DistributedAvailabilityGroupsDatabaseOperationsGetOptionalParams) => Promise<DistributedAvailabilityGroupDatabaseOperation>;
+    listByDistributedAvailabilityGroup: (resourceGroupName: string, managedInstanceName: string, distributedAvailabilityGroupName: string, options?: DistributedAvailabilityGroupsDatabaseOperationsListByDistributedAvailabilityGroupOptionalParams) => PagedAsyncIterableIterator<DistributedAvailabilityGroupDatabaseOperation>;
 }
 
 // @public
@@ -2092,6 +2142,9 @@ export interface ErrorResponse {
 export type ErrorType = string;
 
 // @public
+export type ExecutionType = string;
+
+// @public
 export interface ExportDatabaseDefinition {
     administratorLogin: string;
     administratorLoginPassword?: string;
@@ -2129,6 +2182,7 @@ export interface ExtendedDatabaseBlobAuditingPolicy extends ProxyResource {
     isStorageSecondaryKeyInUse?: boolean;
     predicateExpression?: string;
     queueDelayMs?: number;
+    requiredFields?: string[];
     retentionDays?: number;
     state?: BlobAuditingPolicyState;
     storageAccountAccessKey?: string;
@@ -2144,6 +2198,7 @@ export interface ExtendedDatabaseBlobAuditingPolicyProperties {
     isStorageSecondaryKeyInUse?: boolean;
     predicateExpression?: string;
     queueDelayMs?: number;
+    requiredFields?: string[];
     retentionDays?: number;
     state: BlobAuditingPolicyState;
     storageAccountAccessKey?: string;
@@ -2184,6 +2239,7 @@ export interface ExtendedServerBlobAuditingPolicy extends ProxyResource {
     isStorageSecondaryKeyInUse?: boolean;
     predicateExpression?: string;
     queueDelayMs?: number;
+    requiredFields?: string[];
     retentionDays?: number;
     state?: BlobAuditingPolicyState;
     storageAccountAccessKey?: string;
@@ -2200,12 +2256,16 @@ export interface ExtendedServerBlobAuditingPolicyProperties {
     isStorageSecondaryKeyInUse?: boolean;
     predicateExpression?: string;
     queueDelayMs?: number;
+    requiredFields?: string[];
     retentionDays?: number;
     state: BlobAuditingPolicyState;
     storageAccountAccessKey?: string;
     storageAccountSubscriptionId?: string;
     storageEndpoint?: string;
 }
+
+// @public
+export type ExternalAdminStatus = string;
 
 // @public
 export type ExternalGovernanceStatus = string;
@@ -2448,6 +2508,9 @@ export type HybridSecondaryUsageDetected = string;
 
 // @public
 export type IdentityType = string;
+
+// @public
+export type ImmutabilityStatus = string;
 
 // @public
 export type ImplementationMethod = "TSql" | "AzurePowerShell";
@@ -3456,6 +3519,12 @@ export enum KnownBaselineName {
 }
 
 // @public
+export enum KnownBlockDropWhenImmutablePitrBackupInRetention {
+    Disabled = "disabled",
+    Enabled = "enabled"
+}
+
+// @public
 export enum KnownCapabilityGroup {
     SupportedEditions = "supportedEditions",
     SupportedElasticPoolEditions = "supportedElasticPoolEditions",
@@ -3559,6 +3628,11 @@ export enum KnownDatabaseKeyType {
 export enum KnownDatabaseLicenseType {
     BasePrice = "BasePrice",
     LicenseIncluded = "LicenseIncluded"
+}
+
+// @public
+export enum KnownDatabaseOperationType {
+    Create = "Create"
 }
 
 // @public
@@ -3690,6 +3764,21 @@ export enum KnownErrorType {
 }
 
 // @public
+export enum KnownExecutionType {
+    Aborted = "aborted",
+    Any = "any",
+    Exception = "exception",
+    Irregular = "irregular",
+    Regular = "regular"
+}
+
+// @public
+export enum KnownExternalAdminStatus {
+    Disabled = "Disabled",
+    Enabled = "Enabled"
+}
+
+// @public
 export enum KnownExternalGovernanceStatus {
     Disabled = "Disabled",
     Enabled = "Enabled"
@@ -3748,6 +3837,13 @@ export enum KnownIdentityType {
     SystemAssigned = "SystemAssigned",
     SystemAssignedUserAssigned = "SystemAssigned,UserAssigned",
     UserAssigned = "UserAssigned"
+}
+
+// @public
+export enum KnownImmutabilityStatus {
+    Disabled = "Disabled",
+    Enabled = "Enabled",
+    Locked = "Locked"
 }
 
 // @public
@@ -4080,6 +4176,15 @@ export enum KnownQueryTimeGrainType {
 }
 
 // @public
+export enum KnownReaderEndpointProvisioningState {
+    Canceled = "Canceled",
+    Created = "Created",
+    Failed = "Failed",
+    InProgress = "InProgress",
+    Succeeded = "Succeeded"
+}
+
+// @public
 export enum KnownReadOnlyEndpointFailoverPolicy {
     Disabled = "Disabled",
     Enabled = "Enabled"
@@ -4244,6 +4349,11 @@ export enum KnownServerNetworkAccessFlag {
     Disabled = "Disabled",
     Enabled = "Enabled",
     SecuredByPerimeter = "SecuredByPerimeter"
+}
+
+// @public
+export enum KnownServerProtectionSettingsName {
+    Default = "default"
 }
 
 // @public
@@ -4434,7 +4544,9 @@ export enum KnownUpsertManagedServerOperationStepWithEstimatesAndDurationStatus 
 export enum KnownVersions {
     V20250101 = "2025-01-01",
     V20250201Preview = "2025-02-01-preview",
-    V20250801Preview = "2025-08-01-preview"
+    V20250801Preview = "2025-08-01-preview",
+    V20260801Preview = "2026-08-01-preview",
+    V20261101Preview = "2026-11-01-preview"
 }
 
 // @public
@@ -4650,6 +4762,8 @@ export interface LongTermRetentionBackupsListByDatabaseOptionalParams extends Op
 export interface LongTermRetentionBackupsListByLocationOptionalParams extends OperationOptions {
     databaseState?: DatabaseState;
     onlyLatestPerDatabase?: boolean;
+    skiptoken?: string;
+    top?: number;
 }
 
 // @public
@@ -4662,18 +4776,24 @@ export interface LongTermRetentionBackupsListByResourceGroupDatabaseOptionalPara
 export interface LongTermRetentionBackupsListByResourceGroupLocationOptionalParams extends OperationOptions {
     databaseState?: DatabaseState;
     onlyLatestPerDatabase?: boolean;
+    skiptoken?: string;
+    top?: number;
 }
 
 // @public
 export interface LongTermRetentionBackupsListByResourceGroupServerOptionalParams extends OperationOptions {
     databaseState?: DatabaseState;
     onlyLatestPerDatabase?: boolean;
+    skiptoken?: string;
+    top?: number;
 }
 
 // @public
 export interface LongTermRetentionBackupsListByServerOptionalParams extends OperationOptions {
     databaseState?: DatabaseState;
     onlyLatestPerDatabase?: boolean;
+    skiptoken?: string;
+    top?: number;
 }
 
 // @public
@@ -4879,6 +4999,11 @@ export interface LongTermRetentionManagedInstanceBackupsListByResourceGroupLocat
 }
 
 // @public
+export interface LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
 export interface LongTermRetentionManagedInstanceBackupsOperations {
     // @deprecated (undocumented)
     beginDelete: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsDeleteOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
@@ -4888,6 +5013,22 @@ export interface LongTermRetentionManagedInstanceBackupsOperations {
     beginDeleteByResourceGroup: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsDeleteByResourceGroupOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
     // @deprecated (undocumented)
     beginDeleteByResourceGroupAndWait: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsDeleteByResourceGroupOptionalParams) => Promise<void>;
+    // @deprecated (undocumented)
+    beginLockTimeBasedImmutabilityByResourceGroup: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams) => Promise<SimplePollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>>;
+    // @deprecated (undocumented)
+    beginLockTimeBasedImmutabilityByResourceGroupAndWait: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams) => Promise<ManagedInstanceLongTermRetentionBackup>;
+    // @deprecated (undocumented)
+    beginRemoveLegalHoldImmutabilityByResourceGroup: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams) => Promise<SimplePollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>>;
+    // @deprecated (undocumented)
+    beginRemoveLegalHoldImmutabilityByResourceGroupAndWait: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams) => Promise<ManagedInstanceLongTermRetentionBackup>;
+    // @deprecated (undocumented)
+    beginRemoveTimeBasedImmutabilityByResourceGroup: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams) => Promise<SimplePollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>>;
+    // @deprecated (undocumented)
+    beginRemoveTimeBasedImmutabilityByResourceGroupAndWait: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams) => Promise<ManagedInstanceLongTermRetentionBackup>;
+    // @deprecated (undocumented)
+    beginSetLegalHoldImmutabilityByResourceGroup: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams) => Promise<SimplePollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>>;
+    // @deprecated (undocumented)
+    beginSetLegalHoldImmutabilityByResourceGroupAndWait: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams) => Promise<ManagedInstanceLongTermRetentionBackup>;
     delete: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     deleteByResourceGroup: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsDeleteByResourceGroupOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsGetOptionalParams) => Promise<ManagedInstanceLongTermRetentionBackup>;
@@ -4898,6 +5039,25 @@ export interface LongTermRetentionManagedInstanceBackupsOperations {
     listByResourceGroupDatabase: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, options?: LongTermRetentionManagedInstanceBackupsListByResourceGroupDatabaseOptionalParams) => PagedAsyncIterableIterator<ManagedInstanceLongTermRetentionBackup>;
     listByResourceGroupInstance: (resourceGroupName: string, locationName: string, managedInstanceName: string, options?: LongTermRetentionManagedInstanceBackupsListByResourceGroupInstanceOptionalParams) => PagedAsyncIterableIterator<ManagedInstanceLongTermRetentionBackup>;
     listByResourceGroupLocation: (resourceGroupName: string, locationName: string, options?: LongTermRetentionManagedInstanceBackupsListByResourceGroupLocationOptionalParams) => PagedAsyncIterableIterator<ManagedInstanceLongTermRetentionBackup>;
+    lockTimeBasedImmutabilityByResourceGroup: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams) => PollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>;
+    removeLegalHoldImmutabilityByResourceGroup: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams) => PollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>;
+    removeTimeBasedImmutabilityByResourceGroup: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams) => PollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>;
+    setLegalHoldImmutabilityByResourceGroup: (resourceGroupName: string, locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams) => PollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>;
+}
+
+// @public
+export interface LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
 }
 
 // @public
@@ -5066,11 +5226,15 @@ export interface ManagedBackupShortTermRetentionPoliciesUpdateOptionalParams ext
 
 // @public
 export interface ManagedBackupShortTermRetentionPolicy extends ProxyResource {
+    readonly immutabilityStatus?: ImmutabilityStatus;
+    lockImmutability?: boolean;
     retentionDays?: number;
 }
 
 // @public
 export interface ManagedBackupShortTermRetentionPolicyProperties {
+    readonly immutabilityStatus?: ImmutabilityStatus;
+    lockImmutability?: boolean;
     retentionDays?: number;
 }
 
@@ -5164,6 +5328,20 @@ export interface ManagedDatabaseExtendedAccessibilityInfo {
     readonly inaccessibilityReasonErrorCode: string;
     readonly inaccessibilityReasonKind: InaccessibilityReason;
     readonly inaccessibilityReasonTdeKeyUri?: string;
+}
+
+// @public
+export interface ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesListByRestorableDroppedManagedDatabaseOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesOperations {
+    get: (locationName: string, restorableDroppedManagedInstanceId: string, restorableDroppedDatabaseId: string, policyName: ManagedShortTermRetentionPolicyName, options?: ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesGetOptionalParams) => Promise<ManagedBackupShortTermRetentionPolicy>;
+    listByRestorableDroppedManagedDatabase: (locationName: string, restorableDroppedManagedInstanceId: string, restorableDroppedDatabaseId: string, options?: ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesListByRestorableDroppedManagedDatabaseOptionalParams) => PagedAsyncIterableIterator<ManagedBackupShortTermRetentionPolicy>;
 }
 
 // @public
@@ -6108,8 +6286,12 @@ export interface ManagedInstanceLongTermRetentionBackup extends ProxyResource {
     readonly backupTime?: Date;
     readonly databaseDeletionTime?: Date;
     readonly databaseName?: string;
+    readonly isBackupImmutable?: boolean;
+    readonly legalHoldImmutability?: SetLegalHoldImmutability;
     readonly managedInstanceCreateTime?: Date;
     readonly managedInstanceName?: string;
+    readonly timeBasedImmutability?: TimeBasedImmutability;
+    readonly timeBasedImmutabilityMode?: TimeBasedImmutabilityMode;
 }
 
 // @public
@@ -6120,8 +6302,56 @@ export interface ManagedInstanceLongTermRetentionBackupProperties {
     readonly backupTime?: Date;
     readonly databaseDeletionTime?: Date;
     readonly databaseName?: string;
+    readonly isBackupImmutable?: boolean;
+    readonly legalHoldImmutability?: SetLegalHoldImmutability;
     readonly managedInstanceCreateTime?: Date;
     readonly managedInstanceName?: string;
+    readonly timeBasedImmutability?: TimeBasedImmutability;
+    readonly timeBasedImmutabilityMode?: TimeBasedImmutabilityMode;
+}
+
+// @public
+export interface ManagedInstanceLongTermRetentionBackupsLockTimeBasedImmutabilityOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ManagedInstanceLongTermRetentionBackupsOperations {
+    // @deprecated (undocumented)
+    beginLockTimeBasedImmutability: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsLockTimeBasedImmutabilityOptionalParams) => Promise<SimplePollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>>;
+    // @deprecated (undocumented)
+    beginLockTimeBasedImmutabilityAndWait: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsLockTimeBasedImmutabilityOptionalParams) => Promise<ManagedInstanceLongTermRetentionBackup>;
+    // @deprecated (undocumented)
+    beginRemoveLegalHoldImmutability: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsRemoveLegalHoldImmutabilityOptionalParams) => Promise<SimplePollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>>;
+    // @deprecated (undocumented)
+    beginRemoveLegalHoldImmutabilityAndWait: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsRemoveLegalHoldImmutabilityOptionalParams) => Promise<ManagedInstanceLongTermRetentionBackup>;
+    // @deprecated (undocumented)
+    beginRemoveTimeBasedImmutability: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsRemoveTimeBasedImmutabilityOptionalParams) => Promise<SimplePollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>>;
+    // @deprecated (undocumented)
+    beginRemoveTimeBasedImmutabilityAndWait: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsRemoveTimeBasedImmutabilityOptionalParams) => Promise<ManagedInstanceLongTermRetentionBackup>;
+    // @deprecated (undocumented)
+    beginSetLegalHoldImmutability: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsSetLegalHoldImmutabilityOptionalParams) => Promise<SimplePollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>>;
+    // @deprecated (undocumented)
+    beginSetLegalHoldImmutabilityAndWait: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsSetLegalHoldImmutabilityOptionalParams) => Promise<ManagedInstanceLongTermRetentionBackup>;
+    lockTimeBasedImmutability: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsLockTimeBasedImmutabilityOptionalParams) => PollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>;
+    removeLegalHoldImmutability: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsRemoveLegalHoldImmutabilityOptionalParams) => PollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>;
+    removeTimeBasedImmutability: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsRemoveTimeBasedImmutabilityOptionalParams) => PollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>;
+    setLegalHoldImmutability: (locationName: string, managedInstanceName: string, databaseName: string, backupName: string, options?: ManagedInstanceLongTermRetentionBackupsSetLegalHoldImmutabilityOptionalParams) => PollerLike<OperationState<ManagedInstanceLongTermRetentionBackup>, ManagedInstanceLongTermRetentionBackup>;
+}
+
+// @public
+export interface ManagedInstanceLongTermRetentionBackupsRemoveLegalHoldImmutabilityOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ManagedInstanceLongTermRetentionBackupsRemoveTimeBasedImmutabilityOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ManagedInstanceLongTermRetentionBackupsSetLegalHoldImmutabilityOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
 }
 
 // @public
@@ -6162,6 +6392,8 @@ export interface ManagedInstanceLongTermRetentionPoliciesOperations {
 export interface ManagedInstanceLongTermRetentionPolicy extends ProxyResource {
     backupStorageAccessTier?: BackupStorageAccessTier;
     monthlyRetention?: string;
+    timeBasedImmutability?: TimeBasedImmutability;
+    timeBasedImmutabilityMode?: TimeBasedImmutabilityMode;
     weeklyRetention?: string;
     weekOfYear?: number;
     yearlyRetention?: string;
@@ -6174,6 +6406,8 @@ export type ManagedInstanceLongTermRetentionPolicyName = string;
 export interface ManagedInstanceLongTermRetentionPolicyProperties {
     backupStorageAccessTier?: BackupStorageAccessTier;
     monthlyRetention?: string;
+    timeBasedImmutability?: TimeBasedImmutability;
+    timeBasedImmutabilityMode?: TimeBasedImmutabilityMode;
     weeklyRetention?: string;
     weekOfYear?: number;
     yearlyRetention?: string;
@@ -6416,6 +6650,35 @@ export interface ManagedInstancesCreateOrUpdateOptionalParams extends OperationO
 // @public
 export interface ManagedInstancesDeleteOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
+}
+
+// @public
+export interface ManagedInstanceServerProtectionSettings extends ProxyResource {
+    properties: ServerProtectionSettingsProperties;
+}
+
+// @public
+export interface ManagedInstanceServerProtectionSettingsCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ManagedInstanceServerProtectionSettingsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ManagedInstanceServerProtectionSettingsListByManagedInstanceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ManagedInstanceServerProtectionSettingsOperations {
+    // @deprecated (undocumented)
+    beginCreateOrUpdate: (resourceGroupName: string, managedInstanceName: string, serverProtectionSettingsName: ServerProtectionSettingsName, parameters: ManagedInstanceServerProtectionSettings, options?: ManagedInstanceServerProtectionSettingsCreateOrUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<ManagedInstanceServerProtectionSettings>, ManagedInstanceServerProtectionSettings>>;
+    // @deprecated (undocumented)
+    beginCreateOrUpdateAndWait: (resourceGroupName: string, managedInstanceName: string, serverProtectionSettingsName: ServerProtectionSettingsName, parameters: ManagedInstanceServerProtectionSettings, options?: ManagedInstanceServerProtectionSettingsCreateOrUpdateOptionalParams) => Promise<ManagedInstanceServerProtectionSettings>;
+    createOrUpdate: (resourceGroupName: string, managedInstanceName: string, serverProtectionSettingsName: ServerProtectionSettingsName, parameters: ManagedInstanceServerProtectionSettings, options?: ManagedInstanceServerProtectionSettingsCreateOrUpdateOptionalParams) => PollerLike<OperationState<ManagedInstanceServerProtectionSettings>, ManagedInstanceServerProtectionSettings>;
+    get: (resourceGroupName: string, managedInstanceName: string, serverProtectionSettingsName: ServerProtectionSettingsName, options?: ManagedInstanceServerProtectionSettingsGetOptionalParams) => Promise<ManagedInstanceServerProtectionSettings>;
+    listByManagedInstance: (resourceGroupName: string, managedInstanceName: string, options?: ManagedInstanceServerProtectionSettingsListByManagedInstanceOptionalParams) => PagedAsyncIterableIterator<ManagedInstanceServerProtectionSettings>;
 }
 
 // @public
@@ -6920,6 +7183,18 @@ export interface MaxSizeRangeCapability {
 export type MaxSizeUnit = string;
 
 // @public
+export interface MetricQuery {
+    readonly avg?: number;
+    readonly displayName?: string;
+    readonly max?: number;
+    readonly min?: number;
+    readonly name?: string;
+    readonly stdev?: number;
+    readonly sum?: number;
+    readonly unit?: QueryMetricUnitType;
+}
+
+// @public
 export type MetricType = string;
 
 // @public
@@ -7349,11 +7624,26 @@ export interface QueryCheck {
 }
 
 // @public
+export interface QueryMetric {
+    readonly displayName?: string;
+    readonly name?: string;
+    readonly unit?: QueryMetricUnitType;
+    readonly value?: number;
+}
+
+// @public
 export interface QueryMetricInterval {
     readonly executionCount?: number;
     readonly intervalStartTime?: string;
     readonly intervalType?: QueryTimeGrainType;
     metrics?: QueryMetricProperties[];
+}
+
+// @public
+export interface QueryMetricIntervalDetails {
+    readonly executionCount?: number;
+    readonly intervalStartTime?: Date;
+    metrics?: QueryMetric[];
 }
 
 // @public
@@ -7367,6 +7657,12 @@ export interface QueryMetricProperties {
     readonly sum?: number;
     readonly unit?: QueryMetricUnitType;
     readonly value?: number;
+}
+
+// @public
+export interface QueryMetrics {
+    intervals?: QueryMetricIntervalDetails[];
+    readonly queryId?: number;
 }
 
 // @public
@@ -7387,6 +7683,14 @@ export interface QueryStatistics extends ProxyResource {
 }
 
 // @public
+export interface QueryStatisticsDatabase {
+    readonly executionCount?: number;
+    readonly intervalStartTime?: Date;
+    readonly intervalType?: QueryTimeGrainType;
+    metrics?: MetricQuery[];
+}
+
+// @public
 export interface QueryStatisticsProperties {
     readonly databaseName?: string;
     readonly endTime?: string;
@@ -7396,7 +7700,103 @@ export interface QueryStatisticsProperties {
 }
 
 // @public
+export interface QueryTextDatabase {
+    readonly name?: string;
+    readonly queryText?: string;
+    readonly type?: string;
+}
+
+// @public
 export type QueryTimeGrainType = string;
+
+// @public
+export interface ReaderEndpoint extends ProxyResource {
+    databases?: string[];
+    readonly location?: string;
+    readonly provisioningState?: ReaderEndpointProvisioningState;
+    readerEndpointPrimaryInfo?: ReaderEndpointPrimaryInfo;
+    tags?: Record<string, string>;
+}
+
+// @public
+export interface ReaderEndpointPrimaryInfo {
+    primaryDatabaseId: string;
+    primaryServerId: string;
+}
+
+// @public
+export interface ReaderEndpointProperties {
+    databases?: string[];
+    readonly provisioningState?: ReaderEndpointProvisioningState;
+    readerEndpointPrimaryInfo: ReaderEndpointPrimaryInfo;
+}
+
+// @public
+export type ReaderEndpointProvisioningState = string;
+
+// @public
+export interface ReaderEndpointsCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ReaderEndpointsDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ReaderEndpointsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ReaderEndpointsListByServerOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ReaderEndpointsListListByDatabaseOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ReaderEndpointsListOperations {
+    listByDatabase: (resourceGroupName: string, serverName: string, databaseName: string, options?: ReaderEndpointsListListByDatabaseOptionalParams) => PagedAsyncIterableIterator<ReaderEndpoint>;
+}
+
+// @public
+export interface ReaderEndpointsOperations {
+    // @deprecated (undocumented)
+    beginCreateOrUpdate: (resourceGroupName: string, serverName: string, readerEndpointName: string, parameters: ReaderEndpoint, options?: ReaderEndpointsCreateOrUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<ReaderEndpoint>, ReaderEndpoint>>;
+    // @deprecated (undocumented)
+    beginCreateOrUpdateAndWait: (resourceGroupName: string, serverName: string, readerEndpointName: string, parameters: ReaderEndpoint, options?: ReaderEndpointsCreateOrUpdateOptionalParams) => Promise<ReaderEndpoint>;
+    // @deprecated (undocumented)
+    beginDelete: (resourceGroupName: string, serverName: string, readerEndpointName: string, options?: ReaderEndpointsDeleteOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
+    // @deprecated (undocumented)
+    beginDeleteAndWait: (resourceGroupName: string, serverName: string, readerEndpointName: string, options?: ReaderEndpointsDeleteOptionalParams) => Promise<void>;
+    // @deprecated (undocumented)
+    beginUpdate: (resourceGroupName: string, serverName: string, readerEndpointName: string, parameters: ReaderEndpointUpdate, options?: ReaderEndpointsUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<ReaderEndpoint>, ReaderEndpoint>>;
+    // @deprecated (undocumented)
+    beginUpdateAndWait: (resourceGroupName: string, serverName: string, readerEndpointName: string, parameters: ReaderEndpointUpdate, options?: ReaderEndpointsUpdateOptionalParams) => Promise<ReaderEndpoint>;
+    createOrUpdate: (resourceGroupName: string, serverName: string, readerEndpointName: string, parameters: ReaderEndpoint, options?: ReaderEndpointsCreateOrUpdateOptionalParams) => PollerLike<OperationState<ReaderEndpoint>, ReaderEndpoint>;
+    delete: (resourceGroupName: string, serverName: string, readerEndpointName: string, options?: ReaderEndpointsDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, serverName: string, readerEndpointName: string, options?: ReaderEndpointsGetOptionalParams) => Promise<ReaderEndpoint>;
+    listByServer: (resourceGroupName: string, serverName: string, options?: ReaderEndpointsListByServerOptionalParams) => PagedAsyncIterableIterator<ReaderEndpoint>;
+    update: (resourceGroupName: string, serverName: string, readerEndpointName: string, parameters: ReaderEndpointUpdate, options?: ReaderEndpointsUpdateOptionalParams) => PollerLike<OperationState<ReaderEndpoint>, ReaderEndpoint>;
+}
+
+// @public
+export interface ReaderEndpointsUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ReaderEndpointUpdate {
+    databases?: string[];
+    tags?: Record<string, string>;
+}
+
+// @public
+export interface ReaderEndpointUpdateProperties {
+    databases?: string[];
+}
 
 // @public
 export type ReadOnlyEndpointFailoverPolicy = string;
@@ -7847,6 +8247,8 @@ export interface RestorableDroppedDatabasesGetOptionalParams extends OperationOp
 
 // @public
 export interface RestorableDroppedDatabasesListByServerOptionalParams extends OperationOptions {
+    skiptoken?: string;
+    top?: number;
 }
 
 // @public
@@ -7861,6 +8263,12 @@ export interface RestorableDroppedManagedDatabase extends TrackedResource {
     readonly databaseName?: string;
     readonly deletionDate?: Date;
     readonly earliestRestoreDate?: Date;
+    readonly resourceGroupName?: string;
+}
+
+// @public
+export interface RestorableDroppedManagedDatabaseFromDroppedManagedInstance extends ProxyResource {
+    properties?: RestorableDroppedManagedDatabaseProperties;
 }
 
 // @public
@@ -7869,6 +8277,21 @@ export interface RestorableDroppedManagedDatabaseProperties {
     readonly databaseName?: string;
     readonly deletionDate?: Date;
     readonly earliestRestoreDate?: Date;
+    readonly resourceGroupName?: string;
+}
+
+// @public
+export interface RestorableDroppedManagedDatabasesFromDroppedManagedInstanceGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface RestorableDroppedManagedDatabasesFromDroppedManagedInstanceListByDroppedManagedInstanceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface RestorableDroppedManagedDatabasesFromDroppedManagedInstanceOperations {
+    get: (locationName: string, restorableDroppedManagedInstanceId: string, restorableDroppedDatabaseId: string, options?: RestorableDroppedManagedDatabasesFromDroppedManagedInstanceGetOptionalParams) => Promise<RestorableDroppedManagedDatabaseFromDroppedManagedInstance>;
+    listByDroppedManagedInstance: (locationName: string, restorableDroppedManagedInstanceId: string, options?: RestorableDroppedManagedDatabasesFromDroppedManagedInstanceListByDroppedManagedInstanceOptionalParams) => PagedAsyncIterableIterator<RestorableDroppedManagedDatabaseFromDroppedManagedInstance>;
 }
 
 // @public
@@ -7883,6 +8306,42 @@ export interface RestorableDroppedManagedDatabasesListByInstanceOptionalParams e
 export interface RestorableDroppedManagedDatabasesOperations {
     get: (resourceGroupName: string, managedInstanceName: string, restorableDroppedDatabaseId: string, options?: RestorableDroppedManagedDatabasesGetOptionalParams) => Promise<RestorableDroppedManagedDatabase>;
     listByInstance: (resourceGroupName: string, managedInstanceName: string, options?: RestorableDroppedManagedDatabasesListByInstanceOptionalParams) => PagedAsyncIterableIterator<RestorableDroppedManagedDatabase>;
+}
+
+// @public
+export interface RestorableDroppedManagedInstanceByLocation extends ProxyResource {
+    properties?: RestorableDroppedManagedInstanceProperties;
+}
+
+// @public
+export interface RestorableDroppedManagedInstanceProperties {
+    readonly backupStorageAccountType?: string;
+    readonly creationTime?: Date;
+    readonly deletionTime?: Date;
+    readonly dnsZone?: string;
+    readonly edition?: string;
+    readonly managedInstanceName?: string;
+    readonly reservedStorageSizeGb?: number;
+    readonly resourceGroupName?: string;
+    readonly serviceLevelObjective?: string;
+    readonly state?: string;
+    readonly vCores?: number;
+    readonly versionEdition?: string;
+    readonly zoneRedundant?: boolean;
+}
+
+// @public
+export interface RestorableDroppedManagedInstancesByLocationGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface RestorableDroppedManagedInstancesByLocationListByLocationOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface RestorableDroppedManagedInstancesByLocationOperations {
+    get: (locationName: string, restorableDroppedManagedInstanceId: string, options?: RestorableDroppedManagedInstancesByLocationGetOptionalParams) => Promise<RestorableDroppedManagedInstanceByLocation>;
+    listByLocation: (locationName: string, options?: RestorableDroppedManagedInstancesByLocationListByLocationOptionalParams) => PagedAsyncIterableIterator<RestorableDroppedManagedInstanceByLocation>;
 }
 
 // @public
@@ -8280,6 +8739,7 @@ export interface ServerAzureADAdministrator extends ProxyResource {
     readonly azureADOnlyAuthentication?: boolean;
     login?: string;
     sid?: string;
+    readonly status?: ExternalAdminStatus;
     tenantId?: string;
 }
 
@@ -8290,6 +8750,16 @@ export interface ServerAzureADAdministratorsCreateOrUpdateOptionalParams extends
 
 // @public
 export interface ServerAzureADAdministratorsDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ServerAzureADAdministratorsDisableOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ServerAzureADAdministratorsEnableOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
 }
 
@@ -8311,8 +8781,18 @@ export interface ServerAzureADAdministratorsOperations {
     beginDelete: (resourceGroupName: string, serverName: string, administratorName: AdministratorName, options?: ServerAzureADAdministratorsDeleteOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
     // @deprecated (undocumented)
     beginDeleteAndWait: (resourceGroupName: string, serverName: string, administratorName: AdministratorName, options?: ServerAzureADAdministratorsDeleteOptionalParams) => Promise<void>;
+    // @deprecated (undocumented)
+    beginDisable: (resourceGroupName: string, serverName: string, administratorName: AdministratorName, options?: ServerAzureADAdministratorsDisableOptionalParams) => Promise<SimplePollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>>;
+    // @deprecated (undocumented)
+    beginDisableAndWait: (resourceGroupName: string, serverName: string, administratorName: AdministratorName, options?: ServerAzureADAdministratorsDisableOptionalParams) => Promise<ServerAzureADAdministrator>;
+    // @deprecated (undocumented)
+    beginEnable: (resourceGroupName: string, serverName: string, administratorName: AdministratorName, options?: ServerAzureADAdministratorsEnableOptionalParams) => Promise<SimplePollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>>;
+    // @deprecated (undocumented)
+    beginEnableAndWait: (resourceGroupName: string, serverName: string, administratorName: AdministratorName, options?: ServerAzureADAdministratorsEnableOptionalParams) => Promise<ServerAzureADAdministrator>;
     createOrUpdate: (resourceGroupName: string, serverName: string, administratorName: AdministratorName, parameters: ServerAzureADAdministrator, options?: ServerAzureADAdministratorsCreateOrUpdateOptionalParams) => PollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>;
     delete: (resourceGroupName: string, serverName: string, administratorName: AdministratorName, options?: ServerAzureADAdministratorsDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    disable: (resourceGroupName: string, serverName: string, administratorName: AdministratorName, options?: ServerAzureADAdministratorsDisableOptionalParams) => PollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>;
+    enable: (resourceGroupName: string, serverName: string, administratorName: AdministratorName, options?: ServerAzureADAdministratorsEnableOptionalParams) => PollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>;
     get: (resourceGroupName: string, serverName: string, administratorName: AdministratorName, options?: ServerAzureADAdministratorsGetOptionalParams) => Promise<ServerAzureADAdministrator>;
     listByServer: (resourceGroupName: string, serverName: string, options?: ServerAzureADAdministratorsListByServerOptionalParams) => PagedAsyncIterableIterator<ServerAzureADAdministrator>;
 }
@@ -8388,6 +8868,7 @@ export interface ServerBlobAuditingPolicy extends ProxyResource {
     isManagedIdentityInUse?: boolean;
     isStorageSecondaryKeyInUse?: boolean;
     queueDelayMs?: number;
+    requiredFields?: string[];
     retentionDays?: number;
     state?: BlobAuditingPolicyState;
     storageAccountAccessKey?: string;
@@ -8403,6 +8884,7 @@ export interface ServerBlobAuditingPolicyProperties {
     isManagedIdentityInUse?: boolean;
     isStorageSecondaryKeyInUse?: boolean;
     queueDelayMs?: number;
+    requiredFields?: string[];
     retentionDays?: number;
     state: BlobAuditingPolicyState;
     storageAccountAccessKey?: string;
@@ -8601,6 +9083,7 @@ export interface ServerExternalAdministrator {
     login?: string;
     principalType?: PrincipalType;
     sid?: string;
+    status?: ExternalAdminStatus;
     tenantId?: string;
 }
 
@@ -8748,6 +9231,43 @@ export interface ServerProperties {
     readonly state?: string;
     version?: string;
     readonly workspaceFeature?: ServerWorkspaceFeature;
+}
+
+// @public
+export interface ServerProtectionSettings extends ProxyResource {
+    properties: ServerProtectionSettingsProperties;
+}
+
+// @public
+export interface ServerProtectionSettingsCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ServerProtectionSettingsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ServerProtectionSettingsListByServerOptionalParams extends OperationOptions {
+}
+
+// @public
+export type ServerProtectionSettingsName = string;
+
+// @public
+export interface ServerProtectionSettingsOperations {
+    // @deprecated (undocumented)
+    beginCreateOrUpdate: (resourceGroupName: string, serverName: string, serverProtectionSettingsName: ServerProtectionSettingsName, parameters: ServerProtectionSettings, options?: ServerProtectionSettingsCreateOrUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<ServerProtectionSettings>, ServerProtectionSettings>>;
+    // @deprecated (undocumented)
+    beginCreateOrUpdateAndWait: (resourceGroupName: string, serverName: string, serverProtectionSettingsName: ServerProtectionSettingsName, parameters: ServerProtectionSettings, options?: ServerProtectionSettingsCreateOrUpdateOptionalParams) => Promise<ServerProtectionSettings>;
+    createOrUpdate: (resourceGroupName: string, serverName: string, serverProtectionSettingsName: ServerProtectionSettingsName, parameters: ServerProtectionSettings, options?: ServerProtectionSettingsCreateOrUpdateOptionalParams) => PollerLike<OperationState<ServerProtectionSettings>, ServerProtectionSettings>;
+    get: (resourceGroupName: string, serverName: string, serverProtectionSettingsName: ServerProtectionSettingsName, options?: ServerProtectionSettingsGetOptionalParams) => Promise<ServerProtectionSettings>;
+    listByServer: (resourceGroupName: string, serverName: string, options?: ServerProtectionSettingsListByServerOptionalParams) => PagedAsyncIterableIterator<ServerProtectionSettings>;
+}
+
+// @public
+export interface ServerProtectionSettingsProperties {
+    blockDropWhenImmutablePitrBackupInRetention: BlockDropWhenImmutablePitrBackupInRetention;
 }
 
 // @public
@@ -9203,6 +9723,7 @@ export class SqlManagementClient {
     readonly dataWarehouseUserActivitiesOperations: DataWarehouseUserActivitiesOperationsOperations;
     readonly deletedServers: DeletedServersOperations;
     readonly distributedAvailabilityGroups: DistributedAvailabilityGroupsOperations;
+    readonly distributedAvailabilityGroupsDatabaseOperations: DistributedAvailabilityGroupsDatabaseOperationsOperations;
     readonly elasticPoolOperations: ElasticPoolOperationsOperations;
     readonly elasticPools: ElasticPoolsOperations;
     readonly encryptionProtectors: EncryptionProtectorsOperations;
@@ -9235,6 +9756,7 @@ export class SqlManagementClient {
     readonly managedBackupShortTermRetentionPolicies: ManagedBackupShortTermRetentionPoliciesOperations;
     readonly managedDatabaseAdvancedThreatProtectionSettings: ManagedDatabaseAdvancedThreatProtectionSettingsOperations;
     readonly managedDatabaseColumns: ManagedDatabaseColumnsOperations;
+    readonly managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies: ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesOperations;
     readonly managedDatabaseMoveOperations: ManagedDatabaseMoveOperationsOperations;
     readonly managedDatabaseQueries: ManagedDatabaseQueriesOperations;
     readonly managedDatabaseRecommendedSensitivityLabels: ManagedDatabaseRecommendedSensitivityLabelsOperations;
@@ -9255,11 +9777,13 @@ export class SqlManagementClient {
     readonly managedInstanceDtcs: ManagedInstanceDtcsOperations;
     readonly managedInstanceEncryptionProtectors: ManagedInstanceEncryptionProtectorsOperations;
     readonly managedInstanceKeys: ManagedInstanceKeysOperations;
+    readonly managedInstanceLongTermRetentionBackups: ManagedInstanceLongTermRetentionBackupsOperations;
     readonly managedInstanceLongTermRetentionPolicies: ManagedInstanceLongTermRetentionPoliciesOperations;
     readonly managedInstanceOperations: ManagedInstanceOperationsOperations;
     readonly managedInstancePrivateEndpointConnections: ManagedInstancePrivateEndpointConnectionsOperations;
     readonly managedInstancePrivateLinkResources: ManagedInstancePrivateLinkResourcesOperations;
     readonly managedInstances: ManagedInstancesOperations;
+    readonly managedInstanceServerProtectionSettings: ManagedInstanceServerProtectionSettingsOperations;
     readonly managedInstanceTdeCertificates: ManagedInstanceTdeCertificatesOperations;
     readonly managedInstanceVulnerabilityAssessments: ManagedInstanceVulnerabilityAssessmentsOperations;
     readonly managedLedgerDigestUploadsOperations: ManagedLedgerDigestUploadsOperationsOperations;
@@ -9272,12 +9796,16 @@ export class SqlManagementClient {
     readonly pipeline: Pipeline;
     readonly privateEndpointConnections: PrivateEndpointConnectionsOperations;
     readonly privateLinkResources: PrivateLinkResourcesOperations;
+    readonly readerEndpoints: ReaderEndpointsOperations;
+    readonly readerEndpointsList: ReaderEndpointsListOperations;
     readonly recommendedSensitivityLabels: RecommendedSensitivityLabelsOperations;
     readonly recoverableDatabases: RecoverableDatabasesOperations;
     readonly recoverableManagedDatabases: RecoverableManagedDatabasesOperations;
     readonly replicationLinks: ReplicationLinksOperations;
     readonly restorableDroppedDatabases: RestorableDroppedDatabasesOperations;
     readonly restorableDroppedManagedDatabases: RestorableDroppedManagedDatabasesOperations;
+    readonly restorableDroppedManagedDatabasesFromDroppedManagedInstance: RestorableDroppedManagedDatabasesFromDroppedManagedInstanceOperations;
+    readonly restorableDroppedManagedInstancesByLocation: RestorableDroppedManagedInstancesByLocationOperations;
     readonly restorePoints: RestorePointsOperations;
     readonly sensitivityLabels: SensitivityLabelsOperations;
     readonly serverAdvancedThreatProtectionSettings: ServerAdvancedThreatProtectionSettingsOperations;
@@ -9292,6 +9820,7 @@ export class SqlManagementClient {
     readonly serverDnsAliases: ServerDnsAliasesOperations;
     readonly serverKeys: ServerKeysOperations;
     readonly serverOperations: ServerOperationsOperations;
+    readonly serverProtectionSettings: ServerProtectionSettingsOperations;
     readonly servers: ServersOperations;
     readonly serverSecurityAlertPolicies: ServerSecurityAlertPoliciesOperations;
     readonly serverTrustCertificates: ServerTrustCertificatesOperations;
@@ -9316,6 +9845,9 @@ export class SqlManagementClient {
     readonly syncMembers: SyncMembersOperations;
     readonly tdeCertificates: TdeCertificatesOperations;
     readonly timeZones: TimeZonesOperations;
+    readonly topQueries: TopQueriesOperations;
+    readonly topQueriesQueryText: TopQueriesQueryTextOperations;
+    readonly topQueryStatistics: TopQueryStatisticsOperations;
     readonly transparentDataEncryptions: TransparentDataEncryptionsOperations;
     readonly usages: UsagesOperations;
     readonly virtualClusters: VirtualClustersOperations;
@@ -10113,6 +10645,47 @@ export interface TopQueries {
     readonly observationMetric?: string;
     queries?: QueryStatisticsProperties[];
     readonly startTime?: string;
+}
+
+// @public
+export interface TopQueriesDatabase {
+    readonly aggregationFunction?: AggregationFunctionType;
+    readonly executionType?: ExecutionType;
+    readonly intervalType?: QueryTimeGrainType;
+    readonly numberOfTopQueries?: number;
+    readonly observationEndTime?: Date;
+    readonly observationStartTime?: Date;
+    readonly observedMetric?: MetricType;
+    readonly queries?: QueryMetrics[];
+    readonly type?: string;
+}
+
+// @public
+export interface TopQueriesListByDatabaseOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface TopQueriesOperations {
+    listByDatabase: (resourceGroupName: string, serverName: string, databaseName: string, options?: TopQueriesListByDatabaseOptionalParams) => PagedAsyncIterableIterator<TopQueriesDatabase>;
+}
+
+// @public
+export interface TopQueriesQueryTextListByQueryOptionalParams extends OperationOptions {
+    includeQueryText?: boolean;
+}
+
+// @public
+export interface TopQueriesQueryTextOperations {
+    listByQuery: (resourceGroupName: string, serverName: string, databaseName: string, topQueryName: string, options?: TopQueriesQueryTextListByQueryOptionalParams) => PagedAsyncIterableIterator<QueryTextDatabase>;
+}
+
+// @public
+export interface TopQueryStatisticsListByQueryOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface TopQueryStatisticsOperations {
+    listByQuery: (resourceGroupName: string, serverName: string, databaseName: string, topQueryName: string, options?: TopQueryStatisticsListByQueryOptionalParams) => PagedAsyncIterableIterator<QueryStatisticsDatabase>;
 }
 
 // @public

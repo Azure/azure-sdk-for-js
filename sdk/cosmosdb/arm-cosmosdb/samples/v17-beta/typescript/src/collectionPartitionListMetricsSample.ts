@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to retrieves the metrics determined by the given filter for the given collection, split by partition.
  *
  * @summary retrieves the metrics determined by the given filter for the given collection, split by partition.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBCollectionPartitionGetMetrics.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBCollectionPartitionGetMetrics.json
  */
 async function cosmosDBDatabaseAccountRegionGetMetrics(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -229,6 +229,8 @@ export interface DatabaseAccountGetResults extends ProxyResource {
   capacityModeChangeTransitionState?: CapacityModeChangeTransitionState;
   /** Flag to indicate whether to enable MaterializedViews on the Cosmos DB account */
   enableMaterializedViews?: boolean;
+  /** Flag to indicate whether Integrated Embeddings is enabled on the Cosmos DB account. This property is supported only for API for NoSQL accounts. */
+  enableEmbeddingGenerator?: boolean;
   /** The object that represents the metadata for the Account Keys of the Cosmos DB account. */
   readonly keysMetadata?: DatabaseAccountKeysMetadata;
   /** Flag to indicate enabling/disabling of Partition Merge feature on the account */
@@ -257,6 +259,8 @@ export interface DatabaseAccountGetResults extends ProxyResource {
   throughputPoolMaxConsumableRUs?: number;
   /** Flag to indicate enabling/disabling of hierarchical partition key ID last level enforcement on the account. */
   enforceHierarchicalPartitionKeyIdLastLevel?: boolean;
+  /** Flag to indicate enabling/disabling of per-partition automatic failover on the account, which automatically fails over individual partitions to available regions during a regional outage. Opt-in; defaults to false. */
+  perPartitionAutomaticFailoverEnabled?: boolean;
 }
 
 export function databaseAccountGetResultsDeserializer(item: any): DatabaseAccountGetResults {
@@ -359,6 +363,8 @@ export interface DatabaseAccountGetProperties {
   capacityModeChangeTransitionState?: CapacityModeChangeTransitionState;
   /** Flag to indicate whether to enable MaterializedViews on the Cosmos DB account */
   enableMaterializedViews?: boolean;
+  /** Flag to indicate whether Integrated Embeddings is enabled on the Cosmos DB account. This property is supported only for API for NoSQL accounts. */
+  enableEmbeddingGenerator?: boolean;
   /** The object that represents the metadata for the Account Keys of the Cosmos DB account. */
   readonly keysMetadata?: DatabaseAccountKeysMetadata;
   /** Flag to indicate enabling/disabling of Partition Merge feature on the account */
@@ -387,6 +393,8 @@ export interface DatabaseAccountGetProperties {
   throughputPoolMaxConsumableRUs?: number;
   /** Flag to indicate enabling/disabling of hierarchical partition key ID last level enforcement on the account. */
   enforceHierarchicalPartitionKeyIdLastLevel?: boolean;
+  /** Flag to indicate enabling/disabling of per-partition automatic failover on the account, which automatically fails over individual partitions to available regions during a regional outage. Opt-in; defaults to false. */
+  perPartitionAutomaticFailoverEnabled?: boolean;
 }
 
 export function databaseAccountGetPropertiesDeserializer(item: any): DatabaseAccountGetProperties {
@@ -463,6 +471,7 @@ export function databaseAccountGetPropertiesDeserializer(item: any): DatabaseAcc
       ? item["capacityModeChangeTransitionState"]
       : capacityModeChangeTransitionStateDeserializer(item["capacityModeChangeTransitionState"]),
     enableMaterializedViews: item["enableMaterializedViews"],
+    enableEmbeddingGenerator: item["enableEmbeddingGenerator"],
     keysMetadata: !item["keysMetadata"]
       ? item["keysMetadata"]
       : databaseAccountKeysMetadataDeserializer(item["keysMetadata"]),
@@ -481,6 +490,7 @@ export function databaseAccountGetPropertiesDeserializer(item: any): DatabaseAcc
     throughputPoolDedicatedRUs: item["throughputPoolDedicatedRUs"],
     throughputPoolMaxConsumableRUs: item["throughputPoolMaxConsumableRUs"],
     enforceHierarchicalPartitionKeyIdLastLevel: item["enforceHierarchicalPartitionKeyIdLastLevel"],
+    perPartitionAutomaticFailoverEnabled: item["perPartitionAutomaticFailoverEnabled"],
   };
 }
 
@@ -1151,6 +1161,11 @@ export interface BackupPolicy {
   type: BackupPolicyType;
   /** The object representing the state of the migration between the backup policies. */
   migrationState?: BackupPolicyMigrationState;
+  /**
+   * The UTC timestamp until which changes that reduce backup retention are locked.
+   * While active, this timestamp can only be extended.
+   */
+  backupRetentionLockExpirationTimestamp?: Date;
 }
 
 export function backupPolicySerializer(item: BackupPolicy): any {
@@ -1159,6 +1174,9 @@ export function backupPolicySerializer(item: BackupPolicy): any {
     migrationState: !item["migrationState"]
       ? item["migrationState"]
       : backupPolicyMigrationStateSerializer(item["migrationState"]),
+    backupRetentionLockExpirationTimestamp: !item["backupRetentionLockExpirationTimestamp"]
+      ? item["backupRetentionLockExpirationTimestamp"]
+      : item["backupRetentionLockExpirationTimestamp"].toISOString(),
   };
 }
 
@@ -1168,6 +1186,9 @@ export function backupPolicyDeserializer(item: any): BackupPolicy {
     migrationState: !item["migrationState"]
       ? item["migrationState"]
       : backupPolicyMigrationStateDeserializer(item["migrationState"]),
+    backupRetentionLockExpirationTimestamp: !item["backupRetentionLockExpirationTimestamp"]
+      ? item["backupRetentionLockExpirationTimestamp"]
+      : new Date(item["backupRetentionLockExpirationTimestamp"]),
   };
 }
 
@@ -1283,6 +1304,9 @@ export function periodicModeBackupPolicySerializer(item: PeriodicModeBackupPolic
     migrationState: !item["migrationState"]
       ? item["migrationState"]
       : backupPolicyMigrationStateSerializer(item["migrationState"]),
+    backupRetentionLockExpirationTimestamp: !item["backupRetentionLockExpirationTimestamp"]
+      ? item["backupRetentionLockExpirationTimestamp"]
+      : item["backupRetentionLockExpirationTimestamp"].toISOString(),
     periodicModeProperties: !item["periodicModeProperties"]
       ? item["periodicModeProperties"]
       : periodicModePropertiesSerializer(item["periodicModeProperties"]),
@@ -1295,6 +1319,9 @@ export function periodicModeBackupPolicyDeserializer(item: any): PeriodicModeBac
     migrationState: !item["migrationState"]
       ? item["migrationState"]
       : backupPolicyMigrationStateDeserializer(item["migrationState"]),
+    backupRetentionLockExpirationTimestamp: !item["backupRetentionLockExpirationTimestamp"]
+      ? item["backupRetentionLockExpirationTimestamp"]
+      : new Date(item["backupRetentionLockExpirationTimestamp"]),
     periodicModeProperties: !item["periodicModeProperties"]
       ? item["periodicModeProperties"]
       : periodicModePropertiesDeserializer(item["periodicModeProperties"]),
@@ -1362,6 +1389,9 @@ export function continuousModeBackupPolicySerializer(item: ContinuousModeBackupP
     migrationState: !item["migrationState"]
       ? item["migrationState"]
       : backupPolicyMigrationStateSerializer(item["migrationState"]),
+    backupRetentionLockExpirationTimestamp: !item["backupRetentionLockExpirationTimestamp"]
+      ? item["backupRetentionLockExpirationTimestamp"]
+      : item["backupRetentionLockExpirationTimestamp"].toISOString(),
     continuousModeProperties: !item["continuousModeProperties"]
       ? item["continuousModeProperties"]
       : continuousModePropertiesSerializer(item["continuousModeProperties"]),
@@ -1374,6 +1404,9 @@ export function continuousModeBackupPolicyDeserializer(item: any): ContinuousMod
     migrationState: !item["migrationState"]
       ? item["migrationState"]
       : backupPolicyMigrationStateDeserializer(item["migrationState"]),
+    backupRetentionLockExpirationTimestamp: !item["backupRetentionLockExpirationTimestamp"]
+      ? item["backupRetentionLockExpirationTimestamp"]
+      : new Date(item["backupRetentionLockExpirationTimestamp"]),
     continuousModeProperties: !item["continuousModeProperties"]
       ? item["continuousModeProperties"]
       : continuousModePropertiesDeserializer(item["continuousModeProperties"]),
@@ -2017,6 +2050,8 @@ export interface DatabaseAccountCreateUpdateParameters extends ARMResourceProper
   capacityMode?: CapacityMode;
   /** Flag to indicate whether to enable MaterializedViews on the Cosmos DB account */
   enableMaterializedViews?: boolean;
+  /** Set to true when creating a Cosmos DB for NoSQL account to enable Integrated Embeddings. Enabling it requires continuous backup and all versions and deletes change feed. This setting cannot be changed after account creation. */
+  enableEmbeddingGenerator?: boolean;
   /** This property is ignored during the update/create operation, as the metadata is read-only. The object represents the metadata for the Account Keys of the Cosmos DB account. */
   readonly keysMetadata?: DatabaseAccountKeysMetadata;
   /** Flag to indicate enabling/disabling of Partition Merge feature on the account */
@@ -2039,6 +2074,8 @@ export interface DatabaseAccountCreateUpdateParameters extends ARMResourceProper
   softDeleteConfiguration?: SoftDeleteConfiguration;
   /** Flag to indicate enabling/disabling of hierarchical partition key ID last level enforcement on the account. */
   enforceHierarchicalPartitionKeyIdLastLevel?: boolean;
+  /** Flag to indicate enabling/disabling of per-partition automatic failover on the account, which automatically fails over individual partitions to available regions during a regional outage. Opt-in; defaults to false. */
+  perPartitionAutomaticFailoverEnabled?: boolean;
 }
 
 export function databaseAccountCreateUpdateParametersSerializer(
@@ -2117,6 +2154,8 @@ export interface DatabaseAccountCreateUpdateProperties {
   capacityMode?: CapacityMode;
   /** Flag to indicate whether to enable MaterializedViews on the Cosmos DB account */
   enableMaterializedViews?: boolean;
+  /** Set to true when creating a Cosmos DB for NoSQL account to enable Integrated Embeddings. Enabling it requires continuous backup and all versions and deletes change feed. This setting cannot be changed after account creation. */
+  enableEmbeddingGenerator?: boolean;
   /** This property is ignored during the update/create operation, as the metadata is read-only. The object represents the metadata for the Account Keys of the Cosmos DB account. */
   readonly keysMetadata?: DatabaseAccountKeysMetadata;
   /** Flag to indicate enabling/disabling of Partition Merge feature on the account */
@@ -2139,6 +2178,8 @@ export interface DatabaseAccountCreateUpdateProperties {
   softDeleteConfiguration?: SoftDeleteConfiguration;
   /** Flag to indicate enabling/disabling of hierarchical partition key ID last level enforcement on the account. */
   enforceHierarchicalPartitionKeyIdLastLevel?: boolean;
+  /** Flag to indicate enabling/disabling of per-partition automatic failover on the account, which automatically fails over individual partitions to available regions during a regional outage. Opt-in; defaults to false. */
+  perPartitionAutomaticFailoverEnabled?: boolean;
 }
 
 export function databaseAccountCreateUpdatePropertiesSerializer(
@@ -2195,6 +2236,7 @@ export function databaseAccountCreateUpdatePropertiesSerializer(
     capacity: !item["capacity"] ? item["capacity"] : capacitySerializer(item["capacity"]),
     capacityMode: item["capacityMode"],
     enableMaterializedViews: item["enableMaterializedViews"],
+    enableEmbeddingGenerator: item["enableEmbeddingGenerator"],
     enablePartitionMerge: item["enablePartitionMerge"],
     enableBurstCapacity: item["enableBurstCapacity"],
     minimalTlsVersion: item["minimalTlsVersion"],
@@ -2207,6 +2249,7 @@ export function databaseAccountCreateUpdatePropertiesSerializer(
       ? item["softDeleteConfiguration"]
       : softDeleteConfigurationSerializer(item["softDeleteConfiguration"]),
     enforceHierarchicalPartitionKeyIdLastLevel: item["enforceHierarchicalPartitionKeyIdLastLevel"],
+    perPartitionAutomaticFailoverEnabled: item["perPartitionAutomaticFailoverEnabled"],
   };
 }
 
@@ -2313,6 +2356,8 @@ export interface DatabaseAccountUpdateParameters {
   capacityMode?: CapacityMode;
   /** Flag to indicate whether to enable MaterializedViews on the Cosmos DB account */
   enableMaterializedViews?: boolean;
+  /** Set to true when creating a Cosmos DB for NoSQL account to enable Integrated Embeddings. Enabling it requires continuous backup and all versions and deletes change feed. This setting cannot be changed after account creation. */
+  enableEmbeddingGenerator?: boolean;
   /** This property is ignored during the update operation, as the metadata is read-only. The object represents the metadata for the Account Keys of the Cosmos DB account. */
   readonly keysMetadata?: DatabaseAccountKeysMetadata;
   /** Flag to indicate enabling/disabling of Partition Merge feature on the account */
@@ -2335,6 +2380,8 @@ export interface DatabaseAccountUpdateParameters {
   softDeleteConfiguration?: SoftDeleteConfiguration;
   /** Flag to indicate enabling/disabling of hierarchical partition key ID last level enforcement on the account. */
   enforceHierarchicalPartitionKeyIdLastLevel?: boolean;
+  /** Flag to indicate enabling/disabling of per-partition automatic failover on the account, which automatically fails over individual partitions to available regions during a regional outage. Opt-in; defaults to false. */
+  perPartitionAutomaticFailoverEnabled?: boolean;
 }
 
 export function databaseAccountUpdateParametersSerializer(
@@ -2374,6 +2421,7 @@ export function databaseAccountUpdateParametersSerializer(
       "capacity",
       "capacityMode",
       "enableMaterializedViews",
+      "enableEmbeddingGenerator",
       "enablePartitionMerge",
       "enableBurstCapacity",
       "minimalTlsVersion",
@@ -2384,6 +2432,7 @@ export function databaseAccountUpdateParametersSerializer(
       "enableAllVersionsAndDeletesChangeFeed",
       "softDeleteConfiguration",
       "enforceHierarchicalPartitionKeyIdLastLevel",
+      "perPartitionAutomaticFailoverEnabled",
     ])
       ? undefined
       : _databaseAccountUpdateParametersPropertiesSerializer(item),
@@ -2446,6 +2495,8 @@ export interface DatabaseAccountUpdateProperties {
   capacityMode?: CapacityMode;
   /** Flag to indicate whether to enable MaterializedViews on the Cosmos DB account */
   enableMaterializedViews?: boolean;
+  /** Set to true when creating a Cosmos DB for NoSQL account to enable Integrated Embeddings. Enabling it requires continuous backup and all versions and deletes change feed. This setting cannot be changed after account creation. */
+  enableEmbeddingGenerator?: boolean;
   /** This property is ignored during the update operation, as the metadata is read-only. The object represents the metadata for the Account Keys of the Cosmos DB account. */
   readonly keysMetadata?: DatabaseAccountKeysMetadata;
   /** Flag to indicate enabling/disabling of Partition Merge feature on the account */
@@ -2468,6 +2519,8 @@ export interface DatabaseAccountUpdateProperties {
   softDeleteConfiguration?: SoftDeleteConfiguration;
   /** Flag to indicate enabling/disabling of hierarchical partition key ID last level enforcement on the account. */
   enforceHierarchicalPartitionKeyIdLastLevel?: boolean;
+  /** Flag to indicate enabling/disabling of per-partition automatic failover on the account, which automatically fails over individual partitions to available regions during a regional outage. Opt-in; defaults to false. */
+  perPartitionAutomaticFailoverEnabled?: boolean;
 }
 
 export function databaseAccountUpdatePropertiesSerializer(
@@ -2519,6 +2572,7 @@ export function databaseAccountUpdatePropertiesSerializer(
     capacity: !item["capacity"] ? item["capacity"] : capacitySerializer(item["capacity"]),
     capacityMode: item["capacityMode"],
     enableMaterializedViews: item["enableMaterializedViews"],
+    enableEmbeddingGenerator: item["enableEmbeddingGenerator"],
     enablePartitionMerge: item["enablePartitionMerge"],
     enableBurstCapacity: item["enableBurstCapacity"],
     minimalTlsVersion: item["minimalTlsVersion"],
@@ -2531,6 +2585,7 @@ export function databaseAccountUpdatePropertiesSerializer(
       ? item["softDeleteConfiguration"]
       : softDeleteConfigurationSerializer(item["softDeleteConfiguration"]),
     enforceHierarchicalPartitionKeyIdLastLevel: item["enforceHierarchicalPartitionKeyIdLastLevel"],
+    perPartitionAutomaticFailoverEnabled: item["perPartitionAutomaticFailoverEnabled"],
   };
 }
 
@@ -6267,6 +6322,8 @@ export interface VectorEmbedding {
   distanceFunction: DistanceFunction;
   /** The number of dimensions in the vector. */
   dimensions: number;
+  /** The embedding source configuration to automatically generate embeddings at the configured paths. */
+  embeddingSource?: EmbeddingSource;
 }
 
 export function vectorEmbeddingSerializer(item: VectorEmbedding): any {
@@ -6275,6 +6332,9 @@ export function vectorEmbeddingSerializer(item: VectorEmbedding): any {
     dataType: item["dataType"],
     distanceFunction: item["distanceFunction"],
     dimensions: item["dimensions"],
+    embeddingSource: !item["embeddingSource"]
+      ? item["embeddingSource"]
+      : embeddingSourceSerializer(item["embeddingSource"]),
   };
 }
 
@@ -6284,6 +6344,9 @@ export function vectorEmbeddingDeserializer(item: any): VectorEmbedding {
     dataType: item["dataType"],
     distanceFunction: item["distanceFunction"],
     dimensions: item["dimensions"],
+    embeddingSource: !item["embeddingSource"]
+      ? item["embeddingSource"]
+      : embeddingSourceDeserializer(item["embeddingSource"]),
   };
 }
 
@@ -6332,10 +6395,67 @@ export enum KnownDistanceFunction {
  */
 export type DistanceFunction = string;
 
+/** Represents the embedding source configuration for Integrated Embeddings. When specified on a vector embedding, the service will automatically generate embeddings from source document fields. */
+export interface EmbeddingSource {
+  /** The non-empty list of top-level source paths in the document to generate embeddings from. A source path cannot be the same as the destination vector embedding path. */
+  sourcePaths: string[];
+  /** The endpoint URL of the AI model provider resource. */
+  endpoint: string;
+  /** The model deployment name used for generating embeddings. */
+  deploymentName: string;
+  /** The name of the embedding model. */
+  modelName: string;
+  /** The authentication type Azure Cosmos DB uses when calling the embedding model endpoint. */
+  authType: EmbeddingSourceAuthenticationType;
+}
+
+export function embeddingSourceSerializer(item: EmbeddingSource): any {
+  return {
+    sourcePaths: item["sourcePaths"].map((p: any) => {
+      return p;
+    }),
+    endpoint: item["endpoint"],
+    deploymentName: item["deploymentName"],
+    modelName: item["modelName"],
+    authType: item["authType"],
+  };
+}
+
+export function embeddingSourceDeserializer(item: any): EmbeddingSource {
+  return {
+    sourcePaths: item["sourcePaths"].map((p: any) => {
+      return p;
+    }),
+    endpoint: item["endpoint"],
+    deploymentName: item["deploymentName"],
+    modelName: item["modelName"],
+    authType: item["authType"],
+  };
+}
+
+/** The type of authentication to use when calling the embedding provider API. */
+export enum KnownEmbeddingSourceAuthenticationType {
+  /** Microsoft Entra ID based authentication. */
+  Entra = "Entra",
+}
+
+/**
+ * The type of authentication to use when calling the embedding provider API. \
+ * {@link KnownEmbeddingSourceAuthenticationType} can be used interchangeably with EmbeddingSourceAuthenticationType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Entra**: Microsoft Entra ID based authentication.
+ */
+export type EmbeddingSourceAuthenticationType = string;
+
 /** Cosmos DB FullText Policy */
 export interface FullTextPolicy {
   /** The default language for a full text paths. */
   defaultLanguage?: string;
+  /** The full text package type. */
+  package?: FullTextPackageType;
+  /** The default full text analysis specification inherited by full text paths that omit these settings. */
+  defaultSpec?: FullTextSpec;
   /** List of FullText Paths */
   fullTextPaths?: FullTextPath[];
 }
@@ -6343,6 +6463,10 @@ export interface FullTextPolicy {
 export function fullTextPolicySerializer(item: FullTextPolicy): any {
   return {
     defaultLanguage: item["defaultLanguage"],
+    package: item["package"],
+    defaultSpec: !item["defaultSpec"]
+      ? item["defaultSpec"]
+      : fullTextSpecSerializer(item["defaultSpec"]),
     fullTextPaths: !item["fullTextPaths"]
       ? item["fullTextPaths"]
       : fullTextPathArraySerializer(item["fullTextPaths"]),
@@ -6352,11 +6476,155 @@ export function fullTextPolicySerializer(item: FullTextPolicy): any {
 export function fullTextPolicyDeserializer(item: any): FullTextPolicy {
   return {
     defaultLanguage: item["defaultLanguage"],
+    package: item["package"],
+    defaultSpec: !item["defaultSpec"]
+      ? item["defaultSpec"]
+      : fullTextSpecDeserializer(item["defaultSpec"]),
     fullTextPaths: !item["fullTextPaths"]
       ? item["fullTextPaths"]
       : fullTextPathArrayDeserializer(item["fullTextPaths"]),
   };
 }
+
+/** The package used for full text processing. */
+export enum KnownFullTextPackageType {
+  /** Legacy package behavior. */
+  Legacy = "legacy",
+  /** Standard package behavior. */
+  Standard = "standard",
+}
+
+/**
+ * The package used for full text processing. \
+ * {@link KnownFullTextPackageType} can be used interchangeably with FullTextPackageType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **legacy**: Legacy package behavior. \
+ * **standard**: Standard package behavior.
+ */
+export type FullTextPackageType = string;
+
+/** The default full text analysis specification for a full text policy. */
+export interface FullTextSpec {
+  /** The language of the full text analysis. */
+  language?: string;
+  /** The tokenizer method of the full text analysis. */
+  tokenizer?: FullTextTokenizerType;
+  /** The filter pipeline of the full text analysis. */
+  filters?: FullTextFilterType[];
+  /** The stop word list kind of the full text analysis. */
+  stopWordListKind?: StopWordListKindType;
+  /** Custom words to add to the stop word list. */
+  addStopWords?: string[];
+  /** Words to remove from the built-in stop word list. */
+  removeStopWords?: string[];
+}
+
+export function fullTextSpecSerializer(item: FullTextSpec): any {
+  return {
+    language: item["language"],
+    tokenizer: item["tokenizer"],
+    filters: !item["filters"]
+      ? item["filters"]
+      : item["filters"].map((p: any) => {
+          return p;
+        }),
+    stopWordListKind: item["stopWordListKind"],
+    addStopWords: !item["addStopWords"]
+      ? item["addStopWords"]
+      : item["addStopWords"].map((p: any) => {
+          return p;
+        }),
+    removeStopWords: !item["removeStopWords"]
+      ? item["removeStopWords"]
+      : item["removeStopWords"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function fullTextSpecDeserializer(item: any): FullTextSpec {
+  return {
+    language: item["language"],
+    tokenizer: item["tokenizer"],
+    filters: !item["filters"]
+      ? item["filters"]
+      : item["filters"].map((p: any) => {
+          return p;
+        }),
+    stopWordListKind: item["stopWordListKind"],
+    addStopWords: !item["addStopWords"]
+      ? item["addStopWords"]
+      : item["addStopWords"].map((p: any) => {
+          return p;
+        }),
+    removeStopWords: !item["removeStopWords"]
+      ? item["removeStopWords"]
+      : item["removeStopWords"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** The tokenizer used for full text processing. */
+export enum KnownFullTextTokenizerType {
+  /** Word tokenizer. */
+  Word = "word",
+}
+
+/**
+ * The tokenizer used for full text processing. \
+ * {@link KnownFullTextTokenizerType} can be used interchangeably with FullTextTokenizerType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **word**: Word tokenizer.
+ */
+export type FullTextTokenizerType = string;
+
+/** A filter applied during full text analysis. */
+export enum KnownFullTextFilterType {
+  /** Lowercase filter. */
+  Lowercase = "lowercase",
+  /** ASCII normalization filter. */
+  Ascii = "ascii",
+  /** Stop word filter. */
+  Stop = "stop",
+  /** Stem filter. */
+  Stem = "stem",
+}
+
+/**
+ * A filter applied during full text analysis. \
+ * {@link KnownFullTextFilterType} can be used interchangeably with FullTextFilterType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **lowercase**: Lowercase filter. \
+ * **ascii**: ASCII normalization filter. \
+ * **stop**: Stop word filter. \
+ * **stem**: Stem filter.
+ */
+export type FullTextFilterType = string;
+
+/** The stop word list kind used for full text analysis. */
+export enum KnownStopWordListKindType {
+  /** No built-in stop word list. */
+  None = "none",
+  /** Extended built-in stop word list. */
+  Extended = "extended",
+  /** Basic built-in stop word list. */
+  Basic = "basic",
+}
+
+/**
+ * The stop word list kind used for full text analysis. \
+ * {@link KnownStopWordListKindType} can be used interchangeably with StopWordListKindType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **none**: No built-in stop word list. \
+ * **extended**: Extended built-in stop word list. \
+ * **basic**: Basic built-in stop word list.
+ */
+export type StopWordListKindType = string;
 
 export function fullTextPathArraySerializer(result: Array<FullTextPath>): any[] {
   return result.map((item) => {
@@ -6376,16 +6644,63 @@ export interface FullTextPath {
   path: string;
   /** The language of the full text field in the document. */
   language?: string;
+  /** The tokenizer method for this path. */
+  tokenizer?: FullTextTokenizerType;
+  /** The filter pipeline applied to this path. */
+  filters?: FullTextFilterType[];
+  /** The stop word list kind for this path. */
+  stopWordListKind?: StopWordListKindType;
+  /** Custom words to add to the stop word list for this path. */
+  addStopWords?: string[];
+  /** Words to remove from the built-in stop word list for this path. */
+  removeStopWords?: string[];
 }
 
 export function fullTextPathSerializer(item: FullTextPath): any {
-  return { path: item["path"], language: item["language"] };
+  return {
+    path: item["path"],
+    language: item["language"],
+    tokenizer: item["tokenizer"],
+    filters: !item["filters"]
+      ? item["filters"]
+      : item["filters"].map((p: any) => {
+          return p;
+        }),
+    stopWordListKind: item["stopWordListKind"],
+    addStopWords: !item["addStopWords"]
+      ? item["addStopWords"]
+      : item["addStopWords"].map((p: any) => {
+          return p;
+        }),
+    removeStopWords: !item["removeStopWords"]
+      ? item["removeStopWords"]
+      : item["removeStopWords"].map((p: any) => {
+          return p;
+        }),
+  };
 }
 
 export function fullTextPathDeserializer(item: any): FullTextPath {
   return {
     path: item["path"],
     language: item["language"],
+    tokenizer: item["tokenizer"],
+    filters: !item["filters"]
+      ? item["filters"]
+      : item["filters"].map((p: any) => {
+          return p;
+        }),
+    stopWordListKind: item["stopWordListKind"],
+    addStopWords: !item["addStopWords"]
+      ? item["addStopWords"]
+      : item["addStopWords"].map((p: any) => {
+          return p;
+        }),
+    removeStopWords: !item["removeStopWords"]
+      ? item["removeStopWords"]
+      : item["removeStopWords"].map((p: any) => {
+          return p;
+        }),
   };
 }
 
@@ -16148,6 +16463,10 @@ export enum KnownVersions {
   V20260315 = "2026-03-15",
   /** The 2026-04-01-preview API version. */
   V20260401Preview = "2026-04-01-preview",
+  /** The 2026-07-15 API version. */
+  V20260715 = "2026-07-15",
+  /** The 2026-09-01-preview API version. */
+  V20260901Preview = "2026-09-01-preview",
 }
 
 export function _privateEndpointConnectionPropertiesSerializer(
@@ -16256,6 +16575,7 @@ export function _databaseAccountGetResultsPropertiesDeserializer(item: any) {
       ? item["capacityModeChangeTransitionState"]
       : capacityModeChangeTransitionStateDeserializer(item["capacityModeChangeTransitionState"]),
     enableMaterializedViews: item["enableMaterializedViews"],
+    enableEmbeddingGenerator: item["enableEmbeddingGenerator"],
     keysMetadata: !item["keysMetadata"]
       ? item["keysMetadata"]
       : databaseAccountKeysMetadataDeserializer(item["keysMetadata"]),
@@ -16274,6 +16594,7 @@ export function _databaseAccountGetResultsPropertiesDeserializer(item: any) {
     throughputPoolDedicatedRUs: item["throughputPoolDedicatedRUs"],
     throughputPoolMaxConsumableRUs: item["throughputPoolMaxConsumableRUs"],
     enforceHierarchicalPartitionKeyIdLastLevel: item["enforceHierarchicalPartitionKeyIdLastLevel"],
+    perPartitionAutomaticFailoverEnabled: item["perPartitionAutomaticFailoverEnabled"],
   };
 }
 
@@ -16331,6 +16652,7 @@ export function _databaseAccountCreateUpdateParametersPropertiesSerializer(
     capacity: !item["capacity"] ? item["capacity"] : capacitySerializer(item["capacity"]),
     capacityMode: item["capacityMode"],
     enableMaterializedViews: item["enableMaterializedViews"],
+    enableEmbeddingGenerator: item["enableEmbeddingGenerator"],
     enablePartitionMerge: item["enablePartitionMerge"],
     enableBurstCapacity: item["enableBurstCapacity"],
     minimalTlsVersion: item["minimalTlsVersion"],
@@ -16343,6 +16665,7 @@ export function _databaseAccountCreateUpdateParametersPropertiesSerializer(
       ? item["softDeleteConfiguration"]
       : softDeleteConfigurationSerializer(item["softDeleteConfiguration"]),
     enforceHierarchicalPartitionKeyIdLastLevel: item["enforceHierarchicalPartitionKeyIdLastLevel"],
+    perPartitionAutomaticFailoverEnabled: item["perPartitionAutomaticFailoverEnabled"],
   };
 }
 
@@ -16395,6 +16718,7 @@ export function _databaseAccountUpdateParametersPropertiesSerializer(
     capacity: !item["capacity"] ? item["capacity"] : capacitySerializer(item["capacity"]),
     capacityMode: item["capacityMode"],
     enableMaterializedViews: item["enableMaterializedViews"],
+    enableEmbeddingGenerator: item["enableEmbeddingGenerator"],
     enablePartitionMerge: item["enablePartitionMerge"],
     enableBurstCapacity: item["enableBurstCapacity"],
     minimalTlsVersion: item["minimalTlsVersion"],
@@ -16407,6 +16731,7 @@ export function _databaseAccountUpdateParametersPropertiesSerializer(
       ? item["softDeleteConfiguration"]
       : softDeleteConfigurationSerializer(item["softDeleteConfiguration"]),
     enforceHierarchicalPartitionKeyIdLastLevel: item["enforceHierarchicalPartitionKeyIdLastLevel"],
+    perPartitionAutomaticFailoverEnabled: item["perPartitionAutomaticFailoverEnabled"],
   };
 }
 

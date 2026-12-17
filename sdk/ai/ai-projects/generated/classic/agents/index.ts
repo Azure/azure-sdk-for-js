@@ -3,12 +3,16 @@
 
 import { AIProjectContext } from "../../api/aiProjectContext.js";
 import {
+  revokeAuthorization,
+  grantAuthorization,
+  getAuthorization,
   deleteSessionFile,
   listSessionFiles,
   downloadSessionFile,
   uploadSessionFile,
   getMicrosoft365PublishDefaults,
   getMicrosoft365Package,
+  unpublishFromMicrosoft365,
   publishToMicrosoft365,
   promoteOptimizationCandidate,
   getOptimizationCandidate,
@@ -16,6 +20,7 @@ import {
   deleteOptimizationJob,
   cancelOptimizationJob,
   listOptimizationJobs,
+  downloadOptimizationJobFile,
   getOptimizationJob,
   estimateOptimizationJob,
   createOptimizationJob,
@@ -40,16 +45,21 @@ import {
   updateAgentFromManifest,
   createAgentFromManifest,
   updateAgent,
+  createFromPrompt,
   createAgent,
   get,
 } from "../../api/agents/operations.js";
 import {
+  AgentsRevokeAuthorizationOptionalParams,
+  AgentsGrantAuthorizationOptionalParams,
+  AgentsGetAuthorizationOptionalParams,
   AgentsDeleteSessionFileOptionalParams,
   AgentsListSessionFilesOptionalParams,
   AgentsDownloadSessionFileOptionalParams,
   AgentsUploadSessionFileOptionalParams,
   GetMicrosoft365PublishDefaultsOptionalParams,
   GetMicrosoft365PackageOptionalParams,
+  UnpublishFromMicrosoft365OptionalParams,
   PublishToMicrosoft365OptionalParams,
   AgentsPromoteOptimizationCandidateOptionalParams,
   AgentsGetOptimizationCandidateOptionalParams,
@@ -57,6 +67,7 @@ import {
   AgentsDeleteOptimizationJobOptionalParams,
   AgentsCancelOptimizationJobOptionalParams,
   AgentsListOptimizationJobsOptionalParams,
+  AgentsDownloadOptimizationJobFileOptionalParams,
   AgentsGetOptimizationJobOptionalParams,
   AgentsEstimateOptimizationJobOptionalParams,
   AgentsCreateOptimizationJobOptionalParams,
@@ -81,6 +92,7 @@ import {
   AgentsUpdateAgentFromManifestOptionalParams,
   AgentsCreateAgentFromManifestOptionalParams,
   AgentsUpdateAgentOptionalParams,
+  AgentsCreateFromPromptOptionalParams,
   AgentsCreateAgentOptionalParams,
   AgentsGetOptionalParams,
 } from "../../api/agents/options.js";
@@ -104,8 +116,11 @@ import {
   Microsoft365PublishDefaults,
   SessionFileWriteResponse,
   SessionDirectoryEntry,
+  ConnectionAuthorization,
+  GenerateAgentRequest,
   AgentsDownloadSessionFileResponse,
   GetMicrosoft365PackageResponse,
+  AgentsDownloadOptimizationJobFileResponse,
   AgentsDownloadAgentCodeResponse,
 } from "../../models/models.js";
 import { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
@@ -113,6 +128,39 @@ import { PollerLike, OperationState } from "@azure/core-lro";
 
 /** Interface representing a Agents operations. */
 export interface AgentsOperations {
+  /**
+   * Revokes the calling user's authorization of a connection for the agent, so Foundry stops using the credential.
+   * Succeeds when no authorization exists. The connection and the agent remain.
+   */
+  revokeAuthorization: (
+    foundryFeatures: "ConnectionAuthorizations=V1Preview",
+    agentName: string,
+    connection: string,
+    options?: AgentsRevokeAuthorizationOptionalParams,
+  ) => Promise<void>;
+  /**
+   * Starts authorization of a connection for the agent. Returns a sign-in `url` when the user must authorize. Each
+   * call can return a new link; use the latest. Returns `400` (`connection_not_oauth2`) and `404`
+   * (`connection_not_found`) under the same conditions as get.
+   */
+  grantAuthorization: (
+    foundryFeatures: "ConnectionAuthorizations=V1Preview",
+    agentName: string,
+    connection: string,
+    options?: AgentsGrantAuthorizationOptionalParams,
+  ) => Promise<ConnectionAuthorization>;
+  /**
+   * Returns the calling user's authorization of a connection for the agent. Read-only; never creates a link or a
+   * grant. While `status` is `authorization_required`, the response carries `Retry-After`; poll no faster than that.
+   * Returns `400` (`connection_not_oauth2`) when the connection's auth type isn't OAuth2, and `404`
+   * (`connection_not_found`) when the connection doesn't exist or no version the agent endpoint routes to uses it.
+   */
+  getAuthorization: (
+    foundryFeatures: "ConnectionAuthorizations=V1Preview",
+    agentName: string,
+    connection: string,
+    options?: AgentsGetAuthorizationOptionalParams,
+  ) => Promise<ConnectionAuthorization>;
   /**
    * Deletes the specified file or directory from the session sandbox.
    * When `recursive` is false, deleting a non-empty directory returns 409 Conflict.
@@ -171,6 +219,21 @@ export interface AgentsOperations {
     options?: GetMicrosoft365PackageOptionalParams,
   ) => Promise<GetMicrosoft365PackageResponse>;
   /**
+   * Unpublishes a Foundry agent from Microsoft 365 / Microsoft Teams.
+   *
+   * Tenant-scoped agent unpublishing is not supported. Requests to unpublish a Tenant publication fail with
+   * `400 Bad Request` and root error code `TenantScopedAgentUnpublishingNotSupported`.
+   * The caller must be authorized to unpublish the agent in its Foundry project.
+   * Authorization to the Foundry agent and authorization to remove the Microsoft 365 title are separate checks.
+   * In legacy delegated-user cleanup flows, if the published title is owned by a delegated publisher, the caller must
+   * also be authorized to remove that title. This is a conditional legacy ownership requirement, not a universal
+   * requirement for all unpublish operations.
+   */
+  unpublishFromMicrosoft365: (
+    agentName: string,
+    options?: UnpublishFromMicrosoft365OptionalParams,
+  ) => Promise<void>;
+  /**
    * Publishes a Foundry agent to Microsoft 365 / Microsoft Teams and returns the published title and
    * Teams app ids.
    */
@@ -179,19 +242,19 @@ export interface AgentsOperations {
     publishScope: Microsoft365PublishScope,
     options?: PublishToMicrosoft365OptionalParams,
   ) => Promise<Microsoft365PublishResponse>;
-  /** Promotes a candidate to the Foundry agent stored in the parent job's target configuration. Promotion is unavailable when the job omitted target_configuration. Prompt-agent promotion creates a new agent version. Hosted-agent promotion currently records promotion metadata without deploying a new hosted-agent version. */
+  /** Promotes a supported completed candidate to the Foundry agent stored in the parent job's target configuration. A skill-optimization candidate must be the evaluated learned candidate for a supported Prompt or Managed target; baseline, unevaluated, agentless, and unsupported-runtime skill candidates cannot be promoted. Skill promotion releases the exact evaluated candidate configuration without regenerating skills. Prompt-agent promotion creates a new agent version. Hosted-agent promotion currently records promotion metadata without deploying a new hosted-agent version. */
   promoteOptimizationCandidate: (
     jobId: string,
     candidateId: string,
     options?: AgentsPromoteOptimizationCandidateOptionalParams,
   ) => Promise<AgentOptimizationCandidate>;
-  /** Retrieves a single candidate. Mutation values are always included. */
+  /** Retrieves a single candidate. Mutation values are always included. Skill optimization detail includes independent skill results, resolved context, and the persisted execution snapshot when available; these detail fields are omitted from candidate lists. */
   getOptimizationCandidate: (
     jobId: string,
     candidateId: string,
     options?: AgentsGetOptimizationCandidateOptionalParams,
   ) => Promise<AgentOptimizationCandidate>;
-  /** Lists candidates for the given optimization job with cursor pagination, including the original baseline and generated candidates. Each `output.mutations` item identifies a changed attribute by `type`; mutation `value` fields are omitted unless the client passes `expand=mutations`. */
+  /** Lists candidates for the given optimization job with cursor pagination. Agent optimization can include the original baseline and multiple generated candidates; prompt and skill optimization generate a single candidate. Evaluated skill jobs also expose the original baseline for reporting through the existing evaluation field; the baseline is not a generated alternative. A generated skill candidate contains zero or more skill outcomes, not one candidate per skill. Each `output.mutations` item identifies a changed attribute by `type`; mutation `value` fields are omitted unless the client passes `expand=mutations`. */
   listOptimizationCandidates: (
     jobId: string,
     options?: AgentsListOptimizationCandidatesOptionalParams,
@@ -210,6 +273,12 @@ export interface AgentsOperations {
   listOptimizationJobs: (
     options?: AgentsListOptimizationJobsOptionalParams,
   ) => PagedAsyncIterableIterator<AgentOptimizationJob>;
+  /** Downloads a declared file as a binary stream. The path must match a file descriptor returned by the service. When candidate_id is omitted, the request is scoped to the job. */
+  downloadOptimizationJobFile: (
+    jobId: string,
+    path: string,
+    options?: AgentsDownloadOptimizationJobFileOptionalParams,
+  ) => Promise<AgentsDownloadOptimizationJobFileResponse>;
   /** Retrieves an optimization job by its identifier. */
   getOptimizationJob: (
     jobId: string,
@@ -406,6 +475,14 @@ export interface AgentsOperations {
     definition: AgentDefinitionUnion,
     options?: AgentsUpdateAgentOptionalParams,
   ) => Promise<Agent>;
+  /**
+   * Generates and creates an agent from kind-specific high-level inputs.
+   * The generated definition remains fully editable through the standard agent versioning operations.
+   */
+  createFromPrompt: (
+    body: GenerateAgentRequest,
+    options?: AgentsCreateFromPromptOptionalParams,
+  ) => Promise<Agent>;
   /** Creates a new agent or a new version of an existing agent. */
   createAgent: (
     name: string,
@@ -418,6 +495,24 @@ export interface AgentsOperations {
 
 function _getAgents(context: AIProjectContext) {
   return {
+    revokeAuthorization: (
+      foundryFeatures: "ConnectionAuthorizations=V1Preview",
+      agentName: string,
+      connection: string,
+      options?: AgentsRevokeAuthorizationOptionalParams,
+    ) => revokeAuthorization(context, foundryFeatures, agentName, connection, options),
+    grantAuthorization: (
+      foundryFeatures: "ConnectionAuthorizations=V1Preview",
+      agentName: string,
+      connection: string,
+      options?: AgentsGrantAuthorizationOptionalParams,
+    ) => grantAuthorization(context, foundryFeatures, agentName, connection, options),
+    getAuthorization: (
+      foundryFeatures: "ConnectionAuthorizations=V1Preview",
+      agentName: string,
+      connection: string,
+      options?: AgentsGetAuthorizationOptionalParams,
+    ) => getAuthorization(context, foundryFeatures, agentName, connection, options),
     deleteSessionFile: (
       agentName: string,
       agentSessionId: string,
@@ -451,6 +546,10 @@ function _getAgents(context: AIProjectContext) {
       publishScope: Microsoft365PublishScope,
       options?: GetMicrosoft365PackageOptionalParams,
     ) => getMicrosoft365Package(context, agentName, publishScope, options),
+    unpublishFromMicrosoft365: (
+      agentName: string,
+      options?: UnpublishFromMicrosoft365OptionalParams,
+    ) => unpublishFromMicrosoft365(context, agentName, options),
     publishToMicrosoft365: (
       agentName: string,
       publishScope: Microsoft365PublishScope,
@@ -476,6 +575,11 @@ function _getAgents(context: AIProjectContext) {
       cancelOptimizationJob(context, jobId, options),
     listOptimizationJobs: (options?: AgentsListOptimizationJobsOptionalParams) =>
       listOptimizationJobs(context, options),
+    downloadOptimizationJobFile: (
+      jobId: string,
+      path: string,
+      options?: AgentsDownloadOptimizationJobFileOptionalParams,
+    ) => downloadOptimizationJobFile(context, jobId, path, options),
     getOptimizationJob: (jobId: string, options?: AgentsGetOptimizationJobOptionalParams) =>
       getOptimizationJob(context, jobId, options),
     estimateOptimizationJob: (
@@ -568,6 +672,10 @@ function _getAgents(context: AIProjectContext) {
       definition: AgentDefinitionUnion,
       options?: AgentsUpdateAgentOptionalParams,
     ) => updateAgent(context, agentName, definition, options),
+    createFromPrompt: (
+      body: GenerateAgentRequest,
+      options?: AgentsCreateFromPromptOptionalParams,
+    ) => createFromPrompt(context, body, options),
     createAgent: (
       name: string,
       definition: AgentDefinitionUnion,

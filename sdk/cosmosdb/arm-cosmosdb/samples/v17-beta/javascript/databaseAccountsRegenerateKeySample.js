@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to regenerates an access key for the specified Azure Cosmos DB database account.
  *
  * @summary regenerates an access key for the specified Azure Cosmos DB database account.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBDatabaseAccountRegenerateKey.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBDatabaseAccountRegenerateKey.json
  */
 async function cosmosDBDatabaseAccountRegenerateKey() {
   const credential = new DefaultAzureCredential();

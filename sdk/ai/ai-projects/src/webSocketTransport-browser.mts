@@ -8,17 +8,12 @@ import type {
   VoiceAgentWebSocketFactory,
   VoiceAgentWebSocketHandlers,
   VoiceAgentWebSocketTransport,
-} from "./realtime/webSocketTransportLike.js";
-
-/** The `CloseEvent` fields this transport forwards; the DOM lib is not in scope here. */
-interface NativeCloseEvent {
-  code: number;
-  reason: string;
-  wasClean: boolean;
-}
+  WebSocketCloseInfo,
+} from "./realtime/webSocketTransport.js";
+import { pendingBrowserWebSocketCloses } from "./realtime/webSocketTransport.js";
 
 /**
- * Default browser transport for the Voice Agents realtime client.
+ * Default browser transport for the Voice Agents WebSocket clients.
  *
  * Browsers cannot set an `Authorization` header on a WebSocket upgrade request. This transport sends
  * the Microsoft Entra bearer token as the `authorization.bearer.<token>` WebSocket subprotocol,
@@ -66,7 +61,12 @@ export class BrowserWebSocketTransport implements VoiceAgentWebSocketTransport {
       // the protocol parser out of arrival order.
       this.messageChain = this.deliverMessage(this.messageChain, event.data);
     });
-    webSocket.addEventListener("close", (event) => void this.deliverClose(event, notifyClosed));
+    webSocket.addEventListener("close", (event) => {
+      const { code, reason, wasClean } = event as Event & WebSocketCloseInfo;
+      const close = { code, reason, wasClean };
+      pendingBrowserWebSocketCloses.set(this, close);
+      void this.deliverClose(close, notifyClosed);
+    });
     webSocket.addEventListener("error", () => {
       this.handlers?.onError(new Error("WebSocket connection failed."));
     });
@@ -99,14 +99,14 @@ export class BrowserWebSocketTransport implements VoiceAgentWebSocketTransport {
   }
 
   /** Reports the close only after every earlier message has reached the parser. */
-  private async deliverClose(event: Event, notifyClosed: () => void): Promise<void> {
-    const { code, reason, wasClean } = event as unknown as NativeCloseEvent;
+  private async deliverClose(close: WebSocketCloseInfo, notifyClosed: () => void): Promise<void> {
     try {
       await this.messageChain;
     } catch {
       // handleIncomingMessage already reported the failure through onError.
     }
-    this.handlers?.onClose(code, reason, wasClean);
+    pendingBrowserWebSocketCloses.delete(this);
+    this.handlers?.onClose(close.code, close.reason, close.wasClean);
     notifyClosed();
   }
 
@@ -222,7 +222,7 @@ export function addHeadersToUrl(url: string, headers: Record<string, string>): s
         target.searchParams.set("client-request-id", value);
         break;
       case "x-ms-voice-structured-inputs":
-        target.searchParams.set("structured_input", value);
+        target.searchParams.set("structured_inputs", value);
         break;
     }
   }

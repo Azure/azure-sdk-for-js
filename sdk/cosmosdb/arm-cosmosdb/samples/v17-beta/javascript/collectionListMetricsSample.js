@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to retrieves the metrics determined by the given filter for the given database account and collection.
  *
  * @summary retrieves the metrics determined by the given filter for the given database account and collection.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBCollectionGetMetrics.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBCollectionGetMetrics.json
  */
 async function cosmosDBCollectionGetMetrics() {
   const credential = new DefaultAzureCredential();

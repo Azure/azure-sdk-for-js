@@ -61,7 +61,8 @@ export class SmartRoutingMapProvider {
 
   private static _subtractRange(r: QueryRange, partitionKeyRange: any): QueryRange {
     const left = this._stringMax(partitionKeyRange[PARITIONKEYRANGE.MaxExclusive], r.min);
-    const leftInclusive = this._stringCompare(left, r.min) === 0 ? r.isMinInclusive : false;
+    // The previous partition excludes its maximum, so the remaining range includes it.
+    const leftInclusive = this._stringCompare(left, r.min) === 0 ? r.isMinInclusive : true;
     return new QueryRange(left, r.max, leftInclusive, r.isMaxInclusive);
   }
 
@@ -145,10 +146,10 @@ export class SmartRoutingMapProvider {
       currentProvidedRange = sortedRanges[index];
 
       while (
-        SmartRoutingMapProvider._stringCompare(
-          currentProvidedRange.max,
-          lastKnownTargetRange.max,
-        ) <= 0
+        SmartRoutingMapProvider._stringCompare(currentProvidedRange.max, lastKnownTargetRange.max) <
+          0 ||
+        (currentProvidedRange.max === lastKnownTargetRange.max &&
+          !currentProvidedRange.isMaxInclusive)
       ) {
         // the current range is covered too.just move forward
         if (++index >= sortedRanges.length) {

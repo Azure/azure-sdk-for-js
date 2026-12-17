@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { ReadableSpan, TimedEvent } from "@opentelemetry/sdk-trace-base";
+import type { ReadableSpan, TimedEvent } from "@opentelemetry/sdk-trace";
 import { hrTimeToMilliseconds } from "@opentelemetry/core";
 import type { Link, Attributes, AttributeValue } from "@opentelemetry/api";
 import { diag, SpanKind, SpanStatusCode } from "@opentelemetry/api";
@@ -60,6 +60,7 @@ import {
   isSyntheticSource,
   serializeAttribute,
   truncateCustomDimensions,
+  truncateUtf16,
 } from "./common.js";
 import type { Tags, Properties, MSLink, Measurements } from "../types.js";
 import {
@@ -142,15 +143,17 @@ function createTagsFromSpan(span: ReadableSpan): Tags {
       if (httpRoute) {
         // AiOperationName max length is 1024
         // https://github.com/MohanGsk/ApplicationInsights-Home/blob/master/EndpointSpecs/Schemas/Bond/ContextTagKeys.bond
-        tags[KnownContextTagKeys.AiOperationName] = String(
+        tags[KnownContextTagKeys.AiOperationName] = truncateUtf16(
           `${httpMethod as string} ${httpRoute as string}`,
-        ).substring(0, MaxPropertyLengths.TEN_BIT);
+          MaxPropertyLengths.TEN_BIT,
+        );
       } else if (httpUrl) {
         try {
           const url = new URL(String(httpUrl));
-          tags[KnownContextTagKeys.AiOperationName] = String(
+          tags[KnownContextTagKeys.AiOperationName] = truncateUtf16(
             `${httpMethod} ${url.pathname}`,
-          ).substring(0, MaxPropertyLengths.TEN_BIT);
+            MaxPropertyLengths.TEN_BIT,
+          );
         } catch {
           /* no-op */
         }
@@ -371,7 +374,11 @@ function createRequestData(span: ReadableSpan): RequestData {
  * Span to Azure envelope parsing.
  * @internal
  */
-export function readableSpanToEnvelope(span: ReadableSpan, ikey: string): Envelope {
+export function readableSpanToEnvelope(
+  span: ReadableSpan,
+  ikey: string,
+  increaseGenAiMessageLimit = false,
+): Envelope {
   let name: string;
   let baseType: "RemoteDependencyData" | "RequestData";
   let baseData: RemoteDependencyData | RequestData;
@@ -397,8 +404,8 @@ export function readableSpanToEnvelope(span: ReadableSpan, ikey: string): Envelo
       break;
     default:
       // never
-      diag.error(`Unsupported span kind ${span.kind}`);
-      throw new Error(`Unsupported span kind ${span.kind}`);
+      diag.error("Unsupported span kind.");
+      throw new Error("Unsupported span kind.");
   }
 
   let sampleRate = 100;
@@ -419,36 +426,36 @@ export function readableSpanToEnvelope(span: ReadableSpan, ikey: string): Envelo
 
   // Truncate properties
   if (baseData.id) {
-    baseData.id = baseData.id.substring(0, MaxPropertyLengths.NINE_BIT);
+    baseData.id = truncateUtf16(baseData.id, MaxPropertyLengths.NINE_BIT);
   }
   if (baseData.name) {
-    baseData.name = baseData.name.substring(0, MaxPropertyLengths.TEN_BIT);
+    baseData.name = truncateUtf16(baseData.name, MaxPropertyLengths.TEN_BIT);
   }
   if (baseData && "resultCode" in baseData) {
     const dependencyData = baseData as RemoteDependencyData;
     if (dependencyData.resultCode) {
-      dependencyData.resultCode = String(dependencyData.resultCode).substring(
-        0,
+      dependencyData.resultCode = truncateUtf16(
+        String(dependencyData.resultCode),
         MaxPropertyLengths.TEN_BIT,
       );
     }
     if (dependencyData.data) {
-      dependencyData.data = String(dependencyData.data).substring(
-        0,
+      dependencyData.data = truncateUtf16(
+        String(dependencyData.data),
         MaxPropertyLengths.THIRTEEN_BIT,
       );
     }
     if (dependencyData.type) {
-      dependencyData.type = String(dependencyData.type).substring(0, MaxPropertyLengths.TEN_BIT);
+      dependencyData.type = truncateUtf16(String(dependencyData.type), MaxPropertyLengths.TEN_BIT);
     }
     if (dependencyData.target) {
-      dependencyData.target = String(dependencyData.target).substring(
-        0,
+      dependencyData.target = truncateUtf16(
+        String(dependencyData.target),
         MaxPropertyLengths.TEN_BIT,
       );
     }
   }
-  baseData.properties = truncateCustomDimensions(properties);
+  baseData.properties = truncateCustomDimensions(properties, increaseGenAiMessageLimit);
   baseData.measurements = {
     ...measurements,
     ...baseData.measurements,
@@ -472,7 +479,11 @@ export function readableSpanToEnvelope(span: ReadableSpan, ikey: string): Envelo
  * Span Events to Azure envelopes parsing.
  * @internal
  */
-export function spanEventsToEnvelopes(span: ReadableSpan, ikey: string): Envelope[] {
+export function spanEventsToEnvelopes(
+  span: ReadableSpan,
+  ikey: string,
+  increaseGenAiMessageLimit = false,
+): Envelope[] {
   const envelopes: Envelope[] = [];
   if (span.events) {
     span.events.forEach((event: TimedEvent) => {
@@ -532,7 +543,7 @@ export function spanEventsToEnvelopes(span: ReadableSpan, ikey: string): Envelop
           kind: "ExceptionData",
           exceptions: [exceptionDetails],
           version: DEFAULT_BREEZE_DATA_VERSION,
-          properties: truncateCustomDimensions(properties),
+          properties: truncateCustomDimensions(properties, increaseGenAiMessageLimit),
           ...measurementFields,
         };
         baseData = exceptionData;
@@ -543,7 +554,7 @@ export function spanEventsToEnvelopes(span: ReadableSpan, ikey: string): Envelop
           kind: "MessageData",
           message: event.name,
           version: DEFAULT_BREEZE_DATA_VERSION,
-          properties: truncateCustomDimensions(properties),
+          properties: truncateCustomDimensions(properties, increaseGenAiMessageLimit),
           ...measurementFields,
         };
         baseData = messageData;
@@ -554,10 +565,7 @@ export function spanEventsToEnvelopes(span: ReadableSpan, ikey: string): Envelop
       }
       // Truncate properties
       if (baseData && "message" in baseData && baseData.message) {
-        (baseData as MessageData).message = String(baseData.message).substring(
-          0,
-          MaxPropertyLengths.FIFTEEN_BIT,
-        );
+        baseData.message = truncateUtf16(String(baseData.message), MaxPropertyLengths.FIFTEEN_BIT);
       }
       const env: Envelope = {
         name: name,

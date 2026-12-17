@@ -4,7 +4,6 @@
 import type { Span } from "@opentelemetry/api";
 import { SpanStatusCode } from "@opentelemetry/api";
 import type { SpanStatus, TracingSpan, AddEventOptions } from "@azure/core-tracing";
-import { isAttributeValue, sanitizeAttributes } from "@opentelemetry/core";
 import { logger } from "./logger.js";
 
 export class OpenTelemetrySpanWrapper implements TracingSpan {
@@ -28,7 +27,7 @@ export class OpenTelemetrySpanWrapper implements TracingSpan {
   }
 
   setAttribute(name: string, value: unknown): void {
-    if (value !== null && value !== undefined && isAttributeValue(value)) {
+    if (value !== null && value !== undefined) {
       this._span.setAttribute(name, value);
     }
   }
@@ -46,7 +45,7 @@ export class OpenTelemetrySpanWrapper implements TracingSpan {
   }
 
   addEvent(name: string, options: AddEventOptions = {}): void {
-    this._span.addEvent(name, sanitizeAttributes(options.attributes), options.startTime);
+    this._span.addEvent(name, options.attributes, options.startTime);
   }
 
   /**

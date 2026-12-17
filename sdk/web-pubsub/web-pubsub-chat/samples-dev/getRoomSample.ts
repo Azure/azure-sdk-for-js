@@ -8,12 +8,12 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get room information.
  *
  * @summary get room information.
- * x-ms-original-file: 2026-02-01-preview/GetRoom.json
+ * x-ms-original-file: 2026-11-01/GetRoom.json
  */
 async function getRoom(): Promise<void> {
-  const endpoint = process.env.WEB_PUB_SUB_CHAT_SERVICE_ENDPOINT || "";
+  const endpoint = process.env.WPS_CHAT_ENDPOINT || "";
   const credential = new DefaultAzureCredential();
-  const hub = process.env.WEB_PUB_SUB_CHAT_HUB || "";
+  const hub = process.env.WPS_CHAT_HUB || "";
   const client = new WebPubSubChatServiceClient(endpoint, credential, hub);
   const result = await client.getRoom("room1");
   console.log(result);

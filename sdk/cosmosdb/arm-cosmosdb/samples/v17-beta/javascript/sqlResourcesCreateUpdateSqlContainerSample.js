@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create or update an Azure Cosmos DB SQL container
  *
  * @summary create or update an Azure Cosmos DB SQL container
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSqlContainerCreateUpdate.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSqlContainerCreateUpdate.json
  */
 async function cosmosDBSqlContainerCreateUpdate() {
   const credential = new DefaultAzureCredential();
@@ -51,6 +51,13 @@ async function cosmosDBSqlContainerCreateUpdate() {
               dataType: "float32",
               dimensions: 400,
               distanceFunction: "euclidean",
+              embeddingSource: {
+                sourcePaths: ["/description"],
+                endpoint: "https://myaccount.services.ai.azure.com",
+                deploymentName: "text-embedding-3-small",
+                modelName: "text-embedding-3-small",
+                authType: "Entra",
+              },
             },
             {
               path: "/vectorPath2",
@@ -68,8 +75,25 @@ async function cosmosDBSqlContainerCreateUpdate() {
         },
         fullTextPolicy: {
           defaultLanguage: "1033",
+          package: "standard",
+          defaultSpec: {
+            language: "en-US",
+            tokenizer: "word",
+            filters: ["lowercase", "stop"],
+            stopWordListKind: "basic",
+            addStopWords: ["cosmos"],
+            removeStopWords: ["is", "the"],
+          },
           fullTextPaths: [
-            { path: "/ftPath1", language: "en-US" },
+            {
+              path: "/ftPath1",
+              language: "en-US",
+              tokenizer: "word",
+              filters: ["lowercase"],
+              stopWordListKind: "basic",
+              addStopWords: ["cosmos"],
+              removeStopWords: ["is"],
+            },
             { path: "/ftPath2", language: "fr-FR" },
             { path: "/ftPath3", language: "de-DE" },
           ],
@@ -109,7 +133,7 @@ async function cosmosDBSqlContainerCreateUpdate() {
  * This sample demonstrates how to create or update an Azure Cosmos DB SQL container
  *
  * @summary create or update an Azure Cosmos DB SQL container
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSqlContainerRestore.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSqlContainerRestore.json
  */
 async function cosmosDBSqlContainerRestore() {
   const credential = new DefaultAzureCredential();
@@ -143,7 +167,7 @@ async function cosmosDBSqlContainerRestore() {
  * This sample demonstrates how to create or update an Azure Cosmos DB SQL container
  *
  * @summary create or update an Azure Cosmos DB SQL container
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSqlMaterializedViewCreateUpdate.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSqlMaterializedViewCreateUpdate.json
  */
 async function cosmosDBSqlMaterializedViewCreateUpdate() {
   const credential = new DefaultAzureCredential();

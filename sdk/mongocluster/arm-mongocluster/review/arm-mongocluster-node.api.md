@@ -372,6 +372,12 @@ export enum KnownReplicationState {
 }
 
 // @public
+export enum KnownServiceManagedFailoverMode {
+    Disabled = "Disabled",
+    Enabled = "Enabled"
+}
+
+// @public
 export enum KnownStorageType {
     PremiumSSD = "PremiumSSD",
     PremiumSSDv2 = "PremiumSSDv2"
@@ -394,7 +400,9 @@ export enum KnownVersions {
     V20250901 = "2025-09-01",
     V20260201Preview = "2026-02-01-preview",
     V20260601 = "2026-06-01",
-    V20260615Preview = "2026-06-15-preview"
+    V20260615Preview = "2026-06-15-preview",
+    V20260901 = "2026-09-01",
+    V20261015Preview = "2026-10-15-preview"
 }
 
 // @public
@@ -460,6 +468,7 @@ export interface MongoClusterProperties {
     replicaParameters?: MongoClusterReplicaParameters;
     restoreParameters?: MongoClusterRestoreParameters;
     serverVersion?: string;
+    serviceManagedFailover?: ServiceManagedFailoverProperties;
     sharding?: ShardingProperties;
     storage?: StorageProperties;
 }
@@ -552,6 +561,7 @@ export interface MongoClusterUpdateProperties {
     previewFeatures?: PreviewFeature[];
     publicNetworkAccess?: PublicNetworkAccess;
     serverVersion?: string;
+    serviceManagedFailover?: ServiceManagedFailoverProperties;
     sharding?: ShardingProperties;
     storage?: StorageProperties;
 }
@@ -753,6 +763,14 @@ export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedRe
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
     updateIntervalInMs?: number;
+}
+
+// @public
+export type ServiceManagedFailoverMode = string;
+
+// @public
+export interface ServiceManagedFailoverProperties {
+    mode?: ServiceManagedFailoverMode;
 }
 
 // @public

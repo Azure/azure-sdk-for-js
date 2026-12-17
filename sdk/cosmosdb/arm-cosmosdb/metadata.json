@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Microsoft.DocumentDB": "2026-04-01-preview"
+    "Microsoft.DocumentDB": "2026-09-01-preview"
   },
-  "emitterVersion": "0.56.0",
+  "emitterVersion": "0.58.1",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.DocumentDB",
     "CrossLanguageDefinitionId": {
@@ -175,7 +175,9 @@
       "@azure/arm-cosmosdb!ComputedProperty:interface": "Microsoft.DocumentDB.ComputedProperty",
       "@azure/arm-cosmosdb!VectorEmbeddingPolicy:interface": "Microsoft.DocumentDB.VectorEmbeddingPolicy",
       "@azure/arm-cosmosdb!VectorEmbedding:interface": "Microsoft.DocumentDB.VectorEmbedding",
+      "@azure/arm-cosmosdb!EmbeddingSource:interface": "Microsoft.DocumentDB.EmbeddingSource",
       "@azure/arm-cosmosdb!FullTextPolicy:interface": "Microsoft.DocumentDB.FullTextPolicy",
+      "@azure/arm-cosmosdb!FullTextSpec:interface": "Microsoft.DocumentDB.FullTextSpec",
       "@azure/arm-cosmosdb!FullTextPath:interface": "Microsoft.DocumentDB.FullTextPath",
       "@azure/arm-cosmosdb!DataMaskingPolicy:interface": "Microsoft.DocumentDB.DataMaskingPolicy",
       "@azure/arm-cosmosdb!DataMaskingPolicyIncludedPathsItem:interface": "Microsoft.DocumentDB.DataMaskingPolicyIncludedPathsItem",
@@ -535,6 +537,11 @@
       "@azure/arm-cosmosdb!KnownConflictResolutionMode:enum": "Microsoft.DocumentDB.ConflictResolutionMode",
       "@azure/arm-cosmosdb!KnownVectorDataType:enum": "Microsoft.DocumentDB.VectorDataType",
       "@azure/arm-cosmosdb!KnownDistanceFunction:enum": "Microsoft.DocumentDB.DistanceFunction",
+      "@azure/arm-cosmosdb!KnownEmbeddingSourceAuthenticationType:enum": "Microsoft.DocumentDB.EmbeddingSourceAuthenticationType",
+      "@azure/arm-cosmosdb!KnownFullTextPackageType:enum": "Microsoft.DocumentDB.FullTextPackageType",
+      "@azure/arm-cosmosdb!KnownFullTextTokenizerType:enum": "Microsoft.DocumentDB.FullTextTokenizerType",
+      "@azure/arm-cosmosdb!KnownFullTextFilterType:enum": "Microsoft.DocumentDB.FullTextFilterType",
+      "@azure/arm-cosmosdb!KnownStopWordListKindType:enum": "Microsoft.DocumentDB.StopWordListKindType",
       "@azure/arm-cosmosdb!KnownTriggerType:enum": "Microsoft.DocumentDB.TriggerType",
       "@azure/arm-cosmosdb!KnownTriggerOperation:enum": "Microsoft.DocumentDB.TriggerOperation",
       "@azure/arm-cosmosdb!KnownRoleDefinitionType:enum": "Microsoft.DocumentDB.RoleDefinitionType",

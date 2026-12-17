@@ -78,6 +78,162 @@ describe("Change log for first release package", () => {
 });
 
 describe("Breaking change detection", () => {
+  test.each([
+    [SDKType.ModularClient, SDKType.ModularClient, "AlertsOperations", "AlertsOperations", true],
+    [SDKType.HighLevelClient, SDKType.HighLevelClient, "Alerts", "Alerts", false],
+    [SDKType.HighLevelClient, SDKType.ModularClient, "Alerts", "AlertsOperations", false],
+  ])(
+    "reports reordered operation parameters for %s to %s",
+    async (baselineType, currentType, baselineName, currentName, baselineArrow) => {
+      const signature = (first: string, second: string, arrow: boolean) =>
+        arrow
+          ? `listResourceGroupLevelByRegion: (${first}: string, ${second}: string, options?: Options) => void;`
+          : `listResourceGroupLevelByRegion(${first}: string, ${second}: string, options?: Options): void;`;
+      const view = (name: string, member: string) =>
+        `\`\`\`ts
+export interface Options {}
+export interface ${name} { ${member} }
+\`\`\``;
+      const detector = new DifferenceDetector(
+        {
+          apiView: view(baselineName, signature("resourceGroupName", "ascLocation", baselineArrow)),
+          sdkType: baselineType,
+        },
+        {
+          apiView: view(
+            currentName,
+            signature("ascLocation", "resourceGroupName", currentType === SDKType.ModularClient),
+          ),
+          sdkType: currentType,
+        },
+      );
+      const diff = await detector.detect();
+      const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+      const message = `Operation ${baselineName}.listResourceGroupLevelByRegion has a new signature`;
+      expect(changelog.hasBreakingChange).toBe(true);
+      expect(changelog.content).toContain(`### Breaking Changes\n  - ${message}`);
+      expect(
+        getItemsByCategory(
+          changelog.changelogItems,
+          ChangelogItemCategory.OperationSignatureChanged,
+        ),
+      ).toEqual([message]);
+    },
+  );
+
+  test("does not report renames or shifts without a change in relative parameter order", async () => {
+    const view = (parameters: string) => `\`\`\`ts
+export interface AlertsOperations { list: (${parameters}) => void; }
+\`\`\``;
+    for (const parameters of [
+      "first: string, renamed: string, third: string",
+      "renamed: string, first: string, third: string",
+    ]) {
+      const items = await generateChangelogItems(
+        {
+          apiView: view("first: string, second: string, third: string"),
+          sdkType: SDKType.ModularClient,
+        },
+        { apiView: view(parameters), sdkType: SDKType.ModularClient },
+      );
+      expect(items.breakingChanges.size).toBe(0);
+    }
+  });
+
+  test("reports reordering even when another parameter is renamed", async () => {
+    const view = (parameters: string) => `\`\`\`ts
+export interface AlertsOperations { list: (${parameters}) => void; }
+\`\`\``;
+    const items = await generateChangelogItems(
+      {
+        apiView: view("first: string, second: string, third: string"),
+        sdkType: SDKType.ModularClient,
+      },
+      {
+        apiView: view("third: string, renamed: string, first: string"),
+        sdkType: SDKType.ModularClient,
+      },
+    );
+    expect(getItemsByCategory(items, ChangelogItemCategory.OperationSignatureChanged)).toEqual([
+      "Operation AlertsOperations.list has a new signature",
+    ]);
+  });
+
+  test("reports reordered parameters in functions, classes and callable interfaces", async () => {
+    const view = (first: string, second: string, options = "") => `\`\`\`ts
+export function run(${first}: string, ${second}: string): void;
+export class Client {
+  constructor(${first}: string, ${second}: string);
+  run(${first}: string, ${second}: string${options}): void;
+}
+export interface Callable { (${first}: string, ${second}: string): void; }
+export interface Mixed<T> { value: T; run(${first}: string, ${second}: string): void; }
+\`\`\``;
+    const items = await generateChangelogItems(
+      { apiView: view("first", "second"), sdkType: SDKType.HighLevelClient },
+      {
+        apiView: view("second", "first", ", options?: object"),
+        sdkType: SDKType.HighLevelClient,
+      },
+    );
+    expect(getItemsByCategory(items, ChangelogItemCategory.FunctionSignatureChanged)).toEqual([
+      "Function run has a new signature",
+    ]);
+    expect(getItemsByCategory(items, ChangelogItemCategory.ClassChanged)).toEqual([
+      "Class Client has a new signature",
+    ]);
+    expect(getItemsByCategory(items, ChangelogItemCategory.OperationSignatureChanged)).toEqual(
+      expect.arrayContaining([
+        "Operation Client.run has a new signature",
+        "Interface Callable has a new signature",
+        "Operation Mixed.run has a new signature",
+      ]),
+    );
+  });
+
+  test("reports reordered route parameters", async () => {
+    const view = (first: string, second: string) => `\`\`\`ts
+export interface Routes {
+  (path: "/alerts", ${first}: string, ${second}: string): void;
+  (path: "/status"): void;
+}
+\`\`\``;
+    const items = await generateChangelogItems(
+      { apiView: view("resourceGroup", "location"), sdkType: SDKType.RestLevelClient },
+      { apiView: view("location", "resourceGroup"), sdkType: SDKType.RestLevelClient },
+    );
+    expect(getItemsByCategory(items, ChangelogItemCategory.OperationSignatureChanged)).toEqual([
+      'Operation in "Routes" has a new signature for path: "/alerts"',
+    ]);
+  });
+
+  test("does not infer parameter reordering from a change in overload declaration order", async () => {
+    const view = (first: string, second: string) => `\`\`\`ts
+export interface Callable { ${first}; ${second}; }
+export interface Client { run${first}; run${second}; }
+\`\`\``;
+    const first = "(first: string, second: string): void";
+    const second = "(second: string, first: string): void";
+    const items = await generateChangelogItems(
+      { apiView: view(first, second), sdkType: SDKType.HighLevelClient },
+      { apiView: view(second, first), sdkType: SDKType.HighLevelClient },
+    );
+    expect(items.breakingChanges.size).toBe(0);
+  });
+
+  test("keeps existing function overload compatibility for same-type parameters", async () => {
+    const view = (first: string, second: string) => `\`\`\`ts
+export function run(${first}: string, ${second}: string): void;
+export function run(value: number): void;
+\`\`\``;
+    const items = await generateChangelogItems(
+      { apiView: view("first", "second"), sdkType: SDKType.HighLevelClient },
+      { apiView: view("second", "first"), sdkType: SDKType.HighLevelClient },
+    );
+    expect(items.breakingChanges.size).toBe(0);
+    expect(items.features.size).toBe(0);
+  });
+
   test("HLC -> Modular: Rename", async () => {
     const oldViewPath = path.join(__dirname, "testCases/operationGroups.1.old.hlc.api.md");
     const newViewPath = path.join(__dirname, "testCases/operationGroups.1.new.modular.api.md");
@@ -818,6 +974,70 @@ export interface DataProduct {
       );
     });
 
+    test.each([
+      ["getter", "get value(): string;", "get value(): number;", "string", "number"],
+      [
+        "setter",
+        "set value(input: string | number);",
+        "set value(input: string);",
+        "string | number",
+        "string",
+      ],
+    ])("Model %s accessor type changed", async (_kind, baseline, current, oldType, newType) => {
+      const detector = new DifferenceDetector(
+        {
+          apiView: `\`\`\`ts\nexport interface DataProduct { ${baseline} }\n\`\`\``,
+          sdkType: SDKType.ModularClient,
+        },
+        {
+          apiView: `\`\`\`ts\nexport interface DataProduct { ${current} }\n\`\`\``,
+          sdkType: SDKType.ModularClient,
+        },
+      );
+      const diff = await detector.detect();
+      const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+
+      expect(changelog.hasBreakingChange).toBe(true);
+      expect(
+        getItemsByCategory(
+          changelog.changelogItems,
+          ChangelogItemCategory.ModelPropertyTypeChanged,
+        ),
+      ).toEqual([
+        `Type of parameter value of interface DataProduct is changed from ${oldType} to ${newType}`,
+      ]);
+    });
+
+    test.each([
+      ["setter removed", "get value(): string; set value(input: string);", "get value(): string;"],
+      [
+        "setter narrowed",
+        "get value(): string; set value(input: string | number);",
+        "get value(): string; set value(input: string);",
+      ],
+    ])("Model interface %s is breaking", async (_kind, baseline, current) => {
+      const detector = new DifferenceDetector(
+        {
+          apiView: `\`\`\`ts\nexport interface DataProduct { ${baseline} }\n\`\`\``,
+          sdkType: SDKType.ModularClient,
+        },
+        {
+          apiView: `\`\`\`ts\nexport interface DataProduct { ${current} }\n\`\`\``,
+          sdkType: SDKType.ModularClient,
+        },
+      );
+      const diff = await detector.detect();
+      const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+
+      expect(changelog.hasBreakingChange).toBe(true);
+      expect(
+        getItemsByCategory(
+          changelog.changelogItems,
+          ChangelogItemCategory.ModelPropertyTypeChanged,
+        ),
+      ).toEqual(["Property value of interface DataProduct has changed"]);
+    });
+
     test("Model Property Type Changed From TS Record to JS Dictionary Type", async () => {
       const baselineApiView = `
 \`\`\`ts
@@ -1139,6 +1359,145 @@ export class DataProductClient {
       const items = getItemsByCategory(changelogItems, ChangelogItemCategory.ClassPropertyRemoved);
       expect(items).toHaveLength(1);
       expect(items[0]).toBe("Class DataProductClient no longer has parameter analytics");
+    });
+
+    test("accessor type change is a breaking class property change", async () => {
+      const baselineApiView = `
+\`\`\`ts
+export class KeyVault {
+    get name(): string;
+    set name(value: string);
+}
+\`\`\`
+`;
+      const currentApiView = `
+\`\`\`ts
+export class KeyVault {
+    get name(): number;
+    set name(value: number);
+}
+\`\`\`
+`;
+      const detector = new DifferenceDetector(
+        { apiView: baselineApiView, sdkType: SDKType.ModularClient },
+        { apiView: currentApiView, sdkType: SDKType.ModularClient },
+      );
+      const diff = await detector.detect();
+      const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+
+      expect(changelog.hasBreakingChange).toBe(true);
+      expect(
+        changelog.changelogItems.breakingChanges.get(
+          ChangelogItemCategory.ClassPropertyTypeChanged,
+        ),
+      ).toEqual(["Type of property name of class KeyVault has changed"]);
+      expect(changelog.content).toContain("Type of property name of class KeyVault has changed");
+    });
+
+    test.each([
+      ["setter removed", "get name(): string; set name(value: string);", "get name(): string;"],
+      [
+        "setter narrowed",
+        "get name(): string; set name(value: string | number);",
+        "get name(): string; set name(value: string);",
+      ],
+      ["setter-only narrowed", "set name(value: string | number);", "set name(value: string);"],
+      [
+        "getter removed",
+        "get name(): string; set name(value: string);",
+        "set name(value: string);",
+      ],
+    ])("%s is a breaking accessor change", async (_description, baseline, current) => {
+      const detector = new DifferenceDetector(
+        {
+          apiView: `\`\`\`ts\nexport class KeyVault { ${baseline} }\n\`\`\``,
+          sdkType: SDKType.ModularClient,
+        },
+        {
+          apiView: `\`\`\`ts\nexport class KeyVault { ${current} }\n\`\`\``,
+          sdkType: SDKType.ModularClient,
+        },
+      );
+      const diff = await detector.detect();
+      const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+
+      expect(changelog.hasBreakingChange).toBe(true);
+      expect(
+        changelog.changelogItems.breakingChanges.get(
+          ChangelogItemCategory.ClassPropertyTypeChanged,
+        ),
+      ).toEqual(["Type of property name of class KeyVault has changed"]);
+    });
+
+    test("widening only a setter input is not breaking", async () => {
+      const detector = new DifferenceDetector(
+        {
+          apiView:
+            "```ts\nexport class KeyVault { get name(): string; set name(value: string); }\n```",
+          sdkType: SDKType.ModularClient,
+        },
+        {
+          apiView:
+            "```ts\nexport class KeyVault { get name(): string; set name(value: string | number); }\n```",
+          sdkType: SDKType.ModularClient,
+        },
+      );
+      const diff = await detector.detect();
+      const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+
+      expect(changelog.hasBreakingChange).toBe(false);
+    });
+
+    test("changing a property to an incompatible getter remains breaking", async () => {
+      const detector = new DifferenceDetector(
+        {
+          apiView: "```ts\nexport class KeyVault { name: string; }\n```",
+          sdkType: SDKType.ModularClient,
+        },
+        {
+          apiView: "```ts\nexport class KeyVault { get name(): number; }\n```",
+          sdkType: SDKType.ModularClient,
+        },
+      );
+      const diff = await detector.detect();
+      const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+
+      expect(changelog.hasBreakingChange).toBe(true);
+    });
+
+    test.each([
+      ["property to setter-only loses reading", "name: string;", "set name(value: string);", true],
+      ["property to narrower setter", "name: string | number;", "set name(value: string);", true],
+      ["setter-only to property adds reading", "set name(value: string);", "name: string;", false],
+      [
+        "setter-only to narrower property",
+        "set name(value: string | number);",
+        "name: string;",
+        true,
+      ],
+      ["property to getter loses writing", "name: string;", "get name(): string;", true],
+      ["getter to property adds writing", "get name(): string;", "name: string;", false],
+      ["readonly property to getter", "readonly name: string;", "get name(): string;", false],
+    ])("%s", async (_description, baseline, current, breaking) => {
+      const detector = new DifferenceDetector(
+        {
+          apiView: `\`\`\`ts\nexport class KeyVault { ${baseline} }\n\`\`\``,
+          sdkType: SDKType.ModularClient,
+        },
+        {
+          apiView: `\`\`\`ts\nexport class KeyVault { ${current} }\n\`\`\``,
+          sdkType: SDKType.ModularClient,
+        },
+      );
+      const diff = await detector.detect();
+      const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+
+      expect(changelog.hasBreakingChange).toBe(breaking);
+      expect(
+        changelog.changelogItems.breakingChanges.get(
+          ChangelogItemCategory.ClassPropertyTypeChanged,
+        ),
+      ).toEqual(breaking ? ["Type of property name of class KeyVault has changed"] : undefined);
     });
 
     test("Class Property Removed should still be detected when $host is ignored", async () => {
