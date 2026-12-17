@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { describe, it, assert } from "vitest";
+import { describe, it, assert, vi } from "vitest";
 import { Sanitizer } from "../../src/util/internal.js";
 
 describe("Sanitizer", function () {
@@ -179,6 +179,47 @@ describe("Sanitizer", function () {
         sanitizer.sanitizeUrl(value),
         "https://REDACTED:REDACTED@proxy.example.com/",
       );
+    }
+  });
+
+  it("Redacts credentials in uppercase HTTP URLs with React Native URL semantics", function () {
+    class ReactNativeURL extends globalThis.URL {
+      private readonly originalUrl: string;
+
+      constructor(url: string, base?: string | URL) {
+        super(url, base);
+        this.originalUrl = url;
+      }
+
+      public override get username(): string {
+        return /^https?:\/\//.test(this.originalUrl) ? super.username : "";
+      }
+
+      public override get password(): string {
+        return /^https?:\/\//.test(this.originalUrl) ? super.password : "";
+      }
+    }
+
+    vi.stubGlobal("URL", ReactNativeURL);
+    try {
+      const sanitizer = new Sanitizer();
+      const uppercaseUrl = "HTTPS://user:secret@example.com/foo";
+      const expectedUrl = "https://REDACTED:REDACTED@example.com/foo";
+      assert.strictEqual(new URL(uppercaseUrl).username, "");
+      assert.strictEqual(new URL(uppercaseUrl).password, "");
+      assert.strictEqual(sanitizer.sanitizeUrl(uppercaseUrl), expectedUrl);
+      assert.deepEqual(
+        JSON.parse(
+          sanitizer.sanitize({
+            proxySettings: { host: uppercaseUrl },
+          }),
+        ),
+        {
+          proxySettings: { host: expectedUrl },
+        },
+      );
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

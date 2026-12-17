@@ -89,6 +89,10 @@ function hasOnlyRedactedCredentials(url: URL): boolean {
   );
 }
 
+function normalizeHttpUrlScheme(value: string): string {
+  return value.replace(/^(https?):/i, (scheme) => scheme.toLowerCase());
+}
+
 function withRedactedCredentials(url: URL): URL {
   if (!url.username && !url.password) {
     return url;
@@ -100,7 +104,7 @@ function withRedactedCredentials(url: URL): URL {
 
 function redactUrlCredentials(value: string): string {
   try {
-    const url = new URL(value);
+    const url = new URL(normalizeHttpUrlScheme(value));
     if (hasOnlyRedactedCredentials(url)) {
       return value;
     }
@@ -209,7 +213,7 @@ export class Sanitizer {
       return value;
     }
 
-    const parsed = new URL(value);
+    const parsed = new URL(normalizeHttpUrlScheme(value));
 
     if (!parsed.search && !parsed.username && !parsed.password) {
       return value;
