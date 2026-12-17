@@ -1,16 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { ComputeRecommenderManagementClient } from "@azure/arm-computerecommender";
-import { DefaultAzureCredential } from "@azure/identity";
+const { ComputeRecommenderManagementClient } = require("@azure/arm-computerecommender");
+const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
  * This sample demonstrates how to gets Compute Placement Scores metadata.
  *
  * @summary gets Compute Placement Scores metadata.
- * x-ms-original-file: 2026-10-05-preview/GetComputePlacementScores.json
+ * x-ms-original-file: 2026-12-05/GetComputePlacementScores.json
  */
-async function getsTheMetadataOfComputePlacementScores(): Promise<void> {
+async function getsTheMetadataOfComputePlacementScores() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ComputeRecommenderManagementClient(credential, subscriptionId);
@@ -18,7 +18,7 @@ async function getsTheMetadataOfComputePlacementScores(): Promise<void> {
   console.log(result);
 }
 
-async function main(): Promise<void> {
+async function main() {
   await getsTheMetadataOfComputePlacementScores();
 }
 
