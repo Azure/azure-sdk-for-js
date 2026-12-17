@@ -11,6 +11,7 @@ import type { AclFailedEntry, CpkInfo } from "./generated-classic-models.js";
 import type {
   AccessControlChangeError,
   FileSystemItem,
+  FileSystemProperties,
   Metadata,
   PathAccessControlItem,
   PathPermissions,
@@ -89,6 +90,23 @@ function mapHostUrl(url: string, hostMappings: string[][], callerMethodName: str
   }
 }
 
+type BlobContainerPropertiesWithHnsImmutability = ContainerItem["properties"] & {
+  isBlobLevelImmutableStorageEnabled?: boolean;
+};
+
+function toFileSystemProperties(
+  properties: BlobContainerPropertiesWithHnsImmutability,
+): FileSystemProperties {
+  const { isBlobLevelImmutableStorageEnabled, ...rest } = properties;
+  return {
+    ...rest,
+    publicAccess: toPublicAccessType(rest.publicAccess),
+    ...(typeof isBlobLevelImmutableStorageEnabled === "boolean"
+      ? { hasBlobLevelImmutableStorage: isBlobLevelImmutableStorageEnabled }
+      : {}),
+  };
+}
+
 function toFileSystemAsyncIterableIterator(
   iter: AsyncIterableIterator<ServiceListContainersSegmentResponse>,
 ): AsyncIterableIterator<ServiceListFileSystemsSegmentResponse> {
@@ -96,18 +114,45 @@ function toFileSystemAsyncIterableIterator(
     async next() {
       const rawResult = await iter.next();
       if (rawResult.value) {
-        rawResult.value.fileSystemItems = rawResult.value.containerItems.map(
+        const fileSystemItems: FileSystemItem[] = rawResult.value.containerItems.map(
           (val: ContainerItem): FileSystemItem => {
             return {
               ...val,
               versionId: val.version,
-              properties: {
-                ...val.properties,
-                publicAccess: toPublicAccessType(val.properties.publicAccess),
-              },
+              properties: toFileSystemProperties(val.properties),
             };
           },
         );
+        const page: Record<string, unknown> = {
+          ...rawResult.value,
+          fileSystemItems,
+        };
+        delete page.containerItems;
+        const rawResponse = rawResult.value._response;
+        if (rawResponse) {
+          let parsedBody: Record<string, unknown> | undefined;
+          if (rawResponse.parsedBody) {
+            const nextParsedBody: Record<string, unknown> = {
+              ...rawResponse.parsedBody,
+              fileSystemItems,
+            };
+            delete nextParsedBody.containerItems;
+            parsedBody = nextParsedBody;
+          }
+          Object.defineProperty(page, "_response", {
+            value: {
+              ...rawResponse,
+              ...(parsedBody ? { parsedBody } : {}),
+            },
+            enumerable: false,
+            writable: true,
+            configurable: true,
+          });
+        }
+        return {
+          done: rawResult.done,
+          value: page,
+        } as any;
       }
       return rawResult as any;
     },
@@ -125,9 +170,7 @@ export function toFileSystemPagedAsyncIterableIterator(
       const rawResult = await iter.next();
       const result = rawResult as IteratorResult<FileSystemItem>;
       if (!result.done && !rawResult.done) {
-        result.value.properties.publicAccess = toPublicAccessType(
-          rawResult.value.properties.publicAccess,
-        );
+        result.value.properties = toFileSystemProperties(rawResult.value.properties);
         result.value.versionId = rawResult.value.version;
       }
       return result;

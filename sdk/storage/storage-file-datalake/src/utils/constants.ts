@@ -55,6 +55,7 @@ export const StorageDataLakeLoggingAllowedHeaderNames = [
   "x-ms-copy-status",
   "x-ms-has-immutability-policy",
   "x-ms-has-legal-hold",
+  "x-ms-blob-level-immutable-storage-enabled",
   "x-ms-lease-state",
   "x-ms-lease-status",
   "x-ms-range",

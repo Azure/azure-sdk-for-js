@@ -4,6 +4,7 @@
 
 ### Features Added
 
+- Added `hasBlobLevelImmutableStorage` to `FileSystemProperties` and `FileSystemGetPropertiesHeaders` to report whether blob-level immutable storage is enabled on a file system in hierarchical namespace enabled accounts.
 - When `sessionOptions.mode` is `"enabled"`, file reads that validate content with CRC64 are now signed with a session token too, as in `@azure/storage-blob`. Before, they always used a bearer token.
 
 ### Breaking Changes

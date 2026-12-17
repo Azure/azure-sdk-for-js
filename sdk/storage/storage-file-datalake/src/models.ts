@@ -260,6 +260,11 @@ export interface FileSystemProperties {
   publicAccess?: PublicAccessType;
   hasImmutabilityPolicy?: boolean;
   hasLegalHold?: boolean;
+  /**
+   * Indicates whether blob-level immutable storage is enabled on the file system.
+   * Only returned for hierarchical namespace enabled accounts.
+   */
+  hasBlobLevelImmutableStorage?: boolean;
   defaultEncryptionScope?: string;
   deletedOn?: Date;
   remainingRetentionDays?: number;
@@ -405,6 +410,11 @@ export interface FileSystemGetPropertiesHeaders {
   publicAccess?: PublicAccessType;
   hasImmutabilityPolicy?: boolean;
   hasLegalHold?: boolean;
+  /**
+   * Indicates whether blob-level immutable storage is enabled on the file system.
+   * Only returned for hierarchical namespace enabled accounts.
+   */
+  hasBlobLevelImmutableStorage?: boolean;
   /**
    * The default encryption scope for the file system.
    */

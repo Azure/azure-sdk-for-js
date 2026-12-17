@@ -372,6 +372,25 @@ export class DataLakeFileSystemClient extends StorageClient {
         delete rawResponse.blobPublicAccess;
         delete rawResponse._response.parsedHeaders.blobPublicAccess;
 
+        const rawHeaders = rawResponse as typeof rawResponse & {
+          isBlobLevelImmutableStorageEnabled?: boolean;
+        };
+        const rawParsedHeaders = rawResponse._response
+          .parsedHeaders as typeof rawResponse._response.parsedHeaders & {
+          isBlobLevelImmutableStorageEnabled?: boolean;
+        };
+        const isBlobLevelImmutableStorageEnabled =
+          rawHeaders.isBlobLevelImmutableStorageEnabled ??
+          rawParsedHeaders.isBlobLevelImmutableStorageEnabled;
+        if (typeof isBlobLevelImmutableStorageEnabled === "boolean") {
+          response.hasBlobLevelImmutableStorage = isBlobLevelImmutableStorageEnabled;
+          response._response.parsedHeaders.hasBlobLevelImmutableStorage =
+            isBlobLevelImmutableStorageEnabled;
+        }
+
+        delete rawHeaders.isBlobLevelImmutableStorageEnabled;
+        delete rawParsedHeaders.isBlobLevelImmutableStorageEnabled;
+
         return response;
       },
     );

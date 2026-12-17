@@ -4,6 +4,7 @@
 
 ### Features Added
 
+- Added support for service version 2027-05-07.
 - When `sessionOptions.mode` is `"enabled"`, downloads that validate content with CRC64 are now signed with a session token too. Before, they always used a bearer token.
 
 ### Breaking Changes

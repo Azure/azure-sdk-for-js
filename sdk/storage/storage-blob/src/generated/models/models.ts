@@ -904,6 +904,7 @@ export type StorageErrorCode =
   | "CopyAcrossAccountsNotSupported"
   | "CopyIdMismatch"
   | "FeatureVersionMismatch"
+  | "FeatureNotEnabled"
   | "IncrementalCopyBlobMismatch"
   | "IncrementalCopyOfEarlierVersionSnapshotNotAllowed"
   | "IncrementalCopySourceMustBeSnapshot"
@@ -1240,6 +1241,8 @@ export interface ContainerProperties {
   remainingRetentionDays?: number;
   /** Whether immutable storage with versioning is enabled. */
   isImmutableStorageWithVersioningEnabled?: boolean;
+  /** Whether blob level immutable storage is enabled. Only returned for hierarchical namespace enabled accounts. */
+  isBlobLevelImmutableStorageEnabled?: boolean;
 }
 
 export function containerPropertiesDeserializer(item: any): ContainerProperties {
@@ -1257,6 +1260,7 @@ export function containerPropertiesDeserializer(item: any): ContainerProperties 
     deletedOn: !item["deletedOn"] ? item["deletedOn"] : new Date(item["deletedOn"]),
     remainingRetentionDays: item["remainingRetentionDays"],
     isImmutableStorageWithVersioningEnabled: item["isImmutableStorageWithVersioningEnabled"],
+    isBlobLevelImmutableStorageEnabled: item["isBlobLevelImmutableStorageEnabled"],
   };
 }
 
@@ -1337,6 +1341,12 @@ export function containerPropertiesXmlDeserializer(xmlString: string): Container
     {
       propertyName: "isImmutableStorageWithVersioningEnabled",
       xmlOptions: { name: "ImmutableStorageWithVersioningEnabled" },
+      type: "primitive",
+      primitiveSubtype: "boolean",
+    },
+    {
+      propertyName: "isBlobLevelImmutableStorageEnabled",
+      xmlOptions: { name: "BlobLevelImmutableStorageEnabled" },
       type: "primitive",
       primitiveSubtype: "boolean",
     },
@@ -1423,6 +1433,12 @@ export function containerPropertiesXmlObjectDeserializer(
     {
       propertyName: "isImmutableStorageWithVersioningEnabled",
       xmlOptions: { name: "ImmutableStorageWithVersioningEnabled" },
+      type: "primitive",
+      primitiveSubtype: "boolean",
+    },
+    {
+      propertyName: "isBlobLevelImmutableStorageEnabled",
+      xmlOptions: { name: "BlobLevelImmutableStorageEnabled" },
       type: "primitive",
       primitiveSubtype: "boolean",
     },
@@ -4489,8 +4505,11 @@ export enum KnownVersions {
   V20261206 = "2026-12-06",
   /** The 2027-03-07 version of the Azure.Storage.Blob service. */
   V20270307 = "2027-03-07",
+  /** The 2027-05-07 version of the Azure.Storage.Blob service. */
+  V20270507 = "2027-05-07",
 }
 
+/** The response for the query operation. */
 export type BlockBlobQueryResponse = {
   /**
    * BROWSER ONLY
@@ -4508,6 +4527,7 @@ export type BlockBlobQueryResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the download operation. */
 export type BlobDownloadResponse = {
   /**
    * BROWSER ONLY
@@ -4525,6 +4545,7 @@ export type BlobDownloadResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the listBlobHierarchySegmentApacheArrow operation. */
 export type ContainerListBlobHierarchySegmentApacheArrowResponse = {
   /**
    * BROWSER ONLY
@@ -4542,6 +4563,7 @@ export type ContainerListBlobHierarchySegmentApacheArrowResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the listBlobFlatSegmentApacheArrow operation. */
 export type ContainerListBlobFlatSegmentApacheArrowResponse = {
   /**
    * BROWSER ONLY
