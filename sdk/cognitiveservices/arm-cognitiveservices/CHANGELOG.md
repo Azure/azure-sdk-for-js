@@ -1,6 +1,6 @@
 # Release History
 
-## 9.1.0-beta.2 (2026-12-15)
+## 9.1.0-beta.2 (2026-12-17)
 Compared with version 9.0.0
 
 ### Features Added
