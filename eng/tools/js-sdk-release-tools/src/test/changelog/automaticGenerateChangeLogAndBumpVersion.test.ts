@@ -209,20 +209,47 @@ describe("generateChangelogAndBumpVersion beta version test", () => {
     },
   );
 
-  test("changelog generation still rejects missing management metadata", async () => {
+  test.each([
+    ["missing metadata", undefined],
+    ["malformed JSON", "{"],
+    ["empty API versions", '{"apiVersions":{}}'],
+    ["invalid service API version", '{"apiVersions":{"TestService":42}}'],
+  ])("changelog generation warns and continues with %s", async (_description, metadata) => {
+    const metadataPath = path.join(packageDir, "metadata.json");
     await writeFile(
       path.join(packageDir, "package.json"),
       JSON.stringify({ name: "@azure/arm-testservice", "sdk-type": "mgmt" }),
     );
+    if (metadata !== undefined) {
+      await writeFile(metadataPath, metadata);
+    }
+
+    vi.doMock("../../common/npmUtils.js", () => ({
+      tryGetNpmView: vi.fn().mockResolvedValue(undefined),
+    }));
     vi.resetModules();
-    const { generateChangelogAndBumpVersion } =
+    const { logger } = await import("../../utils/logger.js");
+    const warn = vi.spyOn(logger, "warn");
+    const { generateChangelogAndBumpVersion, UpdateMode } =
       await import("../../common/changelog/automaticGenerateChangeLogAndBumpVersion.js");
-    await expect(
-      generateChangelogAndBumpVersion("arm-testservice", {
+
+    try {
+      await generateChangelogAndBumpVersion("arm-testservice", {
         apiVersion: undefined,
         sdkReleaseType: undefined,
-      }),
-    ).rejects.toThrow(`Failed to read API versions from ${path.join(packageDir, "metadata.json")}`);
+      });
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("Skipping API version notes:"));
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining(metadataPath));
+      expect(mockMakeChangesForFirstRelease).toHaveBeenCalledWith(
+        packageDir,
+        expect.any(String),
+        false,
+        UpdateMode.Both,
+        undefined,
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   test("compares APIs for a repeat provisioning release instead of migrating track1", async () => {

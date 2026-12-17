@@ -7,15 +7,17 @@ import { ApiVersionType } from "../common/types.js";
 function parsePackageVersionMetadata(
   metadataContent: string,
   metadataPath: string,
-): Map<string, string> {
+): Map<string, string> | undefined {
   let metadata: unknown;
   try {
     metadata = JSON.parse(metadataContent);
   } catch (error) {
-    throw new Error(`Failed to read API versions from ${metadataPath}`, { cause: error });
+    logger.warn(`Skipping API version notes: failed to parse ${metadataPath}: ${error}`);
+    return undefined;
   }
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
-    throw new Error(`Invalid API versions in ${metadataPath}`);
+    logger.warn(`Skipping API version notes: invalid metadata in ${metadataPath}`);
+    return undefined;
   }
 
   const data = metadata as Record<string, unknown>;
@@ -43,12 +45,14 @@ function parsePackageVersionMetadata(
   const apiVersions = new Map<string, string>();
   for (const [service, version] of versions) {
     if (!service.trim() || typeof version !== "string" || !version.trim()) {
-      throw new Error(`Missing or invalid service API versions in ${metadataPath}`);
+      logger.warn(`Skipping API version notes: invalid service API version in ${metadataPath}`);
+      return undefined;
     }
     apiVersions.set(service, version);
   }
   if (apiVersions.size === 0) {
-    throw new Error(`Missing or invalid service API versions in ${metadataPath}`);
+    logger.warn(`Skipping API version notes: no valid service API versions in ${metadataPath}`);
+    return undefined;
   }
 
   return apiVersions;
@@ -69,7 +73,8 @@ export function readPackageVersionMetadata(
   try {
     metadataContent = fs.readFileSync(metadataPath, "utf8");
   } catch (error) {
-    throw new Error(`Failed to read API versions from ${metadataPath}`, { cause: error });
+    logger.warn(`Skipping API version notes: failed to read ${metadataPath}: ${error}`);
+    return undefined;
   }
   return parsePackageVersionMetadata(metadataContent, metadataPath);
 }
