@@ -7,6 +7,7 @@ import type { HttpClient, PipelineRequest } from "@azure/core-rest-pipeline";
 import { describe, it, expect, vi } from "vitest";
 import type { Mock } from "vitest";
 import { WebPubSubServiceClient } from "../../src/index.js";
+import { parseJwt } from "../testUtils.js";
 import {
   addUserToGroup,
   closeUserConnections,
@@ -109,6 +110,47 @@ describe("path parameters", () => {
       expect(sendRequest).not.toHaveBeenCalled();
     });
   }
+
+  for (const [clientProtocol, prefix] of [
+    ["default", "/client/hubs/"],
+    ["mqtt", "/clients/mqtt/hubs/"],
+    ["socketio", "/clients/socketio/hubs/"],
+  ] as const) {
+    it(`uses one hub segment for the ${clientProtocol} client URL and token audience`, async () => {
+      for (const [hub, segment] of [
+        ["chat.v2", "chat.v2"],
+        ["%2e%2e", "%252e%252e"],
+        ["team/blue", "team%2Fblue"],
+      ]) {
+        const { client } = createClient(hub);
+        const { url, baseUrl, token } = await client.getClientAccessToken({ clientProtocol });
+        const path = prefix + segment;
+        expect(baseUrl).toBe(`wss://example.test${path}`);
+        expect(new URL(url).pathname).toBe(path);
+        expect(parseJwt(token).aud).toBe(`https://example.test${path}`);
+      }
+    });
+  }
+
+  it("uses the same hub segment for the token request and the returned client URL", async () => {
+    const sendRequest = vi.fn(async (request: PipelineRequest) => ({
+      request,
+      status: 200,
+      headers: createHttpHeaders({ "content-type": "application/json" }),
+      bodyAsText: JSON.stringify({ token: "test-token" }),
+    }));
+    const client = new WebPubSubServiceClient(
+      "https://example.test",
+      { getToken: async () => ({ token: "test-token", expiresOnTimestamp: Date.now() + 60_000 }) },
+      "team/blue",
+      { httpClient: { sendRequest } },
+    );
+    const { url } = await client.getClientAccessToken();
+    expect(new URL(sendRequest.mock.calls[0][0].url).pathname).toBe(
+      "/api/hubs/team%2Fblue/:generateToken",
+    );
+    expect(new URL(url).pathname).toBe("/client/hubs/team%2Fblue");
+  });
 
   it("rejects encoded dot segments before sending when URL encoding is skipped", async () => {
     const { client, sendRequest } = createClient();

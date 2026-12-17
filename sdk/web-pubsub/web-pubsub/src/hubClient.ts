@@ -45,6 +45,7 @@ import {
   _userExistsSend,
   _checkPermissionSend,
 } from "./api/operations.js";
+import { expandUrlTemplate } from "./static-helpers/urlTemplate.js";
 import { webPubSubReverseProxyPolicy } from "./reverseProxyPolicy.js";
 import { SDK_VERSION } from "./constants.js";
 
@@ -961,14 +962,14 @@ export class WebPubSubServiceClient {
           );
         }
 
-        let clientPath = `client/hubs/${this.hubName}`;
-        switch (clientProtocol) {
-          case "mqtt":
-            clientPath = `clients/mqtt/hubs/${this.hubName}`;
-            break;
-          case "socketio":
-            clientPath = `clients/socketio/hubs/${this.hubName}`;
-        }
+        const clientPaths: Record<WebPubSubClientProtocol, string> = {
+          default: "client/hubs/{hub}",
+          mqtt: "clients/mqtt/hubs/{hub}",
+          socketio: "clients/socketio/hubs/{hub}",
+        };
+        const clientPath = expandUrlTemplate(clientPaths[clientProtocol ?? "default"], {
+          hub: this.hubName,
+        });
         const baseUrl = clientEndpoint + clientPath;
 
         let token: string;
