@@ -1,6 +1,8 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { validatePathParameter } from "../utils.js";
+
 // ---------------------
 // interfaces
 // ---------------------
@@ -208,7 +210,13 @@ export function expandUrlTemplate(
     return innerResult.join("");
   });
 
-  return normalizeUnreserved(result);
+  const expanded = normalizeUnreserved(result);
+  // Check the effective path before URL parsing can remove dot segments.
+  const [path] = expanded.split(/[?#]/, 1);
+  for (const segment of path.split("/")) {
+    validatePathParameter(segment, "Path parameter");
+  }
+  return expanded;
 }
 
 /**

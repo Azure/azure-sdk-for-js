@@ -2031,8 +2031,9 @@ describe("spanUtils.ts", () => {
       expectedBaseData,
     );
   });
-  it("should truncate message envelope for span events", () => {
-    const message = "a".repeat(MaxPropertyLengths.FIFTEEN_BIT + 1);
+  it("should truncate span event messages without splitting a surrogate pair", () => {
+    const prefix = "a".repeat(MaxPropertyLengths.FIFTEEN_BIT - 1);
+    const message = prefix + "\u{1f600}";
     const spanOptions: SpanOptions = {
       kind: SpanKind.SERVER,
     };
@@ -2046,7 +2047,7 @@ describe("spanUtils.ts", () => {
     expectedTags[KnownContextTagKeys.AiOperationParentId] = span.spanContext().spanId;
     const expectedProperties = {};
     const expectedBaseData: Partial<MessageData> = {
-      message: message.substring(0, MaxPropertyLengths.FIFTEEN_BIT),
+      message: prefix,
       properties: expectedProperties,
       version: 2,
     };

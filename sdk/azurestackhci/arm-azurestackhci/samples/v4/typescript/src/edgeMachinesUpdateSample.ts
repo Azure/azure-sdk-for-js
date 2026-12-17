@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to update an edge machine.
  *
  * @summary update an edge machine.
- * x-ms-original-file: 2026-10-01/EdgeMachines_Update.json
+ * x-ms-original-file: 2027-01-01/EdgeMachines_Update.json
  */
 async function edgeMachinesUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create or update a network adapter job.
  *
  * @summary create or update a network adapter job.
- * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapterJobs_CreateOrUpdate_ApplyConfiguration.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapterJobs_CreateOrUpdate_ApplyConfiguration.json
  */
 async function edgeMachineNetworkAdapterJobsCreateOrUpdateApplyConfiguration(): Promise<void> {
   const credential = new DefaultAzureCredential();

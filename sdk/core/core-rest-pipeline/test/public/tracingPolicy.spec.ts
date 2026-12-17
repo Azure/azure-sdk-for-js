@@ -258,46 +258,36 @@ describe("tracingPolicy", function () {
     assert.notProperty(span.spanAttributes, "http.response.status_code");
   });
 
-  it("omits URL credentials from both span attributes without a query string", async () => {
-    const policy = tracingPolicy();
+  it.each(["https://example-user:example-password@bing.com/@search", "https://bing.com/@search"])(
+    "omits URL credentials and preserves the path without a query string (%s)",
+    async (url) => {
+      const policy = tracingPolicy();
+      const { request, next } = createTestRequest();
+      request.url = url;
+
+      await policy.sendRequest(request, next);
+
+      const span = activeInstrumenter.lastSpanCreated;
+      assert.exists(span);
+      assert.equal(span.getAttribute("http.url"), "https://bing.com/@search");
+      assert.equal(span.getAttribute("url.full"), "https://bing.com/@search");
+    },
+  );
+
+  it("omits URL credentials and redacts disallowed query parameters", async () => {
+    const policy = tracingPolicy({ additionalAllowedQueryParameters: ["allowedQueryParam"] });
     const { request, next } = createTestRequest();
-    request.url = "https://example-user:example-password@bing.com/search";
+    request.url =
+      "https://example-user:example-password@bing.com/@search?redactedParam=redactedValue&allowedQueryParam=allowedValue";
 
     await policy.sendRequest(request, next);
 
     const span = activeInstrumenter.lastSpanCreated;
     assert.exists(span);
-    assert.equal(span.getAttribute("http.url"), "https://bing.com/search");
-    assert.equal(span.getAttribute("url.full"), "https://bing.com/search");
-  });
-
-  it("will sanitize URLs", async () => {
-    const policy = tracingPolicy({ additionalAllowedQueryParameters: ["allowedQueryParam"] });
-    const request = createPipelineRequest({
-      url: "https://bing.com/search?redactedParam=redactedValue&allowedQueryParam=allowedValue",
-      tracingOptions: { tracingContext: noopTracingContext },
-    });
-
-    const response: PipelineResponse = {
-      headers: createHttpHeaders(),
-      request: request,
-      status: 200,
-    };
-    const next = vi.fn<SendRequest>();
-    next.mockResolvedValue(response);
-
-    await policy.sendRequest(request, next);
-    const createdSpan = activeInstrumenter.lastSpanCreated;
-    if (!createdSpan) {
-      assert.fail("expected span to be created");
-    }
-
-    const httpUrlAttr = createdSpan.getAttribute("http.url");
-    assert.isString(httpUrlAttr, "expected http.url attribute to be a string");
-    assert.equal(createdSpan.getAttribute("url.full"), httpUrlAttr);
-    const spanUrlValue = new URL(httpUrlAttr as string);
-    assert.equal(spanUrlValue.searchParams.get("redactedParam"), "REDACTED");
-    assert.equal(spanUrlValue.searchParams.get("allowedQueryParam"), "allowedValue");
+    const expectedUrl =
+      "https://bing.com/@search?redactedParam=REDACTED&allowedQueryParam=allowedValue";
+    assert.equal(span.getAttribute("http.url"), expectedUrl);
+    assert.equal(span.getAttribute("url.full"), expectedUrl);
   });
 
   it("will set request headers correctly", async () => {

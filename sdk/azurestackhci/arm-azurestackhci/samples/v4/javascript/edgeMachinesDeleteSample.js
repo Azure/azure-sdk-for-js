@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete an edge machine.
  *
  * @summary delete an edge machine.
- * x-ms-original-file: 2026-10-01/EdgeMachines_Delete.json
+ * x-ms-original-file: 2027-01-01/EdgeMachines_Delete.json
  */
 async function edgeMachinesDeleteMaximumSet() {
   const credential = new DefaultAzureCredential();

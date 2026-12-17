@@ -72,6 +72,49 @@ const defaultAllowedHeaderNames = [
 
 const defaultAllowedQueryParameters: string[] = ["api-version"];
 
+function isHttpAgentLike(value: unknown): value is UnknownObject {
+  return (
+    isObject(value) &&
+    typeof value.maxSockets === "number" &&
+    typeof value.maxFreeSockets === "number" &&
+    isObject(value.sockets) &&
+    isObject(value.requests)
+  );
+}
+
+function hasOnlyRedactedCredentials(url: URL): boolean {
+  return (
+    (url.username === "" || url.username === RedactedString) &&
+    (url.password === "" || url.password === RedactedString)
+  );
+}
+
+function normalizeHttpUrlScheme(value: string): string {
+  return value.replace(/^(https?):/i, (scheme) => scheme.toLowerCase());
+}
+
+function withRedactedCredentials(url: URL): URL {
+  if (!url.username && !url.password) {
+    return url;
+  }
+  // Rebuild rather than assigning url.username/url.password, which are read-only in React Native
+  const userInfo = `${url.username ? RedactedString : ""}${url.password ? `:${RedactedString}` : ""}`;
+  return new URL(`${url.protocol}//${userInfo}@${url.host}${url.pathname}${url.search}${url.hash}`);
+}
+
+function redactUrlCredentials(value: string): string {
+  try {
+    const url = new URL(normalizeHttpUrlScheme(value));
+    if (hasOnlyRedactedCredentials(url)) {
+      return value;
+    }
+    return withRedactedCredentials(url).toString();
+  } catch {
+    // Not a parseable URL (e.g. a bare host name); it cannot carry credentials in URL form
+    return value;
+  }
+}
+
 /**
  * A utility class to sanitize objects for logging.
  */
@@ -109,7 +152,29 @@ export class Sanitizer {
           };
         }
 
-        if (key === "headers" && isObject(value)) {
+        if (key.toLowerCase() === "password") {
+          // Never log passwords, regardless of where they appear
+          return value === undefined || value === null ? value : RedactedString;
+        } else if (key.toLowerCase() === "tlssettings") {
+          // TLS settings may contain private keys, passphrases, and certificates.
+          // Returning a string keeps JSON.stringify from walking into its children.
+          return value === undefined || value === null ? value : RedactedString;
+        } else if (key.toLowerCase() === "proxysettings" && isObject(value)) {
+          if (seen.has(value)) {
+            return "[Circular]";
+          }
+          // Register the original before cloning, since the clone is a new object to seen
+          seen.add(value);
+          return this.sanitizeProxySettings(value);
+        } else if (key === "agent" && isHttpAgentLike(value)) {
+          // Agents (e.g. proxy agents) may hold proxy credentials or TLS material.
+          // The replacer only sees the property name, so match on the agent's shape
+          // rather than on the key alone to avoid rewriting unrelated "agent" values.
+          return {
+            maxFreeSockets: value.maxFreeSockets,
+            maxSockets: value.maxSockets,
+          };
+        } else if (key === "headers" && isObject(value)) {
           return this.sanitizeHeaders(value);
         } else if (key === "url" && typeof value === "string") {
           return this.sanitizeUrl(value);
@@ -148,21 +213,34 @@ export class Sanitizer {
       return value;
     }
 
-    const url = new URL(value);
-    const hasQuery = Boolean(url.search);
+    const parsed = new URL(normalizeHttpUrlScheme(value));
 
-    if (hasQuery) {
-      for (const [key] of url.searchParams) {
-        if (!this.allowedQueryParameters.has(key.toLowerCase())) {
-          url.searchParams.set(key, RedactedString);
-        }
+    if (!parsed.search && !parsed.username && !parsed.password) {
+      return value;
+    }
+
+    const url = withRedactedCredentials(parsed);
+
+    for (const [key] of url.searchParams) {
+      if (!this.allowedQueryParameters.has(key.toLowerCase())) {
+        url.searchParams.set(key, RedactedString);
       }
     }
 
-    const serialized = url.toString();
-    // React Native's URL does not support setting username or password.
-    const sanitized = serialized.replace(/^([a-z][a-z\d+.-]*:\/\/)[^/?#]*@/i, "$1");
-    return hasQuery || sanitized !== serialized ? sanitized : value;
+    return url.toString();
+  }
+
+  private sanitizeProxySettings(value: UnknownObject): UnknownObject {
+    const sanitized: UnknownObject = { ...value };
+    for (const credential of ["username", "password"]) {
+      if (sanitized[credential] !== undefined && sanitized[credential] !== null) {
+        sanitized[credential] = RedactedString;
+      }
+    }
+    if (typeof sanitized.host === "string") {
+      sanitized.host = redactUrlCredentials(sanitized.host);
+    }
+    return sanitized;
   }
 
   private sanitizeHeaders(obj: UnknownObject): UnknownObject {

@@ -65,7 +65,10 @@ export function tracingPolicy(options: TracingPolicyOptions = {}): PipelinePolic
       }
 
       const userAgent = await userAgentPromise;
-      const sanitizedUrl = sanitizer.sanitizeUrl(request.url);
+      // Unlike logs, span URLs must omit userinfo entirely, even when redacted.
+      const sanitizedUrl = sanitizer
+        .sanitizeUrl(request.url)
+        .replace(/^([a-z][a-z\d+.-]*:\/\/)[^/?#]*@/i, "$1");
 
       const spanAttributes: Record<string, unknown> = {
         "http.url": sanitizedUrl,

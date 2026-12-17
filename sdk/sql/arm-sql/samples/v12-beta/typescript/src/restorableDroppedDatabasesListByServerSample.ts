@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to gets a list of restorable dropped databases.
  *
  * @summary gets a list of restorable dropped databases.
- * x-ms-original-file: 2026-08-01-preview/ListRestorableDroppedDatabasesByServer.json
+ * x-ms-original-file: 2026-11-01-preview/ListRestorableDroppedDatabasesByServer.json
  */
 async function getsAListOfRestorableDroppedDatabases(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -29,7 +29,7 @@ async function getsAListOfRestorableDroppedDatabases(): Promise<void> {
  * This sample demonstrates how to gets a list of restorable dropped databases.
  *
  * @summary gets a list of restorable dropped databases.
- * x-ms-original-file: 2026-08-01-preview/ListRestorableDroppedDatabasesByServerWithOdata.json
+ * x-ms-original-file: 2026-11-01-preview/ListRestorableDroppedDatabasesByServerWithOdata.json
  */
 async function getsAListOfRestorableDroppedDatabasesWithODataFiltering(): Promise<void> {
   const credential = new DefaultAzureCredential();

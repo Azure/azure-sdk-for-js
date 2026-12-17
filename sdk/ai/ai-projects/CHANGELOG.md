@@ -1,5 +1,13 @@
 # Release History
 
+## 2.12.1 (Unreleased)
+
+### Bugs Fixed
+
+- Isolate concurrent and retried folder uploads in separate storage paths, and explain the file-ID requirement for single-file dataset uploads. [#41146](https://github.com/Azure/azure-sdk-for-js/pull/41146)
+- Add `azure.resource_provider.namespace` alongside `az.namespace` on custom tracing spans. [#41114](https://github.com/Azure/azure-sdk-for-js/issues/41114)
+- `datasets.uploadFolder()`, `datasets.uploadFile()` and `beta.models.create()` no longer follow symbolic links or junctions. Only regular files located within the selected folder are uploaded. `datasets.uploadFolder()` skips links and special files encountered while enumerating a folder, while `beta.models.create()` rejects a source folder that contains links or junctions (for example a Hugging Face Hub cache folder; copy the files into a regular folder first) or that contains no files. Passing a symbolic link as the file or folder to upload is rejected. On Windows, a folder whose real path cannot be resolved is rejected. Folder uploads reject an empty source path and enumerate the folder before transferring files. Detected changes to the enumerated entries abort the upload before a dataset or model version is created. Folders on file systems that do not report file IDs (for example some network drives, WebDAV, or VirtualBox shared folders) are not supported; copy the files to a local folder first. [#41146](https://github.com/Azure/azure-sdk-for-js/pull/41146)
+
 ## 2.12.0 (2026-12-11)
 
 ### Breaking Changes
@@ -21,6 +29,7 @@
 
 ### Bugs Fixed
 
+- Reject Realtime connection attempts that close during startup and prevent duplicate shutdown of custom transports. [#41072](https://github.com/Azure/azure-sdk-for-js/pull/41072)
 - Report unexpected Realtime WebSocket error closes in browsers instead of silently ending event iteration. [#40832](https://github.com/Azure/azure-sdk-for-js/pull/40832)
 - Allow `sendResponseItem()`, `sendToolOutput()`, and `requestResponse()` on GPT Live sessions with Foundry-managed agent delegation. Foundry handles these commands in managed sessions, so the client no longer rejects function results for the managed agent's local tools or typed user input. Client delegation still rejects them. [#40837](https://github.com/Azure/azure-sdk-for-js/pull/40837)
 - Fix a security issue in dataset uploads. [#40962](https://github.com/Azure/azure-sdk-for-js/pull/40962)

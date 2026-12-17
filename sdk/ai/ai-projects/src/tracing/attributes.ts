@@ -36,6 +36,7 @@ import {
   GEN_AI_OUTPUT_MESSAGES,
   GEN_AI_CONVERSATION_ID,
   AZ_NAMESPACE,
+  AZURE_RESOURCE_PROVIDER_NAMESPACE,
   SERVER_ADDRESS,
   SERVER_PORT,
   ERROR_TYPE,
@@ -59,6 +60,7 @@ import type {
 export function setCommonAttributes(span: SpanLike, operationName: string, endpoint: string): void {
   span.setAttribute(GEN_AI_OPERATION_NAME, operationName);
   span.setAttribute(AZ_NAMESPACE, AZ_NAMESPACE_VALUE);
+  span.setAttribute(AZURE_RESOURCE_PROVIDER_NAMESPACE, AZ_NAMESPACE_VALUE);
   span.setAttribute(GEN_AI_PROVIDER_NAME, AGENTS_PROVIDER);
   setServerAttributes(span, endpoint);
 }
@@ -250,6 +252,7 @@ export function setCommonSpanAttributes(
 ): void {
   span.setAttribute(GEN_AI_OPERATION_NAME, operationName);
   span.setAttribute(AZ_NAMESPACE, AZ_NAMESPACE_VALUE);
+  span.setAttribute(AZURE_RESOURCE_PROVIDER_NAMESPACE, AZ_NAMESPACE_VALUE);
   span.setAttribute(GEN_AI_PROVIDER_NAME, AGENTS_PROVIDER);
 
   // Server attributes
