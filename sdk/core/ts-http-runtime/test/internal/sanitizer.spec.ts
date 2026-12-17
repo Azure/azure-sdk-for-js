@@ -87,6 +87,7 @@ describe("Sanitizer", function () {
     };
     const result = sanitizer.sanitize({ url: "https://example.com/", tlsSettings });
     assert.deepEqual(JSON.parse(result), { url: "https://example.com/", tlsSettings: "REDACTED" });
+    assert.deepEqual(JSON.parse(sanitizer.sanitize({ tlsSettings: null })), { tlsSettings: null });
   });
 
   it("Redacts proxy credentials, including those embedded in host", function () {

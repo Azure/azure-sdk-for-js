@@ -89,19 +89,12 @@ function hasOnlyRedactedCredentials(url: URL): boolean {
   );
 }
 
-function redactUserInfo(userInfo: string): string {
-  const separator = userInfo.indexOf(":");
-  const username = separator === -1 ? userInfo : userInfo.slice(0, separator);
-  const password = separator === -1 ? "" : userInfo.slice(separator + 1);
-  return `${username ? RedactedString : ""}${password ? `:${RedactedString}` : ""}`;
-}
-
 function withRedactedCredentials(url: URL): URL {
   if (!url.username && !url.password) {
     return url;
   }
   // Rebuild rather than assigning url.username/url.password, which are read-only in React Native
-  const userInfo = redactUserInfo(`${url.username}${url.password ? `:${url.password}` : ""}`);
+  const userInfo = `${url.username ? RedactedString : ""}${url.password ? `:${RedactedString}` : ""}`;
   return new URL(`${url.protocol}//${userInfo}@${url.host}${url.pathname}${url.search}${url.hash}`);
 }
 
@@ -161,7 +154,7 @@ export class Sanitizer {
         } else if (key.toLowerCase() === "tlssettings") {
           // TLS settings may contain private keys, passphrases, and certificates.
           // Returning a string keeps JSON.stringify from walking into its children.
-          return value === undefined ? value : RedactedString;
+          return value === undefined || value === null ? value : RedactedString;
         } else if (key.toLowerCase() === "proxysettings" && isObject(value)) {
           if (seen.has(value)) {
             return "[Circular]";
