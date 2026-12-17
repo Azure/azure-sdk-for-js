@@ -1,6 +1,8 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { validatePathParameter } from "../utils.js";
+
 // ---------------------
 // interfaces
 // ---------------------
@@ -192,6 +194,9 @@ export function expandUrlTemplate(
       const varMatch = /([^:*]*)(?::(\d+)|(\*))?/.exec(varSpec);
       if (!varMatch || !varMatch[1]) {
         continue;
+      }
+      if (op !== "?" && op !== "&" && op !== "#") {
+        validatePathParameter(context[varMatch[1]], varMatch[1]);
       }
       const varValue = getVarValue({
         isFirst: innerResult.length === 0,

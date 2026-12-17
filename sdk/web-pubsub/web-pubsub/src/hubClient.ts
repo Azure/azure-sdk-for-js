@@ -17,7 +17,7 @@ import { tracingClient } from "./tracing.js";
 import { logger } from "./logger.js";
 import { parseConnectionString } from "./parseConnectionString.js";
 import jwt from "jsonwebtoken";
-import { getPayloadForMessage, toByteArrayPayload } from "./utils.js";
+import { getPayloadForMessage, toByteArrayPayload, validatePathParameter } from "./utils.js";
 import type {
   AddToGroupsRequest,
   RemoveFromGroupsRequest,
@@ -406,6 +406,8 @@ export class WebPubSubServiceClient {
       this.hubName = credsOrHubName as string;
       this.clientOptions = hubNameOrOpts as WebPubSubServiceClientOptions;
     }
+
+    validatePathParameter(this.hubName, "hubName");
 
     const pipelineOptions: ClientOptions = {
       ...this.clientOptions,

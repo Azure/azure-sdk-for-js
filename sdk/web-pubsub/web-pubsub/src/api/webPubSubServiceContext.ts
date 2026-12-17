@@ -6,6 +6,7 @@ import { KnownVersions } from "../models/models.js";
 import { Client, ClientOptions, getClient } from "@azure-rest/core-client";
 import { TokenCredential } from "@azure/core-auth";
 import { SDK_VERSION } from "../constants.js";
+import { validatePathParameter } from "../utils.js";
 
 /** WebPubSubServiceClient */
 export interface WebPubSubServiceContext extends Client {
@@ -33,6 +34,7 @@ export function createWebPubSubService(
   hub: string,
   options: WebPubSubServiceClientOptionalParams = {},
 ): WebPubSubServiceContext {
+  validatePathParameter(hub, "hub");
   const endpointUrl = options.endpoint ?? String(endpointParam);
   const prefixFromOptions = options?.userAgentOptions?.userAgentPrefix;
   const userAgentInfo = `azsdk-js-web-pubsub/${SDK_VERSION}`;

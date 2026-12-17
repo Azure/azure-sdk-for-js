@@ -7,6 +7,8 @@
 
 ### Bugs Fixed
 
+- Added stricter validation for URL path parameters.
+
 ### Other Changes
 - Generate code from TypeSpec. This is an internal change that should not affect customers.
 
