@@ -1,16 +1,12 @@
 # Release History
-## 1.2.1 (Unreleased)
 
-### Features Added
-
-### Breaking Changes
+## 1.2.1 (2026-12-17)
 
 ### Bugs Fixed
-
 - Added stricter validation for URL path parameters. [#41168](https://github.com/Azure/azure-sdk-for-js/pull/41168)
 
 ### Other Changes
-- Generate code from TypeSpec. This is an internal change that should not affect customers.
+- Switched to TypeSpec for code generation. This is an internal change that should not affect customers. [#38010](https://github.com/Azure/azure-sdk-for-js/pull/38010)
 
 ## 1.2.0 (2025-05-13)
 
