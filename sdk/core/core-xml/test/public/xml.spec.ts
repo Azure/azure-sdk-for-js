@@ -70,7 +70,7 @@ describe("XML serializer", function () {
       { references: "&#9;&#10;&#13;", value: "\t\n\r" },
       { references: "&#160;", value: "\u00A0" },
       { references: "&#38;#x41;", value: "&#x41;" },
-      { references: "&lt;&#x41;&amp;&quot;&apos;", value: "<A&\"'" },
+      { references: "&lt;&#x41;&gt;&amp;&quot;&apos;", value: "<A>&\"'" },
       { references: "&amp;#65;&amp;#x41;", value: "&#65;&#x41;" },
     ])(
       "decodes character references in text and attributes: $references",

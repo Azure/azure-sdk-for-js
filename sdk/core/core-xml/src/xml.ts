@@ -1,8 +1,47 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { XMLBuilder, XMLParser, XMLValidator } from "fast-xml-parser";
+import { XMLBuilder, XMLParser, XMLValidator, type EntityDecoderOptions } from "fast-xml-parser";
 import { XML_ATTRKEY, XML_CHARKEY, type XmlOptions } from "./xml.common.js";
+
+const xmlEntityDecoder: EntityDecoderOptions = {
+  // Only predefined XML entities and character references are expanded.
+  setExternalEntities() {},
+  addInputEntities() {},
+  reset() {},
+  setXmlVersion() {},
+  decode(text) {
+    return text.replace(/&(?:amp|lt|gt|apos|quot|#[0-9]+|#x[0-9a-fA-F]+);/g, (reference) => {
+      switch (reference) {
+        case "&amp;":
+          return "&";
+        case "&lt;":
+          return "<";
+        case "&gt;":
+          return ">";
+        case "&apos;":
+          return "'";
+        case "&quot;":
+          return '"';
+      }
+
+      const isHex = reference[2] === "x";
+      const codePoint = Number.parseInt(reference.slice(isHex ? 3 : 2, -1), isHex ? 16 : 10);
+      // XML 1.0 Char production, including the three allowed ASCII control characters.
+      if (
+        codePoint === 0x9 ||
+        codePoint === 0xa ||
+        codePoint === 0xd ||
+        (codePoint >= 0x20 && codePoint <= 0xd7ff) ||
+        (codePoint >= 0xe000 && codePoint <= 0xfffd) ||
+        (codePoint >= 0x10000 && codePoint <= 0x10ffff)
+      ) {
+        return String.fromCodePoint(codePoint);
+      }
+      return reference;
+    });
+  },
+};
 
 function getCommonOptions(options: XmlOptions): {
   attributesGroupName: string;
@@ -51,7 +90,7 @@ function getParserOptions(options: XmlOptions = {}): {
   attributeNamePrefix: string;
   stopNodes?: string[];
   processEntities: boolean;
-  htmlEntities: boolean;
+  entityDecoder: EntityDecoderOptions;
   trimValues: boolean;
 } {
   return {
@@ -61,7 +100,7 @@ function getParserOptions(options: XmlOptions = {}): {
     attributeNamePrefix: "",
     stopNodes: options.stopNodes,
     processEntities: true,
-    htmlEntities: true,
+    entityDecoder: xmlEntityDecoder,
     trimValues: false,
   };
 }
