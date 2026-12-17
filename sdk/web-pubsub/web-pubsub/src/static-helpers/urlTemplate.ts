@@ -204,6 +204,10 @@ export function expandUrlTemplate(
         reserved: option?.allowReserved,
       });
       if (varValue) {
+        // Web PubSub uses simple expressions for path parameters and {?...} for queries.
+        if (!op) {
+          validatePathParameter(normalizeUnreserved(varValue), varMatch[1]);
+        }
         innerResult.push(varValue);
       }
     }
@@ -211,7 +215,7 @@ export function expandUrlTemplate(
   });
 
   const expanded = normalizeUnreserved(result);
-  // Check the effective path before URL parsing can remove dot segments.
+  // Reserved expansions can introduce additional segments in the effective path.
   const [path] = expanded.split(/[?#]/, 1);
   for (const segment of path.split("/")) {
     validatePathParameter(segment, "Path parameter");
