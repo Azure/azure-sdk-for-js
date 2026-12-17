@@ -80,12 +80,15 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { DataProtectionClientOptionalParams } from "./api/dataProtectionContext.js";
 
+/** Open API 2.0 Specs for Azure Data Protection service */
 export class DataProtectionClient {
   private _client: DataProtectionContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Open API 2.0 Specs for Azure Data Protection service */
   constructor(credential: TokenCredential, options?: DataProtectionClientOptionalParams);
+  /** Open API 2.0 Specs for Azure Data Protection service */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,

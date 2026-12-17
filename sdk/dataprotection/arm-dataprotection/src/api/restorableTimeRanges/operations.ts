@@ -61,6 +61,7 @@ export async function _findDeserialize(
   return azureBackupFindRestorableTimeRangesResponseResourceDeserializer(result.body);
 }
 
+/** Performs the find operation. */
 export async function find(
   context: Client,
   resourceGroupName: string,

@@ -887,7 +887,7 @@ export interface CustomCopyOption extends CopyOption {
 export interface DataProtectionCheckFeatureSupportOptionalParams extends OperationOptions {
 }
 
-// @public (undocumented)
+// @public
 export class DataProtectionClient {
     constructor(credential: TokenCredential, options?: DataProtectionClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: DataProtectionClientOptionalParams);
@@ -2336,7 +2336,6 @@ export interface RestorableTimeRangesFromDppCrossTenantVaultOperations {
 
 // @public
 export interface RestorableTimeRangesOperations {
-    // (undocumented)
     find: (resourceGroupName: string, vaultName: string, backupInstanceName: string, parameters: AzureBackupFindRestorableTimeRangesRequest, options?: RestorableTimeRangesFindOptionalParams) => Promise<AzureBackupFindRestorableTimeRangesResponseResource>;
 }
 
@@ -2357,7 +2356,7 @@ export interface RestoreJobRecoveryPointDetails {
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: DataProtectionClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
