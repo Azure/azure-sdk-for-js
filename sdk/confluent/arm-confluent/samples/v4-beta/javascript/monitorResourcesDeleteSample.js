@@ -10,7 +10,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  *
  * @summary deletes a monitor and stops sending Azure logs to its configured Confluent
  * topic.
- * x-ms-original-file: 2026-10-21-preview/MonitorResources_Delete_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-10-preview/MonitorResources_Delete_MaximumSet_Gen.json
  */
 async function monitorResourcesDeleteMaximumSet() {
   const credential = new DefaultAzureCredential();

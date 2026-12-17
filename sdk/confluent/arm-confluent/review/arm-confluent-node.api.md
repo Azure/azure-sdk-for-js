@@ -421,7 +421,7 @@ export interface ConfluentListMetadata {
     totalSize?: number;
 }
 
-// @public (undocumented)
+// @public
 export class ConfluentManagementClient {
     constructor(credential: TokenCredential, options?: ConfluentManagementClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: ConfluentManagementClientOptionalParams);
@@ -824,7 +824,8 @@ export enum KnownVersions {
     V20250818Preview = "2025-08-18-preview",
     V20260501Preview = "2026-05-01-preview",
     V20260602Preview = "2026-06-02-preview",
-    V20261021Preview = "2026-10-21-preview"
+    V20261021Preview = "2026-10-21-preview",
+    V20261210Preview = "2026-12-10-preview"
 }
 
 // @public
@@ -1042,6 +1043,7 @@ export interface OfferDetail {
     privateOfferId?: string;
     privateOfferIds?: string[];
     publisherId: string;
+    saasResourceId?: string;
     status?: SaaSOfferStatus;
     termId?: string;
     termUnit: string;
@@ -1299,7 +1301,7 @@ export { RestError }
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: ConfluentManagementClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;

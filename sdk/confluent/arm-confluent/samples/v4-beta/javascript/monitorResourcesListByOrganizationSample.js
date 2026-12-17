@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to lists the monitors configured under a Confluent organization.
  *
  * @summary lists the monitors configured under a Confluent organization.
- * x-ms-original-file: 2026-10-21-preview/MonitorResources_ListByOrganization_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-10-preview/MonitorResources_ListByOrganization_MaximumSet_Gen.json
  */
 async function monitorResourcesListByOrganizationMaximumSet() {
   const credential = new DefaultAzureCredential();

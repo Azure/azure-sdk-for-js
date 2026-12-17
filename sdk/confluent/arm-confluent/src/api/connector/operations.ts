@@ -40,7 +40,7 @@ export function _listSend(
       organizationName: organizationName,
       environmentId: environmentId,
       clusterId: clusterId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
       pageSize: options?.pageSize,
       pageToken: options?.pageToken,
     },
@@ -88,7 +88,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-10-21-preview",
+      apiVersion: context.apiVersion ?? "2026-12-10-preview",
     },
   );
 }
@@ -111,7 +111,7 @@ export function _$deleteSend(
       environmentId: environmentId,
       clusterId: clusterId,
       connectorName: connectorName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -158,7 +158,7 @@ export function $delete(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-21-preview",
+    apiVersion: context.apiVersion ?? "2026-12-10-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -180,7 +180,7 @@ export function _createOrUpdateSend(
       environmentId: environmentId,
       clusterId: clusterId,
       connectorName: connectorName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -250,7 +250,7 @@ export function _getSend(
       environmentId: environmentId,
       clusterId: clusterId,
       connectorName: connectorName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

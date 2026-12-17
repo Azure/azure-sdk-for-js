@@ -10,7 +10,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  *
  * @summary creates or fully replaces a named rule set that specifies which Azure logs
  * are sent through a Confluent monitor.
- * x-ms-original-file: 2026-10-21-preview/MonitorTagRules_CreateOrUpdate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-10-preview/MonitorTagRules_CreateOrUpdate_MaximumSet_Gen.json
  */
 async function monitorTagRulesCreateOrUpdateMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -44,7 +44,7 @@ async function monitorTagRulesCreateOrUpdateMaximumSet(): Promise<void> {
  *
  * @summary creates or fully replaces a named rule set that specifies which Azure logs
  * are sent through a Confluent monitor.
- * x-ms-original-file: 2026-10-21-preview/MonitorTagRules_CreateOrUpdate_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-12-10-preview/MonitorTagRules_CreateOrUpdate_MinimumSet_Gen.json
  */
 async function monitorTagRulesCreateOrUpdateMinimumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();
