@@ -43,7 +43,9 @@ export function createTracingClient(options: TracingClientOptions): TracingClien
     }
     const resolvedNamespace = tracingContext.getValue(knownContextKeys.namespace);
     span.setAttribute("az.namespace", resolvedNamespace);
-    span.setAttribute("azure.resource_provider.namespace", resolvedNamespace);
+    if (resolvedNamespace) {
+      span.setAttribute("azure.resource_provider.namespace", resolvedNamespace);
+    }
     const updatedOptions: OptionsWithTracingContext<Options> = Object.assign({}, operationOptions, {
       tracingOptions: { ...operationOptions?.tracingOptions, tracingContext },
     });

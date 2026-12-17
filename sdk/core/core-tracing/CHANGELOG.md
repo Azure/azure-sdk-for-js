@@ -8,7 +8,7 @@
 
 ### Bugs Fixed
 
-- Emit `azure.resource_provider.namespace` alongside `az.namespace` on tracing spans. [#41104](https://github.com/Azure/azure-sdk-for-js/issues/41104)
+- Emit `azure.resource_provider.namespace` alongside `az.namespace` on tracing spans when a namespace is available. [#41104](https://github.com/Azure/azure-sdk-for-js/issues/41104)
 
 ### Other Changes
 

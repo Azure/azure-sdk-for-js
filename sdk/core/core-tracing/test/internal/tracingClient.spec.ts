@@ -59,6 +59,23 @@ describe("TracingClient", () => {
       );
     });
 
+    it("omits the modern namespace attribute when the namespace is empty and there is no parent", () => {
+      const emptyNamespaceClient = createTracingClient({
+        namespace: "",
+        packageName: "test-package",
+        packageVersion: "1.0.0",
+      });
+      vi.spyOn(instrumenter, "startSpan").mockReturnValue({ span, tracingContext: context });
+      const setAttributeSpy = vi.spyOn(span, "setAttribute");
+
+      emptyNamespaceClient.startSpan("test");
+
+      expect(setAttributeSpy).toHaveBeenCalledWith("az.namespace", "");
+      expect(setAttributeSpy.mock.calls.map(([name]) => name)).not.toContain(
+        "azure.resource_provider.namespace",
+      );
+    });
+
     it("sets the inherited namespace on a child span", () => {
       const startSpan = instrumenter.startSpan;
       vi.spyOn(instrumenter, "startSpan").mockImplementation((name, options) => {
@@ -149,6 +166,10 @@ describe("TracingClient", () => {
         // no op
       });
       expect(setAttributeSpy).toBeCalledWith("az.namespace", expectedNamespace);
+      expect(setAttributeSpy).toBeCalledWith(
+        "azure.resource_provider.namespace",
+        expectedNamespace,
+      );
     });
 
     it("passes options and span to callback", async () => {
