@@ -195,9 +195,6 @@ export function expandUrlTemplate(
       if (!varMatch || !varMatch[1]) {
         continue;
       }
-      if (op !== "?" && op !== "&" && op !== "#") {
-        validatePathParameter(context[varMatch[1]], varMatch[1]);
-      }
       const varValue = getVarValue({
         isFirst: innerResult.length === 0,
         op,
@@ -213,7 +210,13 @@ export function expandUrlTemplate(
     return innerResult.join("");
   });
 
-  return normalizeUnreserved(result);
+  const expanded = normalizeUnreserved(result);
+  // Check the effective path before URL parsing can remove dot segments.
+  const [path] = expanded.split(/[?#]/, 1);
+  for (const segment of path.split("/")) {
+    validatePathParameter(segment, "Path parameter");
+  }
+  return expanded;
 }
 
 /**

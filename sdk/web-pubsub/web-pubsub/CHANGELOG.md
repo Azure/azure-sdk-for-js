@@ -7,7 +7,7 @@
 
 ### Bugs Fixed
 
-- Added stricter validation for URL path parameters.
+- Added stricter validation for URL path parameters. [#41168](https://github.com/Azure/azure-sdk-for-js/pull/41168)
 
 ### Other Changes
 - Generate code from TypeSpec. This is an internal change that should not affect customers.

@@ -13,6 +13,7 @@ import {
   createWebPubSubService,
   grantPermission,
   sendToUser,
+  type WebPubSubServiceContext,
 } from "../../src/api/index.js";
 
 describe("path parameters", () => {
@@ -35,17 +36,21 @@ describe("path parameters", () => {
     return { client, sendRequest };
   }
 
+  function createContext(sendRequest: HttpClient["sendRequest"]): WebPubSubServiceContext {
+    return createWebPubSubService(
+      "https://example.test",
+      {
+        getToken: async () => ({ token: "test-token", expiresOnTimestamp: Date.now() + 60_000 }),
+      },
+      "hub",
+      { httpClient: { sendRequest } },
+    );
+  }
+
   for (const value of [".", ".."]) {
     it(`rejects ${value} through the direct API`, async () => {
       const { sendRequest } = createClient();
-      const context = createWebPubSubService(
-        "https://example.test",
-        {
-          getToken: async () => ({ token: "test-token", expiresOnTimestamp: Date.now() + 60_000 }),
-        },
-        "hub",
-        { httpClient: { sendRequest } },
-      );
+      const context = createContext(sendRequest);
       const operations = [
         () => addUserToGroup(context, "group", value),
         () => addUserToGroup(context, value, "user"),
@@ -104,6 +109,30 @@ describe("path parameters", () => {
       expect(sendRequest).not.toHaveBeenCalled();
     });
   }
+
+  it("rejects encoded dot segments before sending when URL encoding is skipped", async () => {
+    const { client, sendRequest } = createClient();
+    const context = createContext(sendRequest);
+    const options = { requestOptions: { skipUrlEncoding: true } };
+    for (const value of ["%2e", "%2e%2e", ".%2E"]) {
+      await expect(
+        sendToUser(context, value, "text/plain", new Uint8Array(), options),
+      ).rejects.toThrow(TypeError);
+      await expect(client.closeUserConnections(value, options)).rejects.toThrow(TypeError);
+    }
+    expect(sendRequest).not.toHaveBeenCalled();
+  });
+
+  it("preserves ordinary encoded IDs and query values when URL encoding is skipped", async () => {
+    const { client, sendRequest } = createClient();
+    await client.grantPermission("alice%2Esmith", "sendToGroup", {
+      requestOptions: { skipUrlEncoding: true },
+      targetName: "group/../name",
+    });
+    const url = new URL(sendRequest.mock.calls[0][0].url);
+    expect(url.pathname).toBe("/api/hubs/hub/permissions/sendToGroup/connections/alice.smith");
+    expect(url.searchParams.get("targetName")).toBe("group/../name");
+  });
 
   it("preserves dot segments in query parameters", async () => {
     const { client, sendRequest } = createClient();
