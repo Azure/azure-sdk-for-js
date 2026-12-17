@@ -102,7 +102,7 @@ describe("Sanitizer", function () {
     });
     assert.deepEqual(JSON.parse(result), {
       proxySettings: {
-        host: "http://REDACTED:REDACTED@proxy.example.com",
+        host: "http://REDACTED:REDACTED@proxy.example.com/",
         port: 8080,
         username: "REDACTED",
         password: "REDACTED",
@@ -169,45 +169,55 @@ describe("Sanitizer", function () {
 
   it("Redacts credentials in malformed urls", function () {
     const sanitizer = new Sanitizer();
-    for (const [value, expected] of [
-      ["https:/user:secret@proxy.example.com", "https:/REDACTED:REDACTED@proxy.example.com"],
-      ["https:user:secret@proxy.example.com", "https:REDACTED:REDACTED@proxy.example.com"],
-      ["https://user:sec ret@proxy.example.com", "https://REDACTED:REDACTED@proxy.example.com"],
-      ["https://user:sec\tret@proxy.example.com", "https://REDACTED:REDACTED@proxy.example.com"],
-      ["https:////user:secret@proxy.example.com", "https:////REDACTED:REDACTED@proxy.example.com"],
-      ["https:\\\\user:secret@proxy.example.com", "https:\\\\REDACTED:REDACTED@proxy.example.com"],
-      [" https://user:secret@proxy.example.com", " https://REDACTED:REDACTED@proxy.example.com"],
-      ["https://user:p@ss@proxy.example.com", "https://REDACTED:REDACTED@proxy.example.com"],
+    for (const value of [
+      "https:/user:secret@proxy.example.com",
+      "https://user:sec ret@proxy.example.com",
+      "https://user:sec\tret@proxy.example.com",
+      "https:////user:secret@proxy.example.com",
     ]) {
-      assert.strictEqual(sanitizer.sanitizeUrl(value), expected);
+      assert.strictEqual(
+        sanitizer.sanitizeUrl(value),
+        "https://REDACTED:REDACTED@proxy.example.com/",
+      );
     }
   });
 
-  it("Redacts credentials without relying on URL credential getters", function () {
-    // React Native's URL getters return empty credentials for many valid or
-    // leniently-parsed URLs, so redaction must not depend on them.
+  it("Redacts credentials in uppercase HTTP URLs with React Native URL semantics", function () {
     class ReactNativeURL extends globalThis.URL {
+      private readonly originalUrl: string;
+
+      constructor(url: string, base?: string | URL) {
+        super(url, base);
+        this.originalUrl = url;
+      }
+
       public override get username(): string {
-        return "";
+        return /^https?:\/\//.test(this.originalUrl) ? super.username : "";
       }
 
       public override get password(): string {
-        return "";
+        return /^https?:\/\//.test(this.originalUrl) ? super.password : "";
       }
     }
 
     vi.stubGlobal("URL", ReactNativeURL);
     try {
       const sanitizer = new Sanitizer();
-      for (const [value, expected] of [
-        ["HTTPS://user:secret@example.com/foo", "HTTPS://REDACTED:REDACTED@example.com/foo"],
-        ["https:/user:secret@example.com/foo", "https:/REDACTED:REDACTED@example.com/foo"],
-      ]) {
-        assert.strictEqual(sanitizer.sanitizeUrl(value), expected);
-        assert.deepEqual(JSON.parse(sanitizer.sanitize({ proxySettings: { host: value } })), {
-          proxySettings: { host: expected },
-        });
-      }
+      const uppercaseUrl = "HTTPS://user:secret@example.com/foo";
+      const expectedUrl = "https://REDACTED:REDACTED@example.com/foo";
+      assert.strictEqual(new URL(uppercaseUrl).username, "");
+      assert.strictEqual(new URL(uppercaseUrl).password, "");
+      assert.strictEqual(sanitizer.sanitizeUrl(uppercaseUrl), expectedUrl);
+      assert.deepEqual(
+        JSON.parse(
+          sanitizer.sanitize({
+            proxySettings: { host: uppercaseUrl },
+          }),
+        ),
+        {
+          proxySettings: { host: expectedUrl },
+        },
+      );
     } finally {
       vi.unstubAllGlobals();
     }

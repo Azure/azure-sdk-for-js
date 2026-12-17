@@ -82,32 +82,37 @@ function isHttpAgentLike(value: unknown): value is UnknownObject {
   );
 }
 
-// A scheme, any slashes or backslashes, then everything up to
-// the last "@" before the first "/", "?" or "#". Matching the string directly (rather than
-// reading URL#username/password) keeps redaction independent of each runtime's URL
-// implementation, e.g. React Native's, whose credential getters only handle well-formed URLs.
-// Treating "\" as part of the userinfo can over-redact, but never misses credentials.
-const urlUserInfoPattern = /^([a-z][a-z\d+.-]*:[\\/]*)([^/?#]*)@/i;
+function hasOnlyRedactedCredentials(url: URL): boolean {
+  return (
+    (url.username === "" || url.username === RedactedString) &&
+    (url.password === "" || url.password === RedactedString)
+  );
+}
+
+function normalizeHttpUrlScheme(value: string): string {
+  return value.replace(/^(https?):/i, (scheme) => scheme.toLowerCase());
+}
+
+function withRedactedCredentials(url: URL): URL {
+  if (!url.username && !url.password) {
+    return url;
+  }
+  // Rebuild rather than assigning url.username/url.password, which are read-only in React Native
+  const userInfo = `${url.username ? RedactedString : ""}${url.password ? `:${RedactedString}` : ""}`;
+  return new URL(`${url.protocol}//${userInfo}@${url.host}${url.pathname}${url.search}${url.hash}`);
+}
 
 function redactUrlCredentials(value: string): string {
-  // WHATWG URL parsers strip tabs and newlines anywhere, and leading C0 controls and spaces
-  const normalized = value.replace(/[\t\n\r]/g, "");
-  let start = 0;
-  while (start < normalized.length && normalized.charCodeAt(start) <= 0x20) {
-    start++;
-  }
-  const match = urlUserInfoPattern.exec(normalized.slice(start));
-  if (!match) {
+  try {
+    const url = new URL(normalizeHttpUrlScheme(value));
+    if (hasOnlyRedactedCredentials(url)) {
+      return value;
+    }
+    return withRedactedCredentials(url).toString();
+  } catch {
+    // Not a parseable URL (e.g. a bare host name); it cannot carry credentials in URL form
     return value;
   }
-  const userInfo = match[2];
-  const separator = userInfo.indexOf(":");
-  const username = separator === -1 ? userInfo : userInfo.slice(0, separator);
-  const redactedUserInfo = `${username ? RedactedString : ""}${separator === -1 ? "" : `:${RedactedString}`}`;
-  if (redactedUserInfo === userInfo) {
-    return value;
-  }
-  return `${normalized.slice(0, start)}${match[1]}${redactedUserInfo}@${normalized.slice(start + match[0].length)}`;
 }
 
 /**
@@ -208,12 +213,13 @@ export class Sanitizer {
       return value;
     }
 
-    const redacted = redactUrlCredentials(value);
-    const url = new URL(redacted);
+    const parsed = new URL(normalizeHttpUrlScheme(value));
 
-    if (!url.search) {
-      return redacted;
+    if (!parsed.search && !parsed.username && !parsed.password) {
+      return value;
     }
+
+    const url = withRedactedCredentials(parsed);
 
     for (const [key] of url.searchParams) {
       if (!this.allowedQueryParameters.has(key.toLowerCase())) {
