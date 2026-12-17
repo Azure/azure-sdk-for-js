@@ -10015,7 +10015,7 @@ importers:
   sdk/core/core-xml:
     dependencies:
       fast-xml-parser:
-        specifier: ^5.5.9
+        specifier: ^5.7.1
         version: 5.12.1
       tslib:
         specifier: ^2.8.1
