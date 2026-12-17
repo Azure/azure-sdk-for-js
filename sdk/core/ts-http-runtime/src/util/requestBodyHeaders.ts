@@ -4,8 +4,6 @@
 import type { PipelineRequest } from "../interfaces.js";
 import { updateRequestHeaders } from "./requestHeaders.js";
 
-export { getHeaderPairs } from "./requestHeaders.js";
-
 function removeContinueToken(value: unknown): unknown {
   if (typeof value === "string") {
     const tokens = value.split(",");

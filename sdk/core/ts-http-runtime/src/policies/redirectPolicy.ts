@@ -17,10 +17,8 @@ export const redirectPolicyName = "redirectPolicy";
  * Methods that are allowed to follow redirects 301 and 302
  */
 const allowedRedirect = ["GET", "HEAD"];
-const sensitiveHeaders = new Set([
-  "authorization",
+const crossOriginSensitiveHeaders = new Set([
   "proxy-authorization",
-  "cookie",
   "x-ms-authorization-auxiliary",
   "ocp-apim-subscription-key",
   "subscription-key",
@@ -81,17 +79,14 @@ async function handleRedirect(
       status === 307) &&
     currentRetries < maxRetries
   ) {
-    const url = new URL(locationHeader, request.url);
+    const originalUrl = new URL(request.url);
+    const url = new URL(locationHeader, originalUrl);
+    const isCrossOrigin = url.origin !== originalUrl.origin;
 
     // Only follow redirects to the same origin by default.
-    if (!allowCrossOriginRedirects) {
-      const originalUrl = new URL(request.url);
-      if (url.origin !== originalUrl.origin) {
-        logger.verbose(
-          `Skipping cross-origin redirect from ${originalUrl.origin} to ${url.origin}.`,
-        );
-        return response;
-      }
+    if (isCrossOrigin && !allowCrossOriginRedirects) {
+      logger.verbose(`Skipping cross-origin redirect from ${originalUrl.origin} to ${url.origin}.`);
+      return response;
     }
 
     request.url = url.toString();
@@ -107,9 +102,14 @@ async function handleRedirect(
       delete request.body;
     }
 
-    updateRequestHeaders(request, (name, value) =>
-      sensitiveHeaders.has(name.toLowerCase()) ? undefined : value,
-    );
+    updateRequestHeaders(request, (name, value) => {
+      const lowerName = name.toLowerCase();
+      return lowerName === "authorization" ||
+        lowerName === "cookie" ||
+        (isCrossOrigin && crossOriginSensitiveHeaders.has(lowerName))
+        ? undefined
+        : value;
+    });
 
     await disposeResponseBody(response);
     const res = await next(request);

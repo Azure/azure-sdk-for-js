@@ -3,7 +3,7 @@
 
 import type http from "node:http";
 import type { PipelineRequest } from "../interfaces.js";
-import { getHeaderPairs } from "./requestBodyHeaders.js";
+import { getHeaderPairs } from "./requestHeaders.js";
 
 const EXPECT_CONTINUE_TIMEOUT_IN_MS = 1000;
 

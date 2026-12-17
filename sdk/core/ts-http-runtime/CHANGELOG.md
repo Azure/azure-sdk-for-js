@@ -8,7 +8,7 @@
 
 ### Bugs Fixed
 
-- Remove authorization, cookie, and common API key headers from followed redirects, including header overrides. [#38545](https://github.com/Azure/azure-sdk-for-js/issues/38545)
+- Remove `Authorization` and `Cookie` from all followed redirects, and remove proxy authorization, auxiliary authorization, and common API key headers only on cross-origin redirects. This also applies to header overrides. [#38545](https://github.com/Azure/azure-sdk-for-js/issues/38545)
 - Preserve leading U+FEFF characters when decoding UTF-8 bytes in browser and React Native environments, matching Node.js behavior. [#40915](https://github.com/Azure/azure-sdk-for-js/issues/40915)
 
 ### Other Changes

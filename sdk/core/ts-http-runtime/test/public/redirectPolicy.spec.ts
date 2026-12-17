@@ -578,48 +578,87 @@ describe("RedirectPolicy", () => {
   });
 
   it.each([
-    { location: "/redirect", status: 307, method: "GET" as const },
-    { location: "https://other-host.com/redirect", status: 307, method: "GET" as const },
-    { location: "https://other-host.com/redirect", status: 303, method: "POST" as const },
-  ])("removes sensitive headers on a $status redirect to $location", async (scenario) => {
-    const sensitive = [
-      "Authorization",
-      "Proxy-Authorization",
-      "Cookie",
-      "X-Ms-Authorization-Auxiliary",
-      "Ocp-Apim-Subscription-Key",
-      "Subscription-Key",
-      "Api-Key",
-      "X-Api-Key",
-    ];
-    const headers = createHttpHeaders({ "X-Unrelated": "preserved" });
-    for (const name of sensitive) {
-      headers.set(name, "placeholder");
-    }
-    const request = createPipelineRequest({
-      url: "https://example.com",
-      method: scenario.method,
-      headers,
-    });
-    const snapshots: ReturnType<typeof headers.toJSON>[] = [];
-    const next = vi.fn<SendRequest>(async (sent) => {
-      snapshots.push(sent.headers.toJSON());
-      return {
-        request: sent,
-        status: snapshots.length === 1 ? scenario.status : 200,
-        headers: createHttpHeaders({ location: scenario.location }),
+    {
+      location: "/redirect",
+      status: 307,
+      method: "GET" as const,
+      crossOrigin: false,
+      allowCrossOriginRedirects: undefined,
+    },
+    {
+      location: "/redirect",
+      status: 307,
+      method: "GET" as const,
+      crossOrigin: false,
+      allowCrossOriginRedirects: true,
+    },
+    {
+      location: "https://other-host.com/redirect",
+      status: 307,
+      method: "GET" as const,
+      crossOrigin: true,
+      allowCrossOriginRedirects: true,
+    },
+    {
+      location: "https://other-host.com/redirect",
+      status: 303,
+      method: "POST" as const,
+      crossOrigin: true,
+      allowCrossOriginRedirects: true,
+    },
+  ])(
+    "filters sensitive headers on a $status redirect to $location (cross-origin opt-in: $allowCrossOriginRedirects)",
+    async (scenario) => {
+      const crossOriginOnly = [
+        "Proxy-Authorization",
+        "X-Ms-Authorization-Auxiliary",
+        "Ocp-Apim-Subscription-Key",
+        "Subscription-Key",
+        "Api-Key",
+        "X-Api-Key",
+      ];
+      const removed = scenario.crossOrigin
+        ? ["Authorization", "Cookie", ...crossOriginOnly]
+        : ["Authorization", "Cookie"];
+      const original = {
+        ...Object.fromEntries(
+          ["Authorization", "Cookie", ...crossOriginOnly].map((name) => [name, "placeholder"]),
+        ),
+        "X-Unrelated": "preserved",
       };
-    });
+      const expected = Object.fromEntries(
+        Object.entries(original).filter(([name]) => !removed.includes(name)),
+      );
+      const headers = createHttpHeaders(original);
+      const request = createPipelineRequest({
+        url: "https://example.com",
+        method: scenario.method,
+        headers,
+        requestOverrides: { headers: original },
+      });
+      const snapshots: { headers: ReturnType<typeof headers.toJSON>; overrides: unknown }[] = [];
+      const next = vi.fn<SendRequest>(async (sent) => {
+        snapshots.push({
+          headers: sent.headers.toJSON(),
+          overrides: sent.requestOverrides?.headers,
+        });
+        return {
+          request: sent,
+          status: snapshots.length === 1 ? scenario.status : 200,
+          headers: createHttpHeaders({ location: scenario.location }),
+        };
+      });
 
-    await redirectPolicy({ allowCrossOriginRedirects: true }).sendRequest(request, next);
+      await redirectPolicy({
+        allowCrossOriginRedirects: scenario.allowCrossOriginRedirects,
+      }).sendRequest(request, next);
 
-    expect(snapshots).toHaveLength(2);
-    for (const name of sensitive) {
-      expect(snapshots[0][name.toLowerCase()]).toBe("placeholder");
-      expect(snapshots[1][name.toLowerCase()]).toBeUndefined();
-    }
-    expect(snapshots[1]["x-unrelated"]).toBe("preserved");
-  });
+      expect(snapshots).toEqual([
+        { headers: createHttpHeaders(original).toJSON(), overrides: original },
+        { headers: createHttpHeaders(expected).toJSON(), overrides: expected },
+      ]);
+    },
+  );
 
   it.each(["object", "pairs", "flat", "Map", "Headers", "generator"])(
     "removes sensitive %s header overrides without changing the caller's headers",
@@ -630,6 +669,7 @@ describe("RedirectPolicy", () => {
         ["COOKIE", "placeholder"],
         ["x-unrelated", "preserved"],
       ];
+      const originalEntries = entries.map(([name, value]): [string, string] => [name, value]);
       const headers =
         format === "object"
           ? Object.fromEntries(entries)
@@ -671,14 +711,17 @@ describe("RedirectPolicy", () => {
       const redirected = new Headers(pairs as [string, string][] | Record<string, string>);
       expect([...redirected.entries()]).toEqual([["x-unrelated", "preserved"]]);
       if (format !== "generator") {
-        expect(request.requestOverrides?.headers).not.toBe(headers);
+        expect(result).not.toBe(headers);
+        if (headers instanceof Headers) {
+          expect([...headers.entries()]).toEqual([...new Headers(originalEntries).entries()]);
+        } else if (headers instanceof Map) {
+          expect([...headers.entries()]).toEqual(originalEntries);
+        } else if (Array.isArray(headers)) {
+          expect(headers).toEqual(format === "flat" ? originalEntries.flat() : originalEntries);
+        } else {
+          expect(headers).toEqual(Object.fromEntries(originalEntries));
+        }
       }
-      expect(entries).toEqual([
-        ["aUtHoRiZaTiOn", "placeholder"],
-        ["X-Api-Key", "placeholder"],
-        ["COOKIE", "placeholder"],
-        ["x-unrelated", "preserved"],
-      ]);
     },
   );
 

@@ -24,6 +24,13 @@ function isIterable(value: object): value is Iterable<unknown> {
   return Symbol.iterator in value && typeof value[Symbol.iterator] === "function";
 }
 
+/**
+ * Updates `request.headers` in place and copies overrides without mutating caller-owned collections.
+ * Plain-object overrides are replaced only when values change; arrays and iterables are copied even
+ * when unchanged, and iterables are materialized as pairs so one-shot inputs remain usable.
+ * @param request - The request whose headers and overrides are updated.
+ * @param update - Returns a replacement value, or `undefined` to delete the header.
+ */
 export function updateRequestHeaders(
   request: PipelineRequest,
   update: (name: string, value: unknown) => unknown,
