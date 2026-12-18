@@ -56,20 +56,17 @@ if (-not [string]::IsNullOrWhiteSpace($RepoOwner)) {
 }
 
 Write-Host "Checking API Review Hub approval for $($packageInfo.Name) $($packageInfo.Version), hash $($packageInfo.ApiHash)."
-$commandResult = Invoke-AzSdkCliCommand $AzSdkExePath $arguments
+$commandResult = Invoke-AzSdkCliCommand $AzSdkExePath $arguments -ParseJsonResponse
 if ($commandResult.ExitCode -ne 0) {
   throw "API Review Hub approval check failed (azsdk exit code $($commandResult.ExitCode)): $($commandResult.Output)"
 }
 
-try {
-  $response = $commandResult.Output | ConvertFrom-Json -ErrorAction Stop
-}
-catch {
-  throw "API Review Hub approval check returned malformed JSON: $($commandResult.Output)"
+$response = $commandResult.ParsedResponse
+if ($null -eq $response) {
+  throw "API Review Hub approval check returned malformed JSON: $($commandResult.ParseError) Output: $($commandResult.Output)"
 }
 
-if ($null -eq $response -or
-    -not $response.PSObject.Properties["result"] -or
+if (-not $response.PSObject.Properties["result"] -or
     $null -eq $response.result -or
     -not $response.result.PSObject.Properties["reviewHub"] -or
     $null -eq $response.result.reviewHub) {

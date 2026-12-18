@@ -32,7 +32,7 @@ Describe "Check-ApiReviewHubApproval.ps1" {
     $global:CapturedAzSdkArguments = @()
     $global:AzSdkExitCode = 0
     $global:AzSdkVersion = "0.6.55"
-    $global:AzSdkOutput = '{"result":{"isApproved":true,"finalSource":"ApiReviewHub","reviewHub":{"statusCode":200,"isApproved":true,"isApiApproved":true,"isPackageNameApproved":true}}}'
+    $global:AzSdkOutput = '{"operation_status":"Succeeded","result":{"isApproved":true,"finalSource":"ApiReviewHub","reviewHub":{"statusCode":200,"isApproved":true,"isApiApproved":true,"isPackageNameApproved":true}}}'
   }
 
   It "requires Hub approval for the exact package version and hash" {
@@ -45,18 +45,23 @@ Describe "Check-ApiReviewHubApproval.ps1" {
     ) -join "|")
   }
 
+  It "parses the approval response when CLI diagnostics precede it" {
+    $global:AzSdkOutput = "info: contacting API Review Hub`n" + $global:AzSdkOutput
+    { & $scriptPath -PackageInfoFile $packageInfoPath } | Should -Not -Throw
+  }
+
   It "rejects legacy APIView fallback when the Hub denies a stale hash" {
-    $global:AzSdkOutput = '{"result":{"isApproved":true,"finalSource":"APIView","reviewHub":{"statusCode":200,"isApproved":false,"isApiApproved":false,"isPackageNameApproved":true,"reason":"staleArtifact"},"apiView":{"isApproved":true}}}'
+    $global:AzSdkOutput = '{"operation_status":"Succeeded","result":{"isApproved":true,"finalSource":"APIView","reviewHub":{"statusCode":200,"isApproved":false,"isApiApproved":false,"isPackageNameApproved":true,"reason":"staleArtifact"},"apiView":{"isApproved":true}}}'
     { & $scriptPath -PackageInfoFile $packageInfoPath } | Should -Throw "*did not approve*"
   }
 
   It "accepts APIView approval when the Hub explicitly does not support the repository" {
-    $global:AzSdkOutput = '{"result":{"isApproved":true,"finalSource":"APIView","reviewHub":{"statusCode":200,"isApproved":false,"isApiApproved":false,"isPackageNameApproved":false,"reason":"repositoryNotSupported"},"apiView":{"statusCode":200,"isApproved":true,"packageNameApproved":true}}}'
+    $global:AzSdkOutput = '{"operation_status":"Succeeded","result":{"isApproved":true,"finalSource":"APIView","reviewHub":{"statusCode":200,"isApproved":false,"isApiApproved":false,"isPackageNameApproved":false,"reason":"repositoryNotSupported"},"apiView":{"statusCode":200,"isApproved":true,"packageNameApproved":true}}}'
     { & $scriptPath -PackageInfoFile $packageInfoPath } | Should -Not -Throw
   }
 
   It "rejects unsupported-repository fallback without APIView package-name approval" {
-    $global:AzSdkOutput = '{"result":{"isApproved":true,"finalSource":"APIView","reviewHub":{"statusCode":200,"reason":"repositoryNotSupported"},"apiView":{"statusCode":200,"isApproved":true,"packageNameApproved":false}}}'
+    $global:AzSdkOutput = '{"operation_status":"Succeeded","result":{"isApproved":true,"finalSource":"APIView","reviewHub":{"statusCode":200,"reason":"repositoryNotSupported"},"apiView":{"statusCode":200,"isApproved":true,"packageNameApproved":false}}}'
     { & $scriptPath -PackageInfoFile $packageInfoPath } | Should -Throw "*did not approve*"
   }
 
@@ -67,12 +72,12 @@ Describe "Check-ApiReviewHubApproval.ps1" {
     @{ ApiView = '{"statusCode":200,"isApproved":true}' }
   ) {
     param ($ApiView)
-    $global:AzSdkOutput = '{"result":{"isApproved":true,"finalSource":"APIView","reviewHub":{"statusCode":200,"reason":"repositoryNotSupported"},"apiView":' + $ApiView + '}}'
+    $global:AzSdkOutput = '{"operation_status":"Succeeded","result":{"isApproved":true,"finalSource":"APIView","reviewHub":{"statusCode":200,"reason":"repositoryNotSupported"},"apiView":' + $ApiView + '}}'
     { & $scriptPath -PackageInfoFile $packageInfoPath } | Should -Throw "*did not approve*"
   }
 
   It "accepts Hub policy that does not require an API review when the package name is approved" {
-    $global:AzSdkOutput = '{"result":{"isApproved":true,"finalSource":"ApiReviewHub","reviewHub":{"statusCode":200,"isApproved":true,"isApiApproved":true,"isPackageNameApproved":true,"reason":"reviewNotRequired"}}}'
+    $global:AzSdkOutput = '{"operation_status":"Succeeded","result":{"isApproved":true,"finalSource":"ApiReviewHub","reviewHub":{"statusCode":200,"isApproved":true,"isApiApproved":true,"isPackageNameApproved":true,"reason":"reviewNotRequired"}}}'
     { & $scriptPath -PackageInfoFile $packageInfoPath } | Should -Not -Throw
   }
 
@@ -91,9 +96,9 @@ Describe "Check-ApiReviewHubApproval.ps1" {
   }
 
   It "rejects missing or unsuccessful Hub responses" -TestCases @(
-    @{ Output = '{"result":{"isApproved":true,"finalSource":"ApiReviewHub"}}' },
-    @{ Output = '{"result":{"isApproved":true,"finalSource":"ApiReviewHub","reviewHub":{"statusCode":503,"isApproved":true,"isApiApproved":true,"isPackageNameApproved":true}}}' },
-    @{ Output = '{"result":{"isApproved":true,"finalSource":"ApiReviewHub","reviewHub":{"isApproved":true,"isApiApproved":true,"isPackageNameApproved":true}}}' },
+    @{ Output = '{"operation_status":"Succeeded","result":{"isApproved":true,"finalSource":"ApiReviewHub"}}' },
+    @{ Output = '{"operation_status":"Succeeded","result":{"isApproved":true,"finalSource":"ApiReviewHub","reviewHub":{"statusCode":503,"isApproved":true,"isApiApproved":true,"isPackageNameApproved":true}}}' },
+    @{ Output = '{"operation_status":"Succeeded","result":{"isApproved":true,"finalSource":"ApiReviewHub","reviewHub":{"isApproved":true,"isApiApproved":true,"isPackageNameApproved":true}}}' },
     @{ Output = 'not-json' }
   ) {
     param ($Output)
