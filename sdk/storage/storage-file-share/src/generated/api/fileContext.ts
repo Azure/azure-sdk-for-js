@@ -33,7 +33,10 @@ export function createFile(
   const { version: _, ...updatedOptions } = {
     ...options,
     userAgentOptions: { userAgentPrefix },
-    loggingOptions: { logger: options.loggingOptions?.logger ?? logger.info },
+    loggingOptions: {
+      ...options.loggingOptions,
+      logger: options.loggingOptions?.logger ?? logger.info,
+    },
     credentials: { scopes: options.credentials?.scopes ?? ["https://storage.azure.com/.default"] },
   };
   const clientContext = getClient(endpointUrl, credential, updatedOptions);
