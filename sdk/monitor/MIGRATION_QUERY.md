@@ -14,4 +14,4 @@ To migrate away from the deprecated [@azure/monitor-query](https://www.npmjs.com
 [@azure/monitor-query-metrics]: https://www.npmjs.com/package/@azure/monitor-query-metrics
 [mg-lqc]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/monitor/monitor-query-logs/MIGRATION.md
 [mg-mc]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/monitor/monitor-query-metrics/MIGRATION.md
-[mg-mqc]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/monitor/arm-monitor/MIGRATION_METRICSQUERYCLIENT_TO_ARM_MONITOR.md
+[mg-mqc]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/monitor/MIGRATION_METRICSQUERYCLIENT_TO_ARM_MONITOR.md
