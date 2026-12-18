@@ -1,5 +1,35 @@
 # Release History
 
+## 2.0.0 (2026-12-17)
+
+### Features Added
+
+Package API version: Microsoft.Compute to 2026-12-05.
+
+  - Added operation group ComputePlacementScoresOperations
+  - Added Interface ComputePlacementScoresBase
+  - Added Interface ComputePlacementScoresGetOptionalParams
+  - Added Interface ComputePlacementScoresInput
+  - Added Interface ComputePlacementScoresPostOptionalParams
+  - Added Interface ComputePlacementScoresResponse
+  - Added Interface PlacementScoresProperties
+  - Added Interface SpotPlacementScoresBase
+  - Interface PlacementScore has a new optional parameter placementPreference
+  - Interface SpotPlacementScoresInput has a new optional parameter priority
+  - Interface SpotPlacementScoresResponse has a new optional parameter priority
+  - Added Type Alias PlacementScoreValue
+  - Added Type Alias SpotPlacementPriority
+  - Added Enum KnownPlacementScoreValue
+  - Added Enum KnownSpotPlacementPriority
+  - Enum KnownVersions has a new value V20261205
+
+### Breaking Changes
+  - Type of property spotPlacementScores of class ComputeRecommenderManagementClient has changed
+  - Removed Interface ComputeDiagnosticBase
+  - Removed Interface DiagnosticProperties
+  - Interface PlacementScore no longer has parameter isQuotaAvailable
+  - Parameter desiredSizes of interface SpotPlacementScoresInput is now required
+
 ## 2.0.0-beta.1 (2026-11-11)
 Compared with version 1.0.0
 

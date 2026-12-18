@@ -1,16 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-const { ComputeRecommenderManagementClient } = require("@azure/arm-computerecommender");
-const { DefaultAzureCredential } = require("@azure/identity");
+import { ComputeRecommenderManagementClient } from "@azure/arm-computerecommender";
+import { DefaultAzureCredential } from "@azure/identity";
 
 /**
  * This sample demonstrates how to generates placement scores for Compute VM skus.
  *
  * @summary generates placement scores for Compute VM skus.
- * x-ms-original-file: 2026-10-05-preview/GenerateComputePlacementScores.json
+ * x-ms-original-file: 2026-12-05/GenerateComputePlacementScores.json
  */
-async function returnsComputeVMPlacementScoresForGivenConfigurations() {
+async function returnsComputeVMPlacementScoresForGivenConfigurations(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ComputeRecommenderManagementClient(credential, subscriptionId);
@@ -27,9 +27,9 @@ async function returnsComputeVMPlacementScoresForGivenConfigurations() {
  * This sample demonstrates how to generates placement scores for Compute VM skus.
  *
  * @summary generates placement scores for Compute VM skus.
- * x-ms-original-file: 2026-10-05-preview/GenerateComputePlacementScoresWithoutDesiredLocation.json
+ * x-ms-original-file: 2026-12-05/GenerateComputePlacementScoresWithoutDesiredLocation.json
  */
-async function returnsComputeVMPlacementScoresUsingTheRequestURILocationAsTheDesiredLocationWhenDesiredLocationsIsNotSpecified() {
+async function returnsComputeVMPlacementScoresUsingTheRequestURILocationAsTheDesiredLocationWhenDesiredLocationsIsNotSpecified(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ComputeRecommenderManagementClient(credential, subscriptionId);
@@ -41,7 +41,7 @@ async function returnsComputeVMPlacementScoresUsingTheRequestURILocationAsTheDes
   console.log(result);
 }
 
-async function main() {
+async function main(): Promise<void> {
   await returnsComputeVMPlacementScoresForGivenConfigurations();
   await returnsComputeVMPlacementScoresUsingTheRequestURILocationAsTheDesiredLocationWhenDesiredLocationsIsNotSpecified();
 }

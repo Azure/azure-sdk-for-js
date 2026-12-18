@@ -5,16 +5,16 @@ const { ComputeRecommenderManagementClient } = require("@azure/arm-computerecomm
 const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
- * This sample demonstrates how to generates placement scores for Spot VM skus.
+ * This sample demonstrates how to generates placement scores for Compute VM skus.
  *
- * @summary generates placement scores for Spot VM skus.
- * x-ms-original-file: 2026-10-05-preview/GenerateSpotPlacementScores.json
+ * @summary generates placement scores for Compute VM skus.
+ * x-ms-original-file: 2026-12-05/GenerateComputePlacementScores.json
  */
-async function returnsSpotVMPlacementScoresForGivenConfigurations() {
+async function returnsComputeVMPlacementScoresForGivenConfigurations() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ComputeRecommenderManagementClient(credential, subscriptionId);
-  const result = await client.spotPlacementScores.post("eastus", {
+  const result = await client.computePlacementScores.post("eastus", {
     availabilityZones: true,
     desiredCount: 1,
     desiredLocations: ["eastus", "eastus2"],
@@ -24,16 +24,16 @@ async function returnsSpotVMPlacementScoresForGivenConfigurations() {
 }
 
 /**
- * This sample demonstrates how to generates placement scores for Spot VM skus.
+ * This sample demonstrates how to generates placement scores for Compute VM skus.
  *
- * @summary generates placement scores for Spot VM skus.
- * x-ms-original-file: 2026-10-05-preview/GenerateSpotPlacementScoresWithoutDesiredLocation.json
+ * @summary generates placement scores for Compute VM skus.
+ * x-ms-original-file: 2026-12-05/GenerateComputePlacementScoresWithoutDesiredLocation.json
  */
-async function returnsSpotVMPlacementScoresUsingTheRequestURILocationAsTheDesiredLocationWhenDesiredLocationsIsNotSpecified() {
+async function returnsComputeVMPlacementScoresUsingTheRequestURILocationAsTheDesiredLocationWhenDesiredLocationsIsNotSpecified() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new ComputeRecommenderManagementClient(credential, subscriptionId);
-  const result = await client.spotPlacementScores.post("eastus", {
+  const result = await client.computePlacementScores.post("eastus", {
     availabilityZones: true,
     desiredCount: 1,
     desiredSizes: [{ sku: "Standard_D2_v2" }],
@@ -42,8 +42,8 @@ async function returnsSpotVMPlacementScoresUsingTheRequestURILocationAsTheDesire
 }
 
 async function main() {
-  await returnsSpotVMPlacementScoresForGivenConfigurations();
-  await returnsSpotVMPlacementScoresUsingTheRequestURILocationAsTheDesiredLocationWhenDesiredLocationsIsNotSpecified();
+  await returnsComputeVMPlacementScoresForGivenConfigurations();
+  await returnsComputeVMPlacementScoresUsingTheRequestURILocationAsTheDesiredLocationWhenDesiredLocationsIsNotSpecified();
 }
 
 main().catch(console.error);
