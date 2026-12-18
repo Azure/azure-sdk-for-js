@@ -1,16 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { ClientOptions, OperationOptions } from "@azure-rest/core-client";
-import { createRestError } from "@azure-rest/core-client";
+import { createRestError, operationOptionsToRequestParameters } from "@azure-rest/core-client";
+import type { CommonClientOptions, OperationOptions } from "@azure/core-client";
+import type { PagedAsyncIterableIterator } from "@azure/core-paging";
 import type { RequestBodyType } from "@azure/core-rest-pipeline";
 import { RestError } from "@azure/core-rest-pipeline";
 import type { WebPubSubServiceContext } from "./api/webPubSubServiceContext.js";
 import { tracingClient } from "./tracing.js";
-import { getPayloadForMessage, toByteArrayPayload, validatePathParameter } from "./utils.js";
+import { getPayloadForMessage, toGeneratedMessageBody, validatePathParameter } from "./utils.js";
 import type { JSONTypes } from "./hubClient.js";
-import type { PagedAsyncIterableIterator } from "./static-helpers/pagingHelpers.js";
-import type { MessageContentType } from "./models/models.js";
+import { _groupMemberPagedValuesDeserializer } from "./models/models.js";
 import {
   removeConnectionFromGroup as generatedRemoveConnectionFromGroup,
   closeGroupConnections as generatedCloseGroupConnections,
@@ -24,7 +24,7 @@ import {
 /**
  * Options for constructing a GroupAdmin client.
  */
-export interface GroupAdminClientOptions extends ClientOptions {}
+export interface GroupAdminClientOptions extends CommonClientOptions {}
 
 /**
  * Options for adding a connection to a group.
@@ -382,12 +382,12 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
         await generatedSendToGroup(
           this.client,
           this.groupName,
-          contentType as MessageContentType,
-          toByteArrayPayload(payload) as any,
+          contentType,
+          toGeneratedMessageBody(payload),
           {
             ...updatedOptions,
-            excluded: (updatedOptions as any).excludedConnections,
-          } as any,
+            excluded: updatedOptions.excludedConnections,
+          },
         );
       },
     );
@@ -403,11 +403,30 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
     return tracingClient.withSpan(
       "WebPubSubGroupClient.listConnections",
       options,
-      (updatedOptions) =>
-        generatedListConnectionsInGroup(this.client, this.groupName, {
-          ...updatedOptions,
-          maxpagesize: updatedOptions.maxPageSize,
-        } as any),
+      (updatedOptions) => {
+        const requestOptions = operationOptionsToRequestParameters(updatedOptions);
+        const context: WebPubSubServiceContext = {
+          ...this.client,
+          pathUnchecked: (path, ...args) => {
+            const resource = this.client.pathUnchecked(path, ...args);
+            return { ...resource, get: () => resource.get(requestOptions) };
+          },
+        };
+        const iterator: PagedAsyncIterableIterator<WebPubSubGroupMember> =
+          generatedListConnectionsInGroup(context, this.groupName, {
+            ...updatedOptions,
+            maxpagesize: updatedOptions.maxPageSize,
+          });
+        const byPage = iterator.byPage;
+        iterator.byPage = (settings) => {
+          if (settings?.maxPageSize) {
+            throw new Error("maxPageSize is not supported by this operation.");
+          }
+          return byPage(settings);
+        };
+        return iterator;
+      },
+      _groupMemberPagedValuesDeserializer,
     );
   }
 }

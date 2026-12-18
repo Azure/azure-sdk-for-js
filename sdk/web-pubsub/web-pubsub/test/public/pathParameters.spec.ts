@@ -126,6 +126,111 @@ describe("path parameters", () => {
     expect(sendRequest).toHaveBeenCalledTimes(1);
   });
 
+  it("passes Blob and stream factory bodies through to the HTTP client", async () => {
+    const { client, sendRequest } = createClient();
+    const blob = new Blob(["hello"]);
+    const streamFactory = (): ReadableStream<Uint8Array> => new ReadableStream();
+    const group = client.group("group");
+
+    await client.sendToAll(blob);
+    await client.sendToUser("user", streamFactory);
+    await client.sendToConnection("connection", blob);
+    await group.sendToAll(streamFactory);
+
+    expect(sendRequest.mock.calls.map(([request]) => request.body)).toEqual([
+      blob,
+      streamFactory,
+      blob,
+      streamFactory,
+    ]);
+    expect(sendRequest.mock.calls[0][0].headers.get("content-type")).toBe(
+      "application/octet-stream",
+    );
+  });
+
+  it("preserves legacy headers and response callback data across pages", async () => {
+    const nextLink =
+      "https://example.test/api/hubs/hub/groups/group/connections?continuationToken=next";
+    const first = { value: [{ connectionId: "first" }], nextLink };
+    const second = { value: [{ connectionId: "second" }] };
+    const sendRequest = vi.fn(async (request: PipelineRequest) => ({
+      request,
+      status: 200,
+      headers: createHttpHeaders({ "content-type": "application/json" }),
+      bodyAsText: JSON.stringify({
+        ...(request.url.includes("continuationToken") ? second : first),
+        extra: "ignored",
+      }),
+    }));
+    const client = new WebPubSubServiceClient(
+      "https://example.test",
+      new AzureKeyCredential("local-test-key"),
+      "hub",
+      { httpClient: { sendRequest } },
+    );
+    const onResponse = vi.fn();
+    const members = await client.group("group").listConnections({
+      maxPageSize: 1,
+      serializerOptions: { xml: {}, ignoreUnknownProperties: true },
+      requestOptions: { customHeaders: { "x-test-header": "legacy" } },
+      onResponse(response, flatResponse, error) {
+        onResponse(response.parsedBody, flatResponse, error);
+      },
+    });
+
+    expect(() => members.byPage({ maxPageSize: 1 })).toThrow("maxPageSize is not supported");
+    const pages = members.byPage();
+    expect(Array.from((await pages.next()).value)).toEqual(first.value);
+    expect(Array.from((await pages.next()).value)).toEqual(second.value);
+    expect((await pages.next()).done).toBe(true);
+    expect(new URL(sendRequest.mock.calls[0][0].url).searchParams.get("maxpagesize")).toBe("1");
+    expect(sendRequest.mock.calls.map(([request]) => request.headers.get("x-test-header"))).toEqual(
+      ["legacy", "legacy"],
+    );
+    expect(onResponse.mock.calls).toEqual([
+      [first, first, undefined],
+      [second, second, undefined],
+    ]);
+  });
+
+  it("honors the legacy shouldDeserialize predicate for HEAD callback data", async () => {
+    const { client } = createClient();
+    const onResponse = vi.fn();
+    const shouldDeserialize = vi.fn(() => false);
+    await expect(
+      client.connectionExists("connection", {
+        requestOptions: { shouldDeserialize },
+        onResponse(response, flatResponse) {
+          onResponse(response.parsedBody, flatResponse);
+        },
+      }),
+    ).resolves.toBeUndefined();
+    expect(shouldDeserialize).toHaveBeenCalledOnce();
+    expect(onResponse).toHaveBeenCalledWith(undefined, {});
+  });
+
+  it("returns the raw response body when legacy deserialization is disabled", async () => {
+    const rawResponse = { token: "raw-token", extra: "preserved" };
+    const sendRequest = vi.fn(async (request: PipelineRequest) => ({
+      request,
+      status: 200,
+      headers: createHttpHeaders({ "content-type": "application/json" }),
+      bodyAsText: JSON.stringify(rawResponse),
+    }));
+    const client = new WebPubSubServiceClient(
+      "https://example.test",
+      { getToken: async () => ({ token: "test-token", expiresOnTimestamp: Date.now() + 60_000 }) },
+      "hub",
+      { httpClient: { sendRequest } },
+    );
+
+    await expect(
+      client.getClientAccessToken({
+        requestOptions: { shouldDeserialize: false },
+      }),
+    ).resolves.toEqual(rawResponse);
+  });
+
   for (const [clientProtocol, prefix] of [
     ["default", "/client/hubs/"],
     ["mqtt", "/clients/mqtt/hubs/"],
@@ -170,7 +275,7 @@ describe("path parameters", () => {
   it("rejects encoded dot segments before sending when URL encoding is skipped", async () => {
     const { client, sendRequest } = createClient();
     const context = createContext(sendRequest);
-    const options = { requestOptions: { skipUrlEncoding: true } };
+    const options = { requestOptions: { skipUrlEncoding: true, timeout: 1000 } };
     for (const value of ["%2e", "%2e%2e", ".%2E"]) {
       expect(() => listConnectionsInGroup(context, value, options)).toThrow(/group cannot be/);
       await expect(
@@ -183,10 +288,11 @@ describe("path parameters", () => {
 
   it("preserves ordinary encoded IDs and query values when URL encoding is skipped", async () => {
     const { client, sendRequest } = createClient();
-    await client.grantPermission("alice%2Esmith", "sendToGroup", {
-      requestOptions: { skipUrlEncoding: true },
+    const options = {
+      requestOptions: { skipUrlEncoding: true, timeout: 1000 },
       targetName: "group/../name",
-    });
+    };
+    await client.grantPermission("alice%2Esmith", "sendToGroup", options);
     const url = new URL(sendRequest.mock.calls[0][0].url);
     expect(url.pathname).toBe("/api/hubs/hub/permissions/sendToGroup/connections/alice.smith");
     expect(url.searchParams.get("targetName")).toBe("group/../name");
