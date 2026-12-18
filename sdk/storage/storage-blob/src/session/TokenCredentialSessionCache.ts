@@ -2,7 +2,6 @@
 // Licensed under the MIT License.
 
 import type { AbortSignalLike } from "@azure/abort-controller";
-import type { PipelineRequest } from "@azure/core-rest-pipeline";
 import { isRestError } from "@azure/core-rest-pipeline";
 import { BlobServiceClient } from "../BlobServiceClient.js";
 import { logger } from "../log.js";
@@ -10,7 +9,7 @@ import type { PipelineLike } from "../Pipeline.js";
 import { isIpEndpointStyle } from "../utils/utils.common.js";
 import { AutoRefreshingCache } from "../utils/AutoRefreshingCache.js";
 import { createContainerSession } from "./createSession.js";
-import type { SessionTokenInfo } from "./models.js";
+import type { SessionContext, SessionTokenInfo } from "./models.js";
 import { createBearerFallback, FALLBACK_COOLDOWN_MS } from "./models.js";
 
 /** Service error code returned when the account does not have sessions enabled. */
@@ -26,52 +25,9 @@ const FEATURE_NOT_ENABLED = "FeatureNotEnabled";
 export const MAX_CACHED_CONTAINERS = 100;
 
 /**
- * Whether `request` may be authenticated with a session token.
- *
- * Phase-1 scope is blob download only. Widening scope is a matter of removing rules here, with
- * two exceptions that are permanent: service-level requests can never use a container-scoped
- * session, and DFS requests are excluded because storage-blob and storage-file-datalake share
- * one pipeline in JS.
- *
- * A free function rather than a provider method so the pipeline can check eligibility before
- * paying to construct a provider.
- */
-export function isSessionEligible(request: PipelineRequest): boolean {
-  if (request.method !== "GET") {
-    return false;
-  }
-
-  const parsedUrl = new URL(request.url);
-
-  // DataLake shares this pipeline; only its blob endpoint understands sessions. Skipping the
-  // first label keeps an account literally named "dfs" eligible, while still catching private
-  // endpoint hosts such as `account.privatelink.dfs.core.windows.net`.
-  if (parsedUrl.hostname.split(".").slice(1).includes("dfs")) {
-    return false;
-  }
-
-  // A "comp" parameter means a sub-resource (block list, metadata, tags, ...) and "restype"
-  // means a container- or account-level operation. Neither is a blob download. The service
-  // treats query parameter names case-insensitively, so this check must too.
-  for (const key of parsedUrl.searchParams.keys()) {
-    const lowered = key.toLowerCase();
-    if (lowered === "comp" || lowered === "restype") {
-      return false;
-    }
-  }
-
-  const { containerName, blobName } = parseContainerAndBlob(parsedUrl);
-  // Empty container => service-level request; empty blob => container-level request.
-  return containerName !== "" && blobName !== "";
-}
-
-/**
  * Mints and caches session tokens for the containers of a single storage account.
- *
- * Sessions are cached per container, so every client sharing a provider also shares its
- * sessions and a container's session is created once no matter how many clients use it.
  */
-export class ContainerSessionProvider {
+export class TokenCredentialSessionCache {
   private readonly serviceEndpoint: string;
   private readonly caches = new Map<string, AutoRefreshingCache<SessionTokenInfo>>();
   private serviceClient: BlobServiceClient | undefined;
@@ -92,13 +48,13 @@ export class ContainerSessionProvider {
   }
 
   /**
-   * Returns the cached session for the container `request` targets, acquiring one on first use.
+   * Returns the cached session for the target container, acquiring one on first use.
    * The result may be a bearer-fallback sentinel.
    *
    * @internal
    */
   async getSession(
-    request: PipelineRequest,
+    context: SessionContext,
     abortSignal?: AbortSignalLike,
   ): Promise<SessionTokenInfo> {
     // Short-circuit before touching the per-container cache: the account has already said it
@@ -109,17 +65,18 @@ export class ContainerSessionProvider {
       return createBearerFallback(disabledForMs);
     }
 
-    return this.getCache(this.containerNameFor(request)).get(abortSignal);
+    return this.getCache(this.containerNameFor(context)).get(abortSignal);
   }
 
   /**
-   * Drops the cached session for the container `request` targets, but only if it is still the
-   * one the caller used.
+   * Drops the cached session only if it is still the one the caller used.
    *
    * @internal
    */
-  invalidateSession(request: PipelineRequest, used: SessionTokenInfo): void {
-    this.getCache(this.containerNameFor(request)).invalidateIf(
+  invalidateSession(context: SessionContext, used: SessionTokenInfo): void {
+    // A late 401 for an evicted container must not displace another container's session.
+    const cache = this.caches.get(this.containerNameFor(context));
+    cache?.invalidateIf(
       (current) =>
         current.kind === "session" &&
         used.kind === "session" &&
@@ -127,8 +84,8 @@ export class ContainerSessionProvider {
     );
   }
 
-  private containerNameFor(request: PipelineRequest): string {
-    return parseContainerAndBlob(new URL(request.url)).containerName.toLowerCase();
+  private containerNameFor(context: SessionContext): string {
+    return parseContainerAndBlob(context.url).containerName.toLowerCase();
   }
 
   private getCache(containerName: string): AutoRefreshingCache<SessionTokenInfo> {
@@ -196,7 +153,7 @@ export class ContainerSessionProvider {
  * A one-segment path is read as a container to match BlobClient's own parsing, so a blob
  * addressed through the implicit `$root` container is not session-eligible and uses bearer.
  */
-function parseContainerAndBlob(parsedUrl: URL): { containerName: string; blobName: string } {
+export function parseContainerAndBlob(parsedUrl: URL): { containerName: string; blobName: string } {
   // IP-style and development endpoints carry the account as the first path segment.
   const containerIndex = isIpEndpointStyle(parsedUrl) ? 2 : 1;
   const segments = parsedUrl.pathname.split("/");

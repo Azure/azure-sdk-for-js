@@ -15,7 +15,7 @@ export const storageSessionAuthenticationPolicyName = "storageSessionAuthenticat
 export interface StorageSessionAuthenticationPolicyOptions {
   /** Policy used whenever a request cannot be authenticated with a session. */
   bearerPolicy: PipelinePolicy;
-  /** Pipeline of the owning client, reused by a provider created on demand. */
+  /** Pipeline of the owning client, reused for Create Session in Node.js. */
   pipeline: PipelineLike;
 }
 

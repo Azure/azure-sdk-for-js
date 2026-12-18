@@ -12,6 +12,11 @@ export const SESSION_REFRESH_BUFFER_MS = 30 * 1000;
  */
 export const FALLBACK_COOLDOWN_MS = 5 * 60 * 1000;
 
+/** The resource URL as seen by the policy before any routing changes. */
+export interface SessionContext {
+  readonly url: URL;
+}
+
 /**
  * A session acquired from the Create Session API, usable to sign requests.
  */
