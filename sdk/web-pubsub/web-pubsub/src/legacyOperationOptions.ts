@@ -2,11 +2,15 @@
 // Licensed under the MIT License.
 
 import type {
+  FullOperationResponse,
   OperationOptions as RestOperationOptions,
   OperationRequestOptions as RestOperationRequestOptions,
 } from "@azure-rest/core-client";
-import { createRestError, operationOptionsToRequestParameters } from "@azure-rest/core-client";
-import type { OperationOptions as LegacyOperationOptions } from "@azure/core-client";
+import type {
+  OperationOptions as LegacyOperationOptions,
+  OperationRequestOptions as LegacyOperationRequestOptions,
+} from "@azure/core-client";
+import { RestError } from "@azure/core-rest-pipeline";
 
 export type AdaptedOptions<T> = Omit<T, "requestOptions" | "onResponse"> & RestOperationOptions;
 export type DeserializeBody = (body: object) => unknown;
@@ -14,7 +18,18 @@ export type DeserializeBody = (body: object) => unknown;
 interface CapturedResponse {
   body: unknown;
   deserialize: boolean;
+  error?: unknown;
 }
+
+type CompatibleRequestOptions = LegacyOperationRequestOptions &
+  RestOperationRequestOptions & {
+    customHeaders?: Record<string, string>;
+  };
+
+type LegacyFullOperationResponse = Omit<FullOperationResponse, "parsedBody"> & {
+  parsedBody?: unknown;
+  parsedHeaders?: Record<string, unknown>;
+};
 
 /** @internal */
 export async function withLegacyOperationOptions<T extends LegacyOperationOptions, Result>(
@@ -26,10 +41,19 @@ export async function withLegacyOperationOptions<T extends LegacyOperationOption
   const adaptedOptions = toRestOperationOptions(options, deserializeBody, (response) => {
     capturedResponse = response;
   });
-  const result = await operation(adaptedOptions);
-  return capturedResponse && !capturedResponse.deserialize
-    ? (capturedResponse.body as Awaited<Result>)
-    : result;
+  try {
+    return await operation(adaptedOptions);
+  } catch (error) {
+    if (
+      capturedResponse &&
+      capturedResponse.error === undefined &&
+      !capturedResponse.deserialize &&
+      isGeneratedDeserializationError(error)
+    ) {
+      return undefined as Awaited<Result>;
+    }
+    throw error;
+  }
 }
 
 function toRestOperationOptions<T extends LegacyOperationOptions>(
@@ -39,14 +63,19 @@ function toRestOperationOptions<T extends LegacyOperationOptions>(
 ): AdaptedOptions<T> {
   const { requestOptions, onResponse, ...rest } = options;
   const shouldDeserialize = requestOptions?.shouldDeserialize;
-  const restRequestOptions = requestOptions as RestOperationRequestOptions | undefined;
+  const {
+    customHeaders,
+    shouldDeserialize: _,
+    ...restRequestOptions
+  } = (requestOptions as CompatibleRequestOptions | undefined) ?? {};
   return {
     ...rest,
-    requestOptions: requestOptions && {
-      ...requestOptions,
-      headers: operationOptionsToRequestParameters({
-        requestOptions: restRequestOptions,
-      }).headers,
+    requestOptions: {
+      ...restRequestOptions,
+      headers: {
+        ...customHeaders,
+        ...restRequestOptions.headers,
+      },
     },
     onResponse:
       onResponse || shouldDeserialize !== undefined
@@ -55,13 +84,13 @@ function toRestOperationOptions<T extends LegacyOperationOptions>(
               typeof shouldDeserialize === "function"
                 ? shouldDeserialize(raw)
                 : shouldDeserialize !== false;
-            const { parsedBody, rawHeaders, ...response } = raw;
+            const { parsedBody, ...response } = raw;
             const isHead = raw.request.method === "HEAD";
             const ok = raw.status >= 200 && raw.status < 300;
             const errorCode = raw.headers.get("x-ms-error-code");
             const expected = ok || (isHead && raw.status === 404);
             let body: unknown = parsedBody;
-            if (isHead && deserialize) {
+            if (isHead && expected && deserialize) {
               body = ok;
             } else if (
               deserialize &&
@@ -73,29 +102,44 @@ function toRestOperationOptions<T extends LegacyOperationOptions>(
             ) {
               body = deserializeBody(parsedBody);
             }
-            captureResponse({ body, deserialize });
-            if (!onResponse) {
-              return;
-            }
             const parsedHeaders = !expected && deserialize && errorCode ? { errorCode } : undefined;
             const flatResponse =
-              isHead || typeof body !== "object" || body === null
+              (isHead && expected) || typeof body !== "object" || body === null
                 ? body === undefined
                   ? { ...parsedHeaders }
                   : { body, ...parsedHeaders }
                 : { ...body, ...parsedHeaders };
+            const legacyResponse = { ...response, parsedBody: body, parsedHeaders };
             const error =
               transportError ??
               (!expected && deserialize
-                ? createRestError({
-                    request: raw.request,
-                    status: String(raw.status),
-                    headers: rawHeaders ?? raw.headers.toJSON(),
-                    body: parsedBody,
-                  })
+                ? createLegacyRestError(legacyResponse, flatResponse)
                 : undefined);
-            onResponse({ ...response, parsedBody: body, parsedHeaders }, flatResponse, error);
+            captureResponse({ body, deserialize, error: transportError });
+            onResponse?.(legacyResponse, flatResponse, error);
           }
         : undefined,
   };
+}
+
+function createLegacyRestError(response: LegacyFullOperationResponse, details: unknown): RestError {
+  const message =
+    response.bodyAsText ??
+    (typeof details === "object" &&
+    details !== null &&
+    "message" in details &&
+    typeof details.message === "string"
+      ? details.message
+      : `Unexpected status code: ${response.status}`);
+  const error = new RestError(message, {
+    statusCode: response.status,
+    request: response.request,
+    response,
+  });
+  error.details = details;
+  return error;
+}
+
+function isGeneratedDeserializationError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "details" in error;
 }

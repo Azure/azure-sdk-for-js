@@ -2,7 +2,7 @@
 // Licensed under the MIT License.
 
 import { AzureKeyCredential } from "@azure/core-auth";
-import { createHttpHeaders } from "@azure/core-rest-pipeline";
+import { createHttpHeaders, RestError } from "@azure/core-rest-pipeline";
 import type { HttpClient, PipelineRequest } from "@azure/core-rest-pipeline";
 import { describe, it, expect, vi } from "vitest";
 import type { Mock } from "vitest";
@@ -204,12 +204,12 @@ describe("path parameters", () => {
           onResponse(response.parsedBody, flatResponse);
         },
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe(true);
     expect(shouldDeserialize).toHaveBeenCalledOnce();
     expect(onResponse).toHaveBeenCalledWith(undefined, {});
   });
 
-  it("returns the raw response body when legacy deserialization is disabled", async () => {
+  it("preserves the facade result when legacy deserialization is disabled", async () => {
     const rawResponse = { token: "raw-token", extra: "preserved" };
     const sendRequest = vi.fn(async (request: PipelineRequest) => ({
       request,
@@ -228,7 +228,114 @@ describe("path parameters", () => {
       client.getClientAccessToken({
         requestOptions: { shouldDeserialize: false },
       }),
-    ).resolves.toEqual(rawResponse);
+    ).resolves.toEqual({
+      token: rawResponse.token,
+      baseUrl: "wss://example.test/client/hubs/hub",
+      url: "wss://example.test/client/hubs/hub?access_token=raw-token",
+    });
+  });
+
+  it("skips generated status validation when legacy deserialization is disabled", async () => {
+    const rawResponse = { code: "BadRequest", message: "invalid message" };
+    const sendRequest = vi.fn(async (request: PipelineRequest) => ({
+      request,
+      status: 400,
+      headers: createHttpHeaders({ "content-type": "application/json" }),
+      bodyAsText: JSON.stringify(rawResponse),
+    }));
+    const client = new WebPubSubServiceClient(
+      "https://example.test",
+      new AzureKeyCredential("local-test-key"),
+      "hub",
+      { httpClient: { sendRequest } },
+    );
+    const onResponse = vi.fn();
+
+    await expect(
+      client.sendToAll(
+        { message: "invalid" },
+        {
+          requestOptions: { shouldDeserialize: false },
+          onResponse(response, flatResponse, error) {
+            onResponse(response.parsedBody, flatResponse, error);
+          },
+        },
+      ),
+    ).resolves.toBeUndefined();
+    expect(onResponse).toHaveBeenCalledWith(rawResponse, rawResponse, undefined);
+  });
+
+  it("does not convert unexpected HEAD failures into existence results", async () => {
+    const rawResponse = { code: "Forbidden", message: "access denied" };
+    const sendRequest = vi.fn(async (request: PipelineRequest) => ({
+      request,
+      status: 403,
+      headers: createHttpHeaders({
+        "content-type": "application/json",
+        "x-ms-error-code": rawResponse.code,
+      }),
+      bodyAsText: JSON.stringify(rawResponse),
+    }));
+    const client = new WebPubSubServiceClient(
+      "https://example.test",
+      new AzureKeyCredential("local-test-key"),
+      "hub",
+      { httpClient: { sendRequest } },
+    );
+    const onResponse = vi.fn();
+
+    await expect(
+      client.connectionExists("connection", {
+        onResponse(response, flatResponse, error) {
+          onResponse(response, flatResponse, error);
+        },
+      }),
+    ).rejects.toBeInstanceOf(RestError);
+    expect(onResponse).toHaveBeenCalledOnce();
+    const [response, flatResponse, error] = onResponse.mock.calls[0];
+    expect(response.parsedBody).toEqual(rawResponse);
+    expect(flatResponse).toEqual({ ...rawResponse, errorCode: rawResponse.code });
+    expect(error).toBeInstanceOf(RestError);
+  });
+
+  it("preserves legacy response details in JSON error callbacks", async () => {
+    const rawResponse = { code: "BadRequest", message: "invalid message" };
+    const bodyAsText = JSON.stringify(rawResponse);
+    const sendRequest = vi.fn(async (request: PipelineRequest) => ({
+      request,
+      status: 400,
+      headers: createHttpHeaders({
+        "content-type": "application/json",
+        "x-ms-error-code": rawResponse.code,
+      }),
+      bodyAsText,
+    }));
+    const client = new WebPubSubServiceClient(
+      "https://example.test",
+      new AzureKeyCredential("local-test-key"),
+      "hub",
+      { httpClient: { sendRequest } },
+    );
+    const onResponse = vi.fn();
+
+    await expect(
+      client.sendToAll(
+        { message: "invalid" },
+        {
+          onResponse(response, flatResponse, error) {
+            onResponse(response, flatResponse, error);
+          },
+        },
+      ),
+    ).rejects.toBeInstanceOf(RestError);
+    expect(onResponse).toHaveBeenCalledOnce();
+    const [response, flatResponse, error] = onResponse.mock.calls[0];
+    expect(response.bodyAsText).toBe(bodyAsText);
+    expect(response.parsedBody).toEqual(rawResponse);
+    expect(flatResponse).toEqual({ ...rawResponse, errorCode: rawResponse.code });
+    expect(error).toBeInstanceOf(RestError);
+    expect(error.details).toEqual(flatResponse);
+    expect(error.response).toMatchObject({ bodyAsText, parsedBody: rawResponse });
   });
 
   for (const [clientProtocol, prefix] of [
