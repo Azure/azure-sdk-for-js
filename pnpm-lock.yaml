@@ -10174,11 +10174,11 @@ importers:
   sdk/core/ts-http-runtime:
     dependencies:
       http-proxy-agent:
-        specifier: ^7.0.0
-        version: 7.0.2(supports-color@11.0.0)
+        specifier: ^9.1.0
+        version: 9.1.0(supports-color@11.0.0)
       https-proxy-agent:
-        specifier: ^7.0.0
-        version: 7.0.6(supports-color@11.0.0)
+        specifier: ^9.1.0
+        version: 9.1.0(supports-color@11.0.0)
       tslib:
         specifier: ^2.6.2
         version: 2.9.1
