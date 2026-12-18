@@ -2,8 +2,9 @@
 // Licensed under the MIT License.
 
 import type { LogsQueryOptions } from "../../../src/index.js";
-import { Durations, LogsQueryClient } from "../../../src/index.js";
+import { Durations, KnownMonitorLogsQueryAudience, LogsQueryClient } from "../../../src/index.js";
 import type { AccessToken, GetTokenOptions, TokenCredential } from "@azure/core-auth";
+import type { LogsQueryClientOptions } from "../../../src/index.js";
 import { createHttpHeaders } from "@azure/core-rest-pipeline";
 import { describe, it, assert, expect } from "vitest";
 import { toSupportTracing } from "@azure-tools/test-utils-vitest";
@@ -45,6 +46,65 @@ describe("LogsQueryClient unit tests", () => {
         message: "Shortcircuit auth exception",
       });
     }
+  });
+
+  describe("token scope", () => {
+    async function getRequestedScopes(options: LogsQueryClientOptions): Promise<string[]> {
+      const requested: string[] = [];
+      const client = new LogsQueryClient(
+        {
+          async getToken(scopes: string | string[]): Promise<AccessToken | null> {
+            requested.push(...(Array.isArray(scopes) ? scopes : [scopes]));
+            throw new Error("Shortcircuit auth exception");
+          },
+        },
+        options,
+      );
+      await expect(
+        client.queryWorkspace("workspaceId", "query", { duration: Durations.fiveMinutes }),
+      ).rejects.toThrow("Shortcircuit auth exception");
+      return requested;
+    }
+
+    it("uses the public cloud scope by default", async () => {
+      assert.deepEqual(await getRequestedScopes({}), ["https://api.loganalytics.io/.default"]);
+    });
+
+    it("uses the audience to build the scope", async () => {
+      assert.deepEqual(
+        await getRequestedScopes({
+          endpoint: "https://api.loganalytics.us/v1",
+          audience: KnownMonitorLogsQueryAudience.AzureGovernment,
+        }),
+        ["https://api.loganalytics.us/.default"],
+      );
+    });
+
+    it("accepts an audience that already ends with /.default", async () => {
+      assert.deepEqual(
+        await getRequestedScopes({
+          endpoint: "https://api.loganalytics.azure.cn/v1",
+          audience: "https://api.loganalytics.azure.cn/.default",
+        }),
+        ["https://api.loganalytics.azure.cn/.default"],
+      );
+    });
+
+    it("accepts an audience with a trailing slash", async () => {
+      assert.deepEqual(await getRequestedScopes({ audience: "https://api.loganalytics.us/" }), [
+        "https://api.loganalytics.us/.default",
+      ]);
+    });
+
+    it("prefers explicitly configured credential scopes over the audience", async () => {
+      assert.deepEqual(
+        await getRequestedScopes({
+          audience: KnownMonitorLogsQueryAudience.AzureGovernment,
+          credentials: { scopes: ["https://custom/.default"] },
+        }),
+        ["https://custom/.default"],
+      );
+    });
   });
 
   it("keeps custom request options in queryWorkspace", async () => {
