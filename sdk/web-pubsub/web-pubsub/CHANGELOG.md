@@ -1,6 +1,6 @@
 # Release History
 
-## 1.3.0 (Unreleased)
+## 1.3.0-beta.1 (Unreleased)
 
 ### Features Added
 - Added `@azure/web-pubsub/api` for service operations and `@azure/web-pubsub/models` for model types. [#38010](https://github.com/Azure/azure-sdk-for-js/pull/38010)
