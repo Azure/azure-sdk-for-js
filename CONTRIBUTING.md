@@ -70,6 +70,7 @@ If you prefer to setup your own environment instead, make sure you have these pr
 - pnpm
   - Install / update pnpm by using the [Installation Guide](https://pnpm.io/installation)
   - pnpm will automatically manage the specific version needed by this repo.
+- PowerShell (`pwsh`), available on your `$PATH`, is required by `npx dev-tool package increment-version` to update `CHANGELOG.md`.
 
 ### Building our repository
 
@@ -330,7 +331,7 @@ nodeResolve({
 
 For information about packages are versioned and tagged, see [Javascript Releases](https://azure.github.io/azure-sdk/policies_releases.html#javascript)
 
-To bump a package version, run `npx dev-tool package increment-version` from the package directory (optionally passing `--type major`, `--type minor`, or `--type patch`; the default is `patch`). This updates `package.json`, tracked version constants, and `CHANGELOG.md` together. Do not edit these files by hand, as version constants may be missed.
+To bump a package version, install [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) and make sure `pwsh` is available on your `$PATH`, then run `npx dev-tool package increment-version` from the package directory (optionally passing `--type major`, `--type minor`, or `--type patch`; the default is `patch`). The command writes `package.json` and tracked version constants before checking for PowerShell to update `CHANGELOG.md`, so a missing `pwsh` can leave version files updated without the changelog entry. On success, this updates `package.json`, tracked version constants, and `CHANGELOG.md` together. Do not edit these files by hand, as version constants may be missed.
 
 ### Core Client libraries
 
