@@ -4,4 +4,4 @@
 /**
  * Current version of the `@azure/web-pubsub` package.
  */
-export const SDK_VERSION = `1.2.1`;
+export const SDK_VERSION = `1.3.0`;
