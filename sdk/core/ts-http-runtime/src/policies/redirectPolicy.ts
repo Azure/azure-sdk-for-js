@@ -6,6 +6,7 @@ import type { PipelinePolicy } from "../pipeline.js";
 import { logger } from "../log.js";
 import { disposeResponseBody } from "../util/responseBody.js";
 import { removeRequestBodyHeaders } from "../util/requestBodyHeaders.js";
+import { updateRequestHeaders } from "../util/requestHeaders.js";
 
 /**
  * The programmatic identifier of the redirectPolicy.
@@ -16,6 +17,14 @@ export const redirectPolicyName = "redirectPolicy";
  * Methods that are allowed to follow redirects 301 and 302
  */
 const allowedRedirect = ["GET", "HEAD"];
+const crossOriginSensitiveHeaders = new Set([
+  "proxy-authorization",
+  "x-ms-authorization-auxiliary",
+  "ocp-apim-subscription-key",
+  "subscription-key",
+  "api-key",
+  "x-api-key",
+]);
 
 /**
  * Options for how redirect responses are handled.
@@ -70,17 +79,14 @@ async function handleRedirect(
       status === 307) &&
     currentRetries < maxRetries
   ) {
-    const url = new URL(locationHeader, request.url);
+    const originalUrl = new URL(request.url);
+    const url = new URL(locationHeader, originalUrl);
+    const isCrossOrigin = url.origin !== originalUrl.origin;
 
     // Only follow redirects to the same origin by default.
-    if (!allowCrossOriginRedirects) {
-      const originalUrl = new URL(request.url);
-      if (url.origin !== originalUrl.origin) {
-        logger.verbose(
-          `Skipping cross-origin redirect from ${originalUrl.origin} to ${url.origin}.`,
-        );
-        return response;
-      }
+    if (isCrossOrigin && !allowCrossOriginRedirects) {
+      logger.verbose(`Skipping cross-origin redirect from ${originalUrl.origin} to ${url.origin}.`);
+      return response;
     }
 
     request.url = url.toString();
@@ -96,7 +102,14 @@ async function handleRedirect(
       delete request.body;
     }
 
-    request.headers.delete("Authorization");
+    updateRequestHeaders(request, (name, value) => {
+      const lowerName = name.toLowerCase();
+      return lowerName === "authorization" ||
+        lowerName === "cookie" ||
+        (isCrossOrigin && crossOriginSensitiveHeaders.has(lowerName))
+        ? undefined
+        : value;
+    });
 
     await disposeResponseBody(response);
     const res = await next(request);
