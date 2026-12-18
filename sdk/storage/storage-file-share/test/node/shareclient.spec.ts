@@ -489,4 +489,20 @@ describe("ShareClient change feed Node.js only", () => {
     assert.isTrue(properties.enableChangeFeed);
     assert.strictEqual(properties.changeFeedRetentionInDays, 30);
   });
+
+  it("getProperties returns changeFeedEnabledOn", async () => {
+    await shareClient.create();
+
+    const beforeEnable = await shareClient.getProperties();
+    assert.isUndefined(beforeEnable.changeFeedEnabledOn);
+
+    await shareClient.setProperties({ enableChangeFeed: true, changeFeedRetentionInDays: 5 });
+    const afterEnable = await shareClient.getProperties();
+    assert.isTrue(afterEnable.enableChangeFeed);
+    assert.instanceOf(afterEnable.changeFeedEnabledOn, Date);
+    assert.strictEqual(
+      afterEnable._response.parsedHeaders.changeFeedEnabledOn?.getTime(),
+      afterEnable.changeFeedEnabledOn?.getTime(),
+    );
+  });
 });

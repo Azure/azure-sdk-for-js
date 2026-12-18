@@ -4,6 +4,8 @@
 
 ### Features Added
 
+- Added `changeFeedEnabledOn` to the response of `ShareClient.getProperties()`, returning the most recent time change feed was enabled on the share.
+
 ### Breaking Changes
 
 ### Bugs Fixed
