@@ -3,9 +3,9 @@
 
 import type {
   QueryTimeGrainType,
-  ReplicaType,
   AggregationFunctionType,
   MetricType,
+  ReplicaType,
 } from "../../models/models.js";
 import type { OperationOptions } from "@azure-rest/core-client";
 

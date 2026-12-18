@@ -1,5 +1,99 @@
 # Release History
 
+## 4.3.0 (2026-11-30)
+
+### Features Added
+  - Added operation group CapacitySettingsOperations
+  - Added operation group EdgeMachineGpuJobsOperations
+  - Added operation group EdgeMachineGpusOperations
+  - Added Interface AppliedCapacityPolicy
+  - Added Interface CapacityCpuSnapshot
+  - Added Interface CapacityGpuGroup
+  - Added Interface CapacityGpuSnapshot
+  - Added Interface CapacityMachineSnapshot
+  - Added Interface CapacityMemorySnapshot
+  - Added Interface CapacityNetworkingSnapshot
+  - Added Interface CapacitySetting
+  - Added Interface CapacitySettingPatch
+  - Added Interface CapacitySettingPatchProperties
+  - Added Interface CapacitySettingProperties
+  - Added Interface CapacitySettingsCreateOrUpdateOptionalParams
+  - Added Interface CapacitySettingsDeleteOptionalParams
+  - Added Interface CapacitySettingsGetOptionalParams
+  - Added Interface CapacitySettingsListByClustersOptionalParams
+  - Added Interface CapacitySettingsUpdateOptionalParams
+  - Added Interface CapacityStorageSnapshot
+  - Added Interface CapacityVolumeSnapshot
+  - Added Interface CapacityWorkloadConsumption
+  - Added Interface ConfidentialVmProfile
+  - Added Interface ConfidentialVmProperties
+  - Added Interface CreatePartitionGpuJobProperties
+  - Added Interface DdaDetails
+  - Added Interface DeploymentCapacityPolicy
+  - Added Interface EdgeMachineGpu
+  - Added Interface EdgeMachineGpuJob
+  - Added Interface EdgeMachineGpuJobProperties
+  - Added Interface EdgeMachineGpuJobsCreateOrUpdateOptionalParams
+  - Added Interface EdgeMachineGpuJobsDeleteOptionalParams
+  - Added Interface EdgeMachineGpuJobsGetOptionalParams
+  - Added Interface EdgeMachineGpuJobsListOptionalParams
+  - Added Interface EdgeMachineGpuProperties
+  - Added Interface EdgeMachineGpusCreateOrUpdateOptionalParams
+  - Added Interface EdgeMachineGpusDeleteOptionalParams
+  - Added Interface EdgeMachineGpusGetOptionalParams
+  - Added Interface EdgeMachineGpusListOptionalParams
+  - Added Interface GpuCreatePartitionJobProperties
+  - Added Interface GpuPartitionDetails
+  - Added Interface HciConfigureCvmJobProperties
+  - Added Interface HciConfigureLocalAvailabilityZoneJobProperties
+  - Added Interface IgvmStatusDetail
+  - Added Interface LocalAvailabilityZoneConfiguration
+  - Added Interface LocalAvailabilityZoneEntry
+  - Added Interface MachineCpuCapacity
+  - Added Interface MachineGpuCapacity
+  - Added Interface MachineMemoryCapacity
+  - Added Interface PartitionDetails
+  - Added Interface ReportedCapacitySnapshot
+  - Added Interface WorkloadDetails
+  - Interface Cluster has a new optional parameter confidentialVmProperties
+  - Interface Cluster has a new optional parameter useManagedIdentityForWitness
+  - Interface ClusterNode has a new optional parameter nodeState
+  - Interface ClusterProperties has a new optional parameter confidentialVmProperties
+  - Interface ClusterProperties has a new optional parameter useManagedIdentityForWitness
+  - Interface ClusterReportedProperties has a new optional parameter localAvailabilityZoneCount
+  - Interface DeploymentCluster has a new optional parameter useManagedIdentityForWitness
+  - Interface DeploymentCluster has a new optional parameter witnessLunId
+  - Interface EdgeMachineReportedProperties has a new optional parameter confidentialVmProfile
+  - Interface HardwareProfile has a new optional parameter logicalCoreCount
+  - Interface HciReportedProperties has a new optional parameter confidentialVmProfile
+  - Interface OptionalServices has a new optional parameter capacityPolicy
+  - Interface OptionalServices has a new optional parameter confidentialVmIntent
+  - Interface ReportedProperties has a new optional parameter confidentialVmProfile
+  - Interface StorageProfile has a new optional parameter localAvailabilityZoneName
+  - Added Type Alias CapacityMachineConnectivityStatus
+  - Added Type Alias CapacityMachineState
+  - Added Type Alias ClusterNodeState
+  - Added Type Alias ConfidentialVmIntent
+  - Added Type Alias ConfidentialVmStatus
+  - Added Type Alias EdgeMachineGpuJobPropertiesUnion
+  - Added Type Alias EdgeMachineGpuJobType
+  - Added Type Alias GpuMode
+  - Added Type Alias IgvmStatus
+  - Added Enum KnownCapacityMachineConnectivityStatus
+  - Added Enum KnownCapacityMachineState
+  - Added Enum KnownClusterNodeState
+  - Added Enum KnownConfidentialVmIntent
+  - Added Enum KnownConfidentialVmStatus
+  - Added Enum KnownEdgeMachineGpuJobType
+  - Added Enum KnownGpuMode
+  - Added Enum KnownIgvmStatus
+  - Enum KnownHciJobType has a new value ConfigureCVM
+  - Enum KnownHciJobType has a new value ConfigureLocalAvailabilityZone
+  - Enum KnownHciJobType has a new value GpuCreatePartition
+  - Enum KnownLifecycleOperationStatus has a new value Skipped
+  - Enum KnownRemoteSupportProvisioningState has a new value PartiallySucceeded
+  - Enum KnownVersions has a new value V20270101
+
 ## 4.2.0 (2026-10-15)
 
 ### Features Added

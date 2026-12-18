@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get a EdgeDevice
  *
  * @summary get a EdgeDevice
- * x-ms-original-file: 2026-10-01/GetEdgeDevices.json
+ * x-ms-original-file: 2027-01-01/GetEdgeDevices.json
  */
 async function getEdgeDevice(): Promise<void> {
   const credential = new DefaultAzureCredential();

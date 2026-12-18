@@ -19,7 +19,6 @@ async function createAManagedKubernetesRuntimeBinding() {
     "managed-agents-prod",
     "kubernetes-default",
     {
-      location: "eastus2",
       kind: "Kubernetes",
       properties: { provisioningMode: "Managed", managedProfile: { offering: "Automatic" } },
     },
@@ -42,14 +41,11 @@ async function createAManagedServerlessContainerRuntimeBinding() {
     "managed-agents-prod",
     "serverless-default",
     {
-      location: "eastus2",
       kind: "ServerlessContainers",
       properties: {
         provisioningMode: "Managed",
         managedProfile: { provider: "ACI" },
-        identityProfile: {
-          executionIdentity: { provisioningMode: "ServiceManaged", scope: "SandboxGroup" },
-        },
+        networkProfile: { egressMode: "ServiceManaged" },
       },
     },
   );
@@ -71,7 +67,6 @@ async function attachAReferencedKubernetesRuntimeBinding() {
     "managed-agents-prod",
     "customer-aks",
     {
-      location: "eastus2",
       kind: "Kubernetes",
       properties: {
         provisioningMode: "Referenced",

@@ -63,10 +63,10 @@ export class ConfigurationWorker {
       if (Number.isFinite(refreshIntervalMs) && refreshIntervalMs > 0) {
         this.refreshIntervalMs = Math.min(refreshIntervalMs, ONE_SETTINGS_MAX_REFRESH_INTERVAL_MS);
       } else {
-        diag.debug(`OneSettings returned an invalid refresh interval: ${refreshIntervalMs}`);
+        diag.debug("OneSettings returned an invalid refresh interval.");
       }
-    } catch (error) {
-      diag.debug("OneSettings configuration refresh failed:", error);
+    } catch {
+      diag.debug("OneSettings configuration refresh failed.");
     } finally {
       if (this.abortController === abortController) {
         this.abortController = undefined;

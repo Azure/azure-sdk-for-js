@@ -30,7 +30,7 @@ export function _listMetricsSend(
       region: region,
       databaseRid: databaseRid,
       collectionRid: collectionRid,
-      "api%2Dversion": context.apiVersion ?? "2026-04-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
       "%24filter": filter,
     },
     {
@@ -88,7 +88,7 @@ export function listMetrics(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-04-01-preview",
+      apiVersion: context.apiVersion ?? "2026-09-01-preview",
     },
   );
 }

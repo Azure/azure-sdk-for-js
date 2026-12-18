@@ -40,6 +40,7 @@ export const SERVER_PORT = "server.port";
 
 // --- Azure namespace ---
 export const AZ_NAMESPACE = "az.namespace";
+export const AZURE_RESOURCE_PROVIDER_NAMESPACE = "azure.resource_provider.namespace";
 export const AZ_NAMESPACE_VALUE = "Microsoft.CognitiveServices";
 export const AZ_AI_VOICELIVE_SYSTEM = "az.ai.voicelive";
 

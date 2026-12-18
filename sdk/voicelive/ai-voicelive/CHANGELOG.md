@@ -1,6 +1,6 @@
 # Release History
 
-## 1.1.1 (Unreleased)
+## 1.1.2 (Unreleased)
 
 ### Features Added
 
@@ -8,7 +8,15 @@
 
 ### Bugs Fixed
 
+- Added `azure.resource_provider.namespace` alongside `az.namespace` on session spans. [#41165](https://github.com/Azure/azure-sdk-for-js/issues/41165)
+
 ### Other Changes
+
+## 1.1.1 (2026-12-04)
+
+### Bugs Fixed
+
+Voice Live traces now record only the tool type and server label for MCP tools. Session requests and MCP authentication are unchanged.
 
 ## 1.1.0 (2026-08-03)
 

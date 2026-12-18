@@ -4,41 +4,11 @@
 const intakeWorkflow = "pr-review-intake.yml";
 const labelRequestWindowMs = 5 * 60 * 1000;
 const reviewers = {
-  archie: {
-    workflow: "archie.lock.yml",
-    label: "architecture-review-needed",
-    inProgressLabel: "architecture-review-in-progress",
-  },
-  dash: {
-    workflow: "dash.lock.yml",
-    label: "performance-review-needed",
-    inProgressLabel: "performance-review-in-progress",
-  },
-  dexter: {
-    workflow: "dexter.lock.yml",
-    label: "dependency-review-needed",
-    inProgressLabel: "dependency-review-in-progress",
-  },
   "mgmt-review": {
     workflow: "mgmt-review.lock.yml",
     label: "mgmt-review-needed",
     inProgressLabel: "mgmt-review-in-progress",
     bots: ["azure-sdk-automation[bot]"],
-  },
-  scribe: {
-    workflow: "scribe.lock.yml",
-    label: "docs-review-needed",
-    inProgressLabel: "docs-review-in-progress",
-  },
-  sentinel: {
-    workflow: "sentinel.lock.yml",
-    label: "security-review-needed",
-    inProgressLabel: "security-review-in-progress",
-  },
-  tester: {
-    workflow: "tester.lock.yml",
-    label: "test-review-needed",
-    inProgressLabel: "test-review-in-progress",
   },
 };
 

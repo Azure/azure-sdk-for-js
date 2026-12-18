@@ -8,6 +8,147 @@ import { TableClient } from "../../src/TableClient.js";
 import { describe, it, assert, expect, vi } from "vitest";
 
 describe("TableTransaction", () => {
+  describe("batch URL", () => {
+    const actions: TableTransaction["actions"] = [
+      ["upsert", { partitionKey: "partition", rowKey: "row" }, "Merge"],
+    ];
+
+    it("normalizes a leading CRLF before token authentication", async () => {
+      const getToken = vi.fn(async () => ({
+        token: "test-token",
+        expiresOnTimestamp: Date.now() + 60_000,
+      }));
+      const sendRequest = vi.fn<HttpClient["sendRequest"]>(async (request) => {
+        assert.equal(request.url, "https://example.table.core.windows.net/$batch");
+        assert.equal(request.headers.get("authorization"), "Bearer test-token");
+        return { status: 202, headers: createHttpHeaders(), request };
+      });
+      const client = new TableClient(
+        "\r\nhttps://example.table.core.windows.net",
+        "TestTable",
+        { getToken },
+        { httpClient: { sendRequest } },
+      );
+
+      await client.submitTransaction(actions);
+      expect(getToken).toHaveBeenCalled();
+      expect(sendRequest).toHaveBeenCalledTimes(1);
+    });
+
+    it("normalizes trailing whitespace after a slash before building the batch URL", async () => {
+      const getToken = vi.fn(async () => ({
+        token: "test-token",
+        expiresOnTimestamp: Date.now() + 60_000,
+      }));
+      const sendRequest = vi.fn<HttpClient["sendRequest"]>(async (request) => {
+        assert.equal(request.url, "https://example.table.core.windows.net/$batch");
+        assert.equal(request.headers.get("authorization"), "Bearer test-token");
+        return { status: 202, headers: createHttpHeaders(), request };
+      });
+      const client = new TableClient(
+        "\r\nhttps://example.table.core.windows.net/\r\n ",
+        "TestTable",
+        { getToken },
+        { httpClient: { sendRequest } },
+      );
+
+      await client.submitTransaction(actions);
+      expect(getToken).toHaveBeenCalled();
+      expect(sendRequest).toHaveBeenCalledTimes(1);
+    });
+
+    it("preserves an encoded SAS query when normalizing the batch URL", async () => {
+      const sendRequest = vi.fn<HttpClient["sendRequest"]>(async (request) => {
+        assert.equal(
+          request.url,
+          "https://example.table.core.windows.net/$batch?sv=1&sig=a%2Bb%2Fc%3D",
+        );
+        return { status: 202, headers: createHttpHeaders(), request };
+      });
+      const client = new TableClient(
+        "\r\nhttps://example.table.core.windows.net?sv=1&sig=a%2Bb%2Fc%3D",
+        "TestTable",
+        { httpClient: { sendRequest } },
+      );
+
+      await client.submitTransaction(actions);
+      expect(sendRequest).toHaveBeenCalledTimes(1);
+    });
+
+    it("continues to reject HTTP URLs with token authentication", async () => {
+      const getToken = vi.fn(async () => ({
+        token: "test-token",
+        expiresOnTimestamp: Date.now() + 60_000,
+      }));
+      const sendRequest = vi.fn<HttpClient["sendRequest"]>();
+      const client = new TableClient(
+        "\r\nhttp://example.table.core.windows.net",
+        "TestTable",
+        { getToken },
+        { httpClient: { sendRequest }, allowInsecureConnection: true },
+      );
+
+      await expect(client.submitTransaction(actions)).rejects.toThrow(
+        "Bearer token authentication is not permitted for non-TLS protected (non-https) URLs.",
+      );
+      expect(getToken).not.toHaveBeenCalled();
+      expect(sendRequest).not.toHaveBeenCalled();
+    });
+  });
+
+  it.each(["https://example.org", "https://example.table.cosmos.azure.com"])(
+    "should assemble serialized entity requests for %s",
+    async (endpoint) => {
+      const entity = {
+        partitionKey: "partition",
+        rowKey: "row",
+        value: 'quoted "value"',
+        count: BigInt("9007199254740993"),
+        date: new Date("2026-01-01T00:00:00.000Z"),
+      };
+      const sendRequest = vi.fn<HttpClient["sendRequest"]>(async (request) => {
+        assert.isString(request.body);
+        const body = request.body as string;
+        const entityBodies = body.split("\r\n").filter((line) => line.startsWith("{"));
+        assert.lengthOf(entityBodies, 5);
+        for (const entityBody of entityBodies) {
+          assert.deepEqual(JSON.parse(entityBody), {
+            PartitionKey: entity.partitionKey,
+            RowKey: entity.rowKey,
+            value: entity.value,
+            count: "9007199254740993",
+            "count@odata.type": "Edm.Int64",
+            date: "2026-01-01T00:00:00.000Z",
+            "date@odata.type": "Edm.DateTime",
+          });
+        }
+        assert.notInclude(body.toLowerCase(), "x-ms-version:");
+        const methods = body.match(/^(POST|PATCH|PUT|DELETE) /gm);
+        const isCosmos = endpoint.includes(".table.cosmos.");
+        assert.deepEqual(methods, [
+          "POST ",
+          isCosmos ? "POST " : "PATCH ",
+          "PUT ",
+          isCosmos ? "POST " : "PATCH ",
+          "PUT ",
+          "DELETE ",
+        ]);
+        assert.equal((body.match(/x-http-method: MERGE/gi) ?? []).length, isCosmos ? 2 : 0);
+        return { status: 202, headers: createHttpHeaders(), request };
+      });
+      const client = new TableClient(endpoint, "TestTable", { httpClient: { sendRequest } });
+      await client.submitTransaction([
+        ["create", entity],
+        ["update", entity, "Merge"],
+        ["update", entity, "Replace"],
+        ["upsert", entity, "Merge"],
+        ["upsert", entity, "Replace"],
+        ["delete", { partitionKey: entity.partitionKey, rowKey: entity.rowKey }],
+      ]);
+      expect(sendRequest).toHaveBeenCalledTimes(1);
+    },
+  );
+
   describe("submitTransaction options", () => {
     const actions: TableTransaction["actions"] = [
       ["create", { partitionKey: "partition", rowKey: "row" }],

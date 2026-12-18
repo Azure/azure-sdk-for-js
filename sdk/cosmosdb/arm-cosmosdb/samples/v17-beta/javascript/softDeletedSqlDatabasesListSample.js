@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to lists all the soft-deleted Azure Cosmos DB SQL databases under a soft-deleted database account. This call requires 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/read' permission.
  *
  * @summary lists all the soft-deleted Azure Cosmos DB SQL databases under a soft-deleted database account. This call requires 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/read' permission.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSoftDeletedSqlDatabaseList.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSoftDeletedSqlDatabaseList.json
  */
 async function cosmosDBSoftDeletedSqlDatabaseList() {
   const credential = new DefaultAzureCredential();

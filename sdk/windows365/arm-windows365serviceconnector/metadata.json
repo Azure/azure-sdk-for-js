@@ -1,0 +1,42 @@
+{
+  "apiVersions": {
+    "Microsoft.Windows365": "2026-11-01-preview"
+  },
+  "emitterVersion": "0.58.1",
+  "crossLanguageDefinitions": {
+    "CrossLanguagePackageId": "Microsoft.Windows365",
+    "CrossLanguageDefinitionId": {
+      "@azure/arm-windows365serviceconnector!OperationListResult:interface": "Azure.ResourceManager.CommonTypes.OperationListResult",
+      "@azure/arm-windows365serviceconnector!Operation:interface": "Azure.ResourceManager.CommonTypes.Operation",
+      "@azure/arm-windows365serviceconnector!OperationDisplay:interface": "Azure.ResourceManager.CommonTypes.OperationDisplay",
+      "@azure/arm-windows365serviceconnector!ErrorResponse:interface": "Azure.ResourceManager.CommonTypes.ErrorResponse",
+      "@azure/arm-windows365serviceconnector!ErrorDetail:interface": "Azure.ResourceManager.CommonTypes.ErrorDetail",
+      "@azure/arm-windows365serviceconnector!ErrorAdditionalInfo:interface": "Azure.ResourceManager.CommonTypes.ErrorAdditionalInfo",
+      "@azure/arm-windows365serviceconnector!ServiceConnector:interface": "Microsoft.Windows365.ServiceConnector",
+      "@azure/arm-windows365serviceconnector!ServiceConnectorProperties:interface": "Microsoft.Windows365.ServiceConnectorProperties",
+      "@azure/arm-windows365serviceconnector!TargetResourceIdentityMapping:interface": "Microsoft.Windows365.TargetResourceIdentityMapping",
+      "@azure/arm-windows365serviceconnector!ManagedServiceIdentity:interface": "Azure.ResourceManager.CommonTypes.ManagedServiceIdentity",
+      "@azure/arm-windows365serviceconnector!UserAssignedIdentity:interface": "Azure.ResourceManager.CommonTypes.UserAssignedIdentity",
+      "@azure/arm-windows365serviceconnector!TrackedResource:interface": "Azure.ResourceManager.CommonTypes.TrackedResource",
+      "@azure/arm-windows365serviceconnector!Resource:interface": "Azure.ResourceManager.CommonTypes.Resource",
+      "@azure/arm-windows365serviceconnector!SystemData:interface": "Azure.ResourceManager.CommonTypes.SystemData",
+      "@azure/arm-windows365serviceconnector!ServiceConnectorUpdate:interface": "Microsoft.Windows365.ServiceConnectorUpdate",
+      "@azure/arm-windows365serviceconnector!ServiceConnectorUpdateProperties:interface": "Microsoft.Windows365.ServiceConnectorUpdateProperties",
+      "@azure/arm-windows365serviceconnector!ServiceConnectorListResult:interface": "Azure.ResourceManager.ResourceListResult",
+      "@azure/arm-windows365serviceconnector!KnownOrigin:enum": "Azure.ResourceManager.CommonTypes.Origin",
+      "@azure/arm-windows365serviceconnector!KnownActionType:enum": "Azure.ResourceManager.CommonTypes.ActionType",
+      "@azure/arm-windows365serviceconnector!KnownResourceProvisioningState:enum": "Azure.ResourceManager.ResourceProvisioningState",
+      "@azure/arm-windows365serviceconnector!KnownManagedServiceIdentityType:enum": "Azure.ResourceManager.CommonTypes.ManagedServiceIdentityType",
+      "@azure/arm-windows365serviceconnector!KnowncreatedByType:enum": "Azure.ResourceManager.CommonTypes.createdByType",
+      "@azure/arm-windows365serviceconnector!KnownVersions:enum": "Microsoft.Windows365.Versions",
+      "@azure/arm-windows365serviceconnector!ManagedServiceIdentityUserAssignedIdentity:type": "Azure.ResourceManager.CommonTypes.ManagedServiceIdentity.userAssignedIdentity.anonymous",
+      "@azure/arm-windows365serviceconnector!ServiceConnectorOperations#listBySubscription:member": "Microsoft.Windows365.ServiceConnectors.listBySubscription",
+      "@azure/arm-windows365serviceconnector!ServiceConnectorOperations#listByResourceGroup:member": "Microsoft.Windows365.ServiceConnectors.listByResourceGroup",
+      "@azure/arm-windows365serviceconnector!ServiceConnectorOperations#delete:member": "Microsoft.Windows365.ServiceConnectors.delete",
+      "@azure/arm-windows365serviceconnector!ServiceConnectorOperations#update:member": "Microsoft.Windows365.ServiceConnectors.update",
+      "@azure/arm-windows365serviceconnector!ServiceConnectorOperations#createOrUpdate:member": "Microsoft.Windows365.ServiceConnectors.createOrUpdate",
+      "@azure/arm-windows365serviceconnector!ServiceConnectorOperations#get:member": "Microsoft.Windows365.ServiceConnectors.get",
+      "@azure/arm-windows365serviceconnector!OperationsOperations#list:member": "Azure.ResourceManager.Operations.list"
+    }
+  }
+}

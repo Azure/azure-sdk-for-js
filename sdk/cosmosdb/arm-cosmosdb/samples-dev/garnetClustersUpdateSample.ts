@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to updates some of the properties of a garnet cluster.
  *
  * @summary updates some of the properties of a garnet cluster.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBGarnetClusterPatch.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBGarnetClusterPatch.json
  */
 async function cosmosDBGarnetClusterPatch(): Promise<void> {
   const credential = new DefaultAzureCredential();

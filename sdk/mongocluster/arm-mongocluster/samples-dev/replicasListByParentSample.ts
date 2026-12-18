@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all the replicas for the DocumentDB cluster.
  *
  * @summary list all the replicas for the DocumentDB cluster.
- * x-ms-original-file: 2026-09-01/MongoClusters_ReplicaList.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_ReplicaList.json
  */
 async function listTheReplicasLinkedToADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();

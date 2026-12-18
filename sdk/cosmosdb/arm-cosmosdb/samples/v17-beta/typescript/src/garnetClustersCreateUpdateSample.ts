@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create or update a Garnet cache cluster. When updating, you must specify all writable properties.
  *
  * @summary create or update a Garnet cache cluster. When updating, you must specify all writable properties.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBGarnetClusterCreate.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBGarnetClusterCreate.json
  */
 async function cosmosDBGarnetClusterCreate(): Promise<void> {
   const credential = new DefaultAzureCredential();
