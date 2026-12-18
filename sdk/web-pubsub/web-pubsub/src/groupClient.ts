@@ -1,30 +1,23 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { ClientOptions, OperationOptions } from "@azure-rest/core-client";
-import { createRestError } from "@azure-rest/core-client";
+import type {
+  CommonClientOptions,
+  FullOperationResponse,
+  OperationOptions,
+} from "@azure/core-client";
 import type { RequestBodyType } from "@azure/core-rest-pipeline";
 import { RestError } from "@azure/core-rest-pipeline";
-import type { WebPubSubServiceContext } from "./api/webPubSubServiceContext.js";
+import type { GeneratedClient } from "./generated/generatedClient.js";
 import { tracingClient } from "./tracing.js";
-import { getPayloadForMessage, toByteArrayPayload, validatePathParameter } from "./utils.js";
+import { getPayloadForMessage, validatePathParameter } from "./utils.js";
 import type { JSONTypes } from "./hubClient.js";
-import type { PagedAsyncIterableIterator } from "./static-helpers/pagingHelpers.js";
-import type { MessageContentType } from "./models/models.js";
-import {
-  removeConnectionFromGroup as generatedRemoveConnectionFromGroup,
-  closeGroupConnections as generatedCloseGroupConnections,
-  addUserToGroup as generatedAddUserToGroup,
-  removeUserFromGroup as generatedRemoveUserFromGroup,
-  sendToGroup as generatedSendToGroup,
-  listConnectionsInGroup as generatedListConnectionsInGroup,
-  _addConnectionToGroupSend,
-} from "./api/operations.js";
+import type { PagedAsyncIterableIterator } from "@azure/core-paging";
 
 /**
  * Options for constructing a GroupAdmin client.
  */
-export interface GroupAdminClientOptions extends ClientOptions {}
+export interface GroupAdminClientOptions extends CommonClientOptions {}
 
 /**
  * Options for adding a connection to a group.
@@ -117,9 +110,6 @@ export interface GroupListConnectionsOptions extends OperationOptions {
   continuationToken?: string;
 }
 
-/**
- * Represents a group in the Web PubSub service.
- */
 export interface WebPubSubGroup {
   /**
    * The name of this group
@@ -216,7 +206,7 @@ export interface WebPubSubGroup {
  * @hidden
  */
 export class WebPubSubGroupImpl implements WebPubSubGroup {
-  private client!: WebPubSubServiceContext;
+  private client!: GeneratedClient;
 
   /**
    * The name of this group
@@ -241,7 +231,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
   /**
    * @internal
    */
-  constructor(client: WebPubSubServiceContext, hubName: string, groupName: string) {
+  constructor(client: GeneratedClient, hubName: string, groupName: string) {
     validatePathParameter(groupName, "groupName");
     this.client = client;
     this.groupName = groupName;
@@ -257,25 +247,35 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
     connectionId: string,
     options: GroupAddConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
+    let response: FullOperationResponse | undefined;
+    function onResponse(rawResponse: FullOperationResponse, flatResponse: unknown): void {
+      response = rawResponse;
+      if (options.onResponse) {
+        options.onResponse(rawResponse, flatResponse);
+      }
+    }
+
     return tracingClient.withSpan(
       "WebPubSubGroupClient.addConnection",
       options,
       async (updatedOptions) => {
-        const result = await _addConnectionToGroupSend(
-          this.client,
+        await this.client.webPubSub.addConnectionToGroup(
+          this.hubName,
           this.groupName,
           connectionId,
-          updatedOptions as any,
+          {
+            ...updatedOptions,
+            onResponse,
+          },
         );
 
-        if (result.status === "404") {
+        if (response!.status === 404) {
           throw new RestError(`Connection id '${connectionId}' doesn't exist`, {
-            statusCode: 404,
-            request: result.request,
+            statusCode: response?.status,
+            request: response?.request,
+            response: response,
           });
-        }
-        if (result.status !== "200") {
-          throw createRestError(result);
         }
       },
     );
@@ -291,15 +291,16 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
     connectionId: string,
     options: GroupRemoveConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
     return tracingClient.withSpan(
       "WebPubSubGroupClient.removeConnection",
       options,
       (updatedOptions) => {
-        return generatedRemoveConnectionFromGroup(
-          this.client,
+        return this.client.webPubSub.removeConnectionFromGroup(
+          this.hubName,
           this.groupName,
           connectionId,
-          updatedOptions as any,
+          updatedOptions,
         );
       },
     );
@@ -315,7 +316,11 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
       "WebPubSubGroupClient.closeAllConnections",
       options,
       (updatedOptions) => {
-        return generatedCloseGroupConnections(this.client, this.groupName, updatedOptions as any);
+        return this.client.webPubSub.closeGroupConnections(
+          this.hubName,
+          this.groupName,
+          updatedOptions,
+        );
       },
     );
   }
@@ -326,8 +331,14 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
    * @param options - Additional options
    */
   public async addUser(username: string, options: GroupAddUserOptions = {}): Promise<void> {
+    validatePathParameter(username, "username");
     return tracingClient.withSpan("WebPubSubGroupClient.addUser", options, (updatedOptions) => {
-      return generatedAddUserToGroup(this.client, this.groupName, username, updatedOptions as any);
+      return this.client.webPubSub.addUserToGroup(
+        this.hubName,
+        this.groupName,
+        username,
+        updatedOptions,
+      );
     });
   }
 
@@ -338,12 +349,13 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
    * @param options - Additional options
    */
   public async removeUser(username: string, options: GroupRemoveUserOptions = {}): Promise<void> {
+    validatePathParameter(username, "username");
     return tracingClient.withSpan("WebPubSubGroupClient.removeUser", options, (updatedOptions) => {
-      return generatedRemoveUserFromGroup(
-        this.client,
+      return this.client.webPubSub.removeUserFromGroup(
+        this.hubName,
         this.groupName,
         username,
-        updatedOptions as any,
+        updatedOptions,
       );
     });
   }
@@ -374,23 +386,16 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
     message: JSONTypes | RequestBodyType,
     options: GroupSendToAllOptions | GroupSendTextToAllOptions = {},
   ): Promise<void> {
-    return tracingClient.withSpan(
-      "WebPubSubGroupClient.sendToAll",
-      options,
-      async (updatedOptions) => {
-        const { contentType, payload } = getPayloadForMessage(message, updatedOptions);
-        await generatedSendToGroup(
-          this.client,
-          this.groupName,
-          contentType as MessageContentType,
-          toByteArrayPayload(payload) as any,
-          {
-            ...updatedOptions,
-            excluded: (updatedOptions as any).excludedConnections,
-          } as any,
-        );
-      },
-    );
+    return tracingClient.withSpan("WebPubSubGroupClient.sendToAll", options, (updatedOptions) => {
+      const { contentType, payload } = getPayloadForMessage(message, updatedOptions);
+      return this.client.webPubSub.sendToGroup(
+        this.hubName,
+        this.groupName,
+        contentType,
+        payload as any,
+        updatedOptions,
+      );
+    });
   }
 
   /**
@@ -404,10 +409,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
       "WebPubSubGroupClient.listConnections",
       options,
       (updatedOptions) =>
-        generatedListConnectionsInGroup(this.client, this.groupName, {
-          ...updatedOptions,
-          maxpagesize: updatedOptions.maxPageSize,
-        } as any),
+        this.client.webPubSub.listConnectionsInGroup(this.hubName, this.groupName, updatedOptions),
     );
   }
 }
