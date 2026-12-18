@@ -13,6 +13,7 @@ import {
   closeUserConnections,
   createWebPubSubService,
   grantPermission,
+  listConnectionsInGroup,
   sendToUser,
   type WebPubSubServiceContext,
 } from "../../src/api/index.js";
@@ -53,16 +54,17 @@ describe("path parameters", () => {
       const { sendRequest } = createClient();
       const context = createContext(sendRequest);
       const operations = [
-        () => addUserToGroup(context, "group", value),
-        () => addUserToGroup(context, value, "user"),
-        () => sendToUser(context, value, "text/plain", new Uint8Array()),
-        () => closeUserConnections(context, value),
-        () => grantPermission(context, value as "sendToGroup", "connection"),
-        () => grantPermission(context, "sendToGroup", value),
-      ];
-      for (const operation of operations) {
-        await expect(operation()).rejects.toThrow(TypeError);
+        ["userId", () => addUserToGroup(context, "group", value)],
+        ["group", () => addUserToGroup(context, value, "user")],
+        ["userId", () => sendToUser(context, value, "text/plain", new Uint8Array())],
+        ["userId", () => closeUserConnections(context, value)],
+        ["permission", () => grantPermission(context, value as "sendToGroup", "connection")],
+        ["connectionId", () => grantPermission(context, "sendToGroup", value)],
+      ] as const;
+      for (const [name, operation] of operations) {
+        await expect(operation()).rejects.toThrow(new TypeError(`${name} cannot be '.' or '..'.`));
       }
+      expect(() => listConnectionsInGroup(context, value)).toThrow(/group cannot be/);
       expect(sendRequest).not.toHaveBeenCalled();
     });
 
@@ -111,6 +113,19 @@ describe("path parameters", () => {
     });
   }
 
+  it("requests the first page only when iteration starts", async () => {
+    const sendRequest = vi.fn(async (request: PipelineRequest) => ({
+      request,
+      status: 200,
+      headers: createHttpHeaders({ "content-type": "application/json" }),
+      bodyAsText: JSON.stringify({ value: [{ connectionId: "connection" }] }),
+    }));
+    const members = listConnectionsInGroup(createContext(sendRequest), "team.blue");
+    expect(sendRequest).not.toHaveBeenCalled();
+    expect((await members.next()).value).toMatchObject({ connectionId: "connection" });
+    expect(sendRequest).toHaveBeenCalledTimes(1);
+  });
+
   for (const [clientProtocol, prefix] of [
     ["default", "/client/hubs/"],
     ["mqtt", "/clients/mqtt/hubs/"],
@@ -157,6 +172,7 @@ describe("path parameters", () => {
     const context = createContext(sendRequest);
     const options = { requestOptions: { skipUrlEncoding: true } };
     for (const value of ["%2e", "%2e%2e", ".%2E"]) {
+      expect(() => listConnectionsInGroup(context, value, options)).toThrow(/group cannot be/);
       await expect(
         sendToUser(context, value, "text/plain", new Uint8Array(), options),
       ).rejects.toThrow(TypeError);
