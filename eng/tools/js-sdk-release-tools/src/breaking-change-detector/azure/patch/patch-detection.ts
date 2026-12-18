@@ -18,6 +18,7 @@ import {
 } from "../common/types.js";
 import { DeclarationDifferenceDetector } from "../diff/DeclarationDifferenceDetector.js";
 import { logger } from "../../logging/logger.js";
+import { isSameCallSignatureLikeDeclaration } from "../../utils/ast-utils.js";
 
 // TODO: keep the same with v1, and separate input and output models in the future
 const detectorOptions: DeclarationDifferenceDetectorOptions = {
@@ -39,10 +40,15 @@ const findMappingCallSignatureForRoutes: FindMappingCallSignatureLikeDeclaration
     signature.getParameter("path")?.getText() === path;
   const foundPaths = signatures.filter(hasPath);
   if (foundPaths.length === 0) return undefined;
-  if (foundPaths.length > 1)
+  let declaration = foundPaths[0];
+  if (foundPaths.length > 1) {
     logger.warn(`Found more than one mapping call signature for path '${path}'`);
+    declaration =
+      foundPaths.find((signature) => isSameCallSignatureLikeDeclaration(target, signature)) ??
+      declaration;
+  }
   return {
-    declaration: foundPaths[0],
+    declaration,
     id: path,
     // The path alone cannot disambiguate overloads on either side.
     compareParameterOrder:

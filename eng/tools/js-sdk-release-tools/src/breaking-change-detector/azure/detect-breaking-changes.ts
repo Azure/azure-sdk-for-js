@@ -9,7 +9,7 @@ import {
   RuleMessage,
 } from "./common/types.js";
 import { Renderer, marked } from "marked";
-import { basename, join, posix, relative } from "node:path";
+import { basename, join, posix, relative, resolve } from "node:path";
 import { devConsolelog, toPosixPath } from "../utils/common-utils.js";
 import fsExtra from "fs-extra";
 
@@ -66,6 +66,7 @@ async function prepareProject(
   baselineOptions: ApiViewOptions,
   tempFolder: string,
 ): Promise<ProjectContext> {
+  tempFolder = resolve(tempFolder);
   const [currentCode, baselineCode] = await Promise.all([
     currentOptions.apiView
       ? extractCodeFromApiView(currentOptions.apiView)
@@ -100,6 +101,7 @@ async function prepareProject(
 
 async function parseBaselinePackage(projectContext: ProjectContext): Promise<ParseForESLintResult> {
   const result = parser.parseForESLint(projectContext.baseline.code, {
+    sourceType: "script",
     comment: true,
     tokens: true,
     range: true,
@@ -111,21 +113,20 @@ async function parseBaselinePackage(projectContext: ProjectContext): Promise<Par
   return result;
 }
 
-async function detectBreakingChangesCore(
-  projectContext: ProjectContext,
-): Promise<RuleMessage[] | undefined> {
+async function detectBreakingChangesCore(projectContext: ProjectContext): Promise<RuleMessage[]> {
   try {
     const breakingChangeResults: RuleMessage[] = [];
     const baselineParsed = await parseBaselinePackage(projectContext);
     const linter = new TSESLint.Linter({ cwd: projectContext.root, configType: "flat" });
     const localPluginName = "breaking-change-detector";
-    linter.verify(
+    const diagnostics = linter.verify(
       projectContext.current.code,
       [
         {
           files: ["**/*.ts"],
           languageOptions: {
             parser: parser as any,
+            sourceType: "script",
             parserOptions: {
               filePath: projectContext.current.relativeFilePath,
               comment: true,
@@ -156,10 +157,12 @@ async function detectBreakingChangesCore(
       ],
       projectContext.current.relativeFilePath,
     );
+    const fatal = diagnostics.find((diagnostic) => diagnostic.fatal);
+    if (fatal) throw new Error(`Failed to parse current API view: ${fatal.message}`);
     return breakingChangeResults;
   } catch (err) {
     logger.error(`Failed to detect breaking changes due to ${(err as Error)?.stack ?? err}`);
-    return undefined;
+    throw err;
   }
 }
 
@@ -184,7 +187,11 @@ export async function createAstContext(
   try {
     const projectContext = await prepareProject(currentOptions, baselineOptions, tempFolder);
     const project = new Project({
-      compilerOptions: { target: ScriptTarget.ES2022 },
+      compilerOptions: {
+        target: ScriptTarget.ES2022,
+        strictNullChecks: true,
+        strictFunctionTypes: true,
+      },
     });
     const baseline = project.createSourceFile(
       "review/baseline/index.ts",
@@ -209,7 +216,7 @@ export async function detectBreakingChangesBetweenPackages(
   currentPackageFolder: string | undefined,
   tempFolder: string | undefined,
   cleanUpAtTheEnd: boolean,
-): Promise<Map<string, RuleMessage[] | undefined>> {
+): Promise<Map<string, RuleMessage[]>> {
   if (!baselinePackageFolder)
     throw new Error(`Failed to use undefined or null baseline package folder`);
 
@@ -239,7 +246,7 @@ export async function detectBreakingChangesBetweenPackages(
       const messages = await detectBreakingChangesCore(projectContext);
       return { name: apiViewBasename, messages };
     });
-    const messagesMap = new Map<string, RuleMessage[] | undefined>();
+    const messagesMap = new Map<string, RuleMessage[]>();
     const promises = messsagesPromises.map(async (p) => {
       const result = await p;
       messagesMap.set(result.name, result.messages);
