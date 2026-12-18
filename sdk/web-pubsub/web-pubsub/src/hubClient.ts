@@ -22,7 +22,7 @@ import { tracingClient } from "./tracing.js";
 import { logger } from "./logger.js";
 import { parseConnectionString } from "./parseConnectionString.js";
 import jwt from "jsonwebtoken";
-import { getPayloadForMessage } from "./utils.js";
+import { getPayloadForMessage, validatePathParameter } from "./utils.js";
 import type {
   GeneratedClientOptionalParams,
   AddToGroupsRequest,
@@ -383,6 +383,7 @@ export class WebPubSubServiceClient {
       this.clientOptions = hubNameOrOpts as WebPubSubServiceClientOptions;
     }
 
+    validatePathParameter(this.hubName, "hubName");
     const internalPipelineOptions: GeneratedClientOptionalParams = {
       ...this.clientOptions,
       ...{
@@ -506,6 +507,7 @@ export class WebPubSubServiceClient {
     message: RequestBodyType | JSONTypes,
     options: HubSendToUserOptions = {},
   ): Promise<void> {
+    validatePathParameter(username, "username");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.sendToUser",
       options,
@@ -566,6 +568,7 @@ export class WebPubSubServiceClient {
     message: RequestBodyType | JSONTypes,
     options: HubSendToConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.sendToConnection",
       options,
@@ -593,6 +596,7 @@ export class WebPubSubServiceClient {
     connectionId: string,
     options: HasConnectionOptions = {},
   ): Promise<boolean> {
+    validatePathParameter(connectionId, "connectionId");
     let response: FullOperationResponse | undefined;
     function onResponse(rawResponse: FullOperationResponse, flatResponse: unknown): void {
       response = rawResponse;
@@ -636,6 +640,7 @@ export class WebPubSubServiceClient {
     connectionId: string,
     options: HubCloseConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.closeConnection",
       options,
@@ -670,6 +675,7 @@ export class WebPubSubServiceClient {
     userId: string,
     options: HubCloseUserConnectionsOptions = {},
   ): Promise<void> {
+    validatePathParameter(userId, "userId");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.closeUserConnections",
       options,
@@ -688,6 +694,7 @@ export class WebPubSubServiceClient {
     userId: string,
     options: HubCloseConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(userId, "userId");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.removeUserFromAllGroups",
       options,
@@ -706,6 +713,7 @@ export class WebPubSubServiceClient {
     connectionId: string,
     options: HubCloseConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.removeConnectionFromAllGroups",
       options,
@@ -780,6 +788,7 @@ export class WebPubSubServiceClient {
    * @param options - Additional options
    */
   public async groupExists(groupName: string, options: HubHasGroupOptions = {}): Promise<boolean> {
+    validatePathParameter(groupName, "groupName");
     let response: FullOperationResponse | undefined;
     function onResponse(rawResponse: FullOperationResponse, flatResponse: unknown): void {
       response = rawResponse;
@@ -819,6 +828,7 @@ export class WebPubSubServiceClient {
    * @param options - Additional options
    */
   public async userExists(username: string, options: HubHasUserOptions = {}): Promise<boolean> {
+    validatePathParameter(username, "username");
     let response: FullOperationResponse | undefined;
     function onResponse(rawResponse: FullOperationResponse, flatResponse: unknown): void {
       response = rawResponse;
@@ -864,6 +874,8 @@ export class WebPubSubServiceClient {
     permission: Permission,
     options: HubGrantPermissionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
+    validatePathParameter(permission, "permission");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.grantPermission",
       options,
@@ -890,6 +902,8 @@ export class WebPubSubServiceClient {
     permission: Permission,
     options: HubRevokePermissionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
+    validatePathParameter(permission, "permission");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.revokePermission",
       options,
@@ -916,6 +930,8 @@ export class WebPubSubServiceClient {
     permission: Permission,
     options: HubHasPermissionOptions = {},
   ): Promise<boolean> {
+    validatePathParameter(connectionId, "connectionId");
+    validatePathParameter(permission, "permission");
     let response: FullOperationResponse | undefined;
     function onResponse(rawResponse: FullOperationResponse, flatResponse: unknown): void {
       response = rawResponse;
@@ -964,13 +980,14 @@ export class WebPubSubServiceClient {
         const endpoint = this.endpoint.endsWith("/") ? this.endpoint : this.endpoint + "/";
         const clientEndpoint = endpoint.replace(/(http)(s?:\/\/)/gi, "ws$2");
         const clientProtocol = updatedOptions.clientProtocol;
-        let clientPath = `client/hubs/${this.hubName}`;
+        const encodedHub = encodeURIComponent(this.hubName);
+        let clientPath = `client/hubs/${encodedHub}`;
         switch (clientProtocol) {
           case "mqtt":
-            clientPath = `clients/mqtt/hubs/${this.hubName}`;
+            clientPath = `clients/mqtt/hubs/${encodedHub}`;
             break;
           case "socketio":
-            clientPath = `clients/socketio/hubs/${this.hubName}`;
+            clientPath = `clients/socketio/hubs/${encodedHub}`;
         }
         const baseUrl = clientEndpoint + clientPath;
 

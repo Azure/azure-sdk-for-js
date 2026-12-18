@@ -10,7 +10,7 @@ import type { RequestBodyType } from "@azure/core-rest-pipeline";
 import { RestError } from "@azure/core-rest-pipeline";
 import type { GeneratedClient } from "./generated/generatedClient.js";
 import { tracingClient } from "./tracing.js";
-import { getPayloadForMessage } from "./utils.js";
+import { getPayloadForMessage, validatePathParameter } from "./utils.js";
 import type { JSONTypes } from "./hubClient.js";
 import type { PagedAsyncIterableIterator } from "@azure/core-paging";
 
@@ -232,6 +232,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
    * @internal
    */
   constructor(client: GeneratedClient, hubName: string, groupName: string) {
+    validatePathParameter(groupName, "groupName");
     this.client = client;
     this.groupName = groupName;
     this.hubName = hubName;
@@ -246,6 +247,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
     connectionId: string,
     options: GroupAddConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
     let response: FullOperationResponse | undefined;
     function onResponse(rawResponse: FullOperationResponse, flatResponse: unknown): void {
       response = rawResponse;
@@ -289,6 +291,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
     connectionId: string,
     options: GroupRemoveConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
     return tracingClient.withSpan(
       "WebPubSubGroupClient.removeConnection",
       options,
@@ -328,6 +331,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
    * @param options - Additional options
    */
   public async addUser(username: string, options: GroupAddUserOptions = {}): Promise<void> {
+    validatePathParameter(username, "username");
     return tracingClient.withSpan("WebPubSubGroupClient.addUser", options, (updatedOptions) => {
       return this.client.webPubSub.addUserToGroup(
         this.hubName,
@@ -345,6 +349,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
    * @param options - Additional options
    */
   public async removeUser(username: string, options: GroupRemoveUserOptions = {}): Promise<void> {
+    validatePathParameter(username, "username");
     return tracingClient.withSpan("WebPubSubGroupClient.removeUser", options, (updatedOptions) => {
       return this.client.webPubSub.removeUserFromGroup(
         this.hubName,

@@ -1,5 +1,10 @@
 # Release History
 
+## 1.2.1 (2026-12-18)
+
+### Bugs Fixed
+- Reject `.` and `..` as URL path parameters and encode hub names consistently in client access URLs and token audiences.
+
 ## 1.2.0 (2025-05-13)
 
 ### Features Added
