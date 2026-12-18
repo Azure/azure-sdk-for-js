@@ -326,7 +326,7 @@ CHANGELOG can help customers know the change of new version quickly, so you need
 
 ## Version Number
 
-You shall update the version number according to [semantic versioning rule](https://semver.org/).
+You shall increment the version number according to [semantic versioning rule](https://semver.org/) by running `npx dev-tool package increment-version` from the package directory (optionally passing `--type major`, `--type minor`, or `--type patch`; the default is `patch`). Do not edit the version in `package.json`, `CHANGELOG.md`, or version constants by hand, as version constants may be missed.
 
 ## Test recordings
 

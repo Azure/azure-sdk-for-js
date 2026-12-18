@@ -330,6 +330,8 @@ nodeResolve({
 
 For information about packages are versioned and tagged, see [Javascript Releases](https://azure.github.io/azure-sdk/policies_releases.html#javascript)
 
+To bump a package version, run `npx dev-tool package increment-version` from the package directory (optionally passing `--type major`, `--type minor`, or `--type patch`; the default is `patch`). This updates `package.json`, tracked version constants, and `CHANGELOG.md` together. Do not edit these files by hand, as version constants may be missed.
+
 ### Core Client libraries
 
 Our packages depends on a set of [Azure Core Client libraries](https://github.com/Azure/azure-sdk-for-js/tree/master/sdk/core), which provide common functionality for interacting with Azure services.

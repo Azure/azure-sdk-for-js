@@ -99,4 +99,6 @@ Must match across:
 - CHANGELOG top heading (e.g., `## 1.2.0-beta.1 (Unreleased)`)
 - `src/**/constants.ts` — `SDK_VERSION` or `packageVersion` used in user-agent headers and tracing
 
+Version bumps should be produced by running `npx dev-tool package increment-version` from the package directory rather than editing files by hand; the command updates `package.json`, `CHANGELOG.md`, and tracked version constants together. Flag manual version bumps that leave any of these out of sync.
+
 Release-prep PRs updating all together are normal workflow — don't flag coordinated version/date updates.
