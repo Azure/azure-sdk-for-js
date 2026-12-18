@@ -2,11 +2,9 @@
 // Licensed under the MIT License.
 
 import type { BatchObservableResult, Meter, ObservableGauge } from "@opentelemetry/api";
-import { diag } from "@opentelemetry/api";
 import type { PeriodicExportingMetricReaderOptions } from "@opentelemetry/sdk-metrics";
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import * as ai from "../../utils/constants/applicationinsights.js";
-import { StatsbeatMetrics } from "./statsbeatMetrics.js";
 import type { AzureMonitorStatsbeatExporter } from "./statsbeatExporter.js";
 import type { CustomerSDKStatsProperties, StatsbeatOptions } from "./types.js";
 import {
@@ -30,7 +28,7 @@ import type { TelemetryItem as Envelope } from "../../generated/index.js";
  * Implements a singleton pattern to ensure only one set of customer SDK Stats metrics
  * is exported every 15 minutes, regardless of the number of exporters or senders.
  */
-export class CustomerSDKStatsMetrics extends StatsbeatMetrics {
+export class CustomerSDKStatsMetrics {
   private static _instance: CustomerSDKStatsMetrics | undefined;
 
   private statsCollectionInterval: number = 900000; // 15 minutes
@@ -39,7 +37,6 @@ export class CustomerSDKStatsMetrics extends StatsbeatMetrics {
   private customerSDKStatsExporter: AzureMonitorStatsbeatExporter;
   private customerSDKStatsCounter: CustomerSDKStats;
   private customerSDKStatsMetricReader: PeriodicExportingMetricReader;
-  private isInitialized: boolean = false;
 
   // Custom dimensions
   private language: string;
@@ -55,7 +52,6 @@ export class CustomerSDKStatsMetrics extends StatsbeatMetrics {
   private customerProperties: CustomerSDKStatsProperties;
 
   private constructor(options: StatsbeatOptions, exporter: AzureMonitorStatsbeatExporter) {
-    super();
     this.customerSDKStatsExporter = exporter;
     // Exports Customer SDK Stats every 15 minutes
     const customerMetricReaderOptions: PeriodicExportingMetricReaderOptions = {
@@ -86,11 +82,6 @@ export class CustomerSDKStatsMetrics extends StatsbeatMetrics {
       CustomSDKStatsCounter.ITEM_RETRY_COUNT,
     );
 
-    if (!this.isInitialized) {
-      this.initialize();
-    }
-    this.isInitialized = true;
-
     // Initialize the single customer SDK Stats counter
     this.customerSDKStatsCounter = new CustomerSDKStats();
 
@@ -99,6 +90,16 @@ export class CustomerSDKStatsMetrics extends StatsbeatMetrics {
       version: this.version,
       computeType: this.attach,
     };
+
+    this.customerSDKStatsMeter.addBatchObservableCallback(this.itemSuccessCallback.bind(this), [
+      this.itemSuccessCountGauge,
+    ]);
+    this.customerSDKStatsMeter.addBatchObservableCallback(this.itemDropCallback.bind(this), [
+      this.itemDropCountGauge,
+    ]);
+    this.customerSDKStatsMeter.addBatchObservableCallback(this.itemRetryCallback.bind(this), [
+      this.itemRetryCountGauge,
+    ]);
   }
 
   /**
@@ -110,11 +111,14 @@ export class CustomerSDKStatsMetrics extends StatsbeatMetrics {
     if (!CustomerSDKStatsMetrics._instance) {
       // Use dynamic import to break circular dependency
       const { AzureMonitorStatsbeatExporter } = await import("./statsbeatExporter.js");
-      const customerStatsExporterConfig = {
-        connectionString: `InstrumentationKey=${options.instrumentationKey};IngestionEndpoint=${options.endpointUrl}`,
-      };
-      const exporter = new AzureMonitorStatsbeatExporter(customerStatsExporterConfig);
-      CustomerSDKStatsMetrics._instance = new CustomerSDKStatsMetrics(options, exporter);
+      if (!CustomerSDKStatsMetrics._instance) {
+        const customerStatsExporterConfig = {
+          connectionString: `InstrumentationKey=${options.instrumentationKey};IngestionEndpoint=${options.endpointUrl}`,
+          disableOfflineStorage: options.disableOfflineStorage,
+        };
+        const exporter = new AzureMonitorStatsbeatExporter(customerStatsExporterConfig);
+        CustomerSDKStatsMetrics._instance = new CustomerSDKStatsMetrics(options, exporter);
+      }
     }
     return CustomerSDKStatsMetrics._instance;
   }
@@ -124,41 +128,17 @@ export class CustomerSDKStatsMetrics extends StatsbeatMetrics {
    * Used for cleanup and complete shutdown
    */
   public static shutdown(): Promise<void> | undefined {
-    if (CustomerSDKStatsMetrics._instance) {
-      const shutdownPromise = CustomerSDKStatsMetrics._instance.shutdown();
-      CustomerSDKStatsMetrics._instance = undefined;
-      return shutdownPromise;
-    }
-    return undefined;
+    return CustomerSDKStatsMetrics._instance?.shutdown();
   }
 
   /**
    * Shuts down the customer SDK Stats metrics provider
    * @returns Promise<void>
    */
-  public shutdown(): Promise<void> {
-    return this.customerSDKStatsMeterProvider.shutdown();
-  }
-
-  /**
-   * Initializes the customer SDK Stats metrics
-   * Sets up the resource provider and adds observable callbacks for each metric
-   * @returns Promise<void>
-   */
-  private async initialize(): Promise<void> {
-    try {
-      await super.getResourceProvider();
-      this.customerSDKStatsMeter.addBatchObservableCallback(this.itemSuccessCallback.bind(this), [
-        this.itemSuccessCountGauge,
-      ]);
-      this.customerSDKStatsMeter.addBatchObservableCallback(this.itemDropCallback.bind(this), [
-        this.itemDropCountGauge,
-      ]);
-      this.customerSDKStatsMeter.addBatchObservableCallback(this.itemRetryCallback.bind(this), [
-        this.itemRetryCountGauge,
-      ]);
-    } catch (error) {
-      diag.debug("Call to get the resource provider failed for customer SDK Stats metrics.");
+  public async shutdown(): Promise<void> {
+    await this.customerSDKStatsMeterProvider.shutdown();
+    if (CustomerSDKStatsMetrics._instance === this) {
+      CustomerSDKStatsMetrics._instance = undefined;
     }
   }
 

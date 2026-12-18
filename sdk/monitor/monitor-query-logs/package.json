@@ -30,8 +30,7 @@
     "test:browser": "npm run clean && dev-tool run build-package && dev-tool run build-test && dev-tool run test:vitest --browser",
     "test:node": "dev-tool run build-test --no-browser-test && dev-tool run test:vitest",
     "test:node:live": "dev-tool run test:vitest -- -c vitest.int.config.ts",
-    "update-snippets": "dev-tool run update-snippets",
-    "customize": "dev-tool customization apply -s ./generated -t ./src && npm run format"
+    "update-snippets": "dev-tool run update-snippets"
   },
   "files": [
     "dist/",
@@ -62,7 +61,6 @@
   "dependencies": {
     "@azure-rest/core-client": "^2.5.0",
     "@azure/core-auth": "^1.9.0",
-    "@azure/core-client": "^1.9.2",
     "@azure/core-paging": "^1.6.2",
     "@azure/core-rest-pipeline": "^1.19.0",
     "@azure/core-tracing": "^1.2.0",

@@ -1649,6 +1649,8 @@ export interface NetworkInterface extends Resource {
   dnsSettings?: NetworkInterfaceDnsSettings;
   /** The MAC address of the network interface. */
   readonly macAddress?: string;
+  /** The index of the physical network adapter. */
+  networkAdapterIndex?: number;
   /** Whether this is a primary network interface on a virtual machine. */
   readonly primary?: boolean;
   /** Whether the virtual machine this nic is attached to supports encryption. */
@@ -1692,6 +1694,7 @@ export function networkInterfaceSerializer(item: NetworkInterface): any {
       "networkSecurityGroup",
       "ipConfigurations",
       "dnsSettings",
+      "networkAdapterIndex",
       "enableAcceleratedNetworking",
       "disableTcpStateTracking",
       "enableIPForwarding",
@@ -1745,6 +1748,8 @@ export interface NetworkInterfacePropertiesFormat {
   dnsSettings?: NetworkInterfaceDnsSettings;
   /** The MAC address of the network interface. */
   readonly macAddress?: string;
+  /** The index of the physical network adapter. */
+  networkAdapterIndex?: number;
   /** Whether this is a primary network interface on a virtual machine. */
   readonly primary?: boolean;
   /** Whether the virtual machine this nic is attached to supports encryption. */
@@ -1792,6 +1797,7 @@ export function networkInterfacePropertiesFormatSerializer(
     dnsSettings: !item["dnsSettings"]
       ? item["dnsSettings"]
       : networkInterfaceDnsSettingsSerializer(item["dnsSettings"]),
+    networkAdapterIndex: item["networkAdapterIndex"],
     enableAcceleratedNetworking: item["enableAcceleratedNetworking"],
     disableTcpStateTracking: item["disableTcpStateTracking"],
     enableIPForwarding: item["enableIPForwarding"],
@@ -1829,6 +1835,7 @@ export function networkInterfacePropertiesFormatDeserializer(
       ? item["dnsSettings"]
       : networkInterfaceDnsSettingsDeserializer(item["dnsSettings"]),
     macAddress: item["macAddress"],
+    networkAdapterIndex: item["networkAdapterIndex"],
     primary: item["primary"],
     vnetEncryptionSupported: item["vnetEncryptionSupported"],
     defaultOutboundConnectivityEnabled: item["defaultOutboundConnectivityEnabled"],
@@ -2062,6 +2069,8 @@ export interface PrivateLinkServiceConnection extends SubResource {
   requestMessage?: string;
   /** A collection of read-only information about the state of the connection to the remote resource. */
   privateLinkServiceConnectionState?: PrivateLinkServiceConnectionState;
+  /** A reference to an existing approved private endpoint whose connection approval state should be inherited by this connection at creation time. */
+  approvalReference?: ApprovalReference;
 }
 
 export function privateLinkServiceConnectionSerializer(item: PrivateLinkServiceConnection): any {
@@ -2072,6 +2081,7 @@ export function privateLinkServiceConnectionSerializer(item: PrivateLinkServiceC
       "groupIds",
       "requestMessage",
       "privateLinkServiceConnectionState",
+      "approvalReference",
     ])
       ? undefined
       : _privateLinkServiceConnectionPropertiesSerializer(item),
@@ -2103,6 +2113,8 @@ export interface PrivateLinkServiceConnectionProperties {
   requestMessage?: string;
   /** A collection of read-only information about the state of the connection to the remote resource. */
   privateLinkServiceConnectionState?: PrivateLinkServiceConnectionState;
+  /** A reference to an existing approved private endpoint whose connection approval state should be inherited by this connection at creation time. */
+  approvalReference?: ApprovalReference;
 }
 
 export function privateLinkServiceConnectionPropertiesSerializer(
@@ -2119,6 +2131,9 @@ export function privateLinkServiceConnectionPropertiesSerializer(
     privateLinkServiceConnectionState: !item["privateLinkServiceConnectionState"]
       ? item["privateLinkServiceConnectionState"]
       : privateLinkServiceConnectionStateSerializer(item["privateLinkServiceConnectionState"]),
+    approvalReference: !item["approvalReference"]
+      ? item["approvalReference"]
+      : approvalReferenceSerializer(item["approvalReference"]),
   };
 }
 
@@ -2137,6 +2152,9 @@ export function privateLinkServiceConnectionPropertiesDeserializer(
     privateLinkServiceConnectionState: !item["privateLinkServiceConnectionState"]
       ? item["privateLinkServiceConnectionState"]
       : privateLinkServiceConnectionStateDeserializer(item["privateLinkServiceConnectionState"]),
+    approvalReference: !item["approvalReference"]
+      ? item["approvalReference"]
+      : approvalReferenceDeserializer(item["approvalReference"]),
   };
 }
 
@@ -2167,6 +2185,22 @@ export function privateLinkServiceConnectionStateDeserializer(
     status: item["status"],
     description: item["description"],
     actionsRequired: item["actionsRequired"],
+  };
+}
+
+/** Reference to an existing approved private endpoint used to inherit its connection approval state. */
+export interface ApprovalReference {
+  /** The ARM resource id of an existing approved private endpoint whose approval state is inherited by this connection. */
+  privateEndpointId?: string;
+}
+
+export function approvalReferenceSerializer(item: ApprovalReference): any {
+  return { privateEndpointId: item["privateEndpointId"] };
+}
+
+export function approvalReferenceDeserializer(item: any): ApprovalReference {
+  return {
+    privateEndpointId: item["privateEndpointId"],
   };
 }
 
@@ -7467,6 +7501,9 @@ export function _privateLinkServiceConnectionPropertiesSerializer(
     privateLinkServiceConnectionState: !item["privateLinkServiceConnectionState"]
       ? item["privateLinkServiceConnectionState"]
       : privateLinkServiceConnectionStateSerializer(item["privateLinkServiceConnectionState"]),
+    approvalReference: !item["approvalReference"]
+      ? item["approvalReference"]
+      : approvalReferenceSerializer(item["approvalReference"]),
   };
 }
 
@@ -7483,6 +7520,9 @@ export function _privateLinkServiceConnectionPropertiesDeserializer(item: any) {
     privateLinkServiceConnectionState: !item["privateLinkServiceConnectionState"]
       ? item["privateLinkServiceConnectionState"]
       : privateLinkServiceConnectionStateDeserializer(item["privateLinkServiceConnectionState"]),
+    approvalReference: !item["approvalReference"]
+      ? item["approvalReference"]
+      : approvalReferenceDeserializer(item["approvalReference"]),
   };
 }
 
@@ -7672,6 +7712,7 @@ export function _networkInterfacePropertiesSerializer(item: NetworkInterface): a
     dnsSettings: !item["dnsSettings"]
       ? item["dnsSettings"]
       : networkInterfaceDnsSettingsSerializer(item["dnsSettings"]),
+    networkAdapterIndex: item["networkAdapterIndex"],
     enableAcceleratedNetworking: item["enableAcceleratedNetworking"],
     disableTcpStateTracking: item["disableTcpStateTracking"],
     enableIPForwarding: item["enableIPForwarding"],
@@ -7707,6 +7748,7 @@ export function _networkInterfacePropertiesDeserializer(item: any) {
       ? item["dnsSettings"]
       : networkInterfaceDnsSettingsDeserializer(item["dnsSettings"]),
     macAddress: item["macAddress"],
+    networkAdapterIndex: item["networkAdapterIndex"],
     primary: item["primary"],
     vnetEncryptionSupported: item["vnetEncryptionSupported"],
     defaultOutboundConnectivityEnabled: item["defaultOutboundConnectivityEnabled"],

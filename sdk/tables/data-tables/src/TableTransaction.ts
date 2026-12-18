@@ -11,8 +11,7 @@ import type {
   UpdateTableEntityOptions,
 } from "./models.js";
 import type { NamedKeyCredential, SASCredential, TokenCredential } from "@azure/core-auth";
-import type { OperationOptions } from "@azure/core-client";
-import { serializationPolicy, serializationPolicyName } from "@azure/core-client";
+import type { TableOperationOptions } from "./models.js";
 import type {
   HttpClient,
   Pipeline,
@@ -20,6 +19,7 @@ import type {
   PipelineResponse,
 } from "@azure/core-rest-pipeline";
 import { RestError, createHttpHeaders, createPipelineRequest } from "@azure/core-rest-pipeline";
+import { operationOptionsToRequestParameters } from "@azure-rest/core-client";
 import {
   getInitialTransactionBody,
   getTransactionHttpRequestBody,
@@ -36,6 +36,7 @@ import { cosmosPatchPolicy } from "./cosmosPathPolicy.js";
 import { getTransactionHeaders } from "#platform/utils/transactionHeaders";
 import { isCosmosEndpoint } from "./utils/isCosmosEndpoint.js";
 import { tracingClient } from "./utils/tracing.js";
+import { toRestOperationOptions } from "./utils/operationOptionsAdapter.js";
 
 /**
  * Helper to build a list of transaction actions
@@ -159,7 +160,7 @@ export class InternalTableTransaction {
     allowInsecureConnection: boolean = false,
   ) {
     this.client = client;
-    this.url = url;
+    this.url = new URL(url).toString();
     this.interceptClient = interceptClient;
     this.allowInsecureConnection = allowInsecureConnection;
 
@@ -169,7 +170,7 @@ export class InternalTableTransaction {
     // Depending on the auth method used we need to build the url
     if (!credential) {
       // When the SAS token is provided as part of the URL we need to move it after $batch
-      const urlParts = url.split("?");
+      const urlParts = this.url.split("?");
       this.url = urlParts[0];
       const sas = urlParts.length > 1 ? `?${urlParts[1]}` : "";
       this.url = `${this.getUrlWithSlash()}$batch${sas}`;
@@ -267,7 +268,7 @@ export class InternalTableTransaction {
   public upsertEntity<T extends object>(
     entity: TableEntity<T>,
     mode: UpdateMode,
-    options?: OperationOptions,
+    options?: TableOperationOptions,
   ): void {
     this.checkPartitionKey(entity.partitionKey);
     this.state.pendingOperations.push(this.interceptClient.upsertEntity(entity, mode, options));
@@ -278,7 +279,7 @@ export class InternalTableTransaction {
    * @param options - Options for the request.
    */
   public async submitTransaction(
-    options: OperationOptions = {},
+    options: TableOperationOptions = {},
   ): Promise<TableTransactionResponse> {
     await Promise.all(this.state.pendingOperations);
     const body = getTransactionHttpRequestBody(
@@ -293,17 +294,41 @@ export class InternalTableTransaction {
       "TableTransaction.submitTransaction",
       options,
       async (updatedOptions) => {
+        const { onResponse, ...requestOptions } = operationOptionsToRequestParameters(
+          toRestOperationOptions(updatedOptions),
+        );
+        const requestHeaders = createHttpHeaders(requestOptions.headers);
+        for (const [name, value] of Object.entries(headers)) {
+          requestHeaders.set(name, value);
+        }
         const request = createPipelineRequest({
-          ...updatedOptions,
+          ...requestOptions,
           url: this.url,
           method: "POST",
           body,
-          headers: createHttpHeaders(headers),
-          allowInsecureConnection: this.allowInsecureConnection,
+          headers: requestHeaders,
+          allowInsecureConnection:
+            requestOptions.allowInsecureConnection ?? this.allowInsecureConnection,
         });
 
-        const rawTransactionResponse = await this.client.sendRequest(request);
-        return parseTransactionResponse(rawTransactionResponse);
+        let rawTransactionResponse: PipelineResponse | undefined;
+        let transactionResponse: TableTransactionResponse;
+        try {
+          rawTransactionResponse = await this.client.sendRequest(request);
+          transactionResponse = parseTransactionResponse(rawTransactionResponse);
+        } catch (error) {
+          const errorResponse =
+            typeof error === "object" && error !== null && "response" in error
+              ? (error as { response?: PipelineResponse }).response
+              : undefined;
+          const response = errorResponse ?? rawTransactionResponse;
+          if (response) {
+            onResponse?.(response, undefined, error);
+          }
+          throw error;
+        }
+        onResponse?.(rawTransactionResponse, transactionResponse);
+        return transactionResponse;
       },
     );
   }
@@ -426,13 +451,12 @@ export function prepateTransactionPipeline(
   // With the clear state we now initialize the pipelines required for intercepting the requests.
   // Use transaction assemble policy to assemble request and intercept request from going to wire
 
-  pipeline.addPolicy(serializationPolicy(), { phase: "Serialize" });
   pipeline.addPolicy(transactionHeaderFilterPolicy());
   pipeline.addPolicy(transactionRequestAssemblePolicy(bodyParts, changesetId));
   if (isCosmos) {
     pipeline.addPolicy(cosmosPatchPolicy(), {
       afterPolicies: [transactionHeaderFilterPolicyName],
-      beforePolicies: [serializationPolicyName, transactionRequestAssemblePolicyName],
+      beforePolicies: [transactionRequestAssemblePolicyName],
     });
   }
 }

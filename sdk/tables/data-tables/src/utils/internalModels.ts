@@ -23,7 +23,7 @@ import type {
 } from "../index.js";
 import type { Pipeline, PipelineRequest } from "@azure/core-rest-pipeline";
 import type { NamedKeyCredential } from "@azure/core-auth";
-import type { OperationOptions } from "@azure/core-client";
+import type { TableOperationOptions } from "../models.js";
 import type { PagedAsyncIterableIterator } from "@azure/core-paging";
 
 /**
@@ -113,7 +113,7 @@ export interface TableClientLike {
    *  Creates the current table.
    * @param options - The options parameters.
    */
-  createTable(options?: OperationOptions): Promise<void>;
+  createTable(options?: TableOperationOptions): Promise<void>;
   /**
    * Submits a Transaction which is composed of a set of actions.
    * @param actions - tuple that contains the action to perform, and the entity to perform the action with
@@ -126,13 +126,13 @@ export interface TableClientLike {
    */
   createEntity<T extends object>(
     entity: TableEntity<T>,
-    options?: OperationOptions,
+    options?: TableOperationOptions,
   ): Promise<CreateTableEntityResponse>;
   /**
    * Permanently deletes the current table with all of its entities.
    * @param options - The options parameters.
    */
-  deleteTable(options?: OperationOptions): Promise<void>;
+  deleteTable(options?: TableOperationOptions): Promise<void>;
   /**
    * Permanently deletes the current table if it exists in the account.
    * @param options - The options parameters.
@@ -186,6 +186,6 @@ export interface TableClientLike {
   upsertEntity<T extends object>(
     entity: TableEntity<T>,
     mode: UpdateMode,
-    options?: OperationOptions,
+    options?: TableOperationOptions,
   ): Promise<UpsertEntityResponse>;
 }

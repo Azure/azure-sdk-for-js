@@ -24,6 +24,10 @@ import type {
   LongTermRetentionManagedInstanceBackupsDeleteOptionalParams,
   LongTermRetentionManagedInstanceBackupsGetOptionalParams,
   LongTermRetentionManagedInstanceBackupsListByResourceGroupDatabaseOptionalParams,
+  LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams,
   LongTermRetentionManagedInstanceBackupsDeleteByResourceGroupOptionalParams,
   LongTermRetentionManagedInstanceBackupsGetByResourceGroupOptionalParams,
 } from "./options.js";
@@ -47,7 +51,7 @@ export function _listByResourceGroupInstanceSend(
       resourceGroupName: resourceGroupName,
       locationName: locationName,
       managedInstanceName: managedInstanceName,
-      "api%2Dversion": context.apiVersion ?? "2025-01-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
     },
@@ -99,7 +103,11 @@ export function listByResourceGroupInstance(
       ),
     _listByResourceGroupInstanceDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2025-01-01" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
+    },
   );
 }
 
@@ -117,7 +125,7 @@ export function _listByResourceGroupLocationSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       locationName: locationName,
-      "api%2Dversion": context.apiVersion ?? "2025-01-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
       "%24skip": options?.skip,
@@ -164,7 +172,11 @@ export function listByResourceGroupLocation(
     () => _listByResourceGroupLocationSend(context, resourceGroupName, locationName, options),
     _listByResourceGroupLocationDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2025-01-01" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
+    },
   );
 }
 
@@ -182,7 +194,7 @@ export function _listByInstanceSend(
       subscriptionId: context.subscriptionId,
       locationName: locationName,
       managedInstanceName: managedInstanceName,
-      "api%2Dversion": context.apiVersion ?? "2025-01-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
     },
@@ -226,7 +238,11 @@ export function listByInstance(
     () => _listByInstanceSend(context, locationName, managedInstanceName, options),
     _listByInstanceDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2025-01-01" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
+    },
   );
 }
 
@@ -242,7 +258,7 @@ export function _listByLocationSend(
     {
       subscriptionId: context.subscriptionId,
       locationName: locationName,
-      "api%2Dversion": context.apiVersion ?? "2025-01-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
       "%24skip": options?.skip,
@@ -288,7 +304,11 @@ export function listByLocation(
     () => _listByLocationSend(context, locationName, options),
     _listByLocationDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2025-01-01" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
+    },
   );
 }
 
@@ -308,7 +328,7 @@ export function _listByDatabaseSend(
       locationName: locationName,
       managedInstanceName: managedInstanceName,
       databaseName: databaseName,
-      "api%2Dversion": context.apiVersion ?? "2025-01-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
     },
@@ -353,7 +373,11 @@ export function listByDatabase(
     () => _listByDatabaseSend(context, locationName, managedInstanceName, databaseName, options),
     _listByDatabaseDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2025-01-01" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
+    },
   );
 }
 
@@ -373,7 +397,7 @@ export function _$deleteSend(
       managedInstanceName: managedInstanceName,
       databaseName: databaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2025-01-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -411,7 +435,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, locationName, managedInstanceName, databaseName, backupName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2025-01-01",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -431,7 +455,7 @@ export function _getSend(
       managedInstanceName: managedInstanceName,
       databaseName: databaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2025-01-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -497,7 +521,7 @@ export function _listByResourceGroupDatabaseSend(
       locationName: locationName,
       managedInstanceName: managedInstanceName,
       databaseName: databaseName,
-      "api%2Dversion": context.apiVersion ?? "2025-01-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
       onlyLatestPerDatabase: options?.onlyLatestPerDatabase,
       databaseState: options?.databaseState,
     },
@@ -551,8 +575,368 @@ export function listByResourceGroupDatabase(
       ),
     _listByResourceGroupDatabaseDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2025-01-01" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
+    },
   );
+}
+
+export function _setLegalHoldImmutabilityByResourceGroupSend(
+  context: Client,
+  resourceGroupName: string,
+  locationName: string,
+  managedInstanceName: string,
+  databaseName: string,
+  backupName: string,
+  options: LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams = {
+    requestOptions: {},
+  },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/setLegalHoldImmutability{?api%2Dversion}",
+    {
+      subscriptionId: context.subscriptionId,
+      resourceGroupName: resourceGroupName,
+      locationName: locationName,
+      managedInstanceName: managedInstanceName,
+      databaseName: databaseName,
+      backupName: backupName,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _setLegalHoldImmutabilityByResourceGroupDeserialize(
+  result: PathUncheckedResponse,
+): Promise<ManagedInstanceLongTermRetentionBackup> {
+  const expectedStatuses = ["200", "202", "201"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return managedInstanceLongTermRetentionBackupDeserializer(result.body);
+}
+
+/** Set legal hold immutability of an existing managed instance long term retention backup. */
+export function setLegalHoldImmutabilityByResourceGroup(
+  context: Client,
+  resourceGroupName: string,
+  locationName: string,
+  managedInstanceName: string,
+  databaseName: string,
+  backupName: string,
+  options: LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams = {
+    requestOptions: {},
+  },
+): PollerLike<
+  OperationState<ManagedInstanceLongTermRetentionBackup>,
+  ManagedInstanceLongTermRetentionBackup
+> {
+  return getLongRunningPoller(
+    context,
+    _setLegalHoldImmutabilityByResourceGroupDeserialize,
+    ["200", "202", "201"],
+    {
+      updateIntervalInMs: options?.updateIntervalInMs,
+      abortSignal: options?.abortSignal,
+      getInitialResponse: () =>
+        _setLegalHoldImmutabilityByResourceGroupSend(
+          context,
+          resourceGroupName,
+          locationName,
+          managedInstanceName,
+          databaseName,
+          backupName,
+          options,
+        ),
+      resourceLocationConfig: "location",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
+    },
+  ) as PollerLike<
+    OperationState<ManagedInstanceLongTermRetentionBackup>,
+    ManagedInstanceLongTermRetentionBackup
+  >;
+}
+
+export function _removeTimeBasedImmutabilityByResourceGroupSend(
+  context: Client,
+  resourceGroupName: string,
+  locationName: string,
+  managedInstanceName: string,
+  databaseName: string,
+  backupName: string,
+  options: LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams = {
+    requestOptions: {},
+  },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/removeTimeBasedImmutability{?api%2Dversion}",
+    {
+      subscriptionId: context.subscriptionId,
+      resourceGroupName: resourceGroupName,
+      locationName: locationName,
+      managedInstanceName: managedInstanceName,
+      databaseName: databaseName,
+      backupName: backupName,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _removeTimeBasedImmutabilityByResourceGroupDeserialize(
+  result: PathUncheckedResponse,
+): Promise<ManagedInstanceLongTermRetentionBackup> {
+  const expectedStatuses = ["200", "202", "201"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return managedInstanceLongTermRetentionBackupDeserializer(result.body);
+}
+
+/** Remove time based immutability of an existing managed instance long term retention backup. */
+export function removeTimeBasedImmutabilityByResourceGroup(
+  context: Client,
+  resourceGroupName: string,
+  locationName: string,
+  managedInstanceName: string,
+  databaseName: string,
+  backupName: string,
+  options: LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams = {
+    requestOptions: {},
+  },
+): PollerLike<
+  OperationState<ManagedInstanceLongTermRetentionBackup>,
+  ManagedInstanceLongTermRetentionBackup
+> {
+  return getLongRunningPoller(
+    context,
+    _removeTimeBasedImmutabilityByResourceGroupDeserialize,
+    ["200", "202", "201"],
+    {
+      updateIntervalInMs: options?.updateIntervalInMs,
+      abortSignal: options?.abortSignal,
+      getInitialResponse: () =>
+        _removeTimeBasedImmutabilityByResourceGroupSend(
+          context,
+          resourceGroupName,
+          locationName,
+          managedInstanceName,
+          databaseName,
+          backupName,
+          options,
+        ),
+      resourceLocationConfig: "location",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
+    },
+  ) as PollerLike<
+    OperationState<ManagedInstanceLongTermRetentionBackup>,
+    ManagedInstanceLongTermRetentionBackup
+  >;
+}
+
+export function _removeLegalHoldImmutabilityByResourceGroupSend(
+  context: Client,
+  resourceGroupName: string,
+  locationName: string,
+  managedInstanceName: string,
+  databaseName: string,
+  backupName: string,
+  options: LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams = {
+    requestOptions: {},
+  },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/removeLegalHoldImmutability{?api%2Dversion}",
+    {
+      subscriptionId: context.subscriptionId,
+      resourceGroupName: resourceGroupName,
+      locationName: locationName,
+      managedInstanceName: managedInstanceName,
+      databaseName: databaseName,
+      backupName: backupName,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _removeLegalHoldImmutabilityByResourceGroupDeserialize(
+  result: PathUncheckedResponse,
+): Promise<ManagedInstanceLongTermRetentionBackup> {
+  const expectedStatuses = ["200", "202", "201"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return managedInstanceLongTermRetentionBackupDeserializer(result.body);
+}
+
+/** Remove legal hold immutability of an existing managed instance long term retention backup. */
+export function removeLegalHoldImmutabilityByResourceGroup(
+  context: Client,
+  resourceGroupName: string,
+  locationName: string,
+  managedInstanceName: string,
+  databaseName: string,
+  backupName: string,
+  options: LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams = {
+    requestOptions: {},
+  },
+): PollerLike<
+  OperationState<ManagedInstanceLongTermRetentionBackup>,
+  ManagedInstanceLongTermRetentionBackup
+> {
+  return getLongRunningPoller(
+    context,
+    _removeLegalHoldImmutabilityByResourceGroupDeserialize,
+    ["200", "202", "201"],
+    {
+      updateIntervalInMs: options?.updateIntervalInMs,
+      abortSignal: options?.abortSignal,
+      getInitialResponse: () =>
+        _removeLegalHoldImmutabilityByResourceGroupSend(
+          context,
+          resourceGroupName,
+          locationName,
+          managedInstanceName,
+          databaseName,
+          backupName,
+          options,
+        ),
+      resourceLocationConfig: "location",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
+    },
+  ) as PollerLike<
+    OperationState<ManagedInstanceLongTermRetentionBackup>,
+    ManagedInstanceLongTermRetentionBackup
+  >;
+}
+
+export function _lockTimeBasedImmutabilityByResourceGroupSend(
+  context: Client,
+  resourceGroupName: string,
+  locationName: string,
+  managedInstanceName: string,
+  databaseName: string,
+  backupName: string,
+  options: LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams = {
+    requestOptions: {},
+  },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/locations/{locationName}/longTermRetentionManagedInstances/{managedInstanceName}/longTermRetentionDatabases/{databaseName}/longTermRetentionManagedInstanceBackups/{backupName}/lockTimeBasedImmutability{?api%2Dversion}",
+    {
+      subscriptionId: context.subscriptionId,
+      resourceGroupName: resourceGroupName,
+      locationName: locationName,
+      managedInstanceName: managedInstanceName,
+      databaseName: databaseName,
+      backupName: backupName,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _lockTimeBasedImmutabilityByResourceGroupDeserialize(
+  result: PathUncheckedResponse,
+): Promise<ManagedInstanceLongTermRetentionBackup> {
+  const expectedStatuses = ["200", "202", "201"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return managedInstanceLongTermRetentionBackupDeserializer(result.body);
+}
+
+/** Lock time based immutability of an existing managed instance long term retention backup. */
+export function lockTimeBasedImmutabilityByResourceGroup(
+  context: Client,
+  resourceGroupName: string,
+  locationName: string,
+  managedInstanceName: string,
+  databaseName: string,
+  backupName: string,
+  options: LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams = {
+    requestOptions: {},
+  },
+): PollerLike<
+  OperationState<ManagedInstanceLongTermRetentionBackup>,
+  ManagedInstanceLongTermRetentionBackup
+> {
+  return getLongRunningPoller(
+    context,
+    _lockTimeBasedImmutabilityByResourceGroupDeserialize,
+    ["200", "202", "201"],
+    {
+      updateIntervalInMs: options?.updateIntervalInMs,
+      abortSignal: options?.abortSignal,
+      getInitialResponse: () =>
+        _lockTimeBasedImmutabilityByResourceGroupSend(
+          context,
+          resourceGroupName,
+          locationName,
+          managedInstanceName,
+          databaseName,
+          backupName,
+          options,
+        ),
+      resourceLocationConfig: "location",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
+    },
+  ) as PollerLike<
+    OperationState<ManagedInstanceLongTermRetentionBackup>,
+    ManagedInstanceLongTermRetentionBackup
+  >;
 }
 
 export function _deleteByResourceGroupSend(
@@ -575,7 +959,7 @@ export function _deleteByResourceGroupSend(
       managedInstanceName: managedInstanceName,
       databaseName: databaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2025-01-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -626,7 +1010,7 @@ export function deleteByResourceGroup(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2025-01-01",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -650,7 +1034,7 @@ export function _getByResourceGroupSend(
       managedInstanceName: managedInstanceName,
       databaseName: databaseName,
       backupName: backupName,
-      "api%2Dversion": context.apiVersion ?? "2025-01-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

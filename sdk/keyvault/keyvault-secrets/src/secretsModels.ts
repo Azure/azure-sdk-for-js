@@ -8,7 +8,7 @@ import type { ContentType, DeletionRecoveryLevel } from "./models/models.js";
 /**
  * The latest supported KeyVault service API version
  */
-export const LATEST_API_VERSION = "2025-07-01";
+export const LATEST_API_VERSION = "2026-04-01";
 
 /**
  * The optional parameters accepted by the KeyVault's KeyClient
@@ -17,7 +17,8 @@ export interface SecretClientOptions extends ExtendedCommonClientOptions {
   /**
    * The accepted versions of the KeyVault's service API.
    */
-  serviceVersion?: "7.0" | "7.1" | "7.2" | "7.3" | "7.4" | "7.5" | "7.6" | "2025-07-01";
+  serviceVersion?:
+    "7.0" | "7.1" | "7.2" | "7.3" | "7.4" | "7.5" | "7.6" | "2025-07-01" | "2026-04-01";
 
   /**
    * Whether to disable verification that the authentication challenge resource matches the Key Vault domain.
@@ -208,7 +209,7 @@ export interface DeletedSecret {
 
 /**
  * An interface representing the optional parameters that can be
- * passed to {@link beginDeleteSecret} and {@link beginRecoverDeletedKey}.
+ * passed to {@link SecretClient.beginDeleteSecret} and {@link SecretClient.beginRecoverDeletedSecret}.
  */
 export interface SecretPollerOptions extends coreClient.OperationOptions {
   /**
@@ -223,18 +224,18 @@ export interface SecretPollerOptions extends coreClient.OperationOptions {
 
 /**
  * An interface representing the optional parameters that can be
- * passed to {@link beginDeleteSecret}
+ * passed to {@link SecretClient.beginDeleteSecret}
  */
 export interface BeginDeleteSecretOptions extends SecretPollerOptions {}
 
 /**
  * An interface representing the optional parameters that can be
- * passed to {@link beginRecoverDeletedSecret}
+ * passed to {@link SecretClient.beginRecoverDeletedSecret}
  */
 export interface BeginRecoverDeletedSecretOptions extends SecretPollerOptions {}
 
 /**
- * Options for {@link setSecret}.
+ * Options for {@link SecretClient.setSecret}.
  */
 export interface SetSecretOptions extends coreClient.OperationOptions {
   /**
@@ -260,7 +261,7 @@ export interface SetSecretOptions extends coreClient.OperationOptions {
 }
 
 /**
- * Options for {@link updateSecretProperties}.
+ * Options for {@link SecretClient.updateSecretProperties}.
  */
 export interface UpdateSecretPropertiesOptions extends coreClient.OperationOptions {
   /**
@@ -286,7 +287,7 @@ export interface UpdateSecretPropertiesOptions extends coreClient.OperationOptio
 }
 
 /**
- * Options for {@link getSecret}.
+ * Options for {@link SecretClient.getSecret}.
  */
 export interface GetSecretOptions extends coreClient.OperationOptions {
   /**
@@ -303,22 +304,22 @@ export interface GetSecretOptions extends coreClient.OperationOptions {
 }
 
 /**
- * Options for {@link getDeletedSecret}.
+ * Options for {@link SecretClient.getDeletedSecret}.
  */
 export interface GetDeletedSecretOptions extends coreClient.OperationOptions {}
 
 /**
- * Options for {@link purgeDeletedSecret}.
+ * Options for {@link SecretClient.purgeDeletedSecret}.
  */
 export interface PurgeDeletedSecretOptions extends coreClient.OperationOptions {}
 
 /**
- * Options for {@link backupSecretOptions}.
+ * Options for {@link SecretClient.backupSecret}.
  */
 export interface BackupSecretOptions extends coreClient.OperationOptions {}
 
 /**
- * Options for {@link restoreSecretBackup}.
+ * Options for {@link SecretClient.restoreSecretBackup}.
  */
 export interface RestoreSecretBackupOptions extends coreClient.OperationOptions {}
 
@@ -335,16 +336,16 @@ export interface RecoverDeletedSecretOptions extends coreClient.OperationOptions
 export interface DeleteSecretOptions extends coreClient.OperationOptions {}
 
 /**
- * Options for {@link listPropertiesOfSecretVersions}.
+ * Options for {@link SecretClient.listPropertiesOfSecretVersions}.
  */
 export interface ListPropertiesOfSecretVersionsOptions extends coreClient.OperationOptions {}
 
 /**
- * Options for {@link listPropertiesOfSecrets}.
+ * Options for {@link SecretClient.listPropertiesOfSecrets}.
  */
 export interface ListPropertiesOfSecretsOptions extends coreClient.OperationOptions {}
 
 /**
- * Options for {@link listDeletedSecrets}.
+ * Options for {@link SecretClient.listDeletedSecrets}.
  */
 export interface ListDeletedSecretsOptions extends coreClient.OperationOptions {}

@@ -11,43 +11,42 @@
  * 4) Download the package with `download(...)` to a temp folder.
  * 5) Delete the uploaded skill.
  *
- * Skills are a preview feature. In the JS SDK, you access
- * these operations via `project.beta.skills`.
+ * Access Skills operations via `project.skills`.
+ * Set `SKILL_PACKAGE_PATH` to a local ZIP file when running the published sample.
  *
  * @summary Demonstrates uploading and downloading a skill package.
  */
 
-import { AIProjectClient } from "@azure/ai-projects";
+import { AIProjectClient, isRestError } from "@azure/ai-projects";
 import { DefaultAzureCredential } from "@azure/identity";
-import { RestError } from "@azure/core-rest-pipeline";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { buffer } from "node:stream/consumers";
 import "dotenv/config";
 
 const projectEndpoint = process.env["FOUNDRY_PROJECT_ENDPOINT"] || "<project endpoint>";
 const skillName = "canvas-design";
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const skillFilePath = path.resolve(__dirname, "../assets/canvas-design.zip");
+const skillFilePath = path.resolve(
+  process.env["SKILL_PACKAGE_PATH"] || "samples-dev/assets/canvas-design.zip",
+);
 const downloadFolder = path.dirname(skillFilePath);
 
 export async function main(): Promise<void> {
+  const packageBytes = readFileSync(skillFilePath);
   const project = new AIProjectClient(projectEndpoint, new DefaultAzureCredential());
 
   // Clean up any existing skill with this name
   try {
-    await project.beta.skills.delete(skillName);
+    await project.skills.delete(skillName);
     console.log(`Skill \`${skillName}\` deleted`);
   } catch (e) {
-    if (!(e instanceof RestError && e.statusCode === 404)) {
+    if (!(isRestError(e) && e.statusCode === 404)) {
       throw e;
     }
   }
 
   // Upload a skill package
-  const packageBytes = readFileSync(skillFilePath);
-  const imported = await project.beta.skills.createFromFiles(skillName, {
+  const imported = await project.skills.createFromFiles(skillName, {
     files: [
       { contents: packageBytes, contentType: "application/zip", filename: "canvas-design.zip" },
     ],
@@ -55,13 +54,13 @@ export async function main(): Promise<void> {
   console.log(`Imported skill from package: ${imported.name} (${imported.skill_id})`);
 
   // Retrieve the uploaded skill
-  const fetched = await project.beta.skills.get(imported.name);
+  const fetched = await project.skills.get(imported.name);
   console.log(`Fetched imported skill: ${fetched.name} (${fetched.id})`);
 
   // Download the skill package
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
   const downloadPath = path.join(downloadFolder, `${fetched.name}_${timestamp}.zip`);
-  const downloadResult = await project.beta.skills.download(fetched.name);
+  const downloadResult = await project.skills.download(fetched.name);
 
   const content = downloadResult.readableStreamBody
     ? new Uint8Array(await buffer(downloadResult.readableStreamBody))
@@ -77,7 +76,7 @@ export async function main(): Promise<void> {
   }
 
   // Delete the uploaded skill
-  const deleteResult = await project.beta.skills.delete(fetched.name);
+  const deleteResult = await project.skills.delete(fetched.name);
   console.log(`Deleted imported skill: ${deleteResult.name} (deleted: ${deleteResult.deleted})`);
 }
 

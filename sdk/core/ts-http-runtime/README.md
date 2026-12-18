@@ -32,7 +32,7 @@ A `PipelineResponse` describes the HTTP response (body, headers, and status code
 A `SendRequest` method is a method that given a `PipelineRequest` can asynchronously return a `PipelineResponse`.
 
 ```ts snippet:ReadmeSampleSendRequest
-import { PipelineRequest, PipelineResponse } from "@typespec/ts-http-runtime";
+import { type PipelineRequest, type PipelineResponse } from "@typespec/ts-http-runtime";
 
 type SendRequest = (request: PipelineRequest) => Promise<PipelineResponse>;
 ```
@@ -42,7 +42,7 @@ type SendRequest = (request: PipelineRequest) => Promise<PipelineResponse>;
 An `HttpClient` is any object that satisfies the following interface to implement a `SendRequest` method:
 
 ```ts snippet:ReadmeSampleHttpRequest
-import { SendRequest } from "@typespec/ts-http-runtime";
+import { type SendRequest } from "@typespec/ts-http-runtime";
 
 interface HttpClient {
   /**
@@ -54,12 +54,43 @@ interface HttpClient {
 
 `HttpClient`s are expected to actually make the HTTP request to a server endpoint, using some platform-specific mechanism for doing so.
 
+### Expect: 100-continue
+
+The Node HttpClient supports opt-in `Expect: 100-continue`. Set the
+header on the request to delay sending its body until the server sends a 100 Continue response
+or the 1-second fallback expires.
+
+```ts snippet:ReadmeSampleExpectContinue
+import {
+  type HttpClient,
+  createDefaultHttpClient,
+  type PipelineRequest,
+  createPipelineRequest,
+  createHttpHeaders,
+} from "@typespec/ts-http-runtime";
+
+const httpClient: HttpClient = createDefaultHttpClient();
+const request: PipelineRequest = createPipelineRequest({
+  url: "https://example.com",
+  method: "PUT",
+  headers: createHttpHeaders({ Expect: "100-continue" }),
+  body: "Request body content",
+});
+await httpClient.sendRequest(request);
+```
+
+This header is not supported by the browser or React Native transports.
+
 ### Pipeline Policies
 
 A `PipelinePolicy` is a simple object that implements the following interface:
 
 ```ts snippet:ReadmeSamplePipelinePolicy
-import { PipelineRequest, SendRequest, PipelineResponse } from "@typespec/ts-http-runtime";
+import {
+  type PipelineRequest,
+  type SendRequest,
+  type PipelineResponse,
+} from "@typespec/ts-http-runtime";
 
 interface PipelinePolicy {
   /**
@@ -82,7 +113,11 @@ One can view the role of policies as that of `middleware`, a concept that is fam
 The `sendRequest` implementation can both transform the outgoing request as well as the incoming response:
 
 ```ts snippet:ReadmeSampleCustomPolicy
-import { PipelineRequest, SendRequest, PipelineResponse } from "@typespec/ts-http-runtime";
+import {
+  type PipelineRequest,
+  type SendRequest,
+  type PipelineResponse,
+} from "@typespec/ts-http-runtime";
 
 const customPolicy = {
   name: "My wonderful policy",
@@ -111,12 +146,12 @@ A `Pipeline` satisfies the following interface:
 
 ```ts snippet:ReadmeSamplePipeline
 import {
-  PipelinePolicy,
-  AddPolicyOptions,
-  PipelinePhase,
-  HttpClient,
-  PipelineRequest,
-  PipelineResponse,
+  type PipelinePolicy,
+  type AddPolicyOptions,
+  type PipelinePhase,
+  type HttpClient,
+  type PipelineRequest,
+  type PipelineResponse,
 } from "@typespec/ts-http-runtime";
 
 interface Pipeline {
@@ -142,7 +177,7 @@ Phases occur in the above order, with serialization policies being applied first
 When adding a policy to the pipeline you can specify not only what phase a policy is in, but also if it has any dependencies:
 
 ```ts snippet:ReadmeSampleAddPipelineOptions
-import { PipelinePhase } from "@typespec/ts-http-runtime";
+import { type PipelinePhase } from "@typespec/ts-http-runtime";
 
 interface AddPipelineOptions {
   beforePolicies?: string[];

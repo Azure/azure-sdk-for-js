@@ -17,7 +17,7 @@ import {
   RetryCode,
 } from "../../src/export/statsbeat/types.js";
 import type { SenderResult } from "../../src/types.js";
-import { CustomerSDKStatsMetrics } from "../../src/export/statsbeat/customerSDKStats.js";
+import { CustomerSDKStatsManager } from "../../src/export/statsbeat/customerSDKStatsManager.js";
 import { RestError, createHttpHeaders } from "@azure/core-rest-pipeline";
 
 // Mock dependencies
@@ -87,6 +87,9 @@ const mockStatsbeatManager = {
 // Helper type for our mock
 interface MockFilePersist {
   push: Mock<(envelopes: unknown[]) => Promise<boolean>>;
+  restore: Mock<(envelopes: unknown[]) => Promise<boolean>>;
+  release: Mock<(envelopes: unknown[]) => void>;
+  shutdown: Mock<() => void>;
   shift: Mock<() => Promise<unknown[] | null>>;
   cleanExpiredFiles: Mock<() => Promise<void>>;
   _getFirstFileOnDisk?: Mock<() => Promise<string | null>>;
@@ -97,6 +100,9 @@ interface MockFilePersist {
 // Global mock instance that we can modify in tests
 export const mockPersist: MockFilePersist = {
   push: vi.fn().mockResolvedValue(true),
+  restore: vi.fn((envelopes: unknown[]) => mockPersist.push(envelopes)),
+  release: vi.fn(),
+  shutdown: vi.fn(),
   shift: vi.fn().mockResolvedValue(null),
   cleanExpiredFiles: vi.fn().mockResolvedValue(undefined),
   _getFirstFileOnDisk: vi.fn(),
@@ -163,13 +169,17 @@ export const mockCustomerSDKStatsMetrics: {
   shutdown: vi.fn(),
 };
 
-vi.mock("../../src/export/statsbeat/customerSDKStats.js", () => {
+vi.mock("../../src/export/statsbeat/customerSDKStatsManager.js", () => {
+  const manager = {
+    initialize: vi.fn().mockResolvedValue(undefined),
+    shutdown: vi.fn().mockResolvedValue(undefined),
+    get customerSDKStatsMetrics() {
+      return mockCustomerSDKStatsMetrics;
+    },
+  };
   return {
-    CustomerSDKStatsMetrics: {
-      getInstance: vi.fn().mockImplementation(() => {
-        return Promise.resolve(mockCustomerSDKStatsMetrics);
-      }),
-      shutdown: vi.fn(),
+    CustomerSDKStatsManager: {
+      getInstance: vi.fn(() => manager),
     },
   };
 });
@@ -293,6 +303,9 @@ describe("BaseSender", () => {
   beforeEach(async () => {
     // Reset all mocks
     vi.clearAllMocks();
+    mockPersist.restore.mockImplementation((envelopes) => mockPersist.push(envelopes));
+    vi.mocked(CustomerSDKStatsManager.getInstance().initialize).mockResolvedValue(undefined);
+    vi.mocked(CustomerSDKStatsManager.getInstance().shutdown).mockResolvedValue(undefined);
     mockStatsbeatManager.shutdown.mockResolvedValue(undefined);
     mockStatsbeatManager.networkStatsbeatMetrics = mockNetworkStats;
     mockStatsbeatManager.updateEndpoint.mockClear();
@@ -328,6 +341,7 @@ describe("BaseSender", () => {
   });
 
   afterEach(() => {
+    void sender.shutdown();
     const retryTimer = (sender as any).retryTimer as NodeJS.Timeout | null;
     if (retryTimer) {
       clearTimeout(retryTimer);
@@ -369,6 +383,8 @@ describe("BaseSender", () => {
       await sender.exportEnvelopes(envelopes);
 
       expect(sender.getNetworkStats().countSuccess).toHaveBeenCalled();
+      expect(diag.info).toHaveBeenCalledWith("Ingestion returned HTTP 206 for 2 envelope(s).");
+      expect(JSON.stringify(vi.mocked(diag.info).mock.calls)).not.toContain("Bad request");
     });
 
     it("should count retry and persist filtered envelopes for retriable errors", async () => {
@@ -709,6 +725,15 @@ describe("BaseSender", () => {
       ).toEqual([firstLocation, secondLocation]);
     });
 
+    it("reports a redirect setup failure without forwarding the endpoint error", async () => {
+      sender.sendMock.mockRejectedValueOnce(createRedirectError(307, "https://newlocation.com"));
+      mockStatsbeatManager.updateEndpoint.mockRejectedValueOnce(new Error("private endpoint"));
+      const result = await sender.exportEnvelopes([{ name: "test", time: new Date() }]);
+      expect(result.code).toBe(ExportResultCode.FAILED);
+      expect(result.error?.message).toBe("Failed to follow the ingestion redirect.");
+      expect(result.error?.stack).toBeUndefined();
+    });
+
     it("should handle invalid instrumentation key error", async () => {
       const invalidKeyError: any = new Error("Invalid instrumentation key");
       invalidKeyError.statusCode = 400;
@@ -732,10 +757,7 @@ describe("BaseSender", () => {
       await Promise.resolve();
 
       expect(result.code).toBe(ExportResultCode.SUCCESS);
-      expect(diag.warn).toHaveBeenCalledWith(
-        "Failed to shut down internal Statsbeat metrics:",
-        shutdownError,
-      );
+      expect(diag.warn).toHaveBeenCalledWith("Failed to shut down internal Statsbeat metrics.");
     });
 
     it("should globally shut down Statsbeat after repeated internal failures", async () => {
@@ -758,9 +780,9 @@ describe("BaseSender", () => {
       expect(mockCustomerSDKStatsMetrics.shutdown).not.toHaveBeenCalled();
     });
 
-    it("should count exception for non-retriable errors", async () => {
-      const nonRetriableError: any = new Error("Bad request");
-      nonRetriableError.statusCode = 400;
+    it("reports a non-retriable status without disclosing the transport error", async () => {
+      const nonRetriableError = new RestError("private response text", { statusCode: 400 });
+      nonRetriableError.details = { privateResponse: "private diagnostic details" };
 
       // Mock isTimeoutError to return false so timeout logic isn't triggered
       mockCustomerSDKStatsMetrics.isTimeoutError.mockReturnValue(false);
@@ -771,7 +793,11 @@ describe("BaseSender", () => {
 
       expect(sender.getNetworkStats().countException).toHaveBeenCalled();
       expect(result.code).toBe(ExportResultCode.FAILED);
-      expect(diag.error).toHaveBeenCalled();
+      expect(diag.error).toHaveBeenCalledExactlyOnceWith("Telemetry export failed with HTTP 400.");
+      expect(result.error?.message).toBe("Telemetry export failed with HTTP 400.");
+      expect(result.error).not.toHaveProperty("details");
+      expect(result.error).not.toHaveProperty("cause");
+      expect(result.error?.stack).toBeUndefined();
     });
 
     it.each(Object.values(RetriableRestErrorTypes))(
@@ -789,8 +815,11 @@ describe("BaseSender", () => {
         expect(mockCustomerSDKStatsMetrics.countRetryItems).toHaveBeenCalledWith(
           testEnvelopes,
           RetryCode.CLIENT_EXCEPTION,
-          retriableError.message,
+          undefined,
           ExceptionType.NETWORK_EXCEPTION,
+        );
+        expect(diag.error).toHaveBeenCalledExactlyOnceWith(
+          "Telemetry transport failed. Queuing envelopes for retry.",
         );
         expect(mockCustomerSDKStatsMetrics.countDroppedItems).not.toHaveBeenCalled();
         expect((sender as any).retryTimer).not.toBeNull();
@@ -1016,44 +1045,61 @@ describe("BaseSender", () => {
       expect(mockPersist.push).toHaveBeenCalled();
     });
 
-    it("should schedule retry timer with retryAfterMs on 429", async () => {
-      const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
-
-      vi.mocked(isRetriable).mockImplementation((statusCode) => statusCode === 429);
-
-      sender.sendMock.mockResolvedValue({
-        statusCode: 429,
-        result: "",
-        retryAfterMs: 30_000,
-      });
-      mockPersist.push.mockResolvedValue(true);
+    it("does not return filesystem error details when queuing a retry fails", async () => {
+      sender.sendMock.mockRejectedValueOnce({ statusCode: 503 });
+      mockPersist.push.mockRejectedValueOnce(new Error("private retry directory"));
 
       const result = await sender.exportEnvelopes([{ name: "test", time: new Date() }]);
+      expect(mockPersist.push).toHaveBeenCalledOnce();
+      expect(result.code).toBe(ExportResultCode.FAILED);
+      expect(result.error?.message).toBe("Failed to persist telemetry to disk.");
+      expect(result.error?.stack).toBeUndefined();
+    });
 
-      expect(result.code).toBe(ExportResultCode.SUCCESS);
-      expect(mockPersist.push).toHaveBeenCalled();
-      // Verify setTimeout was called with the retryAfterMs delay
-      expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 30_000);
+    it("should schedule retry timer with retryAfterMs on 429", async () => {
+      const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now());
+      const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+      try {
+        vi.mocked(isRetriable).mockImplementation((statusCode) => statusCode === 429);
 
-      setTimeoutSpy.mockRestore();
+        sender.sendMock.mockResolvedValue({
+          statusCode: 429,
+          result: "",
+          retryAfterMs: 30_000,
+        });
+        mockPersist.push.mockResolvedValue(true);
+
+        const result = await sender.exportEnvelopes([{ name: "test", time: new Date() }]);
+
+        expect(result.code).toBe(ExportResultCode.SUCCESS);
+        expect(mockPersist.push).toHaveBeenCalled();
+        // Verify setTimeout was called with the retryAfterMs delay
+        expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 30_000);
+      } finally {
+        clock.mockRestore();
+        setTimeoutSpy.mockRestore();
+      }
     });
 
     it("should schedule retry timer with retryAfterMs on 200 success", async () => {
+      const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now());
       const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+      try {
+        sender.sendMock.mockResolvedValue({
+          statusCode: 200,
+          result: "success",
+          retryAfterMs: 15_000,
+        });
 
-      sender.sendMock.mockResolvedValue({
-        statusCode: 200,
-        result: "success",
-        retryAfterMs: 15_000,
-      });
+        await sender.exportEnvelopes([{ name: "test", time: new Date() }]);
 
-      await sender.exportEnvelopes([{ name: "test", time: new Date() }]);
-
-      expect(mockNetworkStats.countSuccess).toHaveBeenCalled();
-      // Verify setTimeout was called with the retryAfterMs delay
-      expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 15_000);
-
-      setTimeoutSpy.mockRestore();
+        expect(mockNetworkStats.countSuccess).toHaveBeenCalled();
+        // Verify setTimeout was called with the retryAfterMs delay
+        expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 15_000);
+      } finally {
+        clock.mockRestore();
+        setTimeoutSpy.mockRestore();
+      }
     });
 
     it("should reschedule retry timer when new retryAfterMs results in a later absolute deadline", async () => {
@@ -1420,8 +1466,8 @@ describe("BaseSender", () => {
       // Wait for async initialization to complete
       await new Promise((resolve) => setTimeout(resolve, 100));
 
-      // Verify that CustomerSDKStatsMetrics.getInstance was called with the converted interval
-      expect(CustomerSDKStatsMetrics.getInstance).toHaveBeenCalledWith({
+      // Verify that the manager receives the converted interval.
+      expect(CustomerSDKStatsManager.getInstance().initialize).toHaveBeenCalledWith({
         instrumentationKey: "test-key",
         endpointUrl: "https://example.com",
         disableOfflineStorage: false,
@@ -1447,8 +1493,7 @@ describe("BaseSender", () => {
       // Wait for async initialization to complete
       await new Promise((resolve) => setTimeout(resolve, 100));
 
-      // Verify that CustomerSDKStatsMetrics.getInstance was called without networkCollectionInterval
-      expect(CustomerSDKStatsMetrics.getInstance).toHaveBeenCalledWith({
+      expect(CustomerSDKStatsManager.getInstance().initialize).toHaveBeenCalledWith({
         instrumentationKey: "test-key",
         endpointUrl: "https://example.com",
         disableOfflineStorage: false,
@@ -1473,14 +1518,13 @@ describe("BaseSender", () => {
 
       // Verify warning was logged
       expect(diag.warn).toHaveBeenCalledWith(
-        "Invalid value for APPLICATIONINSIGHTS_SDKSTATS_EXPORT_INTERVAL environment variable: 'invalid'. Expected a positive number (seconds). Using default export interval.",
+        "APPLICATIONINSIGHTS_SDKSTATS_EXPORT_INTERVAL must be a positive number of seconds. Using the default export interval.",
       );
 
       // Wait for async initialization to complete
       await new Promise((resolve) => setTimeout(resolve, 100));
 
-      // Verify that CustomerSDKStatsMetrics.getInstance was called without networkCollectionInterval
-      expect(CustomerSDKStatsMetrics.getInstance).toHaveBeenCalledWith({
+      expect(CustomerSDKStatsManager.getInstance().initialize).toHaveBeenCalledWith({
         instrumentationKey: "test-key",
         endpointUrl: "https://example.com",
         disableOfflineStorage: false,
@@ -1908,7 +1952,7 @@ describe("BaseSender", () => {
         endpointUrl: "https://westus-0.in.applicationinsights.azure.com",
         instrumentationKey: "statsbeat-key",
         trackStatsbeat: false,
-        exporterOptions: { disableOfflineStorage: true },
+        exporterOptions: {},
         isStatsbeatSender: true,
       });
       Object.defineProperty(statsbeatSender, "networkStatsbeatMetrics", { value: undefined });

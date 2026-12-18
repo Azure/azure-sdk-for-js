@@ -98,9 +98,23 @@ export type SenderResult = {
  * @internal
  */
 export interface PersistentStorage {
+  readonly isEnabled: boolean;
   shift(): Promise<unknown>;
   push(value: unknown[]): Promise<boolean>;
+  /** Restore a dequeued batch or its retryable subset using the original batch's capacity. */
+  restore(value: unknown[], originalValue?: unknown[]): Promise<boolean>;
+  /** Release the capacity reserved by a completed replay. */
+  release(value: unknown[]): void;
   cleanExpiredFiles(): Promise<void>;
+  shutdown(): void;
+}
+
+/** @internal */
+export interface StoragePartition {
+  /** Outermost exporter-owned directory, above the shared routing root. */
+  exporterRoot: string;
+  root: string;
+  name: string;
 }
 
 /**
@@ -144,6 +158,7 @@ export enum MaxPropertyLengths {
   FIFTEEN_BIT = 32768,
   SIXTEEN_BIT = 65536,
   EIGHTEEN_BIT = 262144,
+  TWENTY_TWO_BIT = 4194304,
 }
 
 /**
@@ -190,6 +205,7 @@ export enum experimentalOpenTelemetryValues {
   SYNTHETIC_TYPE = "user_agent.synthetic.type",
   ATTR_ENDUSER_PSEUDO_ID = "enduser.pseudo.id",
   ATTR_ENDUSER_ID = "enduser.id",
+  ATTR_SESSION_ID = "session.id",
 }
 
 /**
@@ -221,6 +237,7 @@ export const httpSemanticValues = [
   ATTR_EXCEPTION_STACKTRACE,
   experimentalOpenTelemetryValues.ATTR_ENDUSER_ID,
   experimentalOpenTelemetryValues.ATTR_ENDUSER_PSEUDO_ID,
+  experimentalOpenTelemetryValues.ATTR_SESSION_ID,
   experimentalOpenTelemetryValues.SYNTHETIC_TYPE,
 ];
 

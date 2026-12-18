@@ -103,7 +103,7 @@ function Get-javascript-PackageInfoFromRepo ($pkgPath, $serviceDirectory) {
       else {
         $pkgProp.SdkType = "unknown"
       }
-      $pkgProp.IsNewSdk = ($pkgProp.SdkType -eq "client") -or ($pkgProp.SdkType -eq "mgmt")
+      $pkgProp.IsNewSdk = ($pkgProp.SdkType -eq "client") -or ($pkgProp.SdkType -eq "mgmt") -or ($pkgProp.SdkType -eq "provisioning")
       $pkgProp.ArtifactName = $jsStylePkgName
 
 
@@ -255,6 +255,10 @@ function Get-javascript-PackageInfoFromPackageFile ($pkg, $workingDirectory) {
   $pkgVersion = $packageJSON.version
 
   $changeLogPath = Join-Path $packageJson.PackageDirectory "CHANGELOG.md"
+  if (!(Test-Path $changeLogPath) -and $packageJSON.repository.directory) {
+    # The release job checks out the same commit used to build the package.
+    $changeLogPath = Join-Path $RepoRoot $packageJSON.repository.directory "CHANGELOG.md"
+  }
   if (Test-Path $changeLogPath) {
     $releaseNotes = Get-ChangeLogEntryAsString -ChangeLogLocation $changeLogPath -VersionString $pkgVersion
   }
@@ -410,20 +414,28 @@ function SetPackageVersion ($PackageName, $Version, $ReleaseDate, $ReplaceLatest
   if ($null -eq $ReleaseDate) {
     $ReleaseDate = Get-Date -Format "yyyy-MM-dd"
   }
-  Push-Location "$EngDir/tools/eng-package-utils"
+
+  Push-Location $RepoRoot
   try {
-    Confirm-NodeInstallation
-    npm install
-    Push-Location "$EngDir/tools/versioning"
-    try {
-      npm install
-      $artifactName = $PackageName.Replace("@", "").Replace("/", "-")
-      node ./set-version.js --artifact-name $artifactName --new-version $Version --release-date $ReleaseDate `
-        --replace-latest-entry-title $ReplaceLatestEntryTitle --repo-root $RepoRoot
+    $toolsInitialized = Get-Variable -Name PackageVersionToolsInitialized -Scope Script -ValueOnly -ErrorAction SilentlyContinue
+    if ($toolsInitialized -ne $true) {
+      Confirm-NodeInstallation
+      $packageManager = (Get-Content -Raw (Join-Path $RepoRoot "package.json") | ConvertFrom-Json).packageManager
+      npm install -g --allow-scripts=pnpm $packageManager
+      if ($LASTEXITCODE -ne 0) {
+        throw "Failed to install $packageManager"
+      }
+
+      pnpm install
+      if ($LASTEXITCODE -ne 0) {
+        throw "pnpm install failed with exit code $LASTEXITCODE"
+      }
+      $script:PackageVersionToolsInitialized = $true
     }
-    finally {
-      Pop-Location
-    }
+
+    $artifactName = $PackageName.Replace("@", "").Replace("/", "-")
+    node ./eng/tools/versioning/set-version.js --artifact-name $artifactName --new-version $Version --release-date $ReleaseDate `
+      --replace-latest-entry-title $ReplaceLatestEntryTitle --repo-root $RepoRoot
   }
   finally {
     Pop-Location

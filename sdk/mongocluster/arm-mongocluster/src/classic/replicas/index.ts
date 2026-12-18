@@ -9,7 +9,7 @@ import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelp
 
 /** Interface representing a Replicas operations. */
 export interface ReplicasOperations {
-  /** List all the replicas for the mongo cluster. */
+  /** List all the replicas for the DocumentDB cluster. */
   listByParent: (
     resourceGroupName: string,
     mongoClusterName: string,

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to creates or updates a BackupVault resource belonging to a resource group.
  *
  * @summary creates or updates a BackupVault resource belonging to a resource group.
- * x-ms-original-file: 2026-06-01/PutBackupVaultWithUndelete.json
+ * x-ms-original-file: 2026-08-31-preview/PutBackupVaultWithUndelete.json
  */
 async function restoreASoftDeletedBackupVault(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -45,7 +45,7 @@ async function restoreASoftDeletedBackupVault(): Promise<void> {
  * This sample demonstrates how to creates or updates a BackupVault resource belonging to a resource group.
  *
  * @summary creates or updates a BackupVault resource belonging to a resource group.
- * x-ms-original-file: 2026-06-01/VaultCRUD/PutBackupVault.json
+ * x-ms-original-file: 2026-08-31-preview/VaultCRUD/PutBackupVault.json
  */
 async function createBackupVault(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -68,7 +68,7 @@ async function createBackupVault(): Promise<void> {
  * This sample demonstrates how to creates or updates a BackupVault resource belonging to a resource group.
  *
  * @summary creates or updates a BackupVault resource belonging to a resource group.
- * x-ms-original-file: 2026-06-01/VaultCRUD/PutBackupVaultCMKSettings_ResourceGuardEnabled.json
+ * x-ms-original-file: 2026-08-31-preview/VaultCRUD/PutBackupVaultCMKSettings_ResourceGuardEnabled.json
  */
 async function createOrUpdateBackupVaultWithCMKAndResourceGuardEnabled(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -106,7 +106,7 @@ async function createOrUpdateBackupVaultWithCMKAndResourceGuardEnabled(): Promis
  * This sample demonstrates how to creates or updates a BackupVault resource belonging to a resource group.
  *
  * @summary creates or updates a BackupVault resource belonging to a resource group.
- * x-ms-original-file: 2026-06-01/VaultCRUD/PutBackupVaultWithCMK.json
+ * x-ms-original-file: 2026-08-31-preview/VaultCRUD/PutBackupVaultWithCMK.json
  */
 async function createBackupVaultWithCMK(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -143,7 +143,7 @@ async function createBackupVaultWithCMK(): Promise<void> {
  * This sample demonstrates how to creates or updates a BackupVault resource belonging to a resource group.
  *
  * @summary creates or updates a BackupVault resource belonging to a resource group.
- * x-ms-original-file: 2026-06-01/VaultCRUD/PutBackupVaultWithCostManagementSettings.json
+ * x-ms-original-file: 2026-08-31-preview/VaultCRUD/PutBackupVaultWithCostManagementSettings.json
  */
 async function createBackupVaultWithCostManagementSettings(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -167,7 +167,7 @@ async function createBackupVaultWithCostManagementSettings(): Promise<void> {
  * This sample demonstrates how to creates or updates a BackupVault resource belonging to a resource group.
  *
  * @summary creates or updates a BackupVault resource belonging to a resource group.
- * x-ms-original-file: 2026-06-01/VaultCRUD/PutBackupVaultWithMSI.json
+ * x-ms-original-file: 2026-08-31-preview/VaultCRUD/PutBackupVaultWithMSI.json
  */
 async function createBackupVaultWithMSI(): Promise<void> {
   const credential = new DefaultAzureCredential();

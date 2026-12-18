@@ -1,5 +1,24 @@
 # Release History
 
+## 1.6.2 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+- Decode decimal and hexadecimal XML character references in text and attributes in Node.js and React Native without enabling HTML named entities. [#40799](https://github.com/Azure/azure-sdk-for-js/issues/40799)
+- Preserve repeated empty and CDATA child elements when parsing XML in browsers, matching Node.js behavior. [#40917](https://github.com/Azure/azure-sdk-for-js/issues/40917)
+
+### Other Changes
+
+## 1.6.1 (2026-11-06)
+
+### Bugs Fixed
+
+- Strip leading byte order marks before parsing XML in browsers. [PR #40032](https://github.com/Azure/azure-sdk-for-js/pull/40032)
+
 ## 1.6.0 (2026-07-13)
 
 ### Other Changes

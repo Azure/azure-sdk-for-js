@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to this returns eligible resource to be faulted or failed over.
  *
  * @summary this returns eligible resource to be faulted or failed over.
- * x-ms-original-file: 2026-04-01-preview/Drills_ValidateForExecution_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-11-30-preview/Drills_ValidateForExecution_MaximumSet_Gen.json
  */
 async function drillsValidateForExecutionMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -7,7 +7,7 @@ For the complete API surface, see the corresponding -node.api.md file.
 ===================================================================
 --- NodeJS
 +++ browser
-@@ -1056,9 +1056,9 @@
+@@ -1576,9 +1576,9 @@
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
      keyVaultKeyUri?: string;
@@ -17,8 +17,8 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
-     publicNetworkAccess?: PublicNetworkAccess;
-@@ -1096,9 +1096,9 @@
+     perPartitionAutomaticFailoverEnabled?: boolean;
+@@ -1623,9 +1623,9 @@
      ipRules?: IpAddressOrRange[];
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
@@ -28,8 +28,8 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
-     publicNetworkAccess?: PublicNetworkAccess;
-@@ -1140,19 +1140,19 @@
+     perPartitionAutomaticFailoverEnabled?: boolean;
+@@ -1675,23 +1675,23 @@
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
      keyVaultKeyUri?: string;
@@ -39,12 +39,16 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
+     perPartitionAutomaticFailoverEnabled?: boolean;
      readonly privateEndpointConnections?: PrivateEndpointConnection[];
      readonly provisioningState?: string;
      publicNetworkAccess?: PublicNetworkAccess;
 -    readonly readLocations?: Location[];
 +    readonly readLocations?: Location_2[];
      restoreParameters?: RestoreParameters;
+     softDeleteConfiguration?: SoftDeleteConfiguration;
+     throughputPoolDedicatedRUs?: number;
+     throughputPoolMaxConsumableRUs?: number;
      virtualNetworkRules?: VirtualNetworkRule[];
 -    readonly writeLocations?: Location[];
 +    readonly writeLocations?: Location_2[];
@@ -52,7 +56,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  // @public
  export interface DatabaseAccountGetResults extends ProxyResource {
-@@ -1191,20 +1191,20 @@
+@@ -1736,24 +1736,24 @@
      keyVaultKeyUri?: string;
      readonly keyVaultKeyUriVersion?: string;
      kind?: DatabaseAccountKind;
@@ -62,13 +66,17 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
+     perPartitionAutomaticFailoverEnabled?: boolean;
      readonly privateEndpointConnections?: PrivateEndpointConnection[];
      readonly provisioningState?: string;
      publicNetworkAccess?: PublicNetworkAccess;
 -    readonly readLocations?: Location[];
 +    readonly readLocations?: Location_2[];
      restoreParameters?: RestoreParameters;
+     softDeleteConfiguration?: SoftDeleteConfiguration;
      tags?: Record<string, string>;
+     throughputPoolDedicatedRUs?: number;
+     throughputPoolMaxConsumableRUs?: number;
      virtualNetworkRules?: VirtualNetworkRule[];
 -    readonly writeLocations?: Location[];
 +    readonly writeLocations?: Location_2[];
@@ -76,7 +84,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  // @public
  export interface DatabaseAccountKeysMetadata {
-@@ -1413,9 +1413,9 @@
+@@ -1968,9 +1968,9 @@
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
      keyVaultKeyUri?: string;
@@ -86,8 +94,8 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
-     publicNetworkAccess?: PublicNetworkAccess;
-@@ -1451,9 +1451,9 @@
+     perPartitionAutomaticFailoverEnabled?: boolean;
+@@ -2013,9 +2013,9 @@
      ipRules?: IpAddressOrRange[];
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
@@ -97,9 +105,9 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
-     publicNetworkAccess?: PublicNetworkAccess;
-@@ -2585,16 +2585,17 @@
-     V20260315 = "2026-03-15"
+     perPartitionAutomaticFailoverEnabled?: boolean;
+@@ -3719,16 +3719,17 @@
+     V20260901Preview = "2026-09-01-preview"
  }
  
  // @public
@@ -117,5 +125,20 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export interface LocationGetResult extends ProxyResource {
      properties?: LocationProperties;
+@@ -5554,11 +5555,11 @@
+ }
+ 
+ // @public
+ export interface SoftDeletedDatabaseAccountResource {
+-    locations?: Location[];
+-    readLocations?: Location[];
+-    writeLocations?: Location[];
++    locations?: Location_2[];
++    readLocations?: Location_2[];
++    writeLocations?: Location_2[];
+ }
+ 
+ // @public
+ export interface SoftDeletedDatabaseAccountsGetOptionalParams extends OperationOptions {
 
 ```

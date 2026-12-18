@@ -52,24 +52,36 @@ export interface AttentionReason {
     chaosResource?: ExtensionObjectState;
     chaosResourceCreationFailureReasons?: string[];
     chaosResourceUserMsi?: ExtensionObjectState;
+    discoveryRuleExists?: ExtensionObjectState;
     drillMonitoringErrors?: ErrorDetails[];
     readonly drillMonitoringResources?: ExtensionObjectState;
     drillRbacOnChaosResource?: RbacState;
+    drillRbacOnGoalAssignment?: RbacState;
+    drillRbacOnHealthModel?: RbacState;
     drillRbacOnMonitoringResources?: RbacState;
     drillRbacOnRecoveryPlan?: RbacState;
+    drillRbacOnSli?: RbacState;
     drillUserMsi?: ExtensionObjectState;
+    goalAssignment?: ExtensionObjectState;
+    readonly healthModelAssociatedWithServiceGroup?: ExtensionObjectState;
+    healthModelExists?: ExtensionObjectState;
     includedResourceInDrill?: ExtensionObjectState;
     missingRequiredResourceProviders?: string[];
     monitoringRbacOnDrillResources?: RbacState;
+    monitoringSourceNotConfigured?: boolean;
     rbacNeededForDrillOnChaosResource?: string[];
     rbacNeededForDrillOnDrillMonitoringResources?: string[];
     rbacNeededForDrillOnDrillResources?: string[];
+    rbacNeededForDrillOnGoalAssignment?: string[];
+    rbacNeededForDrillOnHealthModel?: string[];
     rbacNeededForDrillOnRecoveryPlan?: string[];
     rbacOnTargetResources?: RbacState;
+    recoveryPlan?: ExtensionObjectState;
     recoveryPlanAndDrillResourcesState?: RelativeResourceCompositionState;
     roReadiness?: RecoveryPlanState;
     runbookFaultRbacOnTargets?: RbacState;
     serviceGroupAndDrillResourcesState?: RelativeResourceCompositionState;
+    sliAttentionStatuses?: SliAttentionStatus[];
 }
 
 // @public
@@ -96,10 +108,10 @@ export class AzureResilienceManagementClient {
     readonly enrollments: EnrollmentsOperations;
     readonly goalAssignments: GoalAssignmentsOperations;
     readonly goalResources: GoalResourcesOperations;
-    readonly goalTemplates: GoalTemplatesOperations;
     readonly operations: OperationsOperations;
     readonly operationStatus: OperationStatusOperations;
     readonly pipeline: Pipeline;
+    readonly recoveryConfigProfiles: RecoveryConfigProfilesOperations;
     readonly recoveryJobResources: RecoveryJobResourcesOperations;
     readonly recoveryJobs: RecoveryJobsOperations;
     readonly recoveryPlanActions: RecoveryPlanActionsOperations;
@@ -117,6 +129,9 @@ export interface AzureResilienceManagementClientOptionalParams extends ClientOpt
 
 // @public
 export type AzureSupportedClouds = `${AzureClouds}`;
+
+// @public
+export type BackupType = string;
 
 // @public
 export interface ChaosResourcePropertiesOfDrill {
@@ -138,12 +153,37 @@ export type ContinuablePage<TElement, TPage = TElement[]> = TPage & {
 };
 
 // @public
+export type CopyOptions = string;
+
+// @public
 export type CreatedByType = string;
 
 // @public
 export interface CustomFaultDetails {
     faultName: string;
     scriptResourceId: string;
+}
+
+// @public
+export interface CyberResiliencyGroupProperties extends RecoveryGroupResiliencyProperties {
+    recoveryConfigProfileAssociations?: RecoveryConfigProfileAssociation[];
+    resiliencyType: "CyberResiliency";
+}
+
+// @public
+export interface CyberResiliencyPlanProperties extends RecoveryPlanResiliencyProperties {
+    resiliencyType: "CyberResiliency";
+    targetEnvironment: TargetEnvironment;
+}
+
+// @public
+export interface CyberResiliencyResourceProperties extends RecoveryResourceResiliencyProperties {
+    readonly inclusionEligibility?: RecoveryResourceInclusionEligibility;
+    readonly membershipThroughServiceGroupMembers?: string[];
+    readonly protectedItemDetails?: ProtectedItemDetails[];
+    recoveryConfigProfileId?: string;
+    resiliencyType: "CyberResiliency";
+    readonly workloadType?: WorkloadType;
 }
 
 // @public
@@ -179,15 +219,17 @@ export interface DrillProperties {
     readonly errorDetails?: ErrorDetail;
     readonly executionReadinessState?: ExecutionReadinessState;
     readonly executionState?: ExecutionState;
+    goalAssignmentProperties?: GoalAssignmentPropertiesOfDrill;
+    healthModelMonitoringProperties?: HealthModelMonitoringProperties;
     readonly lastResyncReadinessCheckTime?: Date;
     readonly lastRunProperties?: LastRunProperties;
     readonly lastSyncTime?: Date;
-    readonly managedOnBehalfOfConfiguration?: ManagedOnBehalfOfConfiguration;
     monitoringProperties?: MonitoringPropertiesOfDrill;
     readonly provisioningState?: ProvisioningState;
     rbacSetupMode?: RbacSetupMode;
     recoveryPlanProperties?: RecoveryPlanPropertiesOfDrill;
     readonly serviceGroupId?: string;
+    sliMonitoringProperties?: SliMonitoringProperties;
     readonly systemMetadata?: SystemMetadata;
 }
 
@@ -195,8 +237,28 @@ export interface DrillProperties {
 export type DrillPropertiesUnion = ZonalDrillProperties | RegionalDrillProperties | DrillProperties;
 
 // @public
+export type DrillReportFinalizationState = string;
+
+// @public
+export type DrillReportFormat = string;
+
+// @public
+export type DrillReportGenerationStatus = string;
+
+// @public
+export interface DrillReportSummary {
+    readonly availableFormats?: DrillReportFormat[];
+    readonly finalizationState?: DrillReportFinalizationState;
+    readonly generationStatus?: DrillReportGenerationStatus;
+    readonly lastError?: ErrorDetails;
+    readonly lastGeneratedTimestamp?: Date;
+    readonly schemaVersion?: string;
+    readonly stageStatuses?: ReportStageStatus[];
+}
+
+// @public
 export interface DrillResource extends ProxyResource {
-    properties?: DrillResourceProperties;
+    properties?: DrillResourcePropertiesUnion;
 }
 
 // @public
@@ -216,27 +278,29 @@ export type DrillResourceInclusionState = string;
 // @public
 export interface DrillResourceProperties {
     readonly activeLocations?: string[];
-    readonly activePhysicalZones?: string[];
-    readonly advisorHaRecommendationId?: string;
     readonly advisorRecommendationTypeId?: string;
     readonly attentionReason?: DrillResourceAttentionReason;
+    readonly drillType: DrillType;
+    readonly faultEligibility?: FaultEligibility;
+    readonly faultIneligibleReason?: FaultIneligibleReason;
     readonly faultProperties?: FaultProperties;
     readonly faultState?: DrillResourceFaultState;
     readonly forceInclusionState?: ForceInclusionAndUpdate;
-    readonly haStatus?: HAStatus;
     inclusionState?: DrillResourceInclusionState;
     readonly monitoringRbacAssignmentError?: ErrorDetails;
     readonly provisioningState?: ProvisioningState;
     readonly rbacAssignmentError?: ErrorDetails;
     readonly readinessState?: DrillResourceReadinessState;
     readonly recoveryLocations?: string[];
-    readonly recoveryPhysicalZones?: string[];
     readonly recoveryPlanExclusionReason?: RecoveryPlanExclusionReason;
     readonly recoveryPlanInclusionState?: ResourceInclusionState;
     resourceId: string;
     readonly resourceProtectionSolutionType?: ResourceProtectionSolutionType;
     resourceType: string;
 }
+
+// @public
+export type DrillResourcePropertiesUnion = ZonalDrillResourceProperties | RegionalDrillResourceProperties | DrillResourceProperties;
 
 // @public
 export type DrillResourceReadinessState = string;
@@ -289,7 +353,14 @@ export interface DrillRunProperties extends JobProperties {
     readonly drillMode?: DrillMode;
     jobType: "DrillRun";
     readonly notes?: string[];
+    readonly recoveryTimeObjective?: IsoDuration;
+    readonly report?: DrillReportSummary;
     readonly supportedVerbsForStage?: SupportedVerbsForStage[];
+}
+
+// @public
+export interface DrillRunReprotectRequest {
+    reprotectProperties: ReprotectRequest;
 }
 
 // @public
@@ -324,6 +395,12 @@ export interface DrillRunsAddNotesOptionalParams extends OperationOptions {
 
 // @public
 export interface DrillRunsFailOverOptionalParams extends OperationOptions {
+    body?: DrillRunFailoverRequest;
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface DrillRunsGenerateReportOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
 }
 
@@ -333,6 +410,11 @@ export interface DrillRunsGetOptionalParams extends OperationOptions {
 
 // @public
 export interface DrillRunsListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface DrillRunsListReportDownloadUrlOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
 }
 
 // @public
@@ -348,9 +430,17 @@ export interface DrillRunsOperations {
     // @deprecated (undocumented)
     beginAddNotesAndWait: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, body: DrillRunAddNotesRequest, options?: DrillRunsAddNotesOptionalParams) => Promise<void>;
     // @deprecated (undocumented)
-    beginFailOver: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, body: DrillRunFailoverRequest, options?: DrillRunsFailOverOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
+    beginFailOver: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, options?: DrillRunsFailOverOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
     // @deprecated (undocumented)
-    beginFailOverAndWait: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, body: DrillRunFailoverRequest, options?: DrillRunsFailOverOptionalParams) => Promise<void>;
+    beginFailOverAndWait: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, options?: DrillRunsFailOverOptionalParams) => Promise<void>;
+    // @deprecated (undocumented)
+    beginGenerateReport: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, options?: DrillRunsGenerateReportOptionalParams) => Promise<SimplePollerLike<OperationState<DrillReportSummary>, DrillReportSummary>>;
+    // @deprecated (undocumented)
+    beginGenerateReportAndWait: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, options?: DrillRunsGenerateReportOptionalParams) => Promise<DrillReportSummary>;
+    // @deprecated (undocumented)
+    beginListReportDownloadUrl: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, body: ListReportDownloadUrlRequest, options?: DrillRunsListReportDownloadUrlOptionalParams) => Promise<SimplePollerLike<OperationState<ListReportDownloadUrlResponse>, ListReportDownloadUrlResponse>>;
+    // @deprecated (undocumented)
+    beginListReportDownloadUrlAndWait: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, body: ListReportDownloadUrlRequest, options?: DrillRunsListReportDownloadUrlOptionalParams) => Promise<ListReportDownloadUrlResponse>;
     // @deprecated (undocumented)
     beginMarkAsComplete: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, body: MarkAsCompleteRequest, options?: DrillRunsMarkAsCompleteOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
     // @deprecated (undocumented)
@@ -363,9 +453,11 @@ export interface DrillRunsOperations {
     beginResume: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, options?: DrillRunsResumeOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
     // @deprecated (undocumented)
     beginResumeAndWait: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, options?: DrillRunsResumeOptionalParams) => Promise<void>;
-    failOver: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, body: DrillRunFailoverRequest, options?: DrillRunsFailOverOptionalParams) => PollerLike<OperationState<void>, void>;
+    failOver: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, options?: DrillRunsFailOverOptionalParams) => PollerLike<OperationState<void>, void>;
+    generateReport: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, options?: DrillRunsGenerateReportOptionalParams) => PollerLike<OperationState<DrillReportSummary>, DrillReportSummary>;
     get: (serviceGroupName: string, drillName: string, drillRunName: string, options?: DrillRunsGetOptionalParams) => Promise<DrillRun>;
     list: (serviceGroupName: string, drillName: string, options?: DrillRunsListOptionalParams) => PagedAsyncIterableIterator<DrillRun>;
+    listReportDownloadUrl: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, body: ListReportDownloadUrlRequest, options?: DrillRunsListReportDownloadUrlOptionalParams) => PollerLike<OperationState<ListReportDownloadUrlResponse>, ListReportDownloadUrlResponse>;
     markAsComplete: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, body: MarkAsCompleteRequest, options?: DrillRunsMarkAsCompleteOptionalParams) => PollerLike<OperationState<void>, void>;
     reprotect: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, options?: DrillRunsReprotectOptionalParams) => PollerLike<OperationState<void>, void>;
     resume: (serviceGroupName: string, operationId: string, drillName: string, drillRunName: string, options?: DrillRunsResumeOptionalParams) => PollerLike<OperationState<void>, void>;
@@ -373,6 +465,7 @@ export interface DrillRunsOperations {
 
 // @public
 export interface DrillRunsReprotectOptionalParams extends OperationOptions {
+    body?: DrillRunReprotectRequest;
     updateIntervalInMs?: number;
 }
 
@@ -383,6 +476,9 @@ export interface DrillRunsResumeOptionalParams extends OperationOptions {
 
 // @public
 export type DrillRunSubtasks = string;
+
+// @public
+export type DrillRunTasks = string;
 
 // @public
 export interface DrillsAddOrUpdateResourcesOptionalParams extends OperationOptions {
@@ -498,9 +594,17 @@ export interface DrillUpdate {
 export interface DrillUpdateProperties {
     chaosResourceProperties?: ChaosResourcePropertiesOfDrill;
     drillAssetProperties?: AssetPropertiesOfDrill;
+    goalAssignmentProperties?: GoalAssignmentPropertiesOfDrill;
+    healthModelMonitoringProperties?: HealthModelMonitoringProperties;
     monitoringProperties?: MonitoringPropertiesOfDrill;
     rbacSetupMode?: RbacSetupMode;
     recoveryPlanProperties?: RecoveryPlanPropertiesOfDrill;
+    sliMonitoringProperties?: SliMonitoringProperties;
+}
+
+// @public
+export interface EffectiveConfiguration {
+    readonly workloadConfig: WorkloadConfigUnion;
 }
 
 // @public
@@ -623,11 +727,27 @@ export interface FaultDetails {
 }
 
 // @public
+export type FaultEligibility = string;
+
+// @public
+export type FaultIneligibleReason = string;
+
+// @public
 export interface FaultProperties {
     readonly availableFaults?: FaultDetails[];
     customFault?: CustomFaultDetails;
     readonly defaultFault?: FaultDetails;
     overriddenDefaultFault?: FaultDetails;
+}
+
+// @public
+export interface FileShareRecoveryConfig extends WorkloadConfig {
+    copyOptions?: CopyOptions;
+    identity?: ManagedServiceIdentity;
+    storageAccount: TargetResourceSpec;
+    targetFolderPath?: string;
+    targetNamePrefix?: string;
+    workloadType: "AzureFileShare";
 }
 
 // @public
@@ -641,10 +761,17 @@ export interface GoalAssignment extends ProxyResource {
 // @public
 export interface GoalAssignmentProperties {
     readonly errorDetails?: ErrorDetail;
-    goalAssignmentType: GoalAssignmentType;
-    goalTemplateId: string;
     readonly provisioningState?: ProvisioningState;
+    regionalObjectives?: RegionalObjectives;
+    requireRegionalResiliency?: boolean;
+    requireZonalResiliency: boolean;
     serviceLevelResources?: ServiceLevelResource[];
+}
+
+// @public
+export interface GoalAssignmentPropertiesOfDrill {
+    readonly goalAssignmentId?: string;
+    identity: AssociatedIdentity;
 }
 
 // @public
@@ -724,25 +851,16 @@ export interface GoalAssignmentsUpdateOptionalParams extends OperationOptions {
 }
 
 // @public
-export type GoalAssignmentType = string;
-
-// @public
 export interface GoalResource extends ProxyResource {
     properties?: GoalResourceProperties;
 }
 
 // @public
 export interface GoalResourceProperties {
-    disasterRecoveryAttestationStatus?: AttestationState;
-    disasterRecoveryGoalParticipation?: ExclusionState;
-    readonly exclusionReasonForDisasterRecoveryGoals?: ExclusionReason;
-    readonly exclusionReasonForHighAvailabilityGoals?: ExclusionReason;
-    highAvailabilityAttestationStatus: AttestationState;
-    highAvailabilityGoalParticipation: ExclusionState;
     readonly provisioningState?: ProvisioningState;
+    regionalResiliency?: ResiliencyProperties;
     resourceArmId: string;
-    readonly serviceGroupMemberships?: ServiceGroupMembership[];
-    userConfirmationForHighAvailability?: UserConfirmationForHighAvailabilityItem[];
+    zonalResiliency?: ResiliencyProperties;
 }
 
 // @public
@@ -764,89 +882,38 @@ export interface GoalResourcesOperations {
 // @public
 export interface GoalsData {
     assignmentId: string;
-    regionalRecoveryPointEstimatedInMinutes?: IsoDuration;
-    regionalRecoveryPointObjectiveInMinutes?: IsoDuration;
-    regionalRecoveryPointObjectiveStatus: ResilienceHealthStatus;
-    regionalRecoveryTimeActualInMinutes?: IsoDuration;
-    regionalRecoveryTimeObjectiveInMinutes?: IsoDuration;
-    regionalRecoveryTimeObjectiveStatus: ResilienceHealthStatus;
-    requireDisasterRecovery?: UnifiedResilienceItemRequirementSelected;
-    requireHighAvailability?: UnifiedResilienceItemRequirementSelected;
-    templateId: string;
+    regionalResiliency?: UnifiedResilienceItemGoalRequirement;
+    zonalResiliency?: UnifiedResilienceItemGoalRequirement;
 }
-
-// @public
-export interface GoalTemplate extends ProxyResource {
-    properties?: GoalTemplateProperties;
-}
-
-// @public
-export interface GoalTemplateProperties {
-    readonly errorDetails?: ErrorDetail;
-    goalType: GoalType;
-    readonly provisioningState?: ProvisioningState;
-    regionalRecoveryPointObjective?: string;
-    regionalRecoveryTimeObjective?: string;
-    requireDisasterRecovery?: RequirementSelected;
-    requireHighAvailability?: RequirementSelected;
-}
-
-// @public
-export interface GoalTemplatesCreateOrUpdateOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface GoalTemplatesDeleteOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface GoalTemplatesGetOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface GoalTemplatesListOptionalParams extends OperationOptions {
-    skipToken?: string;
-    top?: number;
-}
-
-// @public
-export interface GoalTemplatesOperations {
-    // @deprecated (undocumented)
-    beginCreateOrUpdate: (serviceGroupName: string, goalTemplateName: string, resource: GoalTemplate, options?: GoalTemplatesCreateOrUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<GoalTemplate>, GoalTemplate>>;
-    // @deprecated (undocumented)
-    beginCreateOrUpdateAndWait: (serviceGroupName: string, goalTemplateName: string, resource: GoalTemplate, options?: GoalTemplatesCreateOrUpdateOptionalParams) => Promise<GoalTemplate>;
-    // @deprecated (undocumented)
-    beginDelete: (serviceGroupName: string, goalTemplateName: string, options?: GoalTemplatesDeleteOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
-    // @deprecated (undocumented)
-    beginDeleteAndWait: (serviceGroupName: string, goalTemplateName: string, options?: GoalTemplatesDeleteOptionalParams) => Promise<void>;
-    // @deprecated (undocumented)
-    beginUpdate: (serviceGroupName: string, goalTemplateName: string, properties: GoalTemplate, options?: GoalTemplatesUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
-    // @deprecated (undocumented)
-    beginUpdateAndWait: (serviceGroupName: string, goalTemplateName: string, properties: GoalTemplate, options?: GoalTemplatesUpdateOptionalParams) => Promise<void>;
-    createOrUpdate: (serviceGroupName: string, goalTemplateName: string, resource: GoalTemplate, options?: GoalTemplatesCreateOrUpdateOptionalParams) => PollerLike<OperationState<GoalTemplate>, GoalTemplate>;
-    delete: (serviceGroupName: string, goalTemplateName: string, options?: GoalTemplatesDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
-    get: (serviceGroupName: string, goalTemplateName: string, options?: GoalTemplatesGetOptionalParams) => Promise<GoalTemplate>;
-    list: (serviceGroupName: string, options?: GoalTemplatesListOptionalParams) => PagedAsyncIterableIterator<GoalTemplate>;
-    update: (serviceGroupName: string, goalTemplateName: string, properties: GoalTemplate, options?: GoalTemplatesUpdateOptionalParams) => PollerLike<OperationState<void>, void>;
-}
-
-// @public
-export interface GoalTemplatesUpdateOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export type GoalType = string;
 
 // @public
 export type HAStatus = string;
 
 // @public
+export interface HealthModelMonitoringProperties {
+    healthModelId: string;
+    identity: AssociatedIdentity;
+}
+
+// @public
 export interface IncludeOrUpdateResource {
     faultProperties?: FaultProperties;
     id: string;
+}
+
+// @public
+export interface InfrastructureResiliencyGroupProperties extends RecoveryGroupResiliencyProperties {
+    resiliencyType: "InfrastructureResiliency";
+}
+
+// @public
+export interface InfrastructureResiliencyPlanProperties extends RecoveryPlanResiliencyProperties {
+    resiliencyType: "InfrastructureResiliency";
+}
+
+// @public
+export interface InfrastructureResiliencyResourceProperties extends RecoveryResourceResiliencyProperties {
+    resiliencyType: "InfrastructureResiliency";
 }
 
 // @public
@@ -981,6 +1048,13 @@ export enum KnownAutoFailover {
 }
 
 // @public
+export enum KnownBackupType {
+    Log = "Log",
+    Snapshot = "Snapshot",
+    Streaming = "Streaming"
+}
+
+// @public
 export enum KnownCommentType {
     Description = "Description",
     ResumeReason = "ResumeReason"
@@ -992,6 +1066,12 @@ export enum KnownConfirmationStatus {
     ApprovalPending = "ApprovalPending",
     ApprovedByUser = "ApprovedByUser",
     RejectedByUser = "RejectedByUser"
+}
+
+// @public
+export enum KnownCopyOptions {
+    Overwrite = "Overwrite",
+    Skip = "Skip"
 }
 
 // @public
@@ -1011,6 +1091,25 @@ export enum KnownDrillAttestation {
 // @public
 export enum KnownDrillMode {
     Failover = "Failover"
+}
+
+// @public
+export enum KnownDrillReportFinalizationState {
+    Finalized = "Finalized",
+    NotFinalized = "NotFinalized"
+}
+
+// @public
+export enum KnownDrillReportFormat {
+    Html = "Html"
+}
+
+// @public
+export enum KnownDrillReportGenerationStatus {
+    Failed = "Failed",
+    InProgress = "InProgress",
+    NotStarted = "NotStarted",
+    Succeeded = "Succeeded"
 }
 
 // @public
@@ -1054,6 +1153,14 @@ export enum KnownDrillRunSubtasks {
     Failover = "Failover",
     FailoverReverse = "FailoverReverse",
     FaultInjection = "FaultInjection",
+    Reprotect = "Reprotect",
+    ReprotectReverse = "ReprotectReverse"
+}
+
+// @public
+export enum KnownDrillRunTasks {
+    Failover = "Failover",
+    FailoverReverse = "FailoverReverse",
     Reprotect = "Reprotect",
     ReprotectReverse = "ReprotectReverse"
 }
@@ -1110,19 +1217,22 @@ export enum KnownFailoverState {
 }
 
 // @public
+export enum KnownFaultEligibility {
+    Eligible = "Eligible",
+    Ineligible = "Ineligible",
+    Unknown = "Unknown"
+}
+
+// @public
+export enum KnownFaultIneligibleReason {
+    RecoveryPlanNotConfigured = "RecoveryPlanNotConfigured",
+    ResourceNotIncludedInRecoveryPlan = "ResourceNotIncludedInRecoveryPlan"
+}
+
+// @public
 export enum KnownForceInclusionAndUpdate {
     Disable = "Disable",
     Enable = "Enable"
-}
-
-// @public
-export enum KnownGoalAssignmentType {
-    Resiliency = "Resiliency"
-}
-
-// @public
-export enum KnownGoalType {
-    Resiliency = "Resiliency"
 }
 
 // @public
@@ -1189,13 +1299,6 @@ export enum KnownManagedServiceIdentityType {
 }
 
 // @public
-export enum KnownMembershipType {
-    Direct = "Direct",
-    ThroughResourceGroup = "ThroughResourceGroup",
-    ThroughSubscription = "ThroughSubscription"
-}
-
-// @public
 export enum KnownOrigin {
     System = "system",
     User = "user",
@@ -1208,6 +1311,7 @@ export enum KnownProvisioningState {
     Canceled = "Canceled",
     Deleting = "Deleting",
     Failed = "Failed",
+    NeedsAttention = "NeedsAttention",
     Provisioning = "Provisioning",
     Succeeded = "Succeeded",
     Updating = "Updating"
@@ -1282,8 +1386,42 @@ export enum KnownRecoveryPlanState {
 
 // @public
 export enum KnownRecoveryPlanType {
+    CyberRecovery = "CyberRecovery",
     Regional = "Regional",
     Zonal = "Zonal"
+}
+
+// @public
+export enum KnownRecoveryPointHealthStatus {
+    All = "All",
+    HealthyAndUnknown = "HealthyAndUnknown",
+    HealthyOnly = "HealthyOnly"
+}
+
+// @public
+export enum KnownRecoveryPointPolicyType {
+    Latest = "Latest",
+    Random = "Random"
+}
+
+// @public
+export enum KnownRecoveryResourceInclusionEligibility {
+    CanBeIncluded = "CanBeIncluded",
+    CannotBeIncluded = "CannotBeIncluded"
+}
+
+// @public
+export enum KnownRecoveryType {
+    AlternateLocation = "AlternateLocation",
+    CreateNewVM = "CreateNewVM",
+    RestoreAsDisks = "RestoreAsDisks",
+    RestoreAsFiles = "RestoreAsFiles"
+}
+
+// @public
+export enum KnownRegionalResiliencyStatus {
+    NotResilient = "NotResilient",
+    Resilient = "Resilient"
 }
 
 // @public
@@ -1293,16 +1431,35 @@ export enum KnownRelativeResourceCompositionState {
 }
 
 // @public
-export enum KnownRequirementSelected {
-    NotRequired = "NotRequired",
-    Required = "Required"
+export enum KnownReplicationMode {
+    ActiveActive = "ActiveActive",
+    ActivePassive = "ActivePassive",
+    None = "None"
 }
 
 // @public
-export enum KnownResilienceHealthStatus {
-    Healthy = "Healthy",
-    NotEvaluated = "NotEvaluated",
-    Unhealthy = "Unhealthy"
+export enum KnownResiliencyType {
+    CyberResiliency = "CyberResiliency",
+    InfrastructureResiliency = "InfrastructureResiliency"
+}
+
+// @public
+export enum KnownResourceFeasibilityReviewStatus {
+    Flagged = "Flagged",
+    NotApplicable = "NotApplicable",
+    Passed = "Passed",
+    Unavailable = "Unavailable"
+}
+
+// @public
+export enum KnownResourceFeasibilityReviewType {
+    SkuCapacity = "SkuCapacity"
+}
+
+// @public
+export enum KnownResourceInclusionDisabledReason {
+    ResourceActiveActiveProtection = "ResourceActiveActiveProtection",
+    ResourceHighlyAvailable = "ResourceHighlyAvailable"
 }
 
 // @public
@@ -1313,11 +1470,23 @@ export enum KnownResourceInclusionState {
 
 // @public
 export enum KnownResourceProtectionSolutionType {
+    AzureCosmosDB = "AzureCosmosDB",
     AzureNative = "AzureNative",
+    AzureNetAppFiles = "AzureNetAppFiles",
+    AzureServiceBus = "AzureServiceBus",
     AzureSiteRecovery = "AzureSiteRecovery",
+    AzureStorageAccount = "AzureStorageAccount",
+    AzureTemplate = "AzureTemplate",
     CrossZoneVMRecovery = "CrossZoneVMRecovery",
     CustomRunbook = "CustomRunbook",
     None = "None"
+}
+
+// @public
+export enum KnownResourceProtectionState {
+    NotProtected = "NotProtected",
+    Protected = "Protected",
+    Unknown = "Unknown"
 }
 
 // @public
@@ -1341,9 +1510,26 @@ export enum KnownResourceTypeCategories {
 }
 
 // @public
+export enum KnownSliType {
+    Availability = "Availability",
+    Latency = "Latency"
+}
+
+// @public
+export enum KnownSliTypeMatchState {
+    Matched = "Matched",
+    Mismatched = "Mismatched"
+}
+
+// @public
 export enum KnownSolutionDisplayName {
     VmInMultiZoneVmss = "VmInMultiZoneVmss",
     ZonePinnedVmWithZrsDisk = "ZonePinnedVmWithZrsDisk"
+}
+
+// @public
+export enum KnownTargetProvisioningMode {
+    Existing = "Existing"
 }
 
 // @public
@@ -1353,15 +1539,7 @@ export enum KnownTestFailoverState {
 }
 
 // @public
-export enum KnownUnifiedResilienceItemRequirementSelected {
-    NotRequired = "NotRequired",
-    NotSelected = "NotSelected",
-    Required = "Required"
-}
-
-// @public
 export enum KnownUsagePlanType {
-    Basic = "Basic",
     Standard = "Standard"
 }
 
@@ -1375,7 +1553,13 @@ export enum KnownUserConsent {
 export enum KnownVersions {
     V20250201Preview = "2025-02-01-preview",
     V20260301Preview = "2026-03-01-preview",
-    V20260401Preview = "2026-04-01-preview"
+    V20260401Preview = "2026-04-01-preview",
+    V20260601Preview = "2026-06-01-preview",
+    V20260831Preview = "2026-08-31-preview",
+    V20260930Preview = "2026-09-30-preview",
+    V20261001 = "2026-10-01",
+    V20261031Preview = "2026-10-31-preview",
+    V20261130Preview = "2026-11-30-preview"
 }
 
 // @public
@@ -1385,16 +1569,34 @@ export enum KnownVMPresent {
 }
 
 // @public
+export enum KnownWorkloadType {
+    AzureFileShare = "AzureFileShare",
+    AzureVm = "AzureVm",
+    OracleInAzureVm = "OracleInAzureVm",
+    SapAseInAzureVm = "SapAseInAzureVm",
+    SapHanaInAzureVm = "SapHanaInAzureVm",
+    SqlDatabaseInAzureVm = "SqlDatabaseInAzureVm"
+}
+
+// @public
 export interface LastRunProperties {
     readonly lastRunAttestation?: DrillAttestation;
     readonly lastRunDuration?: string;
+    readonly lastRunRecoveryTimeActual?: string;
     readonly lastRunState?: JobStatus;
     readonly lastRunTime?: Date;
 }
 
 // @public
-export interface ManagedOnBehalfOfConfiguration {
-    readonly moboBrokerResources?: MoboBrokerResource[];
+export interface ListReportDownloadUrlRequest {
+    format?: DrillReportFormat;
+}
+
+// @public
+export interface ListReportDownloadUrlResponse {
+    readonly downloadUrl?: string;
+    readonly expiryTimestamp?: Date;
+    readonly format?: DrillReportFormat;
 }
 
 // @public
@@ -1411,14 +1613,6 @@ export type ManagedServiceIdentityType = string;
 // @public
 export interface MarkAsCompleteRequest {
     drillRunStage: DrillRunSubtasks;
-}
-
-// @public
-export type MembershipType = string;
-
-// @public
-export interface MoboBrokerResource {
-    readonly id?: string;
 }
 
 // @public
@@ -1451,6 +1645,7 @@ export interface OperationDisplay {
 export interface OperationQualificationDetails {
     notQualifiedReasons?: string[];
     qualificationState: QualificationState;
+    resourceFeasibilityReviews?: ResourceFeasibilityReview[];
 }
 
 // @public
@@ -1500,6 +1695,16 @@ export interface PageSettings {
 }
 
 // @public
+export interface ProtectedItemDetails {
+    readonly containerResourceId?: string;
+    readonly location?: string;
+    readonly protectedItemId?: string;
+    readonly protectionState?: ResourceProtectionState;
+    readonly recoveryLocations?: string[];
+    readonly vaultResourceId?: string;
+}
+
+// @public
 export type ProvisioningState = string;
 
 // @public
@@ -1519,19 +1724,6 @@ export type RbacState = string;
 export type ReasonForRequestingConfirmation = string;
 
 // @public
-export interface RecommendationsData {
-    highAvailability: RecommendationsHighAvailabilityData;
-}
-
-// @public
-export interface RecommendationsHighAvailabilityData {
-    enabledResourceCount?: number;
-    evaluationDateTime?: Date;
-    notEnabledResourceCount?: number;
-    notEvaluatedResourceCount?: number;
-}
-
-// @public
 export interface RecommendCapacityRequest {
     resourceIds: string[];
 }
@@ -1539,6 +1731,97 @@ export interface RecommendCapacityRequest {
 // @public
 export interface RecoveryActionRequest {
     description?: string;
+}
+
+// @public
+export interface RecoveryConfigProfile extends ProxyResource {
+    properties?: RecoveryConfigProfileProperties;
+}
+
+// @public
+export interface RecoveryConfigProfileAssociation {
+    recoveryConfigProfileId: string;
+    workloadType: WorkloadType;
+}
+
+// @public
+export interface RecoveryConfigProfileCreateOrUpdate {
+    properties: RecoveryConfigProfileCreateOrUpdateProperties;
+}
+
+// @public
+export interface RecoveryConfigProfileCreateOrUpdateProperties {
+    recoveryPointPolicy?: RecoveryPointPolicy;
+    targetScope: TargetScope;
+    workloadConfig: WorkloadConfigUnion;
+}
+
+// @public
+export interface RecoveryConfigProfileProperties {
+    readonly attentionReasons?: string[];
+    readonly effectiveConfiguration?: EffectiveConfiguration;
+    readonly needsAttention?: boolean;
+    readonly provisioningState?: ProvisioningState;
+    recoveryPointPolicy?: RecoveryPointPolicy;
+    targetScope: TargetScope;
+    workloadConfig: WorkloadConfigUnion;
+    readonly workloadType: WorkloadType;
+}
+
+// @public
+export interface RecoveryConfigProfilesCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface RecoveryConfigProfilesDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface RecoveryConfigProfilesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface RecoveryConfigProfilesListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface RecoveryConfigProfilesOperations {
+    // @deprecated (undocumented)
+    beginCreateOrUpdate: (serviceGroupName: string, recoveryPlanName: string, recoveryConfigProfileName: string, resource: RecoveryConfigProfileCreateOrUpdate, options?: RecoveryConfigProfilesCreateOrUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<RecoveryConfigProfile>, RecoveryConfigProfile>>;
+    // @deprecated (undocumented)
+    beginCreateOrUpdateAndWait: (serviceGroupName: string, recoveryPlanName: string, recoveryConfigProfileName: string, resource: RecoveryConfigProfileCreateOrUpdate, options?: RecoveryConfigProfilesCreateOrUpdateOptionalParams) => Promise<RecoveryConfigProfile>;
+    // @deprecated (undocumented)
+    beginDelete: (serviceGroupName: string, recoveryPlanName: string, recoveryConfigProfileName: string, options?: RecoveryConfigProfilesDeleteOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
+    // @deprecated (undocumented)
+    beginDeleteAndWait: (serviceGroupName: string, recoveryPlanName: string, recoveryConfigProfileName: string, options?: RecoveryConfigProfilesDeleteOptionalParams) => Promise<void>;
+    // @deprecated (undocumented)
+    beginUpdate: (serviceGroupName: string, recoveryPlanName: string, recoveryConfigProfileName: string, properties: RecoveryConfigProfileUpdate, options?: RecoveryConfigProfilesUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<RecoveryConfigProfile>, RecoveryConfigProfile>>;
+    // @deprecated (undocumented)
+    beginUpdateAndWait: (serviceGroupName: string, recoveryPlanName: string, recoveryConfigProfileName: string, properties: RecoveryConfigProfileUpdate, options?: RecoveryConfigProfilesUpdateOptionalParams) => Promise<RecoveryConfigProfile>;
+    createOrUpdate: (serviceGroupName: string, recoveryPlanName: string, recoveryConfigProfileName: string, resource: RecoveryConfigProfileCreateOrUpdate, options?: RecoveryConfigProfilesCreateOrUpdateOptionalParams) => PollerLike<OperationState<RecoveryConfigProfile>, RecoveryConfigProfile>;
+    delete: (serviceGroupName: string, recoveryPlanName: string, recoveryConfigProfileName: string, options?: RecoveryConfigProfilesDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (serviceGroupName: string, recoveryPlanName: string, recoveryConfigProfileName: string, options?: RecoveryConfigProfilesGetOptionalParams) => Promise<RecoveryConfigProfile>;
+    list: (serviceGroupName: string, recoveryPlanName: string, options?: RecoveryConfigProfilesListOptionalParams) => PagedAsyncIterableIterator<RecoveryConfigProfile>;
+    update: (serviceGroupName: string, recoveryPlanName: string, recoveryConfigProfileName: string, properties: RecoveryConfigProfileUpdate, options?: RecoveryConfigProfilesUpdateOptionalParams) => PollerLike<OperationState<RecoveryConfigProfile>, RecoveryConfigProfile>;
+}
+
+// @public
+export interface RecoveryConfigProfilesUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface RecoveryConfigProfileUpdate {
+    properties?: RecoveryConfigProfileUpdateProperties;
+}
+
+// @public
+export interface RecoveryConfigProfileUpdateProperties {
+    recoveryPointPolicy?: RecoveryPointPolicy;
+    targetScope?: TargetScope;
+    workloadConfig?: WorkloadConfigUnion;
 }
 
 // @public
@@ -1589,7 +1872,16 @@ export interface RecoveryGroupProperties {
     orderId: number;
     postActions?: RecoveryGroupBaseActionUnion[];
     preActions?: RecoveryGroupBaseActionUnion[];
+    resiliencyGroupProperties?: RecoveryGroupResiliencyPropertiesUnion;
 }
+
+// @public
+export interface RecoveryGroupResiliencyProperties {
+    resiliencyType: ResiliencyType;
+}
+
+// @public
+export type RecoveryGroupResiliencyPropertiesUnion = InfrastructureResiliencyGroupProperties | CyberResiliencyGroupProperties | RecoveryGroupResiliencyProperties;
 
 // @public
 export interface RecoveryGroupsSetting {
@@ -1870,6 +2162,7 @@ export interface RecoveryPlanProperties {
     planType: RecoveryPlanType;
     readonly provisioningState?: ProvisioningState;
     recoveryGroupsSetting: RecoveryGroupsSetting;
+    resiliencyPlanProperties?: RecoveryPlanResiliencyPropertiesUnion;
 }
 
 // @public
@@ -1878,6 +2171,14 @@ export interface RecoveryPlanPropertiesOfDrill {
     readonly recoveryPlanId?: string;
     readonly recoveryPlanResourceExcludedCount?: number;
 }
+
+// @public
+export interface RecoveryPlanResiliencyProperties {
+    resiliencyType: ResiliencyType;
+}
+
+// @public
+export type RecoveryPlanResiliencyPropertiesUnion = InfrastructureResiliencyPlanProperties | CyberResiliencyPlanProperties | RecoveryPlanResiliencyProperties;
 
 // @public
 export interface RecoveryPlansCreateOrUpdateOptionalParams extends OperationOptions {
@@ -1944,21 +2245,42 @@ export interface RecoveryPlanUpdateProperties {
 }
 
 // @public
+export type RecoveryPointHealthStatus = string;
+
+// @public
+export interface RecoveryPointPolicy {
+    backupType: BackupType[];
+    endTime?: Date;
+    lookbackDuration?: string;
+    recoveryPointHealthStatus?: RecoveryPointHealthStatus;
+    startTime?: Date;
+    type: RecoveryPointPolicyType;
+}
+
+// @public
+export type RecoveryPointPolicyType = string;
+
+// @public
 export interface RecoveryResource extends ProxyResource {
     properties?: RecoveryResourceProperties;
 }
+
+// @public
+export type RecoveryResourceInclusionEligibility = string;
 
 // @public
 export interface RecoveryResourceProperties {
     associatedIdentity?: AssociatedIdentity;
     readonly attentionReasons?: string[];
     readonly errorDetails?: ErrorDetail;
+    readonly inclusionDisabledReasons?: ResourceInclusionDisabledReason[];
     inclusionState?: ResourceInclusionState;
     readonly needsAttention?: boolean;
     readonly protectionStatus?: ResourceProtectionStatus;
     readonly provisioningState?: ProvisioningState;
     recoveryGroupId?: string;
     recoveryResourceUniqueId: string;
+    resiliencyResourceProperties?: RecoveryResourceResiliencyPropertiesUnion;
     readonly resourceId?: string;
     readonly resourceLocation?: string;
     readonly resourcePhysicalZones?: string[];
@@ -1972,6 +2294,14 @@ export interface RecoveryResourceQualification {
     operationQualificationDetails: OperationQualificationDetails;
     recoveryResource: RecoveryResource;
 }
+
+// @public
+export interface RecoveryResourceResiliencyProperties {
+    resiliencyType: ResiliencyType;
+}
+
+// @public
+export type RecoveryResourceResiliencyPropertiesUnion = InfrastructureResiliencyResourceProperties | CyberResiliencyResourceProperties | RecoveryResourceResiliencyProperties;
 
 // @public
 export interface RecoveryResourcesGetOptionalParams extends OperationOptions {
@@ -1988,12 +2318,43 @@ export interface RecoveryResourcesOperations {
 }
 
 // @public
+export type RecoveryType = string;
+
+// @public
 export interface RegionalDrillProperties extends DrillProperties {
     drillType: "Regional";
 }
 
 // @public
+export interface RegionalDrillResourceProperties extends DrillResourceProperties {
+    readonly advisorRegionalRecommendationId?: string;
+    readonly drillType: "Regional";
+    readonly regionalResiliencyStatus?: RegionalResiliencyStatus;
+    readonly replicationMode?: ReplicationMode;
+}
+
+// @public
+export interface RegionalObjectives {
+    targetRecoveryPointObjective: IsoDuration;
+    targetRecoveryTimeObjective: IsoDuration;
+}
+
+// @public
+export type RegionalResiliencyStatus = string;
+
+// @public
 export type RelativeResourceCompositionState = string;
+
+// @public
+export type ReplicationMode = string;
+
+// @public
+export interface ReportStageStatus {
+    drillRunStage: DrillRunSubtasks;
+    readonly generationStatus?: DrillReportGenerationStatus;
+    readonly lastAttemptTimestamp?: Date;
+    readonly lastError?: ErrorDetails;
+}
 
 // @public
 export interface ReprotectRequest {
@@ -2006,10 +2367,15 @@ export interface ReprotectRequestProperties {
 }
 
 // @public
-export type RequirementSelected = string;
+export interface ResiliencyProperties {
+    attestationStatus?: AttestationState;
+    readonly exclusionReason?: ExclusionReason;
+    goalParticipation?: ExclusionState;
+    userConfirmation?: UserConfirmationItem[];
+}
 
 // @public
-export type ResilienceHealthStatus = string;
+export type ResiliencyType = string;
 
 // @public
 export interface Resource {
@@ -2020,12 +2386,33 @@ export interface Resource {
 }
 
 // @public
+export interface ResourceAzureTemplateProtectionSetting extends ResourceBaseProtectionSolutionSetting {
+    deploymentLocation?: string;
+    deploymentScope: string;
+    protectionSolutionType: "AzureTemplate";
+    templateSpecVersionId: string;
+}
+
+// @public
 export interface ResourceBaseProtectionSolutionSetting {
     protectionSolutionType: ResourceProtectionSolutionType;
 }
 
 // @public
-export type ResourceBaseProtectionSolutionSettingUnion = ResourceNativeProtectionSolutionSetting | ResourceCustomProtectionSetting | ResourceSiteRecoveryProtectionSetting | ResourceBaseProtectionSolutionSetting;
+export type ResourceBaseProtectionSolutionSettingUnion = ResourceAzureTemplateProtectionSetting | ResourceCosmosDBProtectionSetting | ResourceStorageAccountProtectionSetting | ResourceServiceBusProtectionSetting | ResourceNetAppFilesProtectionSetting | ResourceNativeProtectionSolutionSetting | ResourceCustomProtectionSetting | ResourceSiteRecoveryProtectionSetting | ResourceCrossZoneVmRecoveryProtectionSetting | ResourceBaseProtectionSolutionSetting;
+
+// @public
+export interface ResourceCosmosDBProtectionSetting extends ResourceBaseProtectionSolutionSetting {
+    protectionSolutionType: "AzureCosmosDB";
+}
+
+// @public
+export interface ResourceCrossZoneVmRecoveryProtectionSetting extends ResourceBaseProtectionSolutionSetting {
+    capacityReservationGroupId?: string;
+    // (undocumented)
+    protectionSolutionType: "CrossZoneVMRecovery";
+    targetZone?: string;
+}
 
 // @public
 export interface ResourceCustomProtectionAction {
@@ -2044,6 +2431,24 @@ export interface ResourceCustomProtectionSetting extends ResourceBaseProtectionS
 }
 
 // @public
+export interface ResourceFeasibilityReview {
+    currentTargetSku?: SkuDetails;
+    feasibilityType: ResourceFeasibilityReviewType;
+    recommendedTargetSkus?: SkuDetails[];
+    resourceType: string;
+    status: ResourceFeasibilityReviewStatus;
+}
+
+// @public
+export type ResourceFeasibilityReviewStatus = string;
+
+// @public
+export type ResourceFeasibilityReviewType = string;
+
+// @public
+export type ResourceInclusionDisabledReason = string;
+
+// @public
 export type ResourceInclusionState = string;
 
 // @public
@@ -2059,6 +2464,11 @@ export interface ResourceNativeProtectionSolutionSetting extends ResourceBasePro
 }
 
 // @public
+export interface ResourceNetAppFilesProtectionSetting extends ResourceBaseProtectionSolutionSetting {
+    protectionSolutionType: "AzureNetAppFiles";
+}
+
+// @public
 export interface ResourceProtectionSolutionSettings {
     readonly activeLocation?: string;
     readonly activeLocations?: string[];
@@ -2070,6 +2480,7 @@ export interface ResourceProtectionSolutionSettings {
     readonly protectionStatus?: ResourceProtectionStatus;
     readonly recoveryLocations?: string[];
     readonly replicaResources?: string[];
+    replicationMode?: ReplicationMode;
     readonly replicationRole?: ResourceReplicationRole;
     readonly resourceId?: string;
     readonly testFailoverState?: TestFailoverState;
@@ -2079,10 +2490,18 @@ export interface ResourceProtectionSolutionSettings {
 export type ResourceProtectionSolutionType = string;
 
 // @public
+export type ResourceProtectionState = string;
+
+// @public
 export type ResourceProtectionStatus = string;
 
 // @public
 export type ResourceReplicationRole = string;
+
+// @public
+export interface ResourceServiceBusProtectionSetting extends ResourceBaseProtectionSolutionSetting {
+    protectionSolutionType: "AzureServiceBus";
+}
 
 // @public
 export interface ResourceSiteRecoveryProtectionSetting extends ResourceBaseProtectionSolutionSetting {
@@ -2109,6 +2528,11 @@ export interface ResourceSiteRecoveryTestFailoverParams {
 }
 
 // @public
+export interface ResourceStorageAccountProtectionSetting extends ResourceBaseProtectionSolutionSetting {
+    protectionSolutionType: "AzureStorageAccount";
+}
+
+// @public
 export type ResourceTypeCategories = string;
 
 export { RestError }
@@ -2124,15 +2548,8 @@ export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedRe
 }
 
 // @public
-export interface ServiceGroupMembership {
-    membershipType: MembershipType;
-    serviceGroupId: string;
-}
-
-// @public
 export interface ServiceLevelResource {
     serviceLevelIndicatorResourceId: string;
-    serviceLevelObjectiveResourceId: string;
 }
 
 // @public
@@ -2156,6 +2573,44 @@ export interface SimplePollerLike<TState extends OperationState<TResult>, TResul
     // @deprecated
     toString(): string;
 }
+
+// @public
+export interface SkuDetails {
+    currency?: string;
+    monthlyPrice?: number;
+    offeringId?: string;
+    ram?: number;
+    sku: string;
+    vCpu?: number;
+}
+
+// @public
+export interface SliAttentionStatus {
+    readonly drillRbacOnDestinationAmw?: RbacState;
+    readonly exists?: ExtensionObjectState;
+    readonly rbacNeededOnDestinationAmws?: string[];
+    sliId: string;
+    type: SliType;
+    readonly typeMatch?: SliTypeMatchState;
+}
+
+// @public
+export interface SliMonitoringProperties {
+    identity: AssociatedIdentity;
+    slis: SliSelection[];
+}
+
+// @public
+export interface SliSelection {
+    sliId: string;
+    type: SliType;
+}
+
+// @public
+export type SliType = string;
+
+// @public
+export type SliTypeMatchState = string;
 
 // @public
 export type SolutionDisplayName = string;
@@ -2183,6 +2638,29 @@ export interface SystemMetadata {
 }
 
 // @public
+export interface TargetEnvironment {
+    targetLocations: string[];
+    targetSubscriptionIds: string[];
+}
+
+// @public
+export type TargetProvisioningMode = string;
+
+// @public
+export interface TargetResourceSpec {
+    armResourceType: string;
+    dependsOn?: string[];
+    provisioningMode?: TargetProvisioningMode;
+    resourceId?: string;
+}
+
+// @public
+export interface TargetScope {
+    location: string;
+    subscriptionId: string;
+}
+
+// @public
 export interface TestFailoverCleanupRequest {
     comments?: string;
 }
@@ -2202,15 +2680,43 @@ export interface UnifiedResilienceItem extends ProxyResource {
 }
 
 // @public
-export interface UnifiedResilienceItemProperties {
-    goals: GoalsData;
-    lastModifiedTime: Date;
-    readonly provisioningState?: ProvisioningState;
-    recommendations: RecommendationsData;
+export interface UnifiedResilienceItemBillingInfo {
+    readonly errorDetails?: ErrorDetail;
+    usagePlanArmId?: string;
+    usagePlanEnrollmentArmId?: string;
+    usagePlanEnrollmentCreatedOn?: Date;
+    usagePlanEnrollmentLastUpdatedOn?: Date;
 }
 
 // @public
-export type UnifiedResilienceItemRequirementSelected = string;
+export interface UnifiedResilienceItemGoalRequirement {
+    required: boolean;
+}
+
+// @public
+export interface UnifiedResilienceItemProperties {
+    billingInfo?: UnifiedResilienceItemBillingInfo;
+    goals: GoalsData;
+    lastModifiedTime: Date;
+    readonly provisioningState?: ProvisioningState;
+    resiliencyPosture: UnifiedResilienceItemResiliencyPosture;
+}
+
+// @public
+export interface UnifiedResilienceItemRegionalResiliencyPosture {
+    enabledResourceCount?: number;
+    estimatedRecoveryPointObjective?: IsoDuration;
+    evaluationDateTime?: Date;
+    notEnabledResourceCount?: number;
+    notEvaluatedResourceCount?: number;
+    userConfirmationNeededCount?: number;
+}
+
+// @public
+export interface UnifiedResilienceItemResiliencyPosture {
+    regionalResiliency?: UnifiedResilienceItemRegionalResiliencyPosture;
+    zonalResiliency: UnifiedResilienceItemZonalResiliencyPosture;
+}
 
 // @public
 export interface UnifiedResilienceItemsGetOptionalParams extends OperationOptions {
@@ -2226,6 +2732,15 @@ export interface UnifiedResilienceItemsListOptionalParams extends OperationOptio
 export interface UnifiedResilienceItemsOperations {
     get: (serviceGroupName: string, unifiedResilienceItemName: string, options?: UnifiedResilienceItemsGetOptionalParams) => Promise<UnifiedResilienceItem>;
     list: (serviceGroupName: string, options?: UnifiedResilienceItemsListOptionalParams) => PagedAsyncIterableIterator<UnifiedResilienceItem>;
+}
+
+// @public
+export interface UnifiedResilienceItemZonalResiliencyPosture {
+    enabledResourceCount?: number;
+    evaluationDateTime?: Date;
+    notEnabledResourceCount?: number;
+    notEvaluatedResourceCount?: number;
+    userConfirmationNeededCount?: number;
 }
 
 // @public
@@ -2320,7 +2835,7 @@ export interface UserAssignedIdentity {
 }
 
 // @public
-export interface UserConfirmationForHighAvailabilityItem {
+export interface UserConfirmationItem {
     confirmationStatus: ConfirmationStatus;
     reasonForRequestingConfirmation?: ReasonForRequestingConfirmation;
     solutionDisplayName: SolutionDisplayName;
@@ -2331,7 +2846,8 @@ export type UserConsent = string;
 
 // @public
 export interface ValidateForExecutionProperties {
-    sourceLocations: string[];
+    operationName?: DrillRunTasks;
+    sourceLocations?: string[];
 }
 
 // @public
@@ -2353,9 +2869,43 @@ export interface ValidateForRecoveryOperationBaseResponse {
 export type VMPresent = string;
 
 // @public
+export interface VmRecoveryConfig extends WorkloadConfig {
+    diskEncryptionSet?: TargetResourceSpec;
+    identity?: ManagedServiceIdentity;
+    recoveryType?: RecoveryType;
+    resourceGroup: TargetResourceSpec;
+    storageAccount: TargetResourceSpec;
+    subnet: TargetResourceSpec;
+    targetNamePrefix?: string;
+    virtualNetwork: TargetResourceSpec;
+    workloadType: "AzureVm";
+    zones?: string[];
+}
+
+// @public
+export interface WorkloadConfig {
+    workloadType: WorkloadType;
+}
+
+// @public
+export type WorkloadConfigUnion = VmRecoveryConfig | FileShareRecoveryConfig | WorkloadConfig;
+
+// @public
+export type WorkloadType = string;
+
+// @public
 export interface ZonalDrillProperties extends DrillProperties {
     drillType: "Zonal";
     readonly vmsPresent?: VMPresent;
+}
+
+// @public
+export interface ZonalDrillResourceProperties extends DrillResourceProperties {
+    readonly activePhysicalZones?: string[];
+    readonly advisorHaRecommendationId?: string;
+    readonly drillType: "Zonal";
+    readonly haStatus?: HAStatus;
+    readonly recoveryPhysicalZones?: string[];
 }
 
 // (No @packageDocumentation comment for this package)

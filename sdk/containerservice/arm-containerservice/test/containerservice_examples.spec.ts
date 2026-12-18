@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) Microsoft Corporation.
  * Licensed under the MIT License.
  *
@@ -46,17 +46,9 @@ describe("ContainerService test", () => {
   beforeEach(async (ctx) => {
     recorder = new Recorder(ctx);
     await recorder.start(recorderOptions);
-    await recorder.addSanitizers(
-      {
-        uriSanitizers: [
-          {
-            target: "api-version=2026-06-02-preview",
-            value: "api-version=2026-05-02-preview",
-          },
-        ],
-      },
-      ["playback"],
-    );
+    await recorder.setMatcher("CustomDefaultMatcher", {
+      ignoredQueryParameters: ["api-version"],
+    });
     subscriptionId = env.SUBSCRIPTION_ID || "";
     clientId = env.AZURE_CLIENT_ID || "";
     // This is an example of how the environment variables are used

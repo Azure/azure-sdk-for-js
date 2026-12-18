@@ -5,10 +5,10 @@ import { AzureResilienceManagementClient } from "@azure/arm-resiliencemanagement
 import { DefaultAzureCredential } from "@azure/identity";
 
 /**
- * This sample demonstrates how to delete a GoalAssignment
+ * This sample demonstrates how to deletes a goal assignment.
  *
- * @summary delete a GoalAssignment
- * x-ms-original-file: 2026-04-01-preview/GoalAssignments_Delete_MaximumSet_Gen.json
+ * @summary deletes a goal assignment.
+ * x-ms-original-file: 2026-11-30-preview/GoalAssignments_Delete_MaximumSet_Gen.json
  */
 async function goalAssignmentsDeleteMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -1,52 +1,78 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { WebPubSubChatServiceContext as Client } from "./index.js";
-import {
+import type { WebPubSubChatServiceContext as Client } from "./index.js";
+import type { GenerateClientTokenResponse } from "../models/customizations/models.js";
+import { generateClientTokenResponseDeserializer } from "../models/customizations/models.js";
+import type {
   ChatConversation,
-  chatConversationDeserializer,
   _PagedChatMessage,
-  _pagedChatMessageDeserializer,
   ChatMessage,
-  ChatMessageInput,
-  chatMessageSerializer,
-  chatMessageDeserializer,
+  ChatMessageUpdate,
   _PagedChatRole,
-  _pagedChatRoleDeserializer,
   ChatRole,
-  ChatRoleInput,
-  chatRoleSerializer,
-  chatRoleDeserializer,
+  ChatRoleCreateOrReplace,
+  _PagedChatRoom,
   ChatRoom,
-  ChatRoomInput,
-  chatRoomSerializer,
-  chatRoomDeserializer,
+  ChatRoomCreateOrReplace,
+  _PagedChatTopic,
+  ChatTopic,
+  ChatTopicCreateOrReplace,
+  ChatTopicUpdate,
   _PagedChatRoomMember,
-  _pagedChatRoomMemberDeserializer,
   ChatRoomMember,
-  ChatRoomMemberInput,
-  chatRoomMemberSerializer,
-  chatRoomMemberDeserializer,
-  chatUserUnionSerializer,
-  chatUserUnionDeserializer,
-  ChatUserInputUnion,
+  ChatRoomMemberCreateOrReplace,
+  _PagedChatUser,
   ChatUserUnion,
+  HumanChatUserCreateOrReplace,
+  _PagedChatUserRoom,
+  ChatUserRoom,
 } from "../models/models.js";
 import {
-  PagedAsyncIterableIterator,
-  buildPagedAsyncIterator,
-} from "../static-helpers/pagingHelpers.js";
+  chatConversationDeserializer,
+  _pagedChatMessageDeserializer,
+  chatMessageDeserializer,
+  chatMessageUpdateSerializer,
+  _pagedChatRoleDeserializer,
+  chatRoleDeserializer,
+  chatRoleCreateOrReplaceSerializer,
+  _pagedChatRoomDeserializer,
+  chatRoomDeserializer,
+  chatRoomCreateOrReplaceSerializer,
+  _pagedChatTopicDeserializer,
+  chatTopicDeserializer,
+  chatTopicCreateOrReplaceSerializer,
+  chatTopicUpdateSerializer,
+  _pagedChatRoomMemberDeserializer,
+  chatRoomMemberDeserializer,
+  chatRoomMemberCreateOrReplaceSerializer,
+  _pagedChatUserDeserializer,
+  chatUserUnionDeserializer,
+  humanChatUserCreateOrReplaceSerializer,
+  _pagedChatUserRoomDeserializer,
+} from "../models/models.js";
+import type { PagedAsyncIterableIterator } from "../static-helpers/pagingHelpers.js";
+import { buildPagedAsyncIterator } from "../static-helpers/pagingHelpers.js";
 import { expandUrlTemplate } from "../static-helpers/urlTemplate.js";
-import {
+import type {
+  GenerateClientTokenOptionalParams,
+  ListRoomsForUserOptionalParams,
   DeleteUserOptionalParams,
   CreateOrReplaceUserOptionalParams,
   GetUserOptionalParams,
+  ListUsersOptionalParams,
   DeleteRoomMemberOptionalParams,
   CreateOrReplaceRoomMemberOptionalParams,
   ListRoomMembersOptionalParams,
+  DeleteTopicOptionalParams,
+  UpdateTopicOptionalParams,
+  GetTopicOptionalParams,
+  CreateOrReplaceTopicOptionalParams,
+  ListTopicsOptionalParams,
   DeleteRoomOptionalParams,
   GetRoomOptionalParams,
   CreateOrReplaceRoomOptionalParams,
+  ListRoomsOptionalParams,
   DeleteRoleOptionalParams,
   CreateOrReplaceRoleOptionalParams,
   GetRoleOptionalParams,
@@ -56,12 +82,109 @@ import {
   ListMessagesOptionalParams,
   GetConversationOptionalParams,
 } from "./options.js";
-import {
-  StreamableMethod,
-  PathUncheckedResponse,
-  createRestError,
-  operationOptionsToRequestParameters,
-} from "@azure-rest/core-client";
+import type { StreamableMethod, PathUncheckedResponse } from "@azure-rest/core-client";
+import { createRestError, operationOptionsToRequestParameters } from "@azure-rest/core-client";
+
+export function _generateClientTokenSend(
+  context: Client,
+  options: GenerateClientTokenOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/api/hubs/{hub}/:generateToken{?userId,role*,minutesToExpire,api%2Dversion}",
+    {
+      hub: context.hub,
+      userId: options?.userId,
+      role: !options?.role
+        ? options?.role
+        : options?.role.map((p: any) => {
+            return p;
+          }),
+      minutesToExpire: options?.minutesToExpire,
+      "api%2Dversion": "2024-12-01",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _generateClientTokenDeserialize(
+  result: PathUncheckedResponse,
+): Promise<GenerateClientTokenResponse> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    throw createRestError(result);
+  }
+
+  return generateClientTokenResponseDeserializer(result.body);
+}
+
+/** Generate a token for connecting a client to Azure Web PubSub. */
+export async function generateClientToken(
+  context: Client,
+  options: GenerateClientTokenOptionalParams = { requestOptions: {} },
+): Promise<GenerateClientTokenResponse> {
+  const result = await _generateClientTokenSend(context, options);
+  return _generateClientTokenDeserialize(result);
+}
+
+export function _listRoomsForUserSend(
+  context: Client,
+  userId: string,
+  options: ListRoomsForUserOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/api/hubs/{hub}/chat/users/{userId}/rooms{?api%2Dversion,maxpagesize,continuationToken}",
+    {
+      hub: context.hub,
+      userId: userId,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
+      maxpagesize: options.maxPageSize,
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).get({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _listRoomsForUserDeserialize(
+  result: PathUncheckedResponse,
+): Promise<_PagedChatUserRoom> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    throw createRestError(result);
+  }
+
+  return _pagedChatUserRoomDeserializer(result.body);
+}
+
+/** List rooms for a user with pagination. */
+export function listRoomsForUser(
+  context: Client,
+  userId: string,
+  options: ListRoomsForUserOptionalParams = { requestOptions: {} },
+): PagedAsyncIterableIterator<ChatUserRoom> {
+  return buildPagedAsyncIterator(
+    context,
+    () => _listRoomsForUserSend(context, userId, options),
+    _listRoomsForUserDeserialize,
+    ["200"],
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-11-01",
+      operationOptions: options,
+    },
+  );
+}
 
 export function _deleteUserSend(
   context: Client,
@@ -73,7 +196,7 @@ export function _deleteUserSend(
     {
       hub: context.hub,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -98,7 +221,17 @@ export async function _deleteUserDeserialize(result: PathUncheckedResponse): Pro
   return;
 }
 
-/** Delete a user. */
+/**
+ * Delete a user.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteUser(
   context: Client,
   userId: string,
@@ -111,7 +244,7 @@ export async function deleteUser(
 export function _createOrReplaceUserSend(
   context: Client,
   userId: string,
-  resource: ChatUserInputUnion,
+  user: HumanChatUserCreateOrReplace,
   options: CreateOrReplaceUserOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -119,7 +252,7 @@ export function _createOrReplaceUserSend(
     {
       hub: context.hub,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -134,7 +267,7 @@ export function _createOrReplaceUserSend(
       accept: "application/json",
       ...options.requestOptions?.headers,
     },
-    body: chatUserUnionSerializer(resource),
+    body: humanChatUserCreateOrReplaceSerializer(user),
   });
 }
 
@@ -149,14 +282,24 @@ export async function _createOrReplaceUserDeserialize(
   return chatUserUnionDeserializer(result.body);
 }
 
-/** Create or replace a user. The request body is a polymorphic `ChatUser` (e.g. `HumanChatUser`) selected by the `kind` discriminator. */
+/**
+ * Create or replace a user. The request body is a polymorphic `ChatUser` (e.g. `HumanChatUser`) selected by the `kind` discriminator.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceUser(
   context: Client,
   userId: string,
-  resource: ChatUserInputUnion,
+  user: HumanChatUserCreateOrReplace,
   options: CreateOrReplaceUserOptionalParams = { requestOptions: {} },
 ): Promise<ChatUserUnion> {
-  const result = await _createOrReplaceUserSend(context, userId, resource, options);
+  const result = await _createOrReplaceUserSend(context, userId, user, options);
   return _createOrReplaceUserDeserialize(result);
 }
 
@@ -170,7 +313,7 @@ export function _getUserSend(
     {
       hub: context.hub,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -201,6 +344,57 @@ export async function getUser(
   return _getUserDeserialize(result);
 }
 
+export function _listUsersSend(
+  context: Client,
+  options: ListUsersOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/api/hubs/{hub}/chat/users{?api%2Dversion,maxpagesize,continuationToken}",
+    {
+      hub: context.hub,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
+      maxpagesize: options?.maxPageSize,
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).get({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _listUsersDeserialize(
+  result: PathUncheckedResponse,
+): Promise<_PagedChatUser> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    throw createRestError(result);
+  }
+
+  return _pagedChatUserDeserializer(result.body);
+}
+
+/** List all users with pagination. */
+export function listUsers(
+  context: Client,
+  options: ListUsersOptionalParams = { requestOptions: {} },
+): PagedAsyncIterableIterator<ChatUserUnion> {
+  return buildPagedAsyncIterator(
+    context,
+    () => _listUsersSend(context, options),
+    _listUsersDeserialize,
+    ["200"],
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-11-01",
+      operationOptions: options,
+    },
+  );
+}
+
 export function _deleteRoomMemberSend(
   context: Client,
   roomId: string,
@@ -213,7 +407,7 @@ export function _deleteRoomMemberSend(
       hub: context.hub,
       roomId: roomId,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -238,7 +432,17 @@ export async function _deleteRoomMemberDeserialize(result: PathUncheckedResponse
   return;
 }
 
-/** Delete a room member. */
+/**
+ * Delete a room member.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteRoomMember(
   context: Client,
   roomId: string,
@@ -253,7 +457,7 @@ export function _createOrReplaceRoomMemberSend(
   context: Client,
   roomId: string,
   userId: string,
-  resource: ChatRoomMemberInput,
+  member: ChatRoomMemberCreateOrReplace,
   options: CreateOrReplaceRoomMemberOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -262,7 +466,7 @@ export function _createOrReplaceRoomMemberSend(
       hub: context.hub,
       roomId: roomId,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -277,7 +481,7 @@ export function _createOrReplaceRoomMemberSend(
       accept: "application/json",
       ...options.requestOptions?.headers,
     },
-    body: chatRoomMemberSerializer(resource),
+    body: chatRoomMemberCreateOrReplaceSerializer(member),
   });
 }
 
@@ -292,15 +496,25 @@ export async function _createOrReplaceRoomMemberDeserialize(
   return chatRoomMemberDeserializer(result.body);
 }
 
-/** Create or replace a room member. */
+/**
+ * Create or replace a room member.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceRoomMember(
   context: Client,
   roomId: string,
   userId: string,
-  resource: ChatRoomMemberInput,
+  member: ChatRoomMemberCreateOrReplace,
   options: CreateOrReplaceRoomMemberOptionalParams = { requestOptions: {} },
 ): Promise<ChatRoomMember> {
-  const result = await _createOrReplaceRoomMemberSend(context, roomId, userId, resource, options);
+  const result = await _createOrReplaceRoomMemberSend(context, roomId, userId, member, options);
   return _createOrReplaceRoomMemberDeserialize(result);
 }
 
@@ -314,9 +528,8 @@ export function _listRoomMembersSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
-      continuationToken: options?.continuationToken,
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -353,7 +566,291 @@ export function listRoomMembers(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-02-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01",
+    },
+  );
+}
+
+export function _deleteTopicSend(
+  context: Client,
+  roomId: string,
+  topicId: string,
+  options: DeleteTopicOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}{?api%2Dversion}",
+    {
+      hub: context.hub,
+      roomId: roomId,
+      topicId: topicId,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).delete({
+    ...operationOptionsToRequestParameters(options),
+    headers: {
+      ...(options?.ifMatch !== undefined ? { "if-match": options?.ifMatch } : {}),
+      ...(options?.ifNoneMatch !== undefined ? { "if-none-match": options?.ifNoneMatch } : {}),
+      ...options.requestOptions?.headers,
+    },
+  });
+}
+
+export async function _deleteTopicDeserialize(result: PathUncheckedResponse): Promise<void> {
+  const expectedStatuses = ["204"];
+  if (!expectedStatuses.includes(result.status)) {
+    throw createRestError(result);
+  }
+
+  return;
+}
+
+/**
+ * Soft delete a topic.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
+export async function deleteTopic(
+  context: Client,
+  roomId: string,
+  topicId: string,
+  options: DeleteTopicOptionalParams = { requestOptions: {} },
+): Promise<void> {
+  const result = await _deleteTopicSend(context, roomId, topicId, options);
+  return _deleteTopicDeserialize(result);
+}
+
+export function _updateTopicSend(
+  context: Client,
+  roomId: string,
+  topicId: string,
+  topic: ChatTopicUpdate,
+  options: UpdateTopicOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}{?api%2Dversion}",
+    {
+      hub: context.hub,
+      roomId: roomId,
+      topicId: topicId,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).patch({
+    ...operationOptionsToRequestParameters(options),
+    contentType: "application/merge-patch+json",
+    headers: {
+      ...(options?.ifMatch !== undefined ? { "if-match": options?.ifMatch } : {}),
+      ...(options?.ifNoneMatch !== undefined ? { "if-none-match": options?.ifNoneMatch } : {}),
+      accept: "application/json",
+      ...options.requestOptions?.headers,
+    },
+    body: chatTopicUpdateSerializer(topic),
+  });
+}
+
+export async function _updateTopicDeserialize(result: PathUncheckedResponse): Promise<ChatTopic> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    throw createRestError(result);
+  }
+
+  return chatTopicDeserializer(result.body);
+}
+
+/**
+ * Update a topic.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
+export async function updateTopic(
+  context: Client,
+  roomId: string,
+  topicId: string,
+  topic: ChatTopicUpdate,
+  options: UpdateTopicOptionalParams = { requestOptions: {} },
+): Promise<ChatTopic> {
+  const result = await _updateTopicSend(context, roomId, topicId, topic, options);
+  return _updateTopicDeserialize(result);
+}
+
+export function _getTopicSend(
+  context: Client,
+  roomId: string,
+  topicId: string,
+  options: GetTopicOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}{?api%2Dversion}",
+    {
+      hub: context.hub,
+      roomId: roomId,
+      topicId: topicId,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).get({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _getTopicDeserialize(result: PathUncheckedResponse): Promise<ChatTopic> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    throw createRestError(result);
+  }
+
+  return chatTopicDeserializer(result.body);
+}
+
+/** Get topic information. */
+export async function getTopic(
+  context: Client,
+  roomId: string,
+  topicId: string,
+  options: GetTopicOptionalParams = { requestOptions: {} },
+): Promise<ChatTopic> {
+  const result = await _getTopicSend(context, roomId, topicId, options);
+  return _getTopicDeserialize(result);
+}
+
+export function _createOrReplaceTopicSend(
+  context: Client,
+  roomId: string,
+  topicId: string,
+  topic: ChatTopicCreateOrReplace,
+  options: CreateOrReplaceTopicOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}{?api%2Dversion}",
+    {
+      hub: context.hub,
+      roomId: roomId,
+      topicId: topicId,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).put({
+    ...operationOptionsToRequestParameters(options),
+    contentType: "application/json",
+    headers: {
+      ...(options?.ifMatch !== undefined ? { "if-match": options?.ifMatch } : {}),
+      ...(options?.ifNoneMatch !== undefined ? { "if-none-match": options?.ifNoneMatch } : {}),
+      accept: "application/json",
+      ...options.requestOptions?.headers,
+    },
+    body: chatTopicCreateOrReplaceSerializer(topic),
+  });
+}
+
+export async function _createOrReplaceTopicDeserialize(
+  result: PathUncheckedResponse,
+): Promise<ChatTopic> {
+  const expectedStatuses = ["201", "200"];
+  if (!expectedStatuses.includes(result.status)) {
+    throw createRestError(result);
+  }
+
+  return chatTopicDeserializer(result.body);
+}
+
+/**
+ * Create or replace a topic with a client-specified ID.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
+export async function createOrReplaceTopic(
+  context: Client,
+  roomId: string,
+  topicId: string,
+  topic: ChatTopicCreateOrReplace,
+  options: CreateOrReplaceTopicOptionalParams = { requestOptions: {} },
+): Promise<ChatTopic> {
+  const result = await _createOrReplaceTopicSend(context, roomId, topicId, topic, options);
+  return _createOrReplaceTopicDeserialize(result);
+}
+
+export function _listTopicsSend(
+  context: Client,
+  roomId: string,
+  options: ListTopicsOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/api/hubs/{hub}/chat/rooms/{roomId}/topics{?api%2Dversion,maxpagesize,continuationToken}",
+    {
+      hub: context.hub,
+      roomId: roomId,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
+      maxpagesize: options?.maxPageSize,
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).get({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _listTopicsDeserialize(
+  result: PathUncheckedResponse,
+): Promise<_PagedChatTopic> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    throw createRestError(result);
+  }
+
+  return _pagedChatTopicDeserializer(result.body);
+}
+
+/** List topics in a room with pagination. */
+export function listTopics(
+  context: Client,
+  roomId: string,
+  options: ListTopicsOptionalParams = { requestOptions: {} },
+): PagedAsyncIterableIterator<ChatTopic> {
+  return buildPagedAsyncIterator(
+    context,
+    () => _listTopicsSend(context, roomId, options),
+    _listTopicsDeserialize,
+    ["200"],
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-11-01",
+      operationOptions: options,
     },
   );
 }
@@ -368,7 +865,7 @@ export function _deleteRoomSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -393,7 +890,17 @@ export async function _deleteRoomDeserialize(result: PathUncheckedResponse): Pro
   return;
 }
 
-/** Delete a room. */
+/**
+ * Delete a room.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteRoom(
   context: Client,
   roomId: string,
@@ -413,7 +920,7 @@ export function _getRoomSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -447,7 +954,7 @@ export async function getRoom(
 export function _createOrReplaceRoomSend(
   context: Client,
   roomId: string,
-  resource: ChatRoomInput,
+  room: ChatRoomCreateOrReplace,
   options: CreateOrReplaceRoomOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -455,7 +962,7 @@ export function _createOrReplaceRoomSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -470,7 +977,7 @@ export function _createOrReplaceRoomSend(
       accept: "application/json",
       ...options.requestOptions?.headers,
     },
-    body: chatRoomSerializer(resource),
+    body: chatRoomCreateOrReplaceSerializer(room),
   });
 }
 
@@ -485,15 +992,76 @@ export async function _createOrReplaceRoomDeserialize(
   return chatRoomDeserializer(result.body);
 }
 
-/** Create or replace a room with a client-specified ID. */
+/**
+ * Create or replace a room with a client-specified ID.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceRoom(
   context: Client,
   roomId: string,
-  resource: ChatRoomInput,
+  room: ChatRoomCreateOrReplace,
   options: CreateOrReplaceRoomOptionalParams = { requestOptions: {} },
 ): Promise<ChatRoom> {
-  const result = await _createOrReplaceRoomSend(context, roomId, resource, options);
+  const result = await _createOrReplaceRoomSend(context, roomId, room, options);
   return _createOrReplaceRoomDeserialize(result);
+}
+
+export function _listRoomsSend(
+  context: Client,
+  options: ListRoomsOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/api/hubs/{hub}/chat/rooms{?api%2Dversion,maxpagesize,continuationToken}",
+    {
+      hub: context.hub,
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
+      maxpagesize: options?.maxPageSize,
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).get({
+    ...operationOptionsToRequestParameters(options),
+    headers: { accept: "application/json", ...options.requestOptions?.headers },
+  });
+}
+
+export async function _listRoomsDeserialize(
+  result: PathUncheckedResponse,
+): Promise<_PagedChatRoom> {
+  const expectedStatuses = ["200"];
+  if (!expectedStatuses.includes(result.status)) {
+    throw createRestError(result);
+  }
+
+  return _pagedChatRoomDeserializer(result.body);
+}
+
+/** List rooms with pagination. */
+export function listRooms(
+  context: Client,
+  options: ListRoomsOptionalParams = { requestOptions: {} },
+): PagedAsyncIterableIterator<ChatRoom> {
+  return buildPagedAsyncIterator(
+    context,
+    () => _listRoomsSend(context, options),
+    _listRoomsDeserialize,
+    ["200"],
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-11-01",
+      operationOptions: options,
+    },
+  );
 }
 
 export function _deleteRoleSend(
@@ -506,7 +1074,7 @@ export function _deleteRoleSend(
     {
       hub: context.hub,
       roleName: roleName,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -531,7 +1099,17 @@ export async function _deleteRoleDeserialize(result: PathUncheckedResponse): Pro
   return;
 }
 
-/** Delete a role. */
+/**
+ * Delete a role.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteRole(
   context: Client,
   roleName: string,
@@ -544,7 +1122,7 @@ export async function deleteRole(
 export function _createOrReplaceRoleSend(
   context: Client,
   roleName: string,
-  resource: ChatRoleInput,
+  role: ChatRoleCreateOrReplace,
   options: CreateOrReplaceRoleOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -552,7 +1130,7 @@ export function _createOrReplaceRoleSend(
     {
       hub: context.hub,
       roleName: roleName,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -567,7 +1145,7 @@ export function _createOrReplaceRoleSend(
       accept: "application/json",
       ...options.requestOptions?.headers,
     },
-    body: chatRoleSerializer(resource),
+    body: chatRoleCreateOrReplaceSerializer(role),
   });
 }
 
@@ -582,14 +1160,24 @@ export async function _createOrReplaceRoleDeserialize(
   return chatRoleDeserializer(result.body);
 }
 
-/** Create or replace a role. */
+/**
+ * Create or replace a role.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceRole(
   context: Client,
   roleName: string,
-  resource: ChatRoleInput,
+  role: ChatRoleCreateOrReplace,
   options: CreateOrReplaceRoleOptionalParams = { requestOptions: {} },
 ): Promise<ChatRole> {
-  const result = await _createOrReplaceRoleSend(context, roleName, resource, options);
+  const result = await _createOrReplaceRoleSend(context, roleName, role, options);
   return _createOrReplaceRoleDeserialize(result);
 }
 
@@ -603,7 +1191,7 @@ export function _getRoleSend(
     {
       hub: context.hub,
       roleName: roleName,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -642,9 +1230,8 @@ export function _listRolesSend(
     "/api/hubs/{hub}/chat/roles{?api%2Dversion,maxpagesize,continuationToken}",
     {
       hub: context.hub,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
-      continuationToken: options?.continuationToken,
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -680,7 +1267,7 @@ export function listRoles(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-02-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01",
     },
   );
 }
@@ -689,7 +1276,7 @@ export function _updateMessageSend(
   context: Client,
   conversationId: string,
   messageId: string,
-  resource: ChatMessageInput,
+  message: ChatMessageUpdate,
   options: UpdateMessageOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -698,7 +1285,7 @@ export function _updateMessageSend(
       hub: context.hub,
       conversationId: conversationId,
       messageId: messageId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -713,7 +1300,7 @@ export function _updateMessageSend(
       accept: "application/json",
       ...options.requestOptions?.headers,
     },
-    body: chatMessageSerializer(resource),
+    body: chatMessageUpdateSerializer(message),
   });
 }
 
@@ -728,15 +1315,25 @@ export async function _updateMessageDeserialize(
   return chatMessageDeserializer(result.body);
 }
 
-/** Update a message. */
+/**
+ * Update a message.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function updateMessage(
   context: Client,
   conversationId: string,
   messageId: string,
-  resource: ChatMessageInput,
+  message: ChatMessageUpdate,
   options: UpdateMessageOptionalParams = { requestOptions: {} },
 ): Promise<ChatMessage> {
-  const result = await _updateMessageSend(context, conversationId, messageId, resource, options);
+  const result = await _updateMessageSend(context, conversationId, messageId, message, options);
   return _updateMessageDeserialize(result);
 }
 
@@ -752,7 +1349,7 @@ export function _deleteMessageSend(
       hub: context.hub,
       conversationId: conversationId,
       messageId: messageId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -777,7 +1374,17 @@ export async function _deleteMessageDeserialize(result: PathUncheckedResponse): 
   return;
 }
 
-/** Delete a message. */
+/**
+ * Delete a message.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteMessage(
   context: Client,
   conversationId: string,
@@ -798,7 +1405,7 @@ export function _listMessagesSend(
     {
       hub: context.hub,
       conversationId: conversationId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       latestMessageId: options?.latestMessageId,
       earliestMessageId: options?.earliestMessageId,
       maxpagesize: options?.maxPageSize,
@@ -824,7 +1431,10 @@ export async function _listMessagesDeserialize(
   return _pagedChatMessageDeserializer(result.body);
 }
 
-/** Query messages in a conversation from latest to earliest. */
+/**
+ * Message IDs are used as pagination cursors. Follow the response nextLink,
+ * which contains the message ID cursor, to retrieve the next page.
+ */
 export function listMessages(
   context: Client,
   conversationId: string,
@@ -838,7 +1448,8 @@ export function listMessages(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-02-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01",
+      operationOptions: options,
     },
   );
 }
@@ -853,7 +1464,7 @@ export function _getConversationSend(
     {
       hub: context.hub,
       conversationId: conversationId,
-      "api%2Dversion": context.apiVersion ?? "2026-02-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

@@ -1,14 +1,14 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { areAllPropsUndefined } from "../static-helpers/serialization/check-prop-undefined.js";
-
-/**
+/*
  * This file contains only generated model types and their (de)serializers.
  * Disable the following rules for internal models with '_' prefix and deserializers which require 'any' for raw JSON input.
  */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+import { areAllPropsUndefined } from "../static-helpers/serialization/check-prop-undefined.js";
+
 /** Result of the request to list SQL operations. */
 export interface _OperationListResult {
   /** Array of results. */
@@ -165,13 +165,21 @@ export interface BackupShortTermRetentionPolicy extends ProxyResource {
   retentionDays?: number;
   /** The differential backup interval in hours. This is how many interval hours between each differential backup will be supported. This is only applicable to live databases but not dropped databases. */
   diffBackupIntervalInHours?: DiffBackupIntervalInHours;
+  /** Whether to lock the immutability of the backups governed by this short term retention policy. */
+  lockImmutability?: boolean;
+  /** The immutability status of the backups governed by this short term retention policy. */
+  readonly immutabilityStatus?: ImmutabilityStatus;
 }
 
 export function backupShortTermRetentionPolicySerializer(
   item: BackupShortTermRetentionPolicy,
 ): any {
   return {
-    properties: areAllPropsUndefined(item, ["retentionDays", "diffBackupIntervalInHours"])
+    properties: areAllPropsUndefined(item, [
+      "retentionDays",
+      "diffBackupIntervalInHours",
+      "lockImmutability",
+    ])
       ? undefined
       : _backupShortTermRetentionPolicyPropertiesSerializer(item),
   };
@@ -199,6 +207,10 @@ export interface BackupShortTermRetentionPolicyProperties {
   retentionDays?: number;
   /** The differential backup interval in hours. This is how many interval hours between each differential backup will be supported. This is only applicable to live databases but not dropped databases. */
   diffBackupIntervalInHours?: DiffBackupIntervalInHours;
+  /** Whether to lock the immutability of the backups governed by this short term retention policy. */
+  lockImmutability?: boolean;
+  /** The immutability status of the backups governed by this short term retention policy. */
+  readonly immutabilityStatus?: ImmutabilityStatus;
 }
 
 export function backupShortTermRetentionPolicyPropertiesSerializer(
@@ -207,6 +219,7 @@ export function backupShortTermRetentionPolicyPropertiesSerializer(
   return {
     retentionDays: item["retentionDays"],
     diffBackupIntervalInHours: item["diffBackupIntervalInHours"],
+    lockImmutability: item["lockImmutability"],
   };
 }
 
@@ -216,6 +229,8 @@ export function backupShortTermRetentionPolicyPropertiesDeserializer(
   return {
     retentionDays: item["retentionDays"],
     diffBackupIntervalInHours: item["diffBackupIntervalInHours"],
+    lockImmutability: item["lockImmutability"],
+    immutabilityStatus: item["immutabilityStatus"],
   };
 }
 
@@ -236,6 +251,27 @@ export enum KnownDiffBackupIntervalInHours {
  * **24**: 24
  */
 export type DiffBackupIntervalInHours = number;
+
+/** The immutability status of the backups governed by this short term retention policy. */
+export enum KnownImmutabilityStatus {
+  /** Disabled */
+  Disabled = "Disabled",
+  /** Enabled */
+  Enabled = "Enabled",
+  /** Locked */
+  Locked = "Locked",
+}
+
+/**
+ * The immutability status of the backups governed by this short term retention policy. \
+ * {@link KnownImmutabilityStatus} can be used interchangeably with ImmutabilityStatus,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Disabled**: Disabled \
+ * **Enabled**: Enabled \
+ * **Locked**: Locked
+ */
+export type ImmutabilityStatus = string;
 
 /** Known values of {@link ShortTermRetentionPolicyName} that the service accepts. */
 export enum KnownShortTermRetentionPolicyName {
@@ -1061,6 +1097,8 @@ export interface Database extends TrackedResource {
   availabilityZone?: AvailabilityZoneType;
   /** The flag to enable or disable auto rotation of database encryption protector AKV key. */
   encryptionProtectorAutoRotation?: boolean;
+  /** Specifies the provisioning state for this resource */
+  readonly provisioningState?: string;
 }
 
 export function databaseSerializer(item: Database): any {
@@ -1284,6 +1322,8 @@ export interface DatabaseProperties {
   availabilityZone?: AvailabilityZoneType;
   /** The flag to enable or disable auto rotation of database encryption protector AKV key. */
   encryptionProtectorAutoRotation?: boolean;
+  /** Specifies the provisioning state for this resource */
+  readonly provisioningState?: string;
 }
 
 export function databasePropertiesSerializer(item: DatabaseProperties): any {
@@ -1385,6 +1425,7 @@ export function databasePropertiesDeserializer(item: any): DatabaseProperties {
     performCutover: item["performCutover"],
     availabilityZone: item["availabilityZone"],
     encryptionProtectorAutoRotation: item["encryptionProtectorAutoRotation"],
+    provisioningState: item["provisioningState"],
   };
 }
 
@@ -2088,6 +2129,8 @@ export interface DatabaseUpdate {
   performCutover?: boolean;
   /** The flag to enable or disable auto rotation of database encryption protector AKV key. */
   encryptionProtectorAutoRotation?: boolean;
+  /** Specifies the provisioning state for this resource */
+  readonly provisioningState?: string;
 }
 
 export function databaseUpdateSerializer(item: DatabaseUpdate): any {
@@ -2268,6 +2311,8 @@ export interface DatabaseUpdateProperties {
   performCutover?: boolean;
   /** The flag to enable or disable auto rotation of database encryption protector AKV key. */
   encryptionProtectorAutoRotation?: boolean;
+  /** Specifies the provisioning state for this resource */
+  readonly provisioningState?: string;
 }
 
 export function databaseUpdatePropertiesSerializer(item: DatabaseUpdateProperties): any {
@@ -2557,6 +2602,174 @@ export interface ResourceMoveDefinition {
 
 export function resourceMoveDefinitionSerializer(item: ResourceMoveDefinition): any {
   return { id: item["id"] };
+}
+
+/** A list of query execution statistics for a database. */
+export interface _QueryStatisticsDatabaseListResult {
+  /** The QueryStatisticsDatabase items on this page */
+  value: QueryStatisticsDatabase[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _queryStatisticsDatabaseListResultDeserializer(
+  item: any,
+): _QueryStatisticsDatabaseListResult {
+  return {
+    value: queryStatisticsDatabaseArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function queryStatisticsDatabaseArrayDeserializer(
+  result: Array<QueryStatisticsDatabase>,
+): any[] {
+  return result.map((item) => {
+    return queryStatisticsDatabaseDeserializer(item);
+  });
+}
+
+/** A query execution statistics. */
+export interface QueryStatisticsDatabase {
+  /** Interval type (length). */
+  readonly intervalType?: QueryTimeGrainType;
+  /** The start time for the metric (ISO-8601 format). */
+  readonly intervalStartTime?: Date;
+  /** Execution count of a query in this interval. */
+  readonly executionCount?: number;
+  /** List of metric objects for one interval */
+  metrics?: MetricQuery[];
+}
+
+export function queryStatisticsDatabaseDeserializer(item: any): QueryStatisticsDatabase {
+  return {
+    intervalType: item["intervalType"],
+    intervalStartTime: !item["intervalStartTime"]
+      ? item["intervalStartTime"]
+      : new Date(item["intervalStartTime"]),
+    executionCount: item["executionCount"],
+    metrics: !item["metrics"] ? item["metrics"] : metricQueryArrayDeserializer(item["metrics"]),
+  };
+}
+
+/** Interval type (length). */
+export enum KnownQueryTimeGrainType {
+  /** PT1H */
+  PT1H = "PT1H",
+  /** P1D */
+  P1D = "P1D",
+}
+
+/**
+ * Interval type (length). \
+ * {@link KnownQueryTimeGrainType} can be used interchangeably with QueryTimeGrainType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **PT1H**: PT1H \
+ * **P1D**: P1D
+ */
+export type QueryTimeGrainType = string;
+
+export function metricQueryArrayDeserializer(result: Array<MetricQuery>): any[] {
+  return result.map((item) => {
+    return metricQueryDeserializer(item);
+  });
+}
+
+/** A query metric. */
+export interface MetricQuery {
+  /** The name information for the metric. */
+  readonly name?: string;
+  /** The UI appropriate name for the metric. */
+  readonly displayName?: string;
+  /** The unit of the metric. */
+  readonly unit?: QueryMetricUnitType;
+  /** Metric value when min() aggregate function is used over the interval. */
+  readonly min?: number;
+  /** Metric value when max() aggregate function is used over the interval. */
+  readonly max?: number;
+  /** Metric value when avg() aggregate function is used over the interval. */
+  readonly avg?: number;
+  /** Metric value when sum() aggregate function is used over the interval. */
+  readonly sum?: number;
+  /** Metric value when stdev aggregate function is used over the interval. */
+  readonly stdev?: number;
+}
+
+export function metricQueryDeserializer(item: any): MetricQuery {
+  return {
+    name: item["name"],
+    displayName: item["displayName"],
+    unit: item["unit"],
+    min: item["min"],
+    max: item["max"],
+    avg: item["avg"],
+    sum: item["sum"],
+    stdev: item["stdev"],
+  };
+}
+
+/** The unit of the metric. */
+export enum KnownQueryMetricUnitType {
+  /** percentage */
+  Percentage = "percentage",
+  /** KB */
+  KB = "KB",
+  /** microseconds */
+  Microseconds = "microseconds",
+  /** count */
+  Count = "count",
+}
+
+/**
+ * The unit of the metric. \
+ * {@link KnownQueryMetricUnitType} can be used interchangeably with QueryMetricUnitType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **percentage**: percentage \
+ * **KB**: KB \
+ * **microseconds**: microseconds \
+ * **count**: count
+ */
+export type QueryMetricUnitType = string;
+
+/** A list containing the text of the requested database query. */
+export interface _QueryTextResult {
+  /** The QueryTextDatabase items on this page */
+  value: QueryTextDatabase[];
+  /** The link to the next page of items */
+  readonly nextLink?: string;
+}
+
+export function _queryTextResultDeserializer(item: any): _QueryTextResult {
+  return {
+    value: queryTextDatabaseArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function queryTextDatabaseArrayDeserializer(result: Array<QueryTextDatabase>): any[] {
+  return result.map((item) => {
+    return queryTextDatabaseDeserializer(item);
+  });
+}
+
+/** Text of a requested database query. */
+export interface QueryTextDatabase {
+  /** The type of the query text result: Microsoft.Sql/servers/databases/topQueries/queryText. */
+  readonly type?: string;
+  /** The name of the query text result. Always "current". */
+  readonly name?: string;
+  /** The SQL text of the query. Omitted when query text is not included. */
+  readonly queryText?: string;
+}
+
+export function queryTextDatabaseDeserializer(item: any): QueryTextDatabase {
+  return {
+    type: item["type"],
+    name: item["name"],
+    queryText: item["queryText"],
+  };
 }
 
 /** A server firewall rule. */
@@ -3215,16 +3428,16 @@ export type PrivateLinkServiceConnectionStateActionsRequire = string;
 
 /** State of the private endpoint connection. */
 export enum KnownPrivateEndpointProvisioningState {
-  /** Approving */
-  Approving = "Approving",
-  /** Ready */
-  Ready = "Ready",
-  /** Dropping */
-  Dropping = "Dropping",
+  /** Provisioning Created */
+  Created = "Created",
+  /** Provisioning InProgress */
+  InProgress = "InProgress",
+  /** Provisioning Succeeded */
+  Succeeded = "Succeeded",
   /** Failed */
   Failed = "Failed",
-  /** Rejecting */
-  Rejecting = "Rejecting",
+  /** Provisioning Canceled */
+  Canceled = "Canceled",
 }
 
 /**
@@ -3232,11 +3445,11 @@ export enum KnownPrivateEndpointProvisioningState {
  * {@link KnownPrivateEndpointProvisioningState} can be used interchangeably with PrivateEndpointProvisioningState,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
- * **Approving**: Approving \
- * **Ready**: Ready \
- * **Dropping**: Dropping \
+ * **Created**: Provisioning Created \
+ * **InProgress**: Provisioning InProgress \
+ * **Succeeded**: Provisioning Succeeded \
  * **Failed**: Failed \
- * **Rejecting**: Rejecting
+ * **Canceled**: Provisioning Canceled
  */
 export type PrivateEndpointProvisioningState = string;
 
@@ -3320,6 +3533,8 @@ export interface ServerExternalAdministrator {
   tenantId?: string;
   /** Azure Active Directory only Authentication enabled. */
   azureADOnlyAuthentication?: boolean;
+  /** The status of the external administrator. */
+  status?: ExternalAdminStatus;
 }
 
 export function serverExternalAdministratorSerializer(item: ServerExternalAdministrator): any {
@@ -3330,6 +3545,7 @@ export function serverExternalAdministratorSerializer(item: ServerExternalAdmini
     sid: item["sid"],
     tenantId: item["tenantId"],
     azureADOnlyAuthentication: item["azureADOnlyAuthentication"],
+    status: item["status"],
   };
 }
 
@@ -3341,6 +3557,7 @@ export function serverExternalAdministratorDeserializer(item: any): ServerExtern
     sid: item["sid"],
     tenantId: item["tenantId"],
     azureADOnlyAuthentication: item["azureADOnlyAuthentication"],
+    status: item["status"],
   };
 }
 
@@ -3380,12 +3597,32 @@ export enum KnownPrincipalType {
  */
 export type PrincipalType = string;
 
+/** The status of the external administrator. */
+export enum KnownExternalAdminStatus {
+  /** The external administrator is enabled. */
+  Enabled = "Enabled",
+  /** The external administrator is disabled. */
+  Disabled = "Disabled",
+}
+
+/**
+ * The status of the external administrator. \
+ * {@link KnownExternalAdminStatus} can be used interchangeably with ExternalAdminStatus,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Enabled**: The external administrator is enabled. \
+ * **Disabled**: The external administrator is disabled.
+ */
+export type ExternalAdminStatus = string;
+
 /** Whether or not to restrict outbound network access for this server.  Value is optional but if passed in, must be 'Enabled' or 'Disabled' */
 export enum KnownServerNetworkAccessFlag {
   /** Enabled */
   Enabled = "Enabled",
   /** Disabled */
   Disabled = "Disabled",
+  /** SecuredByPerimeter */
+  SecuredByPerimeter = "SecuredByPerimeter",
 }
 
 /**
@@ -3394,7 +3631,8 @@ export enum KnownServerNetworkAccessFlag {
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **Enabled**: Enabled \
- * **Disabled**: Disabled
+ * **Disabled**: Disabled \
+ * **SecuredByPerimeter**: SecuredByPerimeter
  */
 export type ServerNetworkAccessFlag = string;
 
@@ -3771,6 +4009,13 @@ export type CheckNameAvailabilityReason = "Invalid" | "AlreadyExists";
 /** A server blob auditing policy. */
 export interface ServerBlobAuditingPolicy extends ProxyResource {
   /**
+   * **Note:** This field will soon be deprecated. Going forward, use the dedicated Server DevOps Audit Settings APIs to configure DevOps audit. See:
+   *
+   * - [Server DevOps Audit Settings - Create Or Update](https://learn.microsoft.com/en-us/rest/api/sql/server-devops-audit-settings/create-or-update)
+   * - [Server DevOps Audit Settings - Get](https://learn.microsoft.com/en-us/rest/api/sql/server-devops-audit-settings/get)
+   *
+   * ---
+   *
    * Specifies the state of devops audit. If state is Enabled, devops logs will be sent to Azure Monitor.
    * In order to send the events to Azure Monitor, specify 'State' as 'Enabled', 'IsAzureMonitorTargetEnabled' as true and 'IsDevopsAuditEnabled' as true
    *
@@ -3872,6 +4117,13 @@ export interface ServerBlobAuditingPolicy extends ProxyResource {
   queueDelayMs?: number;
   /** Specifies whether Managed Identity is used to access blob storage */
   isManagedIdentityInUse?: boolean;
+  /**
+   * Specifies the required fields to include in audit events (optional).
+   * Each item must be a valid audit_event field name.
+   * Can only be specified when isAzureMonitorTargetEnabled is true.
+   * For the complete list of valid field names, see the audit_event table schema documentation.
+   */
+  requiredFields?: string[];
   /** Specifies the state of the audit. If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled are required. */
   state?: BlobAuditingPolicyState;
   /** Specifies the blob storage endpoint (e.g. https://MyAccount.blob.core.windows.net). If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled is required. */
@@ -3899,6 +4151,7 @@ export function serverBlobAuditingPolicySerializer(item: ServerBlobAuditingPolic
       "isAzureMonitorTargetEnabled",
       "queueDelayMs",
       "isManagedIdentityInUse",
+      "requiredFields",
       "state",
       "storageEndpoint",
       "storageAccountAccessKey",
@@ -3926,6 +4179,13 @@ export function serverBlobAuditingPolicyDeserializer(item: any): ServerBlobAudit
 /** Properties of a server blob auditing policy. */
 export interface ServerBlobAuditingPolicyProperties {
   /**
+   * **Note:** This field will soon be deprecated. Going forward, use the dedicated Server DevOps Audit Settings APIs to configure DevOps audit. See:
+   *
+   * - [Server DevOps Audit Settings - Create Or Update](https://learn.microsoft.com/en-us/rest/api/sql/server-devops-audit-settings/create-or-update)
+   * - [Server DevOps Audit Settings - Get](https://learn.microsoft.com/en-us/rest/api/sql/server-devops-audit-settings/get)
+   *
+   * ---
+   *
    * Specifies the state of devops audit. If state is Enabled, devops logs will be sent to Azure Monitor.
    * In order to send the events to Azure Monitor, specify 'State' as 'Enabled', 'IsAzureMonitorTargetEnabled' as true and 'IsDevopsAuditEnabled' as true
    *
@@ -4027,6 +4287,13 @@ export interface ServerBlobAuditingPolicyProperties {
   queueDelayMs?: number;
   /** Specifies whether Managed Identity is used to access blob storage */
   isManagedIdentityInUse?: boolean;
+  /**
+   * Specifies the required fields to include in audit events (optional).
+   * Each item must be a valid audit_event field name.
+   * Can only be specified when isAzureMonitorTargetEnabled is true.
+   * For the complete list of valid field names, see the audit_event table schema documentation.
+   */
+  requiredFields?: string[];
   /** Specifies the state of the audit. If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled are required. */
   state: BlobAuditingPolicyState;
   /** Specifies the blob storage endpoint (e.g. https://MyAccount.blob.core.windows.net). If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled is required. */
@@ -4059,6 +4326,11 @@ export function serverBlobAuditingPolicyPropertiesSerializer(
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -4081,6 +4353,11 @@ export function serverBlobAuditingPolicyPropertiesDeserializer(
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -4217,6 +4494,13 @@ export interface DatabaseBlobAuditingPolicy extends ProxyResource {
   queueDelayMs?: number;
   /** Specifies whether Managed Identity is used to access blob storage */
   isManagedIdentityInUse?: boolean;
+  /**
+   * Specifies the required fields to include in audit events (optional).
+   * Each item must be a valid audit_event field name.
+   * Can only be specified when isAzureMonitorTargetEnabled is true.
+   * For the complete list of valid field names, see the audit_event table schema documentation.
+   */
+  requiredFields?: string[];
   /** Specifies the state of the audit. If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled are required. */
   state?: BlobAuditingPolicyState;
   /** Specifies the blob storage endpoint (e.g. https://MyAccount.blob.core.windows.net). If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled is required. */
@@ -4243,6 +4527,7 @@ export function databaseBlobAuditingPolicySerializer(item: DatabaseBlobAuditingP
       "isAzureMonitorTargetEnabled",
       "queueDelayMs",
       "isManagedIdentityInUse",
+      "requiredFields",
       "state",
       "storageEndpoint",
       "storageAccountAccessKey",
@@ -4359,6 +4644,13 @@ export interface DatabaseBlobAuditingPolicyProperties {
   queueDelayMs?: number;
   /** Specifies whether Managed Identity is used to access blob storage */
   isManagedIdentityInUse?: boolean;
+  /**
+   * Specifies the required fields to include in audit events (optional).
+   * Each item must be a valid audit_event field name.
+   * Can only be specified when isAzureMonitorTargetEnabled is true.
+   * For the complete list of valid field names, see the audit_event table schema documentation.
+   */
+  requiredFields?: string[];
   /** Specifies the state of the audit. If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled are required. */
   state: BlobAuditingPolicyState;
   /** Specifies the blob storage endpoint (e.g. https://MyAccount.blob.core.windows.net). If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled is required. */
@@ -4390,6 +4682,11 @@ export function databaseBlobAuditingPolicyPropertiesSerializer(
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -4411,6 +4708,11 @@ export function databaseBlobAuditingPolicyPropertiesDeserializer(
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -4544,6 +4846,13 @@ export interface ExtendedDatabaseBlobAuditingPolicy extends ProxyResource {
   queueDelayMs?: number;
   /** Specifies whether Managed Identity is used to access blob storage */
   isManagedIdentityInUse?: boolean;
+  /**
+   * Specifies the required fields to include in audit events (optional).
+   * Each item must be a valid audit_event field name.
+   * Can only be specified when isAzureMonitorTargetEnabled is true.
+   * For the complete list of valid field names, see the audit_event table schema documentation.
+   */
+  requiredFields?: string[];
   /** Specifies the state of the audit. If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled are required. */
   state?: BlobAuditingPolicyState;
   /** Specifies the blob storage endpoint (e.g. https://MyAccount.blob.core.windows.net). If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled is required. */
@@ -4573,6 +4882,7 @@ export function extendedDatabaseBlobAuditingPolicySerializer(
       "isAzureMonitorTargetEnabled",
       "queueDelayMs",
       "isManagedIdentityInUse",
+      "requiredFields",
       "state",
       "storageEndpoint",
       "storageAccountAccessKey",
@@ -4692,6 +5002,13 @@ export interface ExtendedDatabaseBlobAuditingPolicyProperties {
   queueDelayMs?: number;
   /** Specifies whether Managed Identity is used to access blob storage */
   isManagedIdentityInUse?: boolean;
+  /**
+   * Specifies the required fields to include in audit events (optional).
+   * Each item must be a valid audit_event field name.
+   * Can only be specified when isAzureMonitorTargetEnabled is true.
+   * For the complete list of valid field names, see the audit_event table schema documentation.
+   */
+  requiredFields?: string[];
   /** Specifies the state of the audit. If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled are required. */
   state: BlobAuditingPolicyState;
   /** Specifies the blob storage endpoint (e.g. https://MyAccount.blob.core.windows.net). If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled is required. */
@@ -4724,6 +5041,11 @@ export function extendedDatabaseBlobAuditingPolicyPropertiesSerializer(
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -4746,6 +5068,11 @@ export function extendedDatabaseBlobAuditingPolicyPropertiesDeserializer(
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -4789,6 +5116,13 @@ export function extendedDatabaseBlobAuditingPolicyArrayDeserializer(
 /** An extended server blob auditing policy. */
 export interface ExtendedServerBlobAuditingPolicy extends ProxyResource {
   /**
+   * **Note:** This field will soon be deprecated. Going forward, use the dedicated Server DevOps Audit Settings APIs to configure DevOps audit. See:
+   *
+   * - [Server DevOps Audit Settings - Create Or Update](https://learn.microsoft.com/en-us/rest/api/sql/server-devops-audit-settings/create-or-update)
+   * - [Server DevOps Audit Settings - Get](https://learn.microsoft.com/en-us/rest/api/sql/server-devops-audit-settings/get)
+   *
+   * ---
+   *
    * Specifies the state of devops audit. If state is Enabled, devops logs will be sent to Azure Monitor.
    * In order to send the events to Azure Monitor, specify 'State' as 'Enabled', 'IsAzureMonitorTargetEnabled' as true and 'IsDevopsAuditEnabled' as true
    *
@@ -4892,6 +5226,13 @@ export interface ExtendedServerBlobAuditingPolicy extends ProxyResource {
   queueDelayMs?: number;
   /** Specifies whether Managed Identity is used to access blob storage */
   isManagedIdentityInUse?: boolean;
+  /**
+   * Specifies the required fields to include in audit events (optional).
+   * Each item must be a valid audit_event field name.
+   * Can only be specified when isAzureMonitorTargetEnabled is true.
+   * For the complete list of valid field names, see the audit_event table schema documentation.
+   */
+  requiredFields?: string[];
   /** Specifies the state of the audit. If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled are required. */
   state?: BlobAuditingPolicyState;
   /** Specifies the blob storage endpoint (e.g. https://MyAccount.blob.core.windows.net). If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled is required. */
@@ -4922,6 +5263,7 @@ export function extendedServerBlobAuditingPolicySerializer(
       "isAzureMonitorTargetEnabled",
       "queueDelayMs",
       "isManagedIdentityInUse",
+      "requiredFields",
       "state",
       "storageEndpoint",
       "storageAccountAccessKey",
@@ -4951,6 +5293,13 @@ export function extendedServerBlobAuditingPolicyDeserializer(
 /** Properties of an extended server blob auditing policy. */
 export interface ExtendedServerBlobAuditingPolicyProperties {
   /**
+   * **Note:** This field will soon be deprecated. Going forward, use the dedicated Server DevOps Audit Settings APIs to configure DevOps audit. See:
+   *
+   * - [Server DevOps Audit Settings - Create Or Update](https://learn.microsoft.com/en-us/rest/api/sql/server-devops-audit-settings/create-or-update)
+   * - [Server DevOps Audit Settings - Get](https://learn.microsoft.com/en-us/rest/api/sql/server-devops-audit-settings/get)
+   *
+   * ---
+   *
    * Specifies the state of devops audit. If state is Enabled, devops logs will be sent to Azure Monitor.
    * In order to send the events to Azure Monitor, specify 'State' as 'Enabled', 'IsAzureMonitorTargetEnabled' as true and 'IsDevopsAuditEnabled' as true
    *
@@ -5054,6 +5403,13 @@ export interface ExtendedServerBlobAuditingPolicyProperties {
   queueDelayMs?: number;
   /** Specifies whether Managed Identity is used to access blob storage */
   isManagedIdentityInUse?: boolean;
+  /**
+   * Specifies the required fields to include in audit events (optional).
+   * Each item must be a valid audit_event field name.
+   * Can only be specified when isAzureMonitorTargetEnabled is true.
+   * For the complete list of valid field names, see the audit_event table schema documentation.
+   */
+  requiredFields?: string[];
   /** Specifies the state of the audit. If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled are required. */
   state: BlobAuditingPolicyState;
   /** Specifies the blob storage endpoint (e.g. https://MyAccount.blob.core.windows.net). If state is Enabled, storageEndpoint or isAzureMonitorTargetEnabled is required. */
@@ -5087,6 +5443,11 @@ export function extendedServerBlobAuditingPolicyPropertiesSerializer(
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -5110,6 +5471,11 @@ export function extendedServerBlobAuditingPolicyPropertiesDeserializer(
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -5229,8 +5595,10 @@ export function advisorPropertiesDeserializer(item: any): AdvisorProperties {
 
 /** Gets the status of availability of this advisor to customers. Possible values are 'GA', 'PublicPreview', 'LimitedPublicPreview' and 'PrivatePreview'. */
 export type AdvisorStatus = "GA" | "PublicPreview" | "LimitedPublicPreview" | "PrivatePreview";
+
 /** Gets the auto-execute status (whether to let the system execute the recommendations) of this advisor. Possible values are 'Enabled' and 'Disabled' */
 export type AutoExecuteStatus = "Enabled" | "Disabled" | "Default";
+
 /** Gets the resource from which current value of auto-execute status is inherited. Auto-execute status can be set on (and inherited from) different levels in the resource hierarchy. Possible values are 'Subscription', 'Server', 'ElasticPool', 'Database' and 'Default' (when status is not explicitly set on any level). */
 export type AutoExecuteStatusInheritedFrom =
   "Default" | "Subscription" | "Server" | "ElasticPool" | "Database";
@@ -5506,6 +5874,7 @@ export enum KnownRecommendedActionCurrentState {
  * **Error**: Error
  */
 export type RecommendedActionCurrentState = string;
+
 /** Gets if approval for applying this recommended action was given by user/system. */
 export type RecommendedActionInitiatedBy = "User" | "System";
 
@@ -5997,15 +6366,6 @@ export function sqlVulnerabilityAssessmentPolicyPropertiesDeserializer(
 
 /** Specifies the state of the SQL Vulnerability Assessment, whether it is enabled or disabled or a state has not been applied yet on the specific database or server. */
 export type SqlVulnerabilityAssessmentState = "Enabled" | "Disabled";
-
-/** Known values of {@link SqlVulnerabilityAssessmentName} that the service accepts. */
-export enum KnownSqlVulnerabilityAssessmentName {
-  /** default */
-  Default = "default",
-}
-
-/** Type of SqlVulnerabilityAssessmentName */
-export type SqlVulnerabilityAssessmentName = string;
 
 /** The response of a SqlVulnerabilityAssessment list operation. */
 export interface _SqlVulnerabilityAssessmentListResult {
@@ -7200,8 +7560,12 @@ export interface DeletedServer extends ProxyResource {
   readonly deletionTime?: Date;
   /** The original ID of the server before deletion. */
   readonly originalId?: string;
+  /** The resource group of the original server before deletion. */
+  readonly originalResourceGroup?: string;
   /** The fully qualified domain name of the server. */
   readonly fullyQualifiedDomainName?: string;
+  /** The date and time when the deleted server will be permanently deleted (purged). */
+  readonly scheduledPurgeTime?: Date;
 }
 
 export function deletedServerDeserializer(item: any): DeletedServer {
@@ -7226,8 +7590,12 @@ export interface DeletedServerProperties {
   readonly deletionTime?: Date;
   /** The original ID of the server before deletion. */
   readonly originalId?: string;
+  /** The resource group of the original server before deletion. */
+  readonly originalResourceGroup?: string;
   /** The fully qualified domain name of the server. */
   readonly fullyQualifiedDomainName?: string;
+  /** The date and time when the deleted server will be permanently deleted (purged). */
+  readonly scheduledPurgeTime?: Date;
 }
 
 export function deletedServerPropertiesDeserializer(item: any): DeletedServerProperties {
@@ -7235,7 +7603,11 @@ export function deletedServerPropertiesDeserializer(item: any): DeletedServerPro
     version: item["version"],
     deletionTime: !item["deletionTime"] ? item["deletionTime"] : new Date(item["deletionTime"]),
     originalId: item["originalId"],
+    originalResourceGroup: item["originalResourceGroup"],
     fullyQualifiedDomainName: item["fullyQualifiedDomainName"],
+    scheduledPurgeTime: !item["scheduledPurgeTime"]
+      ? item["scheduledPurgeTime"]
+      : new Date(item["scheduledPurgeTime"]),
   };
 }
 
@@ -7282,6 +7654,14 @@ export interface DistributedAvailabilityGroup extends ProxyResource {
   failoverMode?: FailoverModeType;
   /** Database seeding mode – can be Automatic (default), or Manual for supported scenarios. */
   seedingMode?: SeedingModeType;
+  /** Specifies whether the link operates in single-database or multi-database mode. */
+  linkMode?: LinkModeType;
+  /** Most recent error code for the distributed availability group. */
+  readonly mostRecentError?: string;
+  /** Time of the most recent error for the distributed availability group. */
+  readonly mostRecentErrorTime?: Date;
+  /** Most recent error message for the distributed availability group. */
+  readonly mostRecentErrorMessage?: string;
   /** Databases in the distributed availability group */
   databases?: DistributedAvailabilityGroupDatabase[];
 }
@@ -7296,6 +7676,7 @@ export function distributedAvailabilityGroupSerializer(item: DistributedAvailabi
       "instanceAvailabilityGroupName",
       "failoverMode",
       "seedingMode",
+      "linkMode",
       "databases",
     ])
       ? undefined
@@ -7339,6 +7720,14 @@ export interface DistributedAvailabilityGroupProperties {
   failoverMode?: FailoverModeType;
   /** Database seeding mode – can be Automatic (default), or Manual for supported scenarios. */
   seedingMode?: SeedingModeType;
+  /** Specifies whether the link operates in single-database or multi-database mode. */
+  linkMode?: LinkModeType;
+  /** Most recent error code for the distributed availability group. */
+  readonly mostRecentError?: string;
+  /** Time of the most recent error for the distributed availability group. */
+  readonly mostRecentErrorTime?: Date;
+  /** Most recent error message for the distributed availability group. */
+  readonly mostRecentErrorMessage?: string;
   /** Databases in the distributed availability group */
   databases?: DistributedAvailabilityGroupDatabase[];
 }
@@ -7354,6 +7743,7 @@ export function distributedAvailabilityGroupPropertiesSerializer(
     instanceAvailabilityGroupName: item["instanceAvailabilityGroupName"],
     failoverMode: item["failoverMode"],
     seedingMode: item["seedingMode"],
+    linkMode: item["linkMode"],
     databases: !item["databases"]
       ? item["databases"]
       : distributedAvailabilityGroupDatabaseArraySerializer(item["databases"]),
@@ -7374,6 +7764,12 @@ export function distributedAvailabilityGroupPropertiesDeserializer(
     instanceAvailabilityGroupName: item["instanceAvailabilityGroupName"],
     failoverMode: item["failoverMode"],
     seedingMode: item["seedingMode"],
+    linkMode: item["linkMode"],
+    mostRecentError: item["mostRecentError"],
+    mostRecentErrorTime: !item["mostRecentErrorTime"]
+      ? item["mostRecentErrorTime"]
+      : new Date(item["mostRecentErrorTime"]),
+    mostRecentErrorMessage: item["mostRecentErrorMessage"],
     databases: !item["databases"]
       ? item["databases"]
       : distributedAvailabilityGroupDatabaseArrayDeserializer(item["databases"]),
@@ -7451,6 +7847,24 @@ export enum KnownSeedingModeType {
  * **Manual**: Manual
  */
 export type SeedingModeType = string;
+
+/** Specifies whether the link operates in single-database or multi-database mode. */
+export enum KnownLinkModeType {
+  /** The link operates in single-database mode. */
+  SingleDatabase = "SingleDatabase",
+  /** The link operates in multi-database mode. */
+  MultiDatabase = "MultiDatabase",
+}
+
+/**
+ * Specifies whether the link operates in single-database or multi-database mode. \
+ * {@link KnownLinkModeType} can be used interchangeably with LinkModeType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **SingleDatabase**: The link operates in single-database mode. \
+ * **MultiDatabase**: The link operates in multi-database mode.
+ */
+export type LinkModeType = string;
 
 export function distributedAvailabilityGroupDatabaseArraySerializer(
   result: Array<DistributedAvailabilityGroupDatabase>,
@@ -7743,7 +8157,7 @@ export interface ManagedDatabase extends TrackedResource {
   readonly defaultSecondaryLocation?: string;
   /** Collation of the metadata catalog. */
   catalogCollation?: CatalogCollationType;
-  /** Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup of an existing database. SourceDatabaseName, SourceManagedInstanceName and PointInTime must be specified. RestoreExternalBackup: Create a database by restoring from external backup files. Collation, StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup (longTermRetentionBackupResourceId required). */
+  /** Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup. Specify sourceDatabaseId for an existing database or restorableDroppedDatabaseId for a dropped database, and specify restorePointInTime. The dropped database can be on an existing or dropped managed instance. RestoreExternalBackup: Create a database by restoring from external backup files. Collation, StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup (longTermRetentionBackupResourceId required). */
   createMode?: ManagedDatabaseCreateMode;
   /** Conditional. If createMode is RestoreExternalBackup, this value is required. Specifies the uri of the storage container where backups for this restore are stored. */
   storageContainerUri?: string;
@@ -7751,7 +8165,7 @@ export interface ManagedDatabase extends TrackedResource {
   sourceDatabaseId?: string;
   /** The resource identifier of the cross-subscription source database associated with create operation of this database. */
   crossSubscriptionSourceDatabaseId?: string;
-  /** The restorable dropped database resource id to restore when creating this database. */
+  /** The restorable dropped database resource id to restore when creating this database. This may identify a database on a dropped managed instance. */
   restorableDroppedDatabaseId?: string;
   /** The restorable cross-subscription dropped database resource id to restore when creating this database. */
   crossSubscriptionRestorableDroppedDatabaseId?: string;
@@ -7839,7 +8253,7 @@ export interface ManagedDatabaseProperties {
   readonly defaultSecondaryLocation?: string;
   /** Collation of the metadata catalog. */
   catalogCollation?: CatalogCollationType;
-  /** Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup of an existing database. SourceDatabaseName, SourceManagedInstanceName and PointInTime must be specified. RestoreExternalBackup: Create a database by restoring from external backup files. Collation, StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup (longTermRetentionBackupResourceId required). */
+  /** Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup. Specify sourceDatabaseId for an existing database or restorableDroppedDatabaseId for a dropped database, and specify restorePointInTime. The dropped database can be on an existing or dropped managed instance. RestoreExternalBackup: Create a database by restoring from external backup files. Collation, StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup (longTermRetentionBackupResourceId required). */
   createMode?: ManagedDatabaseCreateMode;
   /** Conditional. If createMode is RestoreExternalBackup, this value is required. Specifies the uri of the storage container where backups for this restore are stored. */
   storageContainerUri?: string;
@@ -7847,7 +8261,7 @@ export interface ManagedDatabaseProperties {
   sourceDatabaseId?: string;
   /** The resource identifier of the cross-subscription source database associated with create operation of this database. */
   crossSubscriptionSourceDatabaseId?: string;
-  /** The restorable dropped database resource id to restore when creating this database. */
+  /** The restorable dropped database resource id to restore when creating this database. This may identify a database on a dropped managed instance. */
   restorableDroppedDatabaseId?: string;
   /** The restorable cross-subscription dropped database resource id to restore when creating this database. */
   crossSubscriptionRestorableDroppedDatabaseId?: string;
@@ -7981,7 +8395,7 @@ export enum KnownManagedDatabaseStatus {
  */
 export type ManagedDatabaseStatus = string;
 
-/** Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup of an existing database. SourceDatabaseName, SourceManagedInstanceName and PointInTime must be specified. RestoreExternalBackup: Create a database by restoring from external backup files. Collation, StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup (longTermRetentionBackupResourceId required). */
+/** Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup. Specify sourceDatabaseId for an existing database or restorableDroppedDatabaseId for a dropped database, and specify restorePointInTime. The dropped database can be on an existing or dropped managed instance. RestoreExternalBackup: Create a database by restoring from external backup files. Collation, StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup (longTermRetentionBackupResourceId required). */
 export enum KnownManagedDatabaseCreateMode {
   /** Default */
   Default = "Default",
@@ -7996,7 +8410,7 @@ export enum KnownManagedDatabaseCreateMode {
 }
 
 /**
- * Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup of an existing database. SourceDatabaseName, SourceManagedInstanceName and PointInTime must be specified. RestoreExternalBackup: Create a database by restoring from external backup files. Collation, StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup (longTermRetentionBackupResourceId required). \
+ * Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup. Specify sourceDatabaseId for an existing database or restorableDroppedDatabaseId for a dropped database, and specify restorePointInTime. The dropped database can be on an existing or dropped managed instance. RestoreExternalBackup: Create a database by restoring from external backup files. Collation, StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup (longTermRetentionBackupResourceId required). \
  * {@link KnownManagedDatabaseCreateMode} can be used interchangeably with ManagedDatabaseCreateMode,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
@@ -8070,7 +8484,7 @@ export interface ManagedDatabaseUpdate {
   readonly defaultSecondaryLocation?: string;
   /** Collation of the metadata catalog. */
   catalogCollation?: CatalogCollationType;
-  /** Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup of an existing database. SourceDatabaseName, SourceManagedInstanceName and PointInTime must be specified. RestoreExternalBackup: Create a database by restoring from external backup files. Collation, StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup (longTermRetentionBackupResourceId required). */
+  /** Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup. Specify sourceDatabaseId for an existing database or restorableDroppedDatabaseId for a dropped database, and specify restorePointInTime. The dropped database can be on an existing or dropped managed instance. RestoreExternalBackup: Create a database by restoring from external backup files. Collation, StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup (longTermRetentionBackupResourceId required). */
   createMode?: ManagedDatabaseCreateMode;
   /** Conditional. If createMode is RestoreExternalBackup, this value is required. Specifies the uri of the storage container where backups for this restore are stored. */
   storageContainerUri?: string;
@@ -8078,7 +8492,7 @@ export interface ManagedDatabaseUpdate {
   sourceDatabaseId?: string;
   /** The resource identifier of the cross-subscription source database associated with create operation of this database. */
   crossSubscriptionSourceDatabaseId?: string;
-  /** The restorable dropped database resource id to restore when creating this database. */
+  /** The restorable dropped database resource id to restore when creating this database. This may identify a database on a dropped managed instance. */
   restorableDroppedDatabaseId?: string;
   /** The restorable cross-subscription dropped database resource id to restore when creating this database. */
   crossSubscriptionRestorableDroppedDatabaseId?: string;
@@ -8355,7 +8769,7 @@ export interface ManagedInstance extends TrackedResource {
   managedInstanceCreateMode?: ManagedServerCreateMode;
   /** The fully qualified domain name of the managed instance. */
   readonly fullyQualifiedDomainName?: string;
-  /** Whether or not this is a GPv2 variant of General Purpose edition. */
+  /** Whether or not this is a GPv2 variant of General Purpose edition. Starting with API version 2026-11-01, this property cannot be used to create a GPv1 instance or change an existing instance to GPv1. */
   isGeneralPurposeV2?: boolean;
   /** Administrator username for the managed instance. Can only be specified when the managed instance is being created (and is required for creation). */
   administratorLogin?: string;
@@ -8521,7 +8935,7 @@ export interface ManagedInstanceProperties {
   managedInstanceCreateMode?: ManagedServerCreateMode;
   /** The fully qualified domain name of the managed instance. */
   readonly fullyQualifiedDomainName?: string;
-  /** Whether or not this is a GPv2 variant of General Purpose edition. */
+  /** Whether or not this is a GPv2 variant of General Purpose edition. Starting with API version 2026-11-01, this property cannot be used to create a GPv1 instance or change an existing instance to GPv1. */
   isGeneralPurposeV2?: boolean;
   /** Administrator username for the managed instance. Can only be specified when the managed instance is being created (and is required for creation). */
   administratorLogin?: string;
@@ -9113,7 +9527,7 @@ export interface ManagedInstanceUpdate {
   managedInstanceCreateMode?: ManagedServerCreateMode;
   /** The fully qualified domain name of the managed instance. */
   readonly fullyQualifiedDomainName?: string;
-  /** Whether or not this is a GPv2 variant of General Purpose edition. */
+  /** Whether or not this is a GPv2 variant of General Purpose edition. Starting with API version 2026-11-01, this property cannot be used to create a GPv1 instance or change an existing instance to GPv1. */
   isGeneralPurposeV2?: boolean;
   /** Administrator username for the managed instance. Can only be specified when the managed instance is being created (and is required for creation). */
   administratorLogin?: string;
@@ -9470,24 +9884,6 @@ export function topQueriesDeserializer(item: any): TopQueries {
   };
 }
 
-/** Interval type (length). */
-export enum KnownQueryTimeGrainType {
-  /** PT1H */
-  PT1H = "PT1H",
-  /** P1D */
-  P1D = "P1D",
-}
-
-/**
- * Interval type (length). \
- * {@link KnownQueryTimeGrainType} can be used interchangeably with QueryTimeGrainType,
- *  this enum contains the known values that the service supports.
- * ### Known values supported by the service
- * **PT1H**: PT1H \
- * **P1D**: P1D
- */
-export type QueryTimeGrainType = string;
-
 export function queryStatisticsPropertiesArrayDeserializer(
   result: Array<QueryStatisticsProperties>,
 ): any[] {
@@ -9595,30 +9991,6 @@ export function queryMetricPropertiesDeserializer(item: any): QueryMetricPropert
   };
 }
 
-/** The unit of the metric. */
-export enum KnownQueryMetricUnitType {
-  /** percentage */
-  Percentage = "percentage",
-  /** KB */
-  KB = "KB",
-  /** microseconds */
-  Microseconds = "microseconds",
-  /** count */
-  Count = "count",
-}
-
-/**
- * The unit of the metric. \
- * {@link KnownQueryMetricUnitType} can be used interchangeably with QueryMetricUnitType,
- *  this enum contains the known values that the service supports.
- * ### Known values supported by the service
- * **percentage**: percentage \
- * **KB**: KB \
- * **microseconds**: microseconds \
- * **count**: count
- */
-export type QueryMetricUnitType = string;
-
 /** Validate azure key vault encryption key. */
 export interface ManagedInstanceValidateAzureKeyVaultEncryptionKeyRequest {
   /** The URI of the key. */
@@ -9629,6 +10001,134 @@ export function managedInstanceValidateAzureKeyVaultEncryptionKeyRequestSerializ
   item: ManagedInstanceValidateAzureKeyVaultEncryptionKeyRequest,
 ): any {
   return { tdeKeyUri: item["tdeKeyUri"] };
+}
+
+/** An operation on a database in a distributed availability group. */
+export interface DistributedAvailabilityGroupDatabaseOperation extends ProxyResource {
+  /** Resource properties. */
+  properties?: DistributedAvailabilityGroupDatabaseOperationProperties;
+}
+
+export function distributedAvailabilityGroupDatabaseOperationDeserializer(
+  item: any,
+): DistributedAvailabilityGroupDatabaseOperation {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : distributedAvailabilityGroupDatabaseOperationPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** The properties of a database operation in a distributed availability group. */
+export interface DistributedAvailabilityGroupDatabaseOperationProperties {
+  /** The ID of the link operation that started this database operation. */
+  readonly parentOperationId?: string;
+  /** The name of the database the operation is performed on. */
+  readonly databaseName?: string;
+  /** The type of the operation. */
+  readonly operationType?: DatabaseOperationType;
+  /** The operation status. */
+  readonly status?: ManagementOperationState;
+  /** The operation start time (UTC). */
+  readonly startTime?: Date;
+  /** The time of the last operation status change (UTC). */
+  readonly lastModifiedTime?: Date;
+  /** The error details. Set only when the operation fails. */
+  readonly error?: ErrorDetail;
+}
+
+export function distributedAvailabilityGroupDatabaseOperationPropertiesDeserializer(
+  item: any,
+): DistributedAvailabilityGroupDatabaseOperationProperties {
+  return {
+    parentOperationId: item["parentOperationId"],
+    databaseName: item["databaseName"],
+    operationType: item["operationType"],
+    status: item["status"],
+    startTime: !item["startTime"] ? item["startTime"] : new Date(item["startTime"]),
+    lastModifiedTime: !item["lastModifiedTime"]
+      ? item["lastModifiedTime"]
+      : new Date(item["lastModifiedTime"]),
+    error: !item["error"] ? item["error"] : errorDetailDeserializer(item["error"]),
+  };
+}
+
+/** The type of the operation. */
+export enum KnownDatabaseOperationType {
+  /** Create */
+  Create = "Create",
+}
+
+/**
+ * The type of the operation. \
+ * {@link KnownDatabaseOperationType} can be used interchangeably with DatabaseOperationType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Create**: Create
+ */
+export type DatabaseOperationType = string;
+
+/** The operation state. */
+export enum KnownManagementOperationState {
+  /** Pending */
+  Pending = "Pending",
+  /** InProgress */
+  InProgress = "InProgress",
+  /** Succeeded */
+  Succeeded = "Succeeded",
+  /** Failed */
+  Failed = "Failed",
+  /** CancelInProgress */
+  CancelInProgress = "CancelInProgress",
+  /** Cancelled */
+  Cancelled = "Cancelled",
+}
+
+/**
+ * The operation state. \
+ * {@link KnownManagementOperationState} can be used interchangeably with ManagementOperationState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Pending**: Pending \
+ * **InProgress**: InProgress \
+ * **Succeeded**: Succeeded \
+ * **Failed**: Failed \
+ * **CancelInProgress**: CancelInProgress \
+ * **Cancelled**: Cancelled
+ */
+export type ManagementOperationState = string;
+
+/** A list of database operations in a distributed availability group. */
+export interface _DistributedAvailabilityGroupDatabaseOperationListResult {
+  /** Array of results. */
+  readonly value?: DistributedAvailabilityGroupDatabaseOperation[];
+  /** Link to retrieve next page of results. */
+  readonly nextLink?: string;
+}
+
+export function _distributedAvailabilityGroupDatabaseOperationListResultDeserializer(
+  item: any,
+): _DistributedAvailabilityGroupDatabaseOperationListResult {
+  return {
+    value: !item["value"]
+      ? item["value"]
+      : distributedAvailabilityGroupDatabaseOperationArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function distributedAvailabilityGroupDatabaseOperationArrayDeserializer(
+  result: Array<DistributedAvailabilityGroupDatabaseOperation>,
+): any[] {
+  return result.map((item) => {
+    return distributedAvailabilityGroupDatabaseOperationDeserializer(item);
+  });
 }
 
 /** An elastic pool. */
@@ -9669,6 +10169,8 @@ export interface ElasticPool extends TrackedResource {
   preferredEnclaveType?: AlwaysEncryptedEnclaveType;
   /** Specifies the availability zone the pool's primary replica is pinned to. */
   availabilityZone?: AvailabilityZoneType;
+  /** The name and tier of the current SKU. */
+  readonly currentSku?: Sku;
 }
 
 export function elasticPoolSerializer(item: ElasticPool): any {
@@ -9739,6 +10241,8 @@ export interface ElasticPoolProperties {
   preferredEnclaveType?: AlwaysEncryptedEnclaveType;
   /** Specifies the availability zone the pool's primary replica is pinned to. */
   availabilityZone?: AvailabilityZoneType;
+  /** The name and tier of the current SKU. */
+  readonly currentSku?: Sku;
 }
 
 export function elasticPoolPropertiesSerializer(item: ElasticPoolProperties): any {
@@ -9774,6 +10278,7 @@ export function elasticPoolPropertiesDeserializer(item: any): ElasticPoolPropert
     autoPauseDelay: item["autoPauseDelay"],
     preferredEnclaveType: item["preferredEnclaveType"],
     availabilityZone: item["availabilityZone"],
+    currentSku: !item["currentSku"] ? item["currentSku"] : skuDeserializer(item["currentSku"]),
   };
 }
 
@@ -9872,6 +10377,8 @@ export interface ElasticPoolUpdate {
   preferredEnclaveType?: AlwaysEncryptedEnclaveType;
   /** Specifies the availability zone the pool's primary replica is pinned to. */
   availabilityZone?: AvailabilityZoneType;
+  /** The name and tier of the current SKU. */
+  readonly currentSku?: Sku;
 }
 
 export function elasticPoolUpdateSerializer(item: ElasticPoolUpdate): any {
@@ -9917,6 +10424,8 @@ export interface ElasticPoolUpdateProperties {
   preferredEnclaveType?: AlwaysEncryptedEnclaveType;
   /** Specifies the availability zone the pool's primary replica is pinned to. */
   availabilityZone?: AvailabilityZoneType;
+  /** The name and tier of the current SKU. */
+  readonly currentSku?: Sku;
 }
 
 export function elasticPoolUpdatePropertiesSerializer(item: ElasticPoolUpdateProperties): any {
@@ -10113,6 +10622,8 @@ export function encryptionProtectorArrayDeserializer(result: Array<EncryptionPro
 export interface EndpointCertificate extends ProxyResource {
   /** The certificate public blob */
   publicBlob?: string;
+  /** Trusted root certificates required to validate the instance certificate */
+  readonly trustedRootCertificates?: EndpointTrustedRootCertificateInfo[];
 }
 
 export function endpointCertificateDeserializer(item: any): EndpointCertificate {
@@ -10133,12 +10644,42 @@ export function endpointCertificateDeserializer(item: any): EndpointCertificate 
 export interface EndpointCertificateProperties {
   /** The certificate public blob */
   publicBlob?: string;
+  /** Trusted root certificates required to validate the instance certificate */
+  readonly trustedRootCertificates?: EndpointTrustedRootCertificateInfo[];
 }
 
 export function endpointCertificatePropertiesDeserializer(
   item: any,
 ): EndpointCertificateProperties {
   return {
+    publicBlob: item["publicBlob"],
+    trustedRootCertificates: !item["trustedRootCertificates"]
+      ? item["trustedRootCertificates"]
+      : endpointTrustedRootCertificateInfoArrayDeserializer(item["trustedRootCertificates"]),
+  };
+}
+
+export function endpointTrustedRootCertificateInfoArrayDeserializer(
+  result: Array<EndpointTrustedRootCertificateInfo>,
+): any[] {
+  return result.map((item) => {
+    return endpointTrustedRootCertificateInfoDeserializer(item);
+  });
+}
+
+/** Trusted root certificate required to validate the instance certificate */
+export interface EndpointTrustedRootCertificateInfo {
+  /** Root certificate subject name */
+  subject?: string;
+  /** Root certificate public blob as DER encoded hex string */
+  publicBlob?: string;
+}
+
+export function endpointTrustedRootCertificateInfoDeserializer(
+  item: any,
+): EndpointTrustedRootCertificateInfo {
+  return {
+    subject: item["subject"],
     publicBlob: item["publicBlob"],
   };
 }
@@ -10515,6 +11056,192 @@ export function failoverGroupArraySerializer(result: Array<FailoverGroup>): any[
 export function failoverGroupArrayDeserializer(result: Array<FailoverGroup>): any[] {
   return result.map((item) => {
     return failoverGroupDeserializer(item);
+  });
+}
+
+/** A reader endpoint. */
+export interface ReaderEndpoint extends ProxyResource {
+  /** Resource tags. */
+  tags?: Record<string, string>;
+  /** Resource location inherited from the parent server. */
+  readonly location?: string;
+  /** Provisioning state of the reader endpoint. */
+  readonly provisioningState?: ReaderEndpointProvisioningState;
+  /** Primary database and server of the reader endpoint. */
+  readerEndpointPrimaryInfo?: ReaderEndpointPrimaryInfo;
+  /** List of databases in the reader endpoint. */
+  databases?: string[];
+}
+
+export function readerEndpointSerializer(item: ReaderEndpoint): any {
+  return {
+    properties: areAllPropsUndefined(item, ["readerEndpointPrimaryInfo", "databases"])
+      ? undefined
+      : _readerEndpointPropertiesSerializer(item),
+    tags: item["tags"],
+  };
+}
+
+export function readerEndpointDeserializer(item: any): ReaderEndpoint {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    ...(!item["properties"]
+      ? item["properties"]
+      : _readerEndpointPropertiesDeserializer(item["properties"])),
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
+    location: item["location"],
+  };
+}
+
+/** Properties of a reader endpoint. */
+export interface ReaderEndpointProperties {
+  /** Provisioning state of the reader endpoint. */
+  readonly provisioningState?: ReaderEndpointProvisioningState;
+  /** Primary database and server of the reader endpoint. */
+  readerEndpointPrimaryInfo: ReaderEndpointPrimaryInfo;
+  /** List of databases in the reader endpoint. */
+  databases?: string[];
+}
+
+export function readerEndpointPropertiesSerializer(item: ReaderEndpointProperties): any {
+  return {
+    readerEndpointPrimaryInfo: readerEndpointPrimaryInfoSerializer(
+      item["readerEndpointPrimaryInfo"],
+    ),
+    databases: !item["databases"]
+      ? item["databases"]
+      : item["databases"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function readerEndpointPropertiesDeserializer(item: any): ReaderEndpointProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    readerEndpointPrimaryInfo: readerEndpointPrimaryInfoDeserializer(
+      item["readerEndpointPrimaryInfo"],
+    ),
+    databases: !item["databases"]
+      ? item["databases"]
+      : item["databases"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** Provisioning state of the reader endpoint. */
+export enum KnownReaderEndpointProvisioningState {
+  /** The reader endpoint has been created. */
+  Created = "Created",
+  /** An operation is in progress. */
+  InProgress = "InProgress",
+  /** The last operation succeeded. */
+  Succeeded = "Succeeded",
+  /** The last operation failed. */
+  Failed = "Failed",
+  /** The last operation was canceled. */
+  Canceled = "Canceled",
+}
+
+/**
+ * Provisioning state of the reader endpoint. \
+ * {@link KnownReaderEndpointProvisioningState} can be used interchangeably with ReaderEndpointProvisioningState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Created**: The reader endpoint has been created. \
+ * **InProgress**: An operation is in progress. \
+ * **Succeeded**: The last operation succeeded. \
+ * **Failed**: The last operation failed. \
+ * **Canceled**: The last operation was canceled.
+ */
+export type ReaderEndpointProvisioningState = string;
+
+/** Primary server and database of the reader endpoint. */
+export interface ReaderEndpointPrimaryInfo {
+  /** Resource ID of the reader endpoint's primary database. */
+  primaryDatabaseId: string;
+  /** Resource ID of the reader endpoint's primary server. */
+  primaryServerId: string;
+}
+
+export function readerEndpointPrimaryInfoSerializer(item: ReaderEndpointPrimaryInfo): any {
+  return { primaryDatabaseId: item["primaryDatabaseId"], primaryServerId: item["primaryServerId"] };
+}
+
+export function readerEndpointPrimaryInfoDeserializer(item: any): ReaderEndpointPrimaryInfo {
+  return {
+    primaryDatabaseId: item["primaryDatabaseId"],
+    primaryServerId: item["primaryServerId"],
+  };
+}
+
+/** A reader endpoint update request. */
+export interface ReaderEndpointUpdate {
+  /** Resource tags. */
+  tags?: Record<string, string>;
+  /** List of databases in the reader endpoint. */
+  databases?: string[];
+}
+
+export function readerEndpointUpdateSerializer(item: ReaderEndpointUpdate): any {
+  return {
+    properties: areAllPropsUndefined(item, ["databases"])
+      ? undefined
+      : _readerEndpointUpdatePropertiesSerializer(item),
+    tags: item["tags"],
+  };
+}
+
+/** Properties of a reader endpoint patch. */
+export interface ReaderEndpointUpdateProperties {
+  /** List of databases in the reader endpoint. */
+  databases?: string[];
+}
+
+export function readerEndpointUpdatePropertiesSerializer(
+  item: ReaderEndpointUpdateProperties,
+): any {
+  return {
+    databases: !item["databases"]
+      ? item["databases"]
+      : item["databases"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** A list of reader endpoints. */
+export interface _ReaderEndpointListResult {
+  /** Array of results. */
+  readonly value?: ReaderEndpoint[];
+  /** Link to retrieve the next page of results. */
+  readonly nextLink?: string;
+}
+
+export function _readerEndpointListResultDeserializer(item: any): _ReaderEndpointListResult {
+  return {
+    value: !item["value"] ? item["value"] : readerEndpointArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function readerEndpointArraySerializer(result: Array<ReaderEndpoint>): any[] {
+  return result.map((item) => {
+    return readerEndpointSerializer(item);
+  });
+}
+
+export function readerEndpointArrayDeserializer(result: Array<ReaderEndpoint>): any[] {
+  return result.map((item) => {
+    return readerEndpointDeserializer(item);
   });
 }
 
@@ -10985,36 +11712,6 @@ export function instancePoolOperationPropertiesDeserializer(
     isCancellable: item["isCancellable"],
   };
 }
-
-/** The operation state. */
-export enum KnownManagementOperationState {
-  /** Pending */
-  Pending = "Pending",
-  /** InProgress */
-  InProgress = "InProgress",
-  /** Succeeded */
-  Succeeded = "Succeeded",
-  /** Failed */
-  Failed = "Failed",
-  /** CancelInProgress */
-  CancelInProgress = "CancelInProgress",
-  /** Cancelled */
-  Cancelled = "Cancelled",
-}
-
-/**
- * The operation state. \
- * {@link KnownManagementOperationState} can be used interchangeably with ManagementOperationState,
- *  this enum contains the known values that the service supports.
- * ### Known values supported by the service
- * **Pending**: Pending \
- * **InProgress**: InProgress \
- * **Succeeded**: Succeeded \
- * **Failed**: Failed \
- * **CancelInProgress**: CancelInProgress \
- * **Cancelled**: Cancelled
- */
-export type ManagementOperationState = string;
 
 /** Error type (e.g. None, User). */
 export enum KnownErrorType {
@@ -12814,6 +13511,14 @@ export interface ManagedInstanceLongTermRetentionBackup extends ProxyResource {
   readonly backupStorageRedundancy?: BackupStorageRedundancy;
   /** The BackupStorageAccessTier for the LTR backup */
   readonly backupStorageAccessTier?: BackupStorageAccessTier;
+  /** The setting whether the LTR backup is immutable */
+  readonly isBackupImmutable?: boolean;
+  /** The setting for whether or not time-based immutability is enabled for the LTR backup. When time-based immutability is enabled and locked, the backup cannot be deleted until BackupExpirationTime. */
+  readonly timeBasedImmutability?: TimeBasedImmutability;
+  /** The time-based immutability mode. Only applicable if time-based immutability is enabled. */
+  readonly timeBasedImmutabilityMode?: TimeBasedImmutabilityMode;
+  /** The setting for whether LegalHold is enabled or disabled on the LTR backup. When LegalHold is enabled, the backup cannot be deleted until the LegalHold is removed. */
+  readonly legalHoldImmutability?: SetLegalHoldImmutability;
 }
 
 export function managedInstanceLongTermRetentionBackupDeserializer(
@@ -12850,6 +13555,14 @@ export interface ManagedInstanceLongTermRetentionBackupProperties {
   readonly backupStorageRedundancy?: BackupStorageRedundancy;
   /** The BackupStorageAccessTier for the LTR backup */
   readonly backupStorageAccessTier?: BackupStorageAccessTier;
+  /** The setting whether the LTR backup is immutable */
+  readonly isBackupImmutable?: boolean;
+  /** The setting for whether or not time-based immutability is enabled for the LTR backup. When time-based immutability is enabled and locked, the backup cannot be deleted until BackupExpirationTime. */
+  readonly timeBasedImmutability?: TimeBasedImmutability;
+  /** The time-based immutability mode. Only applicable if time-based immutability is enabled. */
+  readonly timeBasedImmutabilityMode?: TimeBasedImmutabilityMode;
+  /** The setting for whether LegalHold is enabled or disabled on the LTR backup. When LegalHold is enabled, the backup cannot be deleted until the LegalHold is removed. */
+  readonly legalHoldImmutability?: SetLegalHoldImmutability;
 }
 
 export function managedInstanceLongTermRetentionBackupPropertiesDeserializer(
@@ -12870,6 +13583,10 @@ export function managedInstanceLongTermRetentionBackupPropertiesDeserializer(
       : new Date(item["backupExpirationTime"]),
     backupStorageRedundancy: item["backupStorageRedundancy"],
     backupStorageAccessTier: item["backupStorageAccessTier"],
+    isBackupImmutable: item["isBackupImmutable"],
+    timeBasedImmutability: item["timeBasedImmutability"],
+    timeBasedImmutabilityMode: item["timeBasedImmutabilityMode"],
+    legalHoldImmutability: item["legalHoldImmutability"],
   };
 }
 
@@ -13031,13 +13748,17 @@ export function longTermRetentionPolicyArrayDeserializer(
 export interface ManagedBackupShortTermRetentionPolicy extends ProxyResource {
   /** The backup retention period in days. This is how many days Point-in-Time Restore will be supported. */
   retentionDays?: number;
+  /** Whether to lock the immutability of the backups governed by this short term retention policy. */
+  lockImmutability?: boolean;
+  /** The immutability status of the backups governed by this short term retention policy. */
+  readonly immutabilityStatus?: ImmutabilityStatus;
 }
 
 export function managedBackupShortTermRetentionPolicySerializer(
   item: ManagedBackupShortTermRetentionPolicy,
 ): any {
   return {
-    properties: areAllPropsUndefined(item, ["retentionDays"])
+    properties: areAllPropsUndefined(item, ["retentionDays", "lockImmutability"])
       ? undefined
       : _managedBackupShortTermRetentionPolicyPropertiesSerializer(item),
   };
@@ -13063,12 +13784,16 @@ export function managedBackupShortTermRetentionPolicyDeserializer(
 export interface ManagedBackupShortTermRetentionPolicyProperties {
   /** The backup retention period in days. This is how many days Point-in-Time Restore will be supported. */
   retentionDays?: number;
+  /** Whether to lock the immutability of the backups governed by this short term retention policy. */
+  lockImmutability?: boolean;
+  /** The immutability status of the backups governed by this short term retention policy. */
+  readonly immutabilityStatus?: ImmutabilityStatus;
 }
 
 export function managedBackupShortTermRetentionPolicyPropertiesSerializer(
   item: ManagedBackupShortTermRetentionPolicyProperties,
 ): any {
-  return { retentionDays: item["retentionDays"] };
+  return { retentionDays: item["retentionDays"], lockImmutability: item["lockImmutability"] };
 }
 
 export function managedBackupShortTermRetentionPolicyPropertiesDeserializer(
@@ -13076,6 +13801,8 @@ export function managedBackupShortTermRetentionPolicyPropertiesDeserializer(
 ): ManagedBackupShortTermRetentionPolicyProperties {
   return {
     retentionDays: item["retentionDays"],
+    lockImmutability: item["lockImmutability"],
+    immutabilityStatus: item["immutabilityStatus"],
   };
 }
 
@@ -13118,6 +13845,239 @@ export function managedBackupShortTermRetentionPolicyArrayDeserializer(
 ): any[] {
   return result.map((item) => {
     return managedBackupShortTermRetentionPolicyDeserializer(item);
+  });
+}
+
+/** A restorable database under a dropped managed instance. */
+export interface RestorableDroppedManagedDatabaseFromDroppedManagedInstance extends ProxyResource {
+  /** Resource properties. */
+  properties?: RestorableDroppedManagedDatabaseProperties;
+}
+
+export function restorableDroppedManagedDatabaseFromDroppedManagedInstanceDeserializer(
+  item: any,
+): RestorableDroppedManagedDatabaseFromDroppedManagedInstance {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : restorableDroppedManagedDatabasePropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** The restorable dropped managed database's properties. */
+export interface RestorableDroppedManagedDatabaseProperties {
+  /** The name of the database. */
+  readonly databaseName?: string;
+  /** The creation date of the database (ISO8601 format). */
+  readonly creationDate?: Date;
+  /** The deletion date of the database (ISO8601 format). */
+  readonly deletionDate?: Date;
+  /** The earliest restore date of the database (ISO8601 format). */
+  readonly earliestRestoreDate?: Date;
+  /** The name of the resource group that contained the source managed instance. */
+  readonly resourceGroupName?: string;
+}
+
+export function restorableDroppedManagedDatabasePropertiesDeserializer(
+  item: any,
+): RestorableDroppedManagedDatabaseProperties {
+  return {
+    databaseName: item["databaseName"],
+    creationDate: !item["creationDate"] ? item["creationDate"] : new Date(item["creationDate"]),
+    deletionDate: !item["deletionDate"] ? item["deletionDate"] : new Date(item["deletionDate"]),
+    earliestRestoreDate: !item["earliestRestoreDate"]
+      ? item["earliestRestoreDate"]
+      : new Date(item["earliestRestoreDate"]),
+    resourceGroupName: item["resourceGroupName"],
+  };
+}
+
+/** The response of a RestorableDroppedManagedDatabaseFromDroppedManagedInstance list operation. */
+export interface _RestorableDroppedManagedDatabaseFromDroppedManagedInstanceListResult {
+  /** The RestorableDroppedManagedDatabaseFromDroppedManagedInstance items on this page */
+  value: RestorableDroppedManagedDatabaseFromDroppedManagedInstance[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _restorableDroppedManagedDatabaseFromDroppedManagedInstanceListResultDeserializer(
+  item: any,
+): _RestorableDroppedManagedDatabaseFromDroppedManagedInstanceListResult {
+  return {
+    value: restorableDroppedManagedDatabaseFromDroppedManagedInstanceArrayDeserializer(
+      item["value"],
+    ),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function restorableDroppedManagedDatabaseFromDroppedManagedInstanceArrayDeserializer(
+  result: Array<RestorableDroppedManagedDatabaseFromDroppedManagedInstance>,
+): any[] {
+  return result.map((item) => {
+    return restorableDroppedManagedDatabaseFromDroppedManagedInstanceDeserializer(item);
+  });
+}
+
+/** A restorable dropped managed database resource. */
+export interface RestorableDroppedManagedDatabase extends TrackedResource {
+  /** The name of the database. */
+  readonly databaseName?: string;
+  /** The creation date of the database (ISO8601 format). */
+  readonly creationDate?: Date;
+  /** The deletion date of the database (ISO8601 format). */
+  readonly deletionDate?: Date;
+  /** The earliest restore date of the database (ISO8601 format). */
+  readonly earliestRestoreDate?: Date;
+  /** The name of the resource group that contained the source managed instance. */
+  readonly resourceGroupName?: string;
+}
+
+export function restorableDroppedManagedDatabaseDeserializer(
+  item: any,
+): RestorableDroppedManagedDatabase {
+  return {
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
+    location: item["location"],
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    ...(!item["properties"]
+      ? item["properties"]
+      : _restorableDroppedManagedDatabasePropertiesDeserializer(item["properties"])),
+  };
+}
+
+/** The response of a RestorableDroppedManagedDatabase list operation. */
+export interface _RestorableDroppedManagedDatabaseListResult {
+  /** The RestorableDroppedManagedDatabase items on this page */
+  value: RestorableDroppedManagedDatabase[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _restorableDroppedManagedDatabaseListResultDeserializer(
+  item: any,
+): _RestorableDroppedManagedDatabaseListResult {
+  return {
+    value: restorableDroppedManagedDatabaseArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function restorableDroppedManagedDatabaseArrayDeserializer(
+  result: Array<RestorableDroppedManagedDatabase>,
+): any[] {
+  return result.map((item) => {
+    return restorableDroppedManagedDatabaseDeserializer(item);
+  });
+}
+
+/** A restorable dropped managed instance in a location. */
+export interface RestorableDroppedManagedInstanceByLocation extends ProxyResource {
+  /** Resource properties. */
+  properties?: RestorableDroppedManagedInstanceProperties;
+}
+
+export function restorableDroppedManagedInstanceByLocationDeserializer(
+  item: any,
+): RestorableDroppedManagedInstanceByLocation {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : restorableDroppedManagedInstancePropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Metadata retained for a dropped managed instance. */
+export interface RestorableDroppedManagedInstanceProperties {
+  /** The name of the managed instance. */
+  readonly managedInstanceName?: string;
+  /** The creation time of the managed instance (ISO8601 format). */
+  readonly creationTime?: Date;
+  /** The deletion time of the managed instance (ISO8601 format). */
+  readonly deletionTime?: Date;
+  /** The SLO of the managed instance. */
+  readonly serviceLevelObjective?: string;
+  /** The reserved storage size of the managed instance in gigabytes. */
+  readonly reservedStorageSizeGb?: number;
+  /** The name of the resource group that contained the managed instance. */
+  readonly resourceGroupName?: string;
+  /** The edition of the managed instance. */
+  readonly edition?: string;
+  /** The number of virtual cores provisioned for the managed instance. */
+  readonly vCores?: number;
+  /** The DNS zone of the managed instance. */
+  readonly dnsZone?: string;
+  /** Whether the managed instance used zone redundancy. */
+  readonly zoneRedundant?: boolean;
+  /** The backup storage redundancy used by the managed instance. */
+  readonly backupStorageAccountType?: string;
+  /** The SQL engine version edition of the managed instance. */
+  readonly versionEdition?: string;
+  /** The customer-visible state of the dropped managed instance. */
+  readonly state?: string;
+}
+
+export function restorableDroppedManagedInstancePropertiesDeserializer(
+  item: any,
+): RestorableDroppedManagedInstanceProperties {
+  return {
+    managedInstanceName: item["managedInstanceName"],
+    creationTime: !item["creationTime"] ? item["creationTime"] : new Date(item["creationTime"]),
+    deletionTime: !item["deletionTime"] ? item["deletionTime"] : new Date(item["deletionTime"]),
+    serviceLevelObjective: item["serviceLevelObjective"],
+    reservedStorageSizeGb: item["reservedStorageSizeGB"],
+    resourceGroupName: item["resourceGroupName"],
+    edition: item["edition"],
+    vCores: item["vCores"],
+    dnsZone: item["dnsZone"],
+    zoneRedundant: item["zoneRedundant"],
+    backupStorageAccountType: item["backupStorageAccountType"],
+    versionEdition: item["versionEdition"],
+    state: item["state"],
+  };
+}
+
+/** The response of a RestorableDroppedManagedInstanceByLocation list operation. */
+export interface _RestorableDroppedManagedInstanceByLocationListResult {
+  /** The RestorableDroppedManagedInstanceByLocation items on this page */
+  value: RestorableDroppedManagedInstanceByLocation[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _restorableDroppedManagedInstanceByLocationListResultDeserializer(
+  item: any,
+): _RestorableDroppedManagedInstanceByLocationListResult {
+  return {
+    value: restorableDroppedManagedInstanceByLocationArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function restorableDroppedManagedInstanceByLocationArrayDeserializer(
+  result: Array<RestorableDroppedManagedInstanceByLocation>,
+): any[] {
+  return result.map((item) => {
+    return restorableDroppedManagedInstanceByLocationDeserializer(item);
   });
 }
 
@@ -13284,11 +14244,19 @@ export interface ManagedInstanceAdministrator extends ProxyResource {
   sid?: string;
   /** Tenant ID of the managed instance administrator. */
   tenantId?: string;
+  /** Principal type of the managed instance administrator. */
+  principalType?: ManagedInstanceAdministratorPrincipalType;
 }
 
 export function managedInstanceAdministratorSerializer(item: ManagedInstanceAdministrator): any {
   return {
-    properties: areAllPropsUndefined(item, ["administratorType", "login", "sid", "tenantId"])
+    properties: areAllPropsUndefined(item, [
+      "administratorType",
+      "login",
+      "sid",
+      "tenantId",
+      "principalType",
+    ])
       ? undefined
       : _managedInstanceAdministratorPropertiesSerializer(item),
   };
@@ -13318,6 +14286,8 @@ export interface ManagedInstanceAdministratorProperties {
   sid: string;
   /** Tenant ID of the managed instance administrator. */
   tenantId?: string;
+  /** Principal type of the managed instance administrator. */
+  principalType?: ManagedInstanceAdministratorPrincipalType;
 }
 
 export function managedInstanceAdministratorPropertiesSerializer(
@@ -13328,6 +14298,7 @@ export function managedInstanceAdministratorPropertiesSerializer(
     login: item["login"],
     sid: item["sid"],
     tenantId: item["tenantId"],
+    principalType: item["principalType"],
   };
 }
 
@@ -13339,6 +14310,7 @@ export function managedInstanceAdministratorPropertiesDeserializer(
     login: item["login"],
     sid: item["sid"],
     tenantId: item["tenantId"],
+    principalType: item["principalType"],
   };
 }
 
@@ -13356,6 +14328,27 @@ export enum KnownManagedInstanceAdministratorType {
  * **ActiveDirectory**: ActiveDirectory
  */
 export type ManagedInstanceAdministratorType = string;
+
+/** Principal type of the managed instance administrator. */
+export enum KnownManagedInstanceAdministratorPrincipalType {
+  /** Indicates that the principal is a user. */
+  User = "User",
+  /** Indicates that the principal is a group. */
+  Group = "Group",
+  /** Indicates that the principal is an application. */
+  Application = "Application",
+}
+
+/**
+ * Principal type of the managed instance administrator. \
+ * {@link KnownManagedInstanceAdministratorPrincipalType} can be used interchangeably with ManagedInstanceAdministratorPrincipalType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **User**: Indicates that the principal is a user. \
+ * **Group**: Indicates that the principal is a group. \
+ * **Application**: Indicates that the principal is an application.
+ */
+export type ManagedInstanceAdministratorPrincipalType = string;
 
 /** Known values of {@link AdministratorName} that the service accepts. */
 export enum KnownAdministratorName {
@@ -13505,6 +14498,8 @@ export interface ManagedInstanceDtc extends ProxyResource {
   externalDnsSuffixSearchList?: string[];
   /** Host name dns suffix of managed instance DTC. */
   readonly dtcHostNameDnsSuffix?: string;
+  /** Status of FQDN of managed instance DTC. Toggling this setting might trigger a restart of the managed instance. */
+  fqdnEnabled?: boolean;
   /** Provisioning state of managed instance DTC. */
   readonly provisioningState?: ProvisioningState;
 }
@@ -13515,6 +14510,7 @@ export function managedInstanceDtcSerializer(item: ManagedInstanceDtc): any {
       "dtcEnabled",
       "securitySettings",
       "externalDnsSuffixSearchList",
+      "fqdnEnabled",
     ])
       ? undefined
       : _managedInstanceDtcPropertiesSerializer(item),
@@ -13545,6 +14541,8 @@ export interface ManagedInstanceDtcProperties {
   externalDnsSuffixSearchList?: string[];
   /** Host name dns suffix of managed instance DTC. */
   readonly dtcHostNameDnsSuffix?: string;
+  /** Status of FQDN of managed instance DTC. Toggling this setting might trigger a restart of the managed instance. */
+  fqdnEnabled?: boolean;
   /** Provisioning state of managed instance DTC. */
   readonly provisioningState?: ProvisioningState;
 }
@@ -13560,6 +14558,7 @@ export function managedInstanceDtcPropertiesSerializer(item: ManagedInstanceDtcP
       : item["externalDnsSuffixSearchList"].map((p: any) => {
           return p;
         }),
+    fqdnEnabled: item["fqdnEnabled"],
   };
 }
 
@@ -13575,6 +14574,7 @@ export function managedInstanceDtcPropertiesDeserializer(item: any): ManagedInst
           return p;
         }),
     dtcHostNameDnsSuffix: item["dtcHostNameDnsSuffix"],
+    fqdnEnabled: item["fqdnEnabled"],
     provisioningState: item["provisioningState"],
   };
 }
@@ -13909,6 +14909,10 @@ export function managedInstanceKeyArrayDeserializer(result: Array<ManagedInstanc
 export interface ManagedInstanceLongTermRetentionPolicy extends ProxyResource {
   /** The BackupStorageAccessTier for the LTR backups */
   backupStorageAccessTier?: BackupStorageAccessTier;
+  /** The setting for whether to enable time-based immutability for future backups. When set, future backups will have TimeBasedImmutability enabled. */
+  timeBasedImmutability?: TimeBasedImmutability;
+  /** The setting for time-based immutability mode for future backup (Value can be either Locked or Unlocked. Only effective if TimeBasedImmutability is enabled). Caution: Immutability of LTR backup cannot be removed if TimeBasedImmutabilityMode is Locked. */
+  timeBasedImmutabilityMode?: TimeBasedImmutabilityMode;
   /** The weekly retention policy for an LTR backup in an ISO 8601 format. */
   weeklyRetention?: string;
   /** The monthly retention policy for an LTR backup in an ISO 8601 format. */
@@ -13925,6 +14929,8 @@ export function managedInstanceLongTermRetentionPolicySerializer(
   return {
     properties: areAllPropsUndefined(item, [
       "backupStorageAccessTier",
+      "timeBasedImmutability",
+      "timeBasedImmutabilityMode",
       "weeklyRetention",
       "monthlyRetention",
       "yearlyRetention",
@@ -13955,6 +14961,10 @@ export function managedInstanceLongTermRetentionPolicyDeserializer(
 export interface ManagedInstanceLongTermRetentionPolicyProperties {
   /** The BackupStorageAccessTier for the LTR backups */
   backupStorageAccessTier?: BackupStorageAccessTier;
+  /** The setting for whether to enable time-based immutability for future backups. When set, future backups will have TimeBasedImmutability enabled. */
+  timeBasedImmutability?: TimeBasedImmutability;
+  /** The setting for time-based immutability mode for future backup (Value can be either Locked or Unlocked. Only effective if TimeBasedImmutability is enabled). Caution: Immutability of LTR backup cannot be removed if TimeBasedImmutabilityMode is Locked. */
+  timeBasedImmutabilityMode?: TimeBasedImmutabilityMode;
   /** The weekly retention policy for an LTR backup in an ISO 8601 format. */
   weeklyRetention?: string;
   /** The monthly retention policy for an LTR backup in an ISO 8601 format. */
@@ -13970,6 +14980,8 @@ export function managedInstanceLongTermRetentionPolicyPropertiesSerializer(
 ): any {
   return {
     backupStorageAccessTier: item["backupStorageAccessTier"],
+    timeBasedImmutability: item["timeBasedImmutability"],
+    timeBasedImmutabilityMode: item["timeBasedImmutabilityMode"],
     weeklyRetention: item["weeklyRetention"],
     monthlyRetention: item["monthlyRetention"],
     yearlyRetention: item["yearlyRetention"],
@@ -13982,6 +14994,8 @@ export function managedInstanceLongTermRetentionPolicyPropertiesDeserializer(
 ): ManagedInstanceLongTermRetentionPolicyProperties {
   return {
     backupStorageAccessTier: item["backupStorageAccessTier"],
+    timeBasedImmutability: item["timeBasedImmutability"],
+    timeBasedImmutabilityMode: item["timeBasedImmutabilityMode"],
     weeklyRetention: item["weeklyRetention"],
     monthlyRetention: item["monthlyRetention"],
     yearlyRetention: item["yearlyRetention"],
@@ -14346,6 +15360,142 @@ export function managedInstancePrivateEndpointConnectionArrayDeserializer(
 ): any[] {
   return result.map((item) => {
     return managedInstancePrivateEndpointConnectionDeserializer(item);
+  });
+}
+
+/**
+ * The singleton protection settings for a managed instance. The only supported
+ * resource name is default. Enabling protection is an irreversible opt-in.
+ */
+export interface ManagedInstanceServerProtectionSettings extends ProxyResource {
+  /** The required managed instance protection settings. */
+  properties: ServerProtectionSettingsProperties;
+}
+
+export function managedInstanceServerProtectionSettingsSerializer(
+  item: ManagedInstanceServerProtectionSettings,
+): any {
+  return { properties: serverProtectionSettingsPropertiesSerializer(item["properties"]) };
+}
+
+export function managedInstanceServerProtectionSettingsDeserializer(
+  item: any,
+): ManagedInstanceServerProtectionSettings {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: serverProtectionSettingsPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Deletion protection settings for a logical server or managed instance. */
+export interface ServerProtectionSettingsProperties {
+  /**
+   * Block server deletion while any live or dropped user database has immutable
+   * point-in-time restore backups within retention.
+   */
+  blockDropWhenImmutablePitrBackupInRetention: BlockDropWhenImmutablePitrBackupInRetention;
+}
+
+export function serverProtectionSettingsPropertiesSerializer(
+  item: ServerProtectionSettingsProperties,
+): any {
+  return {
+    blockDropWhenImmutablePitrBackupInRetention:
+      item["blockDropWhenImmutablePitrBackupInRetention"],
+  };
+}
+
+export function serverProtectionSettingsPropertiesDeserializer(
+  item: any,
+): ServerProtectionSettingsProperties {
+  return {
+    blockDropWhenImmutablePitrBackupInRetention:
+      item["blockDropWhenImmutablePitrBackupInRetention"],
+  };
+}
+
+/**
+ * Opt-in state for protecting a logical server or managed instance from deletion
+ * while immutable point-in-time restore backups remain within retention.
+ */
+export enum KnownBlockDropWhenImmutablePitrBackupInRetention {
+  /**
+   * Deletion protection is enabled. Once enabled, it cannot be disabled.
+   * Deletion of the logical server or managed instance is blocked while
+   * immutable point-in-time restore backups remain within retention.
+   */
+  Enabled = "enabled",
+  /**
+   * Deletion protection has not been enabled. Requesting disabled before
+   * opt-in leaves the setting unchanged.
+   */
+  Disabled = "disabled",
+}
+
+/**
+ * Opt-in state for protecting a logical server or managed instance from deletion
+ * while immutable point-in-time restore backups remain within retention. \
+ * {@link KnownBlockDropWhenImmutablePitrBackupInRetention} can be used interchangeably with BlockDropWhenImmutablePitrBackupInRetention,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **enabled**: Deletion protection is enabled. Once enabled, it cannot be disabled.
+ * Deletion of the logical server or managed instance is blocked while
+ * immutable point-in-time restore backups remain within retention. \
+ * **disabled**: Deletion protection has not been enabled. Requesting disabled before
+ * opt-in leaves the setting unchanged.
+ */
+export type BlockDropWhenImmutablePitrBackupInRetention = string;
+
+/** The singleton name for logical server or managed instance protection settings. */
+export enum KnownServerProtectionSettingsName {
+  /** The only supported protection settings resource, matched case-insensitively. */
+  Default = "default",
+}
+
+/**
+ * The singleton name for logical server or managed instance protection settings. \
+ * {@link KnownServerProtectionSettingsName} can be used interchangeably with ServerProtectionSettingsName,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **default**: The only supported protection settings resource, matched case-insensitively.
+ */
+export type ServerProtectionSettingsName = string;
+
+/** The response of a ManagedInstanceServerProtectionSettings list operation. */
+export interface _ManagedInstanceServerProtectionSettingsListResult {
+  /** The ManagedInstanceServerProtectionSettings items on this page */
+  value: ManagedInstanceServerProtectionSettings[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _managedInstanceServerProtectionSettingsListResultDeserializer(
+  item: any,
+): _ManagedInstanceServerProtectionSettingsListResult {
+  return {
+    value: managedInstanceServerProtectionSettingsArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function managedInstanceServerProtectionSettingsArraySerializer(
+  result: Array<ManagedInstanceServerProtectionSettings>,
+): any[] {
+  return result.map((item) => {
+    return managedInstanceServerProtectionSettingsSerializer(item);
+  });
+}
+
+export function managedInstanceServerProtectionSettingsArrayDeserializer(
+  result: Array<ManagedInstanceServerProtectionSettings>,
+): any[] {
+  return result.map((item) => {
+    return managedInstanceServerProtectionSettingsDeserializer(item);
   });
 }
 
@@ -15330,88 +16480,6 @@ export function restorableDroppedDatabaseArrayDeserializer(
   });
 }
 
-/** A restorable dropped managed database resource. */
-export interface RestorableDroppedManagedDatabase extends TrackedResource {
-  /** The name of the database. */
-  readonly databaseName?: string;
-  /** The creation date of the database (ISO8601 format). */
-  readonly creationDate?: Date;
-  /** The deletion date of the database (ISO8601 format). */
-  readonly deletionDate?: Date;
-  /** The earliest restore date of the database (ISO8601 format). */
-  readonly earliestRestoreDate?: Date;
-}
-
-export function restorableDroppedManagedDatabaseDeserializer(
-  item: any,
-): RestorableDroppedManagedDatabase {
-  return {
-    tags: !item["tags"]
-      ? item["tags"]
-      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
-    location: item["location"],
-    id: item["id"],
-    name: item["name"],
-    type: item["type"],
-    systemData: !item["systemData"]
-      ? item["systemData"]
-      : systemDataDeserializer(item["systemData"]),
-    ...(!item["properties"]
-      ? item["properties"]
-      : _restorableDroppedManagedDatabasePropertiesDeserializer(item["properties"])),
-  };
-}
-
-/** The restorable dropped managed database's properties. */
-export interface RestorableDroppedManagedDatabaseProperties {
-  /** The name of the database. */
-  readonly databaseName?: string;
-  /** The creation date of the database (ISO8601 format). */
-  readonly creationDate?: Date;
-  /** The deletion date of the database (ISO8601 format). */
-  readonly deletionDate?: Date;
-  /** The earliest restore date of the database (ISO8601 format). */
-  readonly earliestRestoreDate?: Date;
-}
-
-export function restorableDroppedManagedDatabasePropertiesDeserializer(
-  item: any,
-): RestorableDroppedManagedDatabaseProperties {
-  return {
-    databaseName: item["databaseName"],
-    creationDate: !item["creationDate"] ? item["creationDate"] : new Date(item["creationDate"]),
-    deletionDate: !item["deletionDate"] ? item["deletionDate"] : new Date(item["deletionDate"]),
-    earliestRestoreDate: !item["earliestRestoreDate"]
-      ? item["earliestRestoreDate"]
-      : new Date(item["earliestRestoreDate"]),
-  };
-}
-
-/** The response of a RestorableDroppedManagedDatabase list operation. */
-export interface _RestorableDroppedManagedDatabaseListResult {
-  /** The RestorableDroppedManagedDatabase items on this page */
-  value: RestorableDroppedManagedDatabase[];
-  /** The link to the next page of items */
-  nextLink?: string;
-}
-
-export function _restorableDroppedManagedDatabaseListResultDeserializer(
-  item: any,
-): _RestorableDroppedManagedDatabaseListResult {
-  return {
-    value: restorableDroppedManagedDatabaseArrayDeserializer(item["value"]),
-    nextLink: item["nextLink"],
-  };
-}
-
-export function restorableDroppedManagedDatabaseArrayDeserializer(
-  result: Array<RestorableDroppedManagedDatabase>,
-): any[] {
-  return result.map((item) => {
-    return restorableDroppedManagedDatabaseDeserializer(item);
-  });
-}
-
 /** Azure Active Directory administrator. */
 export interface ServerAzureADAdministrator extends ProxyResource {
   /** Type of the sever administrator. */
@@ -15424,6 +16492,8 @@ export interface ServerAzureADAdministrator extends ProxyResource {
   tenantId?: string;
   /** Azure Active Directory only Authentication enabled. */
   readonly azureADOnlyAuthentication?: boolean;
+  /** The status of the external administrator. */
+  readonly status?: ExternalAdminStatus;
 }
 
 export function serverAzureADAdministratorSerializer(item: ServerAzureADAdministrator): any {
@@ -15460,6 +16530,8 @@ export interface AdministratorProperties {
   tenantId?: string;
   /** Azure Active Directory only Authentication enabled. */
   readonly azureADOnlyAuthentication?: boolean;
+  /** The status of the external administrator. */
+  readonly status?: ExternalAdminStatus;
 }
 
 export function administratorPropertiesSerializer(item: AdministratorProperties): any {
@@ -15478,6 +16550,7 @@ export function administratorPropertiesDeserializer(item: any): AdministratorPro
     sid: item["sid"],
     tenantId: item["tenantId"],
     azureADOnlyAuthentication: item["azureADOnlyAuthentication"],
+    status: item["status"],
   };
 }
 
@@ -16141,6 +17214,61 @@ export function serverKeyArraySerializer(result: Array<ServerKey>): any[] {
 export function serverKeyArrayDeserializer(result: Array<ServerKey>): any[] {
   return result.map((item) => {
     return serverKeyDeserializer(item);
+  });
+}
+
+/** The protection settings that always exist for a logical server under the name default. */
+export interface ServerProtectionSettings extends ProxyResource {
+  /** The required logical server protection settings. */
+  properties: ServerProtectionSettingsProperties;
+}
+
+export function serverProtectionSettingsSerializer(item: ServerProtectionSettings): any {
+  return { properties: serverProtectionSettingsPropertiesSerializer(item["properties"]) };
+}
+
+export function serverProtectionSettingsDeserializer(item: any): ServerProtectionSettings {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: serverProtectionSettingsPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** The response of a ServerProtectionSettings list operation. */
+export interface _ServerProtectionSettingsListResult {
+  /** The ServerProtectionSettings items on this page */
+  value: ServerProtectionSettings[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _serverProtectionSettingsListResultDeserializer(
+  item: any,
+): _ServerProtectionSettingsListResult {
+  return {
+    value: serverProtectionSettingsArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function serverProtectionSettingsArraySerializer(
+  result: Array<ServerProtectionSettings>,
+): any[] {
+  return result.map((item) => {
+    return serverProtectionSettingsSerializer(item);
+  });
+}
+
+export function serverProtectionSettingsArrayDeserializer(
+  result: Array<ServerProtectionSettings>,
+): any[] {
+  return result.map((item) => {
+    return serverProtectionSettingsDeserializer(item);
   });
 }
 
@@ -16933,6 +18061,8 @@ export type SyncMemberDbType = string;
 export interface SyncGroup extends ProxyResource {
   /** The name and capacity of the SKU. */
   sku?: Sku;
+  /** Sync group authentication information. */
+  identity?: DataSyncParticipantIdentity;
   /** Sync interval of the sync group. */
   interval?: number;
   /** Last sync time of the sync group. */
@@ -16975,6 +18105,9 @@ export function syncGroupSerializer(item: SyncGroup): any {
       ? undefined
       : _syncGroupPropertiesSerializer(item),
     sku: !item["sku"] ? item["sku"] : skuSerializer(item["sku"]),
+    identity: !item["identity"]
+      ? item["identity"]
+      : dataSyncParticipantIdentitySerializer(item["identity"]),
   };
 }
 
@@ -16990,6 +18123,9 @@ export function syncGroupDeserializer(item: any): SyncGroup {
       ? item["properties"]
       : _syncGroupPropertiesDeserializer(item["properties"])),
     sku: !item["sku"] ? item["sku"] : skuDeserializer(item["sku"]),
+    identity: !item["identity"]
+      ? item["identity"]
+      : dataSyncParticipantIdentityDeserializer(item["identity"]),
   };
 }
 
@@ -17194,6 +18330,98 @@ export function syncGroupSchemaTableColumnDeserializer(item: any): SyncGroupSche
     quotedName: item["quotedName"],
     dataSize: item["dataSize"],
     dataType: item["dataType"],
+  };
+}
+
+/** Azure Active Directory identity configuration for a resource. */
+export interface DataSyncParticipantIdentity {
+  /** The Datasync identity type */
+  type: DataSyncParticipantIdentityType;
+  /** The DataSync participant identity tenant id */
+  tenantId?: string;
+  /** The resource ids of the user assigned identities to use */
+  userAssignedIdentities?: Record<string, DataSyncParticipantUserAssignedIdentity>;
+}
+
+export function dataSyncParticipantIdentitySerializer(item: DataSyncParticipantIdentity): any {
+  return {
+    type: item["type"],
+    tenantId: item["tenantId"],
+    userAssignedIdentities: !item["userAssignedIdentities"]
+      ? item["userAssignedIdentities"]
+      : dataSyncParticipantUserAssignedIdentityRecordSerializer(item["userAssignedIdentities"]),
+  };
+}
+
+export function dataSyncParticipantIdentityDeserializer(item: any): DataSyncParticipantIdentity {
+  return {
+    type: item["type"],
+    tenantId: item["tenantId"],
+    userAssignedIdentities: !item["userAssignedIdentities"]
+      ? item["userAssignedIdentities"]
+      : dataSyncParticipantUserAssignedIdentityRecordDeserializer(item["userAssignedIdentities"]),
+  };
+}
+
+/** Known values of {@link DataSyncParticipantIdentityType} that the service accepts. */
+export enum KnownDataSyncParticipantIdentityType {
+  /** None */
+  None = "None",
+  /** SystemAssigned */
+  SystemAssigned = "SystemAssigned",
+  /** UserAssigned */
+  UserAssigned = "UserAssigned",
+  /** SystemAssignedUserAssigned */
+  SystemAssignedUserAssigned = "SystemAssignedUserAssigned",
+}
+
+/** Type of DataSyncParticipantIdentityType */
+export type DataSyncParticipantIdentityType = string;
+
+export function dataSyncParticipantUserAssignedIdentityRecordSerializer(
+  item: Record<string, DataSyncParticipantUserAssignedIdentity>,
+): Record<string, any> {
+  const result: Record<string, any> = {};
+  Object.keys(item).map((key) => {
+    result[key] = !item[key]
+      ? item[key]
+      : dataSyncParticipantUserAssignedIdentitySerializer(item[key]);
+  });
+  return result;
+}
+
+export function dataSyncParticipantUserAssignedIdentityRecordDeserializer(
+  item: Record<string, any>,
+): Record<string, DataSyncParticipantUserAssignedIdentity> {
+  const result: Record<string, any> = {};
+  Object.keys(item).map((key) => {
+    result[key] = !item[key]
+      ? item[key]
+      : dataSyncParticipantUserAssignedIdentityDeserializer(item[key]);
+  });
+  return result;
+}
+
+/** Azure Active Directory identity configuration for a resource. */
+export interface DataSyncParticipantUserAssignedIdentity {
+  /** The Azure Active Directory principal id. */
+  readonly principalId?: string;
+  /** The Azure Active Directory client id. */
+  readonly clientId?: string;
+}
+
+export function dataSyncParticipantUserAssignedIdentitySerializer(
+  _item: DataSyncParticipantUserAssignedIdentity,
+): any {
+  return {};
+}
+
+export function dataSyncParticipantUserAssignedIdentityDeserializer(
+  item: any,
+): DataSyncParticipantUserAssignedIdentity {
+  return {
+    principalId: item["principalId"],
+    clientId: item["clientId"],
   };
 }
 
@@ -17447,6 +18675,8 @@ export function syncDatabaseIdPropertiesDeserializer(item: any): SyncDatabaseIdP
 
 /** An Azure SQL Database sync member. */
 export interface SyncMember extends ProxyResource {
+  /** Sync member authentication information. */
+  identity?: DataSyncParticipantIdentity;
   /** Database type of the sync member. */
   databaseType?: SyncMemberDbType;
   /** ARM resource id of the sync agent in the sync member. */
@@ -17489,6 +18719,9 @@ export function syncMemberSerializer(item: SyncMember): any {
     ])
       ? undefined
       : _syncMemberPropertiesSerializer(item),
+    identity: !item["identity"]
+      ? item["identity"]
+      : dataSyncParticipantIdentitySerializer(item["identity"]),
   };
 }
 
@@ -17503,6 +18736,9 @@ export function syncMemberDeserializer(item: any): SyncMember {
     ...(!item["properties"]
       ? item["properties"]
       : _syncMemberPropertiesDeserializer(item["properties"])),
+    identity: !item["identity"]
+      ? item["identity"]
+      : dataSyncParticipantIdentityDeserializer(item["identity"]),
   };
 }
 
@@ -18640,6 +19876,208 @@ export function synapseLinkWorkspaceInfoPropertiesDeserializer(
   };
 }
 
+/** A list of top resource consuming queries on database. */
+export interface _TopQueriesDatabaseListResult {
+  /** The TopQueriesDatabase items on this page */
+  value: TopQueriesDatabase[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _topQueriesDatabaseListResultDeserializer(
+  item: any,
+): _TopQueriesDatabaseListResult {
+  return {
+    value: topQueriesDatabaseArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function topQueriesDatabaseArrayDeserializer(result: Array<TopQueriesDatabase>): any[] {
+  return result.map((item) => {
+    return topQueriesDatabaseDeserializer(item);
+  });
+}
+
+/** Top resource consuming queries on database. */
+export interface TopQueriesDatabase {
+  /** The Azure resource type reported for the top queries results. */
+  readonly type?: string;
+  /** Requested number of top queries. */
+  readonly numberOfTopQueries?: number;
+  /** Aggregation function used to calculate query metrics. */
+  readonly aggregationFunction?: AggregationFunctionType;
+  /** Requested execution type of top queries. */
+  readonly executionType?: ExecutionType;
+  /** Metric used to rank queries. */
+  readonly observedMetric?: MetricType;
+  /** Interval type (length). */
+  readonly intervalType?: QueryTimeGrainType;
+  /** The start time for the metric. */
+  readonly observationStartTime?: Date;
+  /** The end time for the metric. */
+  readonly observationEndTime?: Date;
+  /** List of top resource consuming queries with appropriate metric data */
+  readonly queries?: QueryMetrics[];
+}
+
+export function topQueriesDatabaseDeserializer(item: any): TopQueriesDatabase {
+  return {
+    type: item["type"],
+    numberOfTopQueries: item["numberOfTopQueries"],
+    aggregationFunction: item["aggregationFunction"],
+    executionType: item["executionType"],
+    observedMetric: item["observedMetric"],
+    intervalType: item["intervalType"],
+    observationStartTime: !item["observationStartTime"]
+      ? item["observationStartTime"]
+      : new Date(item["observationStartTime"]),
+    observationEndTime: !item["observationEndTime"]
+      ? item["observationEndTime"]
+      : new Date(item["observationEndTime"]),
+    queries: !item["queries"] ? item["queries"] : queryMetricsArrayDeserializer(item["queries"]),
+  };
+}
+
+/** Known values of {@link AggregationFunctionType} that the service accepts. */
+export enum KnownAggregationFunctionType {
+  /** avg */
+  Avg = "avg",
+  /** min */
+  Min = "min",
+  /** max */
+  Max = "max",
+  /** stdev */
+  Stdev = "stdev",
+  /** sum */
+  Sum = "sum",
+}
+
+/** Type of AggregationFunctionType */
+export type AggregationFunctionType = string;
+
+/** Requested execution type of top queries. */
+export enum KnownExecutionType {
+  /** Any execution type */
+  Any = "any",
+  /** Regular execution type */
+  Regular = "regular",
+  /** Irregular execution type */
+  Irregular = "irregular",
+  /** Aborted execution type */
+  Aborted = "aborted",
+  /** Exception execution type */
+  Exception = "exception",
+}
+
+/**
+ * Requested execution type of top queries. \
+ * {@link KnownExecutionType} can be used interchangeably with ExecutionType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **any**: Any execution type \
+ * **regular**: Regular execution type \
+ * **irregular**: Irregular execution type \
+ * **aborted**: Aborted execution type \
+ * **exception**: Exception execution type
+ */
+export type ExecutionType = string;
+
+/** Known values of {@link MetricType} that the service accepts. */
+export enum KnownMetricType {
+  /** cpu */
+  Cpu = "cpu",
+  /** io */
+  Io = "io",
+  /** logIo */
+  LogIo = "logIo",
+  /** duration */
+  Duration = "duration",
+  /** dtu */
+  Dtu = "dtu",
+}
+
+/** Type of MetricType */
+export type MetricType = string;
+
+export function queryMetricsArrayDeserializer(result: Array<QueryMetrics>): any[] {
+  return result.map((item) => {
+    return queryMetricsDeserializer(item);
+  });
+}
+
+/** Metrics of a query execution. */
+export interface QueryMetrics {
+  /** Unique query id */
+  readonly queryId?: number;
+  /** List of intervals with appropriate metric data */
+  intervals?: QueryMetricIntervalDetails[];
+}
+
+export function queryMetricsDeserializer(item: any): QueryMetrics {
+  return {
+    queryId: item["queryId"],
+    intervals: !item["intervals"]
+      ? item["intervals"]
+      : queryMetricIntervalDetailsArrayDeserializer(item["intervals"]),
+  };
+}
+
+export function queryMetricIntervalDetailsArrayDeserializer(
+  result: Array<QueryMetricIntervalDetails>,
+): any[] {
+  return result.map((item) => {
+    return queryMetricIntervalDetailsDeserializer(item);
+  });
+}
+
+/** Properties of a query metrics interval. */
+export interface QueryMetricIntervalDetails {
+  /** The start time for the metric interval. */
+  readonly intervalStartTime?: Date;
+  /** Execution count of a query in this interval. */
+  readonly executionCount?: number;
+  /** List of metric objects for this interval */
+  metrics?: QueryMetric[];
+}
+
+export function queryMetricIntervalDetailsDeserializer(item: any): QueryMetricIntervalDetails {
+  return {
+    intervalStartTime: !item["intervalStartTime"]
+      ? item["intervalStartTime"]
+      : new Date(item["intervalStartTime"]),
+    executionCount: item["executionCount"],
+    metrics: !item["metrics"] ? item["metrics"] : queryMetricArrayDeserializer(item["metrics"]),
+  };
+}
+
+export function queryMetricArrayDeserializer(result: Array<QueryMetric>): any[] {
+  return result.map((item) => {
+    return queryMetricDeserializer(item);
+  });
+}
+
+/** Properties of a topquery metric in one interval. */
+export interface QueryMetric {
+  /** The name information for the metric. */
+  readonly name?: string;
+  /** The UI appropriate name for the metric. */
+  readonly displayName?: string;
+  /** The unit of the metric. */
+  readonly unit?: QueryMetricUnitType;
+  /** The value of the metric. */
+  readonly value?: number;
+}
+
+export function queryMetricDeserializer(item: any): QueryMetric {
+  return {
+    name: item["name"],
+    displayName: item["displayName"],
+    unit: item["unit"],
+    value: item["value"],
+  };
+}
+
 /** The response of a ServerOperation list operation. */
 export interface _ServerOperationListResult {
   /** The ServerOperation items on this page */
@@ -18786,6 +20224,10 @@ export interface ServerUsage extends ProxyResource {
   readonly limit?: number;
   /** Unit of the metric. */
   readonly unit?: string;
+  /** The name of the resource. */
+  readonly resourceName?: string;
+  /** The next reset time for the metric (ISO8601 format). */
+  readonly nextResetTime?: Date;
 }
 
 export function serverUsageDeserializer(item: any): ServerUsage {
@@ -18812,6 +20254,10 @@ export interface ServerUsageProperties {
   readonly limit?: number;
   /** Unit of the metric. */
   readonly unit?: string;
+  /** The name of the resource. */
+  readonly resourceName?: string;
+  /** The next reset time for the metric (ISO8601 format). */
+  readonly nextResetTime?: Date;
 }
 
 export function serverUsagePropertiesDeserializer(item: any): ServerUsageProperties {
@@ -18820,6 +20266,8 @@ export function serverUsagePropertiesDeserializer(item: any): ServerUsagePropert
     currentValue: item["currentValue"],
     limit: item["limit"],
     unit: item["unit"],
+    resourceName: item["resourceName"],
+    nextResetTime: !item["nextResetTime"] ? item["nextResetTime"] : new Date(item["nextResetTime"]),
   };
 }
 
@@ -19068,8 +20516,10 @@ export function automaticTuningOptionsDeserializer(item: any): AutomaticTuningOp
 
 /** Automatic tuning option desired state. */
 export type AutomaticTuningOptionModeDesired = "Off" | "On" | "Default";
+
 /** Automatic tuning option actual state. */
 export type AutomaticTuningOptionModeActual = "Off" | "On";
+
 /** Reason description if desired and actual state are different. */
 export type AutomaticTuningDisabledReason =
   | "Default"
@@ -19490,9 +20940,52 @@ export function dataMaskingRulePropertiesDeserializer(item: any): DataMaskingRul
 }
 
 /** The rule state. Used to delete a rule. To delete an existing rule, specify the schemaName, tableName, columnName, maskingFunction, and specify ruleState as disabled. However, if the rule doesn't already exist, the rule will be created with ruleState set to enabled, regardless of the provided value of ruleState. */
-export type DataMaskingRuleState = "Enabled" | "Disabled";
+export enum KnownDataMaskingRuleState {
+  /** Enabled */
+  Enabled = "Enabled",
+  /** Disabled */
+  Disabled = "Disabled",
+}
+
+/**
+ * The rule state. Used to delete a rule. To delete an existing rule, specify the schemaName, tableName, columnName, maskingFunction, and specify ruleState as disabled. However, if the rule doesn't already exist, the rule will be created with ruleState set to enabled, regardless of the provided value of ruleState. \
+ * {@link KnownDataMaskingRuleState} can be used interchangeably with DataMaskingRuleState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Enabled**: Enabled \
+ * **Disabled**: Disabled
+ */
+export type DataMaskingRuleState = string;
+
 /** The masking function that is used for the data masking rule. */
-export type DataMaskingFunction = "Default" | "CCN" | "Email" | "Number" | "SSN" | "Text";
+export enum KnownDataMaskingFunction {
+  /** Default */
+  Default = "Default",
+  /** CCN */
+  CCN = "CCN",
+  /** Email */
+  Email = "Email",
+  /** Number */
+  Number = "Number",
+  /** SSN */
+  SSN = "SSN",
+  /** Text */
+  Text = "Text",
+}
+
+/**
+ * The masking function that is used for the data masking rule. \
+ * {@link KnownDataMaskingFunction} can be used interchangeably with DataMaskingFunction,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Default**: Default \
+ * **CCN**: CCN \
+ * **Email**: Email \
+ * **Number**: Number \
+ * **SSN**: SSN \
+ * **Text**: Text
+ */
+export type DataMaskingFunction = string;
 
 /** User activities of a data warehouse */
 export interface DataWarehouseUserActivities extends ProxyResource {
@@ -21694,6 +23187,7 @@ export enum KnownLogSizeUnit {
  * **Percent**: Percent
  */
 export type LogSizeUnit = string;
+
 /** The status of the capability. */
 export type CapabilityStatus = "Visible" | "Available" | "Default" | "Disabled";
 
@@ -22684,42 +24178,18 @@ export enum KnownReplicaType {
 
 /** Type of ReplicaType */
 export type ReplicaType = string;
+
+/** Known values of {@link SqlVulnerabilityAssessmentName} that the service accepts. */
+export enum KnownSqlVulnerabilityAssessmentName {
+  /** default */
+  Default = "default",
+}
+
+/** Type of SqlVulnerabilityAssessmentName */
+export type SqlVulnerabilityAssessmentName = string;
+
 /** Type of VulnerabilityAssessmentPolicyBaselineName */
 export type VulnerabilityAssessmentPolicyBaselineName = "master" | "default";
-
-/** Known values of {@link AggregationFunctionType} that the service accepts. */
-export enum KnownAggregationFunctionType {
-  /** avg */
-  Avg = "avg",
-  /** min */
-  Min = "min",
-  /** max */
-  Max = "max",
-  /** stdev */
-  Stdev = "stdev",
-  /** sum */
-  Sum = "sum",
-}
-
-/** Type of AggregationFunctionType */
-export type AggregationFunctionType = string;
-
-/** Known values of {@link MetricType} that the service accepts. */
-export enum KnownMetricType {
-  /** cpu */
-  Cpu = "cpu",
-  /** io */
-  Io = "io",
-  /** logIo */
-  LogIo = "logIo",
-  /** duration */
-  Duration = "duration",
-  /** dtu */
-  Dtu = "dtu",
-}
-
-/** Type of MetricType */
-export type MetricType = string;
 
 /** Known values of {@link DatabaseState} that the service accepts. */
 export enum KnownDatabaseState {
@@ -22772,6 +24242,14 @@ export type CapabilityGroup = string;
 export enum KnownVersions {
   /** The 2025-01-01 API version. */
   V20250101 = "2025-01-01",
+  /** The 2025-02-01-preview API version. */
+  V20250201Preview = "2025-02-01-preview",
+  /** The 2025-08-01-preview API version. */
+  V20250801Preview = "2025-08-01-preview",
+  /** The 2026-08-01-preview API version. */
+  V20260801Preview = "2026-08-01-preview",
+  /** The 2026-11-01-preview API version. */
+  V20261101Preview = "2026-11-01-preview",
 }
 
 export function advisorArraySerializer(result: Array<Advisor>): any[] {
@@ -22792,6 +24270,7 @@ export function _backupShortTermRetentionPolicyPropertiesSerializer(
   return {
     retentionDays: item["retentionDays"],
     diffBackupIntervalInHours: item["diffBackupIntervalInHours"],
+    lockImmutability: item["lockImmutability"],
   };
 }
 
@@ -22799,6 +24278,8 @@ export function _backupShortTermRetentionPolicyPropertiesDeserializer(item: any)
   return {
     retentionDays: item["retentionDays"],
     diffBackupIntervalInHours: item["diffBackupIntervalInHours"],
+    lockImmutability: item["lockImmutability"],
+    immutabilityStatus: item["immutabilityStatus"],
   };
 }
 
@@ -22961,6 +24442,7 @@ export function _databasePropertiesDeserializer(item: any) {
     performCutover: item["performCutover"],
     availabilityZone: item["availabilityZone"],
     encryptionProtectorAutoRotation: item["encryptionProtectorAutoRotation"],
+    provisioningState: item["provisioningState"],
   };
 }
 
@@ -23176,6 +24658,11 @@ export function _serverBlobAuditingPolicyPropertiesSerializer(item: ServerBlobAu
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -23196,6 +24683,11 @@ export function _serverBlobAuditingPolicyPropertiesDeserializer(item: any) {
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -23217,6 +24709,11 @@ export function _databaseBlobAuditingPolicyPropertiesSerializer(
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -23236,6 +24733,11 @@ export function _databaseBlobAuditingPolicyPropertiesDeserializer(item: any) {
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -23258,6 +24760,11 @@ export function _extendedDatabaseBlobAuditingPolicyPropertiesSerializer(
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -23278,6 +24785,11 @@ export function _extendedDatabaseBlobAuditingPolicyPropertiesDeserializer(item: 
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -23301,6 +24813,11 @@ export function _extendedServerBlobAuditingPolicyPropertiesSerializer(
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -23322,6 +24839,11 @@ export function _extendedServerBlobAuditingPolicyPropertiesDeserializer(item: an
     isAzureMonitorTargetEnabled: item["isAzureMonitorTargetEnabled"],
     queueDelayMs: item["queueDelayMs"],
     isManagedIdentityInUse: item["isManagedIdentityInUse"],
+    requiredFields: !item["requiredFields"]
+      ? item["requiredFields"]
+      : item["requiredFields"].map((p: any) => {
+          return p;
+        }),
     state: item["state"],
     storageEndpoint: item["storageEndpoint"],
     storageAccountAccessKey: item["storageAccountAccessKey"],
@@ -23640,7 +25162,11 @@ export function _deletedServerPropertiesDeserializer(item: any) {
     version: item["version"],
     deletionTime: !item["deletionTime"] ? item["deletionTime"] : new Date(item["deletionTime"]),
     originalId: item["originalId"],
+    originalResourceGroup: item["originalResourceGroup"],
     fullyQualifiedDomainName: item["fullyQualifiedDomainName"],
+    scheduledPurgeTime: !item["scheduledPurgeTime"]
+      ? item["scheduledPurgeTime"]
+      : new Date(item["scheduledPurgeTime"]),
   };
 }
 
@@ -23655,6 +25181,7 @@ export function _distributedAvailabilityGroupPropertiesSerializer(
     instanceAvailabilityGroupName: item["instanceAvailabilityGroupName"],
     failoverMode: item["failoverMode"],
     seedingMode: item["seedingMode"],
+    linkMode: item["linkMode"],
     databases: !item["databases"]
       ? item["databases"]
       : distributedAvailabilityGroupDatabaseArraySerializer(item["databases"]),
@@ -23673,6 +25200,12 @@ export function _distributedAvailabilityGroupPropertiesDeserializer(item: any) {
     instanceAvailabilityGroupName: item["instanceAvailabilityGroupName"],
     failoverMode: item["failoverMode"],
     seedingMode: item["seedingMode"],
+    linkMode: item["linkMode"],
+    mostRecentError: item["mostRecentError"],
+    mostRecentErrorTime: !item["mostRecentErrorTime"]
+      ? item["mostRecentErrorTime"]
+      : new Date(item["mostRecentErrorTime"]),
+    mostRecentErrorMessage: item["mostRecentErrorMessage"],
     databases: !item["databases"]
       ? item["databases"]
       : distributedAvailabilityGroupDatabaseArrayDeserializer(item["databases"]),
@@ -24065,6 +25598,7 @@ export function _elasticPoolPropertiesDeserializer(item: any) {
     autoPauseDelay: item["autoPauseDelay"],
     preferredEnclaveType: item["preferredEnclaveType"],
     availabilityZone: item["availabilityZone"],
+    currentSku: !item["currentSku"] ? item["currentSku"] : skuDeserializer(item["currentSku"]),
   };
 }
 
@@ -24108,6 +25642,9 @@ export function _encryptionProtectorPropertiesDeserializer(item: any) {
 export function _endpointCertificatePropertiesDeserializer(item: any) {
   return {
     publicBlob: item["publicBlob"],
+    trustedRootCertificates: !item["trustedRootCertificates"]
+      ? item["trustedRootCertificates"]
+      : endpointTrustedRootCertificateInfoArrayDeserializer(item["trustedRootCertificates"]),
   };
 }
 
@@ -24170,6 +25707,43 @@ export function _failoverGroupUpdatePropertiesSerializer(item: FailoverGroupUpda
       ? item["partnerServers"]
       : partnerInfoArraySerializer(item["partnerServers"]),
     secondaryType: item["secondaryType"],
+  };
+}
+
+export function _readerEndpointPropertiesSerializer(item: ReaderEndpoint): any {
+  return {
+    readerEndpointPrimaryInfo: !item["readerEndpointPrimaryInfo"]
+      ? item["readerEndpointPrimaryInfo"]
+      : readerEndpointPrimaryInfoSerializer(item["readerEndpointPrimaryInfo"]),
+    databases: !item["databases"]
+      ? item["databases"]
+      : item["databases"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function _readerEndpointPropertiesDeserializer(item: any) {
+  return {
+    provisioningState: item["provisioningState"],
+    readerEndpointPrimaryInfo: !item["readerEndpointPrimaryInfo"]
+      ? item["readerEndpointPrimaryInfo"]
+      : readerEndpointPrimaryInfoDeserializer(item["readerEndpointPrimaryInfo"]),
+    databases: !item["databases"]
+      ? item["databases"]
+      : item["databases"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function _readerEndpointUpdatePropertiesSerializer(item: ReaderEndpointUpdate): any {
+  return {
+    databases: !item["databases"]
+      ? item["databases"]
+      : item["databases"].map((p: any) => {
+          return p;
+        }),
   };
 }
 
@@ -24468,6 +26042,10 @@ export function _managedInstanceLongTermRetentionBackupPropertiesDeserializer(it
       : new Date(item["backupExpirationTime"]),
     backupStorageRedundancy: item["backupStorageRedundancy"],
     backupStorageAccessTier: item["backupStorageAccessTier"],
+    isBackupImmutable: item["isBackupImmutable"],
+    timeBasedImmutability: item["timeBasedImmutability"],
+    timeBasedImmutabilityMode: item["timeBasedImmutabilityMode"],
+    legalHoldImmutability: item["legalHoldImmutability"],
   };
 }
 
@@ -24496,12 +26074,26 @@ export function _longTermRetentionPolicyPropertiesDeserializer(item: any) {
 export function _managedBackupShortTermRetentionPolicyPropertiesSerializer(
   item: ManagedBackupShortTermRetentionPolicy,
 ): any {
-  return { retentionDays: item["retentionDays"] };
+  return { retentionDays: item["retentionDays"], lockImmutability: item["lockImmutability"] };
 }
 
 export function _managedBackupShortTermRetentionPolicyPropertiesDeserializer(item: any) {
   return {
     retentionDays: item["retentionDays"],
+    lockImmutability: item["lockImmutability"],
+    immutabilityStatus: item["immutabilityStatus"],
+  };
+}
+
+export function _restorableDroppedManagedDatabasePropertiesDeserializer(item: any) {
+  return {
+    databaseName: item["databaseName"],
+    creationDate: !item["creationDate"] ? item["creationDate"] : new Date(item["creationDate"]),
+    deletionDate: !item["deletionDate"] ? item["deletionDate"] : new Date(item["deletionDate"]),
+    earliestRestoreDate: !item["earliestRestoreDate"]
+      ? item["earliestRestoreDate"]
+      : new Date(item["earliestRestoreDate"]),
+    resourceGroupName: item["resourceGroupName"],
   };
 }
 
@@ -24556,6 +26148,7 @@ export function _managedInstanceAdministratorPropertiesSerializer(
     login: item["login"],
     sid: item["sid"],
     tenantId: item["tenantId"],
+    principalType: item["principalType"],
   };
 }
 
@@ -24565,6 +26158,7 @@ export function _managedInstanceAdministratorPropertiesDeserializer(item: any) {
     login: item["login"],
     sid: item["sid"],
     tenantId: item["tenantId"],
+    principalType: item["principalType"],
   };
 }
 
@@ -24591,6 +26185,7 @@ export function _managedInstanceDtcPropertiesSerializer(item: ManagedInstanceDtc
       : item["externalDnsSuffixSearchList"].map((p: any) => {
           return p;
         }),
+    fqdnEnabled: item["fqdnEnabled"],
   };
 }
 
@@ -24606,6 +26201,7 @@ export function _managedInstanceDtcPropertiesDeserializer(item: any) {
           return p;
         }),
     dtcHostNameDnsSuffix: item["dtcHostNameDnsSuffix"],
+    fqdnEnabled: item["fqdnEnabled"],
     provisioningState: item["provisioningState"],
   };
 }
@@ -24649,6 +26245,8 @@ export function _managedInstanceLongTermRetentionPolicyPropertiesSerializer(
 ): any {
   return {
     backupStorageAccessTier: item["backupStorageAccessTier"],
+    timeBasedImmutability: item["timeBasedImmutability"],
+    timeBasedImmutabilityMode: item["timeBasedImmutabilityMode"],
     weeklyRetention: item["weeklyRetention"],
     monthlyRetention: item["monthlyRetention"],
     yearlyRetention: item["yearlyRetention"],
@@ -24659,6 +26257,8 @@ export function _managedInstanceLongTermRetentionPolicyPropertiesSerializer(
 export function _managedInstanceLongTermRetentionPolicyPropertiesDeserializer(item: any) {
   return {
     backupStorageAccessTier: item["backupStorageAccessTier"],
+    timeBasedImmutability: item["timeBasedImmutability"],
+    timeBasedImmutabilityMode: item["timeBasedImmutabilityMode"],
     weeklyRetention: item["weeklyRetention"],
     monthlyRetention: item["monthlyRetention"],
     yearlyRetention: item["yearlyRetention"],
@@ -24883,17 +26483,6 @@ export function _restorableDroppedDatabasePropertiesDeserializer(item: any) {
   };
 }
 
-export function _restorableDroppedManagedDatabasePropertiesDeserializer(item: any) {
-  return {
-    databaseName: item["databaseName"],
-    creationDate: !item["creationDate"] ? item["creationDate"] : new Date(item["creationDate"]),
-    deletionDate: !item["deletionDate"] ? item["deletionDate"] : new Date(item["deletionDate"]),
-    earliestRestoreDate: !item["earliestRestoreDate"]
-      ? item["earliestRestoreDate"]
-      : new Date(item["earliestRestoreDate"]),
-  };
-}
-
 export function _serverAzureADAdministratorPropertiesSerializer(
   item: ServerAzureADAdministrator,
 ): any {
@@ -24912,6 +26501,7 @@ export function _serverAzureADAdministratorPropertiesDeserializer(item: any) {
     sid: item["sid"],
     tenantId: item["tenantId"],
     azureADOnlyAuthentication: item["azureADOnlyAuthentication"],
+    status: item["status"],
   };
 }
 
@@ -25375,6 +26965,8 @@ export function _serverUsagePropertiesDeserializer(item: any) {
     currentValue: item["currentValue"],
     limit: item["limit"],
     unit: item["unit"],
+    resourceName: item["resourceName"],
+    nextResetTime: !item["nextResetTime"] ? item["nextResetTime"] : new Date(item["nextResetTime"]),
   };
 }
 

@@ -31,7 +31,7 @@ export function _findSend(
       resourceGroupName: resourceGroupName,
       vaultName: vaultName,
       backupInstanceName: backupInstanceName,
-      "api%2Dversion": context.apiVersion ?? "2026-06-01",
+      "api%2Dversion": context.apiVersion ?? "2026-08-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -61,6 +61,7 @@ export async function _findDeserialize(
   return azureBackupFindRestorableTimeRangesResponseResourceDeserializer(result.body);
 }
 
+/** Performs the find operation. */
 export async function find(
   context: Client,
   resourceGroupName: string,

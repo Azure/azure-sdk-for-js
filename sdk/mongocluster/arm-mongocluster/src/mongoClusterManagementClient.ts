@@ -30,20 +30,13 @@ export class MongoClusterManagementClient {
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
-  /** The Microsoft Azure management API provides create, read, update, and delete functionality for Azure Cosmos DB for MongoDB vCore resources including clusters and firewall rules. */
+  /** The Microsoft Azure management API provides create, read, update, and delete functionality for Azure DocumentDB resources including clusters and firewall rules. */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,
     options: MongoClusterManagementClientOptionalParams = {},
   ) {
-    const prefixFromOptions = options?.userAgentOptions?.userAgentPrefix;
-    const userAgentPrefix = prefixFromOptions
-      ? `${prefixFromOptions} azsdk-js-client`
-      : `azsdk-js-client`;
-    this._client = createMongoClusterManagement(credential, subscriptionId, {
-      ...options,
-      userAgentOptions: { userAgentPrefix },
-    });
+    this._client = createMongoClusterManagement(credential, subscriptionId, options);
     this.pipeline = this._client.pipeline;
     this.users = _getUsersOperations(this._client);
     this.replicas = _getReplicasOperations(this._client);

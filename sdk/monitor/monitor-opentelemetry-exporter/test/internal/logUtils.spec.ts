@@ -30,14 +30,16 @@ import { KnownContextTagKeys } from "../../src/generated/index.js";
 import type { TelemetryItem as Envelope } from "../../src/generated/index.js";
 import type { ReadableLogRecord } from "@opentelemetry/sdk-logs";
 import { logToEnvelope } from "../../src/utils/logUtils.js";
-import { SeverityNumber } from "@opentelemetry/api-logs";
 import type { HrTime } from "@opentelemetry/api";
-import { TraceFlags } from "@opentelemetry/api";
+import { SeverityNumber, TraceFlags } from "@opentelemetry/api";
 import { hrTimeToDate, serializeAttribute } from "../../src/utils/common.js";
 import { describe, it, assert } from "vitest";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { APPLICATION_ID_RESOURCE_KEY } from "../../src/Declarations/Constants.js";
-import { ApplicationInsightsCustomMeasurements } from "../../src/utils/constants/applicationinsights.js";
+import {
+  ApplicationInsightsCustomMeasurements,
+  AzureMonitorSampleRate,
+} from "../../src/utils/constants/applicationinsights.js";
 
 const context = getInstance();
 
@@ -118,6 +120,22 @@ describe("logUtils.ts", () => {
   };
 
   describe("#logToEnvelope", () => {
+    it.each([
+      [5, 5],
+      [0.5, 0.5],
+      [0, 100],
+      [101, 100],
+      ["5", 100],
+    ])("maps the log sampling percentage %s to envelope sampleRate %s", (value, expected) => {
+      const log = { ...testLogRecord, attributes: { [AzureMonitorSampleRate]: value } };
+      const envelope = logToEnvelope(log, "ikey");
+      assert.strictEqual(envelope?.sampleRate, expected);
+      assert.notProperty(
+        (envelope?.data?.baseData as MessageData).properties,
+        AzureMonitorSampleRate,
+      );
+    });
+
     it("does not attach applicationId to log envelopes", () => {
       const logRecordWithAppId: any = {
         ...testLogRecord,
@@ -177,6 +195,34 @@ describe("logUtils.ts", () => {
         expectedTime,
         expectedServiceTagsBase,
       );
+    });
+
+    it.each([undefined, null, ""])(
+      "should use the default message when the log body is empty (%s)",
+      (body) => {
+        testLogRecord.body = body;
+        testLogRecord.attributes = {};
+
+        const envelope = logToEnvelope(testLogRecord as ReadableLogRecord, "ikey");
+        const baseData = envelope?.data?.baseData as MessageData;
+
+        assert.strictEqual(baseData.message, "n/a");
+      },
+    );
+
+    it.each([
+      [0, "0"],
+      [false, "false"],
+      ["   ", "   "],
+      [" warning ", " warning "],
+    ])("should preserve non-empty log body %s", (body, expectedMessage) => {
+      testLogRecord.body = body;
+      testLogRecord.attributes = {};
+
+      const envelope = logToEnvelope(testLogRecord as ReadableLogRecord, "ikey");
+      const baseData = envelope?.data?.baseData as MessageData;
+
+      assert.strictEqual(baseData.message, expectedMessage);
     });
 
     it("should route custom measurements on logs to measurements", () => {
@@ -1060,6 +1106,38 @@ describe("logUtils.ts", () => {
       expectedTime,
       expectedServiceTagsBase,
     );
+  });
+
+  it("should map session.id to ai.session.id in log tags", () => {
+    testLogRecord.body = "Test message";
+    testLogRecord.attributes = {
+      [experimentalOpenTelemetryValues.ATTR_SESSION_ID]: "test-session-id",
+      "session.previous_id": "test-previous-session-id",
+      [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "",
+    };
+
+    const envelope = logToEnvelope(testLogRecord as ReadableLogRecord, "ikey");
+
+    assert.strictEqual(envelope?.tags?.[KnownContextTagKeys.AiSessionId], "test-session-id");
+    assert.deepStrictEqual((envelope?.data?.baseData as MessageData).properties, {
+      "session.previous_id": "test-previous-session-id",
+    });
+  });
+
+  it("should not map a non-string session.id to log tags", () => {
+    testLogRecord.body = "Test message";
+    testLogRecord.attributes = {
+      [experimentalOpenTelemetryValues.ATTR_SESSION_ID]: 42,
+      "extra.attribute": "foo",
+      [experimentalOpenTelemetryValues.SYNTHETIC_TYPE]: "",
+    };
+
+    const envelope = logToEnvelope(testLogRecord as ReadableLogRecord, "ikey");
+
+    assert.isUndefined(envelope?.tags?.[KnownContextTagKeys.AiSessionId]);
+    assert.deepStrictEqual((envelope?.data?.baseData as MessageData).properties, {
+      "extra.attribute": "foo",
+    });
   });
 
   it("should map ATTR_ENDUSER_ID to ai.user.authUserId in log tags", () => {

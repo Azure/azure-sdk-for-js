@@ -1,6 +1,6 @@
 # Release History
 
-## 12.32.0-beta.2 (Unreleased)
+## 12.33.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -9,8 +9,18 @@
 ### Bugs Fixed
 
 - Restored the core v1 user agent string prefix, `azsdk-js-storagequeue`. [#38265](https://github.com/Azure/azure-sdk-for-js/issues/38265)
+- Fixed errors of failed requests having the message `Unexpected status code: <status>` instead of the error message the service returned, a regression in 12.32.0-beta.1 that also shipped in 12.32.0. `details` again includes `authenticationErrorDetail` and the other fields the service returns, such as `QueryParameterName`. [#40864](https://github.com/Azure/azure-sdk-for-js/pull/40864)
 
 ### Other Changes
+
+- Replaced the dependency on `@azure/core-http-compat` with the `@azure/storage-common/compatibility` subpath export. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
+- A `Pipeline` created by this package, for example with `newPipeline()`, no longer includes the `@azure/core-client` serialization and deserialization policies. Passing it to clients from older Swagger-based (AutoRest-generated) versions of the storage packages is not supported. [PR #41009](https://github.com/Azure/azure-sdk-for-js/pull/41009)
+
+## 12.32.0 (2026-09-24)
+
+### Features Added
+
+- Includes all features released in 12.32.0-beta.1.
 
 ## 12.32.0-beta.1 (2026-08-03)
 

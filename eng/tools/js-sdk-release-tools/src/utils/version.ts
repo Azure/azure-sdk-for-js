@@ -1,6 +1,83 @@
+import fs from "fs";
+import path from "path";
 import { logger } from "./logger.js";
 import { inc as semverInc, prerelease, rcompare, valid } from "semver";
 import { ApiVersionType } from "../common/types.js";
+
+function parsePackageVersionMetadata(
+  metadataContent: string,
+  metadataPath: string,
+): Map<string, string> | undefined {
+  let metadata: unknown;
+  try {
+    metadata = JSON.parse(metadataContent);
+  } catch (error) {
+    logger.warn(`Skipping API version notes: failed to parse ${metadataPath}: ${error}`);
+    return undefined;
+  }
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+    logger.warn(`Skipping API version notes: invalid metadata in ${metadataPath}`);
+    return undefined;
+  }
+
+  const data = metadata as Record<string, unknown>;
+  let versions: [string, unknown][];
+  if (
+    data.apiVersions &&
+    typeof data.apiVersions === "object" &&
+    !Array.isArray(data.apiVersions)
+  ) {
+    versions = Object.entries(data.apiVersions);
+  } else if (data.apiVersion !== undefined) {
+    const definitions = data.crossLanguageDefinitions;
+    const service =
+      definitions && typeof definitions === "object" && !Array.isArray(definitions)
+        ? (definitions as Record<string, unknown>).CrossLanguagePackageId
+        : undefined;
+    versions =
+      typeof service === "string" && typeof data.apiVersion === "string"
+        ? [[service, data.apiVersion]]
+        : [];
+  } else {
+    versions = [];
+  }
+
+  const apiVersions = new Map<string, string>();
+  for (const [service, version] of versions) {
+    if (!service.trim() || typeof version !== "string" || !version.trim()) {
+      logger.warn(`Skipping API version notes: invalid service API version in ${metadataPath}`);
+      return undefined;
+    }
+    apiVersions.set(service, version);
+  }
+  if (apiVersions.size === 0) {
+    logger.warn(`Skipping API version notes: no valid service API versions in ${metadataPath}`);
+    return undefined;
+  }
+
+  return apiVersions;
+}
+
+export function readPackageVersionMetadata(
+  packageFolderPath: string,
+): Map<string, string> | undefined {
+  const packageJson = JSON.parse(
+    fs.readFileSync(path.join(packageFolderPath, "package.json"), "utf8"),
+  );
+  if (packageJson["sdk-type"] !== "mgmt") {
+    return undefined;
+  }
+
+  const metadataPath = path.join(packageFolderPath, "metadata.json");
+  let metadataContent: string;
+  try {
+    metadataContent = fs.readFileSync(metadataPath, "utf8");
+  } catch (error) {
+    logger.warn(`Skipping API version notes: failed to read ${metadataPath}: ${error}`);
+    return undefined;
+  }
+  return parsePackageVersionMetadata(metadataContent, metadataPath);
+}
 
 function getDistTags(npmViewResult: Record<string, unknown>): Record<string, string> | undefined {
   const distTags = npmViewResult["dist-tags"];
