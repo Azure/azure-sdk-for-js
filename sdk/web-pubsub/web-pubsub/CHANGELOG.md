@@ -1,12 +1,9 @@
 # Release History
 
-## 1.2.1 (2026-12-17)
+## 1.2.1 (2026-12-18)
 
 ### Bugs Fixed
-- Added stricter validation for URL path parameters. [#41168](https://github.com/Azure/azure-sdk-for-js/pull/41168)
-
-### Other Changes
-- Switched to TypeSpec for code generation. This is an internal change that should not affect customers. [#38010](https://github.com/Azure/azure-sdk-for-js/pull/38010)
+- Reject `.` and `..` as URL path parameters and encode hub names consistently in client access URLs and token audiences.
 
 ## 1.2.0 (2025-05-13)
 

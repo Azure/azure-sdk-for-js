@@ -1,9 +1,14 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { ClientOptions, OperationOptions } from "@azure-rest/core-client";
-import { getClient, createRestError } from "@azure-rest/core-client";
+import type {
+  CommonClientOptions,
+  FullOperationResponse,
+  OperationOptions,
+} from "@azure/core-client";
 import type { RequestBodyType } from "@azure/core-rest-pipeline";
+import { RestError } from "@azure/core-rest-pipeline";
+import { GeneratedClient } from "./generated/generatedClient.js";
 import type {
   WebPubSubGroup,
   GroupAddConnectionOptions,
@@ -17,37 +22,13 @@ import { tracingClient } from "./tracing.js";
 import { logger } from "./logger.js";
 import { parseConnectionString } from "./parseConnectionString.js";
 import jwt from "jsonwebtoken";
-import { getPayloadForMessage, toByteArrayPayload, validatePathParameter } from "./utils.js";
+import { getPayloadForMessage, validatePathParameter } from "./utils.js";
 import type {
+  GeneratedClientOptionalParams,
   AddToGroupsRequest,
   RemoveFromGroupsRequest,
-  MessageContentType,
-  WebPubSubClientType,
-} from "./models/models.js";
-import type { WebPubSubServiceContext } from "./api/webPubSubServiceContext.js";
-import { createWebPubSubService } from "./api/webPubSubServiceContext.js";
-import {
-  sendToAll as generatedSendToAll,
-  sendToUser as generatedSendToUser,
-  sendToConnection as generatedSendToConnection,
-  closeConnection as generatedCloseConnection,
-  closeAllConnections as generatedCloseAllConnections,
-  closeUserConnections as generatedCloseUserConnections,
-  removeUserFromAllGroups as generatedRemoveUserFromAllGroups,
-  removeConnectionFromAllGroups as generatedRemoveConnectionFromAllGroups,
-  addConnectionsToGroups as generatedAddConnectionsToGroups,
-  removeConnectionsFromGroups as generatedRemoveConnectionsFromGroups,
-  grantPermission as generatedGrantPermission,
-  revokePermission as generatedRevokePermission,
-  generateClientToken as generatedGenerateClientToken,
-  _connectionExistsSend,
-  _groupExistsSend,
-  _userExistsSend,
-  _checkPermissionSend,
-} from "./api/operations.js";
-import { expandUrlTemplate } from "./static-helpers/urlTemplate.js";
+} from "./generated/index.js";
 import { webPubSubReverseProxyPolicy } from "./reverseProxyPolicy.js";
-import { SDK_VERSION } from "./constants.js";
 
 /**
  * Options for closing a connection to a hub.
@@ -123,7 +104,7 @@ export type JSONTypes = string | number | boolean | object;
 /**
  * Options for constructing a HubAdmin client.
  */
-export interface WebPubSubServiceClientOptions extends ClientOptions {
+export interface WebPubSubServiceClientOptions extends CommonClientOptions {
   /**
    * Reverse proxy endpoint (for example, your Azure API management endpoint)
    */
@@ -190,9 +171,6 @@ export interface HubSendToConnectionOptions extends OperationOptions {
  * Options for sending a text message to a connection.
  */
 export interface HubSendTextToConnectionOptions extends HubSendToConnectionOptions {
-  /**
-   * The content will be sent to the clients in plain text.
-   */
   contentType: "text/plain";
 }
 
@@ -228,9 +206,6 @@ export interface HubSendTextToUserOptions extends HubSendToUserOptions {
   contentType: "text/plain";
 }
 
-/**
- * The type of permission.
- */
 export type Permission = "joinLeaveGroup" | "sendToGroup";
 
 /**
@@ -332,7 +307,7 @@ export interface ClientTokenResponse {
  * Client for connecting to a Web PubSub hub
  */
 export class WebPubSubServiceClient {
-  private readonly _context: WebPubSubServiceContext;
+  private readonly client: GeneratedClient;
   private credential!: AzureKeyCredential | TokenCredential;
   private readonly clientOptions?: WebPubSubServiceClientOptions;
 
@@ -409,42 +384,34 @@ export class WebPubSubServiceClient {
     }
 
     validatePathParameter(this.hubName, "hubName");
-
-    const pipelineOptions: ClientOptions = {
+    const internalPipelineOptions: GeneratedClientOptionalParams = {
       ...this.clientOptions,
-      loggingOptions: {
-        additionalAllowedHeaderNames:
-          this.clientOptions?.loggingOptions?.additionalAllowedHeaderNames,
-        additionalAllowedQueryParameters:
-          this.clientOptions?.loggingOptions?.additionalAllowedQueryParameters,
-        logger: logger.info,
+      ...{
+        apiVersion: this.apiVersion,
+        loggingOptions: {
+          additionalAllowedHeaderNames:
+            this.clientOptions?.loggingOptions?.additionalAllowedHeaderNames,
+          additionalAllowedQueryParameters:
+            this.clientOptions?.loggingOptions?.additionalAllowedQueryParameters,
+          logger: logger.info,
+        },
       },
+      ...(isTokenCredential(this.credential)
+        ? {
+            credential: this.credential,
+            credentialScopes: ["https://webpubsub.azure.com/.default"],
+          }
+        : {}),
     };
 
-    if (isTokenCredential(this.credential)) {
-      this._context = createWebPubSubService(this.endpoint, this.credential, this.hubName, {
-        ...pipelineOptions,
-        apiVersion: this.apiVersion,
-      });
-    } else {
-      const prefixFromOptions = pipelineOptions?.userAgentOptions?.userAgentPrefix;
-      const userAgentInfo = `azsdk-js-web-pubsub/${SDK_VERSION}`;
-      const userAgentPrefix = prefixFromOptions
-        ? `${prefixFromOptions} azsdk-js-api ${userAgentInfo}`
-        : `azsdk-js-api ${userAgentInfo}`;
-      const clientContext = getClient(this.endpoint, {
-        ...pipelineOptions,
-        userAgentOptions: { userAgentPrefix },
-      });
-      this._context = Object.assign(clientContext, {
-        hub: this.hubName,
-        apiVersion: this.apiVersion,
-      }) as WebPubSubServiceContext;
-      this._context.pipeline.addPolicy(webPubSubKeyCredentialPolicy(this.credential));
+    this.client = new GeneratedClient(this.endpoint, internalPipelineOptions);
+
+    if (!isTokenCredential(this.credential)) {
+      this.client.pipeline.addPolicy(webPubSubKeyCredentialPolicy(this.credential));
     }
 
     if (this.clientOptions?.reverseProxyEndpoint) {
-      this._context.pipeline.addPolicy(
+      this.client.pipeline.addPolicy(
         webPubSubReverseProxyPolicy(this.clientOptions?.reverseProxyEndpoint),
       );
     }
@@ -455,7 +422,7 @@ export class WebPubSubServiceClient {
    * @param groupName - The name of the group to connect to.
    */
   public group(groupName: string): WebPubSubGroup {
-    return new WebPubSubGroupImpl(this._context, this.hubName, groupName);
+    return new WebPubSubGroupImpl(this.client, this.hubName, groupName);
   }
 
   /**
@@ -485,22 +452,15 @@ export class WebPubSubServiceClient {
     message: RequestBodyType | JSONTypes,
     options: HubSendToAllOptions | HubSendTextToAllOptions = {},
   ): Promise<void> {
-    return tracingClient.withSpan(
-      "WebPubSubServiceClient.sendToAll",
-      options,
-      async (updatedOptions) => {
-        const { contentType, payload } = getPayloadForMessage(message, updatedOptions);
-        await generatedSendToAll(
-          this._context,
-          contentType as MessageContentType,
-          toByteArrayPayload(payload) as any,
-          {
-            ...updatedOptions,
-            excluded: updatedOptions.excludedConnections,
-          } as any,
-        );
-      },
-    );
+    return tracingClient.withSpan("WebPubSubServiceClient.sendToAll", options, (updatedOptions) => {
+      const { contentType, payload } = getPayloadForMessage(message, updatedOptions);
+      return this.client.webPubSub.sendToAll(
+        this.hubName,
+        contentType,
+        payload as any,
+        updatedOptions,
+      );
+    });
   }
 
   /**
@@ -547,17 +507,18 @@ export class WebPubSubServiceClient {
     message: RequestBodyType | JSONTypes,
     options: HubSendToUserOptions = {},
   ): Promise<void> {
+    validatePathParameter(username, "username");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.sendToUser",
       options,
-      async (updatedOptions) => {
+      (updatedOptions) => {
         const { contentType, payload } = getPayloadForMessage(message, updatedOptions);
-        await generatedSendToUser(
-          this._context,
+        return this.client.webPubSub.sendToUser(
+          this.hubName,
           username,
-          contentType as MessageContentType,
-          toByteArrayPayload(payload) as any,
-          updatedOptions as any,
+          contentType,
+          payload as any,
+          updatedOptions,
         );
       },
     );
@@ -607,17 +568,19 @@ export class WebPubSubServiceClient {
     message: RequestBodyType | JSONTypes,
     options: HubSendToConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.sendToConnection",
       options,
-      async (updatedOptions) => {
+      (updatedOptions) => {
         const { contentType, payload } = getPayloadForMessage(message, updatedOptions);
-        await generatedSendToConnection(
-          this._context,
+
+        return this.client.webPubSub.sendToConnection(
+          this.hubName,
           connectionId,
-          contentType as MessageContentType,
-          toByteArrayPayload(payload) as any,
-          updatedOptions as any,
+          contentType,
+          payload as any,
+          updatedOptions,
         );
       },
     );
@@ -633,22 +596,35 @@ export class WebPubSubServiceClient {
     connectionId: string,
     options: HasConnectionOptions = {},
   ): Promise<boolean> {
+    validatePathParameter(connectionId, "connectionId");
+    let response: FullOperationResponse | undefined;
+    function onResponse(rawResponse: FullOperationResponse, flatResponse: unknown): void {
+      response = rawResponse;
+      if (options.onResponse) {
+        options.onResponse(rawResponse, flatResponse);
+      }
+    }
+
     return tracingClient.withSpan(
       "WebPubSubServiceClient.connectionExists",
       options,
       async (updatedOptions) => {
-        const result = await _connectionExistsSend(
-          this._context,
-          connectionId,
-          updatedOptions as any,
-        );
+        await this.client.webPubSub.connectionExists(this.hubName, connectionId, {
+          ...updatedOptions,
+          onResponse,
+        });
 
-        if (result.status === "200") {
+        if (response!.status === 200) {
           return true;
-        } else if (result.status === "404") {
+        } else if (response!.status === 404) {
           return false;
         } else {
-          throw createRestError(result);
+          // this is sad - wish this was handled by autorest.
+          throw new RestError(response!.bodyAsText!, {
+            statusCode: response?.status,
+            request: response?.request,
+            response: response,
+          });
         }
       },
     );
@@ -664,11 +640,12 @@ export class WebPubSubServiceClient {
     connectionId: string,
     options: HubCloseConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.closeConnection",
       options,
       (updatedOptions) => {
-        return generatedCloseConnection(this._context, connectionId, updatedOptions as any);
+        return this.client.webPubSub.closeConnection(this.hubName, connectionId, updatedOptions);
       },
     );
   }
@@ -683,7 +660,7 @@ export class WebPubSubServiceClient {
       "WebPubSubServiceClient.closeAllConnections",
       options,
       (updatedOptions) => {
-        return generatedCloseAllConnections(this._context, updatedOptions as any);
+        return this.client.webPubSub.closeAllConnections(this.hubName, updatedOptions);
       },
     );
   }
@@ -698,11 +675,12 @@ export class WebPubSubServiceClient {
     userId: string,
     options: HubCloseUserConnectionsOptions = {},
   ): Promise<void> {
+    validatePathParameter(userId, "userId");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.closeUserConnections",
       options,
       (updatedOptions) => {
-        return generatedCloseUserConnections(this._context, userId, updatedOptions as any);
+        return this.client.webPubSub.closeUserConnections(this.hubName, userId, updatedOptions);
       },
     );
   }
@@ -716,11 +694,12 @@ export class WebPubSubServiceClient {
     userId: string,
     options: HubCloseConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(userId, "userId");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.removeUserFromAllGroups",
       options,
       (updatedOptions) => {
-        return generatedRemoveUserFromAllGroups(this._context, userId, updatedOptions as any);
+        return this.client.webPubSub.removeUserFromAllGroups(this.hubName, userId, updatedOptions);
       },
     );
   }
@@ -734,14 +713,15 @@ export class WebPubSubServiceClient {
     connectionId: string,
     options: HubCloseConnectionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.removeConnectionFromAllGroups",
       options,
       (updatedOptions) => {
-        return generatedRemoveConnectionFromAllGroups(
-          this._context,
+        return this.client.webPubSub.removeConnectionFromAllGroups(
+          this.hubName,
           connectionId,
-          updatedOptions as any,
+          updatedOptions,
         );
       },
     );
@@ -761,14 +741,14 @@ export class WebPubSubServiceClient {
     return tracingClient.withSpan(
       "WebPubSubServiceClient.addConnectionsToGroups",
       options,
-      async (updatedOptions) => {
-        await generatedAddConnectionsToGroups(
-          this._context,
+      (updatedOptions) => {
+        return this.client.webPubSub.addConnectionsToGroups(
+          this.hubName,
           {
             groups: groups,
             filter: filter,
           } as AddToGroupsRequest,
-          updatedOptions as any,
+          updatedOptions,
         );
       },
     );
@@ -788,14 +768,14 @@ export class WebPubSubServiceClient {
     return tracingClient.withSpan(
       "WebPubSubServiceClient.removeConnectionsFromGroups",
       options,
-      async (updatedOptions) => {
-        await generatedRemoveConnectionsFromGroups(
-          this._context,
+      (updatedOptions) => {
+        return this.client.webPubSub.removeConnectionsFromGroups(
+          this.hubName,
           {
             groups: groups,
             filter: filter,
           } as RemoveFromGroupsRequest,
-          updatedOptions as any,
+          updatedOptions,
         );
       },
     );
@@ -808,18 +788,34 @@ export class WebPubSubServiceClient {
    * @param options - Additional options
    */
   public async groupExists(groupName: string, options: HubHasGroupOptions = {}): Promise<boolean> {
+    validatePathParameter(groupName, "groupName");
+    let response: FullOperationResponse | undefined;
+    function onResponse(rawResponse: FullOperationResponse, flatResponse: unknown): void {
+      response = rawResponse;
+      if (options.onResponse) {
+        options.onResponse(rawResponse, flatResponse);
+      }
+    }
+
     return tracingClient.withSpan(
       "WebPubSubServiceClient.groupExists",
       options,
       async (updatedOptions) => {
-        const result = await _groupExistsSend(this._context, groupName, updatedOptions as any);
+        await this.client.webPubSub.groupExists(this.hubName, groupName, {
+          ...updatedOptions,
+          onResponse,
+        });
 
-        if (result.status === "200") {
+        if (response!.status === 200) {
           return true;
-        } else if (result.status === "404") {
+        } else if (response!.status === 404) {
           return false;
         } else {
-          throw createRestError(result);
+          throw new RestError(response!.bodyAsText!, {
+            statusCode: response?.status,
+            request: response?.request,
+            response: response,
+          });
         }
       },
     );
@@ -832,18 +828,35 @@ export class WebPubSubServiceClient {
    * @param options - Additional options
    */
   public async userExists(username: string, options: HubHasUserOptions = {}): Promise<boolean> {
+    validatePathParameter(username, "username");
+    let response: FullOperationResponse | undefined;
+    function onResponse(rawResponse: FullOperationResponse, flatResponse: unknown): void {
+      response = rawResponse;
+      if (options.onResponse) {
+        options.onResponse(rawResponse, flatResponse);
+      }
+    }
+
     return tracingClient.withSpan(
       "WebPubSubServiceClient.userExists",
       options,
       async (updatedOptions) => {
-        const result = await _userExistsSend(this._context, username, updatedOptions as any);
+        await this.client.webPubSub.userExists(this.hubName, username, {
+          ...updatedOptions,
+          onResponse,
+        });
 
-        if (result.status === "200") {
+        if (response!.status === 200) {
           return true;
-        } else if (result.status === "404") {
+        } else if (response!.status === 404) {
           return false;
         } else {
-          throw createRestError(result);
+          // this is sad - wish this was handled by autorest.
+          throw new RestError(response!.bodyAsText!, {
+            statusCode: response?.status,
+            request: response?.request,
+            response: response,
+          });
         }
       },
     );
@@ -861,15 +874,17 @@ export class WebPubSubServiceClient {
     permission: Permission,
     options: HubGrantPermissionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
+    validatePathParameter(permission, "permission");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.grantPermission",
       options,
       (updatedOptions) => {
-        return generatedGrantPermission(
-          this._context,
+        return this.client.webPubSub.grantPermission(
+          this.hubName,
           permission,
           connectionId,
-          updatedOptions as any,
+          updatedOptions,
         );
       },
     );
@@ -887,15 +902,17 @@ export class WebPubSubServiceClient {
     permission: Permission,
     options: HubRevokePermissionOptions = {},
   ): Promise<void> {
+    validatePathParameter(connectionId, "connectionId");
+    validatePathParameter(permission, "permission");
     return tracingClient.withSpan(
       "WebPubSubServiceClient.revokePermission",
       options,
       (updatedOptions) => {
-        return generatedRevokePermission(
-          this._context,
+        return this.client.webPubSub.revokePermission(
+          this.hubName,
           permission,
           connectionId,
-          updatedOptions as any,
+          updatedOptions,
         );
       },
     );
@@ -913,23 +930,36 @@ export class WebPubSubServiceClient {
     permission: Permission,
     options: HubHasPermissionOptions = {},
   ): Promise<boolean> {
+    validatePathParameter(connectionId, "connectionId");
+    validatePathParameter(permission, "permission");
+    let response: FullOperationResponse | undefined;
+    function onResponse(rawResponse: FullOperationResponse, flatResponse: unknown): void {
+      response = rawResponse;
+      if (options.onResponse) {
+        options.onResponse(rawResponse, flatResponse);
+      }
+    }
+
     return tracingClient.withSpan(
       "WebPubSubServiceClient.hasPermission",
       options,
       async (updatedOptions) => {
-        const result = await _checkPermissionSend(
-          this._context,
-          permission,
-          connectionId,
-          updatedOptions as any,
-        );
+        await this.client.webPubSub.checkPermission(this.hubName, permission, connectionId, {
+          ...updatedOptions,
+          onResponse,
+        });
 
-        if (result.status === "200") {
+        if (response!.status === 200) {
           return true;
-        } else if (result.status === "404") {
+        } else if (response!.status === 404) {
           return false;
         } else {
-          throw createRestError(result);
+          // this is sad - wish this was handled by autorest.
+          throw new RestError(response!.bodyAsText!, {
+            statusCode: response?.status,
+            request: response?.request,
+            response: response,
+          });
         }
       },
     );
@@ -950,43 +980,23 @@ export class WebPubSubServiceClient {
         const endpoint = this.endpoint.endsWith("/") ? this.endpoint : this.endpoint + "/";
         const clientEndpoint = endpoint.replace(/(http)(s?:\/\/)/gi, "ws$2");
         const clientProtocol = updatedOptions.clientProtocol;
-
-        if (
-          clientProtocol !== undefined &&
-          clientProtocol !== "default" &&
-          clientProtocol !== "mqtt" &&
-          clientProtocol !== "socketio"
-        ) {
-          throw new TypeError(
-            `Unsupported clientProtocol '${clientProtocol}'. Expected one of: 'default', 'mqtt', 'socketio'.`,
-          );
+        const encodedHub = encodeURIComponent(this.hubName);
+        let clientPath = `client/hubs/${encodedHub}`;
+        switch (clientProtocol) {
+          case "mqtt":
+            clientPath = `clients/mqtt/hubs/${encodedHub}`;
+            break;
+          case "socketio":
+            clientPath = `clients/socketio/hubs/${encodedHub}`;
         }
-
-        const clientPaths: Record<WebPubSubClientProtocol, string> = {
-          default: "client/hubs/{hub}",
-          mqtt: "clients/mqtt/hubs/{hub}",
-          socketio: "clients/socketio/hubs/{hub}",
-        };
-        const clientPath = expandUrlTemplate(clientPaths[clientProtocol ?? "default"], {
-          hub: this.hubName,
-        });
         const baseUrl = clientEndpoint + clientPath;
 
         let token: string;
         if (isTokenCredential(this.credential)) {
-          const clientTypeMap: Record<WebPubSubClientProtocol, WebPubSubClientType> = {
-            default: "Default",
-            mqtt: "MQTT",
-            // For Socket.IO endpoints, service accepts only the default client type.
-            socketio: "Default",
-          };
-          const response = await generatedGenerateClientToken(this._context, {
+          const response = await this.client.webPubSub.generateClientToken(this.hubName, {
             ...updatedOptions,
-            clientType: clientProtocol ? clientTypeMap[clientProtocol] : undefined,
-            minutesToExpire: updatedOptions?.expirationTimeInMinutes,
-            role: updatedOptions?.roles,
-            group: updatedOptions?.groups,
-          } as any);
+            clientType: clientProtocol,
+          });
           token = response.token!;
         } else {
           const key = this.credential.key;
