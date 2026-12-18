@@ -12,7 +12,7 @@
 ## 1.2.1 (2026-12-18)
 
 ### Bugs Fixed
-- Reject `.` and `..` as URL path parameters and encode hub names consistently in client access URLs and token audiences.
+- Reject `.` and `..` as URL path parameters and encode hub names consistently in client access URLs and token audiences. [#41177](https://github.com/Azure/azure-sdk-for-js/pull/41177)
 
 ## 1.2.0 (2025-05-13)
 
