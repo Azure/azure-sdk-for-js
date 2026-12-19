@@ -45,6 +45,7 @@ export interface LogIngestionSettingsResourcesOperations {
     options?: LogIngestionSettingsResourcesGetOptionalParams,
   ) => Promise<LogIngestionSettingsResource>;
 }
+
 function _getLogIngestionSettingsResources(context: PaloAltoNetworksCloudngfwContext) {
   return {
     listByFirewall: (
@@ -70,6 +71,7 @@ function _getLogIngestionSettingsResources(context: PaloAltoNetworksCloudngfwCon
     ) => get(context, resourceGroupName, firewallName, options),
   };
 }
+
 export function _getLogIngestionSettingsResourcesOperations(
   context: PaloAltoNetworksCloudngfwContext,
 ): LogIngestionSettingsResourcesOperations {

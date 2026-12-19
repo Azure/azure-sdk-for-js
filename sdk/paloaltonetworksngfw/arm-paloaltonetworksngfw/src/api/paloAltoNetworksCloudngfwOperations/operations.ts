@@ -35,7 +35,7 @@ export function _listSupportInfoSend(
     "/subscriptions/{subscriptionId}/providers/PaloAltoNetworks.Cloudngfw/listSupportInfo{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -62,6 +62,7 @@ export async function _listSupportInfoDeserialize(
 
   return supportInfoModelDeserializer(result.body);
 }
+
 /** A long-running provider action. */
 export async function listSupportInfo(
   context: Client,
@@ -83,7 +84,7 @@ export function _listProductSerialNumberStatusSend(
     "/subscriptions/{subscriptionId}/providers/PaloAltoNetworks.Cloudngfw/listProductSerialNumberStatus{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -114,6 +115,7 @@ export async function _listProductSerialNumberStatusDeserialize(
 
   return productSerialNumberStatusDeserializer(result.body);
 }
+
 /** A long-running provider action. */
 export async function listProductSerialNumberStatus(
   context: Client,
@@ -135,7 +137,7 @@ export function _listCloudManagerTenantsSend(
     "/subscriptions/{subscriptionId}/providers/PaloAltoNetworks.Cloudngfw/listCloudManagerTenants{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -162,6 +164,7 @@ export async function _listCloudManagerTenantsDeserialize(
 
   return cloudManagerTenantListDeserializer(result.body);
 }
+
 /** A long-running provider action. */
 export async function listCloudManagerTenants(
   context: Client,
@@ -183,7 +186,7 @@ export function _createProductSerialNumberSend(
     "/subscriptions/{subscriptionId}/providers/PaloAltoNetworks.Cloudngfw/createProductSerialNumber{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-07-29-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-09-25-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -210,6 +213,7 @@ export async function _createProductSerialNumberDeserialize(
 
   return productSerialNumberRequestStatusDeserializer(result.body);
 }
+
 /** A long-running provider action. */
 export async function createProductSerialNumber(
   context: Client,

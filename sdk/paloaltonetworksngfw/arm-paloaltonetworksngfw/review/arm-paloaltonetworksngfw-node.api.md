@@ -358,6 +358,7 @@ export interface EventHub {
 export interface FirewallDeploymentProperties {
     associatedRulestack?: RulestackDetails;
     dnsSettings: DNSSettings;
+    readonly firewallMode?: FirewallMode;
     firewallSku?: string;
     frontEndSettings?: FrontendSetting[];
     isPanoramaManaged?: BooleanEnum;
@@ -368,13 +369,18 @@ export interface FirewallDeploymentProperties {
     panoramaConfig?: PanoramaConfig;
     planData: PlanData;
     readonly provisioningState?: ProvisioningState;
+    sessionDrainTimeoutInMinutes?: number;
     strataCloudManagerConfig?: StrataCloudManagerConfig;
 }
+
+// @public
+export type FirewallMode = string;
 
 // @public
 export interface FirewallResource extends TrackedResource {
     associatedRulestack?: RulestackDetails;
     dnsSettings: DNSSettings;
+    readonly firewallMode?: FirewallMode;
     firewallSku?: string;
     frontEndSettings?: FrontendSetting[];
     identity?: AzureResourceManagerManagedIdentityProperties;
@@ -386,6 +392,7 @@ export interface FirewallResource extends TrackedResource {
     panoramaConfig?: PanoramaConfig;
     planData: PlanData;
     readonly provisioningState?: ProvisioningState;
+    sessionDrainTimeoutInMinutes?: number;
     strataCloudManagerConfig?: StrataCloudManagerConfig;
 }
 
@@ -613,8 +620,11 @@ export interface FqdnObject {
 export interface FrontendSetting {
     backendConfiguration: EndpointConfiguration;
     frontendConfiguration: EndpointConfiguration;
+    idleTimeoutInMinutes?: number;
+    loadDistribution?: LoadDistribution;
     name: string;
     protocol: ProtocolType;
+    tcpReset?: TcpReset;
 }
 
 // @public
@@ -885,11 +895,23 @@ export enum KnownEnableStatus {
 }
 
 // @public
+export enum KnownFirewallMode {
+    Airsm = "AIRSM",
+    Cngfw = "CNGFW"
+}
+
+// @public
 export enum KnownHealthStatus {
     Green = "GREEN",
     Initializing = "INITIALIZING",
     RED = "RED",
     Yellow = "YELLOW"
+}
+
+// @public
+export enum KnownLoadDistribution {
+    Default = "Default",
+    SourceIP = "SourceIP"
 }
 
 // @public
@@ -1000,6 +1022,12 @@ export enum KnownStateEnum {
 }
 
 // @public
+export enum KnownTcpReset {
+    Disabled = "Disabled",
+    Enabled = "Enabled"
+}
+
+// @public
 export enum KnownUsageType {
     Committed = "COMMITTED",
     Payg = "PAYG"
@@ -1010,7 +1038,10 @@ export enum KnownVersions {
     V20251008 = "2025-10-08",
     V20260126Preview = "2026-01-26-preview",
     V20260511Preview = "2026-05-11-preview",
-    V20260729Preview = "2026-07-29-preview"
+    V20260601 = "2026-06-01",
+    V20260729Preview = "2026-07-29-preview",
+    V20260827Preview = "2026-08-27-preview",
+    V20260925Preview = "2026-09-25-preview"
 }
 
 // @public
@@ -1026,6 +1057,9 @@ export interface ListFirewallsResponse {
     nextLink?: string;
     value: string[];
 }
+
+// @public
+export type LoadDistribution = string;
 
 // @public
 export interface LocalRulesCreateOrUpdateOptionalParams extends OperationOptions {
@@ -1347,6 +1381,28 @@ export interface MarketplaceDetails {
 }
 
 // @public
+export interface MarketplaceOffersGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface MarketplaceOffersListBySubscriptionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface MarketplaceOffersOperations {
+    get: (offerName: string, options?: MarketplaceOffersGetOptionalParams) => Promise<OfferPlanGroup>;
+    listBySubscription: (options?: MarketplaceOffersListBySubscriptionOptionalParams) => PagedAsyncIterableIterator<OfferPlanGroup>;
+}
+
+// @public
+export interface MarketplacePlanInfo {
+    description?: string;
+    displayName?: string;
+    firewallMode?: FirewallMode;
+    planId: string;
+}
+
+// @public
 export type MarketplaceSubscriptionStatus = string;
 
 // @public
@@ -1427,6 +1483,8 @@ export interface NetworkProfile {
     egressNatIp?: IPAddress[];
     enableEgressNat: EgressNat;
     networkType: NetworkType;
+    outboundIdleTimeoutInMinutes?: number;
+    outboundTcpReset?: TcpReset;
     privateSourceNatRulesDestination?: string[];
     publicIps: IPAddress[];
     trustedRanges?: string[];
@@ -1436,6 +1494,18 @@ export interface NetworkProfile {
 
 // @public
 export type NetworkType = string;
+
+// @public
+export interface OfferPlanGroup extends ProxyResource {
+    properties?: OfferPlanGroupProperties;
+}
+
+// @public
+export interface OfferPlanGroupProperties {
+    offerId: string;
+    plans: MarketplacePlanInfo[];
+    publisherId: string;
+}
 
 // @public
 export interface Operation {
@@ -1478,7 +1548,7 @@ export interface PageSettings {
     continuationToken?: string;
 }
 
-// @public (undocumented)
+// @public
 export class PaloAltoNetworksCloudngfw {
     constructor(credential: TokenCredential, options?: PaloAltoNetworksCloudngfwOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: PaloAltoNetworksCloudngfwOptionalParams);
@@ -1493,9 +1563,11 @@ export class PaloAltoNetworksCloudngfw {
     readonly localRules: LocalRulesOperations;
     readonly localRulestacks: LocalRulestacksOperations;
     readonly logIngestionSettingsResources: LogIngestionSettingsResourcesOperations;
+    readonly marketplaceOffers: MarketplaceOffersOperations;
     readonly metricsObjectFirewall: MetricsObjectFirewallOperations;
     readonly operations: OperationsOperations;
     readonly paloAltoNetworksCloudngfwOperations: PaloAltoNetworksCloudngfwOperationsOperations;
+    readonly paloAltoNetworksCloudngfwOperationsOperationGroup: PaloAltoNetworksCloudngfwOperationsOperationGroupOperations;
     readonly pipeline: Pipeline;
     readonly postRules: PostRulesOperations;
     readonly prefixListGlobalRulestack: PrefixListGlobalRulestackOperations;
@@ -1517,6 +1589,15 @@ export interface PaloAltoNetworksCloudngfwOperationsListProductSerialNumberStatu
 
 // @public
 export interface PaloAltoNetworksCloudngfwOperationsListSupportInfoOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface PaloAltoNetworksCloudngfwOperationsOperationGroupOperations {
+    resolveStrataCloudManager: (body: ScmLinkCodeRequest, options?: PaloAltoNetworksCloudngfwOperationsOperationGroupResolveStrataCloudManagerOptionalParams) => Promise<StrataCloudManagerInstance>;
+}
+
+// @public
+export interface PaloAltoNetworksCloudngfwOperationsOperationGroupResolveStrataCloudManagerOptionalParams extends OperationOptions {
 }
 
 // @public
@@ -1871,7 +1952,7 @@ export { RestError }
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: PaloAltoNetworksCloudngfw, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
@@ -1944,6 +2025,11 @@ export interface RulestackProperties {
     readonly provisioningState?: ProvisioningState;
     scope?: ScopeType;
     securityServices?: SecurityServices;
+}
+
+// @public
+export interface ScmLinkCodeRequest {
+    scmLinkCode: string;
 }
 
 // @public
@@ -2022,12 +2108,18 @@ export interface StorageAccount {
 // @public
 export interface StrataCloudManagerConfig {
     cloudManagerName: string;
+    scmLinkCode?: string;
 }
 
 // @public
 export interface StrataCloudManagerInfo {
     folderName?: string;
     hubUrl?: string;
+}
+
+// @public
+export interface StrataCloudManagerInstance {
+    cloudManagerTenantName: string;
 }
 
 // @public
@@ -2080,6 +2172,9 @@ export interface TagInfo {
     key: string;
     value: string;
 }
+
+// @public
+export type TcpReset = string;
 
 // @public
 export interface TrackedResource extends Resource {

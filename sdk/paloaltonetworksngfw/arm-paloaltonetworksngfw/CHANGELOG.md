@@ -1,5 +1,377 @@
 # Release History
 
+## 2.0.0-beta.3 (2026-12-16)
+Compared with version 1.2.0
+
+### Features Added
+  - Added operation group CustomCaptureConfigurationsFirewallResourcesOperations
+  - Added operation group LogIngestionSettingsResourcesOperations
+  - Added operation group MarketplaceOffersOperations
+  - Added operation group PaloAltoNetworksCloudngfwOperationsOperationGroupOperations
+  - Added operation CertificateObjectGlobalRulestackOperations.createOrUpdate
+  - Added operation CertificateObjectGlobalRulestackOperations.delete
+  - Added operation CertificateObjectLocalRulestackOperations.createOrUpdate
+  - Added operation CertificateObjectLocalRulestackOperations.delete
+  - Added operation FirewallsOperations.createOrUpdate
+  - Added operation FirewallsOperations.delete
+  - Added operation FqdnListGlobalRulestackOperations.createOrUpdate
+  - Added operation FqdnListGlobalRulestackOperations.delete
+  - Added operation FqdnListLocalRulestackOperations.createOrUpdate
+  - Added operation FqdnListLocalRulestackOperations.delete
+  - Added operation GlobalRulestackOperations.commit
+  - Added operation GlobalRulestackOperations.createOrUpdate
+  - Added operation GlobalRulestackOperations.delete
+  - Added operation LocalRulesOperations.createOrUpdate
+  - Added operation LocalRulesOperations.delete
+  - Added operation LocalRulestacksOperations.commit
+  - Added operation LocalRulestacksOperations.createOrUpdate
+  - Added operation LocalRulestacksOperations.delete
+  - Added operation MetricsObjectFirewallOperations.createOrUpdate
+  - Added operation MetricsObjectFirewallOperations.delete
+  - Added operation PostRulesOperations.createOrUpdate
+  - Added operation PostRulesOperations.delete
+  - Added operation PrefixListGlobalRulestackOperations.createOrUpdate
+  - Added operation PrefixListGlobalRulestackOperations.delete
+  - Added operation PrefixListLocalRulestackOperations.createOrUpdate
+  - Added operation PrefixListLocalRulestackOperations.delete
+  - Added operation PreRulesOperations.createOrUpdate
+  - Added operation PreRulesOperations.delete
+  - Added Interface CertificateObject
+  - Added Interface CustomCaptureConfigurationsFilter
+  - Added Interface CustomCaptureConfigurationsFirewallResource
+  - Added Interface CustomCaptureConfigurationsFirewallResourcesCreateOrUpdateOptionalParams
+  - Added Interface CustomCaptureConfigurationsFirewallResourcesDeleteOptionalParams
+  - Added Interface CustomCaptureConfigurationsFirewallResourcesGetOptionalParams
+  - Added Interface CustomCaptureConfigurationsFirewallResourcesListByFirewallOptionalParams
+  - Added Interface CustomCaptureConfigurationsProperties
+  - Added Interface FirewallDeploymentProperties
+  - Added Interface FirewallStatusProperty
+  - Added Interface FqdnObject
+  - Added Interface LogDestinationV2
+  - Added Interface LogIngestionSettingsProperties
+  - Added Interface LogIngestionSettingsResource
+  - Added Interface LogIngestionSettingsResourcesCreateOrUpdateOptionalParams
+  - Added Interface LogIngestionSettingsResourcesDeleteOptionalParams
+  - Added Interface LogIngestionSettingsResourcesGetOptionalParams
+  - Added Interface LogIngestionSettingsResourcesListByFirewallOptionalParams
+  - Added Interface MarketplaceOffersGetOptionalParams
+  - Added Interface MarketplaceOffersListBySubscriptionOptionalParams
+  - Added Interface MarketplacePlanInfo
+  - Added Interface MetricsObject
+  - Added Interface MonitorLogV2
+  - Added Interface OfferPlanGroup
+  - Added Interface OfferPlanGroupProperties
+  - Added Interface PagedAsyncIterableIterator
+  - Added Interface PageSettings
+  - Added Interface PaloAltoNetworksCloudngfwOperationsOperationGroupResolveStrataCloudManagerOptionalParams
+  - Added Interface PrefixObject
+  - Added Interface RestorePollerOptions
+  - Added Interface RuleEntry
+  - Added Interface RulestackProperties
+  - Added Interface ScmLinkCodeRequest
+  - Added Interface SimplePollerLike
+  - Added Interface StrataCloudManagerInstance
+  - Interface CertificateObjectGlobalRulestackGetOptionalParams has a new optional parameter abortSignal
+  - Interface CertificateObjectGlobalRulestackGetOptionalParams has a new optional parameter requestOptions
+  - Interface CertificateObjectGlobalRulestackGetOptionalParams has a new optional parameter tracingOptions
+  - Interface CertificateObjectGlobalRulestackGetOptionalParams has a new optional parameter onResponse
+  - Interface CertificateObjectGlobalRulestackListOptionalParams has a new optional parameter abortSignal
+  - Interface CertificateObjectGlobalRulestackListOptionalParams has a new optional parameter requestOptions
+  - Interface CertificateObjectGlobalRulestackListOptionalParams has a new optional parameter tracingOptions
+  - Interface CertificateObjectGlobalRulestackListOptionalParams has a new optional parameter onResponse
+  - Interface CertificateObjectLocalRulestackGetOptionalParams has a new optional parameter abortSignal
+  - Interface CertificateObjectLocalRulestackGetOptionalParams has a new optional parameter requestOptions
+  - Interface CertificateObjectLocalRulestackGetOptionalParams has a new optional parameter tracingOptions
+  - Interface CertificateObjectLocalRulestackGetOptionalParams has a new optional parameter onResponse
+  - Interface CertificateObjectLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter abortSignal
+  - Interface CertificateObjectLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter requestOptions
+  - Interface CertificateObjectLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter tracingOptions
+  - Interface CertificateObjectLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter onResponse
+  - Interface FirewallResource has a new optional parameter firewallMode
+  - Interface FirewallResource has a new optional parameter firewallSku
+  - Interface FirewallResource has a new optional parameter sessionDrainTimeoutInMinutes
+  - Interface FirewallsGetGlobalRulestackOptionalParams has a new optional parameter abortSignal
+  - Interface FirewallsGetGlobalRulestackOptionalParams has a new optional parameter requestOptions
+  - Interface FirewallsGetGlobalRulestackOptionalParams has a new optional parameter tracingOptions
+  - Interface FirewallsGetGlobalRulestackOptionalParams has a new optional parameter onResponse
+  - Interface FirewallsGetLogProfileOptionalParams has a new optional parameter abortSignal
+  - Interface FirewallsGetLogProfileOptionalParams has a new optional parameter requestOptions
+  - Interface FirewallsGetLogProfileOptionalParams has a new optional parameter tracingOptions
+  - Interface FirewallsGetLogProfileOptionalParams has a new optional parameter onResponse
+  - Interface FirewallsGetOptionalParams has a new optional parameter abortSignal
+  - Interface FirewallsGetOptionalParams has a new optional parameter requestOptions
+  - Interface FirewallsGetOptionalParams has a new optional parameter tracingOptions
+  - Interface FirewallsGetOptionalParams has a new optional parameter onResponse
+  - Interface FirewallsGetSupportInfoOptionalParams has a new optional parameter abortSignal
+  - Interface FirewallsGetSupportInfoOptionalParams has a new optional parameter requestOptions
+  - Interface FirewallsGetSupportInfoOptionalParams has a new optional parameter tracingOptions
+  - Interface FirewallsGetSupportInfoOptionalParams has a new optional parameter onResponse
+  - Interface FirewallsListByResourceGroupOptionalParams has a new optional parameter abortSignal
+  - Interface FirewallsListByResourceGroupOptionalParams has a new optional parameter requestOptions
+  - Interface FirewallsListByResourceGroupOptionalParams has a new optional parameter tracingOptions
+  - Interface FirewallsListByResourceGroupOptionalParams has a new optional parameter onResponse
+  - Interface FirewallsListBySubscriptionOptionalParams has a new optional parameter abortSignal
+  - Interface FirewallsListBySubscriptionOptionalParams has a new optional parameter requestOptions
+  - Interface FirewallsListBySubscriptionOptionalParams has a new optional parameter tracingOptions
+  - Interface FirewallsListBySubscriptionOptionalParams has a new optional parameter onResponse
+  - Interface FirewallsSaveLogProfileOptionalParams has a new optional parameter abortSignal
+  - Interface FirewallsSaveLogProfileOptionalParams has a new optional parameter requestOptions
+  - Interface FirewallsSaveLogProfileOptionalParams has a new optional parameter tracingOptions
+  - Interface FirewallsSaveLogProfileOptionalParams has a new optional parameter onResponse
+  - Interface FirewallStatusGetOptionalParams has a new optional parameter abortSignal
+  - Interface FirewallStatusGetOptionalParams has a new optional parameter requestOptions
+  - Interface FirewallStatusGetOptionalParams has a new optional parameter tracingOptions
+  - Interface FirewallStatusGetOptionalParams has a new optional parameter onResponse
+  - Interface FirewallStatusListByFirewallsOptionalParams has a new optional parameter abortSignal
+  - Interface FirewallStatusListByFirewallsOptionalParams has a new optional parameter requestOptions
+  - Interface FirewallStatusListByFirewallsOptionalParams has a new optional parameter tracingOptions
+  - Interface FirewallStatusListByFirewallsOptionalParams has a new optional parameter onResponse
+  - Interface FirewallsUpdateOptionalParams has a new optional parameter abortSignal
+  - Interface FirewallsUpdateOptionalParams has a new optional parameter requestOptions
+  - Interface FirewallsUpdateOptionalParams has a new optional parameter tracingOptions
+  - Interface FirewallsUpdateOptionalParams has a new optional parameter onResponse
+  - Interface FqdnListGlobalRulestackGetOptionalParams has a new optional parameter abortSignal
+  - Interface FqdnListGlobalRulestackGetOptionalParams has a new optional parameter requestOptions
+  - Interface FqdnListGlobalRulestackGetOptionalParams has a new optional parameter tracingOptions
+  - Interface FqdnListGlobalRulestackGetOptionalParams has a new optional parameter onResponse
+  - Interface FqdnListGlobalRulestackListOptionalParams has a new optional parameter abortSignal
+  - Interface FqdnListGlobalRulestackListOptionalParams has a new optional parameter requestOptions
+  - Interface FqdnListGlobalRulestackListOptionalParams has a new optional parameter tracingOptions
+  - Interface FqdnListGlobalRulestackListOptionalParams has a new optional parameter onResponse
+  - Interface FqdnListLocalRulestackGetOptionalParams has a new optional parameter abortSignal
+  - Interface FqdnListLocalRulestackGetOptionalParams has a new optional parameter requestOptions
+  - Interface FqdnListLocalRulestackGetOptionalParams has a new optional parameter tracingOptions
+  - Interface FqdnListLocalRulestackGetOptionalParams has a new optional parameter onResponse
+  - Interface FqdnListLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter abortSignal
+  - Interface FqdnListLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter requestOptions
+  - Interface FqdnListLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter tracingOptions
+  - Interface FqdnListLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter onResponse
+  - Interface FrontendSetting has a new optional parameter idleTimeoutInMinutes
+  - Interface FrontendSetting has a new optional parameter loadDistribution
+  - Interface FrontendSetting has a new optional parameter tcpReset
+  - Interface GlobalRulestackGetChangeLogOptionalParams has a new optional parameter abortSignal
+  - Interface GlobalRulestackGetChangeLogOptionalParams has a new optional parameter requestOptions
+  - Interface GlobalRulestackGetChangeLogOptionalParams has a new optional parameter tracingOptions
+  - Interface GlobalRulestackGetChangeLogOptionalParams has a new optional parameter onResponse
+  - Interface GlobalRulestackGetOptionalParams has a new optional parameter abortSignal
+  - Interface GlobalRulestackGetOptionalParams has a new optional parameter requestOptions
+  - Interface GlobalRulestackGetOptionalParams has a new optional parameter tracingOptions
+  - Interface GlobalRulestackGetOptionalParams has a new optional parameter onResponse
+  - Interface GlobalRulestackListAdvancedSecurityObjectsOptionalParams has a new optional parameter abortSignal
+  - Interface GlobalRulestackListAdvancedSecurityObjectsOptionalParams has a new optional parameter requestOptions
+  - Interface GlobalRulestackListAdvancedSecurityObjectsOptionalParams has a new optional parameter tracingOptions
+  - Interface GlobalRulestackListAdvancedSecurityObjectsOptionalParams has a new optional parameter onResponse
+  - Interface GlobalRulestackListAppIdsOptionalParams has a new optional parameter abortSignal
+  - Interface GlobalRulestackListAppIdsOptionalParams has a new optional parameter requestOptions
+  - Interface GlobalRulestackListAppIdsOptionalParams has a new optional parameter tracingOptions
+  - Interface GlobalRulestackListAppIdsOptionalParams has a new optional parameter onResponse
+  - Interface GlobalRulestackListCountriesOptionalParams has a new optional parameter abortSignal
+  - Interface GlobalRulestackListCountriesOptionalParams has a new optional parameter requestOptions
+  - Interface GlobalRulestackListCountriesOptionalParams has a new optional parameter tracingOptions
+  - Interface GlobalRulestackListCountriesOptionalParams has a new optional parameter onResponse
+  - Interface GlobalRulestackListFirewallsOptionalParams has a new optional parameter abortSignal
+  - Interface GlobalRulestackListFirewallsOptionalParams has a new optional parameter requestOptions
+  - Interface GlobalRulestackListFirewallsOptionalParams has a new optional parameter tracingOptions
+  - Interface GlobalRulestackListFirewallsOptionalParams has a new optional parameter onResponse
+  - Interface GlobalRulestackListOptionalParams has a new optional parameter abortSignal
+  - Interface GlobalRulestackListOptionalParams has a new optional parameter requestOptions
+  - Interface GlobalRulestackListOptionalParams has a new optional parameter tracingOptions
+  - Interface GlobalRulestackListOptionalParams has a new optional parameter onResponse
+  - Interface GlobalRulestackListPredefinedUrlCategoriesOptionalParams has a new optional parameter abortSignal
+  - Interface GlobalRulestackListPredefinedUrlCategoriesOptionalParams has a new optional parameter requestOptions
+  - Interface GlobalRulestackListPredefinedUrlCategoriesOptionalParams has a new optional parameter tracingOptions
+  - Interface GlobalRulestackListPredefinedUrlCategoriesOptionalParams has a new optional parameter onResponse
+  - Interface GlobalRulestackListSecurityServicesOptionalParams has a new optional parameter abortSignal
+  - Interface GlobalRulestackListSecurityServicesOptionalParams has a new optional parameter requestOptions
+  - Interface GlobalRulestackListSecurityServicesOptionalParams has a new optional parameter tracingOptions
+  - Interface GlobalRulestackListSecurityServicesOptionalParams has a new optional parameter onResponse
+  - Interface GlobalRulestackRevertOptionalParams has a new optional parameter abortSignal
+  - Interface GlobalRulestackRevertOptionalParams has a new optional parameter requestOptions
+  - Interface GlobalRulestackRevertOptionalParams has a new optional parameter tracingOptions
+  - Interface GlobalRulestackRevertOptionalParams has a new optional parameter onResponse
+  - Interface GlobalRulestackUpdateOptionalParams has a new optional parameter abortSignal
+  - Interface GlobalRulestackUpdateOptionalParams has a new optional parameter requestOptions
+  - Interface GlobalRulestackUpdateOptionalParams has a new optional parameter tracingOptions
+  - Interface GlobalRulestackUpdateOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulesGetCountersOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulesGetCountersOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulesGetCountersOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulesGetCountersOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulesGetOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulesGetOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulesGetOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulesGetOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulesListByLocalRulestacksOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulesListByLocalRulestacksOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulesListByLocalRulestacksOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulesListByLocalRulestacksOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulesRefreshCountersOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulesRefreshCountersOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulesRefreshCountersOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulesRefreshCountersOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulesResetCountersOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulesResetCountersOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulesResetCountersOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulesResetCountersOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksGetChangeLogOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksGetChangeLogOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksGetChangeLogOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksGetChangeLogOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksGetOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksGetOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksGetOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksGetOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksGetSupportInfoOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksGetSupportInfoOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksGetSupportInfoOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksGetSupportInfoOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksListAdvancedSecurityObjectsOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksListAdvancedSecurityObjectsOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksListAdvancedSecurityObjectsOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksListAdvancedSecurityObjectsOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksListAppIdsOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksListAppIdsOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksListAppIdsOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksListAppIdsOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksListByResourceGroupOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksListByResourceGroupOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksListByResourceGroupOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksListByResourceGroupOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksListBySubscriptionOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksListBySubscriptionOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksListBySubscriptionOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksListBySubscriptionOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksListCountriesOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksListCountriesOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksListCountriesOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksListCountriesOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksListFirewallsOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksListFirewallsOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksListFirewallsOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksListFirewallsOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksListPredefinedUrlCategoriesOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksListPredefinedUrlCategoriesOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksListPredefinedUrlCategoriesOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksListPredefinedUrlCategoriesOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksListSecurityServicesOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksListSecurityServicesOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksListSecurityServicesOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksListSecurityServicesOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksRevertOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksRevertOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksRevertOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksRevertOptionalParams has a new optional parameter onResponse
+  - Interface LocalRulestacksUpdateOptionalParams has a new optional parameter abortSignal
+  - Interface LocalRulestacksUpdateOptionalParams has a new optional parameter requestOptions
+  - Interface LocalRulestacksUpdateOptionalParams has a new optional parameter tracingOptions
+  - Interface LocalRulestacksUpdateOptionalParams has a new optional parameter onResponse
+  - Interface MetricsObjectFirewallGetOptionalParams has a new optional parameter abortSignal
+  - Interface MetricsObjectFirewallGetOptionalParams has a new optional parameter requestOptions
+  - Interface MetricsObjectFirewallGetOptionalParams has a new optional parameter tracingOptions
+  - Interface MetricsObjectFirewallGetOptionalParams has a new optional parameter onResponse
+  - Interface MetricsObjectFirewallListByFirewallsOptionalParams has a new optional parameter abortSignal
+  - Interface MetricsObjectFirewallListByFirewallsOptionalParams has a new optional parameter requestOptions
+  - Interface MetricsObjectFirewallListByFirewallsOptionalParams has a new optional parameter tracingOptions
+  - Interface MetricsObjectFirewallListByFirewallsOptionalParams has a new optional parameter onResponse
+  - Interface NetworkProfile has a new optional parameter outboundIdleTimeoutInMinutes
+  - Interface NetworkProfile has a new optional parameter outboundTcpReset
+  - Interface OperationsListOptionalParams has a new optional parameter abortSignal
+  - Interface OperationsListOptionalParams has a new optional parameter requestOptions
+  - Interface OperationsListOptionalParams has a new optional parameter tracingOptions
+  - Interface OperationsListOptionalParams has a new optional parameter onResponse
+  - Interface PaloAltoNetworksCloudngfwOperationsCreateProductSerialNumberOptionalParams has a new optional parameter abortSignal
+  - Interface PaloAltoNetworksCloudngfwOperationsCreateProductSerialNumberOptionalParams has a new optional parameter requestOptions
+  - Interface PaloAltoNetworksCloudngfwOperationsCreateProductSerialNumberOptionalParams has a new optional parameter tracingOptions
+  - Interface PaloAltoNetworksCloudngfwOperationsCreateProductSerialNumberOptionalParams has a new optional parameter onResponse
+  - Interface PaloAltoNetworksCloudngfwOperationsListCloudManagerTenantsOptionalParams has a new optional parameter abortSignal
+  - Interface PaloAltoNetworksCloudngfwOperationsListCloudManagerTenantsOptionalParams has a new optional parameter requestOptions
+  - Interface PaloAltoNetworksCloudngfwOperationsListCloudManagerTenantsOptionalParams has a new optional parameter tracingOptions
+  - Interface PaloAltoNetworksCloudngfwOperationsListCloudManagerTenantsOptionalParams has a new optional parameter onResponse
+  - Interface PaloAltoNetworksCloudngfwOperationsListProductSerialNumberStatusOptionalParams has a new optional parameter abortSignal
+  - Interface PaloAltoNetworksCloudngfwOperationsListProductSerialNumberStatusOptionalParams has a new optional parameter requestOptions
+  - Interface PaloAltoNetworksCloudngfwOperationsListProductSerialNumberStatusOptionalParams has a new optional parameter tracingOptions
+  - Interface PaloAltoNetworksCloudngfwOperationsListProductSerialNumberStatusOptionalParams has a new optional parameter onResponse
+  - Interface PaloAltoNetworksCloudngfwOperationsListSupportInfoOptionalParams has a new optional parameter abortSignal
+  - Interface PaloAltoNetworksCloudngfwOperationsListSupportInfoOptionalParams has a new optional parameter requestOptions
+  - Interface PaloAltoNetworksCloudngfwOperationsListSupportInfoOptionalParams has a new optional parameter tracingOptions
+  - Interface PaloAltoNetworksCloudngfwOperationsListSupportInfoOptionalParams has a new optional parameter onResponse
+  - Interface PostRulesGetCountersOptionalParams has a new optional parameter abortSignal
+  - Interface PostRulesGetCountersOptionalParams has a new optional parameter requestOptions
+  - Interface PostRulesGetCountersOptionalParams has a new optional parameter tracingOptions
+  - Interface PostRulesGetCountersOptionalParams has a new optional parameter onResponse
+  - Interface PostRulesGetOptionalParams has a new optional parameter abortSignal
+  - Interface PostRulesGetOptionalParams has a new optional parameter requestOptions
+  - Interface PostRulesGetOptionalParams has a new optional parameter tracingOptions
+  - Interface PostRulesGetOptionalParams has a new optional parameter onResponse
+  - Interface PostRulesListOptionalParams has a new optional parameter abortSignal
+  - Interface PostRulesListOptionalParams has a new optional parameter requestOptions
+  - Interface PostRulesListOptionalParams has a new optional parameter tracingOptions
+  - Interface PostRulesListOptionalParams has a new optional parameter onResponse
+  - Interface PostRulesRefreshCountersOptionalParams has a new optional parameter abortSignal
+  - Interface PostRulesRefreshCountersOptionalParams has a new optional parameter requestOptions
+  - Interface PostRulesRefreshCountersOptionalParams has a new optional parameter tracingOptions
+  - Interface PostRulesRefreshCountersOptionalParams has a new optional parameter onResponse
+  - Interface PostRulesResetCountersOptionalParams has a new optional parameter abortSignal
+  - Interface PostRulesResetCountersOptionalParams has a new optional parameter requestOptions
+  - Interface PostRulesResetCountersOptionalParams has a new optional parameter tracingOptions
+  - Interface PostRulesResetCountersOptionalParams has a new optional parameter onResponse
+  - Interface PrefixListGlobalRulestackGetOptionalParams has a new optional parameter abortSignal
+  - Interface PrefixListGlobalRulestackGetOptionalParams has a new optional parameter requestOptions
+  - Interface PrefixListGlobalRulestackGetOptionalParams has a new optional parameter tracingOptions
+  - Interface PrefixListGlobalRulestackGetOptionalParams has a new optional parameter onResponse
+  - Interface PrefixListGlobalRulestackListOptionalParams has a new optional parameter abortSignal
+  - Interface PrefixListGlobalRulestackListOptionalParams has a new optional parameter requestOptions
+  - Interface PrefixListGlobalRulestackListOptionalParams has a new optional parameter tracingOptions
+  - Interface PrefixListGlobalRulestackListOptionalParams has a new optional parameter onResponse
+  - Interface PrefixListLocalRulestackGetOptionalParams has a new optional parameter abortSignal
+  - Interface PrefixListLocalRulestackGetOptionalParams has a new optional parameter requestOptions
+  - Interface PrefixListLocalRulestackGetOptionalParams has a new optional parameter tracingOptions
+  - Interface PrefixListLocalRulestackGetOptionalParams has a new optional parameter onResponse
+  - Interface PrefixListLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter abortSignal
+  - Interface PrefixListLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter requestOptions
+  - Interface PrefixListLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter tracingOptions
+  - Interface PrefixListLocalRulestackListByLocalRulestacksOptionalParams has a new optional parameter onResponse
+  - Interface PreRulesGetCountersOptionalParams has a new optional parameter abortSignal
+  - Interface PreRulesGetCountersOptionalParams has a new optional parameter requestOptions
+  - Interface PreRulesGetCountersOptionalParams has a new optional parameter tracingOptions
+  - Interface PreRulesGetCountersOptionalParams has a new optional parameter onResponse
+  - Interface PreRulesGetOptionalParams has a new optional parameter abortSignal
+  - Interface PreRulesGetOptionalParams has a new optional parameter requestOptions
+  - Interface PreRulesGetOptionalParams has a new optional parameter tracingOptions
+  - Interface PreRulesGetOptionalParams has a new optional parameter onResponse
+  - Interface PreRulesListOptionalParams has a new optional parameter abortSignal
+  - Interface PreRulesListOptionalParams has a new optional parameter requestOptions
+  - Interface PreRulesListOptionalParams has a new optional parameter tracingOptions
+  - Interface PreRulesListOptionalParams has a new optional parameter onResponse
+  - Interface PreRulesRefreshCountersOptionalParams has a new optional parameter abortSignal
+  - Interface PreRulesRefreshCountersOptionalParams has a new optional parameter requestOptions
+  - Interface PreRulesRefreshCountersOptionalParams has a new optional parameter tracingOptions
+  - Interface PreRulesRefreshCountersOptionalParams has a new optional parameter onResponse
+  - Interface PreRulesResetCountersOptionalParams has a new optional parameter abortSignal
+  - Interface PreRulesResetCountersOptionalParams has a new optional parameter requestOptions
+  - Interface PreRulesResetCountersOptionalParams has a new optional parameter tracingOptions
+  - Interface PreRulesResetCountersOptionalParams has a new optional parameter onResponse
+  - Interface StrataCloudManagerConfig has a new optional parameter scmLinkCode
+  - Added Type Alias AzureSupportedClouds
+  - Added Type Alias CustomCaptureConfigurationsProtocol
+  - Added Type Alias CustomCaptureConfigurationsStage
+  - Added Type Alias CustomCaptureConfigurationsStatus
+  - Added Type Alias FirewallMode
+  - Added Type Alias LoadDistribution
+  - Added Type Alias TcpReset
+  - Added Enum AzureClouds
+  - Added Enum KnownCustomCaptureConfigurationsProtocol
+  - Added Enum KnownCustomCaptureConfigurationsStage
+  - Added Enum KnownCustomCaptureConfigurationsStatus
+  - Added Enum KnownFirewallMode
+  - Added Enum KnownLoadDistribution
+  - Added Enum KnownTcpReset
+  - Added Enum KnownVersions
+
+### Breaking Changes
+  - Operation MetricsObjectFirewall.beginDeleteAndWait has a new signature
+  - Operation PaloAltoNetworksCloudngfwOperations.listProductSerialNumberStatus has a new signature
+
 ## 2.0.0-beta.2 (2026-12-15)
 Compared with version 1.2.0
 
