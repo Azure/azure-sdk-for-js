@@ -1,6 +1,8 @@
 {
-  "apiVersion": "2025-03-21",
-  "emitterVersion": "0.47.1",
+  "apiVersions": {
+    "Dell.Storage": "2026-03-01-preview"
+  },
+  "emitterVersion": "0.58.2",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Dell.Storage",
     "CrossLanguageDefinitionId": {
@@ -29,6 +31,7 @@
       "@azure/arm-dell-storage!EncryptionUpdateProperties:interface": "LiftrBase.EncryptionUpdateProperties",
       "@azure/arm-dell-storage!EncryptionIdentityUpdateProperties:interface": "LiftrBase.EncryptionIdentityUpdateProperties",
       "@azure/arm-dell-storage!FileSystemResourceListResult:interface": "Azure.ResourceManager.ResourceListResult",
+      "@azure/arm-dell-storage!LatestLinkedSaaSResponse:interface": "Dell.Storage.LatestLinkedSaaSResponse",
       "@azure/arm-dell-storage!KnownOrigin:enum": "Azure.ResourceManager.CommonTypes.Origin",
       "@azure/arm-dell-storage!KnownActionType:enum": "Azure.ResourceManager.CommonTypes.ActionType",
       "@azure/arm-dell-storage!KnownMarketplaceSubscriptionStatus:enum": "LiftrBase.MarketplaceSubscriptionStatus",
@@ -41,6 +44,7 @@
       "@azure/arm-dell-storage!KnownVersions:enum": "Dell.Storage.Versions",
       "@azure/arm-dell-storage!ManagedServiceIdentityUserAssignedIdentity:type": "Azure.ResourceManager.CommonTypes.ManagedServiceIdentity.userAssignedIdentity.anonymous",
       "@azure/arm-dell-storage!ManagedServiceIdentityUpdateUserAssignedIdentity:type": "LiftrBase.Storage.ManagedServiceIdentityUpdate.userAssignedIdentity.anonymous",
+      "@azure/arm-dell-storage!FileSystemsOperations#latestLinkedSaaS:member": "Dell.Storage.FileSystems.latestLinkedSaaS",
       "@azure/arm-dell-storage!FileSystemsOperations#listBySubscription:member": "Dell.Storage.FileSystems.listBySubscription",
       "@azure/arm-dell-storage!FileSystemsOperations#listByResourceGroup:member": "Dell.Storage.FileSystems.listByResourceGroup",
       "@azure/arm-dell-storage!FileSystemsOperations#delete:member": "Dell.Storage.FileSystems.delete",
