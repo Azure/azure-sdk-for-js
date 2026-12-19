@@ -19,13 +19,22 @@ export interface AccountsListBySubscriptionOptionalParams extends OperationOptio
 export interface AccountsListByResourceGroupOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface AccountsDeleteOptionalParams extends OperationOptions {}
+export interface AccountsDeleteOptionalParams extends OperationOptions {
+  /** Delay to wait until next poll, in milliseconds. */
+  updateIntervalInMs?: number;
+}
 
 /** Optional parameters. */
-export interface AccountsUpdateOptionalParams extends OperationOptions {}
+export interface AccountsUpdateOptionalParams extends OperationOptions {
+  /** Delay to wait until next poll, in milliseconds. */
+  updateIntervalInMs?: number;
+}
 
 /** Optional parameters. */
-export interface AccountsCreateOrUpdateOptionalParams extends OperationOptions {}
+export interface AccountsCreateOrUpdateOptionalParams extends OperationOptions {
+  /** Delay to wait until next poll, in milliseconds. */
+  updateIntervalInMs?: number;
+}
 
 /** Optional parameters. */
 export interface AccountsGetOptionalParams extends OperationOptions {}
