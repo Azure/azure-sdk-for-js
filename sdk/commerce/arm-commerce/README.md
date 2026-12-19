@@ -8,7 +8,7 @@ Key links:
 
 - [Source code](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/commerce/arm-commerce)
 - [Package (NPM)](https://www.npmjs.com/package/@azure/arm-commerce)
-- [API reference documentation](https://learn.microsoft.com/javascript/api/@azure/arm-commerce?view=azure-node-preview)
+- [API reference documentation](https://learn.microsoft.com/javascript/api/@azure/arm-commerce)
 - [Samples](https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/commerce/arm-commerce/samples)
 
 ## Getting started
