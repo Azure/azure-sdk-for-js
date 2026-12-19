@@ -1,8 +1,9 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { ClientOptions, OperationOptions } from "@azure-rest/core-client";
+import type { ClientOptions as RestClientOptions } from "@azure-rest/core-client";
 import { getClient, createRestError } from "@azure-rest/core-client";
+import type { CommonClientOptions, OperationOptions } from "@azure/core-client";
 import type { RequestBodyType } from "@azure/core-rest-pipeline";
 import type {
   WebPubSubGroup,
@@ -17,13 +18,13 @@ import { tracingClient } from "./tracing.js";
 import { logger } from "./logger.js";
 import { parseConnectionString } from "./parseConnectionString.js";
 import jwt from "jsonwebtoken";
-import { getPayloadForMessage, toByteArrayPayload, validatePathParameter } from "./utils.js";
+import { getPayloadForMessage, toGeneratedMessageBody, validatePathParameter } from "./utils.js";
 import type {
   AddToGroupsRequest,
   RemoveFromGroupsRequest,
-  MessageContentType,
   WebPubSubClientType,
 } from "./models/models.js";
+import { clientTokenResponseDeserializer } from "./models/models.js";
 import type { WebPubSubServiceContext } from "./api/webPubSubServiceContext.js";
 import { createWebPubSubService } from "./api/webPubSubServiceContext.js";
 import {
@@ -123,7 +124,7 @@ export type JSONTypes = string | number | boolean | object;
 /**
  * Options for constructing a HubAdmin client.
  */
-export interface WebPubSubServiceClientOptions extends ClientOptions {
+export interface WebPubSubServiceClientOptions extends CommonClientOptions {
   /**
    * Reverse proxy endpoint (for example, your Azure API management endpoint)
    */
@@ -410,7 +411,7 @@ export class WebPubSubServiceClient {
 
     validatePathParameter(this.hubName, "hubName");
 
-    const pipelineOptions: ClientOptions = {
+    const pipelineOptions: RestClientOptions = {
       ...this.clientOptions,
       loggingOptions: {
         additionalAllowedHeaderNames:
@@ -490,15 +491,10 @@ export class WebPubSubServiceClient {
       options,
       async (updatedOptions) => {
         const { contentType, payload } = getPayloadForMessage(message, updatedOptions);
-        await generatedSendToAll(
-          this._context,
-          contentType as MessageContentType,
-          toByteArrayPayload(payload) as any,
-          {
-            ...updatedOptions,
-            excluded: updatedOptions.excludedConnections,
-          } as any,
-        );
+        await generatedSendToAll(this._context, contentType, toGeneratedMessageBody(payload), {
+          ...updatedOptions,
+          excluded: updatedOptions.excludedConnections,
+        });
       },
     );
   }
@@ -555,9 +551,9 @@ export class WebPubSubServiceClient {
         await generatedSendToUser(
           this._context,
           username,
-          contentType as MessageContentType,
-          toByteArrayPayload(payload) as any,
-          updatedOptions as any,
+          contentType,
+          toGeneratedMessageBody(payload),
+          updatedOptions,
         );
       },
     );
@@ -615,9 +611,9 @@ export class WebPubSubServiceClient {
         await generatedSendToConnection(
           this._context,
           connectionId,
-          contentType as MessageContentType,
-          toByteArrayPayload(payload) as any,
-          updatedOptions as any,
+          contentType,
+          toGeneratedMessageBody(payload),
+          updatedOptions,
         );
       },
     );
@@ -1015,6 +1011,7 @@ export class WebPubSubServiceClient {
           url: `${baseUrl}?access_token=${token}`,
         };
       },
+      clientTokenResponseDeserializer,
     );
   }
 }
