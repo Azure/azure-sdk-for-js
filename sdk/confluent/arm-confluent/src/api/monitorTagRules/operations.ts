@@ -35,7 +35,7 @@ export function _listByMonitorSend(
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
       monitorName: monitorName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -79,7 +79,7 @@ export function listByMonitor(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-10-21-preview",
+      apiVersion: context.apiVersion ?? "2026-12-10-preview",
     },
   );
 }
@@ -100,7 +100,7 @@ export function _$deleteSend(
       organizationName: organizationName,
       monitorName: monitorName,
       ruleSetName: ruleSetName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -160,7 +160,7 @@ export function _createOrUpdateSend(
       organizationName: organizationName,
       monitorName: monitorName,
       ruleSetName: ruleSetName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -231,7 +231,7 @@ export function _getSend(
       organizationName: organizationName,
       monitorName: monitorName,
       ruleSetName: ruleSetName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

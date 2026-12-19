@@ -10,6 +10,7 @@ import type { Client, ClientOptions } from "@azure-rest/core-client";
 import { getClient } from "@azure-rest/core-client";
 import type { TokenCredential } from "@azure/core-auth";
 
+/** The client context for ConfluentManagement. */
 export interface ConfluentManagementContext extends Client {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
@@ -27,6 +28,7 @@ export interface ConfluentManagementClientOptionalParams extends ClientOptions {
   cloudSetting?: AzureSupportedClouds;
 }
 
+/** Creates a ConfluentManagement client context. */
 export function createConfluentManagement(
   credential: TokenCredential,
   subscriptionId: string,

@@ -1186,6 +1186,8 @@ export interface OfferDetail {
   privateOfferIds?: string[];
   /** SaaS Offer Status */
   status?: SaaSOfferStatus;
+  /** ARM SaaS resource id */
+  saasResourceId?: string;
 }
 
 export function offerDetailSerializer(item: OfferDetail): any {
@@ -1203,6 +1205,7 @@ export function offerDetailSerializer(item: OfferDetail): any {
           return p;
         }),
     status: item["status"],
+    saasResourceId: item["saasResourceId"],
   };
 }
 
@@ -1221,6 +1224,7 @@ export function offerDetailDeserializer(item: any): OfferDetail {
           return p;
         }),
     status: item["status"],
+    saasResourceId: item["saasResourceId"],
   };
 }
 
@@ -4009,6 +4013,8 @@ export enum KnownVersions {
    * Azure logs to Confluent.
    */
   V20261021Preview = "2026-10-21-preview",
+  /** The 2026-12-10-preview API version adds the SaaS resource ID to offer details. */
+  V20261210Preview = "2026-12-10-preview",
 }
 
 export function _apiKeyRecordPropertiesDeserializer(item: any) {
