@@ -16,11 +16,11 @@ import { DefaultAzureCredential } from "@azure/identity";
  * Prerequisites:
  * 1. Create or have an existing User Assigned Managed Identity in the same Azure region as the account.
  * 2. Create or update an Azure Maps account with the same Azure region as the User Assigned Managed Identity is placed.
- * x-ms-original-file: 2025-10-01-preview/AccountListSAS.json
+ * x-ms-original-file: 2026-12-01/AccountListSAS.json
  */
 async function listAccountSas(): Promise<void> {
   const credential = new DefaultAzureCredential();
-  const subscriptionId = "21a9967a-e8a9-4656-a70b-96ff1c4d05a0";
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new AzureMapsManagementClient(credential, subscriptionId);
   const result = await client.accounts.listSas("myResourceGroup", "myMapsAccount", {
     expiry: "2017-05-24T11:42:03.1567373Z",

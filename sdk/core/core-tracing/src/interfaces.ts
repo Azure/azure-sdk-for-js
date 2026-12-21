@@ -120,7 +120,10 @@ export interface TracingClient {
  * Options that can be passed to {@link createTracingClient}
  */
 export interface TracingClientOptions {
-  /** The value of the az.namespace tracing attribute on newly created spans. */
+  /**
+   * The fallback namespace for newly created spans when no parent namespace is available.
+   * Sets `azure.resource_provider.namespace` when non-empty and the deprecated `az.namespace`.
+   */
   namespace: string;
   /** The name of the package invoking this trace. */
   packageName: string;

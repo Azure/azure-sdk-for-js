@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { describe, it, assert } from "vitest";
+import { describe, it, assert, vi } from "vitest";
 import { Sanitizer } from "../../src/util/internal.js";
 
 describe("Sanitizer", function () {
@@ -57,5 +57,169 @@ describe("Sanitizer", function () {
     // When "query" is a non-object (e.g. a string), it should pass through
     const result = sanitizer.sanitize({ query: "not-an-object" });
     assert.strictEqual(result, `{\n  "query": "not-an-object"\n}`);
+  });
+
+  it("Redacts password properties at any depth, case-insensitively", function () {
+    const sanitizer = new Sanitizer({ additionalAllowedQueryParameters: ["password"] });
+    const result = sanitizer.sanitize({
+      password: "top",
+      nested: { Password: "nested", PASSWORD: "upper", keep: 1 },
+      headers: { password: "header" },
+      query: { password: "query" },
+    });
+    assert.deepEqual(JSON.parse(result), {
+      password: "REDACTED",
+      nested: { Password: "REDACTED", PASSWORD: "REDACTED", keep: 1 },
+      headers: { password: "REDACTED" },
+      query: { password: "REDACTED" },
+    });
+  });
+
+  it("Redacts tlsSettings without walking into its children", function () {
+    const sanitizer = new Sanitizer();
+    const tlsSettings = {
+      key: "PRIVATE",
+      passphrase: "secret",
+      cert: "CERT",
+      get pfx(): string {
+        throw new Error("tlsSettings children should not be read");
+      },
+    };
+    const result = sanitizer.sanitize({ url: "https://example.com/", tlsSettings });
+    assert.deepEqual(JSON.parse(result), { url: "https://example.com/", tlsSettings: "REDACTED" });
+    assert.deepEqual(JSON.parse(sanitizer.sanitize({ tlsSettings: null })), { tlsSettings: null });
+  });
+
+  it("Redacts proxy credentials, including those embedded in host", function () {
+    const sanitizer = new Sanitizer();
+    const result = sanitizer.sanitize({
+      proxySettings: {
+        host: "http://proxyUser:proxyPass@proxy.example.com",
+        port: 8080,
+        username: "user",
+        password: "pass",
+      },
+    });
+    assert.deepEqual(JSON.parse(result), {
+      proxySettings: {
+        host: "http://REDACTED:REDACTED@proxy.example.com/",
+        port: 8080,
+        username: "REDACTED",
+        password: "REDACTED",
+      },
+    });
+  });
+
+  it("Handles circular proxySettings", function () {
+    const sanitizer = new Sanitizer();
+    const settings: Record<string, unknown> = { host: "localhost", port: 8080 };
+    settings.proxySettings = settings;
+    const result = sanitizer.sanitize({ proxySettings: settings });
+    assert.deepEqual(JSON.parse(result), {
+      proxySettings: { host: "localhost", port: 8080, proxySettings: "[Circular]" },
+    });
+  });
+
+  it("Leaves proxy host without credentials unchanged", function () {
+    const sanitizer = new Sanitizer();
+    const result = sanitizer.sanitize({ proxySettings: { host: "localhost", port: 8080 } });
+    assert.deepEqual(JSON.parse(result), { proxySettings: { host: "localhost", port: 8080 } });
+  });
+
+  it("Redacts credentials in urls with and without a query string", function () {
+    const sanitizer = new Sanitizer();
+    assert.strictEqual(
+      sanitizer.sanitizeUrl("https://user:pass@example.com/foo"),
+      "https://REDACTED:REDACTED@example.com/foo",
+    );
+    assert.strictEqual(
+      sanitizer.sanitizeUrl("https://user:pass@example.com/foo?api-version=1&secret=2"),
+      "https://REDACTED:REDACTED@example.com/foo?api-version=1&secret=REDACTED",
+    );
+    assert.strictEqual(
+      sanitizer.sanitizeUrl("https://user@example.com/foo"),
+      "https://REDACTED@example.com/foo",
+    );
+    assert.strictEqual(
+      sanitizer.sanitizeUrl("https://:pass@example.com/foo"),
+      "https://:REDACTED@example.com/foo",
+    );
+    assert.strictEqual(sanitizer.sanitizeUrl("https://example.com/foo"), "https://example.com/foo");
+  });
+
+  it("Summarizes http agents but leaves unrelated agent properties alone", function () {
+    const sanitizer = new Sanitizer();
+    const agent = {
+      maxSockets: 10,
+      maxFreeSockets: 5,
+      sockets: {},
+      requests: {},
+      proxy: "http://user:pass@proxy.example.com/",
+    };
+    assert.deepEqual(JSON.parse(sanitizer.sanitize({ agent })), {
+      agent: { maxSockets: 10, maxFreeSockets: 5 },
+    });
+    assert.deepEqual(JSON.parse(sanitizer.sanitize({ agent: { name: "my-agent" } })), {
+      agent: { name: "my-agent" },
+    });
+    assert.deepEqual(JSON.parse(sanitizer.sanitize({ agent: "my-agent" })), {
+      agent: "my-agent",
+    });
+  });
+
+  it("Redacts credentials in malformed urls", function () {
+    const sanitizer = new Sanitizer();
+    for (const value of [
+      "https:/user:secret@proxy.example.com",
+      "https://user:sec ret@proxy.example.com",
+      "https://user:sec\tret@proxy.example.com",
+      "https:////user:secret@proxy.example.com",
+    ]) {
+      assert.strictEqual(
+        sanitizer.sanitizeUrl(value),
+        "https://REDACTED:REDACTED@proxy.example.com/",
+      );
+    }
+  });
+
+  it("Redacts credentials in uppercase HTTP URLs with React Native URL semantics", function () {
+    class ReactNativeURL extends globalThis.URL {
+      private readonly originalUrl: string;
+
+      constructor(url: string, base?: string | URL) {
+        super(url, base);
+        this.originalUrl = url;
+      }
+
+      public override get username(): string {
+        return /^https?:\/\//.test(this.originalUrl) ? super.username : "";
+      }
+
+      public override get password(): string {
+        return /^https?:\/\//.test(this.originalUrl) ? super.password : "";
+      }
+    }
+
+    vi.stubGlobal("URL", ReactNativeURL);
+    try {
+      const sanitizer = new Sanitizer();
+      const uppercaseUrl = "HTTPS://user:secret@example.com/foo";
+      const expectedUrl = "https://REDACTED:REDACTED@example.com/foo";
+      assert.strictEqual(new URL(uppercaseUrl).username, "");
+      assert.strictEqual(new URL(uppercaseUrl).password, "");
+      assert.strictEqual(sanitizer.sanitizeUrl(uppercaseUrl), expectedUrl);
+      assert.deepEqual(
+        JSON.parse(
+          sanitizer.sanitize({
+            proxySettings: { host: uppercaseUrl },
+          }),
+        ),
+        {
+          proxySettings: { host: expectedUrl },
+        },
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
