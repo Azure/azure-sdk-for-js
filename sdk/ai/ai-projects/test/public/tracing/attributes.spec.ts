@@ -116,12 +116,16 @@ function setDefinitionAttributes(span: any, definition: any): void {
 }
 
 describe("setCommonAttributes", () => {
-  it("sets operation name, az.namespace, provider, and server address", () => {
+  it("sets operation name, namespace attributes, provider, and server address", () => {
     const span = createMockSpan();
     setCommonAttributes(span, "create_agent", "https://myendpoint.services.ai.azure.com");
 
     assert.equal(span.attributes[GEN_AI_OPERATION_NAME], "create_agent");
     assert.equal(span.attributes[AZ_NAMESPACE], AZ_NAMESPACE_VALUE);
+    assert.equal(
+      span.attributes["azure.resource_provider.namespace"],
+      "Microsoft.CognitiveServices",
+    );
     assert.equal(span.attributes[GEN_AI_PROVIDER_NAME], AGENTS_PROVIDER);
     assert.equal(span.attributes[SERVER_ADDRESS], "myendpoint.services.ai.azure.com");
   });

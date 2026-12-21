@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../eng/tsconfigs/test.browser.json",
+  "compilerOptions": {
+    "paths": {
+      "@azure/arm-marketplaceprofessionalservice": ["../src/index.ts"],
+      "@azure/arm-marketplaceprofessionalservice/*": ["../src/*"],
+      "$internal/*": ["../src/*"]
+    }
+  }
+}

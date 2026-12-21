@@ -255,7 +255,7 @@
 
 # ServiceLabel: %Maps
 # PRLabel: %Maps
-/sdk/maps/    @andykao1213 @dubiety
+/sdk/maps/     @dubiety
 
 # PRLabel: %Notification Hub
 /sdk/notificationhubs/notification-hubs    @jeremymeng
@@ -955,29 +955,11 @@
 /.github/workflows/mgmt-review.lock.yml  @MaryGao @lirenhe @qiaozha @JialinHuang803
 /.github/workflows/mgmt-guidance.md      @MaryGao @lirenhe @qiaozha @JialinHuang803
 /.github/workflows/mgmt-guidance.lock.yml @MaryGao @lirenhe @qiaozha @JialinHuang803
-/.github/workflows/archie.md             @maorleger @Azure/azure-sdk-for-js-core
-/.github/workflows/archie.lock.yml       @maorleger @Azure/azure-sdk-for-js-core
 /.github/workflows/agent-observability.md             @maorleger @Azure/azure-sdk-for-js-core
 /.github/workflows/agent-observability.lock.yml       @maorleger @Azure/azure-sdk-for-js-core
 /.github/workflows/agent-observability-collect.sh     @maorleger @Azure/azure-sdk-for-js-core
-/.github/workflows/dash.md               @Azure/azure-sdk-for-js-core
-/.github/workflows/dash.lock.yml         @Azure/azure-sdk-for-js-core
-/.github/workflows/dexter.md             @Azure/azure-sdk-for-js-core
-/.github/workflows/dexter.lock.yml       @Azure/azure-sdk-for-js-core
-/.github/workflows/scribe.md             @Azure/azure-sdk-for-js-core
-/.github/workflows/scribe.lock.yml       @Azure/azure-sdk-for-js-core
-/.github/workflows/sentinel.md           @Azure/azure-sdk-for-js-core
-/.github/workflows/sentinel.lock.yml     @Azure/azure-sdk-for-js-core
-/.github/workflows/tester.md             @Azure/azure-sdk-for-js-core
-/.github/workflows/tester.lock.yml       @Azure/azure-sdk-for-js-core
 /.github/workflows/issue-triage.md       @Azure/azure-sdk-for-js-core
 /.github/workflows/issue-triage.lock.yml @Azure/azure-sdk-for-js-core
-/.github/agents/archie.agent.md          @maorleger @Azure/azure-sdk-for-js-core
-/.github/agents/dash.agent.md            @Azure/azure-sdk-for-js-core
-/.github/agents/dexter.agent.md          @Azure/azure-sdk-for-js-core
-/.github/agents/scribe.agent.md          @Azure/azure-sdk-for-js-core
-/.github/agents/sentinel.agent.md        @Azure/azure-sdk-for-js-core
-/.github/agents/tester.agent.md          @Azure/azure-sdk-for-js-core
 /.github/prompts/architecture-review-guidelines.md @maorleger @Azure/azure-sdk-for-js-core
 /.github/prompts/dependency-review-guidelines.md   @Azure/azure-sdk-for-js-core
 /.github/prompts/documentation-review-guidelines.md @Azure/azure-sdk-for-js-core

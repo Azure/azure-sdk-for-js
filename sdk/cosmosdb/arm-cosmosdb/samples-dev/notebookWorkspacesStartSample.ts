@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to starts the notebook workspace
  *
  * @summary starts the notebook workspace
- * x-ms-original-file: 2026-07-15/CosmosDBNotebookWorkspaceStart.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBNotebookWorkspaceStart.json
  */
 async function cosmosDBNotebookWorkspaceStart(): Promise<void> {
   const credential = new DefaultAzureCredential();

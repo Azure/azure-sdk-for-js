@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to deletes an existing Azure Cosmos DB Cassandra table.
  *
  * @summary deletes an existing Azure Cosmos DB Cassandra table.
- * x-ms-original-file: 2026-07-15/CosmosDBCassandraTableDelete.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBCassandraTableDelete.json
  */
 async function cosmosDBCassandraTableDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();
