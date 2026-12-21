@@ -37,8 +37,20 @@ export interface BinaryPayload {
 
 export type Payload = TextPlainPayload | JsonPayload | BinaryPayload;
 
-export function toGeneratedMessageBody(payload: RequestBodyType): Uint8Array {
-  return typeof payload === "string" ? new TextEncoder().encode(payload) : (payload as Uint8Array);
+export function toGeneratedMessageBody(payload: RequestBodyType): RequestBodyType {
+  if (typeof payload === "string") {
+    return new TextEncoder().encode(payload);
+  }
+  if (payload instanceof Uint8Array) {
+    return payload;
+  }
+  if (ArrayBuffer.isView(payload)) {
+    return new Uint8Array(payload.buffer, payload.byteOffset, payload.byteLength);
+  }
+  if (payload instanceof ArrayBuffer) {
+    return new Uint8Array(payload);
+  }
+  return payload;
 }
 
 export function getPayloadForMessage(message: unknown, options: Record<string, any>): Payload {

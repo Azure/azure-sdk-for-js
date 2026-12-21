@@ -491,10 +491,12 @@ export class WebPubSubServiceClient {
       options,
       async (updatedOptions) => {
         const { contentType, payload } = getPayloadForMessage(message, updatedOptions);
-        await generatedSendToAll(this._context, contentType, toGeneratedMessageBody(payload), {
-          ...updatedOptions,
-          excluded: updatedOptions.excludedConnections,
-        });
+        await generatedSendToAll(
+          this._context,
+          contentType,
+          toGeneratedMessageBody(payload),
+          updatedOptions,
+        );
       },
     );
   }
@@ -979,10 +981,7 @@ export class WebPubSubServiceClient {
           const response = await generatedGenerateClientToken(this._context, {
             ...updatedOptions,
             clientType: clientProtocol ? clientTypeMap[clientProtocol] : undefined,
-            minutesToExpire: updatedOptions?.expirationTimeInMinutes,
-            role: updatedOptions?.roles,
-            group: updatedOptions?.groups,
-          } as any);
+          });
           token = response.token!;
         } else {
           const key = this.credential.key;

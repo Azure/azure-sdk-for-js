@@ -1,25 +1,29 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type {
-  FullOperationResponse,
-  OperationOptions as RestOperationOptions,
-  OperationRequestOptions as RestOperationRequestOptions,
+import {
+  createRestError,
+  type PathUncheckedResponse,
+  type FullOperationResponse,
+  type OperationOptions as RestOperationOptions,
+  type OperationRequestOptions as RestOperationRequestOptions,
 } from "@azure-rest/core-client";
 import type {
   OperationOptions as LegacyOperationOptions,
   OperationRequestOptions as LegacyOperationRequestOptions,
 } from "@azure/core-client";
-import { RestError } from "@azure/core-rest-pipeline";
+import { RestError, type PipelineRequest } from "@azure/core-rest-pipeline";
 
 export type AdaptedOptions<T> = Omit<T, "requestOptions" | "onResponse"> & RestOperationOptions;
 export type DeserializeBody = (body: object) => unknown;
 
 interface CapturedResponse {
-  body: unknown;
   deserialize: boolean;
-  error?: unknown;
+  error?: RestError;
 }
+
+// REST invokes onResponse before deserialization, including for continuation requests.
+const legacyResponses = new WeakMap<PipelineRequest, CapturedResponse>();
 
 type CompatibleRequestOptions = LegacyOperationRequestOptions &
   RestOperationRequestOptions & {
@@ -32,35 +36,11 @@ type LegacyFullOperationResponse = Omit<FullOperationResponse, "parsedBody"> & {
 };
 
 /** @internal */
-export async function withLegacyOperationOptions<T extends LegacyOperationOptions, Result>(
+export function withLegacyOperationOptions<T extends LegacyOperationOptions, Result>(
   options: T,
   operation: (options: AdaptedOptions<T>) => Result,
   deserializeBody?: DeserializeBody,
-): Promise<Awaited<Result>> {
-  let capturedResponse: CapturedResponse | undefined;
-  const adaptedOptions = toRestOperationOptions(options, deserializeBody, (response) => {
-    capturedResponse = response;
-  });
-  try {
-    return await operation(adaptedOptions);
-  } catch (error) {
-    if (
-      capturedResponse &&
-      capturedResponse.error === undefined &&
-      !capturedResponse.deserialize &&
-      isGeneratedDeserializationError(error)
-    ) {
-      return undefined as Awaited<Result>;
-    }
-    throw error;
-  }
-}
-
-function toRestOperationOptions<T extends LegacyOperationOptions>(
-  options: T,
-  deserializeBody: DeserializeBody | undefined,
-  captureResponse: (response: CapturedResponse) => void,
-): AdaptedOptions<T> {
+): Result {
   const { requestOptions, onResponse, ...rest } = options;
   const shouldDeserialize = requestOptions?.shouldDeserialize;
   const {
@@ -68,7 +48,7 @@ function toRestOperationOptions<T extends LegacyOperationOptions>(
     shouldDeserialize: _,
     ...restRequestOptions
   } = (requestOptions as CompatibleRequestOptions | undefined) ?? {};
-  return {
+  return operation({
     ...rest,
     requestOptions: {
       ...restRequestOptions,
@@ -111,35 +91,54 @@ function toRestOperationOptions<T extends LegacyOperationOptions>(
                 : { ...body, ...parsedHeaders };
             const legacyResponse = { ...response, parsedBody: body, parsedHeaders };
             const error =
-              transportError ??
-              (!expected && deserialize
+              !transportError && !expected && deserialize
                 ? createLegacyRestError(legacyResponse, flatResponse)
-                : undefined);
-            captureResponse({ body, deserialize, error: transportError });
-            onResponse?.(legacyResponse, flatResponse, error);
+                : undefined;
+            legacyResponses.set(raw.request, { deserialize, error });
+            onResponse?.(legacyResponse, flatResponse, transportError ?? error);
           }
         : undefined,
-  };
+  });
+}
+
+export function shouldDeserializeResponse(response: PathUncheckedResponse): boolean {
+  return legacyResponses.get(response.request)?.deserialize !== false;
+}
+
+export function validateResponseStatus(
+  response: PathUncheckedResponse,
+  expectedStatuses: readonly string[],
+  deserializeErrorBody?: DeserializeBody,
+): void {
+  if (expectedStatuses.includes(response.status) || !shouldDeserializeResponse(response)) {
+    return;
+  }
+  const legacyError = legacyResponses.get(response.request)?.error;
+  if (legacyError) {
+    throw legacyError;
+  }
+  const error = createRestError(response);
+  if (response.body && deserializeErrorBody) {
+    error.details = deserializeErrorBody(response.body);
+  }
+  throw error;
 }
 
 function createLegacyRestError(response: LegacyFullOperationResponse, details: unknown): RestError {
+  const body = response.parsedBody;
+  const serviceError =
+    typeof body === "object" && body !== null && "error" in body ? (body.error ?? body) : body;
+  const errorBody = typeof serviceError === "object" && serviceError !== null ? serviceError : {};
   const message =
-    response.bodyAsText ??
-    (typeof details === "object" &&
-    details !== null &&
-    "message" in details &&
-    typeof details.message === "string"
-      ? details.message
-      : `Unexpected status code: ${response.status}`);
+    "message" in errorBody && typeof errorBody.message === "string" && errorBody.message
+      ? errorBody.message
+      : (response.bodyAsText ?? `Unexpected status code: ${response.status}`);
   const error = new RestError(message, {
+    code: "code" in errorBody && typeof errorBody.code === "string" ? errorBody.code : undefined,
     statusCode: response.status,
     request: response.request,
     response,
   });
   error.details = details;
   return error;
-}
-
-function isGeneratedDeserializationError(error: unknown): boolean {
-  return typeof error === "object" && error !== null && "details" in error;
 }

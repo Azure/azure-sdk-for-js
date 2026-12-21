@@ -126,26 +126,39 @@ describe("path parameters", () => {
     expect(sendRequest).toHaveBeenCalledTimes(1);
   });
 
-  it("passes Blob and stream factory bodies through to the HTTP client", async () => {
+  it("passes legacy binary bodies through to the HTTP client", async () => {
     const { client, sendRequest } = createClient();
+    const buffer = new Uint8Array([0, 1, 2, 3]).buffer;
+    const view = new DataView(buffer, 1, 2);
     const blob = new Blob(["hello"]);
     const streamFactory = (): ReadableStream<Uint8Array> => new ReadableStream();
     const group = client.group("group");
 
     await client.sendToAll(blob);
     await client.sendToUser("user", streamFactory);
-    await client.sendToConnection("connection", blob);
-    await group.sendToAll(streamFactory);
+    await client.sendToConnection("connection", view);
+    await group.sendToAll(buffer);
 
     expect(sendRequest.mock.calls.map(([request]) => request.body)).toEqual([
       blob,
       streamFactory,
-      blob,
-      streamFactory,
+      new Uint8Array([1, 2]),
+      new Uint8Array([0, 1, 2, 3]),
     ]);
-    expect(sendRequest.mock.calls[0][0].headers.get("content-type")).toBe(
-      "application/octet-stream",
+    expect(sendRequest.mock.calls.map(([request]) => request.headers.get("content-type"))).toEqual(
+      Array(4).fill("application/octet-stream"),
     );
+  });
+
+  it("sends excluded group connections under the original wire query name", async () => {
+    const { client, sendRequest } = createClient();
+    await client.group("group").sendToAll("message", {
+      excludedConnections: ["connection-1", "connection-2"],
+    });
+
+    const { searchParams } = new URL(sendRequest.mock.calls[0][0].url);
+    expect(searchParams.getAll("excluded")).toEqual(["connection-1", "connection-2"]);
+    expect(searchParams.has("excludedConnections")).toBe(false);
   });
 
   it("preserves legacy headers and response callback data across pages", async () => {
@@ -207,6 +220,45 @@ describe("path parameters", () => {
     ).resolves.toBe(true);
     expect(shouldDeserialize).toHaveBeenCalledOnce();
     expect(onResponse).toHaveBeenCalledWith(undefined, {});
+  });
+
+  it("applies the legacy shouldDeserialize predicate to each page", async () => {
+    const { client, sendRequest } = createClient();
+    const nextLink =
+      "https://example.test/api/hubs/hub/groups/group/connections?continuationToken=next";
+    const first = { value: [{ connectionId: "first" }], nextLink };
+    const second = { code: "BadRequest", message: "invalid continuation" };
+    sendRequest.mockImplementation(async (request) => {
+      const isContinuation = request.url.includes("continuationToken");
+      return {
+        request,
+        status: isContinuation ? 400 : 200,
+        headers: createHttpHeaders({ "content-type": "application/json" }),
+        bodyAsText: JSON.stringify(isContinuation ? second : first),
+      };
+    });
+
+    const onResponse = vi.fn();
+    const connections = await client.group("group").listConnections({
+      requestOptions: { shouldDeserialize: (response) => response.status === 200 },
+      onResponse(response, flatResponse, error) {
+        onResponse(response.status, flatResponse, error);
+      },
+    });
+    const items = [];
+    for await (const item of connections) {
+      items.push(item);
+    }
+
+    expect(items).toEqual(first.value);
+    expect(onResponse.mock.calls).toEqual([
+      [200, first, undefined],
+      [400, second, undefined],
+    ]);
+
+    const validating = await client.group("group").listConnections();
+    await expect(validating.next()).resolves.toMatchObject({ value: first.value[0] });
+    await expect(validating.next()).rejects.toMatchObject({ statusCode: 400 });
   });
 
   it("preserves the facade result when legacy deserialization is disabled", async () => {
@@ -298,6 +350,30 @@ describe("path parameters", () => {
     expect(error).toBeInstanceOf(RestError);
   });
 
+  it("preserves facade status errors when legacy deserialization is disabled", async () => {
+    const { client, sendRequest } = createClient();
+    let addConnectionStatus = 404;
+    sendRequest.mockImplementation(async (request) => ({
+      request,
+      status: request.method === "HEAD" ? 403 : addConnectionStatus,
+      headers: createHttpHeaders(),
+    }));
+    const options = { requestOptions: { shouldDeserialize: false } };
+
+    await expect(client.connectionExists("connection", options)).rejects.toMatchObject({
+      statusCode: 403,
+    });
+    await expect(client.group("group").addConnection("connection", options)).rejects.toMatchObject({
+      statusCode: 404,
+      message: "Connection id 'connection' doesn't exist",
+    });
+
+    addConnectionStatus = 400;
+    await expect(
+      client.group("group").addConnection("connection", options),
+    ).resolves.toBeUndefined();
+  });
+
   it("preserves legacy response details in JSON error callbacks", async () => {
     const rawResponse = { code: "BadRequest", message: "invalid message" };
     const bodyAsText = JSON.stringify(rawResponse);
@@ -318,22 +394,25 @@ describe("path parameters", () => {
     );
     const onResponse = vi.fn();
 
-    await expect(
-      client.sendToAll(
-        { message: "invalid" },
-        {
-          onResponse(response, flatResponse, error) {
-            onResponse(response, flatResponse, error);
-          },
+    const request = client.sendToAll(
+      { message: "invalid" },
+      {
+        onResponse(response, flatResponse, error) {
+          onResponse(response, flatResponse, error);
         },
-      ),
-    ).rejects.toBeInstanceOf(RestError);
+      },
+    );
+    await expect(request).rejects.toMatchObject({
+      code: rawResponse.code,
+      message: rawResponse.message,
+    });
     expect(onResponse).toHaveBeenCalledOnce();
     const [response, flatResponse, error] = onResponse.mock.calls[0];
     expect(response.bodyAsText).toBe(bodyAsText);
     expect(response.parsedBody).toEqual(rawResponse);
     expect(flatResponse).toEqual({ ...rawResponse, errorCode: rawResponse.code });
     expect(error).toBeInstanceOf(RestError);
+    await expect(request).rejects.toBe(error);
     expect(error.details).toEqual(flatResponse);
     expect(error.response).toMatchObject({ bodyAsText, parsedBody: rawResponse });
   });

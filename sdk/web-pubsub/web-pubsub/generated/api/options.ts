@@ -59,7 +59,7 @@ export interface RemoveConnectionFromGroupOptionalParams extends OperationOption
 /** Optional parameters. */
 export interface ListConnectionsInGroupOptionalParams extends OperationOptions {
   /** The maximum number of connections to include in a single response. It should be between 1 and 200. */
-  maxpagesize?: number;
+  maxPageSize?: number;
   /** The maximum number of connections to return. If the value is not set, then all the connections in a group are returned. */
   top?: number;
   /** A token that allows the client to retrieve the next page of results. This parameter is provided by the service in the response of a previous request when there are additional results to be fetched. Clients should include the continuationToken in the next request to receive the subsequent page of data. If this parameter is omitted, the server will return the first page of results. */
@@ -69,7 +69,7 @@ export interface ListConnectionsInGroupOptionalParams extends OperationOptions {
 /** Optional parameters. */
 export interface SendToGroupOptionalParams extends OperationOptions {
   /** Excluded connection Ids */
-  excluded?: string[];
+  excludedConnections?: string[];
   /** Following OData filter syntax to filter out the subscribers receiving the messages. */
   filter?: string;
   /** The time-to-live (TTL) value in seconds for messages sent to the service. 0 is the default value, which means the message never expires. 300 is the maximum value. If this parameter is non-zero, messages that are not consumed by the client within the specified TTL will be dropped by the service. This parameter can help when the client's bandwidth is limited. */
@@ -108,7 +108,7 @@ export interface CloseConnectionOptionalParams extends OperationOptions {
 /** Optional parameters. */
 export interface SendToAllOptionalParams extends OperationOptions {
   /** Excluded connection Ids. */
-  excluded?: string[];
+  excludedConnections?: string[];
   /** Following OData filter syntax to filter out the subscribers receiving the messages. */
   filter?: string;
   /** The time-to-live (TTL) value in seconds for messages sent to the service. 0 is the default value, which means the message never expires. 300 is the maximum value. If this parameter is non-zero, messages that are not consumed by the client within the specified TTL will be dropped by the service. This parameter can help when the client's bandwidth is limited. */
@@ -123,11 +123,11 @@ export interface GenerateClientTokenOptionalParams extends OperationOptions {
   /** User Id. */
   userId?: string;
   /** Roles that the connection with the generated token will have. */
-  role?: string[];
+  roles?: string[];
   /** The expire time of the generated token. */
-  minutesToExpire?: number;
+  expirationTimeInMinutes?: number;
   /** Groups that the connection will join when it connects. */
-  group?: string[];
+  groups?: string[];
   /** The type of client. Case-insensitive. If not set, it's "Default". For Web PubSub for Socket.IO, only the default value is supported. For Web PubSub, the valid values are 'Default' and 'MQTT'. */
   clientType?: WebPubSubClientType;
 }

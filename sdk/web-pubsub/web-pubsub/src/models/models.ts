@@ -1,12 +1,13 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
+/*
  * This file contains only generated model types and their (de)serializers.
  * Disable the following rules for internal models with '_' prefix and deserializers which require 'any' for raw JSON input.
  */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+
 /** The error object. */
 export interface ErrorDetail {
   /** One of a server-defined set of error codes. */
@@ -136,10 +137,13 @@ export function groupMemberDeserializer(item: any): GroupMember {
 
 /** Web PubSub client type */
 export type WebPubSubClientType = "Default" | "MQTT";
+
 /** Content type for response headers (closed union for HTTP compliance) */
 export type ResponseContentType = "text/plain" | "application/json" | "text/json";
+
 /** Content type for HTTP headers in message operations (closed union for HTTP compliance) */
 export type MessageContentType = "application/json" | "application/octet-stream" | "text/plain";
+
 /** Web PubSub permission */
 export type WebPubSubPermission = "sendToGroup" | "joinLeaveGroup";
 

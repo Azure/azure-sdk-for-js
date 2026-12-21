@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { createRestError, operationOptionsToRequestParameters } from "@azure-rest/core-client";
+import { operationOptionsToRequestParameters } from "@azure-rest/core-client";
 import type { CommonClientOptions, OperationOptions } from "@azure/core-client";
 import type { PagedAsyncIterableIterator } from "@azure/core-paging";
 import type { RequestBodyType } from "@azure/core-rest-pipeline";
@@ -18,6 +18,7 @@ import {
   removeUserFromGroup as generatedRemoveUserFromGroup,
   sendToGroup as generatedSendToGroup,
   listConnectionsInGroup as generatedListConnectionsInGroup,
+  _addConnectionToGroupDeserialize,
   _addConnectionToGroupSend,
 } from "./api/operations.js";
 
@@ -265,7 +266,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
           this.client,
           this.groupName,
           connectionId,
-          updatedOptions as any,
+          updatedOptions,
         );
 
         if (result.status === "404") {
@@ -274,9 +275,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
             request: result.request,
           });
         }
-        if (result.status !== "200") {
-          throw createRestError(result);
-        }
+        return _addConnectionToGroupDeserialize(result);
       },
     );
   }
@@ -384,10 +383,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
           this.groupName,
           contentType,
           toGeneratedMessageBody(payload),
-          {
-            ...updatedOptions,
-            excluded: updatedOptions.excludedConnections,
-          },
+          updatedOptions,
         );
       },
     );
@@ -413,10 +409,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
           },
         };
         const iterator: PagedAsyncIterableIterator<WebPubSubGroupMember> =
-          generatedListConnectionsInGroup(context, this.groupName, {
-            ...updatedOptions,
-            maxpagesize: updatedOptions.maxPageSize,
-          });
+          generatedListConnectionsInGroup(context, this.groupName, updatedOptions);
         const byPage = iterator.byPage;
         iterator.byPage = (settings) => {
           if (settings?.maxPageSize) {
