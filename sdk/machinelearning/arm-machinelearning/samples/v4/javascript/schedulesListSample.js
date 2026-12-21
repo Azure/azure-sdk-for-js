@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list schedules in specified workspace.
  *
  * @summary list schedules in specified workspace.
- * x-ms-original-file: 2026-09-01/Schedule/list.json
+ * x-ms-original-file: 2026-11-01/Schedule/list.json
  */
 async function listSchedules() {
   const credential = new DefaultAzureCredential();

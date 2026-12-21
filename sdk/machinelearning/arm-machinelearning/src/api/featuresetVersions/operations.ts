@@ -48,7 +48,7 @@ export function _backfillSend(
       workspaceName: workspaceName,
       name: name,
       version: version,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -97,7 +97,7 @@ export function backfill(
     getInitialResponse: () =>
       _backfillSend(context, resourceGroupName, workspaceName, name, version, body, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-09-01",
+    apiVersion: context.apiVersion ?? "2026-11-01",
   }) as PollerLike<
     OperationState<FeaturesetVersionBackfillResponse>,
     FeaturesetVersionBackfillResponse
@@ -118,7 +118,7 @@ export function _listSend(
       resourceGroupName: resourceGroupName,
       workspaceName: workspaceName,
       name: name,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       "%24skip": options?.skip,
       tags: options?.tags,
       listViewType: options?.listViewType,
@@ -168,7 +168,7 @@ export function list(
     () => _listSend(context, resourceGroupName, workspaceName, name, options),
     _listDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-09-01" },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -188,7 +188,7 @@ export function _$deleteSend(
       workspaceName: workspaceName,
       name: name,
       version: version,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -226,7 +226,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, workspaceName, name, version, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-09-01",
+    apiVersion: context.apiVersion ?? "2026-11-01",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -247,7 +247,7 @@ export function _createOrUpdateSend(
       workspaceName: workspaceName,
       name: name,
       version: version,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -293,7 +293,7 @@ export function createOrUpdate(
     getInitialResponse: () =>
       _createOrUpdateSend(context, resourceGroupName, workspaceName, name, version, body, options),
     resourceLocationConfig: "original-uri",
-    apiVersion: context.apiVersion ?? "2026-09-01",
+    apiVersion: context.apiVersion ?? "2026-11-01",
   }) as PollerLike<OperationState<FeaturesetVersion>, FeaturesetVersion>;
 }
 
@@ -313,7 +313,7 @@ export function _getSend(
       workspaceName: workspaceName,
       name: name,
       version: version,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

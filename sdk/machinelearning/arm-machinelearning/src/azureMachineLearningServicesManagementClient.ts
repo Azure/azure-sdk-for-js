@@ -109,6 +109,7 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { AzureMachineLearningServicesManagementClientOptionalParams } from "./api/azureMachineLearningServicesManagementContext.js";
 
+/** These APIs allow end users to operate on Azure Machine Learning Workspace resources. */
 export class AzureMachineLearningServicesManagementClient {
   private _client: AzureMachineLearningServicesManagementContext;
   /** The pipeline used by this client to make requests */

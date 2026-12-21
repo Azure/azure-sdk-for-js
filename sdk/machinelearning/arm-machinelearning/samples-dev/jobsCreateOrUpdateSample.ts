@@ -10,7 +10,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  *
  * @summary creates and executes a Job.
  * For update case, the Tags in the definition passed in will replace Tags in the existing job.
- * x-ms-original-file: 2026-09-01/Job/AutoMLJob/createOrUpdate.json
+ * x-ms-original-file: 2026-11-01/Job/AutoMLJob/createOrUpdate.json
  */
 async function createOrUpdateAutoMLJob(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -69,7 +69,7 @@ async function createOrUpdateAutoMLJob(): Promise<void> {
  *
  * @summary creates and executes a Job.
  * For update case, the Tags in the definition passed in will replace Tags in the existing job.
- * x-ms-original-file: 2026-09-01/Job/CommandJob/createOrUpdate.json
+ * x-ms-original-file: 2026-11-01/Job/CommandJob/createOrUpdate.json
  */
 async function createOrUpdateCommandJob(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -124,7 +124,7 @@ async function createOrUpdateCommandJob(): Promise<void> {
  *
  * @summary creates and executes a Job.
  * For update case, the Tags in the definition passed in will replace Tags in the existing job.
- * x-ms-original-file: 2026-09-01/Job/PipelineJob/createOrUpdate.json
+ * x-ms-original-file: 2026-11-01/Job/PipelineJob/createOrUpdate.json
  */
 async function createOrUpdatePipelineJob(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -163,7 +163,7 @@ async function createOrUpdatePipelineJob(): Promise<void> {
  *
  * @summary creates and executes a Job.
  * For update case, the Tags in the definition passed in will replace Tags in the existing job.
- * x-ms-original-file: 2026-09-01/Job/SweepJob/createOrUpdate.json
+ * x-ms-original-file: 2026-11-01/Job/SweepJob/createOrUpdate.json
  */
 async function createOrUpdateSweepJob(): Promise<void> {
   const credential = new DefaultAzureCredential();

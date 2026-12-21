@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list versions.
  *
  * @summary list versions.
- * x-ms-original-file: 2026-09-01/Workspace/FeaturestoreEntityVersion/list.json
+ * x-ms-original-file: 2026-11-01/Workspace/FeaturestoreEntityVersion/list.json
  */
 async function listWorkspaceFeaturestoreEntityVersion() {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to gets computes in specified workspace.
  *
  * @summary gets computes in specified workspace.
- * x-ms-original-file: 2026-09-01/Compute/list.json
+ * x-ms-original-file: 2026-11-01/Compute/list.json
  */
 async function getComputes(): Promise<void> {
   const credential = new DefaultAzureCredential();

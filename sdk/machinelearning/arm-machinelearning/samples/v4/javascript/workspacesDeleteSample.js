@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to deletes a machine learning workspace.
  *
  * @summary deletes a machine learning workspace.
- * x-ms-original-file: 2026-09-01/Workspace/delete.json
+ * x-ms-original-file: 2026-11-01/Workspace/delete.json
  */
 async function deleteWorkspace() {
   const credential = new DefaultAzureCredential();

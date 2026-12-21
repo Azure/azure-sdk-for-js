@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to update Online Deployment (asynchronous).
  *
  * @summary update Online Deployment (asynchronous).
- * x-ms-original-file: 2026-09-01/OnlineDeployment/KubernetesOnlineDeployment/update.json
+ * x-ms-original-file: 2026-11-01/OnlineDeployment/KubernetesOnlineDeployment/update.json
  */
 async function updateKubernetesOnlineDeployment() {
   const credential = new DefaultAzureCredential();
@@ -31,7 +31,7 @@ async function updateKubernetesOnlineDeployment() {
  * This sample demonstrates how to update Online Deployment (asynchronous).
  *
  * @summary update Online Deployment (asynchronous).
- * x-ms-original-file: 2026-09-01/OnlineDeployment/ManagedOnlineDeployment/update.json
+ * x-ms-original-file: 2026-11-01/OnlineDeployment/ManagedOnlineDeployment/update.json
  */
 async function updateManagedOnlineDeployment() {
   const credential = new DefaultAzureCredential();

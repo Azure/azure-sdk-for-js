@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to returns supported VM Sizes in a location
  *
  * @summary returns supported VM Sizes in a location
- * x-ms-original-file: 2026-09-01/VirtualMachineSize/list.json
+ * x-ms-original-file: 2026-11-01/VirtualMachineSize/list.json
  */
 async function listVMSizes() {
   const credential = new DefaultAzureCredential();

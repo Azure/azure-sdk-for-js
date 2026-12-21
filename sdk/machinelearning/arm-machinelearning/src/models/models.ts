@@ -2796,7 +2796,7 @@ export interface RegistryPrivateEndpointConnection {
   /** The connection state. */
   registryPrivateLinkServiceConnectionState?: RegistryPrivateLinkServiceConnectionState;
   /** One of null, "Succeeded", "Provisioning", "Failed". While not approved, it's null. */
-  provisioningState?: string;
+  readonly provisioningState?: RegistryPrivateEndpointConnectionProvisioningState;
 }
 
 export function registryPrivateEndpointConnectionSerializer(
@@ -2809,7 +2809,6 @@ export function registryPrivateEndpointConnectionSerializer(
       "groupIds",
       "privateEndpoint",
       "registryPrivateLinkServiceConnectionState",
-      "provisioningState",
     ])
       ? undefined
       : _registryPrivateEndpointConnectionPropertiesSerializer(item),
@@ -2837,7 +2836,7 @@ export interface RegistryPrivateEndpointConnectionProperties {
   /** The connection state. */
   registryPrivateLinkServiceConnectionState?: RegistryPrivateLinkServiceConnectionState;
   /** One of null, "Succeeded", "Provisioning", "Failed". While not approved, it's null. */
-  provisioningState?: string;
+  readonly provisioningState?: RegistryPrivateEndpointConnectionProvisioningState;
 }
 
 export function registryPrivateEndpointConnectionPropertiesSerializer(
@@ -2857,7 +2856,6 @@ export function registryPrivateEndpointConnectionPropertiesSerializer(
       : registryPrivateLinkServiceConnectionStateSerializer(
           item["registryPrivateLinkServiceConnectionState"],
         ),
-    provisioningState: item["provisioningState"],
   };
 }
 
@@ -2928,6 +2926,30 @@ export function registryPrivateLinkServiceConnectionStateDeserializer(
     status: item["status"],
   };
 }
+
+/** Provisioning state of a registry private endpoint connection. */
+export enum KnownRegistryPrivateEndpointConnectionProvisioningState {
+  /** The connection was provisioned successfully. */
+  Succeeded = "Succeeded",
+  /** The connection is being provisioned. */
+  Provisioning = "Provisioning",
+  /** Provisioning failed. */
+  Failed = "Failed",
+  /** Provisioning was canceled. */
+  Canceled = "Canceled",
+}
+
+/**
+ * Provisioning state of a registry private endpoint connection. \
+ * {@link KnownRegistryPrivateEndpointConnectionProvisioningState} can be used interchangeably with RegistryPrivateEndpointConnectionProvisioningState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Succeeded**: The connection was provisioned successfully. \
+ * **Provisioning**: The connection is being provisioned. \
+ * **Failed**: Provisioning failed. \
+ * **Canceled**: Provisioning was canceled.
+ */
+export type RegistryPrivateEndpointConnectionProvisioningState = string;
 
 export function registryRegionArmDetailsArraySerializer(
   result: Array<RegistryRegionArmDetails>,
@@ -5863,6 +5885,33 @@ export enum KnownCapabilityHostProvisioningState {
  * **Deleting**
  */
 export type CapabilityHostProvisioningState = string;
+
+/** The response of a CapabilityHost list operation. */
+export interface _CapabilityHostListResult {
+  /** The CapabilityHost items on this page */
+  value: CapabilityHost[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _capabilityHostListResultDeserializer(item: any): _CapabilityHostListResult {
+  return {
+    value: capabilityHostArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function capabilityHostArraySerializer(result: Array<CapabilityHost>): any[] {
+  return result.map((item) => {
+    return capabilityHostSerializer(item);
+  });
+}
+
+export function capabilityHostArrayDeserializer(result: Array<CapabilityHost>): any[] {
+  return result.map((item) => {
+    return capabilityHostDeserializer(item);
+  });
+}
 
 /** Azure Resource Manager resource envelope. */
 export interface Datastore extends ProxyResource {
@@ -24365,6 +24414,8 @@ export enum KnownVersions {
   V20260701 = "2026-07-01",
   /** The 2026-09-01 API version. */
   V20260901 = "2026-09-01",
+  /** The 2026-11-01 API version. */
+  V20261101 = "2026-11-01",
 }
 
 export function _privateEndpointConnectionPropertiesSerializer(
@@ -24572,7 +24623,6 @@ export function _registryPrivateEndpointConnectionPropertiesSerializer(
       : registryPrivateLinkServiceConnectionStateSerializer(
           item["registryPrivateLinkServiceConnectionState"],
         ),
-    provisioningState: item["provisioningState"],
   };
 }
 

@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get container.
  *
  * @summary get container.
- * x-ms-original-file: 2026-09-01/Workspace/FeaturestoreEntityContainer/getEntity.json
+ * x-ms-original-file: 2026-11-01/Workspace/FeaturestoreEntityContainer/getEntity.json
  */
 async function getEntityWorkspaceFeaturestoreEntityContainer() {
   const credential = new DefaultAzureCredential();

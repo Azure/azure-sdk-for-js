@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete version.
  *
  * @summary delete version.
- * x-ms-original-file: 2026-09-01/Registry/ModelVersion/delete.json
+ * x-ms-original-file: 2026-11-01/Registry/ModelVersion/delete.json
  */
 async function deleteRegistryModelVersion() {
   const credential = new DefaultAzureCredential();

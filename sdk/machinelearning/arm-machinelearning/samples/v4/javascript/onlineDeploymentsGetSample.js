@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get Inference Deployment Deployment.
  *
  * @summary get Inference Deployment Deployment.
- * x-ms-original-file: 2026-09-01/OnlineDeployment/KubernetesOnlineDeployment/get.json
+ * x-ms-original-file: 2026-11-01/OnlineDeployment/KubernetesOnlineDeployment/get.json
  */
 async function getKubernetesOnlineDeployment() {
   const credential = new DefaultAzureCredential();
@@ -27,7 +27,7 @@ async function getKubernetesOnlineDeployment() {
  * This sample demonstrates how to get Inference Deployment Deployment.
  *
  * @summary get Inference Deployment Deployment.
- * x-ms-original-file: 2026-09-01/OnlineDeployment/ManagedOnlineDeployment/get.json
+ * x-ms-original-file: 2026-11-01/OnlineDeployment/ManagedOnlineDeployment/get.json
  */
 async function getManagedOnlineDeployment() {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to prepare Azure Machine Learning Workspace's notebook resource
  *
  * @summary prepare Azure Machine Learning Workspace's notebook resource
- * x-ms-original-file: 2026-09-01/Notebook/prepare.json
+ * x-ms-original-file: 2026-11-01/Notebook/prepare.json
  */
 async function prepareNotebook() {
   const credential = new DefaultAzureCredential();

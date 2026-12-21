@@ -1,9 +1,10 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-export { $delete, createOrUpdate, get } from "./operations.js";
+export { $delete, createOrUpdate, list, get } from "./operations.js";
 export type {
   CapabilityHostsDeleteOptionalParams,
   CapabilityHostsCreateOrUpdateOptionalParams,
+  CapabilityHostsListOptionalParams,
   CapabilityHostsGetOptionalParams,
 } from "./options.js";

@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create or update schedule.
  *
  * @summary create or update schedule.
- * x-ms-original-file: 2026-09-01/Schedule/createOrUpdate.json
+ * x-ms-original-file: 2026-11-01/Schedule/createOrUpdate.json
  */
 async function createOrUpdateSchedule() {
   const credential = new DefaultAzureCredential();

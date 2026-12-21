@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to creates/updates a batch inference deployment (asynchronous).
  *
  * @summary creates/updates a batch inference deployment (asynchronous).
- * x-ms-original-file: 2026-09-01/Workspace/BatchDeployment/createOrUpdate.json
+ * x-ms-original-file: 2026-11-01/Workspace/BatchDeployment/createOrUpdate.json
  */
 async function createOrUpdateWorkspaceBatchDeployment() {
   const credential = new DefaultAzureCredential();

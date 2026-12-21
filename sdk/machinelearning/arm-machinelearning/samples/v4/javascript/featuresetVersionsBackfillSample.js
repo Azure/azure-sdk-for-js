@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to backfill.
  *
  * @summary backfill.
- * x-ms-original-file: 2026-09-01/Workspace/FeaturesetVersion/backfill.json
+ * x-ms-original-file: 2026-11-01/Workspace/FeaturesetVersion/backfill.json
  */
 async function backfillWorkspaceFeaturesetVersion() {
   const credential = new DefaultAzureCredential();

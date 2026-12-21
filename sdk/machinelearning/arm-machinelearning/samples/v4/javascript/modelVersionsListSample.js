@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list model versions.
  *
  * @summary list model versions.
- * x-ms-original-file: 2026-09-01/Workspace/ModelVersion/list.json
+ * x-ms-original-file: 2026-11-01/Workspace/ModelVersion/list.json
  */
 async function listWorkspaceModelVersion() {
   const credential = new DefaultAzureCredential();

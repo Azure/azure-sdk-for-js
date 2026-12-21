@@ -7,7 +7,7 @@ For the complete API surface, see the corresponding -node.api.md file.
 ===================================================================
 --- NodeJS
 +++ browser
-@@ -1386,9 +1386,9 @@
+@@ -1391,9 +1391,9 @@
      additionalProperties?: Record<string, any>;
      docker?: Docker;
      endpoints?: Endpoint[];
@@ -18,7 +18,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      name?: string;
      volumes?: VolumeDefinition[];
  }
-@@ -2549,14 +2549,15 @@
+@@ -2554,14 +2554,15 @@
      userAssignedIdentity?: string;
  }
  
@@ -35,7 +35,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export interface ImageClassification extends AutoMLVertical {
      limitSettings: ImageLimitSettings;
-@@ -2926,9 +2927,10 @@
+@@ -2931,9 +2932,10 @@
      language?: string;
  }
  
@@ -47,7 +47,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export interface KeyVaultProperties {
      identityClientId?: string;
-@@ -5802,9 +5804,9 @@
+@@ -5816,9 +5818,9 @@
  export type ReferenceType = string;
  
  // @public

@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to posts a stop action to a compute instance
  *
  * @summary posts a stop action to a compute instance
- * x-ms-original-file: 2026-09-01/Compute/stop.json
+ * x-ms-original-file: 2026-11-01/Compute/stop.json
  */
 async function stopComputeInstanceCompute() {
   const credential = new DefaultAzureCredential();

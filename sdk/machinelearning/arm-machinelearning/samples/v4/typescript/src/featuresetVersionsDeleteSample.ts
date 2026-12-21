@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to delete version.
  *
  * @summary delete version.
- * x-ms-original-file: 2026-09-01/Workspace/FeaturesetVersion/delete.json
+ * x-ms-original-file: 2026-11-01/Workspace/FeaturesetVersion/delete.json
  */
 async function deleteWorkspaceFeaturesetVersion(): Promise<void> {
   const credential = new DefaultAzureCredential();

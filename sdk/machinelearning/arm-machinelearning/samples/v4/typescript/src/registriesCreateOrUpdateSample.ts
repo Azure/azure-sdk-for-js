@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create or update registry
  *
  * @summary create or update registry
- * x-ms-original-file: 2026-09-01/Registries/createOrUpdate.json
+ * x-ms-original-file: 2026-11-01/Registries/createOrUpdate.json
  */
 async function createOrUpdateRegistryWithSystemCreatedAccounts(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -54,7 +54,6 @@ async function createOrUpdateRegistryWithSystemCreatedAccounts(): Promise<void> 
         location: "string",
         groupIds: ["string"],
         privateEndpoint: { subnetArmId: "string" },
-        provisioningState: "string",
         registryPrivateLinkServiceConnectionState: {
           description: "string",
           actionsRequired: "string",

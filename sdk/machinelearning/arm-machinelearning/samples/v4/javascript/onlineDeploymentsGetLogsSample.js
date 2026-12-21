@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to polls an Endpoint operation.
  *
  * @summary polls an Endpoint operation.
- * x-ms-original-file: 2026-09-01/OnlineDeployment/getLogs.json
+ * x-ms-original-file: 2026-11-01/OnlineDeployment/getLogs.json
  */
 async function getOnlineDeploymentLogs() {
   const credential = new DefaultAzureCredential();

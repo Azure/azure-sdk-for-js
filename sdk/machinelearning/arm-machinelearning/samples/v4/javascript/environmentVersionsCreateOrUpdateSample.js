@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to creates or updates an EnvironmentVersion.
  *
  * @summary creates or updates an EnvironmentVersion.
- * x-ms-original-file: 2026-09-01/Workspace/EnvironmentVersion/createOrUpdate.json
+ * x-ms-original-file: 2026-11-01/Workspace/EnvironmentVersion/createOrUpdate.json
  */
 async function createOrUpdateWorkspaceEnvironmentVersion() {
   const credential = new DefaultAzureCredential();

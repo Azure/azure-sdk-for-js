@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all the secrets of a machine learning workspaces connections.
  *
  * @summary list all the secrets of a machine learning workspaces connections.
- * x-ms-original-file: 2026-09-01/WorkspaceConnection/listSecrets.json
+ * x-ms-original-file: 2026-11-01/WorkspaceConnection/listSecrets.json
  */
 async function getWorkspaceConnection(): Promise<void> {
   const credential = new DefaultAzureCredential();

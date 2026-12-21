@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete container.
  *
  * @summary delete container.
- * x-ms-original-file: 2026-09-01/Workspace/ModelContainer/delete.json
+ * x-ms-original-file: 2026-11-01/Workspace/ModelContainer/delete.json
  */
 async function deleteWorkspaceModelContainer() {
   const credential = new DefaultAzureCredential();

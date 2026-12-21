@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get datastore.
  *
  * @summary get datastore.
- * x-ms-original-file: 2026-09-01/Datastore/get.json
+ * x-ms-original-file: 2026-11-01/Datastore/get.json
  */
 async function getDatastore() {
   const credential = new DefaultAzureCredential();

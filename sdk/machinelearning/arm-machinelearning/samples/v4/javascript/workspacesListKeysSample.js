@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to lists all the keys associated with this workspace. This includes keys for the storage account, app insights and password for container registry.
  *
  * @summary lists all the keys associated with this workspace. This includes keys for the storage account, app insights and password for container registry.
- * x-ms-original-file: 2026-09-01/Workspace/listKeys.json
+ * x-ms-original-file: 2026-11-01/Workspace/listKeys.json
  */
 async function listWorkspaceKeys() {
   const credential = new DefaultAzureCredential();

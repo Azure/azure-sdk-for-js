@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list registries by subscription
  *
  * @summary list registries by subscription
- * x-ms-original-file: 2026-09-01/Registries/listBySubscription.json
+ * x-ms-original-file: 2026-11-01/Registries/listBySubscription.json
  */
 async function listRegistriesBySubscription() {
   const credential = new DefaultAzureCredential();

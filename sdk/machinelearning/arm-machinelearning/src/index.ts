@@ -107,6 +107,7 @@ export type {
   RegistryPrivateEndpointConnectionProperties,
   PrivateEndpointResource,
   RegistryPrivateLinkServiceConnectionState,
+  RegistryPrivateEndpointConnectionProvisioningState,
   RegistryRegionArmDetails,
   AcrDetails,
   SystemCreatedAcrAccount,
@@ -736,6 +737,7 @@ export {
   KnownCreatedByType,
   KnownDiagnoseResultLevel,
   KnownAssetProvisioningState,
+  KnownRegistryPrivateEndpointConnectionProvisioningState,
   KnownPendingUploadType,
   KnownPendingUploadCredentialType,
   KnownDataType,
@@ -912,6 +914,7 @@ export type {
 export type {
   CapabilityHostsDeleteOptionalParams,
   CapabilityHostsCreateOrUpdateOptionalParams,
+  CapabilityHostsListOptionalParams,
   CapabilityHostsGetOptionalParams,
 } from "./api/capabilityHosts/index.js";
 export type {

@@ -2,13 +2,15 @@
 // Licensed under the MIT License.
 
 import type { AzureMachineLearningServicesManagementContext } from "../../api/azureMachineLearningServicesManagementContext.js";
-import { $delete, createOrUpdate, get } from "../../api/capabilityHosts/operations.js";
+import { $delete, createOrUpdate, list, get } from "../../api/capabilityHosts/operations.js";
 import type {
   CapabilityHostsDeleteOptionalParams,
   CapabilityHostsCreateOrUpdateOptionalParams,
+  CapabilityHostsListOptionalParams,
   CapabilityHostsGetOptionalParams,
 } from "../../api/capabilityHosts/options.js";
 import type { CapabilityHost } from "../../models/models.js";
+import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { SimplePollerLike } from "../../static-helpers/simplePollerHelpers.js";
 import { getSimplePoller } from "../../static-helpers/simplePollerHelpers.js";
 import type { PollerLike, OperationState } from "@azure/core-lro";
@@ -60,6 +62,12 @@ export interface CapabilityHostsOperations {
     body: CapabilityHost,
     options?: CapabilityHostsCreateOrUpdateOptionalParams,
   ) => Promise<CapabilityHost>;
+  /** Lists the capability hosts associated with the specified workspace. */
+  list: (
+    resourceGroupName: string,
+    workspaceName: string,
+    options?: CapabilityHostsListOptionalParams,
+  ) => PagedAsyncIterableIterator<CapabilityHost>;
   /** Get capabilityHost. */
   get: (
     resourceGroupName: string,
@@ -122,6 +130,11 @@ function _getCapabilityHosts(context: AzureMachineLearningServicesManagementCont
     ) => {
       return await createOrUpdate(context, resourceGroupName, workspaceName, name, body, options);
     },
+    list: (
+      resourceGroupName: string,
+      workspaceName: string,
+      options?: CapabilityHostsListOptionalParams,
+    ) => list(context, resourceGroupName, workspaceName, options),
     get: (
       resourceGroupName: string,
       workspaceName: string,

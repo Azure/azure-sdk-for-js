@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to remove regions from registry
  *
  * @summary remove regions from registry
- * x-ms-original-file: 2026-09-01/Registries/removeRegions.json
+ * x-ms-original-file: 2026-11-01/Registries/removeRegions.json
  */
 async function removeRegionsFromRegistry() {
   const credential = new DefaultAzureCredential();
@@ -54,7 +54,6 @@ async function removeRegionsFromRegistry() {
         location: "string",
         groupIds: ["string"],
         privateEndpoint: { subnetArmId: "string" },
-        provisioningState: "string",
         registryPrivateLinkServiceConnectionState: {
           description: "string",
           actionsRequired: "string",

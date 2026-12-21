@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to publish version asset into registry.
  *
  * @summary publish version asset into registry.
- * x-ms-original-file: 2026-09-01/Workspace/EnvironmentVersion/publish.json
+ * x-ms-original-file: 2026-11-01/Workspace/EnvironmentVersion/publish.json
  */
 async function publishWorkspaceEnvironmentVersion() {
   const credential = new DefaultAzureCredential();

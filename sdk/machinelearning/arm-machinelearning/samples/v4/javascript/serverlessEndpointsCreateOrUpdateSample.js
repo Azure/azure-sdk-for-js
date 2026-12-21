@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create or update Serverless Endpoint (asynchronous).
  *
  * @summary create or update Serverless Endpoint (asynchronous).
- * x-ms-original-file: 2026-09-01/Workspace/ServerlessEndpoint/createOrUpdate.json
+ * x-ms-original-file: 2026-11-01/Workspace/ServerlessEndpoint/createOrUpdate.json
  */
 async function createOrUpdateWorkspaceServerlessEndpoint() {
   const credential = new DefaultAzureCredential();

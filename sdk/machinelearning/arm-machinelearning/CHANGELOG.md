@@ -1,5 +1,17 @@
 # Release History
 
+## 4.1.0 (2026-12-21)
+
+### Features Added
+
+Package API version: Microsoft.MachineLearningServices to 2026-11-01.
+
+  - Added operation CapabilityHostsOperations.list
+  - Added Interface CapabilityHostsListOptionalParams
+  - Added Type Alias RegistryPrivateEndpointConnectionProvisioningState
+  - Added Enum KnownRegistryPrivateEndpointConnectionProvisioningState
+  - Enum KnownVersions has a new value V20261101
+
 ## 4.0.0 (2026-10-09)
 
 ### Features Added

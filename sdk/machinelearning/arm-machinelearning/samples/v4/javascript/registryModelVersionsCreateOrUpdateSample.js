@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create or update version.
  *
  * @summary create or update version.
- * x-ms-original-file: 2026-09-01/Registry/ModelVersion/createOrUpdate.json
+ * x-ms-original-file: 2026-11-01/Registry/ModelVersion/createOrUpdate.json
  */
 async function createOrUpdateRegistryModelVersion() {
   const credential = new DefaultAzureCredential();

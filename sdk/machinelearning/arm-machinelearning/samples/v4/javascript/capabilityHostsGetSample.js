@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get capabilityHost.
  *
  * @summary get capabilityHost.
- * x-ms-original-file: 2026-09-01/CapabilityHost/get.json
+ * x-ms-original-file: 2026-11-01/CapabilityHost/get.json
  */
 async function getCapabilityHost() {
   const credential = new DefaultAzureCredential();

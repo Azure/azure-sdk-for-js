@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list data versions in the data container
  *
  * @summary list data versions in the data container
- * x-ms-original-file: 2026-09-01/Workspace/DataVersionBase/list.json
+ * x-ms-original-file: 2026-11-01/Workspace/DataVersionBase/list.json
  */
 async function listWorkspaceDataVersionBase() {
   const credential = new DefaultAzureCredential();

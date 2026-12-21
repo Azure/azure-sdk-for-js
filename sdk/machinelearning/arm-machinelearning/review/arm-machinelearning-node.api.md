@@ -334,7 +334,7 @@ export interface AzureFileDatastore extends DatastoreProperties {
     subscriptionId?: string;
 }
 
-// @public (undocumented)
+// @public
 export class AzureMachineLearningServicesManagementClient {
     constructor(credential: TokenCredential, subscriptionId: string, options?: AzureMachineLearningServicesManagementClientOptionalParams);
     readonly batchDeployments: BatchDeploymentsOperations;
@@ -651,6 +651,10 @@ export interface CapabilityHostsGetOptionalParams extends OperationOptions {
 }
 
 // @public
+export interface CapabilityHostsListOptionalParams extends OperationOptions {
+}
+
+// @public
 export interface CapabilityHostsOperations {
     // @deprecated (undocumented)
     beginCreateOrUpdate: (resourceGroupName: string, workspaceName: string, name: string, body: CapabilityHost, options?: CapabilityHostsCreateOrUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<CapabilityHost>, CapabilityHost>>;
@@ -663,6 +667,7 @@ export interface CapabilityHostsOperations {
     createOrUpdate: (resourceGroupName: string, workspaceName: string, name: string, body: CapabilityHost, options?: CapabilityHostsCreateOrUpdateOptionalParams) => PollerLike<OperationState<CapabilityHost>, CapabilityHost>;
     delete: (resourceGroupName: string, workspaceName: string, name: string, options?: CapabilityHostsDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, workspaceName: string, name: string, options?: CapabilityHostsGetOptionalParams) => Promise<CapabilityHost>;
+    list: (resourceGroupName: string, workspaceName: string, options?: CapabilityHostsListOptionalParams) => PagedAsyncIterableIterator<CapabilityHost>;
 }
 
 // @public
@@ -4063,6 +4068,14 @@ export enum KnownReferenceType {
 }
 
 // @public
+export enum KnownRegistryPrivateEndpointConnectionProvisioningState {
+    Canceled = "Canceled",
+    Failed = "Failed",
+    Provisioning = "Provisioning",
+    Succeeded = "Succeeded"
+}
+
+// @public
 export enum KnownRegressionModels {
     DecisionTree = "DecisionTree",
     ElasticNet = "ElasticNet",
@@ -4385,7 +4398,8 @@ export enum KnownVersions {
     V20260301 = "2026-03-01",
     V20260501 = "2026-05-01",
     V20260701 = "2026-07-01",
-    V20260901 = "2026-09-01"
+    V20260901 = "2026-09-01",
+    V20261101 = "2026-11-01"
 }
 
 // @public
@@ -6289,7 +6303,7 @@ export interface RegistryPrivateEndpointConnection {
     id?: string;
     location?: string;
     privateEndpoint?: PrivateEndpointResource;
-    provisioningState?: string;
+    readonly provisioningState?: RegistryPrivateEndpointConnectionProvisioningState;
     registryPrivateLinkServiceConnectionState?: RegistryPrivateLinkServiceConnectionState;
 }
 
@@ -6297,9 +6311,12 @@ export interface RegistryPrivateEndpointConnection {
 export interface RegistryPrivateEndpointConnectionProperties {
     groupIds?: string[];
     privateEndpoint?: PrivateEndpointResource;
-    provisioningState?: string;
+    readonly provisioningState?: RegistryPrivateEndpointConnectionProvisioningState;
     registryPrivateLinkServiceConnectionState?: RegistryPrivateLinkServiceConnectionState;
 }
+
+// @public
+export type RegistryPrivateEndpointConnectionProvisioningState = string;
 
 // @public
 export interface RegistryPrivateLinkServiceConnectionState {
@@ -6411,7 +6428,7 @@ export { RestError }
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: AzureMachineLearningServicesManagementClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;

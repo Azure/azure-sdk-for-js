@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to gets a Job by name/id.
  *
  * @summary gets a Job by name/id.
- * x-ms-original-file: 2026-09-01/Job/AutoMLJob/get.json
+ * x-ms-original-file: 2026-11-01/Job/AutoMLJob/get.json
  */
 async function getAutoMLJob(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -22,7 +22,7 @@ async function getAutoMLJob(): Promise<void> {
  * This sample demonstrates how to gets a Job by name/id.
  *
  * @summary gets a Job by name/id.
- * x-ms-original-file: 2026-09-01/Job/CommandJob/get.json
+ * x-ms-original-file: 2026-11-01/Job/CommandJob/get.json
  */
 async function getCommandJob(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -36,7 +36,7 @@ async function getCommandJob(): Promise<void> {
  * This sample demonstrates how to gets a Job by name/id.
  *
  * @summary gets a Job by name/id.
- * x-ms-original-file: 2026-09-01/Job/PipelineJob/get.json
+ * x-ms-original-file: 2026-11-01/Job/PipelineJob/get.json
  */
 async function getPipelineJob(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -50,7 +50,7 @@ async function getPipelineJob(): Promise<void> {
  * This sample demonstrates how to gets a Job by name/id.
  *
  * @summary gets a Job by name/id.
- * x-ms-original-file: 2026-09-01/Job/SweepJob/get.json
+ * x-ms-original-file: 2026-11-01/Job/SweepJob/get.json
  */
 async function getSweepJob(): Promise<void> {
   const credential = new DefaultAzureCredential();

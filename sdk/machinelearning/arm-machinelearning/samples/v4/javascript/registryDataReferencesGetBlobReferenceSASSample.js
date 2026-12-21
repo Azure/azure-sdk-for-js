@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get blob reference SAS Uri.
  *
  * @summary get blob reference SAS Uri.
- * x-ms-original-file: 2026-09-01/DataReference/getBlobReferenceSAS.json
+ * x-ms-original-file: 2026-11-01/DataReference/getBlobReferenceSAS.json
  */
 async function getBlobReferenceSASDataReference() {
   const credential = new DefaultAzureCredential();
@@ -17,9 +17,12 @@ async function getBlobReferenceSASDataReference() {
   const result = await client.registryDataReferences.getBlobReferenceSAS(
     "test-rg",
     "registryName",
-    "string",
-    "string",
-    { assetId: "string", blobUri: "https://www.contoso.com/example" },
+    "sample-data-reference",
+    "1",
+    {
+      assetId: "azureml://registries/registryName/data/sample-data/versions/1",
+      blobUri: "https://examplestorage.blob.core.windows.net/datasets/sample.csv",
+    },
   );
   console.log(result);
 }

@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Microsoft.MachineLearningServices": "2026-09-01"
+    "Microsoft.MachineLearningServices": "2026-11-01"
   },
-  "emitterVersion": "0.57.1",
+  "emitterVersion": "0.58.2",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.MachineLearningServices",
     "CrossLanguageDefinitionId": {
@@ -161,6 +161,7 @@
       "@azure/arm-machinelearning!BatchDeploymentTrackedResourceArmPaginatedResult:interface": "Microsoft.MachineLearningServices.BatchDeploymentTrackedResourceArmPaginatedResult",
       "@azure/arm-machinelearning!CapabilityHost:interface": "Microsoft.MachineLearningServices.CapabilityHost",
       "@azure/arm-machinelearning!CapabilityHostProperties:interface": "Microsoft.MachineLearningServices.CapabilityHostProperties",
+      "@azure/arm-machinelearning!CapabilityHostListResult:interface": "Azure.ResourceManager.ResourceListResult",
       "@azure/arm-machinelearning!Datastore:interface": "Microsoft.MachineLearningServices.Datastore",
       "@azure/arm-machinelearning!DatastoreProperties:interface": "Microsoft.MachineLearningServices.DatastoreProperties",
       "@azure/arm-machinelearning!DatastoreCredentials:interface": "Microsoft.MachineLearningServices.DatastoreCredentials",
@@ -548,6 +549,7 @@
       "@azure/arm-machinelearning!KnownResourceProvisioningState:enum": "Azure.ResourceManager.ResourceProvisioningState",
       "@azure/arm-machinelearning!KnownDiagnoseResultLevel:enum": "Microsoft.MachineLearningServices.DiagnoseResultLevel",
       "@azure/arm-machinelearning!KnownAssetProvisioningState:enum": "Microsoft.MachineLearningServices.AssetProvisioningState",
+      "@azure/arm-machinelearning!KnownRegistryPrivateEndpointConnectionProvisioningState:enum": "Microsoft.MachineLearningServices.RegistryPrivateEndpointConnectionProvisioningState",
       "@azure/arm-machinelearning!KnownPendingUploadType:enum": "Microsoft.MachineLearningServices.PendingUploadType",
       "@azure/arm-machinelearning!KnownPendingUploadCredentialType:enum": "Microsoft.MachineLearningServices.PendingUploadCredentialType",
       "@azure/arm-machinelearning!KnownListViewType:enum": "Microsoft.MachineLearningServices.ListViewType",
@@ -1392,6 +1394,7 @@
       "@azure/arm-machinelearning!DatastoresOperations#get:member": "Microsoft.MachineLearningServices.Datastores.get",
       "@azure/arm-machinelearning!CapabilityHostsOperations#delete:member": "Microsoft.MachineLearningServices.CapabilityHosts.delete",
       "@azure/arm-machinelearning!CapabilityHostsOperations#createOrUpdate:member": "Microsoft.MachineLearningServices.CapabilityHosts.createOrUpdate",
+      "@azure/arm-machinelearning!CapabilityHostsOperations#list:member": "Microsoft.MachineLearningServices.CapabilityHosts.list",
       "@azure/arm-machinelearning!CapabilityHostsOperations#get:member": "Microsoft.MachineLearningServices.CapabilityHosts.get",
       "@azure/arm-machinelearning!BatchDeploymentsOperations#list:member": "Microsoft.MachineLearningServices.BatchDeployments.list",
       "@azure/arm-machinelearning!BatchDeploymentsOperations#delete:member": "Microsoft.MachineLearningServices.BatchDeployments.delete",

@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to lists Jobs in the workspace.
  *
  * @summary lists Jobs in the workspace.
- * x-ms-original-file: 2026-09-01/Job/AutoMLJob/list.json
+ * x-ms-original-file: 2026-11-01/Job/AutoMLJob/list.json
  */
 async function listAutoMLJob() {
   const credential = new DefaultAzureCredential();
@@ -26,7 +26,7 @@ async function listAutoMLJob() {
  * This sample demonstrates how to lists Jobs in the workspace.
  *
  * @summary lists Jobs in the workspace.
- * x-ms-original-file: 2026-09-01/Job/CommandJob/list.json
+ * x-ms-original-file: 2026-11-01/Job/CommandJob/list.json
  */
 async function listCommandJob() {
   const credential = new DefaultAzureCredential();
@@ -47,7 +47,7 @@ async function listCommandJob() {
  * This sample demonstrates how to lists Jobs in the workspace.
  *
  * @summary lists Jobs in the workspace.
- * x-ms-original-file: 2026-09-01/Job/PipelineJob/list.json
+ * x-ms-original-file: 2026-11-01/Job/PipelineJob/list.json
  */
 async function listPipelineJob() {
   const credential = new DefaultAzureCredential();
@@ -68,7 +68,7 @@ async function listPipelineJob() {
  * This sample demonstrates how to lists Jobs in the workspace.
  *
  * @summary lists Jobs in the workspace.
- * x-ms-original-file: 2026-09-01/Job/SweepJob/list.json
+ * x-ms-original-file: 2026-11-01/Job/SweepJob/list.json
  */
 async function listSweepJob() {
   const credential = new DefaultAzureCredential();

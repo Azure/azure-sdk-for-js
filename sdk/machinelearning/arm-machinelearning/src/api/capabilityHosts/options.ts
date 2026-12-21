@@ -16,4 +16,7 @@ export interface CapabilityHostsCreateOrUpdateOptionalParams extends OperationOp
 }
 
 /** Optional parameters. */
+export interface CapabilityHostsListOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
 export interface CapabilityHostsGetOptionalParams extends OperationOptions {}
