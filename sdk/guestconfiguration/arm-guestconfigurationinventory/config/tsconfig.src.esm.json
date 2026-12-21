@@ -1,0 +1,28 @@
+{
+  "extends": "../../../../eng/tsconfigs/src.esm.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": [
+    "../src/index.ts",
+    "../src/api/index.ts",
+    "../src/api/arcFirmwareResources/index.ts",
+    "../src/api/arcDeviceInfos/index.ts",
+    "../src/api/arcGroups/index.ts",
+    "../src/api/arcServices/index.ts",
+    "../src/api/arcUsers/index.ts",
+    "../src/api/arcWindowsRoles/index.ts",
+    "../src/api/arcCertificates/index.ts",
+    "../src/api/arcApplications/index.ts",
+    "../src/api/vmFirmwareResources/index.ts",
+    "../src/api/vmDeviceInfos/index.ts",
+    "../src/api/vmGroups/index.ts",
+    "../src/api/vmServices/index.ts",
+    "../src/api/vmUsers/index.ts",
+    "../src/api/vmWindowsRoles/index.ts",
+    "../src/api/vmCertificates/index.ts",
+    "../src/api/vmApplications/index.ts",
+    "../src/api/operations/index.ts",
+    "../src/models/index.ts"
+  ]
+}
