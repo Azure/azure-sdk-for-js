@@ -33,6 +33,9 @@ import type {
   MapsKeySpecification,
 } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
+import type { SimplePollerLike } from "../../static-helpers/simplePollerHelpers.js";
+import { getSimplePoller } from "../../static-helpers/simplePollerHelpers.js";
+import type { PollerLike, OperationState } from "@azure/core-lro";
 
 /** Interface representing a Accounts operations. */
 export interface AccountsOperations {
@@ -72,12 +75,19 @@ export interface AccountsOperations {
     options?: AccountsListByResourceGroupOptionalParams,
   ) => PagedAsyncIterableIterator<MapsAccount>;
   /** Delete a Maps Account. */
-  /**
-   *  @fixme delete is a reserved word that cannot be used as an operation name.
-   *         Please add @clientName("clientName") or @clientName("<JS-Specific-Name>", "javascript")
-   *         to the operation to override the generated name.
-   */
   delete: (
+    resourceGroupName: string,
+    accountName: string,
+    options?: AccountsDeleteOptionalParams,
+  ) => PollerLike<OperationState<void>, void>;
+  /** @deprecated use delete instead */
+  beginDelete: (
+    resourceGroupName: string,
+    accountName: string,
+    options?: AccountsDeleteOptionalParams,
+  ) => Promise<SimplePollerLike<OperationState<void>, void>>;
+  /** @deprecated use delete instead */
+  beginDeleteAndWait: (
     resourceGroupName: string,
     accountName: string,
     options?: AccountsDeleteOptionalParams,
@@ -88,9 +98,37 @@ export interface AccountsOperations {
     accountName: string,
     mapsAccountUpdateParameters: MapsAccountUpdateParameters,
     options?: AccountsUpdateOptionalParams,
+  ) => PollerLike<OperationState<MapsAccount>, MapsAccount>;
+  /** @deprecated use update instead */
+  beginUpdate: (
+    resourceGroupName: string,
+    accountName: string,
+    mapsAccountUpdateParameters: MapsAccountUpdateParameters,
+    options?: AccountsUpdateOptionalParams,
+  ) => Promise<SimplePollerLike<OperationState<MapsAccount>, MapsAccount>>;
+  /** @deprecated use update instead */
+  beginUpdateAndWait: (
+    resourceGroupName: string,
+    accountName: string,
+    mapsAccountUpdateParameters: MapsAccountUpdateParameters,
+    options?: AccountsUpdateOptionalParams,
   ) => Promise<MapsAccount>;
   /** Create or update a Maps Account. A Maps Account holds the keys which allow access to the Maps REST APIs. */
   createOrUpdate: (
+    resourceGroupName: string,
+    accountName: string,
+    mapsAccount: MapsAccount,
+    options?: AccountsCreateOrUpdateOptionalParams,
+  ) => PollerLike<OperationState<MapsAccount>, MapsAccount>;
+  /** @deprecated use createOrUpdate instead */
+  beginCreateOrUpdate: (
+    resourceGroupName: string,
+    accountName: string,
+    mapsAccount: MapsAccount,
+    options?: AccountsCreateOrUpdateOptionalParams,
+  ) => Promise<SimplePollerLike<OperationState<MapsAccount>, MapsAccount>>;
+  /** @deprecated use createOrUpdate instead */
+  beginCreateOrUpdateAndWait: (
     resourceGroupName: string,
     accountName: string,
     mapsAccount: MapsAccount,
@@ -134,18 +172,82 @@ function _getAccounts(context: AzureMapsManagementContext) {
       accountName: string,
       options?: AccountsDeleteOptionalParams,
     ) => $delete(context, resourceGroupName, accountName, options),
+    beginDelete: async (
+      resourceGroupName: string,
+      accountName: string,
+      options?: AccountsDeleteOptionalParams,
+    ) => {
+      const poller = $delete(context, resourceGroupName, accountName, options);
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginDeleteAndWait: async (
+      resourceGroupName: string,
+      accountName: string,
+      options?: AccountsDeleteOptionalParams,
+    ) => {
+      return await $delete(context, resourceGroupName, accountName, options);
+    },
     update: (
       resourceGroupName: string,
       accountName: string,
       mapsAccountUpdateParameters: MapsAccountUpdateParameters,
       options?: AccountsUpdateOptionalParams,
     ) => update(context, resourceGroupName, accountName, mapsAccountUpdateParameters, options),
+    beginUpdate: async (
+      resourceGroupName: string,
+      accountName: string,
+      mapsAccountUpdateParameters: MapsAccountUpdateParameters,
+      options?: AccountsUpdateOptionalParams,
+    ) => {
+      const poller = update(
+        context,
+        resourceGroupName,
+        accountName,
+        mapsAccountUpdateParameters,
+        options,
+      );
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginUpdateAndWait: async (
+      resourceGroupName: string,
+      accountName: string,
+      mapsAccountUpdateParameters: MapsAccountUpdateParameters,
+      options?: AccountsUpdateOptionalParams,
+    ) => {
+      return await update(
+        context,
+        resourceGroupName,
+        accountName,
+        mapsAccountUpdateParameters,
+        options,
+      );
+    },
     createOrUpdate: (
       resourceGroupName: string,
       accountName: string,
       mapsAccount: MapsAccount,
       options?: AccountsCreateOrUpdateOptionalParams,
     ) => createOrUpdate(context, resourceGroupName, accountName, mapsAccount, options),
+    beginCreateOrUpdate: async (
+      resourceGroupName: string,
+      accountName: string,
+      mapsAccount: MapsAccount,
+      options?: AccountsCreateOrUpdateOptionalParams,
+    ) => {
+      const poller = createOrUpdate(context, resourceGroupName, accountName, mapsAccount, options);
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginCreateOrUpdateAndWait: async (
+      resourceGroupName: string,
+      accountName: string,
+      mapsAccount: MapsAccount,
+      options?: AccountsCreateOrUpdateOptionalParams,
+    ) => {
+      return await createOrUpdate(context, resourceGroupName, accountName, mapsAccount, options);
+    },
     get: (resourceGroupName: string, accountName: string, options?: AccountsGetOptionalParams) =>
       get(context, resourceGroupName, accountName, options),
   };

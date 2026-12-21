@@ -11,7 +11,7 @@ Follow the guidelines in [mgmt-review-guidelines.md](../prompts/mgmt-review-guid
 
 - Focus on **public API surface** and **tool validation rules**. Ignore implementation internals, private methods, generated code, and test and sample files.
 - Only flag issues **introduced or worsened** by this pull request. Do not flag pre-existing issues in unchanged code.
-- If other review agent labels are present on this PR, focus strictly on API design. Do not duplicate findings better handled by other agents (Dexter for dependencies, Sentinel for security, Scribe for docs, Tester for tests).
+- Focus strictly on management SDK public API design and tool validation rules. Do not duplicate general dependency, security, documentation, or test review findings outside those guidelines.
 - Do **not** comment on style, formatting, or whitespace.
 - Do **not** flag issues in APIs tagged `@internal`.
 - Only report tool validation issues listed in the guidelines. Do not make up new issue types or suggest issues not covered by the guidelines.
