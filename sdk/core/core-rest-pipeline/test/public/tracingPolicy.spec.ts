@@ -8,6 +8,7 @@ import {
   RestError,
   type SendRequest,
   createHttpHeaders,
+  createPipelineFromOptions,
   createPipelineRequest,
   tracingPolicy,
 } from "../../src/index.js";
@@ -168,8 +169,10 @@ describe("tracingPolicy", function () {
   });
 
   it("will create a span with the correct data", async () => {
+    vi.mocked(getUserAgentValue).mockResolvedValueOnce("test-user-agent");
     const policy = tracingPolicy();
     const { request, next } = createTestRequest();
+    request.headers.set("User-Agent", "caller-user-agent");
     await policy.sendRequest(request, next);
 
     const createdSpan = activeInstrumenter.lastSpanCreated;
@@ -180,37 +183,111 @@ describe("tracingPolicy", function () {
     assert.isTrue(mockSpan.endCalled, "expected span to be ended");
     assert.equal(mockSpan.name, "HTTP POST");
     assert.equal(mockSpan.getAttribute("http.method"), "POST");
+    assert.equal(mockSpan.getAttribute("http.request.method"), "POST");
     assert.equal(mockSpan.getAttribute("http.url"), request.url);
+    assert.equal(mockSpan.getAttribute("url.full"), request.url);
+    assert.equal(mockSpan.getAttribute("http.user_agent"), "test-user-agent");
+    assert.notProperty(mockSpan.spanAttributes, "user_agent.original");
     assert.equal(mockSpan.getAttribute("requestId"), request.requestId);
     assert.equal(mockSpan.getAttribute("http.status_code"), 200); // createTestRequest's response will return 200 OK
+    assert.equal(mockSpan.getAttribute("http.response.status_code"), 200);
   });
 
-  it("will sanitize URLs", async () => {
-    const policy = tracingPolicy({ additionalAllowedQueryParameters: ["allowedQueryParam"] });
-    const request = createPipelineRequest({
-      url: "https://bing.com/search?redactedParam=redactedValue&allowedQueryParam=allowedValue",
-      tracingOptions: { tracingContext: noopTracingContext },
-    });
-
-    const response: PipelineResponse = {
-      headers: createHttpHeaders(),
-      request: request,
-      status: 200,
-    };
-    const next = vi.fn<SendRequest>();
-    next.mockResolvedValue(response);
+  it("emits user_agent.original when enabled", async () => {
+    const policy = tracingPolicy({ includeUserAgentOriginal: true });
+    const { request, next } = createTestRequest();
+    request.headers.set("User-Agent", "caller-user-agent");
 
     await policy.sendRequest(request, next);
-    const createdSpan = activeInstrumenter.lastSpanCreated;
-    if (!createdSpan) {
-      assert.fail("expected span to be created");
-    }
 
-    const httpUrlAttr = createdSpan.getAttribute("http.url");
-    assert.isString(httpUrlAttr, "expected http.url attribute to be a string");
-    const spanUrlValue = new URL(httpUrlAttr as string);
-    assert.equal(spanUrlValue.searchParams.get("redactedParam"), "REDACTED");
-    assert.equal(spanUrlValue.searchParams.get("allowedQueryParam"), "allowedValue");
+    const span = activeInstrumenter.lastSpanCreated;
+    assert.exists(span);
+    assert.equal(span.getAttribute("user_agent.original"), "caller-user-agent");
+  });
+
+  it.each([undefined, true])(
+    "honors telemetryOptions.includeUserAgentOriginal on the default pipeline (%s)",
+    async (includeUserAgentOriginal) => {
+      const pipeline = createPipelineFromOptions({
+        telemetryOptions: { includeUserAgentOriginal },
+      });
+      const { request, next } = createTestRequest();
+      request.headers.set("User-Agent", "caller-user-agent");
+
+      await pipeline.sendRequest({ sendRequest: next }, request);
+
+      const span = activeInstrumenter.lastSpanCreated;
+      assert.exists(span);
+      if (includeUserAgentOriginal) {
+        assert.equal(span.getAttribute("user_agent.original"), "caller-user-agent");
+      } else {
+        assert.notProperty(span.spanAttributes, "user_agent.original");
+      }
+    },
+  );
+
+  it.each([undefined, "test-ms-user-agent"])(
+    "omits user_agent.original without a User-Agent header (x-ms-useragent: %s)",
+    async (msUserAgent) => {
+      vi.mocked(getUserAgentValue).mockResolvedValueOnce("test-user-agent");
+      const policy = tracingPolicy({ includeUserAgentOriginal: true });
+      const { request, next } = createTestRequest();
+      if (msUserAgent !== undefined) {
+        request.headers.set("x-ms-useragent", msUserAgent);
+      }
+
+      await policy.sendRequest(request, next);
+
+      const span = activeInstrumenter.lastSpanCreated;
+      assert.exists(span);
+      assert.equal(span.getAttribute("http.user_agent"), "test-user-agent");
+      assert.notProperty(span.spanAttributes, "user_agent.original");
+    },
+  );
+
+  it("omits the current status attribute for an opaque response", async () => {
+    const policy = tracingPolicy();
+    const { request, next } = createTestRequest();
+    next.mockResolvedValue({ headers: createHttpHeaders(), request, status: 0 });
+
+    await policy.sendRequest(request, next);
+
+    const span = activeInstrumenter.lastSpanCreated;
+    assert.exists(span);
+    assert.equal(span.getAttribute("http.status_code"), 0);
+    assert.notProperty(span.spanAttributes, "http.response.status_code");
+  });
+
+  it.each(["https://example-user:example-password@bing.com/@search", "https://bing.com/@search"])(
+    "omits URL credentials and preserves the path without a query string (%s)",
+    async (url) => {
+      const policy = tracingPolicy();
+      const { request, next } = createTestRequest();
+      request.url = url;
+
+      await policy.sendRequest(request, next);
+
+      const span = activeInstrumenter.lastSpanCreated;
+      assert.exists(span);
+      assert.equal(span.getAttribute("http.url"), "https://bing.com/@search");
+      assert.equal(span.getAttribute("url.full"), "https://bing.com/@search");
+    },
+  );
+
+  it("omits URL credentials and redacts disallowed query parameters", async () => {
+    const policy = tracingPolicy({ additionalAllowedQueryParameters: ["allowedQueryParam"] });
+    const { request, next } = createTestRequest();
+    request.url =
+      "https://example-user:example-password@bing.com/@search?redactedParam=redactedValue&allowedQueryParam=allowedValue";
+
+    await policy.sendRequest(request, next);
+
+    const span = activeInstrumenter.lastSpanCreated;
+    assert.exists(span);
+    const expectedUrl =
+      "https://bing.com/@search?redactedParam=REDACTED&allowedQueryParam=allowedValue";
+    assert.equal(span.getAttribute("http.url"), expectedUrl);
+    assert.equal(span.getAttribute("url.full"), expectedUrl);
   });
 
   it("will set request headers correctly", async () => {
@@ -247,6 +324,7 @@ describe("tracingPolicy", function () {
     }
     assert.isTrue(mockSpan.endCalled, "end was expected to be called!");
     assert.equal(mockSpan.getAttribute("http.status_code"), 400);
+    assert.equal(mockSpan.getAttribute("http.response.status_code"), 400);
   });
 
   it("will create a span even if tracingContext is missing", async () => {
@@ -467,6 +545,7 @@ describe("tracingPolicy", function () {
       assert.equal(span?.status?.status, "error");
       assert.isTrue(span?.endCalled);
       assert.isUndefined(span?.getAttribute("http.status_code"));
+      assert.isUndefined(span?.getAttribute("http.response.status_code"));
     });
 
     it("handles non-Error thrown values in tryProcessError", async () => {
@@ -489,8 +568,8 @@ describe("tracingPolicy", function () {
       assert.isTrue(span?.endCalled);
     });
 
-    it("does not overwrite http.user_agent when userAgent is empty", async () => {
-      vi.mocked(getUserAgentValue).mockResolvedValue("");
+    it("preserves an empty legacy user agent without emitting user_agent.original", async () => {
+      vi.mocked(getUserAgentValue).mockResolvedValueOnce("");
 
       const policy = tracingPolicy();
       const request = createPipelineRequest({
@@ -506,11 +585,10 @@ describe("tracingPolicy", function () {
       next.mockResolvedValue(response);
 
       await policy.sendRequest(request, next);
-      assert.isDefined(activeInstrumenter.lastSpanCreated, "Expected span to be created");
       const span = activeInstrumenter.lastSpanCreated;
-      // userAgent is "" — the initial spanAttributes object sets http.user_agent to "",
-      // and the if(userAgent) guard skips the redundant overwrite
-      assert.equal(span?.getAttribute("http.user_agent"), "");
+      assert.exists(span);
+      assert.equal(span.getAttribute("http.user_agent"), "");
+      assert.notProperty(span.spanAttributes, "user_agent.original");
     });
   });
 });

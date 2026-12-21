@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create or update an EdgeMachineSecuritySettings
  *
  * @summary create or update an EdgeMachineSecuritySettings
- * x-ms-original-file: 2026-10-01/EdgeMachineSecuritySettingsOperations_CreateOrUpdate.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineSecuritySettingsOperations_CreateOrUpdate.json
  */
 async function createOrUpdateEdgeMachineSecuritySettings() {
   const credential = new DefaultAzureCredential();

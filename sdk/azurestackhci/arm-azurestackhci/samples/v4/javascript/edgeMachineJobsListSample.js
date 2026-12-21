@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list EdgeMachineJob resources by EdgeMachines
  *
  * @summary list EdgeMachineJob resources by EdgeMachines
- * x-ms-original-file: 2026-10-01/EdgeMachineJobs_List_MaximumSet_Gen.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineJobs_List_MaximumSet_Gen.json
  */
 async function edgeMachineJobsListMaximumSet() {
   const credential = new DefaultAzureCredential();

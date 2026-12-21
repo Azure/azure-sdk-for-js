@@ -1,14 +1,14 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { areAllPropsUndefined } from "../static-helpers/serialization/check-prop-undefined.js";
-
-/**
+/*
  * This file contains only generated model types and their (de)serializers.
  * Disable the following rules for internal models with '_' prefix and deserializers which require 'any' for raw JSON input.
  */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+import { areAllPropsUndefined } from "../static-helpers/serialization/check-prop-undefined.js";
+
 /** An Azure resource which represents access to a suite of Maps REST APIs. */
 export interface MapsAccount extends TrackedResource {
   /** The map account properties. */
@@ -66,7 +66,7 @@ export interface MapsAccountProperties {
   /** Allows toggle functionality on Azure Policy to disable Azure Maps local authentication support. This will disable Shared Keys and Shared Access Signature Token authentication from any usage. */
   disableLocalAuth?: boolean;
   /** The provisioning state of the Maps account resource, Account updates can only be performed on terminal states. Terminal states: `Succeeded` and `Failed` */
-  readonly provisioningState?: string;
+  readonly provisioningState?: ResourceProvisioningState;
   /** The array of associated resources to the Maps account. Linked resource in the array cannot individually update, you must update all linked resources in the array together. These resources may be used on operations on the Azure Maps REST API. Access is controlled by the Maps Account Managed Identity(s) permissions to those resource(s). */
   linkedResources?: LinkedResource[];
   /** Specifies CORS rules for the Blob service. You can include up to five CorsRule elements in the request. If no CorsRule elements are included in the request body, all CORS rules will be deleted, and CORS will be disabled for the Blob service. */
@@ -117,6 +117,27 @@ export function mapsAccountPropertiesDeserializer(item: any): MapsAccountPropert
     publicNetworkAccess: item["publicNetworkAccess"],
   };
 }
+
+/** The provisioning state of a resource type. */
+export enum KnownResourceProvisioningState {
+  /** Resource has been created. */
+  Succeeded = "Succeeded",
+  /** Resource creation failed. */
+  Failed = "Failed",
+  /** Resource creation was canceled. */
+  Canceled = "Canceled",
+}
+
+/**
+ * The provisioning state of a resource type. \
+ * {@link KnownResourceProvisioningState} can be used interchangeably with ResourceProvisioningState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Succeeded**: Resource has been created. \
+ * **Failed**: Resource creation failed. \
+ * **Canceled**: Resource creation was canceled.
+ */
+export type ResourceProvisioningState = string;
 
 export function linkedResourceArraySerializer(result: Array<LinkedResource>): any[] {
   return result.map((item) => {
@@ -456,8 +477,8 @@ export interface PrivateEndpoint {
   readonly id?: string;
 }
 
-export function privateEndpointSerializer(item: PrivateEndpoint): any {
-  return item;
+export function privateEndpointSerializer(_item: PrivateEndpoint): any {
+  return {};
 }
 
 export function privateEndpointDeserializer(item: any): PrivateEndpoint {
@@ -672,8 +693,8 @@ export interface UserAssignedIdentity {
   readonly clientId?: string;
 }
 
-export function userAssignedIdentitySerializer(item: UserAssignedIdentity): any {
-  return item;
+export function userAssignedIdentitySerializer(_item: UserAssignedIdentity): any {
+  return {};
 }
 
 export function userAssignedIdentityDeserializer(item: any): UserAssignedIdentity {
@@ -695,8 +716,8 @@ export interface Resource {
   readonly systemData?: SystemData;
 }
 
-export function resourceSerializer(item: Resource): any {
-  return item;
+export function resourceSerializer(_item: Resource): any {
+  return {};
 }
 
 export function resourceDeserializer(item: any): Resource {
@@ -857,12 +878,12 @@ export function errorAdditionalInfoDeserializer(item: any): ErrorAdditionalInfo 
 
 /** Parameters used to update an existing Maps Account. */
 export interface MapsAccountUpdateParameters {
-  /** Gets or sets a list of key value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. */
+  /** Gets or sets a list of key value pairs that describe the resource. These tags can be used in viewing and grouping this resource across resource groups. */
   tags?: Record<string, string>;
   /** Get or Set Kind property. */
   kind?: Kind;
   /** The SKU of this account. */
-  sku?: Sku;
+  sku?: SkuUpdate;
   /** Managed service identity (system assigned and/or user assigned identities) */
   identity?: ManagedServiceIdentity;
   /** A unique identifier for the Maps Account */
@@ -870,7 +891,7 @@ export interface MapsAccountUpdateParameters {
   /** Allows toggle functionality on Azure Policy to disable Azure Maps local authentication support. This will disable Shared Keys and Shared Access Signature Token authentication from any usage. */
   disableLocalAuth?: boolean;
   /** The provisioning state of the Maps account resource, Account updates can only be performed on terminal states. Terminal states: `Succeeded` and `Failed` */
-  readonly provisioningState?: string;
+  readonly provisioningState?: ResourceProvisioningState;
   /** The array of associated resources to the Maps account. Linked resource in the array cannot individually update, you must update all linked resources in the array together. These resources may be used on operations on the Azure Maps REST API. Access is controlled by the Maps Account Managed Identity(s) permissions to those resource(s). */
   linkedResources?: LinkedResource[];
   /** Specifies CORS rules for the Blob service. You can include up to five CorsRule elements in the request. If no CorsRule elements are included in the request body, all CORS rules will be deleted, and CORS will be disabled for the Blob service. */
@@ -889,7 +910,7 @@ export function mapsAccountUpdateParametersSerializer(item: MapsAccountUpdatePar
   return {
     tags: item["tags"],
     kind: item["kind"],
-    sku: !item["sku"] ? item["sku"] : skuSerializer(item["sku"]),
+    sku: !item["sku"] ? item["sku"] : skuUpdateSerializer(item["sku"]),
     identity: !item["identity"]
       ? item["identity"]
       : managedServiceIdentitySerializer(item["identity"]),
@@ -903,6 +924,53 @@ export function mapsAccountUpdateParametersSerializer(item: MapsAccountUpdatePar
     ])
       ? undefined
       : _mapsAccountUpdateParametersPropertiesSerializer(item),
+  };
+}
+
+/** SKU properties that can be updated on a Maps account. */
+export interface SkuUpdate {
+  /** The name of the SKU, in standard format (such as G2). */
+  name?: Name;
+}
+
+export function skuUpdateSerializer(item: SkuUpdate): any {
+  return { name: item["name"] };
+}
+
+/** Maps account properties that can be updated without applying creation defaults. */
+export interface MapsAccountUpdateProperties {
+  /** A unique identifier for the Maps Account */
+  readonly uniqueId?: string;
+  /** Allows toggle functionality on Azure Policy to disable Azure Maps local authentication support. This will disable Shared Keys and Shared Access Signature Token authentication from any usage. */
+  disableLocalAuth?: boolean;
+  /** The provisioning state of the Maps account resource, Account updates can only be performed on terminal states. Terminal states: `Succeeded` and `Failed` */
+  readonly provisioningState?: ResourceProvisioningState;
+  /** The array of associated resources to the Maps account. Linked resource in the array cannot individually update, you must update all linked resources in the array together. These resources may be used on operations on the Azure Maps REST API. Access is controlled by the Maps Account Managed Identity(s) permissions to those resource(s). */
+  linkedResources?: LinkedResource[];
+  /** Specifies CORS rules for the Blob service. You can include up to five CorsRule elements in the request. If no CorsRule elements are included in the request body, all CORS rules will be deleted, and CORS will be disabled for the Blob service. */
+  cors?: CorsRules;
+  /** All encryption configuration for a resource. */
+  encryption?: Encryption;
+  /** List of additional data processing regions for the Maps Account, which may result in requests being processed in another geography. Some features or results may be restricted to specific regions. By default, Maps REST APIs process requests according to the account location or the [geographic scope](https://learn.microsoft.com/azure/azure-maps/geographic-scope). */
+  locations?: LocationsItem[];
+  /** List of private endpoint connections associated with the Maps Account. */
+  readonly privateEndpointConnections?: PrivateEndpointConnection[];
+  /** Property to specify whether the Maps Account will accept traffic from public internet. If set to 'disabled' all traffic except private endpoint traffic and that that originates from trusted services will be blocked. */
+  publicNetworkAccess?: PublicNetworkAccess;
+}
+
+export function mapsAccountUpdatePropertiesSerializer(item: MapsAccountUpdateProperties): any {
+  return {
+    disableLocalAuth: item["disableLocalAuth"],
+    linkedResources: !item["linkedResources"]
+      ? item["linkedResources"]
+      : linkedResourceArraySerializer(item["linkedResources"]),
+    cors: !item["cors"] ? item["cors"] : corsRulesSerializer(item["cors"]),
+    encryption: !item["encryption"] ? item["encryption"] : encryptionSerializer(item["encryption"]),
+    locations: !item["locations"]
+      ? item["locations"]
+      : locationsItemArraySerializer(item["locations"]),
+    publicNetworkAccess: item["publicNetworkAccess"],
   };
 }
 
@@ -1045,119 +1113,6 @@ export enum KnownKeyType {
  * **secondary**: secondary
  */
 export type KeyType = string;
-
-/** An Azure resource which represents Maps Creator product and provides ability to manage private location data. */
-export interface Creator extends TrackedResource {
-  /** The Creator resource properties. */
-  properties: CreatorProperties;
-}
-
-export function creatorSerializer(item: Creator): any {
-  return {
-    tags: item["tags"],
-    location: item["location"],
-    properties: creatorPropertiesSerializer(item["properties"]),
-  };
-}
-
-export function creatorDeserializer(item: any): Creator {
-  return {
-    tags: !item["tags"]
-      ? item["tags"]
-      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
-    location: item["location"],
-    id: item["id"],
-    name: item["name"],
-    type: item["type"],
-    systemData: !item["systemData"]
-      ? item["systemData"]
-      : systemDataDeserializer(item["systemData"]),
-    properties: creatorPropertiesDeserializer(item["properties"]),
-  };
-}
-
-/** Creator resource properties */
-export interface CreatorProperties {
-  /** The state of the resource provisioning, terminal states: Succeeded, Failed, Canceled */
-  readonly provisioningState?: string;
-  /** The storage units to be allocated. Integer values from 1 to 100, inclusive. */
-  storageUnits: number;
-  /** The total allocated storage unit size in bytes for the creator resource. */
-  totalStorageUnitSizeInBytes?: number;
-  /** The consumed storage unit size in bytes for the creator resource. */
-  consumedStorageUnitSizeInBytes?: number;
-}
-
-export function creatorPropertiesSerializer(item: CreatorProperties): any {
-  return {
-    storageUnits: item["storageUnits"],
-    totalStorageUnitSizeInBytes: item["totalStorageUnitSizeInBytes"],
-    consumedStorageUnitSizeInBytes: item["consumedStorageUnitSizeInBytes"],
-  };
-}
-
-export function creatorPropertiesDeserializer(item: any): CreatorProperties {
-  return {
-    provisioningState: item["provisioningState"],
-    storageUnits: item["storageUnits"],
-    totalStorageUnitSizeInBytes: item["totalStorageUnitSizeInBytes"],
-    consumedStorageUnitSizeInBytes: item["consumedStorageUnitSizeInBytes"],
-  };
-}
-
-/** Parameters used to update an existing Creator resource. */
-export interface CreatorUpdateParameters {
-  /** Gets or sets a list of key value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. */
-  tags?: Record<string, string>;
-  /** The state of the resource provisioning, terminal states: Succeeded, Failed, Canceled */
-  readonly provisioningState?: string;
-  /** The storage units to be allocated. Integer values from 1 to 100, inclusive. */
-  storageUnits?: number;
-  /** The total allocated storage unit size in bytes for the creator resource. */
-  totalStorageUnitSizeInBytes?: number;
-  /** The consumed storage unit size in bytes for the creator resource. */
-  consumedStorageUnitSizeInBytes?: number;
-}
-
-export function creatorUpdateParametersSerializer(item: CreatorUpdateParameters): any {
-  return {
-    tags: item["tags"],
-    properties: areAllPropsUndefined(item, [
-      "storageUnits",
-      "totalStorageUnitSizeInBytes",
-      "consumedStorageUnitSizeInBytes",
-    ])
-      ? undefined
-      : _creatorUpdateParametersPropertiesSerializer(item),
-  };
-}
-
-/** A list of Creator resources. */
-export interface _CreatorList {
-  /** The Creator items on this page */
-  value: Creator[];
-  /** The link to the next page of items */
-  nextLink?: string;
-}
-
-export function _creatorListDeserializer(item: any): _CreatorList {
-  return {
-    value: creatorArrayDeserializer(item["value"]),
-    nextLink: item["nextLink"],
-  };
-}
-
-export function creatorArraySerializer(result: Array<Creator>): any[] {
-  return result.map((item) => {
-    return creatorSerializer(item);
-  });
-}
-
-export function creatorArrayDeserializer(result: Array<Creator>): any[] {
-  return result.map((item) => {
-    return creatorDeserializer(item);
-  });
-}
 
 /** A private link resource. */
 export interface PrivateLinkResource extends ProxyResource {
@@ -1413,8 +1368,8 @@ export function operationStatusResultArrayDeserializer(
 
 /** The available API versions. */
 export enum KnownVersions {
-  /** The 2025-10-01-preview API version. */
-  V20251001Preview = "2025-10-01-preview",
+  /** The 2026-12-01 API version. */
+  V20261201 = "2026-12-01",
 }
 
 export function _privateEndpointConnectionPropertiesSerializer(
@@ -1461,45 +1416,6 @@ export function _mapsAccountUpdateParametersPropertiesSerializer(
       ? item["locations"]
       : locationsItemArraySerializer(item["locations"]),
     publicNetworkAccess: item["publicNetworkAccess"],
-  };
-}
-
-export function _mapsAccountUpdateParametersPropertiesDeserializer(item: any) {
-  return {
-    uniqueId: item["uniqueId"],
-    disableLocalAuth: item["disableLocalAuth"],
-    provisioningState: item["provisioningState"],
-    linkedResources: !item["linkedResources"]
-      ? item["linkedResources"]
-      : linkedResourceArrayDeserializer(item["linkedResources"]),
-    cors: !item["cors"] ? item["cors"] : corsRulesDeserializer(item["cors"]),
-    encryption: !item["encryption"]
-      ? item["encryption"]
-      : encryptionDeserializer(item["encryption"]),
-    locations: !item["locations"]
-      ? item["locations"]
-      : locationsItemArrayDeserializer(item["locations"]),
-    privateEndpointConnections: !item["privateEndpointConnections"]
-      ? item["privateEndpointConnections"]
-      : privateEndpointConnectionArrayDeserializer(item["privateEndpointConnections"]),
-    publicNetworkAccess: item["publicNetworkAccess"],
-  };
-}
-
-export function _creatorUpdateParametersPropertiesSerializer(item: CreatorUpdateParameters): any {
-  return {
-    storageUnits: item["storageUnits"],
-    totalStorageUnitSizeInBytes: item["totalStorageUnitSizeInBytes"],
-    consumedStorageUnitSizeInBytes: item["consumedStorageUnitSizeInBytes"],
-  };
-}
-
-export function _creatorUpdateParametersPropertiesDeserializer(item: any) {
-  return {
-    provisioningState: item["provisioningState"],
-    storageUnits: item["storageUnits"],
-    totalStorageUnitSizeInBytes: item["totalStorageUnitSizeInBytes"],
-    consumedStorageUnitSizeInBytes: item["consumedStorageUnitSizeInBytes"],
   };
 }
 

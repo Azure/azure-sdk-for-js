@@ -18,6 +18,7 @@ import {
   isSyntheticSource,
   serializeAttribute,
   truncateCustomDimensions,
+  truncateUtf16,
 } from "./common.js";
 import type { ReadableLogRecord } from "@opentelemetry/sdk-logs";
 import {
@@ -153,7 +154,7 @@ export function logToEnvelope(
   }
   // Truncate properties
   if (baseData && "message" in baseData && baseData.message) {
-    baseData.message = String(baseData.message).substring(0, MaxPropertyLengths.FIFTEEN_BIT);
+    baseData.message = truncateUtf16(String(baseData.message), MaxPropertyLengths.FIFTEEN_BIT);
   }
   baseData.properties = truncateCustomDimensions(properties, increaseGenAiMessageLimit);
   baseData.measurements = measurements;

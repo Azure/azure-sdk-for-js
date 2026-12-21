@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all os images.
  *
  * @summary list all os images.
- * x-ms-original-file: 2026-10-01/OsImages_ListBySubscriptionLocationResource_MaximumSet_Gen.json
+ * x-ms-original-file: 2027-01-01/OsImages_ListBySubscriptionLocationResource_MaximumSet_Gen.json
  */
 async function osImagesListBySubscriptionLocationResourceMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();

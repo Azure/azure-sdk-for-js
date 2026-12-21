@@ -24,6 +24,7 @@ import {
 } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import { buildPagedAsyncIterator } from "../../static-helpers/pagingHelpers.js";
+import { getLongRunningPoller } from "../../static-helpers/pollingHelpers.js";
 import { expandUrlTemplate } from "../../static-helpers/urlTemplate.js";
 import type {
   AccountsRegenerateKeysOptionalParams,
@@ -38,6 +39,7 @@ import type {
 } from "./options.js";
 import type { StreamableMethod, PathUncheckedResponse } from "@azure-rest/core-client";
 import { createRestError, operationOptionsToRequestParameters } from "@azure-rest/core-client";
+import type { PollerLike, OperationState } from "@azure/core-lro";
 
 export function _regenerateKeysSend(
   context: Client,
@@ -52,7 +54,7 @@ export function _regenerateKeysSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       accountName: accountName,
-      "api%2Dversion": context.apiVersion ?? "2025-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -72,7 +74,9 @@ export async function _regenerateKeysDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -110,7 +114,7 @@ export function _listKeysSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       accountName: accountName,
-      "api%2Dversion": context.apiVersion ?? "2025-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -128,7 +132,9 @@ export async function _listKeysDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -160,7 +166,7 @@ export function _listSasSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       accountName: accountName,
-      "api%2Dversion": context.apiVersion ?? "2025-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -180,7 +186,9 @@ export async function _listSasDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -220,7 +228,7 @@ export function _listBySubscriptionSend(
     "/subscriptions/{subscriptionId}/providers/Microsoft.Maps/accounts{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2025-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -238,7 +246,9 @@ export async function _listBySubscriptionDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -256,11 +266,7 @@ export function listBySubscription(
     () => _listBySubscriptionSend(context, options),
     _listBySubscriptionDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2025-10-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-12-01" },
   );
 }
 
@@ -274,7 +280,7 @@ export function _listByResourceGroupSend(
     {
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
-      "api%2Dversion": context.apiVersion ?? "2025-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -292,7 +298,9 @@ export async function _listByResourceGroupDeserialize(
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -311,11 +319,7 @@ export function listByResourceGroup(
     () => _listByResourceGroupSend(context, resourceGroupName, options),
     _listByResourceGroupDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2025-10-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-12-01" },
   );
 }
 
@@ -331,7 +335,7 @@ export function _$deleteSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       accountName: accountName,
-      "api%2Dversion": context.apiVersion ?? "2025-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -341,10 +345,12 @@ export function _$deleteSend(
 }
 
 export async function _$deleteDeserialize(result: PathUncheckedResponse): Promise<void> {
-  const expectedStatuses = ["200", "204"];
+  const expectedStatuses = ["202", "204", "200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -353,19 +359,19 @@ export async function _$deleteDeserialize(result: PathUncheckedResponse): Promis
 }
 
 /** Delete a Maps Account. */
-/**
- *  @fixme delete is a reserved word that cannot be used as an operation name.
- *         Please add @clientName("clientName") or @clientName("<JS-Specific-Name>", "javascript")
- *         to the operation to override the generated name.
- */
-export async function $delete(
+export function $delete(
   context: Client,
   resourceGroupName: string,
   accountName: string,
   options: AccountsDeleteOptionalParams = { requestOptions: {} },
-): Promise<void> {
-  const result = await _$deleteSend(context, resourceGroupName, accountName, options);
-  return _$deleteDeserialize(result);
+): PollerLike<OperationState<void>, void> {
+  return getLongRunningPoller(context, _$deleteDeserialize, ["202", "204", "200"], {
+    updateIntervalInMs: options?.updateIntervalInMs,
+    abortSignal: options?.abortSignal,
+    getInitialResponse: () => _$deleteSend(context, resourceGroupName, accountName, options),
+    resourceLocationConfig: "location",
+    apiVersion: context.apiVersion ?? "2026-12-01",
+  }) as PollerLike<OperationState<void>, void>;
 }
 
 export function _updateSend(
@@ -381,7 +387,7 @@ export function _updateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       accountName: accountName,
-      "api%2Dversion": context.apiVersion ?? "2025-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -396,10 +402,12 @@ export function _updateSend(
 }
 
 export async function _updateDeserialize(result: PathUncheckedResponse): Promise<MapsAccount> {
-  const expectedStatuses = ["200"];
+  const expectedStatuses = ["200", "202", "201"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -408,21 +416,21 @@ export async function _updateDeserialize(result: PathUncheckedResponse): Promise
 }
 
 /** Updates a Maps Account. Only a subset of the parameters may be updated after creation, such as Sku, Tags, Properties. */
-export async function update(
+export function update(
   context: Client,
   resourceGroupName: string,
   accountName: string,
   mapsAccountUpdateParameters: MapsAccountUpdateParameters,
   options: AccountsUpdateOptionalParams = { requestOptions: {} },
-): Promise<MapsAccount> {
-  const result = await _updateSend(
-    context,
-    resourceGroupName,
-    accountName,
-    mapsAccountUpdateParameters,
-    options,
-  );
-  return _updateDeserialize(result);
+): PollerLike<OperationState<MapsAccount>, MapsAccount> {
+  return getLongRunningPoller(context, _updateDeserialize, ["200", "202", "201"], {
+    updateIntervalInMs: options?.updateIntervalInMs,
+    abortSignal: options?.abortSignal,
+    getInitialResponse: () =>
+      _updateSend(context, resourceGroupName, accountName, mapsAccountUpdateParameters, options),
+    resourceLocationConfig: "location",
+    apiVersion: context.apiVersion ?? "2026-12-01",
+  }) as PollerLike<OperationState<MapsAccount>, MapsAccount>;
 }
 
 export function _createOrUpdateSend(
@@ -438,7 +446,7 @@ export function _createOrUpdateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       accountName: accountName,
-      "api%2Dversion": context.apiVersion ?? "2025-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -455,10 +463,12 @@ export function _createOrUpdateSend(
 export async function _createOrUpdateDeserialize(
   result: PathUncheckedResponse,
 ): Promise<MapsAccount> {
-  const expectedStatuses = ["200", "201"];
+  const expectedStatuses = ["200", "201", "202"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
@@ -467,21 +477,21 @@ export async function _createOrUpdateDeserialize(
 }
 
 /** Create or update a Maps Account. A Maps Account holds the keys which allow access to the Maps REST APIs. */
-export async function createOrUpdate(
+export function createOrUpdate(
   context: Client,
   resourceGroupName: string,
   accountName: string,
   mapsAccount: MapsAccount,
   options: AccountsCreateOrUpdateOptionalParams = { requestOptions: {} },
-): Promise<MapsAccount> {
-  const result = await _createOrUpdateSend(
-    context,
-    resourceGroupName,
-    accountName,
-    mapsAccount,
-    options,
-  );
-  return _createOrUpdateDeserialize(result);
+): PollerLike<OperationState<MapsAccount>, MapsAccount> {
+  return getLongRunningPoller(context, _createOrUpdateDeserialize, ["200", "201", "202"], {
+    updateIntervalInMs: options?.updateIntervalInMs,
+    abortSignal: options?.abortSignal,
+    getInitialResponse: () =>
+      _createOrUpdateSend(context, resourceGroupName, accountName, mapsAccount, options),
+    resourceLocationConfig: "location",
+    apiVersion: context.apiVersion ?? "2026-12-01",
+  }) as PollerLike<OperationState<MapsAccount>, MapsAccount>;
 }
 
 export function _getSend(
@@ -496,7 +506,7 @@ export function _getSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       accountName: accountName,
-      "api%2Dversion": context.apiVersion ?? "2025-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -512,7 +522,9 @@ export async function _getDeserialize(result: PathUncheckedResponse): Promise<Ma
   const expectedStatuses = ["200"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
-    error.details = errorResponseDeserializer(result.body);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
 
     throw error;
   }
