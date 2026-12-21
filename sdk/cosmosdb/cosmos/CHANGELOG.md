@@ -1,16 +1,11 @@
 # Release History
 
-## 4.10.4 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
+## 4.10.4 (2026-12-14)
 
 ### Bugs Fixed
 
+- Improved client-side encryption path handling for patch operations. [#41066](https://github.com/Azure/azure-sdk-for-js/pull/41066)
 - Fixed bulk reads returning successful results when response decryption fails and preserved the underlying error cause in bulk operation results. [#41067](https://github.com/Azure/azure-sdk-for-js/pull/41067)
-
-### Other Changes
 
 ## 4.10.3 (2026-12-03)
 

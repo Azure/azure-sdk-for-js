@@ -13,6 +13,8 @@ trigger:
     include:
       - sdk/marketplace/arm-marketplace
       - sdk/marketplace/ci.mgmt.yml
+      - sdk/marketplace/arm-marketplacesaas
+      - sdk/marketplace/arm-marketplaceprofessionalservice
 pr:
   branches:
     include:
@@ -26,6 +28,8 @@ pr:
     include:
       - sdk/marketplace/arm-marketplace
       - sdk/marketplace/ci.mgmt.yml
+      - sdk/marketplace/arm-marketplacesaas
+      - sdk/marketplace/arm-marketplaceprofessionalservice
 extends:
   template: /eng/pipelines/templates/stages/archetype-sdk-client.yml
   parameters:
@@ -33,3 +37,7 @@ extends:
     Artifacts:
       - name: azure-arm-marketplace
         safeName: azurearmmarketplace
+      - name: azure-arm-marketplacesaas
+        safeName: azurearmmarketplacesaas
+      - name: azure-arm-marketplaceprofessionalservice
+        safeName: azurearmmarketplaceprofessionalservice

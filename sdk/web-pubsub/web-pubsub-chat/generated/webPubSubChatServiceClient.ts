@@ -86,11 +86,13 @@ import { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { WebPubSubChatServiceClientOptionalParams } from "./api/webPubSubChatServiceContext.js";
 
+/** Client for WebPubSubChatService. */
 export class WebPubSubChatServiceClient {
   private _client: WebPubSubChatServiceContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Creates an instance of WebPubSubChatServiceClient. */
   constructor(
     endpointParam: string,
     credential: TokenCredential,
@@ -116,7 +118,17 @@ export class WebPubSubChatServiceClient {
     return listRoomsForUser(this._client, userId, options);
   }
 
-  /** Delete a user. */
+  /**
+   * Delete a user.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   deleteUser(
     userId: string,
     options: DeleteUserOptionalParams = { requestOptions: {} },
@@ -124,7 +136,17 @@ export class WebPubSubChatServiceClient {
     return deleteUser(this._client, userId, options);
   }
 
-  /** Create or replace a user. The request body is a polymorphic `ChatUser` (e.g. `HumanChatUser`) selected by the `kind` discriminator. */
+  /**
+   * Create or replace a user. The request body is a polymorphic `ChatUser` (e.g. `HumanChatUser`) selected by the `kind` discriminator.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   createOrReplaceUser(
     userId: string,
     user: HumanChatUserCreateOrReplace,
@@ -148,7 +170,17 @@ export class WebPubSubChatServiceClient {
     return listUsers(this._client, options);
   }
 
-  /** Delete a room member. */
+  /**
+   * Delete a room member.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   deleteRoomMember(
     roomId: string,
     userId: string,
@@ -157,7 +189,17 @@ export class WebPubSubChatServiceClient {
     return deleteRoomMember(this._client, roomId, userId, options);
   }
 
-  /** Create or replace a room member. */
+  /**
+   * Create or replace a room member.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   createOrReplaceRoomMember(
     roomId: string,
     userId: string,
@@ -175,7 +217,17 @@ export class WebPubSubChatServiceClient {
     return listRoomMembers(this._client, roomId, options);
   }
 
-  /** Soft delete a topic. */
+  /**
+   * Soft delete a topic.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   deleteTopic(
     roomId: string,
     topicId: string,
@@ -184,7 +236,17 @@ export class WebPubSubChatServiceClient {
     return deleteTopic(this._client, roomId, topicId, options);
   }
 
-  /** Update a topic. */
+  /**
+   * Update a topic.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   updateTopic(
     roomId: string,
     topicId: string,
@@ -203,7 +265,17 @@ export class WebPubSubChatServiceClient {
     return getTopic(this._client, roomId, topicId, options);
   }
 
-  /** Create or replace a topic with a client-specified ID. */
+  /**
+   * Create or replace a topic with a client-specified ID.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   createOrReplaceTopic(
     roomId: string,
     topicId: string,
@@ -221,7 +293,17 @@ export class WebPubSubChatServiceClient {
     return listTopics(this._client, roomId, options);
   }
 
-  /** Delete a room. */
+  /**
+   * Delete a room.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   deleteRoom(
     roomId: string,
     options: DeleteRoomOptionalParams = { requestOptions: {} },
@@ -237,7 +319,17 @@ export class WebPubSubChatServiceClient {
     return getRoom(this._client, roomId, options);
   }
 
-  /** Create or replace a room with a client-specified ID. */
+  /**
+   * Create or replace a room with a client-specified ID.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   createOrReplaceRoom(
     roomId: string,
     room: ChatRoomCreateOrReplace,
@@ -253,7 +345,17 @@ export class WebPubSubChatServiceClient {
     return listRooms(this._client, options);
   }
 
-  /** Delete a role. */
+  /**
+   * Delete a role.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   deleteRole(
     roleName: string,
     options: DeleteRoleOptionalParams = { requestOptions: {} },
@@ -261,7 +363,17 @@ export class WebPubSubChatServiceClient {
     return deleteRole(this._client, roleName, options);
   }
 
-  /** Create or replace a role. */
+  /**
+   * Create or replace a role.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   createOrReplaceRole(
     roleName: string,
     role: ChatRoleCreateOrReplace,
@@ -285,7 +397,17 @@ export class WebPubSubChatServiceClient {
     return listRoles(this._client, options);
   }
 
-  /** Update a message. */
+  /**
+   * Update a message.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   updateMessage(
     conversationId: string,
     messageId: string,
@@ -295,7 +417,17 @@ export class WebPubSubChatServiceClient {
     return updateMessage(this._client, conversationId, messageId, message, options);
   }
 
-  /** Delete a message. */
+  /**
+   * Delete a message.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   deleteMessage(
     conversationId: string,
     messageId: string,

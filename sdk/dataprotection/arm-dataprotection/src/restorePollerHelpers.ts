@@ -9,6 +9,8 @@ import {
   _updateDeserialize,
   _createOrUpdateDeserialize,
 } from "./api/backupVaults/operations.js";
+import { _triggerDeserialize as _triggerDeserializeValidateRestoreFromDppCrossTenantVault } from "./api/validateRestoreFromDppCrossTenantVault/operations.js";
+import { _triggerDeserialize as _triggerDeserializeRestoresFromDppCrossTenantVault } from "./api/restoresFromDppCrossTenantVault/operations.js";
 import {
   _validateCrossRegionRestoreDeserialize,
   _triggerCrossRegionRestoreDeserialize,
@@ -32,6 +34,7 @@ import type { AbortSignalLike } from "@azure/abort-controller";
 import type { PollerLike, OperationState, ResourceLocationConfig } from "@azure/core-lro";
 import { deserializeState } from "@azure/core-lro";
 
+/** Options for restoring a long-running operation poller. */
 export interface RestorePollerOptions<
   TResult,
   TResponse extends PathUncheckedResponse = PathUncheckedResponse,
@@ -106,6 +109,16 @@ const deserializeMap: Record<string, DeserializationHelper> = {
     { deserializer: _updateDeserialize, expectedStatuses: ["200", "202", "201"] },
   "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataProtection/backupVaults/{vaultName}":
     { deserializer: _createOrUpdateDeserialize, expectedStatuses: ["200", "201", "202"] },
+  "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataProtection/backupVaults/{vaultName}/crossTenantVaultMappings/{mappingName}/backupInstances/{backupInstanceName}/validateRestore":
+    {
+      deserializer: _triggerDeserializeValidateRestoreFromDppCrossTenantVault,
+      expectedStatuses: ["200", "202", "201"],
+    },
+  "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataProtection/backupVaults/{vaultName}/crossTenantVaultMappings/{mappingName}/backupInstances/{backupInstanceName}/restore":
+    {
+      deserializer: _triggerDeserializeRestoresFromDppCrossTenantVault,
+      expectedStatuses: ["200", "202", "201"],
+    },
   "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataProtection/locations/{location}/validateCrossRegionRestore":
     {
       deserializer: _validateCrossRegionRestoreDeserialize,
