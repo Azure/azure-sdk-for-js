@@ -20,7 +20,7 @@ function getApiVersionsForChangelog(apiVersions: Map<string, string>): string {
       : entries.length === 2
         ? entries.join(" and ")
         : `${entries.slice(0, -1).join(", ")}, and ${entries[entries.length - 1]}`;
-  return `- ${label}: ${list}.`;
+  return `  - ${label}: ${list}.`;
 }
 
 export function getFirstReleaseContent(packageFolderPath: string, isStableRelease: boolean) {
