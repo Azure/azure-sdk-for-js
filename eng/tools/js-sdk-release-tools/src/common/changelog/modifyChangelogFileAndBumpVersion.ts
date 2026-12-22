@@ -20,7 +20,7 @@ function getApiVersionsForChangelog(apiVersions: Map<string, string>): string {
       : entries.length === 2
         ? entries.join(" and ")
         : `${entries.slice(0, -1).join(", ")}, and ${entries[entries.length - 1]}`;
-  return `${label}: ${list}.`;
+  return `- ${label}: ${list}.`;
 }
 
 export function getFirstReleaseContent(packageFolderPath: string, isStableRelease: boolean) {
@@ -55,7 +55,7 @@ export async function makeChangesForFirstRelease(
   const contentLog = getFirstReleaseContent(packageFolderPath, isStableRelease);
   const apiVersionsContent =
     apiVersions?.size && updateMode !== UpdateMode.VersionOnly
-      ? `${getApiVersionsForChangelog(apiVersions)}\n\n`
+      ? `${getApiVersionsForChangelog(apiVersions)}\n`
       : "";
   const content = `# Release History
     
@@ -98,7 +98,7 @@ export async function makeChangesForMigrateTrack1ToTrack2(
     sdkType === SDKType.ModularClient ? modularClientMigrationContent : defaultMigrationContent;
   const apiVersionsContent =
     apiVersions?.size && updateMode !== UpdateMode.VersionOnly
-      ? `${getApiVersionsForChangelog(apiVersions)}\n\n`
+      ? `${getApiVersionsForChangelog(apiVersions)}\n`
       : "";
   const content = `# Release History
     
@@ -162,10 +162,12 @@ export async function makeChangesForReleasingTrack2(
   }
   if (apiVersions?.size && updateMode !== UpdateMode.VersionOnly) {
     const apiVersionsContent = getApiVersionsForChangelog(apiVersions);
-    const featuresHeading = /^### Features Added[ \t]*(?=\r?\n|$)/;
+    const featuresHeading = /^(### Features Added)[ \t]*\r?\n(?:[ \t]*\r?\n)?/m;
     changeLog = featuresHeading.test(changeLog)
-      ? changeLog.replace(featuresHeading, (heading) => `${heading}\n\n${apiVersionsContent}\n`)
-      : `### Features Added\n\n${apiVersionsContent}\n\n${changeLog}`;
+      ? changeLog.replace(featuresHeading, (_match, heading: string) => {
+          return `${heading}\n\n${apiVersionsContent}\n`;
+        })
+      : `### Features Added\n\n${apiVersionsContent}\n${changeLog}`;
   }
   const modifiedChangelogContent = `# Release History
 
