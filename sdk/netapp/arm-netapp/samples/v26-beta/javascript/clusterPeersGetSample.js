@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get the Cluster Peer
  *
  * @summary get the Cluster Peer
- * x-ms-original-file: 2026-09-15-preview/ClusterPeers_Get.json
+ * x-ms-original-file: 2026-10-15-preview/ClusterPeers_Get.json
  */
 async function clusterPeersGet() {
   const credential = new DefaultAzureCredential();

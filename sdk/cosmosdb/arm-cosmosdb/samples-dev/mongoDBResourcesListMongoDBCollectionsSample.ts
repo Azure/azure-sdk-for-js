@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to lists the MongoDB collection under an existing Azure Cosmos DB database account.
  *
  * @summary lists the MongoDB collection under an existing Azure Cosmos DB database account.
- * x-ms-original-file: 2026-07-15/CosmosDBMongoDBCollectionList.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBMongoDBCollectionList.json
  */
 async function cosmosDBMongoDBCollectionList(): Promise<void> {
   const credential = new DefaultAzureCredential();

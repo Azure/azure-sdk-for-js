@@ -7,7 +7,7 @@ import type { RequestBodyType } from "@azure/core-rest-pipeline";
 import { RestError } from "@azure/core-rest-pipeline";
 import type { WebPubSubServiceContext } from "./api/webPubSubServiceContext.js";
 import { tracingClient } from "./tracing.js";
-import { getPayloadForMessage, toByteArrayPayload } from "./utils.js";
+import { getPayloadForMessage, toByteArrayPayload, validatePathParameter } from "./utils.js";
 import type { JSONTypes } from "./hubClient.js";
 import type { PagedAsyncIterableIterator } from "./static-helpers/pagingHelpers.js";
 import type { MessageContentType } from "./models/models.js";
@@ -242,6 +242,7 @@ export class WebPubSubGroupImpl implements WebPubSubGroup {
    * @internal
    */
   constructor(client: WebPubSubServiceContext, hubName: string, groupName: string) {
+    validatePathParameter(groupName, "groupName");
     this.client = client;
     this.groupName = groupName;
     this.hubName = hubName;

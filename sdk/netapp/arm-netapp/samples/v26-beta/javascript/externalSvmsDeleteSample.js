@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete the specified External SVM
  *
  * @summary delete the specified External SVM
- * x-ms-original-file: 2026-09-15-preview/ExternalSvms_Delete.json
+ * x-ms-original-file: 2026-10-15-preview/ExternalSvms_Delete.json
  */
 async function externalSvmsDelete() {
   const credential = new DefaultAzureCredential();

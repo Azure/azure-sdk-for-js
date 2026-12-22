@@ -4,11 +4,15 @@
 
 ### Features Added
 
+- Emit the OpenTelemetry HTTP span attributes `http.request.method`, `url.full`, and `http.response.status_code` alongside the legacy attributes. Opt in to `user_agent.original` with `telemetryOptions.includeUserAgentOriginal` on clients using the shared pipeline options, or `TracingPolicyOptions.includeUserAgentOriginal` on a custom tracing policy. [#41112](https://github.com/Azure/azure-sdk-for-js/issues/41112)
 - Export `authorizeRequestOnTenantChallenge` from `@azure/core-rest-pipeline` so it can be used without depending on `@azure/core-client`. [#40649](https://github.com/Azure/azure-sdk-for-js/pull/40649)
 
 ### Breaking Changes
 
 ### Bugs Fixed
+
+- Strip URL credentials from HTTP span URL attributes. [#41112](https://github.com/Azure/azure-sdk-for-js/issues/41112)
+- Skip bearer token authentication challenges after a redirect changes the request origin, preventing re-authorization of cross-origin redirect destinations. [#41026](https://github.com/Azure/azure-sdk-for-js/issues/41026)
 
 ### Other Changes
 

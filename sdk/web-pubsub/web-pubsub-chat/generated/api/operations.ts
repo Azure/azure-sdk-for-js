@@ -150,7 +150,7 @@ export function _listRoomsForUserSend(
     {
       hub: context.hub,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -187,11 +187,7 @@ export function listRoomsForUser(
     () => _listRoomsForUserSend(context, userId, options),
     _listRoomsForUserDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -205,7 +201,7 @@ export function _deleteUserSend(
     {
       hub: context.hub,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -232,7 +228,17 @@ export async function _deleteUserDeserialize(result: PathUncheckedResponse): Pro
   return;
 }
 
-/** Delete a user. */
+/**
+ * Delete a user.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteUser(
   context: Client,
   userId: string,
@@ -253,7 +259,7 @@ export function _createOrReplaceUserSend(
     {
       hub: context.hub,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -285,7 +291,17 @@ export async function _createOrReplaceUserDeserialize(
   return chatUserUnionDeserializer(result.body);
 }
 
-/** Create or replace a user. The request body is a polymorphic `ChatUser` (e.g. `HumanChatUser`) selected by the `kind` discriminator. */
+/**
+ * Create or replace a user. The request body is a polymorphic `ChatUser` (e.g. `HumanChatUser`) selected by the `kind` discriminator.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceUser(
   context: Client,
   userId: string,
@@ -306,7 +322,7 @@ export function _getUserSend(
     {
       hub: context.hub,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -347,7 +363,7 @@ export function _listUsersSend(
     "/api/hubs/{hub}/chat/users{?api%2Dversion,maxpagesize,continuationToken}",
     {
       hub: context.hub,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -383,11 +399,7 @@ export function listUsers(
     () => _listUsersSend(context, options),
     _listUsersDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -403,7 +415,7 @@ export function _deleteRoomMemberSend(
       hub: context.hub,
       roomId: roomId,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -430,7 +442,17 @@ export async function _deleteRoomMemberDeserialize(result: PathUncheckedResponse
   return;
 }
 
-/** Delete a room member. */
+/**
+ * Delete a room member.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteRoomMember(
   context: Client,
   roomId: string,
@@ -454,7 +476,7 @@ export function _createOrReplaceRoomMemberSend(
       hub: context.hub,
       roomId: roomId,
       userId: userId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -486,7 +508,17 @@ export async function _createOrReplaceRoomMemberDeserialize(
   return chatRoomMemberDeserializer(result.body);
 }
 
-/** Create or replace a room member. */
+/**
+ * Create or replace a room member.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceRoomMember(
   context: Client,
   roomId: string,
@@ -508,7 +540,7 @@ export function _listRoomMembersSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -545,11 +577,7 @@ export function listRoomMembers(
     () => _listRoomMembersSend(context, roomId, options),
     _listRoomMembersDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -565,7 +593,7 @@ export function _deleteTopicSend(
       hub: context.hub,
       roomId: roomId,
       topicId: topicId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -592,7 +620,17 @@ export async function _deleteTopicDeserialize(result: PathUncheckedResponse): Pr
   return;
 }
 
-/** Soft delete a topic. */
+/**
+ * Soft delete a topic.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteTopic(
   context: Client,
   roomId: string,
@@ -616,7 +654,7 @@ export function _updateTopicSend(
       hub: context.hub,
       roomId: roomId,
       topicId: topicId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -646,7 +684,17 @@ export async function _updateTopicDeserialize(result: PathUncheckedResponse): Pr
   return chatTopicDeserializer(result.body);
 }
 
-/** Update a topic. */
+/**
+ * Update a topic.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function updateTopic(
   context: Client,
   roomId: string,
@@ -670,7 +718,7 @@ export function _getTopicSend(
       hub: context.hub,
       roomId: roomId,
       topicId: topicId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -717,7 +765,7 @@ export function _createOrReplaceTopicSend(
       hub: context.hub,
       roomId: roomId,
       topicId: topicId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -749,7 +797,17 @@ export async function _createOrReplaceTopicDeserialize(
   return chatTopicDeserializer(result.body);
 }
 
-/** Create or replace a topic with a client-specified ID. */
+/**
+ * Create or replace a topic with a client-specified ID.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceTopic(
   context: Client,
   roomId: string,
@@ -771,7 +829,7 @@ export function _listTopicsSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -808,11 +866,7 @@ export function listTopics(
     () => _listTopicsSend(context, roomId, options),
     _listTopicsDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -826,7 +880,7 @@ export function _deleteRoomSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -853,7 +907,17 @@ export async function _deleteRoomDeserialize(result: PathUncheckedResponse): Pro
   return;
 }
 
-/** Delete a room. */
+/**
+ * Delete a room.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteRoom(
   context: Client,
   roomId: string,
@@ -873,7 +937,7 @@ export function _getRoomSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -917,7 +981,7 @@ export function _createOrReplaceRoomSend(
     {
       hub: context.hub,
       roomId: roomId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -949,7 +1013,17 @@ export async function _createOrReplaceRoomDeserialize(
   return chatRoomDeserializer(result.body);
 }
 
-/** Create or replace a room with a client-specified ID. */
+/**
+ * Create or replace a room with a client-specified ID.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceRoom(
   context: Client,
   roomId: string,
@@ -968,7 +1042,7 @@ export function _listRoomsSend(
     "/api/hubs/{hub}/chat/rooms{?api%2Dversion,maxpagesize,continuationToken}",
     {
       hub: context.hub,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -1004,11 +1078,7 @@ export function listRooms(
     () => _listRoomsSend(context, options),
     _listRoomsDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -1022,7 +1092,7 @@ export function _deleteRoleSend(
     {
       hub: context.hub,
       roleName: roleName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1049,7 +1119,17 @@ export async function _deleteRoleDeserialize(result: PathUncheckedResponse): Pro
   return;
 }
 
-/** Delete a role. */
+/**
+ * Delete a role.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteRole(
   context: Client,
   roleName: string,
@@ -1070,7 +1150,7 @@ export function _createOrReplaceRoleSend(
     {
       hub: context.hub,
       roleName: roleName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1102,7 +1182,17 @@ export async function _createOrReplaceRoleDeserialize(
   return chatRoleDeserializer(result.body);
 }
 
-/** Create or replace a role. */
+/**
+ * Create or replace a role.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceRole(
   context: Client,
   roleName: string,
@@ -1123,7 +1213,7 @@ export function _getRoleSend(
     {
       hub: context.hub,
       roleName: roleName,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1164,7 +1254,7 @@ export function _listRolesSend(
     "/api/hubs/{hub}/chat/roles{?api%2Dversion,maxpagesize,continuationToken}",
     {
       hub: context.hub,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       maxpagesize: options?.maxPageSize,
     },
     {
@@ -1200,11 +1290,7 @@ export function listRoles(
     () => _listRolesSend(context, options),
     _listRolesDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -1221,7 +1307,7 @@ export function _updateMessageSend(
       hub: context.hub,
       conversationId: conversationId,
       messageId: messageId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1253,7 +1339,17 @@ export async function _updateMessageDeserialize(
   return chatMessageDeserializer(result.body);
 }
 
-/** Update a message. */
+/**
+ * Update a message.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function updateMessage(
   context: Client,
   conversationId: string,
@@ -1277,7 +1373,7 @@ export function _deleteMessageSend(
       hub: context.hub,
       conversationId: conversationId,
       messageId: messageId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1304,7 +1400,17 @@ export async function _deleteMessageDeserialize(result: PathUncheckedResponse): 
   return;
 }
 
-/** Delete a message. */
+/**
+ * Delete a message.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteMessage(
   context: Client,
   conversationId: string,
@@ -1325,7 +1431,7 @@ export function _listMessagesSend(
     {
       hub: context.hub,
       conversationId: conversationId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
       latestMessageId: options?.latestMessageId,
       earliestMessageId: options?.earliestMessageId,
       maxpagesize: options?.maxPageSize,
@@ -1367,11 +1473,7 @@ export function listMessages(
     () => _listMessagesSend(context, conversationId, options),
     _listMessagesDeserialize,
     ["200"],
-    {
-      itemName: "value",
-      nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-08-01-preview",
-    },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-11-01" },
   );
 }
 
@@ -1385,7 +1487,7 @@ export function _getConversationSend(
     {
       hub: context.hub,
       conversationId: conversationId,
-      "api%2Dversion": context.apiVersion ?? "2026-08-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

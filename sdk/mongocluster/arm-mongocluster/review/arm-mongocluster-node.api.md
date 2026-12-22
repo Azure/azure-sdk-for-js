@@ -372,6 +372,12 @@ export enum KnownReplicationState {
 }
 
 // @public
+export enum KnownServiceManagedFailoverMode {
+    Disabled = "Disabled",
+    Enabled = "Enabled"
+}
+
+// @public
 export enum KnownStorageType {
     PremiumSSD = "PremiumSSD",
     PremiumSSDv2 = "PremiumSSDv2"
@@ -384,10 +390,19 @@ export enum KnownUserRole {
 
 // @public
 export enum KnownVersions {
+    V20240301Preview = "2024-03-01-preview",
+    V20240601Preview = "2024-06-01-preview",
     V20240701 = "2024-07-01",
+    V20241001Preview = "2024-10-01-preview",
+    V20250401Preview = "2025-04-01-preview",
+    V20250701Preview = "2025-07-01-preview",
+    V20250801Preview = "2025-08-01-preview",
     V20250901 = "2025-09-01",
+    V20260201Preview = "2026-02-01-preview",
     V20260601 = "2026-06-01",
-    V20260901 = "2026-09-01"
+    V20260615Preview = "2026-06-15-preview",
+    V20260901 = "2026-09-01",
+    V20261015Preview = "2026-10-15-preview"
 }
 
 // @public
@@ -453,6 +468,7 @@ export interface MongoClusterProperties {
     replicaParameters?: MongoClusterReplicaParameters;
     restoreParameters?: MongoClusterRestoreParameters;
     serverVersion?: string;
+    serviceManagedFailover?: ServiceManagedFailoverProperties;
     sharding?: ShardingProperties;
     storage?: StorageProperties;
 }
@@ -545,6 +561,7 @@ export interface MongoClusterUpdateProperties {
     previewFeatures?: PreviewFeature[];
     publicNetworkAccess?: PublicNetworkAccess;
     serverVersion?: string;
+    serviceManagedFailover?: ServiceManagedFailoverProperties;
     sharding?: ShardingProperties;
     storage?: StorageProperties;
 }
@@ -746,6 +763,14 @@ export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedRe
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
     updateIntervalInMs?: number;
+}
+
+// @public
+export type ServiceManagedFailoverMode = string;
+
+// @public
+export interface ServiceManagedFailoverProperties {
+    mode?: ServiceManagedFailoverMode;
 }
 
 // @public

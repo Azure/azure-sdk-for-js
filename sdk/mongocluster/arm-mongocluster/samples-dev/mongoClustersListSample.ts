@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list all the DocumentDB clusters in a given subscription.
  *
  * @summary list all the DocumentDB clusters in a given subscription.
- * x-ms-original-file: 2026-09-01/MongoClusters_List.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_List.json
  */
 async function listsTheDocumentDBClusterResourcesInASubscription(): Promise<void> {
   const credential = new DefaultAzureCredential();

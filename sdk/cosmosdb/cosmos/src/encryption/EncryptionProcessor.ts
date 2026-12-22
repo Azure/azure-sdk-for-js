@@ -64,7 +64,7 @@ export class EncryptionProcessor {
   }
 
   async isPathEncrypted(path: string): Promise<boolean> {
-    path = extractPath(path);
+    path = this.getTopLevelPatchPath(path);
     const encryptionSettings = await this.getEncryptionSetting();
     const settingForProperty = encryptionSettings.getEncryptionSettingForProperty(path);
     if (!settingForProperty) return false;
@@ -72,7 +72,7 @@ export class EncryptionProcessor {
   }
 
   async encryptProperty(path: string, value: JSONValue): Promise<any> {
-    path = extractPath(path);
+    path = this.getTopLevelPatchPath(path);
     const encryptionSettings = await this.getEncryptionSetting();
     if (!encryptionSettings) return value;
     const settingForProperty = encryptionSettings.getEncryptionSettingForProperty(path);
@@ -82,6 +82,17 @@ export class EncryptionProcessor {
 
     value = await this.encryptToken(value, settingForProperty, path === "/id");
     return value;
+  }
+
+  private getTopLevelPatchPath(path: string): string {
+    if (!path.startsWith("/") || /~(?:[^01]|$)/.test(path)) {
+      throw new ErrorResponse(
+        "Invalid patch path: expected a JSON Pointer with valid '~0' and '~1' escape sequences.",
+      );
+    }
+
+    // Extract before decoding so escaped slashes do not become path separators.
+    return extractPath(path).replace(/~1/g, "/").replace(/~0/g, "~");
   }
 
   async getEncryptedPartitionKeyValue(

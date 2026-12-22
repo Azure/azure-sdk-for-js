@@ -1,6 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import type { OperationOptions } from "@azure-rest/core-client";
 import type {
   AgentState,
   AgentKind,
@@ -16,8 +17,16 @@ import type {
   AgentOptimizationCandidateExpand,
   TelephonyProvider,
   TelephonyCallStatus,
-} from "../../models/models.js";
-import type { OperationOptions } from "@azure-rest/core-client";
+} from "../../models/index.js";
+
+/** Optional parameters. */
+export interface AgentsRevokeAuthorizationOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface AgentsGrantAuthorizationOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
+export interface AgentsGetAuthorizationOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
 export interface AgentsDeleteSessionFileOptionalParams extends OperationOptions {
@@ -132,6 +141,9 @@ export interface GetMicrosoft365PackageOptionalParams extends OperationOptions {
    */
   outlineIconBase64?: string;
 }
+
+/** Optional parameters. */
+export interface UnpublishFromMicrosoft365OptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
 export interface PublishToMicrosoft365OptionalParams extends OperationOptions {
@@ -348,7 +360,7 @@ export interface AgentsCreateVersionFromCodeOptionalParams extends OperationOpti
 /** Optional parameters. */
 export interface AgentsUpdateAgentObjectOptionalParams extends OperationOptions {
   /** A feature flag opt-in required when using preview operations or modifying persisted preview resources. */
-  foundryFeatures?: "A2AAgents=V1Preview";
+  foundryFeatures?: "A2AAgents=V1Preview" | "DigitalWorker=V1Preview";
   /** The endpoint configuration for the agent */
   agentEndpoint?: AgentEndpointConfig;
   /** Optional agent card for the agent */

@@ -2702,7 +2702,9 @@ export enum KnownVersions {
     V20260801 = "2026-08-01",
     V20260815Preview = "2026-08-15-preview",
     V20260901 = "2026-09-01",
-    V20260915Preview = "2026-09-15-preview"
+    V20260915Preview = "2026-09-15-preview",
+    V20261001 = "2026-10-01",
+    V20261015Preview = "2026-10-15-preview"
 }
 
 // @public
@@ -2973,7 +2975,7 @@ export interface NetAppAccountPatch {
     tags?: Record<string, string>;
 }
 
-// @public (undocumented)
+// @public
 export class NetAppManagementClient {
     constructor(credential: TokenCredential, options?: NetAppManagementClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: NetAppManagementClientOptionalParams);
@@ -3509,7 +3511,7 @@ export { RestError }
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: NetAppManagementClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;

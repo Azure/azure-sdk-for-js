@@ -1,7 +1,5 @@
 # Overview - How Changelog Tool Works
 
-_Note: changelog tool only supports hlc now._
-
 In order to compute this changelog, we do the following steps:
 
 1. Input the package path.
@@ -10,6 +8,10 @@ In order to compute this changelog, we do the following steps:
 4. If the npm package is mgmt track1, generated changelog for migrating track1 to track2. If not, generate change log by compare api.md extracted by API Extractor.
 5. Changelog Tool parses the typescript blocks in the api.md to ASTs, and extracts useful information from the ASTs.
 6. Changelog Tool compares extracted information and generates the changelog.
+
+For management-plane packages (`sdk-type: mgmt`), generated release entries include the service API versions from the current `metadata.json` at the start of their Features Added section, without comparing previous metadata. The tool accepts a nonempty `apiVersions` service-to-version map, or a legacy `apiVersion` with `crossLanguageDefinitions.CrossLanguagePackageId`. If the metadata is missing, unreadable, or invalid, the tool logs a warning and continues without the API version note. Version-only and report-only modes do not read metadata for changelog notes; data-plane packages are skipped.
+
+For matching signatures, the tool reports a breaking change when positional parameters with retained names change relative order, even if their types are identical. A parameter rename alone is not considered breaking. The order check skips overloads (including multiple `Routes` signatures for one path); existing type and signature comparisons still apply.
 
 ## Convert the TypeScript Block in api.md to AST And Extract Useful information from the AST
 

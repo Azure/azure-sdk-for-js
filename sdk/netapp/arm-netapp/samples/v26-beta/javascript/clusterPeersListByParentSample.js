@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list all Cluster Peers under an External Cluster
  *
  * @summary list all Cluster Peers under an External Cluster
- * x-ms-original-file: 2026-09-15-preview/ClusterPeers_ListByParent.json
+ * x-ms-original-file: 2026-10-15-preview/ClusterPeers_ListByParent.json
  */
 async function clusterPeersListByParent() {
   const credential = new DefaultAzureCredential();

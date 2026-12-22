@@ -32,6 +32,18 @@ import {
   _createOrUpdateDeserialize as _createOrUpdateDeserializeEdgeMachineNetworkAdapterJobs,
 } from "./api/edgeMachineNetworkAdapterJobs/operations.js";
 import {
+  _$deleteDeserialize as _$deleteDeserializeEdgeMachineGpuJobs,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeEdgeMachineGpuJobs,
+} from "./api/edgeMachineGpuJobs/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeEdgeMachineGpus,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeEdgeMachineGpus,
+} from "./api/edgeMachineGpus/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeCapacitySettings,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeCapacitySettings,
+} from "./api/capacitySettings/operations.js";
+import {
   _$deleteDeserialize as _$deleteDeserializeClusterJobs,
   _createOrUpdateDeserialize as _createOrUpdateDeserializeClusterJobs,
 } from "./api/clusterJobs/operations.js";
@@ -229,6 +241,30 @@ const deserializeMap: Record<string, DeserializationHelper> = {
   "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}":
     {
       deserializer: _createOrUpdateDeserializeEdgeMachineNetworkAdapterJobs,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/gpus/{gpuName}/jobs/{jobsName}":
+    {
+      deserializer: _$deleteDeserializeEdgeMachineGpuJobs,
+      expectedStatuses: ["202", "204", "200"],
+    },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/gpus/{gpuName}/jobs/{jobsName}":
+    {
+      deserializer: _createOrUpdateDeserializeEdgeMachineGpuJobs,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/gpus/{gpuName}":
+    { deserializer: _$deleteDeserializeEdgeMachineGpus, expectedStatuses: ["202", "204", "200"] },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/gpus/{gpuName}":
+    {
+      deserializer: _createOrUpdateDeserializeEdgeMachineGpus,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/clusters/{clusterName}/capacitySettings/{capacitySettingsName}":
+    { deserializer: _$deleteDeserializeCapacitySettings, expectedStatuses: ["202", "204", "200"] },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/clusters/{clusterName}/capacitySettings/{capacitySettingsName}":
+    {
+      deserializer: _createOrUpdateDeserializeCapacitySettings,
       expectedStatuses: ["200", "201", "202"],
     },
   "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/clusters/{clusterName}/jobs/{jobsName}":

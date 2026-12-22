@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get the External SVM resource
  *
  * @summary get the External SVM resource
- * x-ms-original-file: 2026-09-15-preview/ExternalSvms_Get.json
+ * x-ms-original-file: 2026-10-15-preview/ExternalSvms_Get.json
  */
 async function externalSvmsGet() {
   const credential = new DefaultAzureCredential();

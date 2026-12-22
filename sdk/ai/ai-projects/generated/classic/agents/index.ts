@@ -3,12 +3,16 @@
 
 import { AIProjectContext } from "../../api/aiProjectContext.js";
 import {
+  revokeAuthorization,
+  grantAuthorization,
+  getAuthorization,
   deleteSessionFile,
   listSessionFiles,
   downloadSessionFile,
   uploadSessionFile,
   getMicrosoft365PublishDefaults,
   getMicrosoft365Package,
+  unpublishFromMicrosoft365,
   publishToMicrosoft365,
   promoteOptimizationCandidate,
   getOptimizationCandidate,
@@ -46,12 +50,16 @@ import {
   get,
 } from "../../api/agents/operations.js";
 import {
+  AgentsRevokeAuthorizationOptionalParams,
+  AgentsGrantAuthorizationOptionalParams,
+  AgentsGetAuthorizationOptionalParams,
   AgentsDeleteSessionFileOptionalParams,
   AgentsListSessionFilesOptionalParams,
   AgentsDownloadSessionFileOptionalParams,
   AgentsUploadSessionFileOptionalParams,
   GetMicrosoft365PublishDefaultsOptionalParams,
   GetMicrosoft365PackageOptionalParams,
+  UnpublishFromMicrosoft365OptionalParams,
   PublishToMicrosoft365OptionalParams,
   AgentsPromoteOptimizationCandidateOptionalParams,
   AgentsGetOptimizationCandidateOptionalParams,
@@ -108,6 +116,7 @@ import {
   Microsoft365PublishDefaults,
   SessionFileWriteResponse,
   SessionDirectoryEntry,
+  ConnectionAuthorization,
   GenerateAgentRequest,
   AgentsDownloadSessionFileResponse,
   GetMicrosoft365PackageResponse,
@@ -119,6 +128,39 @@ import { PollerLike, OperationState } from "@azure/core-lro";
 
 /** Interface representing a Agents operations. */
 export interface AgentsOperations {
+  /**
+   * Revokes the calling user's authorization of a connection for the agent, so Foundry stops using the credential.
+   * Succeeds when no authorization exists. The connection and the agent remain.
+   */
+  revokeAuthorization: (
+    foundryFeatures: "ConnectionAuthorizations=V1Preview",
+    agentName: string,
+    connection: string,
+    options?: AgentsRevokeAuthorizationOptionalParams,
+  ) => Promise<void>;
+  /**
+   * Starts authorization of a connection for the agent. Returns a sign-in `url` when the user must authorize. Each
+   * call can return a new link; use the latest. Returns `400` (`connection_not_oauth2`) and `404`
+   * (`connection_not_found`) under the same conditions as get.
+   */
+  grantAuthorization: (
+    foundryFeatures: "ConnectionAuthorizations=V1Preview",
+    agentName: string,
+    connection: string,
+    options?: AgentsGrantAuthorizationOptionalParams,
+  ) => Promise<ConnectionAuthorization>;
+  /**
+   * Returns the calling user's authorization of a connection for the agent. Read-only; never creates a link or a
+   * grant. While `status` is `authorization_required`, the response carries `Retry-After`; poll no faster than that.
+   * Returns `400` (`connection_not_oauth2`) when the connection's auth type isn't OAuth2, and `404`
+   * (`connection_not_found`) when the connection doesn't exist or no version the agent endpoint routes to uses it.
+   */
+  getAuthorization: (
+    foundryFeatures: "ConnectionAuthorizations=V1Preview",
+    agentName: string,
+    connection: string,
+    options?: AgentsGetAuthorizationOptionalParams,
+  ) => Promise<ConnectionAuthorization>;
   /**
    * Deletes the specified file or directory from the session sandbox.
    * When `recursive` is false, deleting a non-empty directory returns 409 Conflict.
@@ -176,6 +218,21 @@ export interface AgentsOperations {
     publishScope: Microsoft365PublishScope,
     options?: GetMicrosoft365PackageOptionalParams,
   ) => Promise<GetMicrosoft365PackageResponse>;
+  /**
+   * Unpublishes a Foundry agent from Microsoft 365 / Microsoft Teams.
+   *
+   * Tenant-scoped agent unpublishing is not supported. Requests to unpublish a Tenant publication fail with
+   * `400 Bad Request` and root error code `TenantScopedAgentUnpublishingNotSupported`.
+   * The caller must be authorized to unpublish the agent in its Foundry project.
+   * Authorization to the Foundry agent and authorization to remove the Microsoft 365 title are separate checks.
+   * In legacy delegated-user cleanup flows, if the published title is owned by a delegated publisher, the caller must
+   * also be authorized to remove that title. This is a conditional legacy ownership requirement, not a universal
+   * requirement for all unpublish operations.
+   */
+  unpublishFromMicrosoft365: (
+    agentName: string,
+    options?: UnpublishFromMicrosoft365OptionalParams,
+  ) => Promise<void>;
   /**
    * Publishes a Foundry agent to Microsoft 365 / Microsoft Teams and returns the published title and
    * Teams app ids.
@@ -438,6 +495,24 @@ export interface AgentsOperations {
 
 function _getAgents(context: AIProjectContext) {
   return {
+    revokeAuthorization: (
+      foundryFeatures: "ConnectionAuthorizations=V1Preview",
+      agentName: string,
+      connection: string,
+      options?: AgentsRevokeAuthorizationOptionalParams,
+    ) => revokeAuthorization(context, foundryFeatures, agentName, connection, options),
+    grantAuthorization: (
+      foundryFeatures: "ConnectionAuthorizations=V1Preview",
+      agentName: string,
+      connection: string,
+      options?: AgentsGrantAuthorizationOptionalParams,
+    ) => grantAuthorization(context, foundryFeatures, agentName, connection, options),
+    getAuthorization: (
+      foundryFeatures: "ConnectionAuthorizations=V1Preview",
+      agentName: string,
+      connection: string,
+      options?: AgentsGetAuthorizationOptionalParams,
+    ) => getAuthorization(context, foundryFeatures, agentName, connection, options),
     deleteSessionFile: (
       agentName: string,
       agentSessionId: string,
@@ -471,6 +546,10 @@ function _getAgents(context: AIProjectContext) {
       publishScope: Microsoft365PublishScope,
       options?: GetMicrosoft365PackageOptionalParams,
     ) => getMicrosoft365Package(context, agentName, publishScope, options),
+    unpublishFromMicrosoft365: (
+      agentName: string,
+      options?: UnpublishFromMicrosoft365OptionalParams,
+    ) => unpublishFromMicrosoft365(context, agentName, options),
     publishToMicrosoft365: (
       agentName: string,
       publishScope: Microsoft365PublishScope,

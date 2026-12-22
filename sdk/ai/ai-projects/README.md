@@ -27,7 +27,7 @@ resources in your Microsoft Foundry Project. Use it to:
 - **Get an OpenAI client** using the `.getOpenAIClient.` method to run Responses, Conversations, Evals and FineTuning operations with your Agent.
 
 * **Manage hosted agent sessions and files** using the `.agents` operations on a deployment that supports sessions.
-* **Manage skills (preview)** for reusable agent capabilities, using the `.beta.skills` operations.
+* **Manage skills** for reusable agent capabilities, using the `.skills` operations.
 * **Manage toolboxes** for grouping tools into reusable collections, using the `.toolboxes` operations.
 * **Manage memory stores (preview)** for Agent conversations, using the `.beta.memoryStores` operations.
 * **Manage routines (preview)** for scheduling and dispatching automated workflows, using the `.beta.routines` operations.
@@ -75,7 +75,7 @@ The client library uses version `v1` of the Microsoft Foundry [data plane REST A
   - [Indexes operations](#indexes-operations)
   - [fine-tuning operations](#fine-tuning-operations)
   - [Agent session operations](#agent-session-operations)
-  - [Skills operations (preview)](#skills-operations-preview)
+  - [Skills operations](#skills-operations)
   - [Toolboxes operations (preview)](#toolboxes-operations-preview)
 - [Tracing](#tracing)
   - [Experimental feature gate](#experimental-feature-gate)
@@ -147,7 +147,7 @@ for await (const rule of project.evaluationRules.list()) {
 }
 ```
 
-Preview operation groups include `.beta.voiceAgents`, `.beta.skills`, `.beta.memoryStores`, `.beta.routines`, `.beta.models`, `.beta.evaluationTaxonomies`, `.beta.evaluators`, `.beta.insights`, `.beta.schedules`, and `.beta.redTeams`. Voice Agents have both GA and preview features; see [Voice Agent operations](#voice-agent-operations) for their opt-in requirements.
+Preview operation groups include `.beta.voiceAgents`, `.beta.memoryStores`, `.beta.routines`, `.beta.models`, `.beta.evaluationTaxonomies`, `.beta.evaluators`, `.beta.insights`, `.beta.schedules`, and `.beta.redTeams`. Voice Agents have both GA and preview features; see [Voice Agent operations](#voice-agent-operations) for their opt-in requirements.
 
 Use `.agentInsightMonitors` to list the monitors that analyze your agents:
 
@@ -314,6 +314,9 @@ Read events with one `for await` loop. Leaving the loop closes the connection.
 Unknown event types arrive as `type: "unknown"` without disconnecting the session;
 their original type is in `eventType`. Validate `rawEvent` before using its fields.
 Malformed events throw `VoiceAgentProtocolError`. Handle service `error` events as shown above.
+If the WebSocket closes during startup, `connect()` rejects. A `connectionClosed` error caused
+by a WebSocket close includes the reported `closeCode`. After a successful connection, await
+`connection.closed` to inspect the close outcome.
 
 To keep conversations, set `store: true` on the agent or on `connect()`, then use
 `project.voiceAgents.conversations` to read Realtime conversations. Connecting to a disabled agent
@@ -484,8 +487,8 @@ read the reply.
 ```ts snippet:ReadmeSampleVoiceAgentLive
 import {
   AIProjectClient,
-  LiveServerEventLiveInstructionsAppended,
-  LiveServerEventLiveErrorEvent,
+  type LiveServerEventLiveInstructionsAppended,
+  type LiveServerEventLiveErrorEvent,
 } from "@azure/ai-projects";
 import { DefaultAzureCredential } from "@azure/identity";
 
@@ -1339,7 +1342,7 @@ See the full sample code in [agentEvaluation.ts](https://github.com/Azure/azure-
 The code below shows some Deployments operations, which allow you to enumerate the AI models deployed to your Microsoft Foundry Projects. These models can be seen in the "Models + endpoints" tab in your Microsoft Foundry Project. Full samples can be found under the "deployment" folder in the [package samples][samples].
 
 ```ts snippet:deployments
-import { ModelDeployment } from "@azure/ai-projects";
+import { type ModelDeployment } from "@azure/ai-projects";
 
 const modelPublisher = process.env["MODEL_PUBLISHER"] || "<model publisher>";
 console.log("List all deployments:");
@@ -1398,7 +1401,7 @@ if (deployments.length > 0) {
 The code below shows some Connection operations, which allow you to enumerate the Azure Resources connected to your Microsoft Foundry Projects. These connections can be seen in the "Management Center", in the "Connected resources" tab in your Microsoft Foundry Project. Full samples can be found under the "connections" folder in the [package samples][samples].
 
 ```ts snippet:connections
-import { Connection } from "@azure/ai-projects";
+import { type Connection } from "@azure/ai-projects";
 
 // List the details of all the connections
 const connections: Connection[] = [];
@@ -1447,7 +1450,7 @@ can import `AIProjectClient` and `VoiceAgentRealtimeClient` from `@azure/ai-proj
 dataset and model REST operations without Node.js filesystem polyfills.
 
 ```ts snippet:datasets
-import { DatasetVersionUnion } from "@azure/ai-projects";
+import { type DatasetVersionUnion } from "@azure/ai-projects";
 
 const VERSION1 = "1.0";
 const VERSION2 = "2.0";
@@ -1554,7 +1557,7 @@ The code below shows some Indexes operations. Full samples can be found under th
 folder in the [package samples][samples].
 
 ```ts snippet:indexes
-import { AzureAISearchIndex } from "@azure/ai-projects";
+import { type AzureAISearchIndex } from "@azure/ai-projects";
 
 const indexName = "sample-index";
 const version = "1";
@@ -1591,7 +1594,7 @@ await project.indexes.delete(indexName, version);
 The code below shows how to create fine-tuning jobs using the OpenAI client. These operations support various fine-tuning techniques like Supervised Fine-Tuning (SFT), Reinforcement Fine-Tuning (RFT), and Direct Performance Optimization (DPO). Full samples can be found under the "finetuning" folder in the [package samples][samples].
 
 ```ts snippet:finetuning
-import { JobCreateParams } from "openai/resources/fine-tuning/jobs";
+import { type JobCreateParams } from "openai/resources/fine-tuning/jobs";
 
 const trainingFilePath = "training_data_path.jsonl";
 const validationFilePath = "validation_data_path.jsonl";
@@ -1640,7 +1643,7 @@ Sessions provide isolated sandbox environments for agent interactions. This
 example requires a hosted agent deployment that supports session operations.
 
 ```ts snippet:agent-sessions
-import { VersionRefIndicator } from "@azure/ai-projects";
+import { type VersionRefIndicator } from "@azure/ai-projects";
 
 const agentName = "MySessionAgent";
 // Create a session for the agent
@@ -1665,14 +1668,14 @@ console.log(`Uploaded file: ${uploadResult.path} (${uploadResult.bytes_written} 
 See the full sample code in [agentSessions.ts](https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/ai/ai-projects/samples-dev/agents/agentSessions.ts)
 and the matching [notebook](https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/ai/ai-projects/samples-dev/agents/agentSessions.ipynb).
 
-### Skills operations (preview)
+### Skills operations
 
-The `.beta.skills` operations let you create and manage reusable skills that define agent capabilities.
+The `.skills` operations let you create and manage reusable skills without a preview header. Attaching skills to agents remains in preview.
 
 ```ts snippet:skills
 const skillName = "sample-skill";
 // Create a new skill
-const created = await project.beta.skills.create(skillName, {
+const created = await project.skills.create(skillName, {
   inlineContent: {
     description: "Example skill created by the @azure/ai-projects sample.",
     instructions: "You are a helpful assistant that answers questions concisely.",
@@ -1681,7 +1684,7 @@ const created = await project.beta.skills.create(skillName, {
 });
 console.log(`Skill created: ${created.name} (id: ${created.skill_id})`);
 // Retrieve the skill
-const fetched = await project.beta.skills.get(skillName);
+const fetched = await project.skills.get(skillName);
 console.log(`Retrieved skill: ${fetched.name} (id: ${fetched.id})`);
 ```
 
@@ -1692,7 +1695,7 @@ See the full sample code in [skillBasic.ts](https://github.com/Azure/azure-sdk-f
 The `.toolboxes` operations let you create and manage toolboxes — reusable collections of tools that can be shared across agents.
 
 ```ts snippet:toolboxes
-import { ToolUnion, MCPTool } from "@azure/ai-projects";
+import { type ToolUnion, type MCPTool } from "@azure/ai-projects";
 
 const toolboxName = "mcp";
 // Define tools for the toolbox
@@ -2004,7 +2007,7 @@ Prerequisites:
 - Membership in an organization with the GitHub Copilot coding agent enabled for the target repo.
 - Push access to the target repo (the cloud agent uses its own GitHub App identity to push and open the draft PR).
 
-Caveat: the dispatched prompt runs `pnpm install --filter "@azure/ai-projects..."` and `pnpm turbo build --filter="@azure/ai-projects..." --token 1` inline at the start of the task. If the cloud agent's sandbox blocks those network calls, the task will fail at setup; in that case run the skills locally, or coordinate with the SDK build team to add a centrally-managed `copilot-setup-steps.yml` workflow at the repo root.
+Caveat: the Copilot cloud agent must not clone other repositories, so it cannot fetch the TypeSpec sources itself. Before each session, the repository's `copilot-setup-steps.yml` workflow runs the `regenerate-from-typespec` skill's `stage-spec-input.ps1`, which stages the sources for the `TypeSpec commit` named in the linked issue (or in the task's pull request description). If a session reports that the staged input is missing, start the regeneration from an issue as described above, or run the skills locally.
 
 ## Contributing
 
