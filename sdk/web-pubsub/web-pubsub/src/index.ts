@@ -42,3 +42,4 @@ export type {
   GroupListConnectionsOptions,
 } from "./groupClient.js";
 export { odata } from "./utils.js";
+export { RestError, isRestError } from "@azure/core-rest-pipeline";

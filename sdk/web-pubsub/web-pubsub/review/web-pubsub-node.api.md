@@ -6,9 +6,11 @@
 
 import { AzureKeyCredential } from '@azure/core-auth';
 import type { CommonClientOptions } from '@azure/core-client';
+import { isRestError } from '@azure/core-rest-pipeline';
 import type { OperationOptions } from '@azure/core-client';
 import type { PagedAsyncIterableIterator } from '@azure/core-paging';
 import type { RequestBodyType } from '@azure/core-rest-pipeline';
+import { RestError } from '@azure/core-rest-pipeline';
 import type { TokenCredential } from '@azure/core-auth';
 
 export { AzureKeyCredential }
@@ -156,6 +158,8 @@ export interface HubSendToUserOptions extends OperationOptions {
     messageTtlSeconds?: number;
 }
 
+export { isRestError }
+
 // @public
 export type JSONTypes = string | number | boolean | object;
 
@@ -164,6 +168,8 @@ export function odata(strings: TemplateStringsArray, ...values: unknown[]): stri
 
 // @public
 export type Permission = "joinLeaveGroup" | "sendToGroup";
+
+export { RestError }
 
 // @public
 export type WebPubSubClientProtocol = "default" | "mqtt" | "socketio";
