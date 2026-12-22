@@ -1,5 +1,19 @@
 # Release History
 
+## 25.9.0 (2026-12-22)
+
+### Features Added
+
+Package API version: Microsoft.ContainerService to 2026-10-01.
+
+  - Added Interface ManagedClusterControlPlaneScalingProfile
+  - Interface ManagedCluster has a new optional parameter controlPlaneScalingProfile
+  - Interface ManagedClusterProperties has a new optional parameter controlPlaneScalingProfile
+  - Added Type Alias ControlPlaneScalingSize
+  - Added Enum KnownControlPlaneScalingSize
+  - Enum KnownOssku has a new value Ubuntu2604
+  - Enum KnownVersions has a new value V20261001
+
 ## 25.9.0-beta.1 (2026-11-16)
 Compared with version 25.8.0
 
