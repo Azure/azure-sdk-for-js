@@ -20,6 +20,7 @@
 
 ### Bugs Fixed
 
+- Fixed `odata` formatting `Date` values with `Date.prototype.toString()`, which is not a valid `Edm.DateTimeOffset` literal and depends on the local time zone. `Date` values are now formatted as unquoted ISO 8601 UTC literals, for example `2024-01-02T03:04:05.678Z`.
 - Preserved binary-image vector query content through search and graph requests, guarded MCP and Work IQ sample cleanup, and corrected graph provenance and request-time query hints in the November sample. [#40458](https://github.com/Azure/azure-sdk-for-js/pull/40458)
 - Prevented File, Freshness, and Knowledge Base Configuration samples from deleting unowned resources, and separated embedding/chat model names from deployment aliases in the affected examples. [#40458](https://github.com/Azure/azure-sdk-for-js/pull/40458)
 - Preserved graph projection columns named `provenance` and original HTTP errors when graph error responses contain plain text or malformed diagnostics. [#40458](https://github.com/Azure/azure-sdk-for-js/pull/40458)
