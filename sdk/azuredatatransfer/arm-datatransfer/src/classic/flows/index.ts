@@ -167,7 +167,7 @@ export interface FlowsOperations {
     flowName: string,
     flow: FlowsPatch,
     options?: FlowsUpdateOptionalParams,
-  ) => PollerLike<OperationState<void>, void>;
+  ) => PollerLike<OperationState<Flow>, Flow>;
   /** Creates or updates the flow resource. */
   createOrUpdate: (
     resourceGroupName: string,

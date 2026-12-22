@@ -14,7 +14,8 @@ async function updatesTheConnectionResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new AzureDataTransferClient(credential, subscriptionId);
-  await client.connections.update("testRG", "testConnection", {});
+  const result = await client.connections.update("testRG", "testConnection", {});
+  console.log(result);
 }
 
 async function main(): Promise<void> {

@@ -76,7 +76,7 @@ export interface ConnectionsOperations {
     connectionName: string,
     connection: ConnectionsPatch,
     options?: ConnectionsUpdateOptionalParams,
-  ) => PollerLike<OperationState<void>, void>;
+  ) => PollerLike<OperationState<Connection>, Connection>;
   /** Creates or updates the connection resource. */
   createOrUpdate: (
     resourceGroupName: string,

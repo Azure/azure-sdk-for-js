@@ -741,7 +741,7 @@ export function _updateSend(
   });
 }
 
-export async function _updateDeserialize(result: PathUncheckedResponse): Promise<void> {
+export async function _updateDeserialize(result: PathUncheckedResponse): Promise<Pipeline> {
   const expectedStatuses = ["200", "202", "201"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
@@ -752,7 +752,7 @@ export async function _updateDeserialize(result: PathUncheckedResponse): Promise
     throw error;
   }
 
-  return;
+  return pipelineDeserializer(result.body);
 }
 
 /** Applies partial updates to an existing Pipeline resource. This operation supports patch semantics and returns the updated Pipeline. */
@@ -762,7 +762,7 @@ export function update(
   pipelineName: string,
   pipeline: PipelinesPatch,
   options: PipelinesUpdateOptionalParams = { requestOptions: {} },
-): PollerLike<OperationState<void>, void> {
+): PollerLike<OperationState<Pipeline>, Pipeline> {
   return getLongRunningPoller(context, _updateDeserialize, ["200", "202", "201"], {
     updateIntervalInMs: options?.updateIntervalInMs,
     abortSignal: options?.abortSignal,
@@ -770,7 +770,7 @@ export function update(
       _updateSend(context, resourceGroupName, pipelineName, pipeline, options),
     resourceLocationConfig: "location",
     apiVersion: context.apiVersion ?? "2026-06-29-preview",
-  }) as PollerLike<OperationState<void>, void>;
+  }) as PollerLike<OperationState<Pipeline>, Pipeline>;
 }
 
 export function _createOrUpdateSend(

@@ -135,7 +135,7 @@ export interface PipelinesOperations {
     pipelineName: string,
     pipeline: PipelinesPatch,
     options?: PipelinesUpdateOptionalParams,
-  ) => PollerLike<OperationState<void>, void>;
+  ) => PollerLike<OperationState<Pipeline>, Pipeline>;
   /** Creates a new Pipeline resource or updates an existing one. This operation is asynchronous and returns the resulting Pipeline. */
   createOrUpdate: (
     resourceGroupName: string,

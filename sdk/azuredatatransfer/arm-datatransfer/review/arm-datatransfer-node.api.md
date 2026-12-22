@@ -216,7 +216,7 @@ export interface ConnectionsOperations {
     listByResourceGroup: (resourceGroupName: string, options?: ConnectionsListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<Connection>;
     listBySubscription: (options?: ConnectionsListBySubscriptionOptionalParams) => PagedAsyncIterableIterator<Connection>;
     listPendingFlowsList: (resourceGroupName: string, connectionName: string, options?: ConnectionsListPendingFlowsListOptionalParams) => PagedAsyncIterableIterator<PendingFlow>;
-    update: (resourceGroupName: string, connectionName: string, connection: ConnectionsPatch, options?: ConnectionsUpdateOptionalParams) => PollerLike<OperationState<void>, void>;
+    update: (resourceGroupName: string, connectionName: string, connection: ConnectionsPatch, options?: ConnectionsUpdateOptionalParams) => PollerLike<OperationState<Connection>, Connection>;
 }
 
 // @public
@@ -509,7 +509,7 @@ export interface FlowsOperations {
     setDestinationEndpoints: (resourceGroupName: string, connectionName: string, flowName: string, streamDestinationEndpoints: SetDestinationEndpoints, options?: FlowsSetDestinationEndpointsOptionalParams) => PollerLike<OperationState<Flow>, Flow>;
     setPassphrase: (resourceGroupName: string, connectionName: string, flowName: string, passphrase: SetStreamPassphrase, options?: FlowsSetPassphraseOptionalParams) => PollerLike<OperationState<Flow>, Flow>;
     setSourceAddresses: (resourceGroupName: string, connectionName: string, flowName: string, sourceAddresses: SetSourceAddresses, options?: FlowsSetSourceAddressesOptionalParams) => PollerLike<OperationState<Flow>, Flow>;
-    update: (resourceGroupName: string, connectionName: string, flowName: string, flow: FlowsPatch, options?: FlowsUpdateOptionalParams) => PollerLike<OperationState<void>, void>;
+    update: (resourceGroupName: string, connectionName: string, flowName: string, flow: FlowsPatch, options?: FlowsUpdateOptionalParams) => PollerLike<OperationState<Flow>, Flow>;
 }
 
 // @public
@@ -1238,7 +1238,7 @@ export interface PipelinesOperations {
     }, options?: PipelinesListTransferFlowsOptionalParams) => PagedAsyncIterableIterator<TransferFlowSummary>;
     rejectConnection: (resourceGroupName: string, pipelineName: string, connection: ResourceBody, options?: PipelinesRejectConnectionOptionalParams) => PollerLike<OperationState<Connection>, Connection>;
     rejectTransferFlow: (resourceGroupName: string, pipelineName: string, body: TransferFlowRequestBody, options?: PipelinesRejectTransferFlowOptionalParams) => PollerLike<OperationState<TransferFlowResponseBody>, TransferFlowResponseBody>;
-    update: (resourceGroupName: string, pipelineName: string, pipeline: PipelinesPatch, options?: PipelinesUpdateOptionalParams) => PollerLike<OperationState<void>, void>;
+    update: (resourceGroupName: string, pipelineName: string, pipeline: PipelinesPatch, options?: PipelinesUpdateOptionalParams) => PollerLike<OperationState<Pipeline>, Pipeline>;
 }
 
 // @public

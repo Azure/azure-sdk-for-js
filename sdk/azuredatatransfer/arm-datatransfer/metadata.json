@@ -2,7 +2,7 @@
   "apiVersions": {
     "Microsoft.AzureDataTransfer": "2026-06-29-preview"
   },
-  "emitterVersion": "0.58.0",
+  "emitterVersion": "0.58.1",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.AzureDataTransfer",
     "CrossLanguageDefinitionId": {

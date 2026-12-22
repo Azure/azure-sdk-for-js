@@ -14,7 +14,8 @@ async function updatesThePipelineResource() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new AzureDataTransferClient(credential, subscriptionId);
-  await client.pipelines.update("testRG", "testPipeline", {});
+  const result = await client.pipelines.update("testRG", "testPipeline", {});
+  console.log(result);
 }
 
 async function main() {

@@ -957,7 +957,7 @@ export function _updateSend(
   });
 }
 
-export async function _updateDeserialize(result: PathUncheckedResponse): Promise<void> {
+export async function _updateDeserialize(result: PathUncheckedResponse): Promise<Flow> {
   const expectedStatuses = ["200", "202", "201"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
@@ -968,7 +968,7 @@ export async function _updateDeserialize(result: PathUncheckedResponse): Promise
     throw error;
   }
 
-  return;
+  return flowDeserializer(result.body);
 }
 
 /** Updates the flow resource. */
@@ -979,7 +979,7 @@ export function update(
   flowName: string,
   flow: FlowsPatch,
   options: FlowsUpdateOptionalParams = { requestOptions: {} },
-): PollerLike<OperationState<void>, void> {
+): PollerLike<OperationState<Flow>, Flow> {
   return getLongRunningPoller(context, _updateDeserialize, ["200", "202", "201"], {
     updateIntervalInMs: options?.updateIntervalInMs,
     abortSignal: options?.abortSignal,
@@ -987,7 +987,7 @@ export function update(
       _updateSend(context, resourceGroupName, connectionName, flowName, flow, options),
     resourceLocationConfig: "location",
     apiVersion: context.apiVersion ?? "2026-06-29-preview",
-  }) as PollerLike<OperationState<void>, void>;
+  }) as PollerLike<OperationState<Flow>, Flow>;
 }
 
 export function _createOrUpdateSend(

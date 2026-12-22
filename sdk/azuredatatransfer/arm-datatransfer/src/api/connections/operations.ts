@@ -409,7 +409,7 @@ export function _updateSend(
   });
 }
 
-export async function _updateDeserialize(result: PathUncheckedResponse): Promise<void> {
+export async function _updateDeserialize(result: PathUncheckedResponse): Promise<Connection> {
   const expectedStatuses = ["200", "202", "201"];
   if (!expectedStatuses.includes(result.status)) {
     const error = createRestError(result);
@@ -420,7 +420,7 @@ export async function _updateDeserialize(result: PathUncheckedResponse): Promise
     throw error;
   }
 
-  return;
+  return connectionDeserializer(result.body);
 }
 
 /** Updates the connection resource. */
@@ -430,7 +430,7 @@ export function update(
   connectionName: string,
   connection: ConnectionsPatch,
   options: ConnectionsUpdateOptionalParams = { requestOptions: {} },
-): PollerLike<OperationState<void>, void> {
+): PollerLike<OperationState<Connection>, Connection> {
   return getLongRunningPoller(context, _updateDeserialize, ["200", "202", "201"], {
     updateIntervalInMs: options?.updateIntervalInMs,
     abortSignal: options?.abortSignal,
@@ -438,7 +438,7 @@ export function update(
       _updateSend(context, resourceGroupName, connectionName, connection, options),
     resourceLocationConfig: "location",
     apiVersion: context.apiVersion ?? "2026-06-29-preview",
-  }) as PollerLike<OperationState<void>, void>;
+  }) as PollerLike<OperationState<Connection>, Connection>;
 }
 
 export function _createOrUpdateSend(
