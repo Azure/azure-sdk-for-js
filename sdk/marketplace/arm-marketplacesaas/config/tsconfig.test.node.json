@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../eng/tsconfigs/test.node.json",
+  "compilerOptions": {
+    "paths": {
+      "@azure/arm-marketplacesaas": ["../src/index.ts"],
+      "@azure/arm-marketplacesaas/*": ["../src/*"],
+      "$internal/*": ["../src/*"]
+    }
+  }
+}
