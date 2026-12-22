@@ -4,8 +4,7 @@
 
 ### Features Added
 
-Package API version: Microsoft.ContainerService to 2026-10-01.
-
+  - Package API version: Microsoft.ContainerService to `2026-10-01`.
   - Added Interface ManagedClusterControlPlaneScalingProfile
   - Interface ManagedCluster has a new optional parameter controlPlaneScalingProfile
   - Interface ManagedClusterProperties has a new optional parameter controlPlaneScalingProfile
