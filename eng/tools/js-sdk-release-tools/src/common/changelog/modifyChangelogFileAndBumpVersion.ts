@@ -12,7 +12,7 @@ function escapeRegex(str: string): string {
 }
 
 function getApiVersionsForChangelog(apiVersions: Map<string, string>): string {
-  const entries = [...apiVersions].map(([service, version]) => `${service} to ${version}`);
+  const entries = [...apiVersions].map(([service, version]) => `${service} to \`${version}\``);
   const label = entries.length === 1 ? "Package API version" : "Package API versions";
   const list =
     entries.length === 1
