@@ -2,10 +2,6 @@
 // Licensed under the MIT License.
 
 export {
-  linkUpdate,
-  linkNotify,
-  linkInitiate,
-  linkPreflight,
   checkNameAvailability,
   listBySubscription,
   listByResourceGroup,
@@ -15,10 +11,6 @@ export {
   get,
 } from "./operations.js";
 export type {
-  UpdateInstancesLinkUpdateOptionalParams,
-  UpdateInstancesLinkNotifyOptionalParams,
-  UpdateInstancesLinkInitiateOptionalParams,
-  UpdateInstancesLinkPreflightOptionalParams,
   UpdateInstancesCheckNameAvailabilityOptionalParams,
   UpdateInstancesListBySubscriptionOptionalParams,
   UpdateInstancesListByResourceGroupOptionalParams,

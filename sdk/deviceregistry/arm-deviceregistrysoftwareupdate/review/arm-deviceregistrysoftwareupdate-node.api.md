@@ -61,7 +61,7 @@ export type ContinuablePage<TElement, TPage = TElement[]> = TPage & {
 // @public
 export type CreatedByType = string;
 
-// @public (undocumented)
+// @public
 export class DeviceUpdateClient {
     constructor(credential: TokenCredential, subscriptionId: string, options?: DeviceUpdateClientOptionalParams);
     readonly operations: OperationsOperations;
@@ -95,12 +95,6 @@ export interface ErrorResponse {
     error?: ErrorDetail;
 }
 
-// @public
-export interface InboundCallerIdentity {
-    type: ManagedServiceIdentityType;
-    userAssignedIdentity?: string;
-}
-
 export { isRestError }
 
 // @public
@@ -127,19 +121,6 @@ export enum KnownCreatedByType {
     Key = "Key",
     ManagedIdentity = "ManagedIdentity",
     User = "User"
-}
-
-// @public
-export enum KnownLinkNotifyAction {
-    Commit = "commit",
-    Fail = "fail",
-    NamespaceDeleted = "namespaceDeleted"
-}
-
-// @public
-export enum KnownLinkPreflightStatus {
-    NotReady = "NotReady",
-    Ready = "Ready"
 }
 
 // @public
@@ -170,55 +151,6 @@ export enum KnownProvisioningState {
 // @public
 export enum KnownVersions {
     V20261102Preview = "2026-11-02-preview"
-}
-
-// @public
-export interface LinkedResourceMetadata {
-    deviceCount?: number;
-}
-
-// @public
-export interface LinkInitiateRequest {
-    dataAddress: string;
-    inboundCallerIdentity: InboundCallerIdentity;
-    namespaceResourceId: string;
-    namespaceUuid: string;
-}
-
-// @public
-export type LinkNotifyAction = string;
-
-// @public
-export interface LinkNotifyRequest {
-    action: LinkNotifyAction;
-    errorCode?: string;
-    reason?: string;
-}
-
-// @public
-export interface LinkPreflightRequest {
-    inboundCallerIdentity: InboundCallerIdentity;
-    namespaceResourceId: string;
-    namespaceUuid: string;
-}
-
-// @public
-export interface LinkPreflightResponse {
-    errors?: ErrorDetail[];
-    metadata?: LinkedResourceMetadata;
-    status: LinkPreflightStatus;
-    warnings?: ErrorDetail[];
-}
-
-// @public
-export type LinkPreflightStatus = string;
-
-// @public
-export interface LinkUpdateRequest {
-    dataAddress?: string;
-    inboundCallerIdentity?: InboundCallerIdentity;
-    namespaceResourceId?: string;
-    namespaceUuid?: string;
 }
 
 // @public
@@ -289,7 +221,7 @@ export { RestError }
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: DeviceUpdateClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
@@ -344,25 +276,6 @@ export interface UpdateInstancesGetOptionalParams extends OperationOptions {
 }
 
 // @public
-export interface UpdateInstancesLinkInitiateOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface UpdateInstancesLinkNotifyOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface UpdateInstancesLinkPreflightOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface UpdateInstancesLinkUpdateOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
 export interface UpdateInstancesListByResourceGroupOptionalParams extends OperationOptions {
 }
 
@@ -376,10 +289,6 @@ export interface UpdateInstancesOperations {
     create: (resourceGroupName: string, updateInstanceName: string, resource: UpdateInstance, options?: UpdateInstancesCreateOptionalParams) => PollerLike<OperationState<UpdateInstance>, UpdateInstance>;
     delete: (resourceGroupName: string, updateInstanceName: string, options?: UpdateInstancesDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, updateInstanceName: string, options?: UpdateInstancesGetOptionalParams) => Promise<UpdateInstance>;
-    linkInitiate: (resourceGroupName: string, updateInstanceName: string, body: LinkInitiateRequest, options?: UpdateInstancesLinkInitiateOptionalParams) => PollerLike<OperationState<void>, void>;
-    linkNotify: (resourceGroupName: string, updateInstanceName: string, body: LinkNotifyRequest, options?: UpdateInstancesLinkNotifyOptionalParams) => PollerLike<OperationState<void>, void>;
-    linkPreflight: (resourceGroupName: string, updateInstanceName: string, body: LinkPreflightRequest, options?: UpdateInstancesLinkPreflightOptionalParams) => Promise<LinkPreflightResponse>;
-    linkUpdate: (resourceGroupName: string, updateInstanceName: string, body: LinkUpdateRequest, options?: UpdateInstancesLinkUpdateOptionalParams) => PollerLike<OperationState<void>, void>;
     listByResourceGroup: (resourceGroupName: string, options?: UpdateInstancesListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<UpdateInstance>;
     listBySubscription: (options?: UpdateInstancesListBySubscriptionOptionalParams) => PagedAsyncIterableIterator<UpdateInstance>;
     update: (resourceGroupName: string, updateInstanceName: string, properties: UpdateInstanceUpdate, options?: UpdateInstancesUpdateOptionalParams) => PollerLike<OperationState<UpdateInstance>, UpdateInstance>;

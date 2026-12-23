@@ -2,20 +2,16 @@
 
 These sample programs show how to use the TypeScript client libraries for @azure/arm-deviceregistrysoftwareupdate in some common scenarios.
 
-| **File Name**                                                                               | **Description**                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [operationsListSample.ts][operationslistsample]                                             | list the operations for the provider x-ms-original-file: 2026-11-02-preview/Operations_List.json                                                                 |
-| [updateInstancesCheckNameAvailabilitySample.ts][updateinstanceschecknameavailabilitysample] | check if the Update Instance name is available. x-ms-original-file: 2026-11-02-preview/UpdateInstances_CheckNameAvailability.json                                |
-| [updateInstancesCreateSample.ts][updateinstancescreatesample]                               | creates or updates an Update Instance. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Create.json                                                        |
-| [updateInstancesDeleteSample.ts][updateinstancesdeletesample]                               | deletes an update instance. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Delete.json                                                                   |
-| [updateInstancesGetSample.ts][updateinstancesgetsample]                                     | returns update instance details for the given update instance name. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Get.json                              |
-| [updateInstancesLinkInitiateSample.ts][updateinstanceslinkinitiatesample]                   | initiate account linking. Validates and persists binding, sets linkingState=InProgress. x-ms-original-file: 2026-11-02-preview/UpdateInstances_LinkInitiate.json |
-| [updateInstancesLinkNotifySample.ts][updateinstanceslinknotifysample]                       | notify linking state change (commit, fail, or namespaceDeleted). x-ms-original-file: 2026-11-02-preview/UpdateInstances_LinkNotify.json                          |
-| [updateInstancesLinkPreflightSample.ts][updateinstanceslinkpreflightsample]                 | preflight check for account linking readiness. No state change. x-ms-original-file: 2026-11-02-preview/UpdateInstances_LinkPreflight.json                        |
-| [updateInstancesLinkUpdateSample.ts][updateinstanceslinkupdatesample]                       | update linking properties (e.g., identity rotation). x-ms-original-file: 2026-11-02-preview/UpdateInstances_LinkUpdate.json                                      |
-| [updateInstancesListByResourceGroupSample.ts][updateinstanceslistbyresourcegroupsample]     | returns list of Update Instances. x-ms-original-file: 2026-11-02-preview/UpdateInstances_ListByResourceGroup.json                                                |
-| [updateInstancesListBySubscriptionSample.ts][updateinstanceslistbysubscriptionsample]       | returns list of Update Instances. x-ms-original-file: 2026-11-02-preview/UpdateInstances_ListBySubscription.json                                                 |
-| [updateInstancesUpdateSample.ts][updateinstancesupdatesample]                               | updates update instance's patchable properties. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Update.json                                               |
+| **File Name**                                                                               | **Description**                                                                                                                     |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [operationsListSample.ts][operationslistsample]                                             | list the operations for the provider x-ms-original-file: 2026-11-02-preview/Operations_List.json                                    |
+| [updateInstancesCheckNameAvailabilitySample.ts][updateinstanceschecknameavailabilitysample] | check if the Update Instance name is available. x-ms-original-file: 2026-11-02-preview/UpdateInstances_CheckNameAvailability.json   |
+| [updateInstancesCreateSample.ts][updateinstancescreatesample]                               | creates or updates an Update Instance. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Create.json                           |
+| [updateInstancesDeleteSample.ts][updateinstancesdeletesample]                               | deletes an update instance. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Delete.json                                      |
+| [updateInstancesGetSample.ts][updateinstancesgetsample]                                     | returns update instance details for the given update instance name. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Get.json |
+| [updateInstancesListByResourceGroupSample.ts][updateinstanceslistbyresourcegroupsample]     | returns list of Update Instances. x-ms-original-file: 2026-11-02-preview/UpdateInstances_ListByResourceGroup.json                   |
+| [updateInstancesListBySubscriptionSample.ts][updateinstanceslistbysubscriptionsample]       | returns list of Update Instances. x-ms-original-file: 2026-11-02-preview/UpdateInstances_ListBySubscription.json                    |
+| [updateInstancesUpdateSample.ts][updateinstancesupdatesample]                               | updates update instance's patchable properties. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Update.json                  |
 
 ## Prerequisites
 
@@ -72,10 +68,6 @@ Take a look at our [API Documentation][apiref] for more information about the AP
 [updateinstancescreatesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/typescript/src/updateInstancesCreateSample.ts
 [updateinstancesdeletesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/typescript/src/updateInstancesDeleteSample.ts
 [updateinstancesgetsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/typescript/src/updateInstancesGetSample.ts
-[updateinstanceslinkinitiatesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/typescript/src/updateInstancesLinkInitiateSample.ts
-[updateinstanceslinknotifysample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/typescript/src/updateInstancesLinkNotifySample.ts
-[updateinstanceslinkpreflightsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/typescript/src/updateInstancesLinkPreflightSample.ts
-[updateinstanceslinkupdatesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/typescript/src/updateInstancesLinkUpdateSample.ts
 [updateinstanceslistbyresourcegroupsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/typescript/src/updateInstancesListByResourceGroupSample.ts
 [updateinstanceslistbysubscriptionsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/typescript/src/updateInstancesListBySubscriptionSample.ts
 [updateinstancesupdatesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/typescript/src/updateInstancesUpdateSample.ts

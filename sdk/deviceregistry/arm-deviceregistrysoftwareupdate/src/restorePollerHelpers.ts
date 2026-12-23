@@ -3,9 +3,6 @@
 
 import type { DeviceUpdateClient } from "./deviceUpdateClient.js";
 import {
-  _linkUpdateDeserialize,
-  _linkNotifyDeserialize,
-  _linkInitiateDeserialize,
   _$deleteDeserialize,
   _updateDeserialize,
   _createDeserialize,
@@ -16,6 +13,7 @@ import type { AbortSignalLike } from "@azure/abort-controller";
 import type { PollerLike, OperationState, ResourceLocationConfig } from "@azure/core-lro";
 import { deserializeState } from "@azure/core-lro";
 
+/** Options for restoring a long-running operation poller. */
 export interface RestorePollerOptions<
   TResult,
   TResponse extends PathUncheckedResponse = PathUncheckedResponse,
@@ -80,12 +78,6 @@ interface DeserializationHelper {
 }
 
 const deserializeMap: Record<string, DeserializationHelper> = {
-  "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DeviceUpdate/updateInstances/{updateInstanceName}/linkUpdate":
-    { deserializer: _linkUpdateDeserialize, expectedStatuses: ["200", "202", "201"] },
-  "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DeviceUpdate/updateInstances/{updateInstanceName}/linkNotify":
-    { deserializer: _linkNotifyDeserialize, expectedStatuses: ["200", "202", "201"] },
-  "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DeviceUpdate/updateInstances/{updateInstanceName}/linkInitiate":
-    { deserializer: _linkInitiateDeserialize, expectedStatuses: ["200", "202", "201"] },
   "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DeviceUpdate/updateInstances/{updateInstanceName}":
     { deserializer: _$deleteDeserialize, expectedStatuses: ["202", "204", "200"] },
   "PATCH /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DeviceUpdate/updateInstances/{updateInstanceName}":

@@ -2,20 +2,16 @@
 
 These sample programs show how to use the JavaScript client libraries for @azure/arm-deviceregistrysoftwareupdate in some common scenarios.
 
-| **File Name**                                                                               | **Description**                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [operationsListSample.js][operationslistsample]                                             | list the operations for the provider x-ms-original-file: 2026-11-02-preview/Operations_List.json                                                                 |
-| [updateInstancesCheckNameAvailabilitySample.js][updateinstanceschecknameavailabilitysample] | check if the Update Instance name is available. x-ms-original-file: 2026-11-02-preview/UpdateInstances_CheckNameAvailability.json                                |
-| [updateInstancesCreateSample.js][updateinstancescreatesample]                               | creates or updates an Update Instance. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Create.json                                                        |
-| [updateInstancesDeleteSample.js][updateinstancesdeletesample]                               | deletes an update instance. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Delete.json                                                                   |
-| [updateInstancesGetSample.js][updateinstancesgetsample]                                     | returns update instance details for the given update instance name. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Get.json                              |
-| [updateInstancesLinkInitiateSample.js][updateinstanceslinkinitiatesample]                   | initiate account linking. Validates and persists binding, sets linkingState=InProgress. x-ms-original-file: 2026-11-02-preview/UpdateInstances_LinkInitiate.json |
-| [updateInstancesLinkNotifySample.js][updateinstanceslinknotifysample]                       | notify linking state change (commit, fail, or namespaceDeleted). x-ms-original-file: 2026-11-02-preview/UpdateInstances_LinkNotify.json                          |
-| [updateInstancesLinkPreflightSample.js][updateinstanceslinkpreflightsample]                 | preflight check for account linking readiness. No state change. x-ms-original-file: 2026-11-02-preview/UpdateInstances_LinkPreflight.json                        |
-| [updateInstancesLinkUpdateSample.js][updateinstanceslinkupdatesample]                       | update linking properties (e.g., identity rotation). x-ms-original-file: 2026-11-02-preview/UpdateInstances_LinkUpdate.json                                      |
-| [updateInstancesListByResourceGroupSample.js][updateinstanceslistbyresourcegroupsample]     | returns list of Update Instances. x-ms-original-file: 2026-11-02-preview/UpdateInstances_ListByResourceGroup.json                                                |
-| [updateInstancesListBySubscriptionSample.js][updateinstanceslistbysubscriptionsample]       | returns list of Update Instances. x-ms-original-file: 2026-11-02-preview/UpdateInstances_ListBySubscription.json                                                 |
-| [updateInstancesUpdateSample.js][updateinstancesupdatesample]                               | updates update instance's patchable properties. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Update.json                                               |
+| **File Name**                                                                               | **Description**                                                                                                                     |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [operationsListSample.js][operationslistsample]                                             | list the operations for the provider x-ms-original-file: 2026-11-02-preview/Operations_List.json                                    |
+| [updateInstancesCheckNameAvailabilitySample.js][updateinstanceschecknameavailabilitysample] | check if the Update Instance name is available. x-ms-original-file: 2026-11-02-preview/UpdateInstances_CheckNameAvailability.json   |
+| [updateInstancesCreateSample.js][updateinstancescreatesample]                               | creates or updates an Update Instance. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Create.json                           |
+| [updateInstancesDeleteSample.js][updateinstancesdeletesample]                               | deletes an update instance. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Delete.json                                      |
+| [updateInstancesGetSample.js][updateinstancesgetsample]                                     | returns update instance details for the given update instance name. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Get.json |
+| [updateInstancesListByResourceGroupSample.js][updateinstanceslistbyresourcegroupsample]     | returns list of Update Instances. x-ms-original-file: 2026-11-02-preview/UpdateInstances_ListByResourceGroup.json                   |
+| [updateInstancesListBySubscriptionSample.js][updateinstanceslistbysubscriptionsample]       | returns list of Update Instances. x-ms-original-file: 2026-11-02-preview/UpdateInstances_ListBySubscription.json                    |
+| [updateInstancesUpdateSample.js][updateinstancesupdatesample]                               | updates update instance's patchable properties. x-ms-original-file: 2026-11-02-preview/UpdateInstances_Update.json                  |
 
 ## Prerequisites
 
@@ -60,10 +56,6 @@ Take a look at our [API Documentation][apiref] for more information about the AP
 [updateinstancescreatesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/javascript/updateInstancesCreateSample.js
 [updateinstancesdeletesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/javascript/updateInstancesDeleteSample.js
 [updateinstancesgetsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/javascript/updateInstancesGetSample.js
-[updateinstanceslinkinitiatesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/javascript/updateInstancesLinkInitiateSample.js
-[updateinstanceslinknotifysample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/javascript/updateInstancesLinkNotifySample.js
-[updateinstanceslinkpreflightsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/javascript/updateInstancesLinkPreflightSample.js
-[updateinstanceslinkupdatesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/javascript/updateInstancesLinkUpdateSample.js
 [updateinstanceslistbyresourcegroupsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/javascript/updateInstancesListByResourceGroupSample.js
 [updateinstanceslistbysubscriptionsample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/javascript/updateInstancesListBySubscriptionSample.js
 [updateinstancesupdatesample]: https://github.com/Azure/azure-sdk-for-js/blob/main/sdk/deviceregistry/arm-deviceregistrysoftwareupdate/samples/v1-beta/javascript/updateInstancesUpdateSample.js

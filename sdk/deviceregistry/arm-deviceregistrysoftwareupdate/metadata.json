@@ -2,7 +2,7 @@
   "apiVersions": {
     "Microsoft.DeviceUpdate": "2026-11-02-preview"
   },
-  "emitterVersion": "0.57.0",
+  "emitterVersion": "0.58.3",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.DeviceUpdate",
     "CrossLanguageDefinitionId": {
@@ -25,14 +25,6 @@
       "@azure/arm-deviceregistrysoftwareupdate!UpdateInstanceListResult:interface": "Azure.ResourceManager.ResourceListResult",
       "@azure/arm-deviceregistrysoftwareupdate!CheckNameAvailabilityRequest:interface": "Azure.ResourceManager.CommonTypes.CheckNameAvailabilityRequest",
       "@azure/arm-deviceregistrysoftwareupdate!CheckNameAvailabilityResult:interface": "Azure.ResourceManager.CommonTypes.CheckNameAvailabilityResponse",
-      "@azure/arm-deviceregistrysoftwareupdate!LinkPreflightRequest:interface": "Microsoft.DeviceUpdate.LinkPreflightRequest",
-      "@azure/arm-deviceregistrysoftwareupdate!InboundCallerIdentity:interface": "Microsoft.DeviceUpdate.InboundCallerIdentity",
-      "@azure/arm-deviceregistrysoftwareupdate!LinkPreflightResponse:interface": "Microsoft.DeviceUpdate.LinkPreflightResponse",
-      "@azure/arm-deviceregistrysoftwareupdate!LinkedResourceMetadata:interface": "Microsoft.DeviceUpdate.LinkedResourceMetadata",
-      "@azure/arm-deviceregistrysoftwareupdate!LinkInitiateRequest:interface": "Microsoft.DeviceUpdate.LinkInitiateRequest",
-      "@azure/arm-deviceregistrysoftwareupdate!LinkNotifyRequest:interface": "Microsoft.DeviceUpdate.LinkNotifyRequest",
-      "@azure/arm-deviceregistrysoftwareupdate!LinkUpdateRequest:interface": "Microsoft.DeviceUpdate.LinkUpdateRequest",
-      "@azure/arm-deviceregistrysoftwareupdate!UpdateInstanceLinkUpdateResponse:interface": "Microsoft.DeviceUpdate.UpdateInstanceLinkUpdateResponse",
       "@azure/arm-deviceregistrysoftwareupdate!KnownOrigin:enum": "Azure.ResourceManager.CommonTypes.Origin",
       "@azure/arm-deviceregistrysoftwareupdate!KnownActionType:enum": "Azure.ResourceManager.CommonTypes.ActionType",
       "@azure/arm-deviceregistrysoftwareupdate!KnownProvisioningState:enum": "Microsoft.DeviceUpdate.ProvisioningState",
@@ -41,14 +33,8 @@
       "@azure/arm-deviceregistrysoftwareupdate!KnowncreatedByType:enum": "Azure.ResourceManager.CommonTypes.createdByType",
       "@azure/arm-deviceregistrysoftwareupdate!KnownResourceProvisioningState:enum": "Azure.ResourceManager.ResourceProvisioningState",
       "@azure/arm-deviceregistrysoftwareupdate!KnownCheckNameAvailabilityReason:enum": "Azure.ResourceManager.CommonTypes.CheckNameAvailabilityReason",
-      "@azure/arm-deviceregistrysoftwareupdate!KnownLinkPreflightStatus:enum": "Microsoft.DeviceUpdate.LinkPreflightStatus",
-      "@azure/arm-deviceregistrysoftwareupdate!KnownLinkNotifyAction:enum": "Microsoft.DeviceUpdate.LinkNotifyAction",
       "@azure/arm-deviceregistrysoftwareupdate!KnownVersions:enum": "Microsoft.DeviceUpdate.Versions",
       "@azure/arm-deviceregistrysoftwareupdate!ManagedServiceIdentityUserAssignedIdentity:type": "Azure.ResourceManager.CommonTypes.ManagedServiceIdentity.userAssignedIdentity.anonymous",
-      "@azure/arm-deviceregistrysoftwareupdate!UpdateInstancesOperations#linkUpdate:member": "Microsoft.DeviceUpdate.UpdateInstances.linkUpdate",
-      "@azure/arm-deviceregistrysoftwareupdate!UpdateInstancesOperations#linkNotify:member": "Microsoft.DeviceUpdate.UpdateInstances.linkNotify",
-      "@azure/arm-deviceregistrysoftwareupdate!UpdateInstancesOperations#linkInitiate:member": "Microsoft.DeviceUpdate.UpdateInstances.linkInitiate",
-      "@azure/arm-deviceregistrysoftwareupdate!UpdateInstancesOperations#linkPreflight:member": "Microsoft.DeviceUpdate.UpdateInstances.linkPreflight",
       "@azure/arm-deviceregistrysoftwareupdate!UpdateInstancesOperations#checkNameAvailability:member": "Microsoft.DeviceUpdate.UpdateInstances.checkNameAvailability",
       "@azure/arm-deviceregistrysoftwareupdate!UpdateInstancesOperations#listBySubscription:member": "Microsoft.DeviceUpdate.UpdateInstances.listBySubscription",
       "@azure/arm-deviceregistrysoftwareupdate!UpdateInstancesOperations#listByResourceGroup:member": "Microsoft.DeviceUpdate.UpdateInstances.listByResourceGroup",

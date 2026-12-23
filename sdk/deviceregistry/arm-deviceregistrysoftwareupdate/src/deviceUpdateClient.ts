@@ -12,6 +12,7 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { DeviceUpdateClientOptionalParams } from "./api/deviceUpdateContext.js";
 
+/** Microsoft Device Update resource provider. */
 export class DeviceUpdateClient {
   private _client: DeviceUpdateContext;
   /** The pipeline used by this client to make requests */

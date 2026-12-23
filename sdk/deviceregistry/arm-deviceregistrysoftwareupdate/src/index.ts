@@ -36,15 +36,6 @@ export type {
   CheckNameAvailabilityRequest,
   CheckNameAvailabilityResult,
   CheckNameAvailabilityReason,
-  LinkPreflightRequest,
-  InboundCallerIdentity,
-  LinkPreflightResponse,
-  LinkPreflightStatus,
-  LinkedResourceMetadata,
-  LinkInitiateRequest,
-  LinkNotifyRequest,
-  LinkNotifyAction,
-  LinkUpdateRequest,
 } from "./models/index.js";
 export {
   KnownOrigin,
@@ -54,17 +45,11 @@ export {
   KnownManagedServiceIdentityType,
   KnownCreatedByType,
   KnownCheckNameAvailabilityReason,
-  KnownLinkPreflightStatus,
-  KnownLinkNotifyAction,
   KnownVersions,
 } from "./models/index.js";
 export type { DeviceUpdateClientOptionalParams } from "./api/index.js";
 export type { OperationsListOptionalParams } from "./api/operations/index.js";
 export type {
-  UpdateInstancesLinkUpdateOptionalParams,
-  UpdateInstancesLinkNotifyOptionalParams,
-  UpdateInstancesLinkInitiateOptionalParams,
-  UpdateInstancesLinkPreflightOptionalParams,
   UpdateInstancesCheckNameAvailabilityOptionalParams,
   UpdateInstancesListBySubscriptionOptionalParams,
   UpdateInstancesListByResourceGroupOptionalParams,

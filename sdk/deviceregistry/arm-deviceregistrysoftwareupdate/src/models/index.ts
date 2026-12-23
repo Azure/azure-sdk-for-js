@@ -25,15 +25,6 @@ export type {
   CheckNameAvailabilityRequest,
   CheckNameAvailabilityResult,
   CheckNameAvailabilityReason,
-  LinkPreflightRequest,
-  InboundCallerIdentity,
-  LinkPreflightResponse,
-  LinkPreflightStatus,
-  LinkedResourceMetadata,
-  LinkInitiateRequest,
-  LinkNotifyRequest,
-  LinkNotifyAction,
-  LinkUpdateRequest,
 } from "./models.js";
 export {
   KnownOrigin,
@@ -43,7 +34,5 @@ export {
   KnownManagedServiceIdentityType,
   KnownCreatedByType,
   KnownCheckNameAvailabilityReason,
-  KnownLinkPreflightStatus,
-  KnownLinkNotifyAction,
   KnownVersions,
 } from "./models.js";
