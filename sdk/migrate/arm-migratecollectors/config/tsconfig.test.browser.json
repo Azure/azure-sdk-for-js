@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../eng/tsconfigs/test.browser.json",
+  "compilerOptions": {
+    "paths": {
+      "@azure/arm-migratecollectors": ["../src/index.ts"],
+      "@azure/arm-migratecollectors/*": ["../src/*"],
+      "$internal/*": ["../src/*"]
+    }
+  }
+}

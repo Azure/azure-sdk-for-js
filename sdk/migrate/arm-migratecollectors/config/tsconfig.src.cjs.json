@@ -1,0 +1,18 @@
+{
+  "extends": "../../../../eng/tsconfigs/src.cjs.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": [
+    "../src/index.ts",
+    "../src/api/index.ts",
+    "../src/api/webAppCollectorOperations/index.ts",
+    "../src/api/importSqlCollectorOperations/index.ts",
+    "../src/api/sqlCollectorOperations/index.ts",
+    "../src/api/importCollectorsOperations/index.ts",
+    "../src/api/serverCollectorsOperations/index.ts",
+    "../src/api/vmwareCollectorsOperations/index.ts",
+    "../src/api/hypervCollectorsOperations/index.ts",
+    "../src/models/index.ts"
+  ]
+}
