@@ -1,16 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { StorageClient } from "@azure/arm-dell-storage";
-import { DefaultAzureCredential } from "@azure/identity";
+const { StorageClient } = require("@azure/arm-dell-storage");
+const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
  * This sample demonstrates how to create a FileSystemResource
  *
  * @summary create a FileSystemResource
- * x-ms-original-file: 2025-03-21/FileSystems_CreateOrUpdate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-03-01-preview/FileSystems_CreateOrUpdate_MaximumSet_Gen.json
  */
-async function fileSystemsCreateOrUpdateMaximumSetGen(): Promise<void> {
+async function fileSystemsCreateOrUpdateMaximumSetGen() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "4B6E265D-57CF-4A9D-8B35-3CC68ED9D208";
   const client = new StorageClient(credential, subscriptionId);
@@ -21,11 +21,12 @@ async function fileSystemsCreateOrUpdateMaximumSetGen(): Promise<void> {
         planId: "eekvwfndjoxijeasksnt",
         offerId: "bcganbkmvznyqfnvhjuag",
         publisherId: "trdzykoeskmcwpo",
-        marketplaceSubscriptionStatus: "PendingFulfillmentStart",
         privateOfferId: "privateOfferId",
         planName: "planeName",
+        saasResourceId:
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/saas-rg/providers/Microsoft.SaaS/resources/contoso-saas-resource",
       },
-      delegatedSubnetId: "rqkpvczbtqcxiaivtbuixblb",
+      delegatedSubnetId: "rqkpvczbtqcxiaivtbquixblb",
       delegatedSubnetCidr: "10.0.0.1/24",
       user: { email: "jwogfgznmjabdbcjcljjlkxdpc" },
       smartConnectFqdn: "fqdn",
@@ -52,20 +53,15 @@ async function fileSystemsCreateOrUpdateMaximumSetGen(): Promise<void> {
  * This sample demonstrates how to create a FileSystemResource
  *
  * @summary create a FileSystemResource
- * x-ms-original-file: 2025-03-21/FileSystems_CreateOrUpdate_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-03-01-preview/FileSystems_CreateOrUpdate_MinimumSet_Gen.json
  */
-async function fileSystemsCreateOrUpdateMinimumSetGen(): Promise<void> {
+async function fileSystemsCreateOrUpdateMinimumSetGen() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "BF7E7352-2FE4-4163-9CF7-5FF8EC2E9B92";
   const client = new StorageClient(credential, subscriptionId);
   const result = await client.fileSystems.createOrUpdate("rgDell", "abcd", {
     properties: {
-      marketplace: {
-        planId: "lgozf",
-        offerId: "pzhjvibxqgeqkndqnjlduwnxqbr",
-        privateOfferId: "privateOfferId",
-        planName: "planeName",
-      },
+      marketplace: { privateOfferId: "privateOfferId" },
       delegatedSubnetId: "yp",
       delegatedSubnetCidr: "10.0.0.1/24",
       user: { email: "hoznewwtzmyjzctzosfuh" },
@@ -77,7 +73,7 @@ async function fileSystemsCreateOrUpdateMinimumSetGen(): Promise<void> {
   console.log(result);
 }
 
-async function main(): Promise<void> {
+async function main() {
   await fileSystemsCreateOrUpdateMaximumSetGen();
   await fileSystemsCreateOrUpdateMinimumSetGen();
 }
