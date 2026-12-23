@@ -8,7 +8,7 @@
 
 ### Bugs Fixed
 
-- Fixed `odata` formatting `Date` values with `Date.prototype.toString()`, which is not a valid `Edm.DateTimeOffset` literal and depends on the local time zone. `Date` values are now formatted as unquoted ISO 8601 UTC literals, for example `2024-01-02T03:04:05.678Z`.
+- Fixed `odata` formatting `Date` values with `Date.prototype.toString()`, which is not a valid `Edm.DateTimeOffset` literal and depends on the local time zone. `Date` values are now formatted as unquoted ISO 8601 UTC literals, for example `2024-01-02T03:04:05.678Z`. [#41125](https://github.com/Azure/azure-sdk-for-js/issues/41125)
 
 ### Other Changes
 
