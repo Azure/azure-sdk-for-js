@@ -17,6 +17,7 @@
 - If `bufferSize` is not a positive integer or `maxConcurrency` is not a positive number, `BlockBlobClient.uploadStream` throws a `RangeError`. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
 - If `blockSize` is not a whole number, `BlockBlobClient.uploadData`, `uploadFile` and `uploadBrowserData` throw a `RangeError`. [#31763](https://github.com/Azure/azure-sdk-for-js/issues/31763)
 - `BlockBlobClient.uploadStream` throws an `AbortError` if `abortSignal` is triggered, and cancels its block uploads. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
+- If a value signed into a SAS contains a newline (`\n`), the SAS generation functions and client SAS methods throw a `RangeError`. [PR #41225](https://github.com/Azure/azure-sdk-for-js/pull/41225)
 
 ### Other Changes
 
