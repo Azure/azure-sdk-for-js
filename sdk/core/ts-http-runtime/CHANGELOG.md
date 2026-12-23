@@ -8,6 +8,7 @@
 
 ### Bugs Fixed
 
+- Remove `Authorization` and `Cookie` from all followed redirects, and remove proxy authorization, auxiliary authorization, and common API key headers only on cross-origin redirects. This also applies to header overrides. [#38545](https://github.com/Azure/azure-sdk-for-js/issues/38545)
 - Preserve leading U+FEFF characters when decoding UTF-8 bytes in browser and React Native environments, matching Node.js behavior. [#40915](https://github.com/Azure/azure-sdk-for-js/issues/40915)
 - The logging sanitizer now redacts credentials: `password` properties, proxy usernames, credentials embedded in URLs and proxy hosts, and `tlsSettings` are logged as `REDACTED`, and HTTP agents are summarized. [#41154](https://github.com/Azure/azure-sdk-for-js/pull/41154)
 
