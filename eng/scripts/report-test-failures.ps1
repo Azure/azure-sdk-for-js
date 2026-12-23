@@ -41,7 +41,10 @@ foreach ($resultsFile in $resultsFiles) {
       }
     }
 
-    $message = "${relativePath}: $($testCase.GetAttribute('classname')) > $($testCase.GetAttribute('name'))"
+    $className = $testCase.GetAttribute('classname')
+    $testName = $testCase.GetAttribute('name')
+    # Shared vitest configs already prefix test names with the repo-relative test file path.
+    $message = if ($testName.StartsWith("$className > ")) { $testName } else { "${relativePath}: $className > $testName" }
     if ($details) {
       $message += "`n$($details -join "`n")"
     }
