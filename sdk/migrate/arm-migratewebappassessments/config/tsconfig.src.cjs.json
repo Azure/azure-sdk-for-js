@@ -1,0 +1,16 @@
+{
+  "extends": "../../../../eng/tsconfigs/src.cjs.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": [
+    "../src/index.ts",
+    "../src/api/index.ts",
+    "../src/api/webAppGraphAssessmentOptionsOperations/index.ts",
+    "../src/api/assessedWebAppsV3Operations/index.ts",
+    "../src/api/webAppServicePlansOperations/index.ts",
+    "../src/api/webAppAssessmentV3SummaryOperations/index.ts",
+    "../src/api/webAppAssessmentV3Operations/index.ts",
+    "../src/models/index.ts"
+  ]
+}

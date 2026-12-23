@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../eng/tsconfigs/test.browser.json",
+  "compilerOptions": {
+    "paths": {
+      "@azure/arm-migratewebappassessments": ["../src/index.ts"],
+      "@azure/arm-migratewebappassessments/*": ["../src/*"],
+      "$internal/*": ["../src/*"]
+    }
+  }
+}
