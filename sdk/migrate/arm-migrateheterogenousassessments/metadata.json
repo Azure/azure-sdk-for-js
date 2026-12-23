@@ -1,0 +1,46 @@
+{
+  "apiVersions": {
+    "Microsoft.Migrate": "2024-03-03-preview"
+  },
+  "emitterVersion": "0.58.2",
+  "crossLanguageDefinitions": {
+    "CrossLanguagePackageId": "Microsoft.Migrate",
+    "CrossLanguageDefinitionId": {
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessment:interface": "Microsoft.Migrate.HeterogeneousAssessment",
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessmentProperties:interface": "Microsoft.Migrate.HeterogeneousAssessmentProperties",
+      "@azure/arm-migrateheterogenousassessments!ProxyResource:interface": "Azure.ResourceManager.CommonTypes.ProxyResource",
+      "@azure/arm-migrateheterogenousassessments!Resource:interface": "Azure.ResourceManager.CommonTypes.Resource",
+      "@azure/arm-migrateheterogenousassessments!SystemData:interface": "Azure.ResourceManager.CommonTypes.SystemData",
+      "@azure/arm-migrateheterogenousassessments!ErrorResponse:interface": "Azure.ResourceManager.CommonTypes.ErrorResponse",
+      "@azure/arm-migrateheterogenousassessments!ErrorDetail:interface": "Azure.ResourceManager.CommonTypes.ErrorDetail",
+      "@azure/arm-migrateheterogenousassessments!ErrorAdditionalInfo:interface": "Azure.ResourceManager.CommonTypes.ErrorAdditionalInfo",
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessmentListResult:interface": "Azure.ResourceManager.ResourceListResult",
+      "@azure/arm-migrateheterogenousassessments!ArmOperationStatusResourceProvisioningState:interface": "Azure.ResourceManager.ArmOperationStatus",
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessmentSummary:interface": "Microsoft.Migrate.HeterogeneousAssessmentSummary",
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessmentSummaryProperties:interface": "Microsoft.Migrate.HeterogeneousAssessmentSummaryProperties",
+      "@azure/arm-migrateheterogenousassessments!MigrationTypeSummaries:interface": "Microsoft.Migrate.MigrationTypeSummaries",
+      "@azure/arm-migrateheterogenousassessments!NameValuePairCloudSuitabilityCommon:interface": "Microsoft.Migrate.NameValuePair",
+      "@azure/arm-migrateheterogenousassessments!CostComponent:interface": "CostComponent",
+      "@azure/arm-migrateheterogenousassessments!SavingComponent:interface": "SavingComponent",
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessmentSummaryListResult:interface": "Azure.ResourceManager.ResourceListResult",
+      "@azure/arm-migrateheterogenousassessments!KnownProvisioningState:enum": "Microsoft.Migrate.ProvisioningState",
+      "@azure/arm-migrateheterogenousassessments!KnownAssessmentStatus:enum": "Microsoft.Migrate.AssessmentStatus",
+      "@azure/arm-migrateheterogenousassessments!KnownAssessmentSizingCriterion:enum": "Microsoft.Migrate.AssessmentSizingCriterion",
+      "@azure/arm-migrateheterogenousassessments!KnowncreatedByType:enum": "Azure.ResourceManager.CommonTypes.createdByType",
+      "@azure/arm-migrateheterogenousassessments!KnownResourceProvisioningState:enum": "Azure.ResourceManager.ResourceProvisioningState",
+      "@azure/arm-migrateheterogenousassessments!KnownSummaryType:enum": "SummaryType",
+      "@azure/arm-migrateheterogenousassessments!KnownMigrationType:enum": "MigrationType",
+      "@azure/arm-migrateheterogenousassessments!KnownMigrationPlatform:enum": "MigrationPlatform",
+      "@azure/arm-migrateheterogenousassessments!KnownCloudSuitabilityCommon:enum": "CloudSuitabilityCommon",
+      "@azure/arm-migrateheterogenousassessments!KnownCostComponentName:enum": "CostComponentName",
+      "@azure/arm-migrateheterogenousassessments!KnownSavingComponentName:enum": "SavingComponentName",
+      "@azure/arm-migrateheterogenousassessments!KnownHaApiVersions:enum": "Microsoft.Migrate.HaApiVersions",
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessmentSummaryOperationsOperations#listByParent:member": "Microsoft.Migrate.HeterogeneousAssessmentSummaryOperations.listByParent",
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessmentSummaryOperationsOperations#get:member": "Microsoft.Migrate.HeterogeneousAssessmentSummaryOperations.get",
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessmentOperationsOperations#delete:member": "Microsoft.Migrate.HeterogeneousAssessmentOperations.delete",
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessmentOperationsOperations#create:member": "Microsoft.Migrate.HeterogeneousAssessmentOperations.create",
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessmentOperationsOperations#listByParent:member": "Microsoft.Migrate.HeterogeneousAssessmentOperations.listByParent",
+      "@azure/arm-migrateheterogenousassessments!HeterogeneousAssessmentOperationsOperations#get:member": "Microsoft.Migrate.HeterogeneousAssessmentOperations.get"
+    }
+  }
+}

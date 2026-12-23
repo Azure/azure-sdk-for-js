@@ -1,0 +1,42 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+export type {
+  HeterogeneousAssessment,
+  HeterogeneousAssessmentProperties,
+  ProvisioningState,
+  AssessmentStatus,
+  AssessmentSizingCriterion,
+  ProxyResource,
+  Resource,
+  SystemData,
+  CreatedByType,
+  ErrorResponse,
+  ErrorDetail,
+  ErrorAdditionalInfo,
+  HeterogeneousAssessmentSummary,
+  HeterogeneousAssessmentSummaryProperties,
+  SummaryType,
+  MigrationTypeSummaries,
+  MigrationType,
+  MigrationPlatform,
+  NameValuePairCloudSuitabilityCommon,
+  CloudSuitabilityCommon,
+  CostComponent,
+  CostComponentName,
+  SavingComponent,
+  SavingComponentName,
+} from "./models.js";
+export {
+  KnownProvisioningState,
+  KnownAssessmentStatus,
+  KnownAssessmentSizingCriterion,
+  KnownCreatedByType,
+  KnownSummaryType,
+  KnownMigrationType,
+  KnownMigrationPlatform,
+  KnownCloudSuitabilityCommon,
+  KnownCostComponentName,
+  KnownSavingComponentName,
+  KnownHaApiVersions,
+} from "./models.js";
