@@ -498,7 +498,7 @@ const connection = await project.beta.voiceAgents.live.connect("<GPT Live agent 
 });
 const eventId = "brief-instructions";
 // Requires an agent configured for mono PCM16LE at 24 kHz.
-const silence = new Uint8Array(4800); // 100 ms of audio.
+const silence = new Uint8Array(4_800); // 100 ms of audio.
 let correlatedAck = false;
 let serviceError: Error | undefined;
 const onAppended = (event: LiveServerEventLiveInstructionsAppended): void => {
@@ -511,7 +511,7 @@ connection.on("session.instructions.appended", onAppended);
 connection.on("error", onError);
 try {
   await connection.appendInstructions("Keep your answers brief.", { eventId });
-  const deadline = Date.now() + 10000;
+  const deadline = Date.now() + 10_000;
   while (!correlatedAck) {
     if (serviceError) throw serviceError;
     if (connection.state !== "connected") {
@@ -1547,7 +1547,9 @@ for (const f of filesList.data ?? []) {
 console.log(`Deleting file with ID: ${uploadedFile.id}`);
 const deleted = await openAIClient.files.delete(uploadedFile.id);
 console.log(
-  `Successfully deleted file: ${deleted?.id || uploadedFile.id}, deleted=${String(deleted?.deleted ?? true)}`,
+  `Successfully deleted file: ${deleted?.id || uploadedFile.id}, deleted=${String(
+    deleted?.deleted ?? true,
+  )}`,
 );
 ```
 

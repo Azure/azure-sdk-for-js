@@ -1,5 +1,15 @@
 # Release History
 
+## 13.2.0-beta.2 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
 ## 13.2.0-beta.1 (2026-11-14)
 
 ### Features Added
