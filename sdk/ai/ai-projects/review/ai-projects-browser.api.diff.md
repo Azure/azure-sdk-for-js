@@ -7,7 +7,7 @@ For the complete API surface, see the corresponding -node.api.md file.
 ===================================================================
 --- NodeJS
 +++ browser
-@@ -6069,9 +6069,9 @@
+@@ -6378,9 +6378,9 @@
      readonly type: "None";
  }
  
