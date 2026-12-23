@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Microsoft.Confluent": "2026-10-21-preview"
+    "Microsoft.Confluent": "2026-12-10-preview"
   },
-  "emitterVersion": "0.58.1",
+  "emitterVersion": "0.58.2",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.Confluent",
     "CrossLanguageDefinitionId": {
