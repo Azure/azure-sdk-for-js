@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get a RecoveryJobResource
  *
  * @summary get a RecoveryJobResource
- * x-ms-original-file: 2026-11-30-preview/RecoveryJobResources_Get_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/RecoveryJobResources_Get_MaximumSet_Gen.json
  */
 async function recoveryJobResourcesGetMaximumSet() {
   const credential = new DefaultAzureCredential();

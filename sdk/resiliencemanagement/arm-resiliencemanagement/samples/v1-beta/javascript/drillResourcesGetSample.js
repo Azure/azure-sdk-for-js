@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get a DrillResource
  *
  * @summary get a DrillResource
- * x-ms-original-file: 2026-11-30-preview/DrillResources_Get_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/DrillResources_Get_MaximumSet_Gen.json
  */
 async function drillResourcesGetMaximumSet() {
   const credential = new DefaultAzureCredential();
@@ -25,7 +25,7 @@ async function drillResourcesGetMaximumSet() {
  * This sample demonstrates how to get a DrillResource
  *
  * @summary get a DrillResource
- * x-ms-original-file: 2026-11-30-preview/DrillResources_Get_Regional.json
+ * x-ms-original-file: 2026-12-30-preview/DrillResources_Get_Regional.json
  */
 async function drillResourcesGetRegional() {
   const credential = new DefaultAzureCredential();

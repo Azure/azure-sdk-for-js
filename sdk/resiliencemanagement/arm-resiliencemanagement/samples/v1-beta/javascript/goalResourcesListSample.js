@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to lists goal resources under a goal assignment.
  *
  * @summary lists goal resources under a goal assignment.
- * x-ms-original-file: 2026-11-30-preview/GoalResources_List_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/GoalResources_List_MaximumSet_Gen.json
  */
 async function goalResourcesListMaximumSet() {
   const credential = new DefaultAzureCredential();

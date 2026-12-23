@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to creates or updates a goal assignment.
  *
  * @summary creates or updates a goal assignment.
- * x-ms-original-file: 2026-11-30-preview/GoalAssignments_CreateOrUpdate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/GoalAssignments_CreateOrUpdate_MaximumSet_Gen.json
  */
 async function goalAssignmentsCreateOrUpdateMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -35,7 +35,7 @@ async function goalAssignmentsCreateOrUpdateMaximumSet(): Promise<void> {
  * This sample demonstrates how to creates or updates a goal assignment.
  *
  * @summary creates or updates a goal assignment.
- * x-ms-original-file: 2026-11-30-preview/GoalAssignments_CreateOrUpdate_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/GoalAssignments_CreateOrUpdate_MinimumSet_Gen.json
  */
 async function goalAssignmentsCreateOrUpdateMinimumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();

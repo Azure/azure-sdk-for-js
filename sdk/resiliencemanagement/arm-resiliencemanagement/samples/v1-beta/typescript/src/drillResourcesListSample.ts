@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list DrillResource resources by Drill
  *
  * @summary list DrillResource resources by Drill
- * x-ms-original-file: 2026-11-30-preview/DrillResources_List_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/DrillResources_List_MaximumSet_Gen.json
  */
 async function drillResourcesListMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -28,7 +28,7 @@ async function drillResourcesListMaximumSet(): Promise<void> {
  * This sample demonstrates how to list DrillResource resources by Drill
  *
  * @summary list DrillResource resources by Drill
- * x-ms-original-file: 2026-11-30-preview/DrillResources_List_Regional.json
+ * x-ms-original-file: 2026-12-30-preview/DrillResources_List_Regional.json
  */
 async function drillResourcesListRegional(): Promise<void> {
   const credential = new DefaultAzureCredential();

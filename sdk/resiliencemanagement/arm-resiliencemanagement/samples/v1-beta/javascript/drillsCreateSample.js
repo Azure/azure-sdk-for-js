@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create a Drill
  *
  * @summary create a Drill
- * x-ms-original-file: 2026-11-30-preview/Drills_Create_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/Drills_Create_MaximumSet_Gen.json
  */
 async function drillsCreateMaximumSet() {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to deletes a recovery configuration profile.
  *
  * @summary deletes a recovery configuration profile.
- * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Delete_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/RecoveryConfigProfiles_Delete_MaximumSet_Gen.json
  */
 async function recoveryConfigProfilesDeleteMaximumSet() {
   const credential = new DefaultAzureCredential();

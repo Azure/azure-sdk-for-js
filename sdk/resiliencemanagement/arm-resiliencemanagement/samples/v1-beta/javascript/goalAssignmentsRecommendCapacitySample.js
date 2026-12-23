@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to recommends capacity improvements for resources under the goal assignment's scope. Returns AI-powered capacity assessments and recommendations.
  *
  * @summary recommends capacity improvements for resources under the goal assignment's scope. Returns AI-powered capacity assessments and recommendations.
- * x-ms-original-file: 2026-11-30-preview/GoalAssignments_RecommendCapacity_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/GoalAssignments_RecommendCapacity_MaximumSet_Gen.json
  */
 async function goalAssignmentsRecommendCapacityMaximumSet() {
   const credential = new DefaultAzureCredential();

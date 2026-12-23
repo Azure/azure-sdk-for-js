@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Microsoft.AzureResilienceManagement": "2026-11-30-preview"
+    "Microsoft.AzureResilienceManagement": "2026-12-30-preview"
   },
-  "emitterVersion": "0.58.0",
+  "emitterVersion": "0.58.3",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.AzureResilienceManagement",
     "CrossLanguageDefinitionId": {
@@ -108,6 +108,14 @@
       "@azure/arm-resiliencemanagement!ReprotectRequest:interface": "Microsoft.AzureResilienceManagement.ReprotectRequest",
       "@azure/arm-resiliencemanagement!ReprotectRequestProperties:interface": "Microsoft.AzureResilienceManagement.ReprotectRequestProperties",
       "@azure/arm-resiliencemanagement!RecoveryPlanActionBaseResponse:interface": "Microsoft.AzureResilienceManagement.RecoveryPlanActionBaseResponse",
+      "@azure/arm-resiliencemanagement!RecoveryPlanRestoreContent:interface": "Microsoft.AzureResilienceManagement.RecoveryPlanRestoreContent",
+      "@azure/arm-resiliencemanagement!RestoreResourceFilter:interface": "Microsoft.AzureResilienceManagement.RestoreResourceFilter",
+      "@azure/arm-resiliencemanagement!RecoveryResourcesInput:interface": "Microsoft.AzureResilienceManagement.RecoveryResourcesInput",
+      "@azure/arm-resiliencemanagement!RecoveryGroupsInput:interface": "Microsoft.AzureResilienceManagement.RecoveryGroupsInput",
+      "@azure/arm-resiliencemanagement!FetchRecoveryPointsRequest:interface": "Microsoft.AzureResilienceManagement.FetchRecoveryPointsRequest",
+      "@azure/arm-resiliencemanagement!RecoveryResourcePolicySet:interface": "Microsoft.AzureResilienceManagement.RecoveryResourcePolicySet",
+      "@azure/arm-resiliencemanagement!FetchRecoveryPointsResult:interface": "Microsoft.AzureResilienceManagement.FetchRecoveryPointsResult",
+      "@azure/arm-resiliencemanagement!RecoveryPointDetails:interface": "Microsoft.AzureResilienceManagement.RecoveryPointDetails",
       "@azure/arm-resiliencemanagement!TestFailoverCleanupRequest:interface": "Microsoft.AzureResilienceManagement.TestFailoverCleanupRequest",
       "@azure/arm-resiliencemanagement!RecoveryResourceListResult:interface": "Azure.ResourceManager.ResourceListResult",
       "@azure/arm-resiliencemanagement!RecoveryJob:interface": "Microsoft.AzureResilienceManagement.RecoveryJob",
@@ -242,6 +250,8 @@
       "@azure/arm-resiliencemanagement!KnownQualificationState:enum": "Microsoft.AzureResilienceManagement.QualificationState",
       "@azure/arm-resiliencemanagement!KnownResourceFeasibilityReviewType:enum": "Microsoft.AzureResilienceManagement.ResourceFeasibilityReviewType",
       "@azure/arm-resiliencemanagement!KnownResourceFeasibilityReviewStatus:enum": "Microsoft.AzureResilienceManagement.ResourceFeasibilityReviewStatus",
+      "@azure/arm-resiliencemanagement!KnownRestoreFilterType:enum": "Microsoft.AzureResilienceManagement.RestoreFilterType",
+      "@azure/arm-resiliencemanagement!KnownRecoveryPointType:enum": "Microsoft.AzureResilienceManagement.RecoveryPointType",
       "@azure/arm-resiliencemanagement!KnownJobType:enum": "Microsoft.AzureResilienceManagement.JobType",
       "@azure/arm-resiliencemanagement!KnownJobStatus:enum": "Microsoft.AzureResilienceManagement.JobStatus",
       "@azure/arm-resiliencemanagement!KnownCommentType:enum": "Microsoft.AzureResilienceManagement.CommentType",
@@ -334,6 +344,9 @@
       "@azure/arm-resiliencemanagement!RecoveryPlanActionsOperations#reprotect:member": "Microsoft.AzureResilienceManagement.RecoveryPlanActions.reprotect",
       "@azure/arm-resiliencemanagement!RecoveryPlanActionsOperations#failoverCommit:member": "Microsoft.AzureResilienceManagement.RecoveryPlanActions.failoverCommit",
       "@azure/arm-resiliencemanagement!RecoveryPlanActionsOperations#failover:member": "Microsoft.AzureResilienceManagement.RecoveryPlanActions.failover",
+      "@azure/arm-resiliencemanagement!RecoveryPlanActionsOperations#fetchRecoveryPoints:member": "Microsoft.AzureResilienceManagement.RecoveryPlanActions.fetchRecoveryPoints",
+      "@azure/arm-resiliencemanagement!RecoveryPlanActionsOperations#restore:member": "Microsoft.AzureResilienceManagement.RecoveryPlanActions.restore",
+      "@azure/arm-resiliencemanagement!RecoveryPlanActionsOperations#validateForRestore:member": "Microsoft.AzureResilienceManagement.RecoveryPlanActions.validateForRestore",
       "@azure/arm-resiliencemanagement!RecoveryPlanActionsOperations#checkReadiness:member": "Microsoft.AzureResilienceManagement.RecoveryPlanActions.checkReadiness",
       "@azure/arm-resiliencemanagement!RecoveryPlanActionsOperations#validateForReprotect:member": "Microsoft.AzureResilienceManagement.RecoveryPlanActions.validateForReprotect",
       "@azure/arm-resiliencemanagement!RecoveryPlanActionsOperations#validateForTestFailoverCleanup:member": "Microsoft.AzureResilienceManagement.RecoveryPlanActions.validateForTestFailoverCleanup",

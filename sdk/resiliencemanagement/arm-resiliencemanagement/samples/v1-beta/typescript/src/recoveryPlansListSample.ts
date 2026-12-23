@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list RecoveryPlan resources by tenant
  *
  * @summary list RecoveryPlan resources by tenant
- * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_List_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/RecoveryPlans_List_MaximumSet_Gen.json
  */
 async function recoveryPlansListMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -1,5 +1,145 @@
 # Release History
 
+## 1.1.0-beta.2 (2026-12-23)
+Compared with version 1.0.0
+
+### Features Added
+
+  - Package API version: Microsoft.AzureResilienceManagement to `2026-12-30-preview`.
+  - Added operation group RecoveryConfigProfilesOperations
+  - Added operation RecoveryPlanActionsOperations.beginFetchRecoveryPoints
+  - Added operation RecoveryPlanActionsOperations.beginFetchRecoveryPointsAndWait
+  - Added operation RecoveryPlanActionsOperations.beginRestore
+  - Added operation RecoveryPlanActionsOperations.beginRestoreAndWait
+  - Added operation RecoveryPlanActionsOperations.beginValidateForRestore
+  - Added operation RecoveryPlanActionsOperations.beginValidateForRestoreAndWait
+  - Added operation RecoveryPlanActionsOperations.fetchRecoveryPoints
+  - Added operation RecoveryPlanActionsOperations.restore
+  - Added operation RecoveryPlanActionsOperations.validateForRestore
+  - Added Interface CyberResiliencyGroupProperties
+  - Added Interface CyberResiliencyPlanProperties
+  - Added Interface CyberResiliencyResourceProperties
+  - Added Interface EffectiveConfiguration
+  - Added Interface FetchRecoveryPointsRequest
+  - Added Interface FileShareRecoveryConfig
+  - Added Interface InfrastructureResiliencyGroupProperties
+  - Added Interface InfrastructureResiliencyPlanProperties
+  - Added Interface InfrastructureResiliencyResourceProperties
+  - Added Interface ProtectedItemDetails
+  - Added Interface RecoveryConfigProfile
+  - Added Interface RecoveryConfigProfileAssociation
+  - Added Interface RecoveryConfigProfileCreateOrUpdate
+  - Added Interface RecoveryConfigProfileCreateOrUpdateProperties
+  - Added Interface RecoveryConfigProfileProperties
+  - Added Interface RecoveryConfigProfilesCreateOrUpdateOptionalParams
+  - Added Interface RecoveryConfigProfilesDeleteOptionalParams
+  - Added Interface RecoveryConfigProfilesGetOptionalParams
+  - Added Interface RecoveryConfigProfilesListOptionalParams
+  - Added Interface RecoveryConfigProfilesUpdateOptionalParams
+  - Added Interface RecoveryConfigProfileUpdate
+  - Added Interface RecoveryConfigProfileUpdateProperties
+  - Added Interface RecoveryGroupResiliencyProperties
+  - Added Interface RecoveryGroupsInput
+  - Added Interface RecoveryPlanActionsFetchRecoveryPointsOptionalParams
+  - Added Interface RecoveryPlanActionsRestoreOptionalParams
+  - Added Interface RecoveryPlanActionsValidateForRestoreOptionalParams
+  - Added Interface RecoveryPlanResiliencyProperties
+  - Added Interface RecoveryPlanRestoreContent
+  - Added Interface RecoveryPointPolicy
+  - Added Interface RecoveryResourcePolicySet
+  - Added Interface RecoveryResourceResiliencyProperties
+  - Added Interface RecoveryResourcesInput
+  - Added Interface RegionalObjectives
+  - Added Interface ResourceAzureTemplateProtectionSetting
+  - Added Interface ResourceCosmosDBProtectionSetting
+  - Added Interface ResourceNetAppFilesProtectionSetting
+  - Added Interface ResourceServiceBusProtectionSetting
+  - Added Interface ResourceStorageAccountProtectionSetting
+  - Added Interface RestoreResourceFilter
+  - Added Interface TargetEnvironment
+  - Added Interface TargetResourceSpec
+  - Added Interface TargetScope
+  - Added Interface UnifiedResilienceItemRegionalResiliencyPosture
+  - Added Interface VmRecoveryConfig
+  - Added Interface WorkloadConfig
+  - Interface DrillResourceProperties has a new optional parameter faultEligibility
+  - Interface DrillResourceProperties has a new optional parameter faultIneligibleReason
+  - Interface DrillRunProperties has a new optional parameter recoveryTimeObjective
+  - Interface GoalAssignmentProperties has a new optional parameter regionalObjectives
+  - Interface GoalAssignmentProperties has a new optional parameter requireRegionalResiliency
+  - Interface GoalResourceProperties has a new optional parameter regionalResiliency
+  - Interface GoalsData has a new optional parameter regionalResiliency
+  - Interface JobErrorInfo has a new optional parameter additionalErrorDetails
+  - Interface LastRunProperties has a new optional parameter lastRunRecoveryTimeActual
+  - Interface RecoveryGroupProperties has a new optional parameter resiliencyGroupProperties
+  - Interface RecoveryPlanProperties has a new optional parameter resiliencyPlanProperties
+  - Interface RecoveryResourceProperties has a new optional parameter inclusionDisabledReasons
+  - Interface RecoveryResourceProperties has a new optional parameter resiliencyResourceProperties
+  - Interface RegionalDrillResourceProperties has a new optional parameter advisorRegionalRecommendationId
+  - Interface RegionalDrillResourceProperties has a new optional parameter regionalResiliencyStatus
+  - Interface RegionalDrillResourceProperties has a new optional parameter replicationMode
+  - Interface RegionalDrillResourceProperties has a new optional parameter faultEligibility
+  - Interface RegionalDrillResourceProperties has a new optional parameter faultIneligibleReason
+  - Interface ResourceProtectionSolutionSettings has a new optional parameter replicationMode
+  - Interface UnifiedResilienceItemResiliencyPosture has a new optional parameter regionalResiliency
+  - Interface ZonalDrillResourceProperties has a new optional parameter faultEligibility
+  - Interface ZonalDrillResourceProperties has a new optional parameter faultIneligibleReason
+  - Added Type Alias BackupType
+  - Added Type Alias CopyOptions
+  - Added Type Alias FaultEligibility
+  - Added Type Alias FaultIneligibleReason
+  - Added Type Alias IsoDuration
+  - Added Type Alias RecoveryGroupResiliencyPropertiesUnion
+  - Added Type Alias RecoveryPlanResiliencyPropertiesUnion
+  - Added Type Alias RecoveryPointHealthStatus
+  - Added Type Alias RecoveryPointPolicyType
+  - Added Type Alias RecoveryResourceInclusionEligibility
+  - Added Type Alias RecoveryResourceResiliencyPropertiesUnion
+  - Added Type Alias RecoveryType
+  - Added Type Alias RegionalResiliencyStatus
+  - Added Type Alias ReplicationMode
+  - Added Type Alias ResiliencyType
+  - Added Type Alias ResourceInclusionDisabledReason
+  - Added Type Alias ResourceProtectionState
+  - Added Type Alias RestoreFilterType
+  - Added Type Alias TargetProvisioningMode
+  - Added Type Alias WorkloadConfigUnion
+  - Added Type Alias WorkloadType
+  - Added Enum KnownBackupType
+  - Added Enum KnownCopyOptions
+  - Added Enum KnownFaultEligibility
+  - Added Enum KnownFaultIneligibleReason
+  - Added Enum KnownIsoDuration
+  - Added Enum KnownRecoveryPointHealthStatus
+  - Added Enum KnownRecoveryPointPolicyType
+  - Added Enum KnownRecoveryResourceInclusionEligibility
+  - Added Enum KnownRecoveryType
+  - Added Enum KnownRegionalResiliencyStatus
+  - Added Enum KnownReplicationMode
+  - Added Enum KnownResiliencyType
+  - Added Enum KnownResourceInclusionDisabledReason
+  - Added Enum KnownResourceProtectionState
+  - Added Enum KnownRestoreFilterType
+  - Added Enum KnownTargetProvisioningMode
+  - Added Enum KnownWorkloadType
+  - Enum KnownRecoveryPlanType has a new value CyberRecovery
+  - Enum KnownResourceProtectionSolutionType has a new value AzureBackupDataProtection
+  - Enum KnownResourceProtectionSolutionType has a new value AzureBackupRecoveryServices
+  - Enum KnownResourceProtectionSolutionType has a new value AzureCosmosDB
+  - Enum KnownResourceProtectionSolutionType has a new value AzureNetAppFiles
+  - Enum KnownResourceProtectionSolutionType has a new value AzureServiceBus
+  - Enum KnownResourceProtectionSolutionType has a new value AzureStorageAccount
+  - Enum KnownResourceProtectionSolutionType has a new value AzureTemplate
+  - Enum KnownVersions has a new value V20250201Preview
+  - Enum KnownVersions has a new value V20260301Preview
+  - Enum KnownVersions has a new value V20260401Preview
+  - Enum KnownVersions has a new value V20260601Preview
+  - Enum KnownVersions has a new value V20260831Preview
+  - Enum KnownVersions has a new value V20260930Preview
+  - Enum KnownVersions has a new value V20261031Preview
+  - Enum KnownVersions has a new value V20261130Preview
+  - Enum KnownVersions has a new value V20261230Preview
+
 ## 1.1.0-beta.1 (2026-11-03)
 Compared with version 1.0.0
 

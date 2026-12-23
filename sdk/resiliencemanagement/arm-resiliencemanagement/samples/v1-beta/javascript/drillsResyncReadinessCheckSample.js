@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to this triggers detection of any drifts from the desired state of Resources and RBAC.
  *
  * @summary this triggers detection of any drifts from the desired state of Resources and RBAC.
- * x-ms-original-file: 2026-11-30-preview/Drills_ResyncReadinessCheck_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/Drills_ResyncReadinessCheck_MaximumSet_Gen.json
  */
 async function drillsResyncReadinessCheckMaximumSet() {
   const credential = new DefaultAzureCredential();

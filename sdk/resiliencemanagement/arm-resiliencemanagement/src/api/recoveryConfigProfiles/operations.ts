@@ -43,7 +43,7 @@ export function _$deleteSend(
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
       recoveryConfigProfileName: recoveryConfigProfileName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-30-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -80,7 +80,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, serviceGroupName, recoveryPlanName, recoveryConfigProfileName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-30-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -95,7 +95,7 @@ export function _listSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-30-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -138,7 +138,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-11-30-preview",
+      apiVersion: context.apiVersion ?? "2026-12-30-preview",
     },
   );
 }
@@ -157,7 +157,7 @@ export function _updateSend(
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
       recoveryConfigProfileName: recoveryConfigProfileName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-30-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -209,7 +209,7 @@ export function update(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-30-preview",
   }) as PollerLike<OperationState<RecoveryConfigProfile>, RecoveryConfigProfile>;
 }
 
@@ -227,7 +227,7 @@ export function _createOrUpdateSend(
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
       recoveryConfigProfileName: recoveryConfigProfileName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-30-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -279,7 +279,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-30-preview",
   }) as PollerLike<OperationState<RecoveryConfigProfile>, RecoveryConfigProfile>;
 }
 
@@ -296,7 +296,7 @@ export function _getSend(
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
       recoveryConfigProfileName: recoveryConfigProfileName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-30-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

@@ -2583,6 +2583,8 @@ export enum KnownResourceInclusionDisabledReason {
   ResourceHighlyAvailable = "ResourceHighlyAvailable",
   /** The resource uses active-active protection. */
   ResourceActiveActiveProtection = "ResourceActiveActiveProtection",
+  /** The resource is not recoverable in any of the recovery plan's target locations. */
+  NotRecoverableInTargetLocations = "NotRecoverableInTargetLocations",
 }
 
 /**
@@ -2591,7 +2593,8 @@ export enum KnownResourceInclusionDisabledReason {
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **ResourceHighlyAvailable**: The resource is highly available and does not require recovery-plan inclusion. \
- * **ResourceActiveActiveProtection**: The resource uses active-active protection.
+ * **ResourceActiveActiveProtection**: The resource uses active-active protection. \
+ * **NotRecoverableInTargetLocations**: The resource is not recoverable in any of the recovery plan's target locations.
  */
 export type ResourceInclusionDisabledReason = string;
 
@@ -2718,6 +2721,10 @@ export enum KnownResourceProtectionSolutionType {
   AzureNetAppFiles = "AzureNetAppFiles",
   /** Resource is protected with Azure Cosmos DB multiregion replication using customer-managed failover, where recovery promotes a secondary region to the write region. */
   AzureCosmosDB = "AzureCosmosDB",
+  /** Resource is protected with Azure Backup using a Recovery Services vault. */
+  AzureBackupRecoveryServices = "AzureBackupRecoveryServices",
+  /** Resource is protected with Azure Backup using a Data Protection backup vault. */
+  AzureBackupDataProtection = "AzureBackupDataProtection",
 }
 
 /**
@@ -2734,7 +2741,9 @@ export enum KnownResourceProtectionSolutionType {
  * **AzureStorageAccount**: Resource is protected with Azure Storage account customer-managed failover. \
  * **AzureServiceBus**: Resource is protected with Azure Service Bus geo-replication, where a premium namespace replicates data to a secondary region and recovery promotes that secondary in place. \
  * **AzureNetAppFiles**: Resource is protected with Azure NetApp Files cross-region replication, where recovery fails over to the destination volume. \
- * **AzureCosmosDB**: Resource is protected with Azure Cosmos DB multiregion replication using customer-managed failover, where recovery promotes a secondary region to the write region.
+ * **AzureCosmosDB**: Resource is protected with Azure Cosmos DB multiregion replication using customer-managed failover, where recovery promotes a secondary region to the write region. \
+ * **AzureBackupRecoveryServices**: Resource is protected with Azure Backup using a Recovery Services vault. \
+ * **AzureBackupDataProtection**: Resource is protected with Azure Backup using a Data Protection backup vault.
  */
 export type ResourceProtectionSolutionType = string;
 
@@ -3950,6 +3959,172 @@ export function recoveryPlanActionBaseResponseDeserializer(
   };
 }
 
+/** Request options shared by Restore and ValidateForRestore. Selections and recovery point policies apply only to this request and do not modify the recovery plan or its saved recovery configuration profiles. */
+export interface RecoveryPlanRestoreContent {
+  /** An optional filter over the recovery plan's included resource catalog. Omission selects all included resources. */
+  resourceFilter?: RestoreResourceFilter;
+  /** The operation-wide recovery point policy. An explicit resource recoveryPointId or pointInTime takes precedence, followed by a recovery group policy, this operation policy, the associated profile policy, and finally Latest. All overrides are transient and do not modify saved profiles. */
+  recoveryPointPolicy?: RecoveryPointPolicy;
+}
+
+export function recoveryPlanRestoreContentSerializer(item: RecoveryPlanRestoreContent): any {
+  return {
+    resourceFilter: !item["resourceFilter"]
+      ? item["resourceFilter"]
+      : restoreResourceFilterSerializer(item["resourceFilter"]),
+    recoveryPointPolicy: !item["recoveryPointPolicy"]
+      ? item["recoveryPointPolicy"]
+      : recoveryPointPolicySerializer(item["recoveryPointPolicy"]),
+  };
+}
+
+/** Selects included recovery plan resources by resource GUID, workload, or recovery group. Criteria form a union, not an intersection. Exclude removes that union and cannot specify recovery point IDs, point-in-time selections, or recovery group policy overrides. */
+export interface RestoreResourceFilter {
+  /** Whether matching resources are included in or excluded from the request. */
+  filterType: RestoreFilterType;
+  /** Recovery resource GUID selectors with optional per-resource recovery point IDs or point-in-time selections. Duplicate recoveryResourceId values are not allowed. */
+  recoveryResources?: RecoveryResourcesInput[];
+  /** Workload selectors combined with the recovery resource and recovery group selectors by union. */
+  workloadTypes?: WorkloadType[];
+  /** Recovery group selectors and optional request-only recovery point policy overrides. Duplicate recoveryGroupId values are not allowed. */
+  recoveryGroups?: RecoveryGroupsInput[];
+}
+
+export function restoreResourceFilterSerializer(item: RestoreResourceFilter): any {
+  return {
+    filterType: item["filterType"],
+    recoveryResources: !item["recoveryResources"]
+      ? item["recoveryResources"]
+      : recoveryResourcesInputArraySerializer(item["recoveryResources"]),
+    workloadTypes: !item["workloadTypes"]
+      ? item["workloadTypes"]
+      : item["workloadTypes"].map((p: any) => {
+          return p;
+        }),
+    recoveryGroups: !item["recoveryGroups"]
+      ? item["recoveryGroups"]
+      : recoveryGroupsInputArraySerializer(item["recoveryGroups"]),
+  };
+}
+
+/** Whether matching resources are included in or excluded from this restore request. */
+export enum KnownRestoreFilterType {
+  /** Selects the union of resources matching the supplied recovery resource, workload, and recovery group selectors within the plan's included resource catalog. */
+  Include = "Include",
+  /** Removes the union of resources matching the supplied selectors from the plan's included resource catalog. */
+  Exclude = "Exclude",
+}
+
+/**
+ * Whether matching resources are included in or excluded from this restore request. \
+ * {@link KnownRestoreFilterType} can be used interchangeably with RestoreFilterType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Include**: Selects the union of resources matching the supplied recovery resource, workload, and recovery group selectors within the plan's included resource catalog. \
+ * **Exclude**: Removes the union of resources matching the supplied selectors from the plan's included resource catalog.
+ */
+export type RestoreFilterType = string;
+
+export function recoveryResourcesInputArraySerializer(
+  result: Array<RecoveryResourcesInput>,
+): any[] {
+  return result.map((item) => {
+    return recoveryResourcesInputSerializer(item);
+  });
+}
+
+/** Selects a recovery resource within the plan by GUID. The service resolves its backup protected items from the resource catalog. recoveryPointId and pointInTime are alternatives; the service rejects a request containing both for the same resource. Either selection overrides group, operation, and profile policies. When neither is supplied, policy precedence applies. Exclude selectors must omit both. */
+export interface RecoveryResourcesInput {
+  /** The GUID identifying the recovery resource within the selected recovery plan. This is not an Azure resource ID or a backup protected item ID. */
+  recoveryResourceId: string;
+  /** An optional recovery point name or full recovery point Azure resource ID. The service verifies ownership against the selected resource's backup protected items. Mutually exclusive with pointInTime and not allowed in Exclude filters. */
+  recoveryPointId?: string;
+  /** An optional UTC timestamp for point-in-time recovery of the selected resource. Mutually exclusive with recoveryPointId and not allowed in Exclude filters. The service validates that the resource supports point-in-time recovery and that the timestamp is recoverable. */
+  pointInTime?: Date;
+}
+
+export function recoveryResourcesInputSerializer(item: RecoveryResourcesInput): any {
+  return {
+    recoveryResourceId: item["recoveryResourceId"],
+    recoveryPointId: item["recoveryPointId"],
+    pointInTime: !item["pointInTime"] ? item["pointInTime"] : item["pointInTime"].toISOString(),
+  };
+}
+
+export function recoveryGroupsInputArraySerializer(result: Array<RecoveryGroupsInput>): any[] {
+  return result.map((item) => {
+    return recoveryGroupsInputSerializer(item);
+  });
+}
+
+/** Selects a recovery group in the recovery plan, with an optional request-only recovery point policy override. Used by Restore, ValidateForRestore, and FetchRecoveryPoints. */
+export interface RecoveryGroupsInput {
+  /** The GUID identifying the recovery group within the recovery plan. */
+  recoveryGroupId: string;
+  /** A request-only recovery point policy for the selected recovery group. An explicit resource recovery point selection takes precedence; this policy overrides operation and profile defaults. Restore and ValidateForRestore Exclude filters cannot specify a recovery group policy. */
+  recoveryPointPolicy?: RecoveryPointPolicy;
+}
+
+export function recoveryGroupsInputSerializer(item: RecoveryGroupsInput): any {
+  return {
+    recoveryGroupId: item["recoveryGroupId"],
+    recoveryPointPolicy: !item["recoveryPointPolicy"]
+      ? item["recoveryPointPolicy"]
+      : recoveryPointPolicySerializer(item["recoveryPointPolicy"]),
+  };
+}
+
+/** Optional scope and request-only recovery point policy overrides for fetching recovery points. Overrides apply only to this request and do not modify the recovery plan or its saved recovery configuration profiles. */
+export interface FetchRecoveryPointsRequest {
+  /** The request-wide recovery point policy override. */
+  recoveryPointPolicy?: RecoveryPointPolicy;
+  /** Selected recovery groups and their optional recovery point policy overrides. */
+  recoveryGroups?: RecoveryGroupsInput[];
+  /** Selected sets of recovery resources, each with an optional shared recovery point policy override. */
+  recoveryResources?: RecoveryResourcePolicySet[];
+}
+
+export function fetchRecoveryPointsRequestSerializer(item: FetchRecoveryPointsRequest): any {
+  return {
+    recoveryPointPolicy: !item["recoveryPointPolicy"]
+      ? item["recoveryPointPolicy"]
+      : recoveryPointPolicySerializer(item["recoveryPointPolicy"]),
+    recoveryGroups: !item["recoveryGroups"]
+      ? item["recoveryGroups"]
+      : recoveryGroupsInputArraySerializer(item["recoveryGroups"]),
+    recoveryResources: !item["recoveryResources"]
+      ? item["recoveryResources"]
+      : recoveryResourcePolicySetArraySerializer(item["recoveryResources"]),
+  };
+}
+
+export function recoveryResourcePolicySetArraySerializer(
+  result: Array<RecoveryResourcePolicySet>,
+): any[] {
+  return result.map((item) => {
+    return recoveryResourcePolicySetSerializer(item);
+  });
+}
+
+/** Recovery resource selectors that share one optional request-only recovery point policy override. */
+export interface RecoveryResourcePolicySet {
+  /** GUIDs identifying recovery resources within the recovery plan. */
+  recoveryResourceIds: string[];
+  /** The recovery point policy override shared by the recovery resources in this set. */
+  recoveryPointPolicy?: RecoveryPointPolicy;
+}
+
+export function recoveryResourcePolicySetSerializer(item: RecoveryResourcePolicySet): any {
+  return {
+    recoveryResourceIds: item["recoveryResourceIds"].map((p: any) => {
+      return p;
+    }),
+    recoveryPointPolicy: !item["recoveryPointPolicy"]
+      ? item["recoveryPointPolicy"]
+      : recoveryPointPolicySerializer(item["recoveryPointPolicy"]),
+  };
+}
+
 /** TestFailoverCleanup post action request. */
 export interface TestFailoverCleanupRequest {
   /** Comments for test failover cleanup. */
@@ -4160,6 +4335,8 @@ export interface JobErrorInfo {
   readonly errorMessage?: string;
   /** A list of recommendations to resolve the error. */
   readonly recommendations?: string[];
+  /** Structured child errors that provide additional details about this error. Each child can contain further errors. */
+  readonly additionalErrorDetails?: JobErrorInfo[];
 }
 
 export function jobErrorInfoDeserializer(item: any): JobErrorInfo {
@@ -4171,7 +4348,16 @@ export function jobErrorInfoDeserializer(item: any): JobErrorInfo {
       : item["recommendations"].map((p: any) => {
           return p;
         }),
+    additionalErrorDetails: !item["additionalErrorDetails"]
+      ? item["additionalErrorDetails"]
+      : jobErrorInfoArrayDeserializer(item["additionalErrorDetails"]),
   };
+}
+
+export function jobErrorInfoArrayDeserializer(result: Array<JobErrorInfo>): any[] {
+  return result.map((item) => {
+    return jobErrorInfoDeserializer(item);
+  });
 }
 
 export function jobRetryDetailsArrayDeserializer(result: Array<JobRetryDetails>): any[] {
@@ -7503,4 +7689,6 @@ export enum KnownVersions {
   V20261031Preview = "2026-10-31-preview",
   /** Microsoft.AzureResilienceManagement Resource Provider management API version 2026-11-30-preview. */
   V20261130Preview = "2026-11-30-preview",
+  /** Microsoft.AzureResilienceManagement Resource Provider management API version 2026-12-30-preview. */
+  V20261230Preview = "2026-12-30-preview",
 }

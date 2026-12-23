@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to gets a goal resource.
  *
  * @summary gets a goal resource.
- * x-ms-original-file: 2026-11-30-preview/GoalResources_Get_Complete_Example.json
+ * x-ms-original-file: 2026-12-30-preview/GoalResources_Get_Complete_Example.json
  */
 async function goalResourcesGetCompleteExample(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -25,7 +25,7 @@ async function goalResourcesGetCompleteExample(): Promise<void> {
  * This sample demonstrates how to gets a goal resource.
  *
  * @summary gets a goal resource.
- * x-ms-original-file: 2026-11-30-preview/GoalResources_Get_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/GoalResources_Get_MaximumSet_Gen.json
  */
 async function goalResourcesGetMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -38,7 +38,7 @@ async function goalResourcesGetMaximumSet(): Promise<void> {
  * This sample demonstrates how to gets a goal resource.
  *
  * @summary gets a goal resource.
- * x-ms-original-file: 2026-11-30-preview/GoalResources_Get_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-12-30-preview/GoalResources_Get_MinimumSet_Gen.json
  */
 async function goalResourcesGetMinimumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();

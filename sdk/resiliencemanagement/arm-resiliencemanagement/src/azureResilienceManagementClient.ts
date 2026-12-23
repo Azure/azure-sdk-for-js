@@ -45,17 +45,21 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { AzureResilienceManagementClientOptionalParams } from "./api/azureResilienceManagementContext.js";
 
+/** Client for AzureResilienceManagement. */
 export class AzureResilienceManagementClient {
   private _client: AzureResilienceManagementContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Creates an instance of AzureResilienceManagementClient. */
   constructor(credential: TokenCredential, options?: AzureResilienceManagementClientOptionalParams);
+  /** Creates an instance of AzureResilienceManagementClient. */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,
     options?: AzureResilienceManagementClientOptionalParams,
   );
+  /** Creates an instance of AzureResilienceManagementClient. */
   constructor(
     credential: TokenCredential,
     subscriptionIdOrOptions?: string | AzureResilienceManagementClientOptionalParams,

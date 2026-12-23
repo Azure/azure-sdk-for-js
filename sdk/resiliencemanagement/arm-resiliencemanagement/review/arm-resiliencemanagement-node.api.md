@@ -97,7 +97,7 @@ export enum AzureClouds {
     AZURE_US_GOVERNMENT = "AZURE_US_GOVERNMENT"
 }
 
-// @public (undocumented)
+// @public
 export class AzureResilienceManagementClient {
     constructor(credential: TokenCredential, options?: AzureResilienceManagementClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: AzureResilienceManagementClientOptionalParams);
@@ -741,6 +741,13 @@ export interface FaultProperties {
 }
 
 // @public
+export interface FetchRecoveryPointsRequest {
+    recoveryGroups?: RecoveryGroupsInput[];
+    recoveryPointPolicy?: RecoveryPointPolicy;
+    recoveryResources?: RecoveryResourcePolicySet[];
+}
+
+// @public
 export interface FileShareRecoveryConfig extends WorkloadConfig {
     copyOptions?: CopyOptions;
     identity?: ManagedServiceIdentity;
@@ -926,6 +933,7 @@ export { isRestError }
 
 // @public
 export interface JobErrorInfo {
+    readonly additionalErrorDetails?: JobErrorInfo[];
     readonly errorCode?: string;
     readonly errorMessage?: string;
     readonly recommendations?: string[];
@@ -1458,6 +1466,7 @@ export enum KnownResourceFeasibilityReviewType {
 
 // @public
 export enum KnownResourceInclusionDisabledReason {
+    NotRecoverableInTargetLocations = "NotRecoverableInTargetLocations",
     ResourceActiveActiveProtection = "ResourceActiveActiveProtection",
     ResourceHighlyAvailable = "ResourceHighlyAvailable"
 }
@@ -1470,6 +1479,8 @@ export enum KnownResourceInclusionState {
 
 // @public
 export enum KnownResourceProtectionSolutionType {
+    AzureBackupDataProtection = "AzureBackupDataProtection",
+    AzureBackupRecoveryServices = "AzureBackupRecoveryServices",
     AzureCosmosDB = "AzureCosmosDB",
     AzureNative = "AzureNative",
     AzureNetAppFiles = "AzureNetAppFiles",
@@ -1507,6 +1518,12 @@ export enum KnownResourceReplicationRole {
 // @public
 export enum KnownResourceTypeCategories {
     AzureSiteRecoveryVMsPresent = "AzureSiteRecoveryVMsPresent"
+}
+
+// @public
+export enum KnownRestoreFilterType {
+    Exclude = "Exclude",
+    Include = "Include"
 }
 
 // @public
@@ -1559,7 +1576,8 @@ export enum KnownVersions {
     V20260930Preview = "2026-09-30-preview",
     V20261001 = "2026-10-01",
     V20261031Preview = "2026-10-31-preview",
-    V20261130Preview = "2026-11-30-preview"
+    V20261130Preview = "2026-11-30-preview",
+    V20261230Preview = "2026-12-30-preview"
 }
 
 // @public
@@ -1884,6 +1902,12 @@ export interface RecoveryGroupResiliencyProperties {
 export type RecoveryGroupResiliencyPropertiesUnion = InfrastructureResiliencyGroupProperties | CyberResiliencyGroupProperties | RecoveryGroupResiliencyProperties;
 
 // @public
+export interface RecoveryGroupsInput {
+    recoveryGroupId: string;
+    recoveryPointPolicy?: RecoveryPointPolicy;
+}
+
+// @public
 export interface RecoveryGroupsSetting {
     additionalGroups?: RecoveryGroup[];
     defaultGroup: RecoveryGroup;
@@ -2004,6 +2028,12 @@ export interface RecoveryPlanActionsFailoverOptionalParams extends OperationOpti
 }
 
 // @public
+export interface RecoveryPlanActionsFetchRecoveryPointsOptionalParams extends OperationOptions {
+    body?: FetchRecoveryPointsRequest;
+    updateIntervalInMs?: number;
+}
+
+// @public
 export interface RecoveryPlanActionsFinalizeOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
 }
@@ -2023,6 +2053,10 @@ export interface RecoveryPlanActionsOperations {
     // @deprecated (undocumented)
     beginFailoverCommitAndWait: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsFailoverCommitOptionalParams) => Promise<RecoveryPlanActionBaseResponse>;
     // @deprecated (undocumented)
+    beginFetchRecoveryPoints: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsFetchRecoveryPointsOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
+    // @deprecated (undocumented)
+    beginFetchRecoveryPointsAndWait: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsFetchRecoveryPointsOptionalParams) => Promise<void>;
+    // @deprecated (undocumented)
     beginFinalize: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsFinalizeOptionalParams) => Promise<SimplePollerLike<OperationState<ArmResponseErrorResponse>, ArmResponseErrorResponse>>;
     // @deprecated (undocumented)
     beginFinalizeAndWait: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsFinalizeOptionalParams) => Promise<ArmResponseErrorResponse>;
@@ -2030,6 +2064,10 @@ export interface RecoveryPlanActionsOperations {
     beginReprotect: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsReprotectOptionalParams) => Promise<SimplePollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>>;
     // @deprecated (undocumented)
     beginReprotectAndWait: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsReprotectOptionalParams) => Promise<RecoveryPlanActionBaseResponse>;
+    // @deprecated (undocumented)
+    beginRestore: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsRestoreOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
+    // @deprecated (undocumented)
+    beginRestoreAndWait: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsRestoreOptionalParams) => Promise<void>;
     // @deprecated (undocumented)
     beginTestFailover: (serviceGroupName: string, operationId: string, recoveryPlanName: string, body: FailoverRequest, options?: RecoveryPlanActionsTestFailoverOptionalParams) => Promise<SimplePollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>>;
     // @deprecated (undocumented)
@@ -2059,6 +2097,10 @@ export interface RecoveryPlanActionsOperations {
     // @deprecated (undocumented)
     beginValidateForReprotectAndWait: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsValidateForReprotectOptionalParams) => Promise<ValidateForRecoveryOperationBaseResponse>;
     // @deprecated (undocumented)
+    beginValidateForRestore: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsValidateForRestoreOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
+    // @deprecated (undocumented)
+    beginValidateForRestoreAndWait: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsValidateForRestoreOptionalParams) => Promise<void>;
+    // @deprecated (undocumented)
     beginValidateForTestFailover: (serviceGroupName: string, operationId: string, recoveryPlanName: string, body: FailoverRequest, options?: RecoveryPlanActionsValidateForTestFailoverOptionalParams) => Promise<SimplePollerLike<OperationState<ValidateForRecoveryOperationBaseResponse>, ValidateForRecoveryOperationBaseResponse>>;
     // @deprecated (undocumented)
     beginValidateForTestFailoverAndWait: (serviceGroupName: string, operationId: string, recoveryPlanName: string, body: FailoverRequest, options?: RecoveryPlanActionsValidateForTestFailoverOptionalParams) => Promise<ValidateForRecoveryOperationBaseResponse>;
@@ -2069,8 +2111,10 @@ export interface RecoveryPlanActionsOperations {
     checkReadiness: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsCheckReadinessOptionalParams) => PollerLike<OperationState<void>, void>;
     failover: (serviceGroupName: string, operationId: string, recoveryPlanName: string, body: FailoverRequest, options?: RecoveryPlanActionsFailoverOptionalParams) => PollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>;
     failoverCommit: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsFailoverCommitOptionalParams) => PollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>;
+    fetchRecoveryPoints: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsFetchRecoveryPointsOptionalParams) => PollerLike<OperationState<void>, void>;
     finalize: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsFinalizeOptionalParams) => PollerLike<OperationState<ArmResponseErrorResponse>, ArmResponseErrorResponse>;
     reprotect: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsReprotectOptionalParams) => PollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>;
+    restore: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsRestoreOptionalParams) => PollerLike<OperationState<void>, void>;
     testFailover: (serviceGroupName: string, operationId: string, recoveryPlanName: string, body: FailoverRequest, options?: RecoveryPlanActionsTestFailoverOptionalParams) => PollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>;
     testFailoverCleanup: (serviceGroupName: string, operationId: string, recoveryPlanName: string, body: TestFailoverCleanupRequest, options?: RecoveryPlanActionsTestFailoverCleanupOptionalParams) => PollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>;
     updateResources: (serviceGroupName: string, operationId: string, recoveryPlanName: string, body: UpdateRecoveryResourcesRequest, options?: RecoveryPlanActionsUpdateResourcesOptionalParams) => PollerLike<OperationState<UpdateRecoveryResourcesResponse>, UpdateRecoveryResourcesResponse>;
@@ -2078,6 +2122,7 @@ export interface RecoveryPlanActionsOperations {
     validateForFailoverCommit: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsValidateForFailoverCommitOptionalParams) => PollerLike<OperationState<ValidateForRecoveryOperationBaseResponse>, ValidateForRecoveryOperationBaseResponse>;
     validateForOperation: (serviceGroupName: string, operationId: string, recoveryPlanName: string, body: ValidateForOperationRequest, options?: RecoveryPlanActionsValidateForOperationOptionalParams) => PollerLike<OperationState<ArmResponseErrorResponse>, ArmResponseErrorResponse>;
     validateForReprotect: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsValidateForReprotectOptionalParams) => PollerLike<OperationState<ValidateForRecoveryOperationBaseResponse>, ValidateForRecoveryOperationBaseResponse>;
+    validateForRestore: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsValidateForRestoreOptionalParams) => PollerLike<OperationState<void>, void>;
     validateForTestFailover: (serviceGroupName: string, operationId: string, recoveryPlanName: string, body: FailoverRequest, options?: RecoveryPlanActionsValidateForTestFailoverOptionalParams) => PollerLike<OperationState<ValidateForRecoveryOperationBaseResponse>, ValidateForRecoveryOperationBaseResponse>;
     validateForTestFailoverCleanup: (serviceGroupName: string, operationId: string, recoveryPlanName: string, options?: RecoveryPlanActionsValidateForTestFailoverCleanupOptionalParams) => PollerLike<OperationState<ValidateForRecoveryOperationBaseResponse>, ValidateForRecoveryOperationBaseResponse>;
 }
@@ -2085,6 +2130,12 @@ export interface RecoveryPlanActionsOperations {
 // @public
 export interface RecoveryPlanActionsReprotectOptionalParams extends OperationOptions {
     body?: ReprotectRequest;
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface RecoveryPlanActionsRestoreOptionalParams extends OperationOptions {
+    body?: RecoveryPlanRestoreContent;
     updateIntervalInMs?: number;
 }
 
@@ -2121,6 +2172,12 @@ export interface RecoveryPlanActionsValidateForOperationOptionalParams extends O
 // @public
 export interface RecoveryPlanActionsValidateForReprotectOptionalParams extends OperationOptions {
     body?: ReprotectRequest;
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface RecoveryPlanActionsValidateForRestoreOptionalParams extends OperationOptions {
+    body?: RecoveryPlanRestoreContent;
     updateIntervalInMs?: number;
 }
 
@@ -2179,6 +2236,12 @@ export interface RecoveryPlanResiliencyProperties {
 
 // @public
 export type RecoveryPlanResiliencyPropertiesUnion = InfrastructureResiliencyPlanProperties | CyberResiliencyPlanProperties | RecoveryPlanResiliencyProperties;
+
+// @public
+export interface RecoveryPlanRestoreContent {
+    recoveryPointPolicy?: RecoveryPointPolicy;
+    resourceFilter?: RestoreResourceFilter;
+}
 
 // @public
 export interface RecoveryPlansCreateOrUpdateOptionalParams extends OperationOptions {
@@ -2269,6 +2332,12 @@ export interface RecoveryResource extends ProxyResource {
 export type RecoveryResourceInclusionEligibility = string;
 
 // @public
+export interface RecoveryResourcePolicySet {
+    recoveryPointPolicy?: RecoveryPointPolicy;
+    recoveryResourceIds: string[];
+}
+
+// @public
 export interface RecoveryResourceProperties {
     associatedIdentity?: AssociatedIdentity;
     readonly attentionReasons?: string[];
@@ -2305,6 +2374,13 @@ export type RecoveryResourceResiliencyPropertiesUnion = InfrastructureResiliency
 
 // @public
 export interface RecoveryResourcesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface RecoveryResourcesInput {
+    pointInTime?: Date;
+    recoveryPointId?: string;
+    recoveryResourceId: string;
 }
 
 // @public
@@ -2538,13 +2614,24 @@ export type ResourceTypeCategories = string;
 export { RestError }
 
 // @public
+export type RestoreFilterType = string;
+
+// @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: AzureResilienceManagementClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
     updateIntervalInMs?: number;
+}
+
+// @public
+export interface RestoreResourceFilter {
+    filterType: RestoreFilterType;
+    recoveryGroups?: RecoveryGroupsInput[];
+    recoveryResources?: RecoveryResourcesInput[];
+    workloadTypes?: WorkloadType[];
 }
 
 // @public
