@@ -343,7 +343,11 @@ export class QueryIterator<T> {
       // concatenate the results and fetch more
       mergeHeaders(this.fetchAllLastResHeaders, headers);
       if (result) {
-        this.fetchAllTempResources.push(...result);
+        // Append one item at a time. A page can be very large (for example when maxItemCount is -1),
+        // and spreading it into push() can exceed the engine's limit on function arguments.
+        for (const item of result) {
+          this.fetchAllTempResources.push(item);
+        }
       }
     }
     return new FeedResponse(
