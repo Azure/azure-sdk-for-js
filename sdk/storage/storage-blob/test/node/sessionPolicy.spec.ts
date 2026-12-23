@@ -163,6 +163,21 @@ describe("storageSessionAuthenticationPolicy", () => {
     assert.strictEqual(harness.sent[0].authorization, "Bearer fake-token");
   });
 
+  it("propagates a missing container error from Create Session without sending the download", async () => {
+    const harness = createHarness({
+      createSessionResponse: () => ({
+        status: 404,
+        headers: { "x-ms-error-code": "ContainerNotFound" },
+      }),
+    });
+
+    await expect(harness.send()).rejects.toMatchObject({
+      statusCode: 404,
+      code: "ContainerNotFound",
+    });
+    assert.isEmpty(harness.sent);
+  });
+
   it("returns non-401 responses without falling back", async () => {
     for (const status of [200, 206, 304, 404, 412, 500]) {
       const harness = createHarness({ statuses: [status] });
