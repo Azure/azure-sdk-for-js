@@ -137,6 +137,13 @@ export interface GetSkillsetsOptionalParams extends OperationOptions {
 }
 
 // @public
+export enum KnownSearchAudience {
+    AzureChina = "https://search.azure.cn",
+    AzureGovernment = "https://search.azure.us",
+    AzurePublicCloud = "https://search.azure.com"
+}
+
+// @public
 export interface ListDataSourceConnectionsOptionalParams extends OperationOptions {
     accept?: "application/json;odata.metadata=minimal";
     clientRequestId?: string;
@@ -234,9 +241,14 @@ export class SearchIndexerClient {
 // @public
 export interface SearchIndexerClientOptionalParams extends ClientOptions {
     apiVersion?: string;
+    audience?: string;
+    serviceConfiguration?: SearchIndexerClientServiceConfiguration;
 }
 
-// @public (undocumented)
+// @public
+export type SearchIndexerClientServiceConfiguration = "public" | "government" | "china";
+
+// @public
 export interface SearchIndexerContext extends Client {
     apiVersion?: string;
 }

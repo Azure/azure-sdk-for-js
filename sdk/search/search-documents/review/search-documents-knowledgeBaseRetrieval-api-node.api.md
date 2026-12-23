@@ -10,18 +10,30 @@ import type { KeyCredential } from '@azure/core-auth';
 import type { OperationOptions } from '@azure-rest/core-client';
 import type { TokenCredential } from '@azure/core-auth';
 
-// @public (undocumented)
+// @public
 export function createKnowledgeBaseRetrieval(endpointParam: string, credential: KeyCredential | TokenCredential, knowledgeBaseName: string, options?: KnowledgeBaseRetrievalClientOptionalParams): KnowledgeBaseRetrievalContext;
 
 // @public
 export interface KnowledgeBaseRetrievalClientOptionalParams extends ClientOptions {
     apiVersion?: string;
+    audience?: string;
+    serviceConfiguration?: KnowledgeBaseRetrievalClientServiceConfiguration;
 }
 
-// @public (undocumented)
+// @public
+export type KnowledgeBaseRetrievalClientServiceConfiguration = "public" | "government" | "china";
+
+// @public
 export interface KnowledgeBaseRetrievalContext extends Client {
     apiVersion?: string;
     knowledgeBaseName: string;
+}
+
+// @public
+export enum KnownSearchAudience {
+    AzureChina = "https://search.azure.cn",
+    AzureGovernment = "https://search.azure.us",
+    AzurePublicCloud = "https://search.azure.com"
 }
 
 // @public

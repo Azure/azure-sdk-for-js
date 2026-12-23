@@ -22,7 +22,11 @@ import type { RetrieveStreamOptionalParams, RetrieveOptionalParams } from "./api
 import type { KeyCredential, TokenCredential } from "@azure/core-auth";
 import type { Pipeline } from "@azure/core-rest-pipeline";
 
-export type { KnowledgeBaseRetrievalClientOptionalParams } from "./api/knowledgeBaseRetrievalContext.js";
+export { KnownSearchAudience } from "./api/knowledgeBaseRetrievalContext.js";
+export type {
+  KnowledgeBaseRetrievalClientOptionalParams,
+  KnowledgeBaseRetrievalClientServiceConfiguration,
+} from "./api/knowledgeBaseRetrievalContext.js";
 
 export class KnowledgeBaseRetrievalClient {
   private _client: KnowledgeBaseRetrievalContext;

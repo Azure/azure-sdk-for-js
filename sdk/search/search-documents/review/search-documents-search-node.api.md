@@ -76,6 +76,13 @@ export interface IndexOptionalParams extends OperationOptions {
     clientRequestId?: string;
 }
 
+// @public
+export enum KnownSearchAudience {
+    AzureChina = "https://search.azure.cn",
+    AzureGovernment = "https://search.azure.us",
+    AzurePublicCloud = "https://search.azure.com"
+}
+
 // @public (undocumented)
 export class SearchClient {
     constructor(endpointParam: string, credential: KeyCredential | TokenCredential, indexName: string, options?: SearchClientOptionalParams);
@@ -95,9 +102,14 @@ export class SearchClient {
 // @public
 export interface SearchClientOptionalParams extends ClientOptions {
     apiVersion?: string;
+    audience?: string;
+    serviceConfiguration?: SearchClientServiceConfiguration;
 }
 
-// @public (undocumented)
+// @public
+export type SearchClientServiceConfiguration = "public" | "government" | "china";
+
+// @public
 export interface SearchContext extends Client {
     apiVersion?: string;
     indexName: string;
