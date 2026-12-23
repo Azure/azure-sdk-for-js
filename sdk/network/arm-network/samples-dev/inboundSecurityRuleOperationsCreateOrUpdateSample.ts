@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance Inbound Security Rules.
  *
  * @summary creates or updates the specified Network Virtual Appliance Inbound Security Rules.
- * x-ms-original-file: 2026-05-01/InboundSecurityRulePut.json
+ * x-ms-original-file: 2026-07-01/InboundSecurityRulePut.json
  */
 async function createNetworkVirtualApplianceInboundSecurityRules(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -34,7 +34,7 @@ async function createNetworkVirtualApplianceInboundSecurityRules(): Promise<void
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance Inbound Security Rules.
  *
  * @summary creates or updates the specified Network Virtual Appliance Inbound Security Rules.
- * x-ms-original-file: 2026-05-01/InboundSecurityRuleSourceIPProtocolPut.json
+ * x-ms-original-file: 2026-07-01/InboundSecurityRuleSourceIPProtocolPut.json
  */
 async function createOrUpdateAPermanentInternetIngressRuleWithSourceIPProtocolLoadDistribution(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -63,7 +63,7 @@ async function createOrUpdateAPermanentInternetIngressRuleWithSourceIPProtocolLo
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance Inbound Security Rules.
  *
  * @summary creates or updates the specified Network Virtual Appliance Inbound Security Rules.
- * x-ms-original-file: 2026-05-01/InboundSecurityRuleSourceIPPut.json
+ * x-ms-original-file: 2026-07-01/InboundSecurityRuleSourceIPPut.json
  */
 async function createOrUpdateAPermanentInternetIngressRuleWithSourceIPLoadDistribution(): Promise<void> {
   const credential = new DefaultAzureCredential();

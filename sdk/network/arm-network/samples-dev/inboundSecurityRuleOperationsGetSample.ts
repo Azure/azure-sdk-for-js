@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to retrieves the available specified Network Virtual Appliance Inbound Security Rules Collection.
  *
  * @summary retrieves the available specified Network Virtual Appliance Inbound Security Rules Collection.
- * x-ms-original-file: 2026-05-01/InboundSecurityRuleGet.json
+ * x-ms-original-file: 2026-07-01/InboundSecurityRuleGet.json
  */
 async function createNetworkVirtualApplianceInboundSecurityRules(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -22,7 +22,7 @@ async function createNetworkVirtualApplianceInboundSecurityRules(): Promise<void
  * This sample demonstrates how to retrieves the available specified Network Virtual Appliance Inbound Security Rules Collection.
  *
  * @summary retrieves the available specified Network Virtual Appliance Inbound Security Rules Collection.
- * x-ms-original-file: 2026-05-01/InboundSecurityRuleSourceIPGet.json
+ * x-ms-original-file: 2026-07-01/InboundSecurityRuleSourceIPGet.json
  */
 async function getAPermanentInternetIngressRuleWithSourceIPLoadDistribution(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -36,7 +36,7 @@ async function getAPermanentInternetIngressRuleWithSourceIPLoadDistribution(): P
  * This sample demonstrates how to retrieves the available specified Network Virtual Appliance Inbound Security Rules Collection.
  *
  * @summary retrieves the available specified Network Virtual Appliance Inbound Security Rules Collection.
- * x-ms-original-file: 2026-05-01/InboundSecurityRuleSourceIPProtocolGet.json
+ * x-ms-original-file: 2026-07-01/InboundSecurityRuleSourceIPProtocolGet.json
  */
 async function getAPermanentInternetIngressRuleWithSourceIPProtocolLoadDistribution(): Promise<void> {
   const credential = new DefaultAzureCredential();

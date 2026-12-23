@@ -343,7 +343,10 @@ import {
 } from "./api/networkVirtualApplianceConnections/operations.js";
 import { _$deleteDeserialize as _$deleteDeserializeReachabilityAnalysisRuns } from "./api/reachabilityAnalysisRuns/operations.js";
 import { _$deleteDeserialize as _$deleteDeserializeVerifierWorkspaces } from "./api/verifierWorkspaces/operations.js";
-import { _$deleteDeserialize as _$deleteDeserializeNetworkSecurityPerimeters } from "./api/networkSecurityPerimeters/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeNetworkSecurityPerimeters,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeNetworkSecurityPerimeters,
+} from "./api/networkSecurityPerimeters/operations.js";
 import {
   _$deleteDeserialize as _$deleteDeserializeSecurityRules,
   _createOrUpdateDeserialize as _createOrUpdateDeserializeSecurityRules,
@@ -521,6 +524,7 @@ import type { AbortSignalLike } from "@azure/abort-controller";
 import type { PollerLike, OperationState, ResourceLocationConfig } from "@azure/core-lro";
 import { deserializeState } from "@azure/core-lro";
 
+/** Options for restoring a long-running operation poller. */
 export interface RestorePollerOptions<
   TResult,
   TResponse extends PathUncheckedResponse = PathUncheckedResponse,
@@ -1412,6 +1416,11 @@ const deserializeMap: Record<string, DeserializationHelper> = {
     {
       deserializer: _$deleteDeserializeNetworkSecurityPerimeters,
       expectedStatuses: ["200", "202", "204"],
+    },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkSecurityPerimeters/{networkSecurityPerimeterName}":
+    {
+      deserializer: _createOrUpdateDeserializeNetworkSecurityPerimeters,
+      expectedStatuses: ["200", "201", "202"],
     },
   "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkSecurityGroups/{networkSecurityGroupName}/securityRules/{securityRuleName}":
     { deserializer: _$deleteDeserializeSecurityRules, expectedStatuses: ["200", "202", "204"] },

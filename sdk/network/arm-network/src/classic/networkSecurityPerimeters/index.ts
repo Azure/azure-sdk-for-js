@@ -18,7 +18,7 @@ import type {
   NetworkSecurityPerimetersCreateOrUpdateOptionalParams,
   NetworkSecurityPerimetersGetOptionalParams,
 } from "../../api/networkSecurityPerimeters/options.js";
-import type { NetworkSecurityPerimeter, UpdateTagsRequest } from "../../models/network/models.js";
+import type { NetworkSecurityPerimeter, UpdateTagsRequest } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { SimplePollerLike } from "../../static-helpers/simplePollerHelpers.js";
 import { getSimplePoller } from "../../static-helpers/simplePollerHelpers.js";
@@ -62,6 +62,22 @@ export interface NetworkSecurityPerimetersOperations {
   ) => Promise<NetworkSecurityPerimeter>;
   /** Creates or updates a Network Security Perimeter. */
   createOrUpdate: (
+    resourceGroupName: string,
+    networkSecurityPerimeterName: string,
+    parameters: NetworkSecurityPerimeter,
+    options?: NetworkSecurityPerimetersCreateOrUpdateOptionalParams,
+  ) => PollerLike<OperationState<NetworkSecurityPerimeter>, NetworkSecurityPerimeter>;
+  /** @deprecated use createOrUpdate instead */
+  beginCreateOrUpdate: (
+    resourceGroupName: string,
+    networkSecurityPerimeterName: string,
+    parameters: NetworkSecurityPerimeter,
+    options?: NetworkSecurityPerimetersCreateOrUpdateOptionalParams,
+  ) => Promise<
+    SimplePollerLike<OperationState<NetworkSecurityPerimeter>, NetworkSecurityPerimeter>
+  >;
+  /** @deprecated use createOrUpdate instead */
+  beginCreateOrUpdateAndWait: (
     resourceGroupName: string,
     networkSecurityPerimeterName: string,
     parameters: NetworkSecurityPerimeter,
@@ -115,6 +131,36 @@ function _getNetworkSecurityPerimeters(context: NetworkManagementContext) {
       options?: NetworkSecurityPerimetersCreateOrUpdateOptionalParams,
     ) =>
       createOrUpdate(context, resourceGroupName, networkSecurityPerimeterName, parameters, options),
+    beginCreateOrUpdate: async (
+      resourceGroupName: string,
+      networkSecurityPerimeterName: string,
+      parameters: NetworkSecurityPerimeter,
+      options?: NetworkSecurityPerimetersCreateOrUpdateOptionalParams,
+    ) => {
+      const poller = createOrUpdate(
+        context,
+        resourceGroupName,
+        networkSecurityPerimeterName,
+        parameters,
+        options,
+      );
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginCreateOrUpdateAndWait: async (
+      resourceGroupName: string,
+      networkSecurityPerimeterName: string,
+      parameters: NetworkSecurityPerimeter,
+      options?: NetworkSecurityPerimetersCreateOrUpdateOptionalParams,
+    ) => {
+      return await createOrUpdate(
+        context,
+        resourceGroupName,
+        networkSecurityPerimeterName,
+        parameters,
+        options,
+      );
+    },
     get: (
       resourceGroupName: string,
       networkSecurityPerimeterName: string,

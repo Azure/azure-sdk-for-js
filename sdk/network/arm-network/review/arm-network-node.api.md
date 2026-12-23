@@ -592,6 +592,7 @@ export interface ApplicationGatewayBackendSettings extends SubResource {
     hostName?: string;
     name?: string;
     pickHostNameFromBackendAddress?: boolean;
+    pickServerNameIndicationFromBackendAddress?: boolean;
     port?: number;
     probe?: SubResource;
     protocol?: ApplicationGatewayProtocol;
@@ -599,6 +600,8 @@ export interface ApplicationGatewayBackendSettings extends SubResource {
     timeout?: number;
     trustedRootCertificates?: SubResource[];
     readonly type?: string;
+    validateCertChainAndExpiry?: boolean;
+    validateSNI?: boolean;
 }
 
 // @public
@@ -606,12 +609,15 @@ export interface ApplicationGatewayBackendSettingsPropertiesFormat {
     enableL4ClientIpPreservation?: boolean;
     hostName?: string;
     pickHostNameFromBackendAddress?: boolean;
+    pickServerNameIndicationFromBackendAddress?: boolean;
     port?: number;
     probe?: SubResource;
     protocol?: ApplicationGatewayProtocol;
     readonly provisioningState?: CommonProvisioningState;
     timeout?: number;
     trustedRootCertificates?: SubResource[];
+    validateCertChainAndExpiry?: boolean;
+    validateSNI?: boolean;
 }
 
 // @public
@@ -918,7 +924,9 @@ export interface ApplicationGatewayOnDemandProbe {
     match?: ApplicationGatewayProbeHealthResponseMatch;
     path?: string;
     pickHostNameFromBackendHttpSettings?: boolean;
+    pickServerNameIndicationFromBackendSettings?: boolean;
     protocol?: ApplicationGatewayProtocol;
+    serverNameIndication?: string;
     timeout?: number;
 }
 
@@ -1077,9 +1085,11 @@ export interface ApplicationGatewayProbe extends SubResource {
     path?: string;
     pickHostNameFromBackendHttpSettings?: boolean;
     pickHostNameFromBackendSettings?: boolean;
+    pickServerNameIndicationFromBackendSettings?: boolean;
     port?: number;
     protocol?: ApplicationGatewayProtocol;
     readonly provisioningState?: CommonProvisioningState;
+    serverNameIndication?: string;
     timeout?: number;
     readonly type?: string;
     unhealthyThreshold?: number;
@@ -1101,9 +1111,11 @@ export interface ApplicationGatewayProbePropertiesFormat {
     path?: string;
     pickHostNameFromBackendHttpSettings?: boolean;
     pickHostNameFromBackendSettings?: boolean;
+    pickServerNameIndicationFromBackendSettings?: boolean;
     port?: number;
     protocol?: ApplicationGatewayProtocol;
     readonly provisioningState?: CommonProvisioningState;
+    serverNameIndication?: string;
     timeout?: number;
     unhealthyThreshold?: number;
 }
@@ -1342,7 +1354,7 @@ export interface ApplicationGatewaysListAllOptionalParams extends OperationOptio
 export interface ApplicationGatewaysListAvailableRequestHeadersOptionalParams extends OperationOptions {
 }
 
-// @public (undocumented)
+// @public
 export type ApplicationGatewaysListAvailableRequestHeadersResponse = {
     body: string[];
 };
@@ -1351,7 +1363,7 @@ export type ApplicationGatewaysListAvailableRequestHeadersResponse = {
 export interface ApplicationGatewaysListAvailableResponseHeadersOptionalParams extends OperationOptions {
 }
 
-// @public (undocumented)
+// @public
 export type ApplicationGatewaysListAvailableResponseHeadersResponse = {
     body: string[];
 };
@@ -1360,7 +1372,7 @@ export type ApplicationGatewaysListAvailableResponseHeadersResponse = {
 export interface ApplicationGatewaysListAvailableServerVariablesOptionalParams extends OperationOptions {
 }
 
-// @public (undocumented)
+// @public
 export type ApplicationGatewaysListAvailableServerVariablesResponse = {
     body: string[];
 };
@@ -4714,7 +4726,7 @@ export interface ExpressRouteCircuitsStartCircuitLinkFailoverTestOptionalParams 
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type ExpressRouteCircuitsStartCircuitLinkFailoverTestResponse = {
     body: string;
 };
@@ -4724,7 +4736,7 @@ export interface ExpressRouteCircuitsStopCircuitLinkFailoverTestOptionalParams e
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type ExpressRouteCircuitsStopCircuitLinkFailoverTestResponse = {
     body: string;
 };
@@ -5281,7 +5293,7 @@ export interface ExpressRouteGatewaysStartSiteFailoverTestOptionalParams extends
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type ExpressRouteGatewaysStartSiteFailoverTestResponse = {
     body: string;
 };
@@ -5291,7 +5303,7 @@ export interface ExpressRouteGatewaysStopSiteFailoverTestOptionalParams extends 
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type ExpressRouteGatewaysStopSiteFailoverTestResponse = {
     body: string;
 };
@@ -6874,7 +6886,9 @@ export type HubBgpConnectionStatus = string;
 // @public
 export interface HubIPAddresses {
     privateIPAddress?: string;
+    privateIPv6Address?: string;
     publicIPs?: HubPublicIPAddresses;
+    publicIPv6S?: HubPublicIPAddresses;
 }
 
 // @public
@@ -9042,6 +9056,12 @@ export enum KnownNicTypeInResponse {
 }
 
 // @public
+export enum KnownNspCreateMode {
+    Default = "Default",
+    GeoLinkedPerimeter = "GeoLinkedPerimeter"
+}
+
+// @public
 export enum KnownNspLinkProvisioningState {
     Accepted = "Accepted",
     Creating = "Creating",
@@ -9561,6 +9581,17 @@ export enum KnownVerbosityLevel {
     Full = "Full",
     Minimum = "Minimum",
     Normal = "Normal"
+}
+
+// @public
+export enum KnownVersions {
+    V20250501 = "2025-05-01",
+    V20250701 = "2025-07-01",
+    V20250901 = "2025-09-01",
+    V20260101 = "2026-01-01",
+    V20260301 = "2026-03-01",
+    V20260501 = "2026-05-01",
+    V20260701 = "2026-07-01"
 }
 
 // @public
@@ -11073,7 +11104,7 @@ export interface NetworkInterfaceTapConfigurationsOperations {
     list: (resourceGroupName: string, networkInterfaceName: string, options?: NetworkInterfaceTapConfigurationsListOptionalParams) => PagedAsyncIterableIterator<NetworkInterfaceTapConfiguration>;
 }
 
-// @public (undocumented)
+// @public
 export class NetworkManagementClient {
     constructor(credential: TokenCredential, options?: NetworkManagementClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: NetworkManagementClientOptionalParams);
@@ -11281,6 +11312,7 @@ export class NetworkManagementClient {
 
 // @public
 export interface NetworkManagementClientOptionalParams extends ClientOptions {
+    apiVersion?: string;
     cloudSetting?: AzureSupportedClouds;
 }
 
@@ -11649,8 +11681,10 @@ export interface NetworkSecurityGroupsUpdateTagsOptionalParams extends Operation
 
 // @public
 export interface NetworkSecurityPerimeter extends SecurityPerimeterTrackedResource {
+    createMode?: NspCreateMode;
     readonly perimeterGuid?: string;
     readonly provisioningState?: NspProvisioningState;
+    remotePerimeterId?: string;
 }
 
 // @public
@@ -11852,12 +11886,15 @@ export interface NetworkSecurityPerimeterProfilesOperations {
 
 // @public
 export interface NetworkSecurityPerimeterProperties {
+    createMode?: NspCreateMode;
     readonly perimeterGuid?: string;
     readonly provisioningState?: NspProvisioningState;
+    remotePerimeterId?: string;
 }
 
 // @public
 export interface NetworkSecurityPerimetersCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
 }
 
 // @public
@@ -11894,10 +11931,14 @@ export interface NetworkSecurityPerimetersListOptionalParams extends OperationOp
 // @public
 export interface NetworkSecurityPerimetersOperations {
     // @deprecated (undocumented)
+    beginCreateOrUpdate: (resourceGroupName: string, networkSecurityPerimeterName: string, parameters: NetworkSecurityPerimeter, options?: NetworkSecurityPerimetersCreateOrUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<NetworkSecurityPerimeter>, NetworkSecurityPerimeter>>;
+    // @deprecated (undocumented)
+    beginCreateOrUpdateAndWait: (resourceGroupName: string, networkSecurityPerimeterName: string, parameters: NetworkSecurityPerimeter, options?: NetworkSecurityPerimetersCreateOrUpdateOptionalParams) => Promise<NetworkSecurityPerimeter>;
+    // @deprecated (undocumented)
     beginDelete: (resourceGroupName: string, networkSecurityPerimeterName: string, options?: NetworkSecurityPerimetersDeleteOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
     // @deprecated (undocumented)
     beginDeleteAndWait: (resourceGroupName: string, networkSecurityPerimeterName: string, options?: NetworkSecurityPerimetersDeleteOptionalParams) => Promise<void>;
-    createOrUpdate: (resourceGroupName: string, networkSecurityPerimeterName: string, parameters: NetworkSecurityPerimeter, options?: NetworkSecurityPerimetersCreateOrUpdateOptionalParams) => Promise<NetworkSecurityPerimeter>;
+    createOrUpdate: (resourceGroupName: string, networkSecurityPerimeterName: string, parameters: NetworkSecurityPerimeter, options?: NetworkSecurityPerimetersCreateOrUpdateOptionalParams) => PollerLike<OperationState<NetworkSecurityPerimeter>, NetworkSecurityPerimeter>;
     delete: (resourceGroupName: string, networkSecurityPerimeterName: string, options?: NetworkSecurityPerimetersDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, networkSecurityPerimeterName: string, options?: NetworkSecurityPerimetersGetOptionalParams) => Promise<NetworkSecurityPerimeter>;
     list: (resourceGroupName: string, options?: NetworkSecurityPerimetersListOptionalParams) => PagedAsyncIterableIterator<NetworkSecurityPerimeter>;
@@ -12526,6 +12567,9 @@ export interface NspAssociationProperties {
     profile?: SubResource;
     readonly provisioningState?: NspProvisioningState;
 }
+
+// @public
+export type NspCreateMode = string;
 
 // @public
 export interface NspLink extends SecurityPerimeterProxyResource {
@@ -13755,11 +13799,6 @@ export interface ProxyResource {
 }
 
 // @public
-export interface ProxyResourceVirtualNetworkApplianceCapabilityProperties extends ArmProxyResource {
-    properties?: VirtualNetworkApplianceCapabilityProperties;
-}
-
-// @public
 export interface ProxyResourceWithReadOnlyID {
     readonly id?: string;
     readonly name?: string;
@@ -14319,7 +14358,7 @@ export { RestError }
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: NetworkManagementClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
@@ -16955,8 +16994,9 @@ export interface VirtualNetworkApplianceCapabilitiesOperations {
 }
 
 // @public
-export interface VirtualNetworkApplianceCapability extends ProxyResourceVirtualNetworkApplianceCapabilityProperties {
+export interface VirtualNetworkApplianceCapability extends ArmProxyResource {
     kind: VirtualNetworkApplianceCapabilityKind;
+    properties?: VirtualNetworkApplianceCapabilityProperties;
 }
 
 // @public
@@ -17269,7 +17309,7 @@ export interface VirtualNetworkGatewayConnectionsGetIkeSasOptionalParams extends
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewayConnectionsGetIkeSasResponse = {
     body: string;
 };
@@ -17359,7 +17399,7 @@ export interface VirtualNetworkGatewayConnectionsStartPacketCaptureOptionalParam
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewayConnectionsStartPacketCaptureResponse = {
     body: string;
 };
@@ -17369,7 +17409,7 @@ export interface VirtualNetworkGatewayConnectionsStopPacketCaptureOptionalParams
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewayConnectionsStopPacketCaptureResponse = {
     body: string;
 };
@@ -17567,7 +17607,7 @@ export interface VirtualNetworkGatewaysGeneratevpnclientpackageOptionalParams ex
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewaysGeneratevpnclientpackageResponse = {
     body: string;
 };
@@ -17577,7 +17617,7 @@ export interface VirtualNetworkGatewaysGenerateVpnProfileOptionalParams extends 
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewaysGenerateVpnProfileResponse = {
     body: string;
 };
@@ -17644,7 +17684,7 @@ export interface VirtualNetworkGatewaysGetVpnProfilePackageUrlOptionalParams ext
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewaysGetVpnProfilePackageUrlResponse = {
     body: string;
 };
@@ -17865,7 +17905,7 @@ export interface VirtualNetworkGatewaysStartExpressRouteSiteFailoverSimulationOp
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewaysStartExpressRouteSiteFailoverSimulationResponse = {
     body: string;
 };
@@ -17876,7 +17916,7 @@ export interface VirtualNetworkGatewaysStartPacketCaptureOptionalParams extends 
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewaysStartPacketCaptureResponse = {
     body: string;
 };
@@ -17886,7 +17926,7 @@ export interface VirtualNetworkGatewaysStopExpressRouteSiteFailoverSimulationOpt
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewaysStopExpressRouteSiteFailoverSimulationResponse = {
     body: string;
 };
@@ -17896,7 +17936,7 @@ export interface VirtualNetworkGatewaysStopPacketCaptureOptionalParams extends O
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewaysStopPacketCaptureResponse = {
     body: string;
 };
@@ -17905,7 +17945,7 @@ export type VirtualNetworkGatewaysStopPacketCaptureResponse = {
 export interface VirtualNetworkGatewaysSupportedVpnDevicesOptionalParams extends OperationOptions {
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewaysSupportedVpnDevicesResponse = {
     body: string;
 };
@@ -17919,7 +17959,7 @@ export interface VirtualNetworkGatewaysUpdateTagsOptionalParams extends Operatio
 export interface VirtualNetworkGatewaysVpnDeviceConfigurationScriptOptionalParams extends OperationOptions {
 }
 
-// @public (undocumented)
+// @public
 export type VirtualNetworkGatewaysVpnDeviceConfigurationScriptResponse = {
     body: string;
 };
@@ -18644,7 +18684,7 @@ export interface VpnConnectionsStartPacketCaptureOptionalParams extends Operatio
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VpnConnectionsStartPacketCaptureResponse = {
     body: string;
 };
@@ -18655,7 +18695,7 @@ export interface VpnConnectionsStopPacketCaptureOptionalParams extends Operation
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VpnConnectionsStopPacketCaptureResponse = {
     body: string;
 };
@@ -18813,7 +18853,7 @@ export interface VpnGatewaysStartPacketCaptureOptionalParams extends OperationOp
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VpnGatewaysStartPacketCaptureResponse = {
     body: string;
 };
@@ -18824,7 +18864,7 @@ export interface VpnGatewaysStopPacketCaptureOptionalParams extends OperationOpt
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VpnGatewaysStopPacketCaptureResponse = {
     body: string;
 };
@@ -18855,7 +18895,7 @@ export interface VpnLinkConnectionsGetIkeSasOptionalParams extends OperationOpti
     updateIntervalInMs?: number;
 }
 
-// @public (undocumented)
+// @public
 export type VpnLinkConnectionsGetIkeSasResponse = {
     body: string;
 };
