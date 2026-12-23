@@ -1,0 +1,17 @@
+{
+  "extends": "../../../../eng/tsconfigs/src.browser.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": [
+    "../src/index.ts",
+    "../src/api/index.ts",
+    "../src/api/aksCostDetailOperations/index.ts",
+    "../src/api/aksClusterOperations/index.ts",
+    "../src/api/aksSummaryOperations/index.ts",
+    "../src/api/aksOptionsOperations/index.ts",
+    "../src/api/assessedWebApplicationOperations/index.ts",
+    "../src/api/aksAssessmentOperations/index.ts",
+    "../src/models/index.ts"
+  ]
+}
