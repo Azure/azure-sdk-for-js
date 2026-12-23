@@ -434,7 +434,6 @@ export type {
   ArchiveStatus,
   BlobImmutabilityPolicyMode,
   BlobCopySourceTags,
-  BlobDownloadOptionalParams,
   BlobPropertiesInternal as BlobProperties,
   BlobHttpHeaders as BlobHTTPHeaders,
   BlobType,
@@ -447,7 +446,6 @@ export type {
   ContainerFilterBlobsResponse,
   ContainerFilterBlobsHeaders,
   ContainerGetAccessPolicyResponse as ContainerGetAccessPolicyResponseModel,
-  ContainerBreakLeaseOptionalParams,
   ContainerProperties,
   CopyStatusType,
   CorsRule,
@@ -479,7 +477,6 @@ export type {
   SkuName,
   StaticWebsite,
   ContainerItem,
-  ServiceSubmitBatchOptionalParams as ServiceSubmitBatchOptionalParamsModel,
   ContainerEncryptionScope,
 } from "./generated-classic-models.js";
 

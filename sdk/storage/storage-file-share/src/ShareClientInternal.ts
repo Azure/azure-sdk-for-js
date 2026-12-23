@@ -3,10 +3,8 @@
 
 import type { Pipeline } from "./Pipeline.js";
 import { StorageClient } from "./StorageClient.js";
-import type {
-  ShareRestoreOptionalParams,
-  ShareRestoreResponse,
-} from "./generated-classic-models.js";
+import type { ShareRestoreResponse } from "./generated-classic-models.js";
+import type { ShareRestoreOptionalParams } from "./generated/index.js";
 import type { ShareOperations } from "./generated/index.js";
 import { adjustResponse } from "./utils/utils.common.js";
 
