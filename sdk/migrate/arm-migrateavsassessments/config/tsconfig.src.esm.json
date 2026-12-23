@@ -1,0 +1,15 @@
+{
+  "extends": "../../../../eng/tsconfigs/src.esm.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": [
+    "../src/index.ts",
+    "../src/api/index.ts",
+    "../src/api/avsGraphAssessmentOptionsOperations/index.ts",
+    "../src/api/avsAssessmentV2SummaryOperations/index.ts",
+    "../src/api/avsAssessedMachinesV2Operations/index.ts",
+    "../src/api/avsAssessmentsV2Operations/index.ts",
+    "../src/models/index.ts"
+  ]
+}
