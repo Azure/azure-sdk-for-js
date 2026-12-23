@@ -13,7 +13,17 @@ import { StorageCompatResponseInfo } from "../../static-helpers/storageCompatRes
 
 /** Interface representing a AppendBlob operations. */
 export interface AppendBlobOperations {
-  /** Seals the append blob to make it read-only. */
+  /**
+   * Seals the append blob to make it read-only.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   seal: (
     options?: AppendBlobSealOptionalParams,
   ) => Promise<
@@ -38,7 +48,17 @@ export interface AppendBlobOperations {
       }
     >
   >;
-  /** Uploads a new block of data from the specified URL to the end of an append blob. */
+  /**
+   * Uploads a new block of data from the specified URL to the end of an append blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   appendBlockFromUrl: (
     sourceUrl: string,
     contentLength: number,
@@ -77,7 +97,17 @@ export interface AppendBlobOperations {
       }
     >
   >;
-  /** Uploads a new block of data to the end of an append blob. */
+  /**
+   * Uploads a new block of data to the end of an append blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   appendBlock: (
     body: Uint8Array,
     contentLength: number,
@@ -118,7 +148,17 @@ export interface AppendBlobOperations {
       }
     >
   >;
-  /** Creates a new append blob. */
+  /**
+   * Creates a new append blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   create: (
     options?: AppendBlobCreateOptionalParams,
   ) => Promise<
