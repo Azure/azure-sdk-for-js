@@ -169,7 +169,7 @@ describe("makeChangesForMigrateTrack1ToTrack2", () => {
     // Version header is present
     expect(changelog).toContain("## 2.0.0-beta.1 (2024-01-01)");
     expect(changelog).toContain(
-      "### Features Added\n\nPackage API version: Microsoft.Test to 2025-01-01.",
+      "### Features Added\n\n  - Package API version: Microsoft.Test to `2025-01-01`.\nThe @azure/arm-test package",
     );
 
     // Modular-specific content
@@ -289,7 +289,7 @@ describe("API version content in changelogs", () => {
       );
       const changelog = fs.readFileSync(path.join(tempDir, "CHANGELOG.md"), "utf8");
       expect(changelog).toContain(
-        "### Features Added\n\nPackage API versions: Compute to 2026-03-01, Disk to 2026-03-02, and Gallery to 2025-12-03.\n\n  - Added an operation",
+        "### Features Added\n\n  - Package API versions: Compute to `2026-03-01`, Disk to `2026-03-02`, and Gallery to `2025-12-03`.\n  - Added an operation",
       );
       expect(changelog).toContain("### Breaking Changes\n  - Removed an operation");
       expect(changelog).toContain("### Features Added\n\nOld release");
@@ -311,7 +311,7 @@ describe("API version content in changelogs", () => {
       ]),
     );
     expect(fs.readFileSync(path.join(tempDir, "CHANGELOG.md"), "utf8")).toContain(
-      "### Features Added\n\nPackage API versions: Compute to 2026-03-01 and Disk to 2026-03-02.\n\n### Breaking Changes",
+      "### Features Added\n\n  - Package API versions: Compute to `2026-03-01` and Disk to `2026-03-02`.\n### Breaking Changes",
     );
   });
 
@@ -324,7 +324,7 @@ describe("API version content in changelogs", () => {
       new Map([["Microsoft.Test", "2025-09-01"]]),
     );
     expect(fs.readFileSync(path.join(tempDir, "CHANGELOG.md"), "utf8")).toContain(
-      "### Features Added\n\nPackage API version: Microsoft.Test to 2025-09-01.",
+      "### Features Added\n\n  - Package API version: Microsoft.Test to `2025-09-01`.\nThis is the first preview release",
     );
   });
 
