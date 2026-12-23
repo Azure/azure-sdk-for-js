@@ -198,3 +198,5 @@ https://learn.microsoft.com/javascript/api/@azure/arm-windows365serviceconnector
 https://www.npmjs.com/package/@azure/arm-windows365serviceconnector
 https://learn.microsoft.com/javascript/api/@azure/arm-marketplaceprofessionalservice?view=azure-node-preview
 https://www.npmjs.com/package/@azure/arm-marketplaceprofessionalservice
+https://learn.microsoft.com/javascript/api/@azure/arm-migratewebappcompoundassessments?view=azure-node-preview
+https://www.npmjs.com/package/@azure/arm-migratewebappcompoundassessments

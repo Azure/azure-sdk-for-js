@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../eng/tsconfigs/test.node.json",
+  "compilerOptions": {
+    "paths": {
+      "@azure/arm-migratewebappcompoundassessments": ["../src/index.ts"],
+      "@azure/arm-migratewebappcompoundassessments/*": ["../src/*"],
+      "$internal/*": ["../src/*"]
+    }
+  }
+}
