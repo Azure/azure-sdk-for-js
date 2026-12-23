@@ -1,5 +1,38 @@
 # Release History
 
+## 40.0.0 (2026-12-23)
+
+### Features Added
+
+  - Package API version: Microsoft.Network to `2026-07-01`.
+  - Added operation NetworkSecurityPerimetersOperations.beginCreateOrUpdate
+  - Added operation NetworkSecurityPerimetersOperations.beginCreateOrUpdateAndWait
+  - Interface ApplicationGatewayBackendSettings has a new optional parameter pickServerNameIndicationFromBackendAddress
+  - Interface ApplicationGatewayBackendSettings has a new optional parameter validateCertChainAndExpiry
+  - Interface ApplicationGatewayBackendSettings has a new optional parameter validateSNI
+  - Interface ApplicationGatewayBackendSettingsPropertiesFormat has a new optional parameter pickServerNameIndicationFromBackendAddress
+  - Interface ApplicationGatewayBackendSettingsPropertiesFormat has a new optional parameter validateCertChainAndExpiry
+  - Interface ApplicationGatewayBackendSettingsPropertiesFormat has a new optional parameter validateSNI
+  - Interface ApplicationGatewayOnDemandProbe has a new optional parameter pickServerNameIndicationFromBackendSettings
+  - Interface ApplicationGatewayOnDemandProbe has a new optional parameter serverNameIndication
+  - Interface ApplicationGatewayProbe has a new optional parameter pickServerNameIndicationFromBackendSettings
+  - Interface ApplicationGatewayProbe has a new optional parameter serverNameIndication
+  - Interface ApplicationGatewayProbePropertiesFormat has a new optional parameter pickServerNameIndicationFromBackendSettings
+  - Interface ApplicationGatewayProbePropertiesFormat has a new optional parameter serverNameIndication
+  - Interface HubIPAddresses has a new optional parameter privateIPv6Address
+  - Interface HubIPAddresses has a new optional parameter publicIPv6S
+  - Interface NetworkSecurityPerimeter has a new optional parameter createMode
+  - Interface NetworkSecurityPerimeter has a new optional parameter remotePerimeterId
+  - Interface NetworkSecurityPerimeterProperties has a new optional parameter createMode
+  - Interface NetworkSecurityPerimeterProperties has a new optional parameter remotePerimeterId
+  - Interface NetworkSecurityPerimetersCreateOrUpdateOptionalParams has a new optional parameter updateIntervalInMs
+  - Added Type Alias NspCreateMode
+  - Added Enum KnownNspCreateMode
+  - Added Enum KnownVersions
+
+### Breaking Changes
+  - Removed Interface ProxyResourceVirtualNetworkApplianceCapabilityProperties
+
 ## 39.2.0 (2026-11-18)
 
 ### Features Added

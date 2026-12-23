@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualAppliancePut.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualAppliancePut.json
  */
 async function createNetworkVirtualAppliance(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -71,7 +71,7 @@ async function createNetworkVirtualAppliance(): Promise<void> {
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceSaaSPut.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceSaaSPut.json
  */
 async function createSaaSNetworkVirtualAppliance(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -92,7 +92,7 @@ async function createSaaSNetworkVirtualAppliance(): Promise<void> {
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVhubDualStackPut.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVhubDualStackPut.json
  */
 async function createNVAInVirtualHubForIPv4AndIPv6(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -128,7 +128,7 @@ async function createNVAInVirtualHubForIPv4AndIPv6(): Promise<void> {
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVhubIPv4Put.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVhubIPv4Put.json
  */
 async function createNVAInVirtualHubForIPv4(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -192,7 +192,7 @@ async function createNVAInVirtualHubForIPv4(): Promise<void> {
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVhubSourceIPProtocolPut.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVhubSourceIPProtocolPut.json
  */
 async function createOrUpdateAManagedNVAInAVirtualHubWithSourceIPProtocolLoadDistribution(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -215,7 +215,7 @@ async function createOrUpdateAManagedNVAInAVirtualHubWithSourceIPProtocolLoadDis
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVhubSourceIPPut.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVhubSourceIPPut.json
  */
 async function createOrUpdateAManagedNVAInAVirtualHubWithSourceIPLoadDistribution(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -238,7 +238,7 @@ async function createOrUpdateAManagedNVAInAVirtualHubWithSourceIPLoadDistributio
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetAdditionalPrivatePut.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetAdditionalPrivatePut.json
  */
 async function createNVAInVNetWithPrivateNicPublicNicAdditionalPrivateNic(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -293,7 +293,7 @@ async function createNVAInVNetWithPrivateNicPublicNicAdditionalPrivateNic(): Pro
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetAdditionalPublicPut.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetAdditionalPublicPut.json
  */
 async function createNVAInVNetWithPrivateNicPublicNicAdditionalPublicNic(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -348,7 +348,7 @@ async function createNVAInVNetWithPrivateNicPublicNicAdditionalPublicNic(): Prom
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetBasicPut.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetBasicPut.json
  */
 async function createNVAInVNetWithPrivateNicPublicNic(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -396,7 +396,7 @@ async function createNVAInVNetWithPrivateNicPublicNic(): Promise<void> {
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetDualStackPut.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetDualStackPut.json
  */
 async function createNVAInVNetForIPv4AndIPv6(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -445,7 +445,7 @@ async function createNVAInVNetForIPv4AndIPv6(): Promise<void> {
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetIPv4Put.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetIPv4Put.json
  */
 async function createNVAInVNetForIPv4(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -494,7 +494,7 @@ async function createNVAInVNetForIPv4(): Promise<void> {
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetIngressPut.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetIngressPut.json
  */
 async function createNVAInVNetWithPrivateNicPublicNicIncludingInternetIngress(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -547,7 +547,7 @@ async function createNVAInVNetWithPrivateNicPublicNicIncludingInternetIngress():
  * This sample demonstrates how to creates or updates the specified Network Virtual Appliance.
  *
  * @summary creates or updates the specified Network Virtual Appliance.
- * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetNetworkProfilePut.json
+ * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetNetworkProfilePut.json
  */
 async function createNVAInVNetWithPrivateNicPublicNicIncludingNetworkProfile(): Promise<void> {
   const credential = new DefaultAzureCredential();

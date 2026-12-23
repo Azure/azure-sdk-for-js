@@ -394,7 +394,7 @@ import type {
   VirtualWanVpnProfileParameters,
   VpnProfileResponse,
   DnsNameAvailabilityResult,
-} from "./models/network/models.js";
+} from "./models/models.js";
 import type { PagedAsyncIterableIterator } from "./static-helpers/pagingHelpers.js";
 import type { SimplePollerLike } from "./static-helpers/simplePollerHelpers.js";
 import { getSimplePoller } from "./static-helpers/simplePollerHelpers.js";
@@ -404,17 +404,21 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { NetworkManagementClientOptionalParams } from "./api/networkManagementContext.js";
 
+/** Client for NetworkManagement. */
 export class NetworkManagementClient {
   private _client: NetworkManagementContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Creates an instance of NetworkManagementClient. */
   constructor(credential: TokenCredential, options?: NetworkManagementClientOptionalParams);
+  /** Creates an instance of NetworkManagementClient. */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,
     options?: NetworkManagementClientOptionalParams,
   );
+  /** Creates an instance of NetworkManagementClient. */
   constructor(
     credential: TokenCredential,
     subscriptionIdOrOptions?: string | NetworkManagementClientOptionalParams,

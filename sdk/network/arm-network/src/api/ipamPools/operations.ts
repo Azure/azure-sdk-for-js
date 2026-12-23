@@ -8,7 +8,7 @@ import type {
   PoolUsage,
   _PoolAssociationList,
   PoolAssociation,
-} from "../../models/network/models.js";
+} from "../../models/models.js";
 import {
   ipamPoolSerializer,
   ipamPoolDeserializer,
@@ -17,7 +17,7 @@ import {
   _ipamPoolListDeserializer,
   poolUsageDeserializer,
   _poolAssociationListDeserializer,
-} from "../../models/network/models.js";
+} from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import { buildPagedAsyncIterator } from "../../static-helpers/pagingHelpers.js";
 import { getLongRunningPoller } from "../../static-helpers/pollingHelpers.js";
@@ -49,7 +49,7 @@ export function _listAssociatedResourcesSend(
       resourceGroupName: resourceGroupName,
       networkManagerName: networkManagerName,
       poolName: poolName,
-      "api%2Dversion": "2026-05-01",
+      "api%2Dversion": context.apiVersion ?? "2026-07-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -97,7 +97,7 @@ export function listAssociatedResources(
       ),
     _listAssociatedResourcesDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: "2026-05-01" },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-07-01" },
   );
 }
 
@@ -115,7 +115,7 @@ export function _getPoolUsageSend(
       resourceGroupName: resourceGroupName,
       networkManagerName: networkManagerName,
       poolName: poolName,
-      "api%2Dversion": "2026-05-01",
+      "api%2Dversion": context.apiVersion ?? "2026-07-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -171,7 +171,7 @@ export function _listSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       networkManagerName: networkManagerName,
-      "api%2Dversion": "2026-05-01",
+      "api%2Dversion": context.apiVersion ?? "2026-07-01",
       skipToken: options?.skipToken,
       skip: options?.skip,
       top: options?.top,
@@ -214,7 +214,7 @@ export function list(
     () => _listSend(context, resourceGroupName, networkManagerName, options),
     _listDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: "2026-05-01" },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-07-01" },
   );
 }
 
@@ -232,7 +232,7 @@ export function _$deleteSend(
       resourceGroupName: resourceGroupName,
       networkManagerName: networkManagerName,
       poolName: poolName,
-      "api%2Dversion": "2026-05-01",
+      "api%2Dversion": context.apiVersion ?? "2026-07-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -261,7 +261,17 @@ export async function _$deleteDeserialize(result: PathUncheckedResponse): Promis
   return;
 }
 
-/** Delete the Pool resource. */
+/**
+ * Delete the Pool resource.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export function $delete(
   context: Client,
   resourceGroupName: string,
@@ -275,7 +285,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, networkManagerName, poolName, options),
     resourceLocationConfig: "location",
-    apiVersion: "2026-05-01",
+    apiVersion: context.apiVersion ?? "2026-07-01",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -293,7 +303,7 @@ export function _updateSend(
       resourceGroupName: resourceGroupName,
       networkManagerName: networkManagerName,
       poolName: poolName,
-      "api%2Dversion": "2026-05-01",
+      "api%2Dversion": context.apiVersion ?? "2026-07-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -325,7 +335,17 @@ export async function _updateDeserialize(result: PathUncheckedResponse): Promise
   return ipamPoolDeserializer(result.body);
 }
 
-/** Updates the specific Pool resource. */
+/**
+ * Updates the specific Pool resource.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function update(
   context: Client,
   resourceGroupName: string,
@@ -358,7 +378,7 @@ export function _createSend(
       resourceGroupName: resourceGroupName,
       networkManagerName: networkManagerName,
       poolName: poolName,
-      "api%2Dversion": "2026-05-01",
+      "api%2Dversion": context.apiVersion ?? "2026-07-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -390,7 +410,17 @@ export async function _createDeserialize(result: PathUncheckedResponse): Promise
   return ipamPoolDeserializer(result.body);
 }
 
-/** Creates/Updates the Pool resource. */
+/**
+ * Creates/Updates the Pool resource.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export function create(
   context: Client,
   resourceGroupName: string,
@@ -405,7 +435,7 @@ export function create(
     getInitialResponse: () =>
       _createSend(context, resourceGroupName, networkManagerName, poolName, body, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: "2026-05-01",
+    apiVersion: context.apiVersion ?? "2026-07-01",
   }) as PollerLike<OperationState<IpamPool>, IpamPool>;
 }
 
@@ -423,7 +453,7 @@ export function _getSend(
       resourceGroupName: resourceGroupName,
       networkManagerName: networkManagerName,
       poolName: poolName,
-      "api%2Dversion": "2026-05-01",
+      "api%2Dversion": context.apiVersion ?? "2026-07-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
