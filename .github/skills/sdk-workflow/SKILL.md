@@ -80,9 +80,11 @@ package.json validation in one step.
 - **Checks**: `npx dev-tool check` runs format, lint, build, test, and package.json
   validation. Use `--fix` to auto-repair, `--tag` to select check categories.
 - **Versioning**: When there is a new change to `src/` after a release, the package
-  version must be incremented. Use `npx dev-tool package increment-version` to bump
-  the version in `package.json`, update tracked version constants, and add a new
-  changelog entry. **Before opening or updating a PR**, verify whether a version bump is needed
+  version must be incremented. Use `npx dev-tool package increment-version` from the
+  package directory to bump the version in `package.json`, update tracked version
+  constants, and add a new changelog entry. Do not edit the version in `package.json`,
+  `CHANGELOG.md`, or tracked version constants by hand — manual edits can miss version
+  constants. **Before opening or updating a PR**, verify whether a version bump is needed
   by running the following from the repo root:
   ```
   node eng/tools/ci-runner/index.js check-package-version <service-dir> -packages "<artifact-name>"
