@@ -10,8 +10,11 @@ import {
   ShareFileClient,
   ShareServiceClient,
 } from "../../src/index.js";
-import { AnonymousCredential, UserDelegationKeyCredential } from "@azure/storage-common";
-import type { StorageSharedKeyCredential } from "@azure/storage-common";
+import {
+  AnonymousCredential,
+  StorageSharedKeyCredential,
+  UserDelegationKeyCredential,
+} from "@azure/storage-common";
 import { FileSASPermissions } from "../../src/FileSASPermissions.js";
 import { generateFileSASQueryParameters } from "../../src/FileSASSignatureValues.js";
 import { newPipeline } from "../../src/Pipeline.js";
@@ -1161,6 +1164,169 @@ describe("Shared Access Signature (SAS) generation Node.js only", () => {
         (err as any).details.additionalProperties.AuthenticationErrorDetail.startsWith(
           "Signed expiry time",
         ),
+      );
+    }
+  });
+});
+
+describe("SAS validation", () => {
+  const dummyKey = Buffer.from("dummykey").toString("base64");
+  const sharedKeyCredential = new StorageSharedKeyCredential("myaccount", dummyKey);
+  const expiresOn = new Date("2030-01-01T00:00:00Z");
+  const startsOn = new Date("2025-01-01T00:00:00Z");
+  const userDelegationKey = {
+    signedObjectId: "00000000-0000-0000-0000-000000000001",
+    signedTenantId: "00000000-0000-0000-0000-000000000002",
+    signedStartsOn: startsOn,
+    signedExpiresOn: expiresOn,
+    signedService: "f",
+    signedVersion: "2025-07-05",
+    value: dummyKey,
+  };
+
+  const newlineErrorPattern = /^SAS fields cannot contain newline characters\.$/;
+
+  it("rejects newline characters in File Service SAS fields", () => {
+    assert.throws(
+      () =>
+        generateFileSASQueryParameters(
+          {
+            shareName: "myshare\ninjected",
+            permissions: ShareSASPermissions.parse("r"),
+            expiresOn,
+          },
+          sharedKeyCredential,
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+
+    assert.throws(
+      () =>
+        generateFileSASQueryParameters(
+          {
+            shareName: "myshare",
+            filePath: "dir/file\r\ninjected",
+            permissions: FileSASPermissions.parse("r"),
+            expiresOn,
+          },
+          sharedKeyCredential,
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+
+    assert.throws(
+      () =>
+        generateFileSASQueryParameters(
+          {
+            shareName: "myshare",
+            identifier: "policy\nid",
+          },
+          sharedKeyCredential,
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+
+    assert.throws(
+      () =>
+        generateFileSASQueryParameters(
+          {
+            shareName: "myshare",
+            filePath: "file.txt",
+            permissions: FileSASPermissions.parse("r"),
+            expiresOn,
+            contentDisposition: "attachment\ninjected",
+          },
+          sharedKeyCredential,
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+
+    assert.throws(
+      () =>
+        generateFileSASQueryParameters(
+          {
+            shareName: "myshare",
+            permissions: ShareSASPermissions.parse("r"),
+            expiresOn,
+            version: "2025-07-05\ninjected",
+          },
+          sharedKeyCredential,
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+  });
+
+  it("rejects newline characters in File User Delegation SAS fields", () => {
+    assert.throws(
+      () =>
+        generateFileSASQueryParameters(
+          {
+            shareName: "myshare",
+            filePath: "file.txt",
+            permissions: FileSASPermissions.parse("r"),
+            expiresOn,
+            delegatedUserObjectId: "user\noid",
+          },
+          userDelegationKey,
+          "myaccount",
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+
+    assert.throws(
+      () =>
+        generateFileSASQueryParameters(
+          {
+            shareName: "myshare",
+            permissions: ShareSASPermissions.parse("r"),
+            expiresOn,
+          },
+          { ...userDelegationKey, signedObjectId: "obj\nid" },
+          "myaccount",
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+  });
+
+  it("rejects newline characters in Account SAS fields across versions", () => {
+    for (const version of ["2019-12-12", "2020-12-06"]) {
+      assert.throws(
+        () =>
+          generateAccountSASQueryParameters(
+            {
+              services: AccountSASServices.parse("f").toString(),
+              resourceTypes: AccountSASResourceTypes.parse("sco").toString(),
+              permissions: AccountSASPermissions.parse("r"),
+              expiresOn,
+              version,
+            },
+            new StorageSharedKeyCredential("myaccount\ninjected", dummyKey),
+          ),
+        RangeError,
+        newlineErrorPattern,
+      );
+
+      assert.throws(
+        () =>
+          generateAccountSASQueryParameters(
+            {
+              services: AccountSASServices.parse("f").toString(),
+              resourceTypes: AccountSASResourceTypes.parse("sco").toString(),
+              permissions: AccountSASPermissions.parse("r"),
+              expiresOn,
+              version: `${version}\r\n`,
+            },
+            sharedKeyCredential,
+          ),
+        RangeError,
+        newlineErrorPattern,
       );
     }
   });

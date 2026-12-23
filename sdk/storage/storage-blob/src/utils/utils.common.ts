@@ -1234,3 +1234,24 @@ export async function setUploadChecksumParameters(
     contentChecksumAlgorithm: contentChecksumAlgorithm,
   };
 }
+
+/**
+ * Throws a RangeError if the stringified SAS field value contains a newline character (LF or CRLF).
+ */
+export function assertNoNewline(value: unknown): string {
+  if (value === undefined || value === null) {
+    return "";
+  }
+  const str = String(value);
+  if (str.includes("\n")) {
+    throw new RangeError("SAS fields cannot contain newline characters.");
+  }
+  return str;
+}
+
+/**
+ * Validates that no SAS field contains a newline character and joins them with LF.
+ */
+export function joinSasStringToSign(fields: unknown[]): string {
+  return fields.map(assertNoNewline).join("\n");
+}
