@@ -1,0 +1,28 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+const { MigrateClient } = require("@azure/arm-migratebusinesscases");
+const { DefaultAzureCredential } = require("@azure/identity");
+
+/**
+ * This sample demonstrates how to delete a BusinessCase
+ *
+ * @summary delete a BusinessCase
+ * x-ms-original-file: 2024-03-03-preview/BusinessCaseOperations_Delete_MaximumSet_Gen.json
+ */
+async function businessCaseOperationsDeleteMaximumSetGeneratedByMaximumSetRule() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "ADC896AD-6A38-454E-9A62-AFC618F5F4BC";
+  const client = new MigrateClient(credential, subscriptionId);
+  await client.businessCaseOperations.delete(
+    "rgbusinessCases",
+    "MyMigrateProject",
+    "MyBusinessCase",
+  );
+}
+
+async function main() {
+  await businessCaseOperationsDeleteMaximumSetGeneratedByMaximumSetRule();
+}
+
+main().catch(console.error);

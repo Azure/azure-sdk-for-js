@@ -1,0 +1,20 @@
+{
+  "extends": "../../../../eng/tsconfigs/src.cjs.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": [
+    "../src/index.ts",
+    "../src/api/index.ts",
+    "../src/api/evaluatedAvsMachinesOperations/index.ts",
+    "../src/api/evaluatedWebAppsOperations/index.ts",
+    "../src/api/evaluatedSqlEntitiesOperations/index.ts",
+    "../src/api/evaluatedMachinesOperations/index.ts",
+    "../src/api/businessCaseAvsSummaryOperations/index.ts",
+    "../src/api/businessCaseOverviewSummaryOperations/index.ts",
+    "../src/api/businessCasePaasSummaryOperations/index.ts",
+    "../src/api/businessCaseIaasSummaryOperations/index.ts",
+    "../src/api/businessCaseOperations/index.ts",
+    "../src/models/index.ts"
+  ]
+}
