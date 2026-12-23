@@ -22,6 +22,15 @@ export interface LogsQueryClientOptions extends ClientOptions {
   audience?: string;
 }
 
+/**
+ * Builds the token scope for an audience such as `https://api.loganalytics.us`.
+ * Accepts the audience with or without the `/.default` suffix.
+ */
+function getDefaultScope(audience: string = "https://api.loganalytics.io"): string {
+  const resource = audience.replace(/\/+$/, "");
+  return resource.endsWith("/.default") ? resource : `${resource}/.default`;
+}
+
 export function createMonitorQueryLogs(
   credential: TokenCredential,
   options: LogsQueryClientOptions = {},
@@ -39,7 +48,7 @@ export function createMonitorQueryLogs(
     userAgentOptions: { userAgentPrefix },
     loggingOptions: { logger: options.loggingOptions?.logger ?? logger.info },
     credentials: {
-      scopes: options.credentials?.scopes ?? ["https://api.loganalytics.io/.default"],
+      scopes: options.credentials?.scopes ?? [getDefaultScope(options.audience)],
     },
   };
   const clientContext = getClient(endpointUrl, credential, updatedOptions);
