@@ -1,0 +1,28 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+const { MigrateClient } = require("@azure/arm-migrateassessmentprojects");
+const { DefaultAzureCredential } = require("@azure/identity");
+
+/**
+ * This sample demonstrates how to delete a PrivateEndpointConnection
+ *
+ * @summary delete a PrivateEndpointConnection
+ * x-ms-original-file: 2024-03-03-preview/PrivateEndpointConnectionOperations_Delete_MaximumSet_Gen.json
+ */
+async function privateEndpointConnectionOperationsDelete() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "4bd2aa0f-2bd2-4d67-91a8-5a4533d58600";
+  const client = new MigrateClient(credential, subscriptionId);
+  await client.privateEndpointConnectionOperations.delete(
+    "sakanwar",
+    "sakanwar1204project",
+    "sakanwar1204project1634pe.bf42f8a1-09f5-4ee4-aea6-a019cc60f9d7",
+  );
+}
+
+async function main() {
+  await privateEndpointConnectionOperationsDelete();
+}
+
+main().catch(console.error);
