@@ -5,9 +5,10 @@
 ```ts
 
 import { AzureKeyCredential } from '@azure/core-auth';
-import type { ClientOptions } from '@azure-rest/core-client';
+import type { CommonClientOptions } from '@azure/core-client';
 import { isRestError } from '@azure/core-rest-pipeline';
-import type { OperationOptions } from '@azure-rest/core-client';
+import type { OperationOptions } from '@azure/core-client';
+import type { PagedAsyncIterableIterator } from '@azure/core-paging';
 import type { RequestBodyType } from '@azure/core-rest-pipeline';
 import { RestError } from '@azure/core-rest-pipeline';
 import type { TokenCredential } from '@azure/core-auth';
@@ -20,11 +21,6 @@ export interface ClientTokenResponse {
     token: string;
     url: string;
 }
-
-// @public
-export type ContinuablePage<TElement, TPage = TElement[]> = TPage & {
-    continuationToken?: string;
-};
 
 // @public
 export interface GenerateClientTokenOptions extends OperationOptions {
@@ -44,7 +40,7 @@ export interface GroupAddUserOptions extends OperationOptions {
 }
 
 // @public
-export interface GroupAdminClientOptions extends ClientOptions {
+export interface GroupAdminClientOptions extends CommonClientOptions {
 }
 
 // @public
@@ -171,18 +167,6 @@ export type JSONTypes = string | number | boolean | object;
 export function odata(strings: TemplateStringsArray, ...values: unknown[]): string;
 
 // @public
-export interface PagedAsyncIterableIterator<TElement, TPage = TElement[], TPageSettings extends PageSettings = PageSettings> {
-    [Symbol.asyncIterator](): PagedAsyncIterableIterator<TElement, TPage, TPageSettings>;
-    byPage: (settings?: TPageSettings) => AsyncIterableIterator<ContinuablePage<TElement, TPage>>;
-    next(): Promise<IteratorResult<TElement>>;
-}
-
-// @public
-export interface PageSettings {
-    continuationToken?: string;
-}
-
-// @public
 export type Permission = "joinLeaveGroup" | "sendToGroup";
 
 export { RestError }
@@ -253,7 +237,7 @@ export interface WebPubSubServiceClientLogOptions {
 }
 
 // @public
-export interface WebPubSubServiceClientOptions extends ClientOptions {
+export interface WebPubSubServiceClientOptions extends CommonClientOptions {
     loggingOptions?: WebPubSubServiceClientLogOptions;
     reverseProxyEndpoint?: string;
 }

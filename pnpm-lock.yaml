@@ -36765,11 +36765,14 @@ importers:
   sdk/web-pubsub/web-pubsub:
     dependencies:
       '@azure-rest/core-client':
-        specifier: ^2.3.2
+        specifier: ^2.9.0
         version: link:../../core/core-client-rest
       '@azure/core-auth':
         specifier: ^1.9.0
         version: link:../../core/core-auth
+      '@azure/core-client':
+        specifier: ^1.9.2
+        version: link:../../core/core-client
       '@azure/core-paging':
         specifier: ^1.6.2
         version: link:../../core/core-paging
@@ -53057,3 +53060,4 @@ snapshots:
       zod: 4.6.7
 
   zod@4.6.7: {}
+  
