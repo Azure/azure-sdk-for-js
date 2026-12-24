@@ -43,12 +43,20 @@ export class KnowledgeBaseRetrievalClient {
 // @public
 export interface KnowledgeBaseRetrievalClientOptionalParams extends ClientOptions {
     apiVersion?: string;
+    audience?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface KnowledgeBaseRetrievalContext extends Client {
     apiVersion?: string;
     knowledgeBaseName: string;
+}
+
+// @public
+export enum KnownSearchAudience {
+    AzureChina = "https://search.azure.cn",
+    AzureGovernment = "https://search.azure.us",
+    AzurePublicCloud = "https://search.azure.com"
 }
 
 // @public

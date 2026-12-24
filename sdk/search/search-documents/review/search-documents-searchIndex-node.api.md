@@ -216,6 +216,13 @@ export interface IngestKnowledgeSourceFileReplacementOptionalParams extends Oper
 }
 
 // @public
+export enum KnownSearchAudience {
+    AzureChina = "https://search.azure.cn",
+    AzureGovernment = "https://search.azure.us",
+    AzurePublicCloud = "https://search.azure.com"
+}
+
+// @public
 export interface ListAliasesOptionalParams extends OperationOptions {
     accept?: "application/json;odata.metadata=minimal";
     clientRequestId?: string;
@@ -364,9 +371,10 @@ export class SearchIndexClient {
 // @public
 export interface SearchIndexClientOptionalParams extends ClientOptions {
     apiVersion?: string;
+    audience?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface SearchIndexContext extends Client {
     apiVersion?: string;
 }

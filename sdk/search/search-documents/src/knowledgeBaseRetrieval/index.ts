@@ -1,7 +1,10 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-export { KnowledgeBaseRetrievalClient } from "./knowledgeBaseRetrievalClient.js";
+export {
+  KnowledgeBaseRetrievalClient,
+  KnownSearchAudience,
+} from "./knowledgeBaseRetrievalClient.js";
 export type {
   KnowledgeBaseRetrievalContext,
   KnowledgeBaseRetrievalClientOptionalParams,

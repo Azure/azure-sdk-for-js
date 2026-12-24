@@ -114,6 +114,7 @@ import type { KeyCredential, TokenCredential } from "@azure/core-auth";
 import type { PollerLike, OperationState } from "@azure/core-lro";
 import type { Pipeline } from "@azure/core-rest-pipeline";
 
+export { KnownSearchAudience } from "./api/searchIndexContext.js";
 export type { SearchIndexClientOptionalParams } from "./api/searchIndexContext.js";
 
 export class SearchIndexClient {

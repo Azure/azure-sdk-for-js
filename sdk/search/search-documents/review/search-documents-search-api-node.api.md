@@ -44,7 +44,7 @@ export interface AutocompletePostOptionalParams extends OperationOptions {
     useFuzzyMatching?: boolean;
 }
 
-// @public (undocumented)
+// @public
 export function createSearch(endpointParam: string, credential: KeyCredential | TokenCredential, indexName: string, options?: SearchClientOptionalParams): SearchContext;
 
 // @public
@@ -97,11 +97,19 @@ export interface IndexOptionalParams extends OperationOptions {
 }
 
 // @public
-export interface SearchClientOptionalParams extends ClientOptions {
-    apiVersion?: string;
+export enum KnownSearchAudience {
+    AzureChina = "https://search.azure.cn",
+    AzureGovernment = "https://search.azure.us",
+    AzurePublicCloud = "https://search.azure.com"
 }
 
-// @public (undocumented)
+// @public
+export interface SearchClientOptionalParams extends ClientOptions {
+    apiVersion?: string;
+    audience?: string;
+}
+
+// @public
 export interface SearchContext extends Client {
     apiVersion?: string;
     indexName: string;

@@ -75,7 +75,7 @@ export interface CreateOrUpdateSkillsetOptionalParams extends OperationOptions {
     skipIndexerResetRequirementForCache?: boolean;
 }
 
-// @public (undocumented)
+// @public
 export function createSearchIndexer(endpointParam: string, credential: KeyCredential | TokenCredential, options?: SearchIndexerClientOptionalParams): SearchIndexerContext;
 
 // @public
@@ -196,6 +196,13 @@ export interface GetSkillsetsOptionalParams extends OperationOptions {
 }
 
 // @public
+export enum KnownSearchAudience {
+    AzureChina = "https://search.azure.cn",
+    AzureGovernment = "https://search.azure.us",
+    AzurePublicCloud = "https://search.azure.com"
+}
+
+// @public
 export function listDataSourceConnections(context: SearchIndexerContext, options?: ListDataSourceConnectionsOptionalParams): PagedAsyncIterableIterator<SearchIndexerDataSourceConnection>;
 
 // @public
@@ -284,9 +291,10 @@ export interface RunIndexerOptionalParams extends OperationOptions {
 // @public
 export interface SearchIndexerClientOptionalParams extends ClientOptions {
     apiVersion?: string;
+    audience?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface SearchIndexerContext extends Client {
     apiVersion?: string;
 }

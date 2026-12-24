@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-export { SearchIndexerClient } from "./searchIndexerClient.js";
+export { SearchIndexerClient, KnownSearchAudience } from "./searchIndexerClient.js";
 export type {
   GetDataSourceConnectionsOptionalParams,
   GetIndexersOptionalParams,

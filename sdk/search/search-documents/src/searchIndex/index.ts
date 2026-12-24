@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-export { SearchIndexClient } from "./searchIndexClient.js";
+export { SearchIndexClient, KnownSearchAudience } from "./searchIndexClient.js";
 export type { RestorePollerOptions } from "./restorePollerHelpers.js";
 export { restorePoller } from "./restorePollerHelpers.js";
 export type {
