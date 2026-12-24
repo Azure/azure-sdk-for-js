@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { MigrateContext } from "../../api/migrateContext.js";
+import type { MigrateWavesManagementContext } from "../../api/migrateWavesManagementContext.js";
 import {
   splitWorkstream,
   mergeWorkstreams,
@@ -159,7 +159,7 @@ export interface RunbooksOperations {
   ) => PollerLike<OperationState<Runbook>, Runbook>;
 }
 
-function _getRunbooks(context: MigrateContext) {
+function _getRunbooks(context: MigrateWavesManagementContext) {
   return {
     splitWorkstream: (
       resourceGroupName: string,
@@ -255,7 +255,7 @@ function _getRunbooks(context: MigrateContext) {
   };
 }
 
-export function _getRunbooksOperations(context: MigrateContext): RunbooksOperations {
+export function _getRunbooksOperations(context: MigrateWavesManagementContext): RunbooksOperations {
   return {
     ..._getRunbooks(context),
   };

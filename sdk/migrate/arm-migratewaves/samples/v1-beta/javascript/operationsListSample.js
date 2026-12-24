@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-const { MigrateClient } = require("@azure/arm-migratewaves");
+const { MigrateWavesManagementClient } = require("@azure/arm-migratewaves");
 const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
@@ -13,7 +13,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
 async function operationsListMaximumSet() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
-  const client = new MigrateClient(credential, subscriptionId);
+  const client = new MigrateWavesManagementClient(credential, subscriptionId);
   const resArray = new Array();
   for await (const item of client.operations.list()) {
     resArray.push(item);
@@ -31,7 +31,7 @@ async function operationsListMaximumSet() {
 async function operationsListMinimumSet() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
-  const client = new MigrateClient(credential, subscriptionId);
+  const client = new MigrateWavesManagementClient(credential, subscriptionId);
   const resArray = new Array();
   for await (const item of client.operations.list()) {
     resArray.push(item);

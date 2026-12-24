@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { MigrateContext } from "../../api/migrateContext.js";
+import type { MigrateWavesManagementContext } from "../../api/migrateWavesManagementContext.js";
 import { getSummary, $delete, listByParent, get, create } from "../../api/tasks/operations.js";
 import type {
   TasksGetSummaryOptionalParams,
@@ -58,7 +58,7 @@ export interface TasksOperations {
   ) => PollerLike<OperationState<Task>, Task>;
 }
 
-function _getTasks(context: MigrateContext) {
+function _getTasks(context: MigrateWavesManagementContext) {
   return {
     getSummary: (
       resourceGroupName: string,
@@ -93,7 +93,7 @@ function _getTasks(context: MigrateContext) {
   };
 }
 
-export function _getTasksOperations(context: MigrateContext): TasksOperations {
+export function _getTasksOperations(context: MigrateWavesManagementContext): TasksOperations {
   return {
     ..._getTasks(context),
   };

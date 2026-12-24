@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { MigrateContext as Client } from "../index.js";
+import type { MigrateWavesManagementContext as Client } from "../index.js";
 import type { Wave, WaveProperties, _WaveListResult } from "../../models/models.js";
 import {
   errorResponseDeserializer,

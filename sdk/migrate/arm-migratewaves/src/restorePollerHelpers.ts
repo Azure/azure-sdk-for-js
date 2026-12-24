@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { MigrateClient } from "./migrateClient.js";
+import type { MigrateWavesManagementClient } from "./migrateWavesManagementClient.js";
 import {
   _provideApprovalDeserialize,
   _updateStepStatusDeserialize,
@@ -70,7 +70,7 @@ export interface RestorePollerOptions<
  * needs to be constructed after the original one is not in scope.
  */
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(
-  client: MigrateClient,
+  client: MigrateWavesManagementClient,
   serializedState: string,
   sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>,
   options?: RestorePollerOptions<TResult>,

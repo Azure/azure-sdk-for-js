@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { MigrateContext } from "../../api/migrateContext.js";
+import type { MigrateWavesManagementContext } from "../../api/migrateWavesManagementContext.js";
 import {
   provideApproval,
   updateStepStatus,
@@ -107,7 +107,7 @@ export interface RunbookExecutionsOperations {
   ) => Promise<RunbookExecution>;
 }
 
-function _getRunbookExecutions(context: MigrateContext) {
+function _getRunbookExecutions(context: MigrateWavesManagementContext) {
   return {
     provideApproval: (
       resourceGroupName: string,
@@ -228,7 +228,7 @@ function _getRunbookExecutions(context: MigrateContext) {
 }
 
 export function _getRunbookExecutionsOperations(
-  context: MigrateContext,
+  context: MigrateWavesManagementContext,
 ): RunbookExecutionsOperations {
   return {
     ..._getRunbookExecutions(context),

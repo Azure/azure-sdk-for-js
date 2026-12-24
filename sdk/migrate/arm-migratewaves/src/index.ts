@@ -9,7 +9,7 @@ import type {
   PagedAsyncIterableIterator,
 } from "./static-helpers/pagingHelpers.js";
 
-export { MigrateClient } from "./migrateClient.js";
+export { MigrateWavesManagementClient } from "./migrateWavesManagementClient.js";
 export type { RestorePollerOptions } from "./restorePollerHelpers.js";
 export { restorePoller } from "./restorePollerHelpers.js";
 export type {
@@ -122,7 +122,7 @@ export {
   KnownRunbookExecutionAction,
   KnownApiVersions,
 } from "./models/index.js";
-export type { MigrateClientOptionalParams } from "./api/index.js";
+export type { MigrateWavesManagementClientOptionalParams } from "./api/index.js";
 export type {
   MigrateProjectsImportWavePlanOptionalParams,
   MigrateProjectsFetchSasUriOptionalParams,

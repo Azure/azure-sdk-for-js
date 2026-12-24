@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { MigrateContext } from "../../api/migrateContext.js";
+import type { MigrateWavesManagementContext } from "../../api/migrateWavesManagementContext.js";
 import {
   $delete,
   listByParent,
@@ -60,7 +60,7 @@ export interface MigrationEntitiesOperations {
   ) => PollerLike<OperationState<MigrationEntity>, MigrationEntity>;
 }
 
-function _getMigrationEntities(context: MigrateContext) {
+function _getMigrationEntities(context: MigrateWavesManagementContext) {
   return {
     delete: (
       resourceGroupName: string,
@@ -97,7 +97,7 @@ function _getMigrationEntities(context: MigrateContext) {
 }
 
 export function _getMigrationEntitiesOperations(
-  context: MigrateContext,
+  context: MigrateWavesManagementContext,
 ): MigrationEntitiesOperations {
   return {
     ..._getMigrationEntities(context),

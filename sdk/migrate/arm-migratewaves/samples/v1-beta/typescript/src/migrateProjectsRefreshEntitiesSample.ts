@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { MigrateClient } from "@azure/arm-migratewaves";
+import { MigrateWavesManagementClient } from "@azure/arm-migratewaves";
 import { DefaultAzureCredential } from "@azure/identity";
 
 /**
@@ -13,7 +13,7 @@ import { DefaultAzureCredential } from "@azure/identity";
 async function migrateProjectsRefreshEntitiesMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "F628DFC8-CF82-400F-A6A9-ED3CEC3ECEAD";
-  const client = new MigrateClient(credential, subscriptionId);
+  const client = new MigrateWavesManagementClient(credential, subscriptionId);
   const result = await client.migrateProjects.refreshEntities("rgwaves", "project1", {
     migrationEntityIds: [
       "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/MyResourceGroup/providers/Microsoft.Migrate/migrateProjects/MyMigrateProject/migrationEntities/entity1",

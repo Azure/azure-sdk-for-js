@@ -1,8 +1,11 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { MigrateContext, MigrateClientOptionalParams } from "./api/index.js";
-import { createMigrate } from "./api/index.js";
+import type {
+  MigrateWavesManagementContext,
+  MigrateWavesManagementClientOptionalParams,
+} from "./api/index.js";
+import { createMigrateWavesManagement } from "./api/index.js";
 import type { MigrateProjectsOperations } from "./classic/migrateProjects/index.js";
 import { _getMigrateProjectsOperations } from "./classic/migrateProjects/index.js";
 import type { MigrationEntitiesOperations } from "./classic/migrationEntities/index.js";
@@ -22,11 +25,11 @@ import { _getWavesOperations } from "./classic/waves/index.js";
 import type { TokenCredential } from "@azure/core-auth";
 import type { Pipeline } from "@azure/core-rest-pipeline";
 
-export type { MigrateClientOptionalParams } from "./api/migrateContext.js";
+export type { MigrateWavesManagementClientOptionalParams } from "./api/migrateWavesManagementContext.js";
 
 /** Azure Migrate Resource Provider management API. */
-export class MigrateClient {
-  private _client: MigrateContext;
+export class MigrateWavesManagementClient {
+  private _client: MigrateWavesManagementContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
@@ -34,9 +37,9 @@ export class MigrateClient {
   constructor(
     credential: TokenCredential,
     subscriptionId: string,
-    options: MigrateClientOptionalParams = {},
+    options: MigrateWavesManagementClientOptionalParams = {},
   ) {
-    this._client = createMigrate(credential, subscriptionId, options);
+    this._client = createMigrateWavesManagement(credential, subscriptionId, options);
     this.pipeline = this._client.pipeline;
     this.runbookExecutions = _getRunbookExecutionsOperations(this._client);
     this.runbooks = _getRunbooksOperations(this._client);

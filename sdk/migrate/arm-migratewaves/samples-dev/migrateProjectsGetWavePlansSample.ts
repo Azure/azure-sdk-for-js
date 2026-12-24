@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { MigrateClient } from "@azure/arm-migratewaves";
+import { MigrateWavesManagementClient } from "@azure/arm-migratewaves";
 import { DefaultAzureCredential } from "@azure/identity";
 
 /**
@@ -13,7 +13,7 @@ import { DefaultAzureCredential } from "@azure/identity";
 async function migrateProjectsGetWavePlansMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "F4566D7C-05F8-41DC-A6B4-AFC0600F0AC0";
-  const client = new MigrateClient(credential, subscriptionId);
+  const client = new MigrateWavesManagementClient(credential, subscriptionId);
   const result = await client.migrateProjects.getWavePlans("rgwaves", "myProjectName", {
     assessmentArmId: "vcpel",
     migrationPath: "tckqdpgx",

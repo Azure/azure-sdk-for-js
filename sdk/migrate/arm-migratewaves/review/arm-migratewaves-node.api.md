@@ -315,26 +315,6 @@ export enum KnownTaskType {
 }
 
 // @public
-export class MigrateClient {
-    constructor(credential: TokenCredential, subscriptionId: string, options?: MigrateClientOptionalParams);
-    readonly migrateProjects: MigrateProjectsOperations;
-    readonly migrationEntities: MigrationEntitiesOperations;
-    readonly migrationEntityGroups: MigrationEntityGroupsOperations;
-    readonly operations: OperationsOperations;
-    readonly pipeline: Pipeline;
-    readonly runbookExecutions: RunbookExecutionsOperations;
-    readonly runbooks: RunbooksOperations;
-    readonly tasks: TasksOperations;
-    readonly waves: WavesOperations;
-}
-
-// @public
-export interface MigrateClientOptionalParams extends ClientOptions {
-    apiVersion?: string;
-    cloudSetting?: AzureSupportedClouds;
-}
-
-// @public
 export interface MigrateProjectsCreateWavesFromPlanOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
 }
@@ -370,6 +350,26 @@ export interface MigrateProjectsOperations {
 // @public
 export interface MigrateProjectsRefreshEntitiesOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
+}
+
+// @public
+export class MigrateWavesManagementClient {
+    constructor(credential: TokenCredential, subscriptionId: string, options?: MigrateWavesManagementClientOptionalParams);
+    readonly migrateProjects: MigrateProjectsOperations;
+    readonly migrationEntities: MigrationEntitiesOperations;
+    readonly migrationEntityGroups: MigrationEntityGroupsOperations;
+    readonly operations: OperationsOperations;
+    readonly pipeline: Pipeline;
+    readonly runbookExecutions: RunbookExecutionsOperations;
+    readonly runbooks: RunbooksOperations;
+    readonly tasks: TasksOperations;
+    readonly waves: WavesOperations;
+}
+
+// @public
+export interface MigrateWavesManagementClientOptionalParams extends ClientOptions {
+    apiVersion?: string;
+    cloudSetting?: AzureSupportedClouds;
 }
 
 // @public
@@ -574,7 +574,7 @@ export interface Resource {
 export { RestError }
 
 // @public
-export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: MigrateClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
+export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: MigrateWavesManagementClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
 // @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {

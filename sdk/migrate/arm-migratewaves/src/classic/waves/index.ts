@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { MigrateContext } from "../../api/migrateContext.js";
+import type { MigrateWavesManagementContext } from "../../api/migrateWavesManagementContext.js";
 import { refresh, $delete, listByParent, get, create } from "../../api/waves/operations.js";
 import type {
   WavesRefreshOptionalParams,
@@ -53,7 +53,7 @@ export interface WavesOperations {
   ) => PollerLike<OperationState<Wave>, Wave>;
 }
 
-function _getWaves(context: MigrateContext) {
+function _getWaves(context: MigrateWavesManagementContext) {
   return {
     refresh: (
       resourceGroupName: string,
@@ -88,7 +88,7 @@ function _getWaves(context: MigrateContext) {
   };
 }
 
-export function _getWavesOperations(context: MigrateContext): WavesOperations {
+export function _getWavesOperations(context: MigrateWavesManagementContext): WavesOperations {
   return {
     ..._getWaves(context),
   };

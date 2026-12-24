@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-const { MigrateClient } = require("@azure/arm-migratewaves");
+const { MigrateWavesManagementClient } = require("@azure/arm-migratewaves");
 const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
@@ -13,7 +13,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
 async function runbookExecutionsProvideApprovalMaximumSet() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "F628DFC8-CF82-400F-A6A9-ED3CEC3ECEAD";
-  const client = new MigrateClient(credential, subscriptionId);
+  const client = new MigrateWavesManagementClient(credential, subscriptionId);
   const result = await client.runbookExecutions.provideApproval(
     "rgwaves",
     "project1",

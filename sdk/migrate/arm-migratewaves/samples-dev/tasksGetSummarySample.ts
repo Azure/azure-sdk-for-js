@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { MigrateClient } from "@azure/arm-migratewaves";
+import { MigrateWavesManagementClient } from "@azure/arm-migratewaves";
 import { DefaultAzureCredential } from "@azure/identity";
 
 /**
@@ -13,7 +13,7 @@ import { DefaultAzureCredential } from "@azure/identity";
 async function tasksGetSummaryMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "F628DFC8-CF82-400F-A6A9-ED3CEC3ECEAD";
-  const client = new MigrateClient(credential, subscriptionId);
+  const client = new MigrateWavesManagementClient(credential, subscriptionId);
   const result = await client.tasks.getSummary("rgwaves", "project1", {
     scopeId:
       "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/MyResourceGroup/providers/Microsoft.Migrate/migrateProjects/MyMigrateProject/waves/wave1",

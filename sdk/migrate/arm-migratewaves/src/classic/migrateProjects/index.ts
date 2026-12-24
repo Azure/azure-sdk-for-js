@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { MigrateContext } from "../../api/migrateContext.js";
+import type { MigrateWavesManagementContext } from "../../api/migrateWavesManagementContext.js";
 import {
   importWavePlan,
   fetchSasUri,
@@ -80,7 +80,7 @@ export interface MigrateProjectsOperations {
   ) => PollerLike<OperationState<GenerateWavePlanResponse>, GenerateWavePlanResponse>;
 }
 
-function _getMigrateProjects(context: MigrateContext) {
+function _getMigrateProjects(context: MigrateWavesManagementContext) {
   return {
     importWavePlan: (
       resourceGroupName: string,
@@ -121,7 +121,9 @@ function _getMigrateProjects(context: MigrateContext) {
   };
 }
 
-export function _getMigrateProjectsOperations(context: MigrateContext): MigrateProjectsOperations {
+export function _getMigrateProjectsOperations(
+  context: MigrateWavesManagementContext,
+): MigrateProjectsOperations {
   return {
     ..._getMigrateProjects(context),
   };
