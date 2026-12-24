@@ -34,7 +34,7 @@ export function _listSend(
     "/providers/Microsoft.Management/managementGroups/{managementGroupId}/providers/Microsoft.Quota/groupQuotas{?api%2Dversion}",
     {
       managementGroupId: managementGroupId,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -74,7 +74,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-09-01-preview",
+      apiVersion: context.apiVersion ?? "2026-12-01-preview",
     },
   );
 }
@@ -90,7 +90,7 @@ export function _$deleteSend(
     {
       managementGroupId: managementGroupId,
       groupQuotaName: groupQuotaName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -125,7 +125,7 @@ export function $delete(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _$deleteSend(context, managementGroupId, groupQuotaName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-09-01-preview",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -140,7 +140,7 @@ export function _updateSend(
     {
       managementGroupId: managementGroupId,
       groupQuotaName: groupQuotaName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -187,7 +187,7 @@ export function update(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _updateSend(context, managementGroupId, groupQuotaName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-09-01-preview",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<GroupQuotasEntity>, GroupQuotasEntity>;
 }
 
@@ -202,7 +202,7 @@ export function _createOrUpdateSend(
     {
       managementGroupId: managementGroupId,
       groupQuotaName: groupQuotaName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -247,7 +247,7 @@ export function createOrUpdate(
     getInitialResponse: () =>
       _createOrUpdateSend(context, managementGroupId, groupQuotaName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-09-01-preview",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<GroupQuotasEntity>, GroupQuotasEntity>;
 }
 
@@ -262,7 +262,7 @@ export function _getSend(
     {
       managementGroupId: managementGroupId,
       groupQuotaName: groupQuotaName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

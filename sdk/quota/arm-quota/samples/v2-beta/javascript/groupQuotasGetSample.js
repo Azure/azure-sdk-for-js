@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to gets the GroupQuotas for the name passed. It will return the GroupQuotas properties only. The details on group quota can be access from the group quota APIs.
  *
  * @summary gets the GroupQuotas for the name passed. It will return the GroupQuotas properties only. The details on group quota can be access from the group quota APIs.
- * x-ms-original-file: 2026-09-01-preview/GroupQuotas/GetGroupQuotas.json
+ * x-ms-original-file: 2026-12-01-preview/GroupQuotas/GetGroupQuotas.json
  */
 async function groupQuotasGetRequestForCompute() {
   const credential = new DefaultAzureCredential();

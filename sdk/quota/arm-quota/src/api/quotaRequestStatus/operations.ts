@@ -27,7 +27,7 @@ export function _listSend(
     "/{+scope}/providers/Microsoft.Quota/quotaRequests{?api%2Dversion,%24filter,%24top,%24skiptoken}",
     {
       scope: scope,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
       "%24filter": options?.filter,
       "%24top": options?.top,
       "%24skiptoken": options?.skiptoken,
@@ -72,7 +72,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-09-01-preview",
+      apiVersion: context.apiVersion ?? "2026-12-01-preview",
     },
   );
 }
@@ -88,7 +88,7 @@ export function _getSend(
     {
       scope: scope,
       id: id,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

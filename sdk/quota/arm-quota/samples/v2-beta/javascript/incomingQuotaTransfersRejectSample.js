@@ -10,7 +10,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  *
  * @summary reject a Pending incoming quota transfer. Synchronous. The `If-Match` header value
  * must equal `properties.sourceEtag` returned on a prior GET.
- * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Reject.json
+ * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Reject.json
  */
 async function incomingQuotaTransfersReject() {
   const credential = new DefaultAzureCredential();

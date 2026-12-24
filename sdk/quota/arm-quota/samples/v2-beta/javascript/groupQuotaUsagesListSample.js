@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to gets the GroupQuotas usages and limits(quota). Location is required paramter.
  *
  * @summary gets the GroupQuotas usages and limits(quota). Location is required paramter.
- * x-ms-original-file: 2026-09-01-preview/GroupQuotaUsages/GetGroupQuotaUsages.json
+ * x-ms-original-file: 2026-12-01-preview/GroupQuotaUsages/GetGroupQuotaUsages.json
  */
 async function groupQuotasUsagesList() {
   const credential = new DefaultAzureCredential();
