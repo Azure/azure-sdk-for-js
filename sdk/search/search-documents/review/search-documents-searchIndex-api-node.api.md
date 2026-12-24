@@ -441,11 +441,7 @@ export interface ListSynonymMapsOptionalParams extends OperationOptions {
 export interface SearchIndexClientOptionalParams extends ClientOptions {
     apiVersion?: string;
     audience?: string;
-    serviceConfiguration?: SearchIndexClientServiceConfiguration;
 }
-
-// @public
-export type SearchIndexClientServiceConfiguration = "public" | "government" | "china";
 
 // @public
 export interface SearchIndexContext extends Client {

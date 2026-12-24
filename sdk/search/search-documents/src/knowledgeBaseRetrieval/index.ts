@@ -5,7 +5,6 @@ export {
   KnowledgeBaseRetrievalClient,
   KnownSearchAudience,
 } from "./knowledgeBaseRetrievalClient.js";
-export type { KnowledgeBaseRetrievalClientServiceConfiguration } from "./knowledgeBaseRetrievalClient.js";
 export type {
   KnowledgeBaseRetrievalContext,
   KnowledgeBaseRetrievalClientOptionalParams,

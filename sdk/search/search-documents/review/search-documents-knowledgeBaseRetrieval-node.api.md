@@ -44,11 +44,7 @@ export class KnowledgeBaseRetrievalClient {
 export interface KnowledgeBaseRetrievalClientOptionalParams extends ClientOptions {
     apiVersion?: string;
     audience?: string;
-    serviceConfiguration?: KnowledgeBaseRetrievalClientServiceConfiguration;
 }
-
-// @public
-export type KnowledgeBaseRetrievalClientServiceConfiguration = "public" | "government" | "china";
 
 // @public
 export interface KnowledgeBaseRetrievalContext extends Client {

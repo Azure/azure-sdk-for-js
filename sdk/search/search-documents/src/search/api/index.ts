@@ -25,9 +25,5 @@ export type {
   GetDocumentCountOptionalParams,
   GraphOptionalParams,
 } from "./options.js";
-export type {
-  SearchContext,
-  SearchClientServiceConfiguration,
-  SearchClientOptionalParams,
-} from "./searchContext.js";
+export type { SearchContext, SearchClientOptionalParams } from "./searchContext.js";
 export { createSearch, KnownSearchAudience } from "./searchContext.js";

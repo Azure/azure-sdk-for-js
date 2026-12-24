@@ -103,11 +103,7 @@ export class SearchClient {
 export interface SearchClientOptionalParams extends ClientOptions {
     apiVersion?: string;
     audience?: string;
-    serviceConfiguration?: SearchClientServiceConfiguration;
 }
-
-// @public
-export type SearchClientServiceConfiguration = "public" | "government" | "china";
 
 // @public
 export interface SearchContext extends Client {

@@ -2,7 +2,6 @@
 // Licensed under the MIT License.
 
 export { SearchIndexerClient, KnownSearchAudience } from "./searchIndexerClient.js";
-export type { SearchIndexerClientServiceConfiguration } from "./searchIndexerClient.js";
 export type {
   GetDataSourceConnectionsOptionalParams,
   GetIndexersOptionalParams,

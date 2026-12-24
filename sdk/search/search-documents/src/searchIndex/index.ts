@@ -2,7 +2,6 @@
 // Licensed under the MIT License.
 
 export { SearchIndexClient, KnownSearchAudience } from "./searchIndexClient.js";
-export type { SearchIndexClientServiceConfiguration } from "./searchIndexClient.js";
 export type { RestorePollerOptions } from "./restorePollerHelpers.js";
 export { restorePoller } from "./restorePollerHelpers.js";
 export type {

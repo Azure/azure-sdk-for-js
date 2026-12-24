@@ -292,11 +292,7 @@ export interface RunIndexerOptionalParams extends OperationOptions {
 export interface SearchIndexerClientOptionalParams extends ClientOptions {
     apiVersion?: string;
     audience?: string;
-    serviceConfiguration?: SearchIndexerClientServiceConfiguration;
 }
-
-// @public
-export type SearchIndexerClientServiceConfiguration = "public" | "government" | "china";
 
 // @public
 export interface SearchIndexerContext extends Client {

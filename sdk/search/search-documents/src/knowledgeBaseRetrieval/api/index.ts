@@ -3,7 +3,6 @@
 
 export type {
   KnowledgeBaseRetrievalContext,
-  KnowledgeBaseRetrievalClientServiceConfiguration,
   KnowledgeBaseRetrievalClientOptionalParams,
 } from "./knowledgeBaseRetrievalContext.js";
 export {

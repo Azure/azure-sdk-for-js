@@ -41,10 +41,7 @@ import type { KeyCredential, TokenCredential } from "@azure/core-auth";
 import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export { KnownSearchAudience } from "./api/searchContext.js";
-export type {
-  SearchClientOptionalParams,
-  SearchClientServiceConfiguration,
-} from "./api/searchContext.js";
+export type { SearchClientOptionalParams } from "./api/searchContext.js";
 
 export class SearchClient {
   private _client: SearchContext;
