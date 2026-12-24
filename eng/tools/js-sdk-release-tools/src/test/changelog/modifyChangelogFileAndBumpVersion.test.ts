@@ -324,7 +324,7 @@ describe("API version content in changelogs", () => {
       new Map([["Microsoft.Test", "2025-09-01"]]),
     );
     expect(fs.readFileSync(path.join(tempDir, "CHANGELOG.md"), "utf8")).toContain(
-      "### Features Added\n\n  - Package API version: Microsoft.Test to `2025-09-01`.\nThis is the first preview release",
+      "### Features Added\n\n  - Package API version: Microsoft.Test to `2025-09-01`.\n\nThis is the first preview release",
     );
   });
 
