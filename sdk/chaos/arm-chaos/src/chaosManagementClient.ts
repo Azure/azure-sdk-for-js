@@ -46,12 +46,15 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { ChaosManagementClientOptionalParams } from "./api/chaosManagementContext.js";
 
+/** Chaos Management Client */
 export class ChaosManagementClient {
   private _client: ChaosManagementContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Chaos Management Client */
   constructor(credential: TokenCredential, options?: ChaosManagementClientOptionalParams);
+  /** Chaos Management Client */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,

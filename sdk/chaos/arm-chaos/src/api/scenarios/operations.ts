@@ -180,7 +180,17 @@ export async function _createOrUpdateDeserialize(result: PathUncheckedResponse):
   return scenarioDeserializer(result.body);
 }
 
-/** Create or update a scenario. */
+/**
+ * Create or update a scenario.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrUpdate(
   context: Client,
   resourceGroupName: string,

@@ -236,7 +236,7 @@ export interface ChaosExperimentStep {
     name: string;
 }
 
-// @public (undocumented)
+// @public
 export class ChaosManagementClient {
     constructor(credential: TokenCredential, options?: ChaosManagementClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: ChaosManagementClientOptionalParams);
@@ -1078,7 +1078,7 @@ export { RestError }
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: ChaosManagementClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;

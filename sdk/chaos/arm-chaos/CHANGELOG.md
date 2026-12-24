@@ -1,5 +1,11 @@
 # Release History
 
+## 2.1.1 (2026-12-24)
+
+### Features Added
+
+  - Package API version: Microsoft.Chaos to `2026-11-01`.
+
 ## 2.1.0 (2026-11-04)
 
 ### Features Added
