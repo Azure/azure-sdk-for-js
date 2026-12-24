@@ -1,5 +1,58 @@
 # Release History
 
+## 2.1.0-beta.2 (2026-12-24)
+Compared with version 2.0.0
+
+### Features Added
+
+  - Package API version: Microsoft.IoTFirmwareDefense to `2026-10-01-preview`.
+  - Added operation group LatestCvesOperations
+  - Added operation group UnsafeFunctionCallsOperations
+  - Added Interface CveModification
+  - Added Interface CveSummaryResource
+  - Added Interface CweProperties
+  - Added Interface EpssProperties
+  - Added Interface FunctionCall
+  - Added Interface KevProperties
+  - Added Interface LatestCveResource
+  - Added Interface LatestCveResult
+  - Added Interface LatestCvesListByFirmwareOptionalParams
+  - Added Interface LatestCveSummaryResource
+  - Added Interface PasswordHashSummaryResource
+  - Added Interface SbomSummaryResource
+  - Added Interface UnsafeFunctionCallsListByFirmwareOptionalParams
+  - Added Interface UnsafeFunctionCallsResource
+  - Added Interface UnsafeFunctionCallsResult
+  - Added Interface UnsafeFunctionCallsSummaryResource
+  - Interface CveResult has a new optional parameter cwes
+  - Interface CveResult has a new optional parameter effectiveExploitMaturity
+  - Interface CveResult has a new optional parameter effectiveVectorString
+  - Interface CveResult has a new optional parameter epss
+  - Interface CveResult has a new optional parameter fixedInVersions
+  - Interface CveResult has a new optional parameter kev
+  - Interface CveResult has a new optional parameter publishedDate
+  - Interface CvssScore has a new optional parameter exploitMaturity
+  - Interface CvssScore has a new optional parameter vectorString
+  - Added Type Alias ChangeStatus
+  - Added Type Alias ExploitMaturityLevel
+  - Added Type Alias RansomwareCampaignUse
+  - Added Type Alias RescanStatus
+  - Added Type Alias RiskTrend
+  - Added Enum KnownChangeStatus
+  - Added Enum KnownExploitMaturityLevel
+  - Added Enum KnownRansomwareCampaignUse
+  - Added Enum KnownRescanStatus
+  - Added Enum KnownRiskTrend
+  - Enum KnownSummaryType has a new value Cve
+  - Enum KnownSummaryType has a new value LatestCve
+  - Enum KnownSummaryType has a new value PasswordHash
+  - Enum KnownSummaryType has a new value Sbom
+  - Enum KnownSummaryType has a new value UnsafeFunctionCalls
+  - Enum KnownVersions has a new value V20250401Preview
+  - Enum KnownVersions has a new value V20251201Preview
+  - Enum KnownVersions has a new value V20260601Preview
+  - Enum KnownVersions has a new value V20261001Preview
+
 ## 2.1.0-beta.1 (2026-08-21)
 Compared with version 2.0.0
 

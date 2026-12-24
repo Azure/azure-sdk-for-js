@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to lists all of firmwares inside a workspace.
  *
  * @summary lists all of firmwares inside a workspace.
- * x-ms-original-file: 2026-06-01-preview/Firmwares_ListByWorkspace_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Firmwares_ListByWorkspace_MaximumSet_Gen.json
  */
 async function firmwaresListByWorkspaceMaximumSetGenGeneratedByMaximumSetRule() {
   const credential = new DefaultAzureCredential();
@@ -29,7 +29,7 @@ async function firmwaresListByWorkspaceMaximumSetGenGeneratedByMaximumSetRule() 
  * This sample demonstrates how to lists all of firmwares inside a workspace.
  *
  * @summary lists all of firmwares inside a workspace.
- * x-ms-original-file: 2026-06-01-preview/Firmwares_ListByWorkspace_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Firmwares_ListByWorkspace_MinimumSet_Gen.json
  */
 async function firmwaresListByWorkspaceMinimumSetGen() {
   const credential = new DefaultAzureCredential();

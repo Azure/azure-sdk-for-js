@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to the operation to delete a firmware.
  *
  * @summary the operation to delete a firmware.
- * x-ms-original-file: 2026-06-01-preview/Firmwares_Delete_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Firmwares_Delete_MaximumSet_Gen.json
  */
 async function firmwaresDeleteMaximumSetGenGeneratedByMaximumSetRule() {
   const credential = new DefaultAzureCredential();
@@ -25,7 +25,7 @@ async function firmwaresDeleteMaximumSetGenGeneratedByMaximumSetRule() {
  * This sample demonstrates how to the operation to delete a firmware.
  *
  * @summary the operation to delete a firmware.
- * x-ms-original-file: 2026-06-01-preview/Firmwares_Delete_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Firmwares_Delete_MinimumSet_Gen.json
  */
 async function firmwaresDeleteMinimumSetGen() {
   const credential = new DefaultAzureCredential();

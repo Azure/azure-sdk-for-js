@@ -78,6 +78,9 @@ export interface BinaryHardeningSummaryResource extends SummaryResourcePropertie
 export type CertificateUsage = string;
 
 // @public
+export type ChangeStatus = string;
+
+// @public
 export type ContinuablePage<TElement, TPage = TElement[]> = TPage & {
     continuationToken?: string;
 };
@@ -199,6 +202,12 @@ export interface CveLink {
 }
 
 // @public
+export interface CveModification {
+    fieldName: string;
+    riskTrend: RiskTrend;
+}
+
+// @public
 export interface CveResource extends ProxyResource {
     properties?: CveResult;
 }
@@ -227,6 +236,7 @@ export interface CveResult {
     kev?: KevProperties;
     readonly links?: CveLink[];
     readonly provisioningState?: ProvisioningState;
+    publishedDate?: Date;
     severity?: string;
 }
 
@@ -251,6 +261,7 @@ export interface CveSummary extends SummaryResourceProperties {
 
 // @public
 export interface CveSummaryResource extends SummaryResourceProperties {
+    cisaKevCount?: number;
     criticalCveCount?: number;
     highCveCount?: number;
     lowCveCount?: number;
@@ -383,7 +394,7 @@ export interface GenerateUploadUrlRequest {
     firmwareId?: string;
 }
 
-// @public (undocumented)
+// @public
 export class IoTFirmwareDefenseClient {
     constructor(credential: TokenCredential, subscriptionId: string, options?: IoTFirmwareDefenseClientOptionalParams);
     readonly binaryHardening: BinaryHardeningOperations;
@@ -391,6 +402,7 @@ export class IoTFirmwareDefenseClient {
     readonly cryptoKeys: CryptoKeysOperations;
     readonly cves: CvesOperations;
     readonly firmwares: FirmwaresOperations;
+    readonly latestCves: LatestCvesOperations;
     readonly operations: OperationsOperations;
     readonly passwordHashes: PasswordHashesOperations;
     readonly pipeline: Pipeline;
@@ -440,6 +452,14 @@ export enum KnownCertificateUsage {
     OcspSigning = "ocspSigning",
     ServerAuthentication = "serverAuth",
     TimeStamping = "timeStamping"
+}
+
+// @public
+export enum KnownChangeStatus {
+    Modified = "Modified",
+    New = "New",
+    Original = "Original",
+    Removed = "Removed"
 }
 
 // @public
@@ -494,6 +514,22 @@ export enum KnownRansomwareCampaignUse {
 }
 
 // @public
+export enum KnownRescanStatus {
+    Complete = "Complete",
+    Error = "Error",
+    InProgress = "InProgress",
+    NotAvailable = "NotAvailable",
+    Stale = "Stale"
+}
+
+// @public
+export enum KnownRiskTrend {
+    Decreased = "Decreased",
+    Increased = "Increased",
+    Unknown = "Unknown"
+}
+
+// @public
 export enum KnownStatus {
     Analyzing = "Analyzing",
     Error = "Error",
@@ -510,6 +546,7 @@ export enum KnownSummaryType {
     CryptoKey = "CryptoKey",
     Cve = "CVE",
     Firmware = "Firmware",
+    LatestCve = "LatestCve",
     PasswordHash = "PasswordHash",
     Sbom = "SBOM",
     UnsafeFunctionCalls = "UnsafeFunctionCalls"
@@ -520,7 +557,73 @@ export enum KnownVersions {
     V20250401Preview = "2025-04-01-preview",
     V20250802 = "2025-08-02",
     V20251201Preview = "2025-12-01-preview",
-    V20260601Preview = "2026-06-01-preview"
+    V20260601Preview = "2026-06-01-preview",
+    V20261001Preview = "2026-10-01-preview"
+}
+
+// @public
+export interface LatestCveResource extends ProxyResource {
+    properties?: LatestCveResult;
+}
+
+// @public
+export interface LatestCveResult {
+    changeStatus?: ChangeStatus;
+    component?: CveComponent;
+    componentId?: string;
+    componentName?: string;
+    componentVersion?: string;
+    cveId?: string;
+    cveName?: string;
+    cvssScore?: string;
+    cvssScores?: CvssScore[];
+    cvssV2Score?: string;
+    cvssV3Score?: string;
+    cvssVersion?: string;
+    cwes?: CweProperties[];
+    description?: string;
+    effectiveCvssScore?: number;
+    effectiveCvssVersion?: number;
+    effectiveExploitMaturity?: ExploitMaturityLevel;
+    effectiveVectorString?: string;
+    epss?: EpssProperties;
+    fixedInVersions?: string[];
+    kev?: KevProperties;
+    readonly links?: CveLink[];
+    modifications?: CveModification[];
+    readonly provisioningState?: ProvisioningState;
+    publishedDate?: Date;
+    severity?: string;
+}
+
+// @public
+export interface LatestCvesListByFirmwareOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface LatestCvesOperations {
+    listByFirmware: (resourceGroupName: string, workspaceName: string, firmwareId: string, options?: LatestCvesListByFirmwareOptionalParams) => PagedAsyncIterableIterator<LatestCveResource>;
+}
+
+// @public
+export interface LatestCveSummaryResource extends SummaryResourceProperties {
+    cisaKevCount?: number;
+    criticalCveCount?: number;
+    diffCisaKevCount?: number;
+    diffCriticalCveCount?: number;
+    diffHighCveCount?: number;
+    diffLowCveCount?: number;
+    diffMediumCveCount?: number;
+    diffUnknownCveCount?: number;
+    highCveCount?: number;
+    lastCveDatabaseUpdate?: Date;
+    lowCveCount?: number;
+    mediumCveCount?: number;
+    rescanStatus?: RescanStatus;
+    schemaVersion?: string;
+    summaryType: "LatestCve";
+    totalCveCount?: number;
+    unknownCveCount?: number;
 }
 
 // @public
@@ -613,6 +716,9 @@ export interface ProxyResource extends Resource {
 export type RansomwareCampaignUse = string;
 
 // @public
+export type RescanStatus = string;
+
+// @public
 export interface Resource {
     readonly id?: string;
     readonly name?: string;
@@ -625,12 +731,15 @@ export { RestError }
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: IoTFirmwareDefenseClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
     updateIntervalInMs?: number;
 }
+
+// @public
+export type RiskTrend = string;
 
 // @public
 export interface SbomComponent {
@@ -709,7 +818,7 @@ export interface SummaryResourceProperties {
 }
 
 // @public
-export type SummaryResourcePropertiesUnion = FirmwareSummary | CveSummary | BinaryHardeningSummaryResource | CryptoCertificateSummaryResource | CryptoKeySummaryResource | CveSummaryResource | SbomSummaryResource | PasswordHashSummaryResource | UnsafeFunctionCallsSummaryResource | SummaryResourceProperties;
+export type SummaryResourcePropertiesUnion = FirmwareSummary | CveSummary | BinaryHardeningSummaryResource | CryptoCertificateSummaryResource | CryptoKeySummaryResource | CveSummaryResource | LatestCveSummaryResource | SbomSummaryResource | PasswordHashSummaryResource | UnsafeFunctionCallsSummaryResource | SummaryResourceProperties;
 
 // @public
 export type SummaryType = string;

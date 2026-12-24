@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to lists password hash analysis results of a firmware.
  *
  * @summary lists password hash analysis results of a firmware.
- * x-ms-original-file: 2026-06-01-preview/PasswordHashes_ListByFirmware_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/PasswordHashes_ListByFirmware_MaximumSet_Gen.json
  */
 async function passwordHashesListByFirmwareMaximumSetGenGeneratedByMaximumSetRule() {
   const credential = new DefaultAzureCredential();
@@ -30,7 +30,7 @@ async function passwordHashesListByFirmwareMaximumSetGenGeneratedByMaximumSetRul
  * This sample demonstrates how to lists password hash analysis results of a firmware.
  *
  * @summary lists password hash analysis results of a firmware.
- * x-ms-original-file: 2026-06-01-preview/PasswordHashes_ListByFirmware_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/PasswordHashes_ListByFirmware_MinimumSet_Gen.json
  */
 async function passwordHashesListByFirmwareMinimumSetGen() {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to generate a URL for uploading a firmware image.
  *
  * @summary generate a URL for uploading a firmware image.
- * x-ms-original-file: 2026-06-01-preview/Workspaces_GenerateUploadUrl_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Workspaces_GenerateUploadUrl_MaximumSet_Gen.json
  */
 async function workspacesGenerateUploadUrlMaximumSetGenGeneratedByMaximumSetRule() {
   const credential = new DefaultAzureCredential();
@@ -26,7 +26,7 @@ async function workspacesGenerateUploadUrlMaximumSetGenGeneratedByMaximumSetRule
  * This sample demonstrates how to generate a URL for uploading a firmware image.
  *
  * @summary generate a URL for uploading a firmware image.
- * x-ms-original-file: 2026-06-01-preview/Workspaces_GenerateUploadUrl_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Workspaces_GenerateUploadUrl_MinimumSet_Gen.json
  */
 async function workspacesGenerateUploadUrlMinimumSetGen() {
   const credential = new DefaultAzureCredential();
