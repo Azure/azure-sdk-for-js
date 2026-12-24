@@ -99,14 +99,18 @@ async function getAadToken(cred: TokenCredential): Promise<TokenInfo> {
   };
 }
 
-async function getSharedKeyBasedToken(
+export async function getSharedKeyBasedToken(
   cred: SasTokenProvider,
   audience: string,
 ): Promise<TokenInfo> {
   return {
     token: await cred.getToken(audience),
     type: TokenType.CbsTokenTypeSas,
-    timeToLiveInMs: 45 * 60 * 1000,
+    // Renew shared access key tokens every 30 minutes, matching the token
+    // renewal interval used by other language SDKs. The cached token derived
+    // from a connection string is typically valid for one hour, so 30 minutes
+    // leaves a healthy margin before expiry.
+    timeToLiveInMs: 30 * 60 * 1000,
   };
 }
 
