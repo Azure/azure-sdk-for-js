@@ -87,15 +87,11 @@ describe("detect interface", () => {
         astContext,
         AssignDirection.CurrentToBaseline,
       );
-      expect(diffPairs.length).toBe(2);
+      expect(diffPairs.length).toBe(1);
       expect(diffPairs[0].assignDirection).toBe(AssignDirection.CurrentToBaseline);
-      expect(diffPairs[0].location).toBe(DiffLocation.Signature);
-      expect(diffPairs[0].reasons).toBe(DiffReasons.Removed);
-      expect(diffPairs[0].target?.name).toBe("(para: string): void;");
-      expect(diffPairs[1].assignDirection).toBe(AssignDirection.CurrentToBaseline);
-      expect(diffPairs[1].location).toBe(DiffLocation.Signature);
-      expect(diffPairs[1].reasons).toBe(DiffReasons.Added);
-      expect(diffPairs[1].source?.name).toBe("(para: number): void;");
+      expect(diffPairs[0].location).toBe(DiffLocation.Parameter);
+      expect(diffPairs[0].reasons).toBe(DiffReasons.TypeChanged);
+      expect(diffPairs[0].target?.name).toBe("para");
     });
 
     test("change parameter name", async () => {
@@ -121,15 +117,11 @@ describe("detect interface", () => {
         astContext,
         AssignDirection.CurrentToBaseline,
       );
-      expect(diffPairs.length).toBe(2);
+      expect(diffPairs.length).toBe(1);
       expect(diffPairs[0].assignDirection).toBe(AssignDirection.CurrentToBaseline);
-      expect(diffPairs[0].location).toBe(DiffLocation.Signature);
-      expect(diffPairs[0].reasons).toBe(DiffReasons.Removed);
-      expect(diffPairs[0].target?.name).toBe("(para1: string, para2: number): void;");
-      expect(diffPairs[1].assignDirection).toBe(AssignDirection.CurrentToBaseline);
-      expect(diffPairs[1].location).toBe(DiffLocation.Signature);
-      expect(diffPairs[1].reasons).toBe(DiffReasons.Added);
-      expect(diffPairs[1].source?.name).toBe("(para1: string): void;");
+      expect(diffPairs[0].location).toBe(DiffLocation.Signature_ParameterList);
+      expect(diffPairs[0].reasons).toBe(DiffReasons.CountChanged);
+      expect(diffPairs[0].target?.node.getText()).toBe("(para1: string, para2: number): void;");
     });
 
     test("change return type", async () => {
@@ -142,15 +134,11 @@ describe("detect interface", () => {
         astContext,
         AssignDirection.CurrentToBaseline,
       );
-      expect(diffPairs.length).toBe(2);
+      expect(diffPairs.length).toBe(1);
       expect(diffPairs[0].assignDirection).toBe(AssignDirection.CurrentToBaseline);
-      expect(diffPairs[0].location).toBe(DiffLocation.Signature);
-      expect(diffPairs[0].reasons).toBe(DiffReasons.Removed);
+      expect(diffPairs[0].location).toBe(DiffLocation.Signature_ReturnType);
+      expect(diffPairs[0].reasons).toBe(DiffReasons.TypeChanged);
       expect(diffPairs[0].target?.name).toBe("(para: string): void;");
-      expect(diffPairs[1].assignDirection).toBe(AssignDirection.CurrentToBaseline);
-      expect(diffPairs[1].location).toBe(DiffLocation.Signature);
-      expect(diffPairs[1].reasons).toBe(DiffReasons.Added);
-      expect(diffPairs[1].source?.name).toBe("(para: string): number;");
     });
   });
 

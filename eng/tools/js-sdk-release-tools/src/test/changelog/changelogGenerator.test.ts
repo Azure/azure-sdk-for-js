@@ -1,12 +1,12 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { extractExportAndGenerateChangelog } from "../../changelog/extractMetaData.js";
 import path from "path";
 import { SDKType } from "../../common/types.js";
-import { describe } from "node:test";
 import { tryReadNpmPackageChangelog } from "../../common/utils.js";
 import { removeSync, outputFileSync } from "fs-extra";
 import { getFirstReleaseContent } from "../../common/changelog/modifyChangelogFileAndBumpVersion.js";
 import { DifferenceDetector, ApiViewOptions } from "../../changelog/v2/DifferenceDetector.js";
+import { DiffReasons } from "../../breaking-change-detector/index.js";
 import {
   ChangelogGenerator,
   ChangelogItemCategory,
@@ -189,6 +189,33 @@ export interface Mixed<T> { value: T; run(${first}: string, ${second}: string): 
         "Operation Mixed.run has a new signature",
       ]),
     );
+  });
+
+  test("reports a single signature change when parameters are reordered and narrowed", async () => {
+    const view = (parameters: string) => ({
+      apiView: `\`\`\`ts
+export class Client { constructor(${parameters}); }
+export interface Callable { (${parameters}): void; }
+\`\`\``,
+      sdkType: SDKType.ModularClient,
+    });
+    const detector = new DifferenceDetector(
+      view("first: string, second: string, value: string | null"),
+      view("second: string, first: string, value: string"),
+    );
+    const diff = await detector.detect();
+    for (const pairs of [diff.classes.get("Client"), diff.interfaces.get("Callable")]) {
+      expect(pairs?.map((pair) => pair.reasons)).toEqual([
+        DiffReasons.ParameterOrderChanged,
+        DiffReasons.TypeChanged,
+      ]);
+    }
+
+    const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+    expect(changelog.breakingChangeItems).toEqual([
+      "Interface Callable has a new signature",
+      "Class Client has a new signature",
+    ]);
   });
 
   test("reports reordered route parameters", async () => {
@@ -1361,6 +1388,204 @@ export class DataProductClient {
       expect(items[0]).toBe("Class DataProductClient no longer has parameter analytics");
     });
 
+    test.each([
+      ["null removed", "UserAssignedIdentity | null", true],
+      ["undefined removed", "UserAssignedIdentity | undefined", true],
+      ["incompatible value type", "number", true],
+    ])("operation group dictionary: %s", async (_description, baselineValueType, breaking) => {
+      const createApiView = (valueType: string) => `
+\`\`\`ts
+export interface UserAssignedIdentity {
+    clientId?: string;
+}
+export interface ManagedServiceIdentity {
+    userAssignedIdentities?: Record<string, ${valueType}>;
+}
+export interface Experiment {
+    identity?: ManagedServiceIdentity;
+}
+export interface ExperimentsOperations {
+    createOrUpdate: (resource: Experiment) => void;
+}
+export class ChaosManagementClient {
+    readonly experiments: ExperimentsOperations;
+}
+\`\`\`
+`;
+      const detector = new DifferenceDetector(
+        { apiView: createApiView(baselineValueType), sdkType: SDKType.ModularClient },
+        { apiView: createApiView("UserAssignedIdentity"), sdkType: SDKType.ModularClient },
+      );
+      const diff = await detector.detect();
+      const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+
+      expect(diff.classes.get("ChaosManagementClient")).toHaveLength(1);
+      expect(diff.classes.get("ChaosManagementClient")![0].reasons & DiffReasons.TypeChanged).toBe(
+        DiffReasons.TypeChanged,
+      );
+      expect(detector.getDetectContext().context.baseline.getFullText()).toContain(
+        baselineValueType,
+      );
+      expect(changelog.hasBreakingChange).toBe(breaking);
+      expect(
+        changelog.changelogItems.breakingChanges.get(
+          ChangelogItemCategory.ClassPropertyTypeChanged,
+        ),
+      ).toEqual(
+        breaking
+          ? ["Type of property experiments of class ChaosManagementClient has changed"]
+          : undefined,
+      );
+    });
+
+    test.each([
+      ["input parameter", "export function run(value: TYPE): void;", true, false],
+      ["return value", "export function run(): TYPE;", false, true],
+      ["callback parameter", "export function run(cb: (value: TYPE) => void): void;", false, true],
+      [
+        "operation parameter",
+        "export interface TestOperations { run: (value: TYPE) => void; }",
+        true,
+        false,
+      ],
+      ["operation return", "export interface TestOperations { run: () => TYPE; }", false, true],
+      [
+        "interface method parameter",
+        "export interface Handler { run(value: TYPE): void; }",
+        true,
+        false,
+      ],
+      ["interface method return", "export interface Handler { run(): TYPE; }", false, true],
+      [
+        "call signature parameter",
+        "export interface Handler { (value: TYPE): void; }",
+        true,
+        false,
+      ],
+      ["call signature return", "export interface Handler { (): TYPE; }", false, true],
+      [
+        "overloaded call signature",
+        "export interface Handler { (value: TYPE): string; (value: number): number; }",
+        true,
+        false,
+      ],
+      [
+        "interface callback",
+        "export interface Handler { run: (value: TYPE) => void; }",
+        true,
+        false,
+      ],
+      [
+        "overloaded function parameter",
+        "export function run(value: TYPE): string; export function run(value: number): number;",
+        true,
+        false,
+      ],
+      [
+        "overloaded function return",
+        "export function run(value: string): TYPE; export function run(value: number): number;",
+        false,
+        true,
+      ],
+      ["class method parameter", "export class Client { run(value: TYPE): void; }", true, false],
+      ["class method return", "export class Client { run(): TYPE; }", false, true],
+      ["constructor parameter", "export class Client { constructor(value: TYPE); }", true, false],
+      [
+        "overloaded constructor parameter",
+        "export class Client { constructor(value: TYPE); constructor(value: number); }",
+        true,
+        false,
+      ],
+      ["nested input", "export function run(value: Array<TYPE>): void;", true, false],
+      ["nested output", "export function run(): Promise<TYPE>;", false, true],
+      ["class setter", "export class Client { set value(input: TYPE); }", true, false],
+      ["class getter", "export class Client { get value(): TYPE; }", false, true],
+      ["interface setter", "export interface Model { set value(input: TYPE); }", true, false],
+      ["interface getter", "export interface Model { get value(): TYPE; }", false, true],
+      ["readonly class property", "export class Client { readonly value: TYPE; }", false, true],
+      ["writable class property", "export class Client { value: TYPE; }", true, true],
+      ["model property", "export interface Model { value: TYPE; }", true, true],
+      ["optional model property", "export interface Model { value?: TYPE; }", true, true],
+      ["dictionary value", "export interface Model { values?: Record<string, TYPE>; }", true, true],
+      ["type alias", "export type Value = TYPE;", true, true],
+    ])("%s: nullability respects usage", async (_description, declaration, removing, adding) => {
+      const createApiView = (code: string) => `\`\`\`ts\n${code}\n\`\`\``;
+      for (const [baselineType, currentType, breaking] of [
+        ["string | null", "string", removing],
+        ["string", "string | null", adding],
+      ] as const) {
+        const detector = new DifferenceDetector(
+          {
+            apiView: createApiView(declaration.replaceAll("TYPE", baselineType)),
+            sdkType: SDKType.ModularClient,
+          },
+          {
+            apiView: createApiView(declaration.replaceAll("TYPE", currentType)),
+            sdkType: SDKType.ModularClient,
+          },
+        );
+        const diff = await detector.detect();
+        const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+        expect(changelog.hasBreakingChange, `${baselineType} -> ${currentType}`).toBe(breaking);
+        if (breaking) expect(changelog.breakingChangeItems?.length).toBeGreaterThan(0);
+        if (!breaking) expect(changelog.breakingChangeItems).toEqual([]);
+      }
+    });
+
+    test.each([
+      ["incompatible type", "name: string | null;", "name: number;"],
+      [
+        "setter removed",
+        "get name(): string | null; set name(value: string | null);",
+        "get name(): string;",
+      ],
+    ])(
+      "removing null preserves other breaking changes: %s",
+      async (_description, baseline, current) => {
+        const createApiView = (members: string) =>
+          `\`\`\`ts\nexport class Client { ${members} }\n\`\`\``;
+        const detector = new DifferenceDetector(
+          { apiView: createApiView(baseline), sdkType: SDKType.ModularClient },
+          { apiView: createApiView(current), sdkType: SDKType.ModularClient },
+        );
+        const diff = await detector.detect();
+        const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+
+        expect(changelog.hasBreakingChange).toBe(true);
+        expect(
+          changelog.changelogItems.breakingChanges.get(
+            ChangelogItemCategory.ClassPropertyTypeChanged,
+          ),
+        ).toEqual(["Type of property name of class Client has changed"]);
+      },
+    );
+
+    test.each(["name: string;", "readonly name: string;"])(
+      "direct ordinary class property type changes are reported: %s",
+      async (baselineProperty) => {
+        const detector = new DifferenceDetector(
+          {
+            apiView: `\`\`\`ts\nexport class KeyVault { ${baselineProperty} }\n\`\`\``,
+            sdkType: SDKType.ModularClient,
+          },
+          {
+            apiView: `\`\`\`ts\nexport class KeyVault { ${baselineProperty.replace("string", "number")} }\n\`\`\``,
+            sdkType: SDKType.ModularClient,
+          },
+        );
+        const diff = await detector.detect();
+        const changelog = new ChangelogGenerator(detector.getDetectContext(), diff).generate();
+
+        expect(diff.classes.get("KeyVault")).toHaveLength(1);
+        expect(changelog.hasBreakingChange).toBe(true);
+        expect(
+          changelog.changelogItems.breakingChanges.get(
+            ChangelogItemCategory.ClassPropertyTypeChanged,
+          ),
+        ).toEqual(["Type of property name of class KeyVault has changed"]);
+      },
+    );
+
     test("accessor type change is a breaking class property change", async () => {
       const baselineApiView = `
 \`\`\`ts
@@ -2046,8 +2271,6 @@ export function processData(data: string): string;
 
   // TODO: add tests
 });
-
-describe("Breaking change detection from high level client to modular client", () => {});
 
 describe("Generic Interface Detection", () => {
   test("should not detect breaking change for renamed generic interface with same structure", async () => {
