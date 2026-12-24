@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../eng/tsconfigs/test.browser.json",
+  "compilerOptions": {
+    "paths": {
+      "@azure/arm-foundrylocal": ["../src/index.ts"],
+      "@azure/arm-foundrylocal/*": ["../src/*"],
+      "$internal/*": ["../src/*"]
+    }
+  }
+}
