@@ -40,6 +40,17 @@ export interface SearchIndexClientOptionalParams extends ClientOptions {
   audience?: string;
 }
 
+function resolveAudienceScope(audience: string): string {
+  if (audience.endsWith("/.default")) {
+    return audience;
+  }
+  let end = audience.length;
+  while (end > 0 && audience.charCodeAt(end - 1) === 47) {
+    end--;
+  }
+  return `${audience.slice(0, end)}/.default`;
+}
+
 /** Creates a SearchIndex client context. */
 export function createSearchIndex(
   endpointParam: string,
@@ -78,11 +89,7 @@ export function createSearchIndex(
       scopes:
         options.credentials?.scopes ??
         (options.audience
-          ? [
-              options.audience.endsWith("/.default")
-                ? options.audience
-                : `${options.audience.replace(/\/+$/, "")}/.default`,
-            ]
+          ? [resolveAudienceScope(options.audience)]
           : selectedConfiguration.scopes),
       apiKeyHeaderName:
         options.credentials?.apiKeyHeaderName ?? selectedConfiguration.apiKeyHeaderName,
