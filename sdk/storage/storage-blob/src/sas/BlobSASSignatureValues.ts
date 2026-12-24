@@ -9,7 +9,11 @@ import { ipRangeToString } from "./SasIPRange.js";
 import type { SASProtocol } from "./SASQueryParameters.js";
 import { SASQueryParameters } from "./SASQueryParameters.js";
 import { SERVICE_VERSION } from "../utils/constants.js";
-import { truncatedISO8061Date } from "../utils/utils.common.js";
+import {
+  assertNoNewline,
+  joinSasStringToSign,
+  truncatedISO8061Date,
+} from "../utils/utils.common.js";
 import { UserDelegationKeyCredential } from "@azure/storage-common";
 import { RequestHeaders, RequestQueryParameters } from "../models.js";
 
@@ -130,11 +134,15 @@ export interface BlobSASSignatureValues {
    */
   correlationId?: string;
   /**
-   * Request headers used in generating a SAS token
+   * Request headers used in generating a SAS token. Only supported for User Delegation SAS (service
+   * version 2026-04-06 and later); non-empty values throw a RangeError when signing with
+   * StorageSharedKeyCredential.
    */
   requestHeaders?: RequestHeaders;
   /**
-   * Request query parameters used in generating a SAS token
+   * Request query parameters used in generating a SAS token. Only supported for User Delegation
+   * SAS (service version 2026-04-06 and later); non-empty values throw a RangeError when signing
+   * with StorageSharedKeyCredential.
    */
   requestQueryParameters?: RequestQueryParameters;
 
@@ -370,6 +378,25 @@ export function generateBlobSASQueryParametersInternal(
     throw TypeError("Invalid sharedKeyCredential, userDelegationKey or accountName.");
   }
 
+  if (sharedKeyCredential !== undefined) {
+    if (
+      blobSASSignatureValues.requestHeaders &&
+      Object.keys(blobSASSignatureValues.requestHeaders).length > 0
+    ) {
+      throw new RangeError(
+        "requestHeaders is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
+      );
+    }
+    if (
+      blobSASSignatureValues.requestQueryParameters &&
+      Object.keys(blobSASSignatureValues.requestQueryParameters).length > 0
+    ) {
+      throw new RangeError(
+        "requestQueryParameters is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
+      );
+    }
+  }
+
   // Version 2020-12-06 adds support for encryptionscope in SAS.
   if (version >= "2020-12-06") {
     if (sharedKeyCredential !== undefined) {
@@ -485,7 +512,7 @@ function generateBlobSASQueryParameters20150405(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     blobSASSignatureValues.startsOn
       ? truncatedISO8061Date(blobSASSignatureValues.startsOn, false)
@@ -507,7 +534,7 @@ function generateBlobSASQueryParameters20150405(
     blobSASSignatureValues.contentEncoding ? blobSASSignatureValues.contentEncoding : "",
     blobSASSignatureValues.contentLanguage ? blobSASSignatureValues.contentLanguage : "",
     blobSASSignatureValues.contentType ? blobSASSignatureValues.contentType : "",
-  ].join("\n");
+  ]);
 
   const signature = sharedKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -592,7 +619,7 @@ function generateBlobSASQueryParameters20181109(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     blobSASSignatureValues.startsOn
       ? truncatedISO8061Date(blobSASSignatureValues.startsOn, false)
@@ -616,7 +643,7 @@ function generateBlobSASQueryParameters20181109(
     blobSASSignatureValues.contentEncoding ? blobSASSignatureValues.contentEncoding : "",
     blobSASSignatureValues.contentLanguage ? blobSASSignatureValues.contentLanguage : "",
     blobSASSignatureValues.contentType ? blobSASSignatureValues.contentType : "",
-  ].join("\n");
+  ]);
 
   const signature = sharedKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -707,7 +734,7 @@ function generateBlobSASQueryParameters20200210(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     blobSASSignatureValues.startsOn
       ? truncatedISO8061Date(blobSASSignatureValues.startsOn, false)
@@ -731,7 +758,7 @@ function generateBlobSASQueryParameters20200210(
     blobSASSignatureValues.contentEncoding ? blobSASSignatureValues.contentEncoding : "",
     blobSASSignatureValues.contentLanguage ? blobSASSignatureValues.contentLanguage : "",
     blobSASSignatureValues.contentType ? blobSASSignatureValues.contentType : "",
-  ].join("\n");
+  ]);
 
   const signature = sharedKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -830,7 +857,7 @@ function generateBlobSASQueryParameters20201206(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     blobSASSignatureValues.startsOn
       ? truncatedISO8061Date(blobSASSignatureValues.startsOn, false)
@@ -855,7 +882,7 @@ function generateBlobSASQueryParameters20201206(
     blobSASSignatureValues.contentEncoding ? blobSASSignatureValues.contentEncoding : "",
     blobSASSignatureValues.contentLanguage ? blobSASSignatureValues.contentLanguage : "",
     blobSASSignatureValues.contentType ? blobSASSignatureValues.contentType : "",
-  ].join("\n");
+  ]);
 
   const signature = sharedKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -944,7 +971,7 @@ function generateBlobSASQueryParametersUDK20181109(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     blobSASSignatureValues.startsOn
       ? truncatedISO8061Date(blobSASSignatureValues.startsOn, false)
@@ -977,7 +1004,7 @@ function generateBlobSASQueryParametersUDK20181109(
     blobSASSignatureValues.contentEncoding,
     blobSASSignatureValues.contentLanguage,
     blobSASSignatureValues.contentType,
-  ].join("\n");
+  ]);
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
   return {
@@ -1064,7 +1091,7 @@ function generateBlobSASQueryParametersUDK20200210(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     blobSASSignatureValues.startsOn
       ? truncatedISO8061Date(blobSASSignatureValues.startsOn, false)
@@ -1100,7 +1127,7 @@ function generateBlobSASQueryParametersUDK20200210(
     blobSASSignatureValues.contentEncoding,
     blobSASSignatureValues.contentLanguage,
     blobSASSignatureValues.contentType,
-  ].join("\n");
+  ]);
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
   return {
@@ -1194,7 +1221,7 @@ function generateBlobSASQueryParametersUDK20201206(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     blobSASSignatureValues.startsOn
       ? truncatedISO8061Date(blobSASSignatureValues.startsOn, false)
@@ -1231,7 +1258,7 @@ function generateBlobSASQueryParametersUDK20201206(
     blobSASSignatureValues.contentEncoding,
     blobSASSignatureValues.contentLanguage,
     blobSASSignatureValues.contentType,
-  ].join("\n");
+  ]);
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
   return {
@@ -1325,7 +1352,7 @@ function generateBlobSASQueryParametersUDK20250705(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions ? verifiedPermissions : "",
     blobSASSignatureValues.startsOn
       ? truncatedISO8061Date(blobSASSignatureValues.startsOn, false)
@@ -1364,7 +1391,7 @@ function generateBlobSASQueryParametersUDK20250705(
     blobSASSignatureValues.contentEncoding,
     blobSASSignatureValues.contentLanguage,
     blobSASSignatureValues.contentType,
-  ].join("\n");
+  ]);
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
   return {
@@ -1459,46 +1486,50 @@ function generateBlobSASQueryParametersUDK20260406(
 
   // Signature is generated on the un-url-encoded values.
   const stringToSign = [
-    verifiedPermissions ? verifiedPermissions : "",
-    blobSASSignatureValues.startsOn
-      ? truncatedISO8061Date(blobSASSignatureValues.startsOn, false)
-      : "",
-    blobSASSignatureValues.expiresOn
-      ? truncatedISO8061Date(blobSASSignatureValues.expiresOn, false)
-      : "",
-    getCanonicalName(
-      userDelegationKeyCredential.accountName,
-      blobSASSignatureValues.containerName,
-      blobSASSignatureValues.blobName,
-    ),
-    userDelegationKeyCredential.userDelegationKey.signedObjectId,
-    userDelegationKeyCredential.userDelegationKey.signedTenantId,
-    userDelegationKeyCredential.userDelegationKey.signedStartsOn
-      ? truncatedISO8061Date(userDelegationKeyCredential.userDelegationKey.signedStartsOn, false)
-      : "",
-    userDelegationKeyCredential.userDelegationKey.signedExpiresOn
-      ? truncatedISO8061Date(userDelegationKeyCredential.userDelegationKey.signedExpiresOn, false)
-      : "",
-    userDelegationKeyCredential.userDelegationKey.signedService,
-    userDelegationKeyCredential.userDelegationKey.signedVersion,
-    blobSASSignatureValues.preauthorizedAgentObjectId,
-    undefined, // agentObjectId
-    blobSASSignatureValues.correlationId,
-    userDelegationKeyCredential.userDelegationKey.signedDelegatedUserTenantId, // SignedKeyDelegatedUserTenantId, will be added in a future release.
-    blobSASSignatureValues.delegatedUserObjectId,
-    blobSASSignatureValues.ipRange ? ipRangeToString(blobSASSignatureValues.ipRange) : "",
-    blobSASSignatureValues.protocol ? blobSASSignatureValues.protocol : "",
-    blobSASSignatureValues.version,
-    resource,
-    timestamp,
-    blobSASSignatureValues.encryptionScope,
-    formatRequestHeadersForSasSigning(blobSASSignatureValues.requestHeaders),
-    formatRequestQueryParametersForSasSigning(blobSASSignatureValues.requestQueryParameters),
-    blobSASSignatureValues.cacheControl,
-    blobSASSignatureValues.contentDisposition,
-    blobSASSignatureValues.contentEncoding,
-    blobSASSignatureValues.contentLanguage,
-    blobSASSignatureValues.contentType,
+    joinSasStringToSign([
+      verifiedPermissions ? verifiedPermissions : "",
+      blobSASSignatureValues.startsOn
+        ? truncatedISO8061Date(blobSASSignatureValues.startsOn, false)
+        : "",
+      blobSASSignatureValues.expiresOn
+        ? truncatedISO8061Date(blobSASSignatureValues.expiresOn, false)
+        : "",
+      getCanonicalName(
+        userDelegationKeyCredential.accountName,
+        blobSASSignatureValues.containerName,
+        blobSASSignatureValues.blobName,
+      ),
+      userDelegationKeyCredential.userDelegationKey.signedObjectId,
+      userDelegationKeyCredential.userDelegationKey.signedTenantId,
+      userDelegationKeyCredential.userDelegationKey.signedStartsOn
+        ? truncatedISO8061Date(userDelegationKeyCredential.userDelegationKey.signedStartsOn, false)
+        : "",
+      userDelegationKeyCredential.userDelegationKey.signedExpiresOn
+        ? truncatedISO8061Date(userDelegationKeyCredential.userDelegationKey.signedExpiresOn, false)
+        : "",
+      userDelegationKeyCredential.userDelegationKey.signedService,
+      userDelegationKeyCredential.userDelegationKey.signedVersion,
+      blobSASSignatureValues.preauthorizedAgentObjectId,
+      undefined, // agentObjectId
+      blobSASSignatureValues.correlationId,
+      userDelegationKeyCredential.userDelegationKey.signedDelegatedUserTenantId, // SignedKeyDelegatedUserTenantId, will be added in a future release.
+      blobSASSignatureValues.delegatedUserObjectId,
+      blobSASSignatureValues.ipRange ? ipRangeToString(blobSASSignatureValues.ipRange) : "",
+      blobSASSignatureValues.protocol ? blobSASSignatureValues.protocol : "",
+      blobSASSignatureValues.version,
+      resource,
+      timestamp,
+      blobSASSignatureValues.encryptionScope,
+    ]),
+    formatRequestHeadersForSasSigning(blobSASSignatureValues.requestHeaders) ?? "",
+    formatRequestQueryParametersForSasSigning(blobSASSignatureValues.requestQueryParameters) ?? "",
+    joinSasStringToSign([
+      blobSASSignatureValues.cacheControl,
+      blobSASSignatureValues.contentDisposition,
+      blobSASSignatureValues.contentEncoding,
+      blobSASSignatureValues.contentLanguage,
+      blobSASSignatureValues.contentType,
+    ]),
   ].join("\n");
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
@@ -1544,7 +1575,9 @@ function formatRequestHeadersForSasSigning(
   Object.keys(requestHeaders).forEach(function (key) {
     // key: the name of the object key
     // index: the ordinal position of the key within the object
-    canonicalValue = canonicalValue + key + ":" + requestHeaders[key] + "\n";
+    const validatedKey = assertNoNewline(key);
+    const validatedValue = assertNoNewline(String(requestHeaders[key]));
+    canonicalValue = canonicalValue + validatedKey + ":" + validatedValue + "\n";
   });
   return canonicalValue;
 }
@@ -1560,7 +1593,9 @@ function formatRequestQueryParametersForSasSigning(
   Object.keys(queryParameters).forEach(function (key) {
     // key: the name of the object key
     // index: the ordinal position of the key within the object
-    canonicalValue = canonicalValue + "\n" + key + ":" + queryParameters[key];
+    const validatedKey = assertNoNewline(key);
+    const validatedValue = assertNoNewline(String(queryParameters[key]));
+    canonicalValue = canonicalValue + "\n" + validatedKey + ":" + validatedValue;
   });
   return canonicalValue;
 }
