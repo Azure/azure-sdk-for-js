@@ -73,7 +73,9 @@ function isBypassed(
     return bypassedMap.get(host);
   }
   let isBypassedFlag = false;
-  for (const pattern of noProxyList) {
+  for (const noProxyPattern of noProxyList) {
+    // URL.hostname is always lower case
+    const pattern = noProxyPattern.toLowerCase();
     if (pattern[0] === ".") {
       // This should match either domain it self or any subdomain or host
       // .foo.com will match foo.com it self or *.foo.com
