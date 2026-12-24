@@ -40,6 +40,7 @@ export interface PaloAltoNetworksCloudngfwOperationsOperations {
     options?: PaloAltoNetworksCloudngfwOperationsCreateProductSerialNumberOptionalParams,
   ) => Promise<ProductSerialNumberRequestStatus>;
 }
+
 function _getPaloAltoNetworksCloudngfwOperations(context: PaloAltoNetworksCloudngfwContext) {
   return {
     listSupportInfo: (options?: PaloAltoNetworksCloudngfwOperationsListSupportInfoOptionalParams) =>
@@ -55,6 +56,7 @@ function _getPaloAltoNetworksCloudngfwOperations(context: PaloAltoNetworksCloudn
     ) => createProductSerialNumber(context, options),
   };
 }
+
 export function _getPaloAltoNetworksCloudngfwOperationsOperations(
   context: PaloAltoNetworksCloudngfwContext,
 ): PaloAltoNetworksCloudngfwOperationsOperations {
