@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to the operation to update a firmware analysis workspaces.
  *
  * @summary the operation to update a firmware analysis workspaces.
- * x-ms-original-file: 2026-06-01-preview/Workspaces_Update_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Workspaces_Update_MaximumSet_Gen.json
  */
 async function workspacesUpdateMaximumSetGenGeneratedByMaximumSetRule() {
   const credential = new DefaultAzureCredential();
@@ -25,7 +25,7 @@ async function workspacesUpdateMaximumSetGenGeneratedByMaximumSetRule() {
  * This sample demonstrates how to the operation to update a firmware analysis workspaces.
  *
  * @summary the operation to update a firmware analysis workspaces.
- * x-ms-original-file: 2026-06-01-preview/Workspaces_Update_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Workspaces_Update_MinimumSet_Gen.json
  */
 async function workspacesUpdateMinimumSetGen() {
   const credential = new DefaultAzureCredential();

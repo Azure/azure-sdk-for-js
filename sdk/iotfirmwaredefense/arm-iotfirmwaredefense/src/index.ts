@@ -60,6 +60,11 @@ export type {
   CweProperties,
   KevProperties,
   RansomwareCampaignUse,
+  LatestCveResource,
+  LatestCveResult,
+  ChangeStatus,
+  CveModification,
+  RiskTrend,
   PasswordHashResource,
   PasswordHash,
   SbomComponentResource,
@@ -74,6 +79,8 @@ export type {
   CryptoCertificateSummaryResource,
   CryptoKeySummaryResource,
   CveSummaryResource,
+  LatestCveSummaryResource,
+  RescanStatus,
   SbomSummaryResource,
   PasswordHashSummaryResource,
   UnsafeFunctionCallsSummaryResource,
@@ -94,7 +101,10 @@ export {
   KnownCryptoKeyType,
   KnownExploitMaturityLevel,
   KnownRansomwareCampaignUse,
+  KnownChangeStatus,
+  KnownRiskTrend,
   KnownSummaryType,
+  KnownRescanStatus,
   KnownVersions,
 } from "./models/index.js";
 export type { IoTFirmwareDefenseClientOptionalParams } from "./api/index.js";
@@ -109,6 +119,7 @@ export type {
   FirmwaresCreateOptionalParams,
   FirmwaresGetOptionalParams,
 } from "./api/firmwares/index.js";
+export type { LatestCvesListByFirmwareOptionalParams } from "./api/latestCves/index.js";
 export type { OperationsListOptionalParams } from "./api/operations/index.js";
 export type { PasswordHashesListByFirmwareOptionalParams } from "./api/passwordHashes/index.js";
 export type { SbomComponentsListByFirmwareOptionalParams } from "./api/sbomComponents/index.js";
@@ -136,6 +147,7 @@ export type {
   CryptoKeysOperations,
   CvesOperations,
   FirmwaresOperations,
+  LatestCvesOperations,
   OperationsOperations,
   PasswordHashesOperations,
   SbomComponentsOperations,
