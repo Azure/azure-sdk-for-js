@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get the current usage of a resource.
  *
  * @summary get the current usage of a resource.
- * x-ms-original-file: 2026-09-01-preview/getComputeOneSkuUsages.json
+ * x-ms-original-file: 2026-12-01-preview/getComputeOneSkuUsages.json
  */
 async function quotasUsagesRequestForCompute() {
   const credential = new DefaultAzureCredential();
@@ -24,7 +24,7 @@ async function quotasUsagesRequestForCompute() {
  * This sample demonstrates how to get the current usage of a resource.
  *
  * @summary get the current usage of a resource.
- * x-ms-original-file: 2026-09-01-preview/getNetworkOneSkuUsages.json
+ * x-ms-original-file: 2026-12-01-preview/getNetworkOneSkuUsages.json
  */
 async function quotasUsagesRequestForNetwork() {
   const credential = new DefaultAzureCredential();

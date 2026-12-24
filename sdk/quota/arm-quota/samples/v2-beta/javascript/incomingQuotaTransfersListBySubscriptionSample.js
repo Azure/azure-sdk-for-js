@@ -10,7 +10,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  *
  * @summary list incoming quota transfers across every targetProvider and region for the
  * subscription.
- * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_ListBySubscription.json
+ * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_ListBySubscription.json
  */
 async function incomingQuotaTransfersListBySubscription() {
   const credential = new DefaultAzureCredential();

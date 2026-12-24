@@ -10,7 +10,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  *
  * @summary delete a quota transfer record. Quota is not moved by delete; only the resource entry
  * is removed.
- * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_Delete.json
+ * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_Delete.json
  */
 async function quotaTransfersDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();

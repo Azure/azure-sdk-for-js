@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get API to check the status of a GroupQuota request by requestId.
  *
  * @summary get API to check the status of a GroupQuota request by requestId.
- * x-ms-original-file: 2026-09-01-preview/GroupQuotaLimitsRequests/GroupQuotaLimitsRequests_List.json
+ * x-ms-original-file: 2026-12-01-preview/GroupQuotaLimitsRequests/GroupQuotaLimitsRequests_List.json
  */
 async function groupQuotaLimitsRequestList() {
   const credential = new DefaultAzureCredential();

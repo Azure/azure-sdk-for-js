@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get a quota transfer.
  *
  * @summary get a quota transfer.
- * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_Get.json
+ * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_Get.json
  */
 async function quotaTransfersGet(): Promise<void> {
   const credential = new DefaultAzureCredential();

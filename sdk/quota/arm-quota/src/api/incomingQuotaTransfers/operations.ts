@@ -43,7 +43,7 @@ export function _rejectSend(
       targetProvider: targetProvider,
       region: region,
       transferId: transferId,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -92,6 +92,14 @@ export async function _rejectDeserialize(
 /**
  * Reject a Pending incoming quota transfer. Synchronous. The `If-Match` header value
  * must equal `properties.sourceEtag` returned on a prior GET.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
  */
 export async function reject(
   context: Client,
@@ -120,7 +128,7 @@ export function _approveSend(
       targetProvider: targetProvider,
       region: region,
       transferId: transferId,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -170,6 +178,14 @@ export async function _approveDeserialize(
  * Approve a Pending incoming quota transfer. Long-running. The `If-Match` header value
  * must equal `properties.sourceEtag` returned on a prior GET; a stale value yields
  * 412 SourceResourceModified.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
  */
 export function approve(
   context: Client,
@@ -185,7 +201,7 @@ export function approve(
     getInitialResponse: () =>
       _approveSend(context, targetProvider, region, transferId, ifMatch, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-09-01-preview",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<IncomingQuotaTransfer>, IncomingQuotaTransfer>;
 }
 
@@ -197,7 +213,7 @@ export function _listBySubscriptionSend(
     "/subscriptions/{subscriptionId}/providers/Microsoft.Quota/incomingQuotaTransfers{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -241,7 +257,7 @@ export function listBySubscription(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-09-01-preview",
+      apiVersion: context.apiVersion ?? "2026-12-01-preview",
     },
   );
 }
@@ -258,7 +274,7 @@ export function _listSend(
       subscriptionId: context.subscriptionId,
       targetProvider: targetProvider,
       region: region,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -301,7 +317,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-09-01-preview",
+      apiVersion: context.apiVersion ?? "2026-12-01-preview",
     },
   );
 }
@@ -320,7 +336,7 @@ export function _getSend(
       targetProvider: targetProvider,
       region: region,
       transferId: transferId,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

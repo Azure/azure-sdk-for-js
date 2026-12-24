@@ -40,7 +40,7 @@ export enum AzureClouds {
     AZURE_US_GOVERNMENT = "AZURE_US_GOVERNMENT"
 }
 
-// @public (undocumented)
+// @public
 export class AzureQuotaExtensionAPI {
     constructor(credential: TokenCredential, options?: AzureQuotaExtensionAPIOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: AzureQuotaExtensionAPIOptionalParams);
@@ -595,7 +595,8 @@ export enum KnownUsagesTypes {
 // @public
 export enum KnownVersions {
     V20250901 = "2025-09-01",
-    V20260901Preview = "2026-09-01-preview"
+    V20260901Preview = "2026-09-01-preview",
+    V20261201Preview = "2026-12-01-preview"
 }
 
 // @public
@@ -718,6 +719,7 @@ export interface QuotaOperations {
 
 // @public
 export interface QuotaProperties {
+    comment?: string;
     readonly isQuotaApplicable?: boolean;
     limit?: LimitJsonObjectUnion;
     name?: ResourceName;
@@ -864,7 +866,7 @@ export { RestError }
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: AzureQuotaExtensionAPI, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
@@ -900,6 +902,7 @@ export interface SubmittedResourceRequestStatusProperties {
 
 // @public
 export interface SubRequest {
+    readonly comment?: string;
     limit?: LimitJsonObjectUnion;
     readonly message?: string;
     name?: ResourceName;
