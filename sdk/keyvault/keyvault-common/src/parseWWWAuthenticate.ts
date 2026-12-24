@@ -76,7 +76,13 @@ export function parseWWWAuthenticateHeader(headerValue: string): WWWAuthenticate
   // Finally, we pull the tenantId from the authorization header to support multi-tenant authentication.
   if (parsed.authorization) {
     try {
-      const tenantId = new URL(parsed.authorization).pathname.substring(1);
+      const [firstSegment, secondSegment] = new URL(parsed.authorization).pathname
+        .substring(1)
+        .split("/");
+      // The tenant ID is the first path segment, except for dSTS v2 authorities,
+      // which have the form https://<host>/dstsv2/<tenantId>.
+      const tenantId =
+        firstSegment.toLowerCase() === "dstsv2" && secondSegment ? secondSegment : firstSegment;
       if (tenantId) {
         parsed.tenantId = tenantId;
       }
