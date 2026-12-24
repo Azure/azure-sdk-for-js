@@ -36,17 +36,6 @@ export interface SearchClientOptionalParams extends ClientOptions {
   audience?: string;
 }
 
-function resolveAudienceScope(audience: string): string {
-  if (audience.endsWith("/.default")) {
-    return audience;
-  }
-  let end = audience.length;
-  while (end > 0 && audience.charCodeAt(end - 1) === 47) {
-    end--;
-  }
-  return `${audience.slice(0, end)}/.default`;
-}
-
 /** Creates a Search client context. */
 export function createSearch(
   endpointParam: string,
@@ -75,7 +64,11 @@ export function createSearch(
       scopes:
         options.credentials?.scopes ??
         (options.audience
-          ? [resolveAudienceScope(options.audience)]
+          ? [
+              options.audience.endsWith("/.default")
+                ? options.audience
+                : `${options.audience}/.default`,
+            ]
           : ["https://search.azure.com/.default"]),
       apiKeyHeaderName: options.credentials?.apiKeyHeaderName ?? "api-key",
     },
