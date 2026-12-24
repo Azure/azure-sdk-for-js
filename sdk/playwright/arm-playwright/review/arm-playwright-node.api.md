@@ -6,11 +6,13 @@
 
 import type { AbortSignalLike } from '@azure/abort-controller';
 import type { ClientOptions } from '@azure-rest/core-client';
+import { isRestError } from '@azure/core-rest-pipeline';
 import type { OperationOptions } from '@azure-rest/core-client';
 import type { OperationState } from '@azure/core-lro';
 import type { PathUncheckedResponse } from '@azure-rest/core-client';
 import type { Pipeline } from '@azure/core-rest-pipeline';
 import type { PollerLike } from '@azure/core-lro';
+import { RestError } from '@azure/core-rest-pipeline';
 import type { TokenCredential } from '@azure/core-auth';
 
 // @public
@@ -83,6 +85,11 @@ export interface FreeTrialProperties {
 export type FreeTrialState = string;
 
 // @public
+export type IdentityType = string;
+
+export { isRestError }
+
+// @public
 export enum KnownActionType {
     Internal = "Internal"
 }
@@ -112,6 +119,12 @@ export enum KnownFreeTrialState {
     Active = "Active",
     Expired = "Expired",
     NotApplicable = "NotApplicable"
+}
+
+// @public
+export enum KnownIdentityType {
+    SystemAssigned = "SystemAssigned",
+    UserAssigned = "UserAssigned"
 }
 
 // @public
@@ -149,7 +162,24 @@ export enum KnownVersions {
     V20250701Preview = "2025-07-01-preview",
     V20250901 = "2025-09-01",
     V20260101Preview = "2026-01-01-preview",
-    V20260201Preview = "2026-02-01-preview"
+    V20260201Preview = "2026-02-01-preview",
+    V20260801Preview = "2026-08-01-preview",
+    V20261001Preview = "2026-10-01-preview",
+    V20261101Preview = "2026-11-01-preview",
+    V20261110Preview = "2026-11-10-preview",
+    V20261201Preview = "2026-12-01-preview"
+}
+
+// @public
+export enum KnownWebBotAuthSigningKey {
+    Microsoft = "Microsoft",
+    Workspace = "Workspace"
+}
+
+// @public
+export interface ManagedIdentity {
+    resourceId?: string;
+    type?: IdentityType;
 }
 
 // @public
@@ -204,7 +234,7 @@ export interface PageSettings {
     continuationToken?: string;
 }
 
-// @public (undocumented)
+// @public
 export class PlaywrightManagementClient {
     constructor(credential: TokenCredential, subscriptionId: string, options?: PlaywrightManagementClientOptionalParams);
     readonly operations: OperationsOperations;
@@ -262,12 +292,18 @@ export interface PlaywrightWorkspaceFreeTrialProperties {
 
 // @public
 export interface PlaywrightWorkspaceProperties {
+    browserProfile?: EnablementStatus;
+    browserProxy?: EnablementStatus;
     readonly dataplaneUri?: string;
     localAuth?: EnablementStatus;
     readonly provisioningState?: ProvisioningState;
     regionalAffinity?: EnablementStatus;
     reporting?: EnablementStatus;
+    sessionArtifacts?: EnablementStatus;
+    storageIdentity?: ManagedIdentity;
     storageUri?: string;
+    subnetId?: string;
+    webBotAuth?: WebBotAuthSettings;
     readonly workspaceId?: string;
 }
 
@@ -330,11 +366,12 @@ export interface PlaywrightWorkspacesOperations {
     get: (resourceGroupName: string, playwrightWorkspaceName: string, options?: PlaywrightWorkspacesGetOptionalParams) => Promise<PlaywrightWorkspace>;
     listByResourceGroup: (resourceGroupName: string, options?: PlaywrightWorkspacesListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<PlaywrightWorkspace>;
     listBySubscription: (options?: PlaywrightWorkspacesListBySubscriptionOptionalParams) => PagedAsyncIterableIterator<PlaywrightWorkspace>;
-    update: (resourceGroupName: string, playwrightWorkspaceName: string, properties: PlaywrightWorkspaceUpdate, options?: PlaywrightWorkspacesUpdateOptionalParams) => Promise<PlaywrightWorkspace>;
+    update: (resourceGroupName: string, playwrightWorkspaceName: string, properties: PlaywrightWorkspaceUpdate, options?: PlaywrightWorkspacesUpdateOptionalParams) => PollerLike<OperationState<PlaywrightWorkspace>, PlaywrightWorkspace>;
 }
 
 // @public
 export interface PlaywrightWorkspacesUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
 }
 
 // @public
@@ -346,10 +383,16 @@ export interface PlaywrightWorkspaceUpdate {
 
 // @public
 export interface PlaywrightWorkspaceUpdateProperties {
+    browserProfile?: EnablementStatus;
+    browserProxy?: EnablementStatus;
     localAuth?: EnablementStatus;
     regionalAffinity?: EnablementStatus;
     reporting?: EnablementStatus;
+    sessionArtifacts?: EnablementStatus;
+    storageIdentity?: ManagedIdentity;
     storageUri?: string;
+    subnetId?: string;
+    webBotAuth?: WebBotAuthSettingsUpdate;
 }
 
 // @public
@@ -370,10 +413,12 @@ export interface Resource {
     readonly type?: string;
 }
 
+export { RestError }
+
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: PlaywrightManagementClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
@@ -401,6 +446,22 @@ export interface UserAssignedIdentity {
     readonly clientId?: string;
     readonly principalId?: string;
 }
+
+// @public
+export interface WebBotAuthSettings {
+    readonly publicKeyDirectoryUri?: string;
+    signingKey?: WebBotAuthSigningKey;
+    status?: EnablementStatus;
+}
+
+// @public
+export interface WebBotAuthSettingsUpdate {
+    signingKey?: WebBotAuthSigningKey;
+    status?: EnablementStatus;
+}
+
+// @public
+export type WebBotAuthSigningKey = string;
 
 // (No @packageDocumentation comment for this package)
 

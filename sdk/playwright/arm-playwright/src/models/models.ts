@@ -1,12 +1,13 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-/**
+/*
  * This file contains only generated model types and their (de)serializers.
  * Disable the following rules for internal models with '_' prefix and deserializers which require 'any' for raw JSON input.
  */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+
 /** A list of REST API operations supported by an Azure Resource Provider. It contains an URL link to get the next set of results. */
 export interface _OperationListResult {
   /** The Operation items on this page */
@@ -220,18 +221,30 @@ export function playwrightWorkspaceDeserializer(item: any): PlaywrightWorkspace 
 export interface PlaywrightWorkspaceProperties {
   /** The status of the last resource operation. */
   readonly provisioningState?: ProvisioningState;
-  /** The workspace data plane service API URI. */
+  /** The API endpoint for workspace data plane operations. */
   readonly dataplaneUri?: string;
-  /** Controls the connection region for client workers to cloud-hosted browsers. When enabled, workers connect to browsers in the closest Azure region for lower latency. When disabled, workers connect to browsers in the Azure region where the workspace was created. */
+  /** Specifies where client workers connect to cloud-hosted browsers. When Enabled, workers connect to browsers in the nearest Azure region to reduce latency. When Disabled, workers connect to browsers in the workspace's Azure region. */
   regionalAffinity?: EnablementStatus;
-  /** Enables the workspace to use local authentication through service access tokens for operations. */
+  /** Specifies whether service access tokens can be used to authenticate workspace operations. */
   localAuth?: EnablementStatus;
   /** The workspace ID in GUID format. */
   readonly workspaceId?: string;
-  /** Indicates whether reporting is enabled for the workspace. When set to true, reports will be generated and available for the workspace. */
+  /** Specifies whether test reporting is enabled for the workspace. */
   reporting?: EnablementStatus;
-  /** The URI of the Azure storage account used to store workspace artifacts, test results, and reports. */
+  /** The URI of the Azure Storage account used to store workspace artifacts, test results, reports and browser profiles. */
   storageUri?: string;
+  /** The Azure Resource Manager resource ID of the subnet used for private network connectivity. Before creating the workspace, ensure the subnet meets the virtual network prerequisites at https://aka.ms/pww/docs/vnet. Regional affinity must be disabled when a subnet is configured. Format: /subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Network/virtualNetworks/{virtualNetwork}/subnets/{subnet}. To change or remove the subnet after workspace creation, use the PATCH operation. */
+  subnetId?: string;
+  /** Specifies whether session artifact recording is enabled for the workspace. */
+  sessionArtifacts?: EnablementStatus;
+  /** The managed identity used to manage session artifacts in the storage account. */
+  storageIdentity?: ManagedIdentity;
+  /** Specifies whether the browser proxy is enabled for the workspace. */
+  browserProxy?: EnablementStatus;
+  /** Specifies whether the browser profile is enabled for the workspace. */
+  browserProfile?: EnablementStatus;
+  /** The Web Bot Authentication settings for the workspace. */
+  webBotAuth?: WebBotAuthSettings;
 }
 
 export function playwrightWorkspacePropertiesSerializer(item: PlaywrightWorkspaceProperties): any {
@@ -240,6 +253,16 @@ export function playwrightWorkspacePropertiesSerializer(item: PlaywrightWorkspac
     localAuth: item["localAuth"],
     reporting: item["reporting"],
     storageUri: item["storageUri"],
+    subnetId: item["subnetId"],
+    sessionArtifacts: item["sessionArtifacts"],
+    storageIdentity: !item["storageIdentity"]
+      ? item["storageIdentity"]
+      : managedIdentitySerializer(item["storageIdentity"]),
+    browserProxy: item["browserProxy"],
+    browserProfile: item["browserProfile"],
+    webBotAuth: !item["webBotAuth"]
+      ? item["webBotAuth"]
+      : webBotAuthSettingsSerializer(item["webBotAuth"]),
   };
 }
 
@@ -254,6 +277,16 @@ export function playwrightWorkspacePropertiesDeserializer(
     workspaceId: item["workspaceId"],
     reporting: item["reporting"],
     storageUri: item["storageUri"],
+    subnetId: item["subnetId"],
+    sessionArtifacts: item["sessionArtifacts"],
+    storageIdentity: !item["storageIdentity"]
+      ? item["storageIdentity"]
+      : managedIdentityDeserializer(item["storageIdentity"]),
+    browserProxy: item["browserProxy"],
+    browserProfile: item["browserProfile"],
+    webBotAuth: !item["webBotAuth"]
+      ? item["webBotAuth"]
+      : webBotAuthSettingsDeserializer(item["webBotAuth"]),
   };
 }
 
@@ -304,6 +337,83 @@ export enum KnownEnablementStatus {
  * **Disabled**: The feature is disabled.
  */
 export type EnablementStatus = string;
+
+/** Managed identity properties for accessing Azure resources. */
+export interface ManagedIdentity {
+  /** The managed identity type: SystemAssigned or UserAssigned. */
+  type?: IdentityType;
+  /** The Azure Resource Manager resource ID of the user-assigned managed identity. Required when type is UserAssigned. Omit when type is SystemAssigned. */
+  resourceId?: string;
+}
+
+export function managedIdentitySerializer(item: ManagedIdentity): any {
+  return { type: item["type"], resourceId: item["resourceId"] };
+}
+
+export function managedIdentityDeserializer(item: any): ManagedIdentity {
+  return {
+    type: item["type"],
+    resourceId: item["resourceId"],
+  };
+}
+
+/** The type of managed identity used to access Azure resources. */
+export enum KnownIdentityType {
+  /** System-assigned managed identity. */
+  SystemAssigned = "SystemAssigned",
+  /** User-assigned managed identity. */
+  UserAssigned = "UserAssigned",
+}
+
+/**
+ * The type of managed identity used to access Azure resources. \
+ * {@link KnownIdentityType} can be used interchangeably with IdentityType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **SystemAssigned**: System-assigned managed identity. \
+ * **UserAssigned**: User-assigned managed identity.
+ */
+export type IdentityType = string;
+
+/** The Web Bot Authentication settings for a workspace. */
+export interface WebBotAuthSettings {
+  /** Controls whether Web Bot Authentication is enabled for the workspace. */
+  status?: EnablementStatus;
+  /** The signing key used for Web Bot Authentication. If omitted, the service defaults to Microsoft. */
+  signingKey?: WebBotAuthSigningKey;
+  /** The URI of the public key directory used for HTTP message signature verification. This property is returned only when signingKey is Workspace. */
+  readonly publicKeyDirectoryUri?: string;
+}
+
+export function webBotAuthSettingsSerializer(item: WebBotAuthSettings): any {
+  return { status: item["status"], signingKey: item["signingKey"] };
+}
+
+export function webBotAuthSettingsDeserializer(item: any): WebBotAuthSettings {
+  return {
+    status: item["status"],
+    signingKey: item["signingKey"],
+    publicKeyDirectoryUri: item["publicKeyDirectoryUri"],
+  };
+}
+
+/** The signing key used for Web Bot Authentication. */
+export enum KnownWebBotAuthSigningKey {
+  /** Use a Microsoft-managed regional signing key common to all workspaces. */
+  Microsoft = "Microsoft",
+  /** Use a workspace-specific signing key. */
+  Workspace = "Workspace",
+}
+
+/**
+ * The signing key used for Web Bot Authentication. \
+ * {@link KnownWebBotAuthSigningKey} can be used interchangeably with WebBotAuthSigningKey,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Microsoft**: Use a Microsoft-managed regional signing key common to all workspaces. \
+ * **Workspace**: Use a workspace-specific signing key.
+ */
+export type WebBotAuthSigningKey = string;
 
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface ManagedServiceIdentity {
@@ -369,8 +479,8 @@ export interface UserAssignedIdentity {
   readonly clientId?: string;
 }
 
-export function userAssignedIdentitySerializer(item: UserAssignedIdentity): any {
-  return item;
+export function userAssignedIdentitySerializer(_item: UserAssignedIdentity): any {
+  return {};
 }
 
 export function userAssignedIdentityDeserializer(item: any): UserAssignedIdentity {
@@ -419,8 +529,8 @@ export interface Resource {
   readonly systemData?: SystemData;
 }
 
-export function resourceSerializer(item: Resource): any {
-  return item;
+export function resourceSerializer(_item: Resource): any {
+  return {};
 }
 
 export function resourceDeserializer(item: any): Resource {
@@ -511,14 +621,26 @@ export function playwrightWorkspaceUpdateSerializer(item: PlaywrightWorkspaceUpd
 
 /** The updatable properties of the PlaywrightWorkspace. */
 export interface PlaywrightWorkspaceUpdateProperties {
-  /** Controls the connection region for client workers to cloud-hosted browsers. When enabled, workers connect to browsers in the closest Azure region for lower latency. When disabled, workers connect to browsers in the Azure region where the workspace was created. */
+  /** Specifies where client workers connect to cloud-hosted browsers. When Enabled, workers connect to browsers in the nearest Azure region to reduce latency. When Disabled, workers connect to browsers in the workspace's Azure region. */
   regionalAffinity?: EnablementStatus;
-  /** Enables the workspace to use local authentication through service access tokens for operations. */
+  /** Specifies whether service access tokens can be used to authenticate workspace operations. */
   localAuth?: EnablementStatus;
-  /** Indicates whether reporting is enabled for the workspace. When set to true, reports will be generated and available for the workspace. */
+  /** Specifies whether test reporting is enabled for the workspace. */
   reporting?: EnablementStatus;
-  /** The URI of the Azure storage account used to store workspace artifacts, test results, and reports. */
+  /** The URI of the Azure Storage account used to store workspace artifacts, test results, reports and browser profiles. */
   storageUri?: string;
+  /** Specifies whether session artifact recording is enabled for the workspace. */
+  sessionArtifacts?: EnablementStatus;
+  /** The managed identity used to manage session artifacts in the storage account. */
+  storageIdentity?: ManagedIdentity;
+  /** Specifies whether the browser proxy is enabled for the workspace. */
+  browserProxy?: EnablementStatus;
+  /** Specifies whether the browser profile is enabled for the workspace. */
+  browserProfile?: EnablementStatus;
+  /** The Azure Resource Manager resource ID of the subnet used for private network connectivity. Set to null to disconnect the workspace from its subnet. If omitted, the existing subnet configuration is preserved. Before configuring a subnet, ensure it meets the virtual network prerequisites at https://aka.ms/pww/docs/vnet. Regional affinity must be disabled when a subnet is configured. */
+  subnetId?: string;
+  /** The Web Bot Authentication settings for the workspace. */
+  webBotAuth?: WebBotAuthSettingsUpdate;
 }
 
 export function playwrightWorkspaceUpdatePropertiesSerializer(
@@ -529,7 +651,29 @@ export function playwrightWorkspaceUpdatePropertiesSerializer(
     localAuth: item["localAuth"],
     reporting: item["reporting"],
     storageUri: item["storageUri"],
+    sessionArtifacts: item["sessionArtifacts"],
+    storageIdentity: !item["storageIdentity"]
+      ? item["storageIdentity"]
+      : managedIdentitySerializer(item["storageIdentity"]),
+    browserProxy: item["browserProxy"],
+    browserProfile: item["browserProfile"],
+    subnetId: item["subnetId"],
+    webBotAuth: !item["webBotAuth"]
+      ? item["webBotAuth"]
+      : webBotAuthSettingsUpdateSerializer(item["webBotAuth"]),
   };
+}
+
+/** The Web Bot Authentication settings that can be updated for a workspace. */
+export interface WebBotAuthSettingsUpdate {
+  /** Controls whether Web Bot Authentication is enabled for the workspace. */
+  status?: EnablementStatus;
+  /** The signing key used for Web Bot Authentication. If omitted, the existing signing key selection is preserved. */
+  signingKey?: WebBotAuthSigningKey;
+}
+
+export function webBotAuthSettingsUpdateSerializer(item: WebBotAuthSettingsUpdate): any {
+  return { status: item["status"], signingKey: item["signingKey"] };
 }
 
 /** The response of a PlaywrightWorkspace list operation. */
@@ -834,4 +978,14 @@ export enum KnownVersions {
   V20260101Preview = "2026-01-01-preview",
   /** Preview version 2026-02-01-preview with experimental features for Playwright workspace management. */
   V20260201Preview = "2026-02-01-preview",
+  /** Preview version 2026-08-01-preview with experimental features for Playwright workspace management. */
+  V20260801Preview = "2026-08-01-preview",
+  /** Preview version 2026-10-01-preview with Session Recording and Artifacts support features for Playwright workspace management. */
+  V20261001Preview = "2026-10-01-preview",
+  /** Preview version 2026-11-01-preview with Browser Proxy support feature for Playwright workspace management. */
+  V20261101Preview = "2026-11-01-preview",
+  /** Preview version 2026-11-10-preview adds support for Web Bot Authentication and Browser Profiles in Playwright workspaces. */
+  V20261110Preview = "2026-11-10-preview",
+  /** Preview version 2026-12-01-preview adds support for updating Playwright workspace subnets. */
+  V20261201Preview = "2026-12-01-preview",
 }

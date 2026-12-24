@@ -24,6 +24,10 @@ export type {
   PlaywrightWorkspaceProperties,
   ProvisioningState,
   EnablementStatus,
+  ManagedIdentity,
+  IdentityType,
+  WebBotAuthSettings,
+  WebBotAuthSigningKey,
   ManagedServiceIdentity,
   ManagedServiceIdentityType,
   UserAssignedIdentity,
@@ -33,6 +37,7 @@ export type {
   CreatedByType,
   PlaywrightWorkspaceUpdate,
   PlaywrightWorkspaceUpdateProperties,
+  WebBotAuthSettingsUpdate,
   CheckNameAvailabilityRequest,
   CheckNameAvailabilityResponse,
   CheckNameAvailabilityReason,
@@ -51,6 +56,8 @@ export {
   KnownActionType,
   KnownProvisioningState,
   KnownEnablementStatus,
+  KnownIdentityType,
+  KnownWebBotAuthSigningKey,
   KnownManagedServiceIdentityType,
   KnownCreatedByType,
   KnownCheckNameAvailabilityReason,
@@ -86,3 +93,4 @@ export type {
 export type { PageSettings, ContinuablePage, PagedAsyncIterableIterator };
 export { AzureClouds };
 export type { AzureSupportedClouds };
+export { RestError, isRestError } from "@azure/core-rest-pipeline";
