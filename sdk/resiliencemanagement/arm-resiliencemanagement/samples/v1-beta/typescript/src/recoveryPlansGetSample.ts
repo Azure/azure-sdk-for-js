@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get a RecoveryPlan
  *
  * @summary get a RecoveryPlan
- * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_Get_CyberRecovery.json
+ * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_Get_CyberRecovery.json
  */
 async function recoveryPlansGetCyberRecovery(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -21,7 +21,7 @@ async function recoveryPlansGetCyberRecovery(): Promise<void> {
  * This sample demonstrates how to get a RecoveryPlan
  *
  * @summary get a RecoveryPlan
- * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_Get_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_Get_MaximumSet_Gen.json
  */
 async function recoveryPlansGetMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -8,6 +8,9 @@ import {
   reprotect,
   failoverCommit,
   failover,
+  fetchRecoveryPoints,
+  restore,
+  validateForRestore,
   checkReadiness,
   validateForReprotect,
   validateForTestFailoverCleanup,
@@ -24,6 +27,9 @@ import type {
   RecoveryPlanActionsReprotectOptionalParams,
   RecoveryPlanActionsFailoverCommitOptionalParams,
   RecoveryPlanActionsFailoverOptionalParams,
+  RecoveryPlanActionsFetchRecoveryPointsOptionalParams,
+  RecoveryPlanActionsRestoreOptionalParams,
+  RecoveryPlanActionsValidateForRestoreOptionalParams,
   RecoveryPlanActionsCheckReadinessOptionalParams,
   RecoveryPlanActionsValidateForReprotectOptionalParams,
   RecoveryPlanActionsValidateForTestFailoverCleanupOptionalParams,
@@ -174,6 +180,69 @@ export interface RecoveryPlanActionsOperations {
     body: FailoverRequest,
     options?: RecoveryPlanActionsFailoverOptionalParams,
   ) => Promise<RecoveryPlanActionBaseResponse>;
+  /** Fetches the recovery point selected for each selected recovery resource using the effective recovery point policy. Request policy overrides apply only to this request and do not modify saved profiles. The final result of the long-running operation contains the selected recovery points. */
+  fetchRecoveryPoints: (
+    serviceGroupName: string,
+    operationId: string,
+    recoveryPlanName: string,
+    options?: RecoveryPlanActionsFetchRecoveryPointsOptionalParams,
+  ) => PollerLike<OperationState<void>, void>;
+  /** @deprecated use fetchRecoveryPoints instead */
+  beginFetchRecoveryPoints: (
+    serviceGroupName: string,
+    operationId: string,
+    recoveryPlanName: string,
+    options?: RecoveryPlanActionsFetchRecoveryPointsOptionalParams,
+  ) => Promise<SimplePollerLike<OperationState<void>, void>>;
+  /** @deprecated use fetchRecoveryPoints instead */
+  beginFetchRecoveryPointsAndWait: (
+    serviceGroupName: string,
+    operationId: string,
+    recoveryPlanName: string,
+    options?: RecoveryPlanActionsFetchRecoveryPointsOptionalParams,
+  ) => Promise<void>;
+  /** Starts a restore job for the selected included recovery resources. Omitted request content selects all included resources using policy defaults. Recovery point selections and policy overrides apply only to this request and do not modify saved profiles. */
+  restore: (
+    serviceGroupName: string,
+    operationId: string,
+    recoveryPlanName: string,
+    options?: RecoveryPlanActionsRestoreOptionalParams,
+  ) => PollerLike<OperationState<void>, void>;
+  /** @deprecated use restore instead */
+  beginRestore: (
+    serviceGroupName: string,
+    operationId: string,
+    recoveryPlanName: string,
+    options?: RecoveryPlanActionsRestoreOptionalParams,
+  ) => Promise<SimplePollerLike<OperationState<void>, void>>;
+  /** @deprecated use restore instead */
+  beginRestoreAndWait: (
+    serviceGroupName: string,
+    operationId: string,
+    recoveryPlanName: string,
+    options?: RecoveryPlanActionsRestoreOptionalParams,
+  ) => Promise<void>;
+  /** Starts a job to validate restore readiness for the selected included recovery resources. Returns a job acknowledgement, not qualification results. Readiness failures are reported through the job, task, and job resource error details. Omitted request content selects all included resources using policy defaults; request overrides do not modify saved profiles. */
+  validateForRestore: (
+    serviceGroupName: string,
+    operationId: string,
+    recoveryPlanName: string,
+    options?: RecoveryPlanActionsValidateForRestoreOptionalParams,
+  ) => PollerLike<OperationState<void>, void>;
+  /** @deprecated use validateForRestore instead */
+  beginValidateForRestore: (
+    serviceGroupName: string,
+    operationId: string,
+    recoveryPlanName: string,
+    options?: RecoveryPlanActionsValidateForRestoreOptionalParams,
+  ) => Promise<SimplePollerLike<OperationState<void>, void>>;
+  /** @deprecated use validateForRestore instead */
+  beginValidateForRestoreAndWait: (
+    serviceGroupName: string,
+    operationId: string,
+    recoveryPlanName: string,
+    options?: RecoveryPlanActionsValidateForRestoreOptionalParams,
+  ) => Promise<void>;
   /** This action performs the necessary readiness check on the recovery orchestration plan to ensure it is in the desired state and eligible for all recovery actions, including all protected resources. */
   checkReadiness: (
     serviceGroupName: string,
@@ -609,6 +678,102 @@ function _getRecoveryPlanActions(context: AzureResilienceManagementContext) {
         operationId,
         recoveryPlanName,
         body,
+        options,
+      );
+    },
+    fetchRecoveryPoints: (
+      serviceGroupName: string,
+      operationId: string,
+      recoveryPlanName: string,
+      options?: RecoveryPlanActionsFetchRecoveryPointsOptionalParams,
+    ) => fetchRecoveryPoints(context, serviceGroupName, operationId, recoveryPlanName, options),
+    beginFetchRecoveryPoints: async (
+      serviceGroupName: string,
+      operationId: string,
+      recoveryPlanName: string,
+      options?: RecoveryPlanActionsFetchRecoveryPointsOptionalParams,
+    ) => {
+      const poller = fetchRecoveryPoints(
+        context,
+        serviceGroupName,
+        operationId,
+        recoveryPlanName,
+        options,
+      );
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginFetchRecoveryPointsAndWait: async (
+      serviceGroupName: string,
+      operationId: string,
+      recoveryPlanName: string,
+      options?: RecoveryPlanActionsFetchRecoveryPointsOptionalParams,
+    ) => {
+      return await fetchRecoveryPoints(
+        context,
+        serviceGroupName,
+        operationId,
+        recoveryPlanName,
+        options,
+      );
+    },
+    restore: (
+      serviceGroupName: string,
+      operationId: string,
+      recoveryPlanName: string,
+      options?: RecoveryPlanActionsRestoreOptionalParams,
+    ) => restore(context, serviceGroupName, operationId, recoveryPlanName, options),
+    beginRestore: async (
+      serviceGroupName: string,
+      operationId: string,
+      recoveryPlanName: string,
+      options?: RecoveryPlanActionsRestoreOptionalParams,
+    ) => {
+      const poller = restore(context, serviceGroupName, operationId, recoveryPlanName, options);
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginRestoreAndWait: async (
+      serviceGroupName: string,
+      operationId: string,
+      recoveryPlanName: string,
+      options?: RecoveryPlanActionsRestoreOptionalParams,
+    ) => {
+      return await restore(context, serviceGroupName, operationId, recoveryPlanName, options);
+    },
+    validateForRestore: (
+      serviceGroupName: string,
+      operationId: string,
+      recoveryPlanName: string,
+      options?: RecoveryPlanActionsValidateForRestoreOptionalParams,
+    ) => validateForRestore(context, serviceGroupName, operationId, recoveryPlanName, options),
+    beginValidateForRestore: async (
+      serviceGroupName: string,
+      operationId: string,
+      recoveryPlanName: string,
+      options?: RecoveryPlanActionsValidateForRestoreOptionalParams,
+    ) => {
+      const poller = validateForRestore(
+        context,
+        serviceGroupName,
+        operationId,
+        recoveryPlanName,
+        options,
+      );
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginValidateForRestoreAndWait: async (
+      serviceGroupName: string,
+      operationId: string,
+      recoveryPlanName: string,
+      options?: RecoveryPlanActionsValidateForRestoreOptionalParams,
+    ) => {
+      return await validateForRestore(
+        context,
+        serviceGroupName,
+        operationId,
+        recoveryPlanName,
         options,
       );
     },
