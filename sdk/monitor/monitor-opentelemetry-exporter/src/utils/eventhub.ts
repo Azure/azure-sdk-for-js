@@ -1,14 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { ATTR_AZ_NAMESPACE, ATTR_MESSAGING_DESTINATION_NAME } from "../semconv.js";
+
 import { SpanKind } from "@opentelemetry/api";
 import { hrTimeToMilliseconds } from "@opentelemetry/core";
-import { SEMATTRS_NET_PEER_NAME } from "@opentelemetry/semantic-conventions";
+import { ATTR_SERVER_ADDRESS } from "@opentelemetry/semantic-conventions";
+
 import type { ReadableSpan } from "@opentelemetry/sdk-trace";
 import type { MonitorDomain, RemoteDependencyData, RequestData } from "../generated/index.js";
 import { TIME_SINCE_ENQUEUED, ENQUEUED_TIME } from "./constants/applicationinsights.js";
 import type { MicrosoftEventHub } from "./constants/span/azAttributes.js";
-import { AzNamespace, MessageBusDestination } from "./constants/span/azAttributes.js";
 
 /**
  * Average span.links[].attributes.enqueuedTime
@@ -36,13 +38,11 @@ const getTimeSinceEnqueued = (span: ReadableSpan): number => {
  * @internal
  */
 export const parseEventHubSpan = (span: ReadableSpan, baseData: MonitorDomain): void => {
-  const namespace = span.attributes[AzNamespace] as typeof MicrosoftEventHub;
-  const peerAddress = (
-    (span.attributes[SEMATTRS_NET_PEER_NAME] ||
-      span.attributes["peer.address"] ||
-      "unknown") as string
-  ).replace(/\/$/g, ""); // remove trailing "/"
-  const messageBusDestination = (span.attributes[MessageBusDestination] || "unknown") as string;
+  const namespace = span.attributes[ATTR_AZ_NAMESPACE] as typeof MicrosoftEventHub;
+  const peerAddress = String(span.attributes[ATTR_SERVER_ADDRESS] || "unknown").replace(/\/$/g, "");
+  const messageBusDestination = String(
+    span.attributes[ATTR_MESSAGING_DESTINATION_NAME] || "unknown",
+  );
 
   switch (span.kind) {
     case SpanKind.CLIENT:
