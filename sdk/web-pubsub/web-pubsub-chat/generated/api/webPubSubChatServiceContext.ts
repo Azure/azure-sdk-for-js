@@ -7,6 +7,7 @@ import { KnownVersions } from "../models/models.js";
 import { Client, ClientOptions, getClient } from "@azure-rest/core-client";
 import { TokenCredential } from "@azure/core-auth";
 
+/** The client context for WebPubSubChatService. */
 export interface WebPubSubChatServiceContext extends Client {
   /**
    * Target hub name, which should start with alphabetic characters and only contain
@@ -25,6 +26,7 @@ export interface WebPubSubChatServiceClientOptionalParams extends ClientOptions 
   apiVersion?: string;
 }
 
+/** Creates a WebPubSubChatService client context. */
 export function createWebPubSubChatService(
   endpointParam: string,
   credential: TokenCredential,

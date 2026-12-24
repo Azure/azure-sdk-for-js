@@ -4,9 +4,9 @@ description: "Azure ARM/management SDK review rules covering TypeSpec generation
 ---
 # Management SDK Review — ARM Package Patterns
 
-**Scope:** Public API + tool validation for `@azure/arm-*` packages. Review `src/`, `review/*.api.md`, CHANGELOG, samples, `snippets.spec.ts`. Skip `README.md`, and skip style/refactoring comments on generated internals (only flag genuine runtime bugs in generated code). Only flag issues introduced by this PR.
+**Scope:** Public API + tool validation for `@azure/arm-*` packages. Focus on `review/*.api.md`, `CHANGELOG.md`, `package.json`, `metadata.json`, `samples`, and `snippets.spec.ts`. Skip `README.md`, and **do not comment on generated SDK source code under `src/`** (such as `src/api/*Context.ts`, `src/classic/**`, `src/models/**`, `src/static-helpers/**`) unless a **major/high-severity bug** is found (for example, broken compilation, runtime crash, or data-corrupting serialization bug). Only flag issues introduced by this PR.
 
-ARM packages are auto-generated from TypeSpec or Swagger. These rules take precedence over general SDK reviewer instructions (`documentation.instructions.md`, `testing.instructions.md`, `dependencies.instructions.md`, `sdk-source.instructions.md`) for `sdk/*/arm-*/**`. Focus only on high-impact issues that pose real risks to the SDK (genuine runtime bugs in generated code that need a JS emitter fix, public API design/breaking-change regressions, or version/export mismatches); do not report routine template, scaffolding, or hand-written SDK convention differences.
+ARM packages are auto-generated from TypeSpec or Swagger. These rules take precedence over general SDK reviewer instructions (`documentation.instructions.md`, `testing.instructions.md`, `dependencies.instructions.md`, `sdk-source.instructions.md`) for `sdk/*/arm-*/**`. Focus only on high-impact issues that pose real risks to the SDK (major/critical bugs in generated code that need a JS emitter fix, public API design/breaking-change regressions, or version/export mismatches); do not report routine template, scaffolding, generated implementation details, or hand-written SDK convention differences.
 
 ## Version Consistency (Tool Validation)
 Package version must align across:
@@ -71,6 +71,7 @@ Flag patterns indicating spec problems:
 - Do NOT comment on style, formatting, documentation, whitespace, or refactoring of generated internals (only flag genuine runtime bugs in generated code)
 
 ## Generated Infrastructure & Template Exclusions (Do NOT Flag)
+- Do NOT post routine or non-critical comments on generated SDK source files under `src/` (e.g., `src/api/*Context.ts`, `src/models/**`, `src/classic/**`, `src/static-helpers/**`); only comment on generated source code if a major/high-severity bug is identified (such as broken compilation, runtime crash, or data-corrupting serialization bug)
 - Do NOT comment on `eslint.config.mjs`, `warp.config.yml`, `tsconfig.json`, or `vitest.config.ts` patterns — these are set by the generation tool and intentionally differ from hand-written packages
 - Config deviations from other packages are expected when generation tooling evolves
 - Skip reviewing `README.md` entirely (overrides `documentation.instructions.md` for ARM packages)
