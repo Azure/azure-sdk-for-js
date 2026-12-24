@@ -10,7 +10,7 @@ import type { SASProtocol } from "./SASQueryParameters.js";
 import { SASQueryParameters } from "./SASQueryParameters.js";
 import { ShareSASPermissions } from "./ShareSASPermissions.js";
 import { SERVICE_VERSION } from "./utils/constants.js";
-import { truncatedISO8061Date } from "./utils/utils.common.js";
+import { joinSasStringToSign, truncatedISO8061Date } from "./utils/utils.common.js";
 import { UserDelegationKeyCredential } from "@azure/storage-common";
 
 /**
@@ -213,7 +213,7 @@ export function generateFileSASQueryParametersDefault(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions,
     fileSASSignatureValues.startsOn
       ? truncatedISO8061Date(fileSASSignatureValues.startsOn, false)
@@ -235,7 +235,7 @@ export function generateFileSASQueryParametersDefault(
     fileSASSignatureValues.contentEncoding,
     fileSASSignatureValues.contentLanguage,
     fileSASSignatureValues.contentType,
-  ].join("\n");
+  ]);
 
   const signature = sharedKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -294,7 +294,7 @@ export function generateFileSASQueryParametersUDK20250705(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = [
+  const stringToSign = joinSasStringToSign([
     verifiedPermissions,
     fileSASSignatureValues.startsOn
       ? truncatedISO8061Date(fileSASSignatureValues.startsOn, false)
@@ -327,7 +327,7 @@ export function generateFileSASQueryParametersUDK20250705(
     fileSASSignatureValues.contentEncoding,
     fileSASSignatureValues.contentLanguage,
     fileSASSignatureValues.contentType,
-  ].join("\n");
+  ]);
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
 
