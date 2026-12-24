@@ -1,7 +1,11 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { ReprotectRequest } from "../../models/models.js";
+import type {
+  ReprotectRequest,
+  RecoveryPlanRestoreContent,
+  FetchRecoveryPointsRequest,
+} from "../../models/models.js";
 import type { OperationOptions } from "@azure-rest/core-client";
 
 /** Optional parameters. */
@@ -34,6 +38,30 @@ export interface RecoveryPlanActionsFailoverCommitOptionalParams extends Operati
 export interface RecoveryPlanActionsFailoverOptionalParams extends OperationOptions {
   /** Delay to wait until next poll, in milliseconds. */
   updateIntervalInMs?: number;
+}
+
+/** Optional parameters. */
+export interface RecoveryPlanActionsFetchRecoveryPointsOptionalParams extends OperationOptions {
+  /** Delay to wait until next poll, in milliseconds. */
+  updateIntervalInMs?: number;
+  /** The content of the action request */
+  body?: FetchRecoveryPointsRequest;
+}
+
+/** Optional parameters. */
+export interface RecoveryPlanActionsRestoreOptionalParams extends OperationOptions {
+  /** Delay to wait until next poll, in milliseconds. */
+  updateIntervalInMs?: number;
+  /** The content of the action request */
+  body?: RecoveryPlanRestoreContent;
+}
+
+/** Optional parameters. */
+export interface RecoveryPlanActionsValidateForRestoreOptionalParams extends OperationOptions {
+  /** Delay to wait until next poll, in milliseconds. */
+  updateIntervalInMs?: number;
+  /** The content of the action request */
+  body?: RecoveryPlanRestoreContent;
 }
 
 /** Optional parameters. */

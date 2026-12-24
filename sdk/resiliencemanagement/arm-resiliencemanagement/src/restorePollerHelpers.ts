@@ -38,6 +38,9 @@ import {
   _reprotectDeserialize as _reprotectDeserializeRecoveryPlanActions,
   _failoverCommitDeserialize,
   _failoverDeserialize,
+  _fetchRecoveryPointsDeserialize,
+  _restoreDeserialize,
+  _validateForRestoreDeserialize,
   _checkReadinessDeserialize,
   _validateForReprotectDeserialize,
   _validateForTestFailoverCleanupDeserialize,
@@ -72,6 +75,7 @@ import type { AbortSignalLike } from "@azure/abort-controller";
 import type { PollerLike, OperationState, ResourceLocationConfig } from "@azure/core-lro";
 import { deserializeState } from "@azure/core-lro";
 
+/** Options for restoring a long-running operation poller. */
 export interface RestorePollerOptions<
   TResult,
   TResponse extends PathUncheckedResponse = PathUncheckedResponse,
@@ -201,6 +205,12 @@ const deserializeMap: Record<string, DeserializationHelper> = {
     { deserializer: _failoverCommitDeserialize, expectedStatuses: ["200", "202", "201"] },
   "POST /providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/failover":
     { deserializer: _failoverDeserialize, expectedStatuses: ["200", "202", "201"] },
+  "POST /providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/fetchRecoveryPoints":
+    { deserializer: _fetchRecoveryPointsDeserialize, expectedStatuses: ["200", "202", "201"] },
+  "POST /providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/restore":
+    { deserializer: _restoreDeserialize, expectedStatuses: ["200", "202", "201"] },
+  "POST /providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/validateForRestore":
+    { deserializer: _validateForRestoreDeserialize, expectedStatuses: ["200", "202", "201"] },
   "POST /providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/checkReadiness":
     { deserializer: _checkReadinessDeserialize, expectedStatuses: ["200", "202", "201"] },
   "POST /providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/validateForReprotect":
