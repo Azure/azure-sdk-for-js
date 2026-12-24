@@ -16,7 +16,8 @@ COPY .npmrc package.json ./
 # installs run in WORKDIR /app and pick up the same .npmrc as project config.
 ENV NPM_CONFIG_USERCONFIG=/app/.npmrc
 
-RUN npm install -g --allow-scripts=pnpm pnpm
+# Keep in sync with the `packageManager` pnpm version in the root package.json.
+RUN npm install -g --allow-scripts=pnpm pnpm@12.18.0
 
 FROM base AS prod-deps
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --prod --ignore-scripts
