@@ -173,7 +173,11 @@ describe("proxyPolicy (node)", function () {
         "https://proxy.example.com:8080/",
       );
     } finally {
-      process.env["NO_PROXY"] = saved;
+      if (saved === undefined) {
+        delete process.env["NO_PROXY"];
+      } else {
+        process.env["NO_PROXY"] = saved;
+      }
       globalNoProxyList.splice(0, globalNoProxyList.length);
       globalNoProxyList.push(...loadNoProxy());
     }
