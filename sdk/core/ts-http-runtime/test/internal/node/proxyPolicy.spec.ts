@@ -146,6 +146,43 @@ describe("proxyPolicy (node)", function () {
     }
   });
 
+  it("ignores case when matching host names against NO_PROXY", async function () {
+    const saved = process.env["NO_PROXY"];
+    try {
+      process.env["NO_PROXY"] = ".MixedCase.com, UPPERCASE.COM";
+      globalNoProxyList.splice(0, globalNoProxyList.length);
+      globalNoProxyList.push(...loadNoProxy());
+
+      const policy = proxyPolicy({ host: "https://proxy.example.com", port: 8080 });
+      const next = vi.fn<SendRequest>();
+
+      for (const url of [
+        "https://MixedCase.com",
+        "https://www.mixedcase.com",
+        "https://uppercase.com",
+      ]) {
+        const request = createPipelineRequest({ url });
+        await policy.sendRequest(request, next);
+        assert.isUndefined(request.agent, `${url} should bypass the proxy`);
+      }
+
+      const request = createPipelineRequest({ url: "https://www.uppercase.com" });
+      await policy.sendRequest(request, next);
+      assert.strictEqual(
+        getProxyUrlForRequest(request).toString(),
+        "https://proxy.example.com:8080/",
+      );
+    } finally {
+      if (saved === undefined) {
+        delete process.env["NO_PROXY"];
+      } else {
+        process.env["NO_PROXY"] = saved;
+      }
+      globalNoProxyList.splice(0, globalNoProxyList.length);
+      globalNoProxyList.push(...loadNoProxy());
+    }
+  });
+
   it("should prefer custom no-proxy-list over cached global no-proxy-list", function () {
     const saved = process.env["NO_PROXY"];
     try {
