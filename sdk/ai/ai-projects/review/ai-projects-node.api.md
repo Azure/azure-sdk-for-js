@@ -1683,6 +1683,30 @@ export interface AzureAISearchToolResource {
 }
 
 // @public
+export interface AzureBlobKnowledgeSource extends KnowledgeSource {
+    azure_blob_parameters: AzureBlobKnowledgeSourceParameters;
+    kind: "azure_blob";
+}
+
+// @public
+export interface AzureBlobKnowledgeSourceParameters {
+    container_name: string;
+    folder_path?: string;
+    ingestion_parameters?: KnowledgeSourceIngestionParameters;
+    is_adls_gen2?: boolean;
+    project_connection_id: string;
+}
+
+// @public
+export interface AzureBlobKnowledgeSourceUpdateParameters {
+    container_name: string;
+    folder_path?: string;
+    ingestion_parameters?: KnowledgeSourceIngestionParameters;
+    is_adls_gen2?: boolean;
+    project_connection_id?: string;
+}
+
+// @public
 export interface AzureFunctionBinding {
     storage_queue: AzureFunctionStorageQueue;
     type: "storage_queue";
@@ -1813,6 +1837,98 @@ export interface BetaInsightsOperations {
     generate: (insight: InsightGenerationRequest, options?: BetaInsightsGenerateOptionalParams) => Promise<Insight>;
     get: (insightId: string, options?: BetaInsightsGetOptionalParams) => Promise<Insight>;
     list: (options?: BetaInsightsListOptionalParams) => PagedAsyncIterableIterator<Insight>;
+}
+
+// @public
+export interface BetaKnowledgeBasesCreateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaKnowledgeBasesCreateOrUpdateOptionalParams extends OperationOptions {
+    ifMatch?: string;
+    ifNoneMatch?: string;
+}
+
+// @public
+export interface BetaKnowledgeBasesDeleteOptionalParams extends OperationOptions {
+    ifMatch?: string;
+    ifNoneMatch?: string;
+}
+
+// @public
+export interface BetaKnowledgeBasesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaKnowledgeBasesListOptionalParams extends OperationOptions {
+    limit?: number;
+    search?: string;
+    searchType?: KnowledgeSearchType;
+}
+
+// @public
+export interface BetaKnowledgeBasesOperations {
+    create: (knowledgeBase: KnowledgeBase, options?: BetaKnowledgeBasesCreateOptionalParams) => Promise<KnowledgeBase>;
+    createOrUpdate: (name: string, knowledgeBase: KnowledgeBase, options?: BetaKnowledgeBasesCreateOrUpdateOptionalParams) => Promise<KnowledgeBase>;
+    deleteKnowledgeBase: (name: string, options?: BetaKnowledgeBasesDeleteOptionalParams) => Promise<void>;
+    get: (name: string, options?: BetaKnowledgeBasesGetOptionalParams) => Promise<KnowledgeBase>;
+    list: (options?: BetaKnowledgeBasesListOptionalParams) => PagedAsyncIterableIterator<KnowledgeBase>;
+}
+
+// @public
+export interface BetaKnowledgeSourcesCreateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaKnowledgeSourcesDeleteFileOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaKnowledgeSourcesDeleteOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaKnowledgeSourcesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaKnowledgeSourcesGetStatusOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaKnowledgeSourcesListFilesOptionalParams extends OperationOptions {
+    limit?: number;
+    prefix?: string;
+    search?: string;
+    searchType?: KnowledgeSearchType;
+}
+
+// @public
+export interface BetaKnowledgeSourcesListOptionalParams extends OperationOptions {
+    limit?: number;
+    search?: string;
+    searchType?: KnowledgeSearchType;
+}
+
+// @public
+export interface BetaKnowledgeSourcesOperations {
+    create: (knowledgeSource: KnowledgeSourceUnion, options?: BetaKnowledgeSourcesCreateOptionalParams) => Promise<KnowledgeSourceUnion>;
+    deleteFile: (name: string, fileId: string, options?: BetaKnowledgeSourcesDeleteFileOptionalParams) => Promise<void>;
+    deleteKnowledgeSource: (name: string, options?: BetaKnowledgeSourcesDeleteOptionalParams) => Promise<void>;
+    get: (name: string, options?: BetaKnowledgeSourcesGetOptionalParams) => Promise<KnowledgeSourceUnion>;
+    getStatus: (name: string, options?: BetaKnowledgeSourcesGetStatusOptionalParams) => Promise<KnowledgeSourceStatusResult>;
+    list: (options?: BetaKnowledgeSourcesListOptionalParams) => PagedAsyncIterableIterator<KnowledgeSourceListItem>;
+    listFiles: (name: string, options?: BetaKnowledgeSourcesListFilesOptionalParams) => PagedAsyncIterableIterator<KnowledgeSourceFile>;
+    update: (name: string, knowledgeSource: KnowledgeSourceUpdate, options?: BetaKnowledgeSourcesUpdateOptionalParams) => Promise<KnowledgeSourceUnion>;
+    uploadFile: (name: string, contentDisposition: string, content: Uint8Array, options?: BetaKnowledgeSourcesUploadFileOptionalParams) => Promise<KnowledgeSourceFile>;
+}
+
+// @public
+export interface BetaKnowledgeSourcesUpdateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface BetaKnowledgeSourcesUploadFileOptionalParams extends OperationOptions {
 }
 
 // @public
@@ -1968,6 +2084,8 @@ export interface BetaOperations {
     evaluationTaxonomies: BetaEvaluationTaxonomiesOperations;
     evaluators: BetaEvaluatorsOperations;
     insights: BetaInsightsOperations;
+    knowledgeBases: BetaKnowledgeBasesOperations;
+    knowledgeSources: BetaKnowledgeSourcesOperations;
     memoryStores: BetaMemoryStoresOperations;
     models: BetaModelsOperations;
     redTeams: BetaRedTeamsOperations;
@@ -3937,6 +4055,15 @@ export interface FileDatasetVersion extends DatasetVersion {
 export type FileInputDetail = "auto" | "low" | "high";
 
 // @public
+export interface FileKnowledgeSource extends KnowledgeSource {
+    content_extraction_mode?: KnowledgeSourceContentExtractionMode;
+    embedding_model_name: string;
+    readonly files?: KnowledgeSourceFile[];
+    readonly files_next_link?: string;
+    kind: "file";
+}
+
+// @public
 export interface FileSearchTool extends Tool {
     description?: string;
     filters?: Filters;
@@ -4569,6 +4696,188 @@ export type JobPoller<TResult> = PollerLike<JobOperationState<TResult>, TResult>
 
 // @public
 export type JobStatus = "queued" | "in_progress" | "succeeded" | "failed" | "cancelled" | "skipped";
+
+// @public
+export interface KnowledgeBase {
+    answer_instructions?: string;
+    cors_options?: KnowledgeBaseCorsConfig;
+    description?: string;
+    readonly etag?: string;
+    knowledge_sources: KnowledgeSourceReference[];
+    models?: KnowledgeBaseModelReference[];
+    name: string;
+    output_mode?: KnowledgeRetrievalOutputMode;
+    retrieval_instructions?: string;
+    retrieval_reasoning_effort?: KnowledgeRetrievalReasoningEffortUnion;
+}
+
+// @public
+export interface KnowledgeBaseCorsConfig {
+    allowed_origins: string[];
+    max_age_in_seconds?: number;
+}
+
+// @public
+export interface KnowledgeBaseModelReference {
+    deployment_name: string;
+    model_name: string;
+}
+
+// @public
+export interface KnowledgeRetrievalAutoReasoningEffort extends KnowledgeRetrievalReasoningEffort {
+    kind: "auto";
+}
+
+// @public
+export interface KnowledgeRetrievalLowReasoningEffort extends KnowledgeRetrievalReasoningEffort {
+    kind: "low";
+}
+
+// @public
+export interface KnowledgeRetrievalMediumReasoningEffort extends KnowledgeRetrievalReasoningEffort {
+    kind: "medium";
+}
+
+// @public
+export interface KnowledgeRetrievalMinimalReasoningEffort extends KnowledgeRetrievalReasoningEffort {
+    kind: "minimal";
+}
+
+// @public
+export type KnowledgeRetrievalOutputMode = "extractive_data" | "answer_synthesis";
+
+// @public
+export interface KnowledgeRetrievalReasoningEffort {
+    kind: KnowledgeRetrievalReasoningEffortKind;
+}
+
+// @public
+export type KnowledgeRetrievalReasoningEffortKind = "minimal" | "low" | "medium" | "auto";
+
+// @public
+export type KnowledgeRetrievalReasoningEffortUnion = KnowledgeRetrievalMinimalReasoningEffort | KnowledgeRetrievalLowReasoningEffort | KnowledgeRetrievalMediumReasoningEffort | KnowledgeRetrievalAutoReasoningEffort | KnowledgeRetrievalReasoningEffort;
+
+// @public
+export type KnowledgeSearchType = "prefix";
+
+// @public
+export interface KnowledgeSource {
+    description?: string;
+    kind: KnowledgeSourceKind;
+    name: string;
+}
+
+// @public
+export interface KnowledgeSourceCompletedSynchronizationState {
+    end_time: Date;
+    items_skipped: number;
+    items_updates_failed: number;
+    items_updates_processed: number;
+    start_time: Date;
+}
+
+// @public
+export type KnowledgeSourceContentExtractionMode = "minimal" | "standard";
+
+// @public
+export interface KnowledgeSourceFile {
+    created_at?: Date;
+    error_message?: string;
+    extraction_mode?: string;
+    file_id?: string;
+    file_name: string;
+    file_size_bytes?: number;
+    last_updated_at?: Date;
+    metadata?: Record<string, string>;
+    parsing_mode?: string;
+    prefix?: string;
+}
+
+// @public
+export interface KnowledgeSourceIngestionParameters {
+    chat_completion_model?: string;
+    chat_completion_model_name?: string;
+    content_extraction_mode?: KnowledgeSourceContentExtractionMode;
+    embedding_model?: string;
+    embedding_model_name?: string;
+}
+
+// @public
+export type KnowledgeSourceKind = "file" | "azure_blob" | "web";
+
+// @public
+export interface KnowledgeSourceListItem {
+    description?: string;
+    kind: KnowledgeSourceKind;
+    name: string;
+}
+
+// @public
+export interface KnowledgeSourceReference {
+    enable_freshness?: boolean;
+    enable_image_serving?: boolean;
+    name: string;
+}
+
+// @public
+export interface KnowledgeSourceStatistics {
+    average_items_processed_per_synchronization: number;
+    average_synchronization_duration: number;
+    total_synchronization: number;
+}
+
+// @public
+export interface KnowledgeSourceStatus {
+    additionalProperties?: Record<string, any>;
+    current_synchronization_state?: KnowledgeSourceSynchronizationState;
+    kind?: KnowledgeSourceKind;
+    last_synchronization_state?: KnowledgeSourceCompletedSynchronizationState;
+    statistics?: KnowledgeSourceStatistics;
+    synchronization_interval?: number;
+    synchronization_status?: KnowledgeSourceSynchronizationStatus;
+}
+
+// @public
+export interface KnowledgeSourceStatusResult {
+    error?: ErrorModel;
+    status: KnowledgeSourceStatus | null;
+}
+
+// @public
+export interface KnowledgeSourceSynchronizationError {
+    details?: string;
+    doc_id?: string;
+    documentation_link?: string;
+    error_message: string;
+    name?: string;
+    status_code?: number;
+}
+
+// @public
+export interface KnowledgeSourceSynchronizationState {
+    errors?: KnowledgeSourceSynchronizationError[];
+    items_skipped: number;
+    items_updates_failed: number;
+    items_updates_processed: number;
+    start_time: Date;
+}
+
+// @public
+export type KnowledgeSourceSynchronizationStatus = "creating" | "active" | "deleting";
+
+// @public
+export type KnowledgeSourceUnion = FileKnowledgeSource | AzureBlobKnowledgeSource | WebKnowledgeSource | KnowledgeSource;
+
+// @public
+export interface KnowledgeSourceUpdate {
+    azure_blob_parameters?: AzureBlobKnowledgeSourceUpdateParameters;
+    content_extraction_mode?: KnowledgeSourceContentExtractionMode;
+    description?: string;
+    embedding_model_name?: string;
+    kind?: KnowledgeSourceKind;
+    name?: string;
+    web_parameters?: WebKnowledgeSourceParameters;
+}
 
 // @public
 export enum KnownApiVersions {
@@ -11032,6 +11341,29 @@ export interface WebIQPreviewToolboxTool extends ToolboxTool {
     require_approval?: MCPToolRequireApproval | string;
     server_label?: string;
     type: "web_iq_preview";
+}
+
+// @public
+export interface WebKnowledgeSource extends KnowledgeSource {
+    kind: "web";
+    web_parameters?: WebKnowledgeSourceParameters;
+}
+
+// @public
+export interface WebKnowledgeSourceDomain {
+    address: string;
+    include_subpages?: boolean;
+}
+
+// @public
+export interface WebKnowledgeSourceDomains {
+    allowed_domains?: WebKnowledgeSourceDomain[];
+    blocked_domains?: WebKnowledgeSourceDomain[];
+}
+
+// @public
+export interface WebKnowledgeSourceParameters {
+    domains?: WebKnowledgeSourceDomains;
 }
 
 // @public

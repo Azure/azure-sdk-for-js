@@ -2,6 +2,10 @@
 
 ## 2.12.1 (Unreleased)
 
+### Features Added
+
+- Add private-preview operations for managing Foundry knowledge bases, sources, and source files through `project.beta.knowledgeBases` and `project.beta.knowledgeSources`.
+
 ### Bugs Fixed
 
 - Isolate concurrent and retried folder uploads in separate storage paths, and explain the file-ID requirement for single-file dataset uploads. [#41146](https://github.com/Azure/azure-sdk-for-js/pull/41146)

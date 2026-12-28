@@ -25,8 +25,17 @@ import type { VoiceAgentRealtimeClient } from "../../realtime/voiceAgentRealtime
 import type { ResolvedTracingConfig } from "../../tracing/configuration.js";
 import type { VoiceAgentLiveClientOptions } from "../../live/voiceAgentLiveClient.js";
 
+import type { BetaKnowledgeBasesOperations } from "./knowledgeBases/index.js";
+import { _getBetaKnowledgeBasesOperations } from "./knowledgeBases/index.js";
+import type { BetaKnowledgeSourcesOperations } from "./knowledgeSources/index.js";
+import { _getBetaKnowledgeSourcesOperations } from "./knowledgeSources/index.js";
+
 /** Interface representing a Beta operations. */
 export interface BetaOperations {
+  /** Operations for managing knowledge bases (private preview). */
+  knowledgeBases: BetaKnowledgeBasesOperations;
+  /** Operations for managing knowledge sources (private preview). */
+  knowledgeSources: BetaKnowledgeSourcesOperations;
   /** Operations for managing schedules. */
   schedules: BetaSchedulesOperations;
   /** Operations for managing routines. */
@@ -56,6 +65,8 @@ export function _getBetaOperations(
   liveOptions?: VoiceAgentLiveClientOptions,
 ): BetaOperations {
   return {
+    knowledgeBases: _getBetaKnowledgeBasesOperations(context),
+    knowledgeSources: _getBetaKnowledgeSourcesOperations(context),
     /** Operations for managing schedules. */
     schedules: _getBetaSchedulesOperations(context),
     /** Operations for managing routines. */

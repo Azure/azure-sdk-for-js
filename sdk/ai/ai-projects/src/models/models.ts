@@ -41957,3 +41957,1048 @@ export function connectionAuthorizationDeserializer(item: any): ConnectionAuthor
 
 /** Whether the calling user has authorized a connection for an agent. */
 export type ConnectionAuthorizationStatus = "authorized" | "authorization_required";
+
+/** A project-scoped knowledge-base definition. */
+export interface KnowledgeBase {
+  /** The name of the knowledge base in the current project. */
+  name: string;
+  /** A description of the knowledge base. */
+  description?: string;
+  /** Sources to use when the knowledge base is queried. */
+  knowledge_sources: KnowledgeSourceReference[];
+  /** Model/deployment pairs used for retrieval planning and synthesis. */
+  models?: KnowledgeBaseModelReference[];
+  /** The retrieval output mode. If omitted, the service defaults to extractive_data. */
+  output_mode?: KnowledgeRetrievalOutputMode;
+  /** Instructions used for retrieval. */
+  retrieval_instructions?: string;
+  /** Instructions used for answer synthesis. */
+  answer_instructions?: string;
+  /** Retrieval reasoning settings. If omitted, the backing retrieval service selects its default for the enabled feature set. Set this explicitly for predictable planning behavior. */
+  retrieval_reasoning_effort?: KnowledgeRetrievalReasoningEffortUnion;
+  /** Cross-origin access settings. */
+  cors_options?: KnowledgeBaseCorsConfig;
+  /** The saved definition's concurrency token. Pass it through If-Match, not the request body. */
+  readonly etag?: string;
+}
+
+export function knowledgeBaseSerializer(item: KnowledgeBase): any {
+  return {
+    name: item["name"],
+    description: item["description"],
+    knowledge_sources: knowledgeSourceReferenceArraySerializer(item["knowledge_sources"]),
+    models: !item["models"]
+      ? item["models"]
+      : knowledgeBaseModelReferenceArraySerializer(item["models"]),
+    output_mode: item["output_mode"],
+    retrieval_instructions: item["retrieval_instructions"],
+    answer_instructions: item["answer_instructions"],
+    retrieval_reasoning_effort: !item["retrieval_reasoning_effort"]
+      ? item["retrieval_reasoning_effort"]
+      : knowledgeRetrievalReasoningEffortUnionSerializer(item["retrieval_reasoning_effort"]),
+    cors_options: !item["cors_options"]
+      ? item["cors_options"]
+      : knowledgeBaseCorsConfigSerializer(item["cors_options"]),
+  };
+}
+
+export function knowledgeBaseDeserializer(item: any): KnowledgeBase {
+  return {
+    name: item["name"],
+    description: item["description"],
+    knowledge_sources: knowledgeSourceReferenceArrayDeserializer(item["knowledge_sources"]),
+    models: !item["models"]
+      ? item["models"]
+      : knowledgeBaseModelReferenceArrayDeserializer(item["models"]),
+    output_mode: item["output_mode"],
+    retrieval_instructions: item["retrieval_instructions"],
+    answer_instructions: item["answer_instructions"],
+    retrieval_reasoning_effort: !item["retrieval_reasoning_effort"]
+      ? item["retrieval_reasoning_effort"]
+      : knowledgeRetrievalReasoningEffortUnionDeserializer(item["retrieval_reasoning_effort"]),
+    cors_options: !item["cors_options"]
+      ? item["cors_options"]
+      : knowledgeBaseCorsConfigDeserializer(item["cors_options"]),
+    etag: item["etag"],
+  };
+}
+
+export function knowledgeSourceReferenceArraySerializer(
+  result: Array<KnowledgeSourceReference>,
+): any[] {
+  return result.map((item) => {
+    return knowledgeSourceReferenceSerializer(item);
+  });
+}
+
+export function knowledgeSourceReferenceArrayDeserializer(
+  result: Array<KnowledgeSourceReference>,
+): any[] {
+  return result.map((item) => {
+    return knowledgeSourceReferenceDeserializer(item);
+  });
+}
+
+/** A reusable knowledge source referenced by a knowledge base. */
+export interface KnowledgeSourceReference {
+  /** The source name in the current project. */
+  name: string;
+  /** Whether extracted images can be served during retrieval. */
+  enable_image_serving?: boolean;
+  /** Whether freshness-aware retrieval is enabled for this source. */
+  enable_freshness?: boolean;
+}
+
+export function knowledgeSourceReferenceSerializer(item: KnowledgeSourceReference): any {
+  return {
+    name: item["name"],
+    enable_image_serving: item["enable_image_serving"],
+    enable_freshness: item["enable_freshness"],
+  };
+}
+
+export function knowledgeSourceReferenceDeserializer(item: any): KnowledgeSourceReference {
+  return {
+    name: item["name"],
+    enable_image_serving: item["enable_image_serving"],
+    enable_freshness: item["enable_freshness"],
+  };
+}
+
+export function knowledgeBaseModelReferenceArraySerializer(
+  result: Array<KnowledgeBaseModelReference>,
+): any[] {
+  return result.map((item) => {
+    return knowledgeBaseModelReferenceSerializer(item);
+  });
+}
+
+export function knowledgeBaseModelReferenceArrayDeserializer(
+  result: Array<KnowledgeBaseModelReference>,
+): any[] {
+  return result.map((item) => {
+    return knowledgeBaseModelReferenceDeserializer(item);
+  });
+}
+
+/** A project model deployment and its actual backing model name. */
+export interface KnowledgeBaseModelReference {
+  /** The deployment name in the current Foundry project. */
+  deployment_name: string;
+  /** The actual model name, which can differ from the deployment name. */
+  model_name: string;
+}
+
+export function knowledgeBaseModelReferenceSerializer(item: KnowledgeBaseModelReference): any {
+  return { deployment_name: item["deployment_name"], model_name: item["model_name"] };
+}
+
+export function knowledgeBaseModelReferenceDeserializer(item: any): KnowledgeBaseModelReference {
+  return {
+    deployment_name: item["deployment_name"],
+    model_name: item["model_name"],
+  };
+}
+
+/** The output produced when the knowledge base is used for retrieval. */
+export type KnowledgeRetrievalOutputMode = "extractive_data" | "answer_synthesis";
+
+/** Retrieval reasoning settings. */
+export interface KnowledgeRetrievalReasoningEffort {
+  /** The reasoning effort kind. */
+  /** The discriminator possible values: minimal, low, medium, auto */
+  kind: KnowledgeRetrievalReasoningEffortKind;
+}
+
+export function knowledgeRetrievalReasoningEffortSerializer(
+  item: KnowledgeRetrievalReasoningEffort,
+): any {
+  return { kind: item["kind"] };
+}
+
+export function knowledgeRetrievalReasoningEffortDeserializer(
+  item: any,
+): KnowledgeRetrievalReasoningEffort {
+  return {
+    kind: item["kind"],
+  };
+}
+
+/** Alias for KnowledgeRetrievalReasoningEffortUnion */
+export type KnowledgeRetrievalReasoningEffortUnion =
+  | KnowledgeRetrievalMinimalReasoningEffort
+  | KnowledgeRetrievalLowReasoningEffort
+  | KnowledgeRetrievalMediumReasoningEffort
+  | KnowledgeRetrievalAutoReasoningEffort
+  | KnowledgeRetrievalReasoningEffort;
+
+export function knowledgeRetrievalReasoningEffortUnionSerializer(
+  item: KnowledgeRetrievalReasoningEffortUnion,
+): any {
+  switch (item.kind) {
+    case "minimal":
+      return knowledgeRetrievalMinimalReasoningEffortSerializer(
+        item as KnowledgeRetrievalMinimalReasoningEffort,
+      );
+
+    case "low":
+      return knowledgeRetrievalLowReasoningEffortSerializer(
+        item as KnowledgeRetrievalLowReasoningEffort,
+      );
+
+    case "medium":
+      return knowledgeRetrievalMediumReasoningEffortSerializer(
+        item as KnowledgeRetrievalMediumReasoningEffort,
+      );
+
+    case "auto":
+      return knowledgeRetrievalAutoReasoningEffortSerializer(
+        item as KnowledgeRetrievalAutoReasoningEffort,
+      );
+
+    default:
+      return knowledgeRetrievalReasoningEffortSerializer(item);
+  }
+}
+
+export function knowledgeRetrievalReasoningEffortUnionDeserializer(
+  item: any,
+): KnowledgeRetrievalReasoningEffortUnion {
+  switch (item["kind"]) {
+    case "minimal":
+      return knowledgeRetrievalMinimalReasoningEffortDeserializer(
+        item as KnowledgeRetrievalMinimalReasoningEffort,
+      );
+
+    case "low":
+      return knowledgeRetrievalLowReasoningEffortDeserializer(
+        item as KnowledgeRetrievalLowReasoningEffort,
+      );
+
+    case "medium":
+      return knowledgeRetrievalMediumReasoningEffortDeserializer(
+        item as KnowledgeRetrievalMediumReasoningEffort,
+      );
+
+    case "auto":
+      return knowledgeRetrievalAutoReasoningEffortDeserializer(
+        item as KnowledgeRetrievalAutoReasoningEffort,
+      );
+
+    default:
+      return knowledgeRetrievalReasoningEffortDeserializer(item);
+  }
+}
+
+/** Reasoning effort values supported for retrieval. */
+export type KnowledgeRetrievalReasoningEffortKind = "minimal" | "low" | "medium" | "auto";
+
+/** Retrieve without query planning or source selection. */
+export interface KnowledgeRetrievalMinimalReasoningEffort extends KnowledgeRetrievalReasoningEffort {
+  /** The reasoning effort kind. */
+  kind: "minimal";
+}
+
+export function knowledgeRetrievalMinimalReasoningEffortSerializer(
+  item: KnowledgeRetrievalMinimalReasoningEffort,
+): any {
+  return { kind: item["kind"] };
+}
+
+export function knowledgeRetrievalMinimalReasoningEffortDeserializer(
+  item: any,
+): KnowledgeRetrievalMinimalReasoningEffort {
+  return {
+    kind: item["kind"],
+  };
+}
+
+/** Retrieve with low reasoning effort. */
+export interface KnowledgeRetrievalLowReasoningEffort extends KnowledgeRetrievalReasoningEffort {
+  /** The reasoning effort kind. */
+  kind: "low";
+}
+
+export function knowledgeRetrievalLowReasoningEffortSerializer(
+  item: KnowledgeRetrievalLowReasoningEffort,
+): any {
+  return { kind: item["kind"] };
+}
+
+export function knowledgeRetrievalLowReasoningEffortDeserializer(
+  item: any,
+): KnowledgeRetrievalLowReasoningEffort {
+  return {
+    kind: item["kind"],
+  };
+}
+
+/** Retrieve with medium reasoning effort. */
+export interface KnowledgeRetrievalMediumReasoningEffort extends KnowledgeRetrievalReasoningEffort {
+  /** The reasoning effort kind. */
+  kind: "medium";
+}
+
+export function knowledgeRetrievalMediumReasoningEffortSerializer(
+  item: KnowledgeRetrievalMediumReasoningEffort,
+): any {
+  return { kind: item["kind"] };
+}
+
+export function knowledgeRetrievalMediumReasoningEffortDeserializer(
+  item: any,
+): KnowledgeRetrievalMediumReasoningEffort {
+  return {
+    kind: item["kind"],
+  };
+}
+
+/** Retrieve with automatically selected reasoning effort. */
+export interface KnowledgeRetrievalAutoReasoningEffort extends KnowledgeRetrievalReasoningEffort {
+  /** The reasoning effort kind. */
+  kind: "auto";
+}
+
+export function knowledgeRetrievalAutoReasoningEffortSerializer(
+  item: KnowledgeRetrievalAutoReasoningEffort,
+): any {
+  return { kind: item["kind"] };
+}
+
+export function knowledgeRetrievalAutoReasoningEffortDeserializer(
+  item: any,
+): KnowledgeRetrievalAutoReasoningEffort {
+  return {
+    kind: item["kind"],
+  };
+}
+
+/** Cross-origin access settings for the knowledge base. */
+export interface KnowledgeBaseCorsConfig {
+  /** Origins allowed to access the knowledge base. */
+  allowed_origins: string[];
+  /** The duration, in seconds, for which a preflight response can be cached. When omitted, Azure AI Search applies its default of 300 seconds (5 minutes). */
+  max_age_in_seconds?: number;
+}
+
+export function knowledgeBaseCorsConfigSerializer(item: KnowledgeBaseCorsConfig): any {
+  return {
+    allowed_origins: item["allowed_origins"].map((p: any) => {
+      return p;
+    }),
+    max_age_in_seconds: item["max_age_in_seconds"],
+  };
+}
+
+export function knowledgeBaseCorsConfigDeserializer(item: any): KnowledgeBaseCorsConfig {
+  return {
+    allowed_origins: item["allowed_origins"].map((p: any) => {
+      return p;
+    }),
+    max_age_in_seconds: item["max_age_in_seconds"],
+  };
+}
+
+/** One server-driven page of managed Knowledge resources. */
+export interface _KnowledgeListResultKnowledgeBase {
+  /** The requested list of items. */
+  data: KnowledgeBase[];
+  /** The URL to fetch the next page of results, or absent if there are no additional pages. */
+  next_link?: string;
+}
+
+export function _knowledgeListResultKnowledgeBaseDeserializer(
+  item: any,
+): _KnowledgeListResultKnowledgeBase {
+  return {
+    data: knowledgeBaseArrayDeserializer(item["data"]),
+    next_link: item["next_link"],
+  };
+}
+
+export function knowledgeBaseArraySerializer(result: Array<KnowledgeBase>): any[] {
+  return result.map((item) => {
+    return knowledgeBaseSerializer(item);
+  });
+}
+
+export function knowledgeBaseArrayDeserializer(result: Array<KnowledgeBase>): any[] {
+  return result.map((item) => {
+    return knowledgeBaseDeserializer(item);
+  });
+}
+
+/** A reusable, project-scoped knowledge source with explicitly modeled configuration. */
+export interface KnowledgeSource {
+  /** The source name in the current project. */
+  name: string;
+  /** The source kind. Unknown kinds can be returned without enabling their creation. */
+  /** The discriminator possible values: file, azure_blob, web */
+  kind: KnowledgeSourceKind;
+  /** A description of the knowledge source. */
+  description?: string;
+}
+
+export function knowledgeSourceSerializer(item: KnowledgeSource): any {
+  return { name: item["name"], kind: item["kind"], description: item["description"] };
+}
+
+export function knowledgeSourceDeserializer(item: any): KnowledgeSource {
+  return {
+    name: item["name"],
+    kind: item["kind"],
+    description: item["description"],
+  };
+}
+
+/** Alias for KnowledgeSourceUnion */
+export type KnowledgeSourceUnion =
+  FileKnowledgeSource | AzureBlobKnowledgeSource | WebKnowledgeSource | KnowledgeSource;
+
+export function knowledgeSourceUnionSerializer(item: KnowledgeSourceUnion): any {
+  switch (item.kind) {
+    case "file":
+      return fileKnowledgeSourceSerializer(item as FileKnowledgeSource);
+
+    case "azure_blob":
+      return azureBlobKnowledgeSourceSerializer(item as AzureBlobKnowledgeSource);
+
+    case "web":
+      return webKnowledgeSourceSerializer(item as WebKnowledgeSource);
+
+    default:
+      return knowledgeSourceSerializer(item);
+  }
+}
+
+export function knowledgeSourceUnionDeserializer(item: any): KnowledgeSourceUnion {
+  switch (item["kind"]) {
+    case "file":
+      return fileKnowledgeSourceDeserializer(item as FileKnowledgeSource);
+
+    case "azure_blob":
+      return azureBlobKnowledgeSourceDeserializer(item as AzureBlobKnowledgeSource);
+
+    case "web":
+      return webKnowledgeSourceDeserializer(item as WebKnowledgeSource);
+
+    default:
+      return knowledgeSourceDeserializer(item);
+  }
+}
+
+/** Source kinds exposed by the baseline managed Knowledge experience. */
+export type KnowledgeSourceKind = "file" | "azure_blob" | "web";
+
+/** Files uploaded to managed storage for ingestion. Upload acceptance is not retrieval readiness. */
+export interface FileKnowledgeSource extends KnowledgeSource {
+  /** The source kind. */
+  kind: "file";
+  /** The project embedding deployment name, not the backing model name. */
+  embedding_model_name: string;
+  /** The content extraction mode used during file ingestion. On create, omission uses `minimal`. */
+  content_extraction_mode?: KnowledgeSourceContentExtractionMode;
+  /** Metadata for the currently embedded page of files. */
+  readonly files?: KnowledgeSourceFile[];
+  /** Continuation for an embedded file page. Use the source's file-list operation for full iteration. */
+  readonly files_next_link?: string;
+}
+
+export function fileKnowledgeSourceSerializer(item: FileKnowledgeSource): any {
+  return {
+    name: item["name"],
+    kind: item["kind"],
+    description: item["description"],
+    embedding_model_name: item["embedding_model_name"],
+    content_extraction_mode: item["content_extraction_mode"],
+  };
+}
+
+export function fileKnowledgeSourceDeserializer(item: any): FileKnowledgeSource {
+  return {
+    name: item["name"],
+    kind: item["kind"],
+    description: item["description"],
+    embedding_model_name: item["embedding_model_name"],
+    content_extraction_mode: item["content_extraction_mode"],
+    files: !item["files"] ? item["files"] : knowledgeSourceFileArrayDeserializer(item["files"]),
+    files_next_link: item["files_next_link"],
+  };
+}
+
+/** Content extraction modes supported during source ingestion. */
+export type KnowledgeSourceContentExtractionMode = "minimal" | "standard";
+
+export function knowledgeSourceFileArrayDeserializer(result: Array<KnowledgeSourceFile>): any[] {
+  return result.map((item) => {
+    return knowledgeSourceFileDeserializer(item);
+  });
+}
+
+/** Public metadata for an uploaded file. */
+export interface KnowledgeSourceFile {
+  /** The returned file identifier used for deletion. */
+  file_id?: string;
+  /** The original file name. */
+  file_name: string;
+  /** The file size, in bytes. */
+  file_size_bytes?: number;
+  /** When the file was created, as a Unix timestamp in seconds. */
+  created_at?: Date;
+  /** When the file was last updated, as a Unix timestamp in seconds. */
+  last_updated_at?: Date;
+  /** Processing failure information. A successful upload can still include this field. */
+  error_message?: string;
+  /** The directory-like prefix derived from the file name. */
+  prefix?: string;
+  /** Custom file metadata. */
+  metadata?: Record<string, string>;
+  /** The parsing mode applied to the file. */
+  parsing_mode?: string;
+  /** The extraction mode applied to the file. */
+  extraction_mode?: string;
+}
+
+export function knowledgeSourceFileDeserializer(item: any): KnowledgeSourceFile {
+  return {
+    file_id: item["file_id"],
+    file_name: item["file_name"],
+    file_size_bytes: item["file_size_bytes"],
+    created_at: !item["created_at"] ? item["created_at"] : new Date(item["created_at"] * 1000),
+    last_updated_at: !item["last_updated_at"]
+      ? item["last_updated_at"]
+      : new Date(item["last_updated_at"] * 1000),
+    error_message: item["error_message"],
+    prefix: item["prefix"],
+    metadata: !item["metadata"]
+      ? item["metadata"]
+      : Object.fromEntries(Object.entries(item["metadata"]).map(([k, p]: [string, any]) => [k, p])),
+    parsing_mode: item["parsing_mode"],
+    extraction_mode: item["extraction_mode"],
+  };
+}
+
+/** An Azure Blob source using an explicitly provisioned project connection. */
+export interface AzureBlobKnowledgeSource extends KnowledgeSource {
+  /** The source kind. */
+  kind: "azure_blob";
+  /** Storage location and ingestion settings. */
+  azure_blob_parameters: AzureBlobKnowledgeSourceParameters;
+}
+
+export function azureBlobKnowledgeSourceSerializer(item: AzureBlobKnowledgeSource): any {
+  return {
+    name: item["name"],
+    kind: item["kind"],
+    description: item["description"],
+    azure_blob_parameters: azureBlobKnowledgeSourceParametersSerializer(
+      item["azure_blob_parameters"],
+    ),
+  };
+}
+
+export function azureBlobKnowledgeSourceDeserializer(item: any): AzureBlobKnowledgeSource {
+  return {
+    name: item["name"],
+    kind: item["kind"],
+    description: item["description"],
+    azure_blob_parameters: azureBlobKnowledgeSourceParametersDeserializer(
+      item["azure_blob_parameters"],
+    ),
+  };
+}
+
+/** Managed Blob location settings. Credentials, identities and backing Search endpoints are not exposed. */
+export interface AzureBlobKnowledgeSourceParameters {
+  /** The project connection name used to access the Blob container, not an ARM resource ID. Required on create and not returned on read. */
+  project_connection_id: string;
+  /** The Blob container to ingest. */
+  container_name: string;
+  /** An optional path prefix within the container. On update, omit to retain the saved prefix or set to null to clear it. */
+  folder_path?: string;
+  /** Whether the source uses ADLS Gen2 semantics. On create, omission defaults to false. On update, omit to retain the saved value. */
+  is_adls_gen2?: boolean;
+  /** Source-specific ingestion settings. On update, omit to retain saved settings or set to null to clear user-provided settings while preserving service-managed configuration. */
+  ingestion_parameters?: KnowledgeSourceIngestionParameters;
+}
+
+export function azureBlobKnowledgeSourceParametersSerializer(
+  item: AzureBlobKnowledgeSourceParameters,
+): any {
+  return {
+    project_connection_id: item["project_connection_id"],
+    container_name: item["container_name"],
+    folder_path: item["folder_path"],
+    is_adls_gen2: item["is_adls_gen2"],
+    ingestion_parameters: !item["ingestion_parameters"]
+      ? item["ingestion_parameters"]
+      : knowledgeSourceIngestionParametersSerializer(item["ingestion_parameters"]),
+  };
+}
+
+export function azureBlobKnowledgeSourceParametersDeserializer(
+  item: any,
+): AzureBlobKnowledgeSourceParameters {
+  return {
+    project_connection_id: item["project_connection_id"],
+    container_name: item["container_name"],
+    folder_path: item["folder_path"],
+    is_adls_gen2: item["is_adls_gen2"],
+    ingestion_parameters: !item["ingestion_parameters"]
+      ? item["ingestion_parameters"]
+      : knowledgeSourceIngestionParametersDeserializer(item["ingestion_parameters"]),
+  };
+}
+
+/** Deployment/model pairs and content extraction settings for managed Blob ingestion. */
+export interface KnowledgeSourceIngestionParameters {
+  /** The content extraction mode. On create, omission uses `minimal`. On update, omit to retain the saved mode. */
+  content_extraction_mode?: KnowledgeSourceContentExtractionMode;
+  /** The project embedding deployment name. */
+  embedding_model?: string;
+  /** The actual backing model name for the embedding deployment. */
+  embedding_model_name?: string;
+  /** The project chat completion deployment name. */
+  chat_completion_model?: string;
+  /** The actual backing model name for the chat completion deployment. */
+  chat_completion_model_name?: string;
+}
+
+export function knowledgeSourceIngestionParametersSerializer(
+  item: KnowledgeSourceIngestionParameters,
+): any {
+  return {
+    content_extraction_mode: item["content_extraction_mode"],
+    embedding_model: item["embedding_model"],
+    embedding_model_name: item["embedding_model_name"],
+    chat_completion_model: item["chat_completion_model"],
+    chat_completion_model_name: item["chat_completion_model_name"],
+  };
+}
+
+export function knowledgeSourceIngestionParametersDeserializer(
+  item: any,
+): KnowledgeSourceIngestionParameters {
+  return {
+    content_extraction_mode: item["content_extraction_mode"],
+    embedding_model: item["embedding_model"],
+    embedding_model_name: item["embedding_model_name"],
+    chat_completion_model: item["chat_completion_model"],
+    chat_completion_model_name: item["chat_completion_model_name"],
+  };
+}
+
+/** A managed web knowledge source. */
+export interface WebKnowledgeSource extends KnowledgeSource {
+  /** The source kind. */
+  kind: "web";
+  /** Web domain configuration. Omit or supply an empty object to apply no domain allow/block restrictions. */
+  web_parameters?: WebKnowledgeSourceParameters;
+}
+
+export function webKnowledgeSourceSerializer(item: WebKnowledgeSource): any {
+  return {
+    name: item["name"],
+    kind: item["kind"],
+    description: item["description"],
+    web_parameters: !item["web_parameters"]
+      ? item["web_parameters"]
+      : webKnowledgeSourceParametersSerializer(item["web_parameters"]),
+  };
+}
+
+export function webKnowledgeSourceDeserializer(item: any): WebKnowledgeSource {
+  return {
+    name: item["name"],
+    kind: item["kind"],
+    description: item["description"],
+    web_parameters: !item["web_parameters"]
+      ? item["web_parameters"]
+      : webKnowledgeSourceParametersDeserializer(item["web_parameters"]),
+  };
+}
+
+/** Parameters that control the domains used for web retrieval. */
+export interface WebKnowledgeSourceParameters {
+  /** Domain allow and block configuration. Omit or supply an empty object to apply no domain restrictions. */
+  domains?: WebKnowledgeSourceDomains;
+}
+
+export function webKnowledgeSourceParametersSerializer(item: WebKnowledgeSourceParameters): any {
+  return {
+    domains: !item["domains"]
+      ? item["domains"]
+      : webKnowledgeSourceDomainsSerializer(item["domains"]),
+  };
+}
+
+export function webKnowledgeSourceParametersDeserializer(item: any): WebKnowledgeSourceParameters {
+  return {
+    domains: !item["domains"]
+      ? item["domains"]
+      : webKnowledgeSourceDomainsDeserializer(item["domains"]),
+  };
+}
+
+/** Domain allow and block configuration. */
+export interface WebKnowledgeSourceDomains {
+  /** Domains allowed in web results. */
+  allowed_domains?: WebKnowledgeSourceDomain[];
+  /** Domains blocked from web results. */
+  blocked_domains?: WebKnowledgeSourceDomain[];
+}
+
+export function webKnowledgeSourceDomainsSerializer(item: WebKnowledgeSourceDomains): any {
+  return {
+    allowed_domains: !item["allowed_domains"]
+      ? item["allowed_domains"]
+      : webKnowledgeSourceDomainArraySerializer(item["allowed_domains"]),
+    blocked_domains: !item["blocked_domains"]
+      ? item["blocked_domains"]
+      : webKnowledgeSourceDomainArraySerializer(item["blocked_domains"]),
+  };
+}
+
+export function webKnowledgeSourceDomainsDeserializer(item: any): WebKnowledgeSourceDomains {
+  return {
+    allowed_domains: !item["allowed_domains"]
+      ? item["allowed_domains"]
+      : webKnowledgeSourceDomainArrayDeserializer(item["allowed_domains"]),
+    blocked_domains: !item["blocked_domains"]
+      ? item["blocked_domains"]
+      : webKnowledgeSourceDomainArrayDeserializer(item["blocked_domains"]),
+  };
+}
+
+export function webKnowledgeSourceDomainArraySerializer(
+  result: Array<WebKnowledgeSourceDomain>,
+): any[] {
+  return result.map((item) => {
+    return webKnowledgeSourceDomainSerializer(item);
+  });
+}
+
+export function webKnowledgeSourceDomainArrayDeserializer(
+  result: Array<WebKnowledgeSourceDomain>,
+): any[] {
+  return result.map((item) => {
+    return webKnowledgeSourceDomainDeserializer(item);
+  });
+}
+
+/** A domain used by a web knowledge source. */
+export interface WebKnowledgeSourceDomain {
+  /** The domain address. */
+  address: string;
+  /** Whether subpages of the domain can be returned. */
+  include_subpages?: boolean;
+}
+
+export function webKnowledgeSourceDomainSerializer(item: WebKnowledgeSourceDomain): any {
+  return { address: item["address"], include_subpages: item["include_subpages"] };
+}
+
+export function webKnowledgeSourceDomainDeserializer(item: any): WebKnowledgeSourceDomain {
+  return {
+    address: item["address"],
+    include_subpages: item["include_subpages"],
+  };
+}
+
+/** Mutable source fields accepted by the existing named POST update operation. */
+export interface KnowledgeSourceUpdate {
+  /** The source name, when supplied. Must match the route name. */
+  name?: string;
+  /** The source kind, when supplied. Must match the saved kind. */
+  kind?: KnowledgeSourceKind;
+  /** The source description. Omit to retain the saved description or set to null to clear it. */
+  description?: string;
+  /** File embedding deployment, when supplied. Must match the saved value. */
+  embedding_model_name?: string;
+  /** The content extraction mode used during file ingestion. Omit to retain the saved mode. */
+  content_extraction_mode?: KnowledgeSourceContentExtractionMode;
+  /** Blob location and ingestion settings. */
+  azure_blob_parameters?: AzureBlobKnowledgeSourceUpdateParameters;
+  /** Web domain settings. */
+  web_parameters?: WebKnowledgeSourceParameters;
+}
+
+export function knowledgeSourceUpdateSerializer(item: KnowledgeSourceUpdate): any {
+  return {
+    name: item["name"],
+    kind: item["kind"],
+    description: item["description"],
+    embedding_model_name: item["embedding_model_name"],
+    content_extraction_mode: item["content_extraction_mode"],
+    azure_blob_parameters: !item["azure_blob_parameters"]
+      ? item["azure_blob_parameters"]
+      : azureBlobKnowledgeSourceUpdateParametersSerializer(item["azure_blob_parameters"]),
+    web_parameters: !item["web_parameters"]
+      ? item["web_parameters"]
+      : webKnowledgeSourceParametersSerializer(item["web_parameters"]),
+  };
+}
+
+/** Blob location settings accepted on a named source update. */
+export interface AzureBlobKnowledgeSourceUpdateParameters {
+  /** The Blob container to ingest. */
+  container_name: string;
+  /** An optional path prefix within the container. On update, omit to retain the saved prefix or set to null to clear it. */
+  folder_path?: string;
+  /** Whether the source uses ADLS Gen2 semantics. On create, omission defaults to false. On update, omit to retain the saved value. */
+  is_adls_gen2?: boolean;
+  /** Source-specific ingestion settings. On update, omit to retain saved settings or set to null to clear user-provided settings while preserving service-managed configuration. */
+  ingestion_parameters?: KnowledgeSourceIngestionParameters;
+  /** The project connection name; omit to retain the saved connection. Never use an ARM resource ID. */
+  project_connection_id?: string;
+}
+
+export function azureBlobKnowledgeSourceUpdateParametersSerializer(
+  item: AzureBlobKnowledgeSourceUpdateParameters,
+): any {
+  return {
+    container_name: item["container_name"],
+    folder_path: item["folder_path"],
+    is_adls_gen2: item["is_adls_gen2"],
+    ingestion_parameters: !item["ingestion_parameters"]
+      ? item["ingestion_parameters"]
+      : knowledgeSourceIngestionParametersSerializer(item["ingestion_parameters"]),
+    project_connection_id: item["project_connection_id"],
+  };
+}
+
+/** One server-driven page of managed Knowledge resources. */
+export interface _KnowledgeListResultKnowledgeSourceListItem {
+  /** The requested list of items. */
+  data: KnowledgeSourceListItem[];
+  /** The URL to fetch the next page of results, or absent if there are no additional pages. */
+  next_link?: string;
+}
+
+export function _knowledgeListResultKnowledgeSourceListItemDeserializer(
+  item: any,
+): _KnowledgeListResultKnowledgeSourceListItem {
+  return {
+    data: knowledgeSourceListItemArrayDeserializer(item["data"]),
+    next_link: item["next_link"],
+  };
+}
+
+export function knowledgeSourceListItemArrayDeserializer(
+  result: Array<KnowledgeSourceListItem>,
+): any[] {
+  return result.map((item) => {
+    return knowledgeSourceListItemDeserializer(item);
+  });
+}
+
+/** A source summary returned by the managed list operation. */
+export interface KnowledgeSourceListItem {
+  /** The source name in the current project. */
+  name: string;
+  /** The source kind. */
+  kind: KnowledgeSourceKind;
+  /** A description of the source. */
+  description?: string;
+}
+
+export function knowledgeSourceListItemDeserializer(item: any): KnowledgeSourceListItem {
+  return {
+    name: item["name"],
+    kind: item["kind"],
+    description: item["description"],
+  };
+}
+
+/** Synchronization diagnostics and optional details when diagnostics are unavailable. */
+export interface KnowledgeSourceStatusResult {
+  /** Existing diagnostics, or null when unavailable. Null does not establish retrieval readiness. */
+  status: KnowledgeSourceStatus | null;
+  /** Details explaining unavailable diagnostics, when supplied. HTTP failures remain error responses. */
+  error?: ErrorModel;
+}
+
+export function knowledgeSourceStatusResultDeserializer(item: any): KnowledgeSourceStatusResult {
+  return {
+    status: !item["status"] ? item["status"] : knowledgeSourceStatusDeserializer(item["status"]),
+    error: !item["error"] ? item["error"] : apiErrorDeserializer(item["error"]),
+  };
+}
+
+/** Existing Search synchronization diagnostics, not a per-upload readiness guarantee. */
+export interface KnowledgeSourceStatus {
+  /** The source kind, when supplied by the selected Search version. */
+  kind?: KnowledgeSourceKind;
+  /** Source provisioning/synchronization status. Active does not mean a specific upload is searchable. */
+  synchronization_status?: KnowledgeSourceSynchronizationStatus;
+  /** The synchronization interval in seconds, when configured. */
+  synchronization_interval?: number;
+  /** Diagnostics for the current synchronization run. */
+  current_synchronization_state?: KnowledgeSourceSynchronizationState;
+  /** Diagnostics for the last completed synchronization run. */
+  last_synchronization_state?: KnowledgeSourceCompletedSynchronizationState;
+  /** Source-specific synchronization statistics. */
+  statistics?: KnowledgeSourceStatistics;
+  /** Additional properties */
+  additionalProperties?: Record<string, any>;
+}
+
+export function knowledgeSourceStatusDeserializer(item: any): KnowledgeSourceStatus {
+  return {
+    additionalProperties: serializeRecord(item, [
+      "kind",
+      "synchronization_status",
+      "synchronization_interval",
+      "current_synchronization_state",
+      "last_synchronization_state",
+      "statistics",
+    ]),
+    kind: item["kind"],
+    synchronization_status: item["synchronization_status"],
+    synchronization_interval: item["synchronization_interval"],
+    current_synchronization_state: !item["current_synchronization_state"]
+      ? item["current_synchronization_state"]
+      : knowledgeSourceSynchronizationStateDeserializer(item["current_synchronization_state"]),
+    last_synchronization_state: !item["last_synchronization_state"]
+      ? item["last_synchronization_state"]
+      : knowledgeSourceCompletedSynchronizationStateDeserializer(
+          item["last_synchronization_state"],
+        ),
+    statistics: !item["statistics"]
+      ? item["statistics"]
+      : knowledgeSourceStatisticsDeserializer(item["statistics"]),
+  };
+}
+
+/** Source provisioning and synchronization states. */
+export type KnowledgeSourceSynchronizationStatus = "creating" | "active" | "deleting";
+
+/** Diagnostics for an ongoing synchronization run. */
+export interface KnowledgeSourceSynchronizationState {
+  /** The synchronization start time, as a Unix timestamp in seconds. */
+  start_time: Date;
+  /** The number of successfully processed updates. */
+  items_updates_processed: number;
+  /** The number of failed updates. */
+  items_updates_failed: number;
+  /** The number of skipped items. */
+  items_skipped: number;
+  /** Document-level errors returned for this run. */
+  errors?: KnowledgeSourceSynchronizationError[];
+}
+
+export function knowledgeSourceSynchronizationStateDeserializer(
+  item: any,
+): KnowledgeSourceSynchronizationState {
+  return {
+    start_time: new Date(item["start_time"] * 1000),
+    items_updates_processed: item["items_updates_processed"],
+    items_updates_failed: item["items_updates_failed"],
+    items_skipped: item["items_skipped"],
+    errors: !item["errors"]
+      ? item["errors"]
+      : knowledgeSourceSynchronizationErrorArrayDeserializer(item["errors"]),
+  };
+}
+
+export function knowledgeSourceSynchronizationErrorArrayDeserializer(
+  result: Array<KnowledgeSourceSynchronizationError>,
+): any[] {
+  return result.map((item) => {
+    return knowledgeSourceSynchronizationErrorDeserializer(item);
+  });
+}
+
+/** A document-level synchronization error. */
+export interface KnowledgeSourceSynchronizationError {
+  /** The failed document identifier. */
+  doc_id?: string;
+  /** The failure category expressed as an HTTP-like status code. */
+  status_code?: number;
+  /** The component reporting the error. */
+  name?: string;
+  /** Customer-visible failure information. */
+  error_message: string;
+  /** Additional failure details. */
+  details?: string;
+  /** Troubleshooting documentation supplied by the service. */
+  documentation_link?: string;
+}
+
+export function knowledgeSourceSynchronizationErrorDeserializer(
+  item: any,
+): KnowledgeSourceSynchronizationError {
+  return {
+    doc_id: item["doc_id"],
+    status_code: item["status_code"],
+    name: item["name"],
+    error_message: item["error_message"],
+    details: item["details"],
+    documentation_link: item["documentation_link"],
+  };
+}
+
+/** Diagnostics for a completed synchronization run. */
+export interface KnowledgeSourceCompletedSynchronizationState {
+  /** The synchronization start time, as a Unix timestamp in seconds. */
+  start_time: Date;
+  /** The synchronization end time, as a Unix timestamp in seconds. */
+  end_time: Date;
+  /** The number of successfully processed updates. */
+  items_updates_processed: number;
+  /** The number of failed updates. */
+  items_updates_failed: number;
+  /** The number of skipped items. */
+  items_skipped: number;
+}
+
+export function knowledgeSourceCompletedSynchronizationStateDeserializer(
+  item: any,
+): KnowledgeSourceCompletedSynchronizationState {
+  return {
+    start_time: new Date(item["start_time"] * 1000),
+    end_time: new Date(item["end_time"] * 1000),
+    items_updates_processed: item["items_updates_processed"],
+    items_updates_failed: item["items_updates_failed"],
+    items_skipped: item["items_skipped"],
+  };
+}
+
+/** Historical source synchronization statistics. */
+export interface KnowledgeSourceStatistics {
+  /** The number of synchronizations. */
+  total_synchronization: number;
+  /** Average synchronization duration in seconds, including fractional seconds. */
+  average_synchronization_duration: number;
+  /** Average processed items per synchronization. */
+  average_items_processed_per_synchronization: number;
+}
+
+export function knowledgeSourceStatisticsDeserializer(item: any): KnowledgeSourceStatistics {
+  return {
+    total_synchronization: item["total_synchronization"],
+    average_synchronization_duration: item["average_synchronization_duration"],
+    average_items_processed_per_synchronization:
+      item["average_items_processed_per_synchronization"],
+  };
+}
+
+/** One server-driven page of managed Knowledge resources. */
+export interface _KnowledgeListResultKnowledgeSourceFile {
+  /** The requested list of items. */
+  data: KnowledgeSourceFile[];
+  /** The URL to fetch the next page of results, or absent if there are no additional pages. */
+  next_link?: string;
+}
+
+export function _knowledgeListResultKnowledgeSourceFileDeserializer(
+  item: any,
+): _KnowledgeListResultKnowledgeSourceFile {
+  return {
+    data: knowledgeSourceFileArrayDeserializer(item["data"]),
+    next_link: item["next_link"],
+  };
+}
+
+/** Name matching modes for Knowledge resource listings. */
+export type KnowledgeSearchType = "prefix";

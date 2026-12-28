@@ -183,6 +183,12 @@
   "allowCompoundWords": true,
   "overrides": [
     {
+      "filename": "sdk/ai/ai-projects/review/ai-projects-node.api.md",
+      "words": [
+        "adls"
+      ]
+    },
+    {
       "filename": "documentation/how-to-use.md",
       "words": [
         "jstest"

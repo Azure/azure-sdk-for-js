@@ -1824,3 +1824,66 @@ export type {
   AgentInsightMonitorsCreateOptionalParams,
   AgentInsightMonitorsListOptionalParams,
 } from "./api/agentInsightMonitors/options.js";
+
+export type {
+  KnowledgeBase,
+  KnowledgeSourceReference,
+  KnowledgeBaseModelReference,
+  KnowledgeRetrievalOutputMode,
+  KnowledgeRetrievalReasoningEffort,
+  KnowledgeRetrievalReasoningEffortUnion,
+  KnowledgeRetrievalReasoningEffortKind,
+  KnowledgeRetrievalMinimalReasoningEffort,
+  KnowledgeRetrievalLowReasoningEffort,
+  KnowledgeRetrievalMediumReasoningEffort,
+  KnowledgeRetrievalAutoReasoningEffort,
+  KnowledgeBaseCorsConfig,
+  KnowledgeSource,
+  KnowledgeSourceUnion,
+  KnowledgeSourceKind,
+  FileKnowledgeSource,
+  KnowledgeSourceContentExtractionMode,
+  KnowledgeSourceFile,
+  AzureBlobKnowledgeSource,
+  AzureBlobKnowledgeSourceParameters,
+  KnowledgeSourceIngestionParameters,
+  WebKnowledgeSource,
+  WebKnowledgeSourceParameters,
+  WebKnowledgeSourceDomains,
+  WebKnowledgeSourceDomain,
+  KnowledgeSourceUpdate,
+  AzureBlobKnowledgeSourceUpdateParameters,
+  KnowledgeSourceListItem,
+  KnowledgeSourceStatusResult,
+  KnowledgeSourceStatus,
+  KnowledgeSourceSynchronizationStatus,
+  KnowledgeSourceSynchronizationState,
+  KnowledgeSourceSynchronizationError,
+  KnowledgeSourceCompletedSynchronizationState,
+  KnowledgeSourceStatistics,
+  KnowledgeSearchType,
+} from "./models/index.js";
+
+export type {
+  BetaKnowledgeBasesDeleteOptionalParams,
+  BetaKnowledgeBasesListOptionalParams,
+  BetaKnowledgeBasesGetOptionalParams,
+  BetaKnowledgeBasesCreateOrUpdateOptionalParams,
+  BetaKnowledgeBasesCreateOptionalParams,
+} from "./api/beta/knowledgeBases/index.js";
+
+export type { BetaKnowledgeBasesOperations } from "./classic/beta/knowledgeBases/index.js";
+
+export type {
+  BetaKnowledgeSourcesDeleteFileOptionalParams,
+  BetaKnowledgeSourcesListFilesOptionalParams,
+  BetaKnowledgeSourcesUploadFileOptionalParams,
+  BetaKnowledgeSourcesDeleteOptionalParams,
+  BetaKnowledgeSourcesGetStatusOptionalParams,
+  BetaKnowledgeSourcesListOptionalParams,
+  BetaKnowledgeSourcesGetOptionalParams,
+  BetaKnowledgeSourcesUpdateOptionalParams,
+  BetaKnowledgeSourcesCreateOptionalParams,
+} from "./api/beta/knowledgeSources/index.js";
+
+export type { BetaKnowledgeSourcesOperations } from "./classic/beta/knowledgeSources/index.js";
