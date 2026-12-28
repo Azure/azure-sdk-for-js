@@ -240,7 +240,7 @@ function simpleParseQueryParams(
     const name = separatorIndex === -1 ? pair : pair.substring(0, separatorIndex);
     const value = separatorIndex === -1 ? undefined : pair.substring(separatorIndex + 1);
     const existingValue = result.get(name);
-    if (existingValue) {
+    if (result.has(name)) {
       if (Array.isArray(existingValue)) {
         existingValue.push(value);
       } else {
@@ -282,13 +282,17 @@ export function appendQueryParams(
       } else {
         existingValue.push(value);
       }
-    } else if (existingValue) {
+    } else if (combinedParams.has(name)) {
       if (Array.isArray(value)) {
-        value.unshift(existingValue);
+        if (!noOverwrite) {
+          combinedParams.set(name, [existingValue, ...value]);
+        }
       } else if (sequenceParams.has(name)) {
         combinedParams.set(name, [existingValue, value]);
-      }
-      if (!noOverwrite) {
+        if (!noOverwrite) {
+          combinedParams.set(name, value);
+        }
+      } else if (!noOverwrite) {
         combinedParams.set(name, value);
       }
     } else {
