@@ -118,7 +118,11 @@ describe("TokenCredentialSessionCache", () => {
       cache.invalidateSession(first, session);
       await cache.getSession(context(`${ACCOUNT}/container0/blob.txt`));
 
-      assert.lengthOf(requests, MAX_CACHED_CONTAINERS + 1);
+      assert.lengthOf(
+        requests,
+        MAX_CACHED_CONTAINERS + 1,
+        "a late 401 must not evict another container's session",
+      );
     });
 
     it("mints a separate session for each container", async () => {

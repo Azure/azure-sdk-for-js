@@ -38,14 +38,25 @@ export interface StorageSessionAuthenticationPolicyOptions {
   pipeline: PipelineLike;
 }
 
-/** Returns the resource URL for eligible blob downloads, or undefined to use bearer. */
+/**
+ * Returns the resource URL for eligible blob downloads, or undefined to use bearer.
+ *
+ * Only blob downloads are eligible for now. Widening that is a matter of removing rules here, with
+ * two exceptions that are permanent: service-level requests can never use a container-scoped
+ * session, and DFS requests are excluded because storage-blob and storage-file-datalake share one
+ * pipeline.
+ *
+ * @internal
+ */
 export function getSessionContext(request: PipelineRequest): SessionContext | undefined {
   if (request.method !== "GET") {
     return undefined;
   }
 
   const url = new URL(request.url);
-  // Data Lake shares this pipeline. Skip the account label so an account named "dfs" still works.
+  // Data Lake shares this pipeline; only its blob endpoint understands sessions. Skipping the
+  // first label keeps an account named "dfs" eligible, while still catching private endpoint
+  // hosts such as `account.privatelink.dfs.core.windows.net`.
   if (url.hostname.split(".").slice(1).includes("dfs")) {
     return undefined;
   }

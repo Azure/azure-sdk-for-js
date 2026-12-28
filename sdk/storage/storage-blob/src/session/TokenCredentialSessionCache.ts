@@ -26,10 +26,13 @@ export const MAX_CACHED_CONTAINERS = 100;
 
 /**
  * Mints and caches session tokens for the containers of a single storage account.
+ *
+ * Sessions are cached per container, so every client sharing this object also shares its sessions,
+ * and a container's session is created once no matter how many clients use it.
  */
 export class TokenCredentialSessionCache {
   private readonly serviceEndpoint: string;
-  private readonly caches = new Map<string, AutoRefreshingCache<SessionTokenInfo>>();
+  private readonly sessionsByContainer = new Map<string, AutoRefreshingCache<SessionTokenInfo>>();
   private serviceClient: BlobServiceClient | undefined;
 
   /** Epoch milliseconds until which the account is known to have sessions turned off. */
@@ -75,7 +78,7 @@ export class TokenCredentialSessionCache {
    */
   invalidateSession(context: SessionContext, used: SessionTokenInfo): void {
     // A late 401 for an evicted container must not displace another container's session.
-    const cache = this.caches.get(this.containerNameFor(context));
+    const cache = this.sessionsByContainer.get(this.containerNameFor(context));
     cache?.invalidateIf(
       (current) =>
         current.kind === "session" &&
@@ -89,11 +92,11 @@ export class TokenCredentialSessionCache {
   }
 
   private getCache(containerName: string): AutoRefreshingCache<SessionTokenInfo> {
-    const existing = this.caches.get(containerName);
+    const existing = this.sessionsByContainer.get(containerName);
     if (existing) {
       // Re-insert so Map iteration order tracks recency.
-      this.caches.delete(containerName);
-      this.caches.set(containerName, existing);
+      this.sessionsByContainer.delete(containerName);
+      this.sessionsByContainer.set(containerName, existing);
       return existing;
     }
 
@@ -101,12 +104,12 @@ export class TokenCredentialSessionCache {
     const cache = new AutoRefreshingCache((abortSignal) =>
       this.acquireSession(containerName, abortSignal),
     );
-    this.caches.set(containerName, cache);
+    this.sessionsByContainer.set(containerName, cache);
 
-    if (this.caches.size > MAX_CACHED_CONTAINERS) {
-      const leastRecentlyUsed = this.caches.keys().next().value;
+    if (this.sessionsByContainer.size > MAX_CACHED_CONTAINERS) {
+      const leastRecentlyUsed = this.sessionsByContainer.keys().next().value;
       if (leastRecentlyUsed !== undefined) {
-        this.caches.delete(leastRecentlyUsed);
+        this.sessionsByContainer.delete(leastRecentlyUsed);
       }
     }
 
@@ -152,6 +155,8 @@ export class TokenCredentialSessionCache {
  *
  * A one-segment path is read as a container to match BlobClient's own parsing, so a blob
  * addressed through the implicit `$root` container is not session-eligible and uses bearer.
+ *
+ * @internal
  */
 export function parseContainerAndBlob(parsedUrl: URL): { containerName: string; blobName: string } {
   // IP-style and development endpoints carry the account as the first path segment.
