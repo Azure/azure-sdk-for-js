@@ -55,7 +55,7 @@ export async function makeChangesForFirstRelease(
   const contentLog = getFirstReleaseContent(packageFolderPath, isStableRelease);
   const apiVersionsContent =
     apiVersions?.size && updateMode !== UpdateMode.VersionOnly
-      ? `${getApiVersionsForChangelog(apiVersions)}\n`
+      ? `${getApiVersionsForChangelog(apiVersions)}\n\n`
       : "";
   const content = `# Release History
     
