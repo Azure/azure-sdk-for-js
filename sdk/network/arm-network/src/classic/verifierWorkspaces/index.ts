@@ -10,7 +10,7 @@ import type {
   VerifierWorkspacesCreateOptionalParams,
   VerifierWorkspacesGetOptionalParams,
 } from "../../api/verifierWorkspaces/options.js";
-import type { VerifierWorkspace } from "../../models/network/models.js";
+import type { VerifierWorkspace } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { SimplePollerLike } from "../../static-helpers/simplePollerHelpers.js";
 import { getSimplePoller } from "../../static-helpers/simplePollerHelpers.js";
@@ -24,7 +24,17 @@ export interface VerifierWorkspacesOperations {
     networkManagerName: string,
     options?: VerifierWorkspacesListOptionalParams,
   ) => PagedAsyncIterableIterator<VerifierWorkspace>;
-  /** Deletes Verifier Workspace. */
+  /**
+   * Deletes Verifier Workspace.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   delete: (
     resourceGroupName: string,
     networkManagerName: string,
@@ -45,14 +55,34 @@ export interface VerifierWorkspacesOperations {
     workspaceName: string,
     options?: VerifierWorkspacesDeleteOptionalParams,
   ) => Promise<void>;
-  /** Updates Verifier Workspace. */
+  /**
+   * Updates Verifier Workspace.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   update: (
     resourceGroupName: string,
     networkManagerName: string,
     workspaceName: string,
     options?: VerifierWorkspacesUpdateOptionalParams,
   ) => Promise<VerifierWorkspace>;
-  /** Creates Verifier Workspace. */
+  /**
+   * Creates Verifier Workspace.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   create: (
     resourceGroupName: string,
     networkManagerName: string,
