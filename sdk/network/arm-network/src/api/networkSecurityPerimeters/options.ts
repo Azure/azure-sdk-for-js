@@ -31,7 +31,10 @@ export interface NetworkSecurityPerimetersDeleteOptionalParams extends Operation
 export interface NetworkSecurityPerimetersPatchOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
-export interface NetworkSecurityPerimetersCreateOrUpdateOptionalParams extends OperationOptions {}
+export interface NetworkSecurityPerimetersCreateOrUpdateOptionalParams extends OperationOptions {
+  /** Delay to wait until next poll, in milliseconds. */
+  updateIntervalInMs?: number;
+}
 
 /** Optional parameters. */
 export interface NetworkSecurityPerimetersGetOptionalParams extends OperationOptions {}
