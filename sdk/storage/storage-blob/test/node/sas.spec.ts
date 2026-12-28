@@ -1,8 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { StorageSharedKeyCredential } from "@azure/storage-common";
-import { AnonymousCredential } from "@azure/storage-common";
+import { AnonymousCredential, StorageSharedKeyCredential } from "@azure/storage-common";
 import type { Tags, UserDelegationKey, BlobImmutabilityPolicyMode } from "../../src/index.js";
 import {
   AccountSASPermissions,
@@ -4047,5 +4046,479 @@ describe("Generation for user delegation SAS against blob Node.js only", () => {
     );
     const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
     assert.deepEqual(signature, getSignatureFromSasUrl(blobSasUrl));
+  });
+});
+
+describe("SAS validation", () => {
+  const sharedKeyCredential = new StorageSharedKeyCredential(
+    "myaccount",
+    Buffer.from("secretkey").toString("base64"),
+  );
+  const startsOn = new Date("2026-01-01T00:00:00Z");
+  const expiresOn = new Date("2026-01-02T00:00:00Z");
+  const baseUserDelegationKey: UserDelegationKey = {
+    signedObjectId: "11111111-1111-1111-1111-111111111111",
+    signedTenantId: "22222222-2222-2222-2222-222222222222",
+    signedStartsOn: startsOn,
+    signedExpiresOn: expiresOn,
+    signedService: "b",
+    signedVersion: "2026-04-06",
+    value: Buffer.from("udkvalue").toString("base64"),
+  };
+
+  it("preserves exact string-to-sign for User Delegation SAS 2026-04-06 requestHeaders and requestQueryParameters", () => {
+    const udkCredential = new UserDelegationKeyCredential("myaccount", baseUserDelegationKey);
+    const buildExpected = (headersBlock: string, queryBlock: string): string =>
+      [
+        "r",
+        "2026-01-01T00:00:00Z",
+        "2026-01-02T00:00:00Z",
+        "/blob/myaccount/mycontainer/myblob",
+        baseUserDelegationKey.signedObjectId,
+        baseUserDelegationKey.signedTenantId,
+        "2026-01-01T00:00:00Z",
+        "2026-01-02T00:00:00Z",
+        "b",
+        "2026-04-06",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "2026-04-06",
+        "b",
+        "",
+        "",
+        headersBlock,
+        queryBlock,
+        "",
+        "",
+        "",
+        "",
+        "",
+      ].join("\n");
+
+    const cases: Array<{
+      requestHeaders?: Record<string, string>;
+      requestQueryParameters?: Record<string, string>;
+      expectedHeadersBlock: string;
+      expectedQueryBlock: string;
+      expectedHeaderKeys?: string;
+      expectedQueryKeys?: string;
+    }> = [
+      { expectedHeadersBlock: "", expectedQueryBlock: "" },
+      {
+        requestHeaders: {},
+        requestQueryParameters: {},
+        expectedHeadersBlock: "",
+        expectedQueryBlock: "",
+        expectedHeaderKeys: "",
+        expectedQueryKeys: "",
+      },
+      {
+        requestHeaders: { "x-ms-h1": "v1" },
+        expectedHeadersBlock: "x-ms-h1:v1\n",
+        expectedQueryBlock: "",
+        expectedHeaderKeys: "x-ms-h1",
+      },
+      {
+        requestQueryParameters: { q1: "v1" },
+        expectedHeadersBlock: "",
+        expectedQueryBlock: "\nq1:v1",
+        expectedQueryKeys: "q1",
+      },
+      {
+        requestHeaders: { "x-ms-h1": "v1", "x-ms-h2": "v2" },
+        requestQueryParameters: { q1: "v1", q2: "v2" },
+        expectedHeadersBlock: "x-ms-h1:v1\nx-ms-h2:v2\n",
+        expectedQueryBlock: "\nq1:v1\nq2:v2",
+        expectedHeaderKeys: "x-ms-h1,x-ms-h2",
+        expectedQueryKeys: "q1,q2",
+      },
+    ];
+
+    for (const c of cases) {
+      const sas = generateBlobSASQueryParameters(
+        {
+          containerName: "mycontainer",
+          blobName: "myblob",
+          permissions: BlobSASPermissions.parse("r"),
+          startsOn,
+          expiresOn,
+          version: "2026-04-06",
+          requestHeaders: c.requestHeaders,
+          requestQueryParameters: c.requestQueryParameters,
+        },
+        baseUserDelegationKey,
+        "myaccount",
+      );
+      assert.strictEqual(
+        sas.signature,
+        udkCredential.computeHMACSHA256(
+          buildExpected(c.expectedHeadersBlock, c.expectedQueryBlock),
+        ),
+      );
+      assert.strictEqual(sas.requestHeaderKeys, c.expectedHeaderKeys);
+      assert.strictEqual(sas.requestQueryParameterKeys, c.expectedQueryKeys);
+    }
+
+    let headerReads = 0;
+    const getterHeaders: Record<string, string> = {};
+    Object.defineProperty(getterHeaders, "x-ms-h1", {
+      enumerable: true,
+      get: () => (++headerReads === 1 ? "v1" : "bad\ninjected"),
+    });
+    let queryReads = 0;
+    const getterQuery: Record<string, string> = {};
+    Object.defineProperty(getterQuery, "q1", {
+      enumerable: true,
+      get: () => (++queryReads === 1 ? "v1" : "bad\ninjected"),
+    });
+    const getterSas = generateBlobSASQueryParameters(
+      {
+        containerName: "mycontainer",
+        blobName: "myblob",
+        permissions: BlobSASPermissions.parse("r"),
+        startsOn,
+        expiresOn,
+        version: "2026-04-06",
+        requestHeaders: getterHeaders,
+        requestQueryParameters: getterQuery,
+      },
+      baseUserDelegationKey,
+      "myaccount",
+    );
+    assert.strictEqual(headerReads, 1);
+    assert.strictEqual(queryReads, 1);
+    assert.strictEqual(
+      getterSas.signature,
+      udkCredential.computeHMACSHA256(buildExpected("x-ms-h1:v1\n", "\nq1:v1")),
+    );
+  });
+
+  const newlineErrorPattern = /^SAS fields cannot contain newline characters\.$/;
+
+  it("rejects LF and CRLF in Account SAS fields across versions", () => {
+    for (const newline of ["\n", "\r\n"]) {
+      const injected = `val${newline}injected`;
+
+      for (const version of ["2020-12-06", "2018-11-09"]) {
+        assert.throws(
+          () =>
+            generateAccountSASQueryParameters(
+              {
+                permissions: AccountSASPermissions.parse("r"),
+                services: AccountSASServices.parse("b").toString(),
+                resourceTypes: AccountSASResourceTypes.parse("s").toString(),
+                expiresOn,
+                version,
+                ipRange: { start: injected },
+              },
+              sharedKeyCredential,
+            ),
+          RangeError,
+          newlineErrorPattern,
+        );
+
+        assert.throws(
+          () =>
+            generateAccountSASQueryParameters(
+              {
+                permissions: AccountSASPermissions.parse("r"),
+                services: AccountSASServices.parse("b").toString(),
+                resourceTypes: AccountSASResourceTypes.parse("s").toString(),
+                expiresOn,
+                version,
+                protocol: injected as SASProtocol,
+              },
+              sharedKeyCredential,
+            ),
+          RangeError,
+          newlineErrorPattern,
+        );
+
+        assert.throws(
+          () =>
+            generateAccountSASQueryParameters(
+              {
+                permissions: AccountSASPermissions.parse("r"),
+                services: AccountSASServices.parse("b").toString(),
+                resourceTypes: AccountSASResourceTypes.parse("s").toString(),
+                expiresOn,
+                version,
+              },
+              new StorageSharedKeyCredential(injected, Buffer.from("secretkey").toString("base64")),
+            ),
+          RangeError,
+          newlineErrorPattern,
+        );
+      }
+
+      assert.throws(
+        () =>
+          generateAccountSASQueryParameters(
+            {
+              permissions: AccountSASPermissions.parse("r"),
+              services: AccountSASServices.parse("b").toString(),
+              resourceTypes: AccountSASResourceTypes.parse("s").toString(),
+              expiresOn,
+              version: "2020-12-06",
+              encryptionScope: injected,
+            },
+            sharedKeyCredential,
+          ),
+        RangeError,
+        newlineErrorPattern,
+      );
+
+      assert.throws(
+        () =>
+          generateAccountSASQueryParameters(
+            {
+              permissions: AccountSASPermissions.parse("r"),
+              services: AccountSASServices.parse("b").toString(),
+              resourceTypes: AccountSASResourceTypes.parse("s").toString(),
+              expiresOn,
+              version: `2020-12-06${newline}extra`,
+            },
+            sharedKeyCredential,
+          ),
+        RangeError,
+        newlineErrorPattern,
+      );
+    }
+  });
+
+  it("rejects LF and CRLF in Blob Service SAS fields across Shared Key versions", () => {
+    for (const newline of ["\n", "\r\n"]) {
+      const injected = `val${newline}injected`;
+
+      for (const version of ["2020-12-06", "2020-02-10", "2018-11-09", "2015-04-05"]) {
+        const cases: Partial<Parameters<typeof generateBlobSASQueryParameters>[0]>[] = [
+          { containerName: injected },
+          { blobName: injected },
+          { identifier: injected },
+          { ipRange: { start: injected } },
+          { ipRange: { start: "0.0.0.0", end: injected } },
+          { cacheControl: injected },
+          { contentDisposition: injected },
+          { contentEncoding: injected },
+          { contentLanguage: injected },
+          { contentType: injected },
+        ];
+        if (version >= "2018-11-09") {
+          cases.push({ snapshotTime: injected });
+        }
+        if (version >= "2020-12-06") {
+          cases.push({ encryptionScope: injected });
+        }
+
+        for (const override of cases) {
+          assert.throws(
+            () =>
+              generateBlobSASQueryParameters(
+                {
+                  containerName: "mycontainer",
+                  blobName: "myblob",
+                  permissions: BlobSASPermissions.parse("r"),
+                  expiresOn,
+                  version,
+                  ...override,
+                },
+                sharedKeyCredential,
+              ),
+            RangeError,
+            newlineErrorPattern,
+          );
+        }
+      }
+
+      // Custom toString() injection
+      assert.throws(
+        () =>
+          generateBlobSASQueryParameters(
+            {
+              containerName: "mycontainer",
+              blobName: "myblob",
+              permissions: BlobSASPermissions.parse("r"),
+              expiresOn,
+              cacheControl: { toString: () => injected } as unknown as string,
+            },
+            sharedKeyCredential,
+          ),
+        RangeError,
+        newlineErrorPattern,
+      );
+    }
+  });
+
+  it("rejects LF and CRLF in Blob User Delegation SAS fields across versions", () => {
+    for (const newline of ["\n", "\r\n"]) {
+      const injected = `val${newline}injected`;
+
+      for (const version of [
+        "2026-04-06",
+        "2025-07-05",
+        "2020-12-06",
+        "2020-02-10",
+        "2018-11-09",
+      ]) {
+        assert.throws(
+          () =>
+            generateBlobSASQueryParameters(
+              {
+                containerName: "mycontainer",
+                blobName: injected,
+                permissions: BlobSASPermissions.parse("r"),
+                expiresOn,
+                version,
+              },
+              baseUserDelegationKey,
+              "myaccount",
+            ),
+          RangeError,
+          newlineErrorPattern,
+        );
+
+        assert.throws(
+          () =>
+            generateBlobSASQueryParameters(
+              {
+                containerName: "mycontainer",
+                blobName: "myblob",
+                permissions: BlobSASPermissions.parse("r"),
+                expiresOn,
+                version,
+              },
+              { ...baseUserDelegationKey, signedObjectId: injected },
+              "myaccount",
+            ),
+          RangeError,
+          newlineErrorPattern,
+        );
+
+        if (version >= "2020-02-10") {
+          assert.throws(
+            () =>
+              generateBlobSASQueryParameters(
+                {
+                  containerName: "mycontainer",
+                  blobName: "myblob",
+                  permissions: BlobSASPermissions.parse("r"),
+                  expiresOn,
+                  version,
+                  correlationId: injected,
+                },
+                baseUserDelegationKey,
+                "myaccount",
+              ),
+            RangeError,
+            newlineErrorPattern,
+          );
+        }
+
+        if (version >= "2025-07-05") {
+          assert.throws(
+            () =>
+              generateBlobSASQueryParameters(
+                {
+                  containerName: "mycontainer",
+                  blobName: "myblob",
+                  permissions: BlobSASPermissions.parse("r"),
+                  expiresOn,
+                  version,
+                  delegatedUserObjectId: injected,
+                },
+                baseUserDelegationKey,
+                "myaccount",
+              ),
+            RangeError,
+            newlineErrorPattern,
+          );
+
+          assert.throws(
+            () =>
+              generateBlobSASQueryParameters(
+                {
+                  containerName: "mycontainer",
+                  blobName: "myblob",
+                  permissions: BlobSASPermissions.parse("r"),
+                  expiresOn,
+                  version,
+                },
+                { ...baseUserDelegationKey, signedDelegatedUserTenantId: injected },
+                "myaccount",
+              ),
+            RangeError,
+            newlineErrorPattern,
+          );
+        }
+      }
+
+      // UDK 2026-04-06 requestHeaders and requestQueryParameters keys and values
+      const headerAndQueryCases = [
+        { requestHeaders: { [injected]: "v1" } },
+        { requestHeaders: { "x-ms-h1": injected } },
+        { requestQueryParameters: { [injected]: "v1" } },
+        { requestQueryParameters: { q1: injected } },
+      ];
+      for (const override of headerAndQueryCases) {
+        assert.throws(
+          () =>
+            generateBlobSASQueryParameters(
+              {
+                containerName: "mycontainer",
+                blobName: "myblob",
+                permissions: BlobSASPermissions.parse("r"),
+                expiresOn,
+                version: "2026-04-06",
+                ...override,
+              },
+              baseUserDelegationKey,
+              "myaccount",
+            ),
+          RangeError,
+          newlineErrorPattern,
+        );
+      }
+    }
+  });
+
+  it("rejects newline injection through BlobClient SAS helper methods", async () => {
+    const client = new BlobClient(
+      "https://myaccount.blob.core.windows.net/mycontainer/myblob",
+      sharedKeyCredential,
+    );
+
+    let caught = false;
+    try {
+      await client.generateSasUrl({
+        permissions: BlobSASPermissions.parse("r"),
+        expiresOn,
+        cacheControl: "max-age=60\r\ninjected",
+      });
+    } catch (err) {
+      assert.instanceOf(err, RangeError);
+      assert.strictEqual((err as Error).message, "SAS fields cannot contain newline characters.");
+      caught = true;
+    }
+    assert.isTrue(caught);
+
+    assert.throws(
+      () =>
+        client.generateUserDelegationSasStringToSign(
+          {
+            permissions: BlobSASPermissions.parse("r"),
+            expiresOn,
+            version: "2026-04-06",
+            cacheControl: "max-age=60\ninjected",
+          },
+          baseUserDelegationKey,
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
   });
 });

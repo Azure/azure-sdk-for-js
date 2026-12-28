@@ -16,6 +16,7 @@
 - Fixed an uncaught exception when a read with CRC64 content validation is aborted and its body stream is destroyed. [#40863](https://github.com/Azure/azure-sdk-for-js/pull/40863)
 - If `chunkSize` is a fraction or is not numeric, or `maxConcurrency` is not numeric, `DataLakeFileClient.uploadStream` throws a `RangeError` before it creates the file. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
 - `DataLakeFileClient.uploadStream` throws an `AbortError` if `abortSignal` is triggered. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
+- If a value signed into a SAS contains a newline (`\n`), the SAS generation functions and client SAS methods throw a `RangeError`. [PR #41225](https://github.com/Azure/azure-sdk-for-js/pull/41225)
 
 ### Other Changes
 

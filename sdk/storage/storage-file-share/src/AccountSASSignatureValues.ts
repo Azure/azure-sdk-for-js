@@ -10,7 +10,7 @@ import { ipRangeToString } from "./SasIPRange.js";
 import type { SASProtocol } from "./SASQueryParameters.js";
 import { SASQueryParameters } from "./SASQueryParameters.js";
 import { SERVICE_VERSION } from "./utils/constants.js";
-import { truncatedISO8061Date } from "./utils/utils.common.js";
+import { joinSasStringToSign, truncatedISO8061Date } from "./utils/utils.common.js";
 
 /**
  * ONLY AVAILABLE IN NODE.JS RUNTIME.
@@ -109,7 +109,7 @@ export function generateAccountSASQueryParametersInternal(
   let stringToSign: string;
 
   if (version >= "2020-12-06") {
-    stringToSign = [
+    stringToSign = joinSasStringToSign([
       sharedKeyCredential.accountName,
       parsedPermissions,
       parsedServices,
@@ -123,9 +123,9 @@ export function generateAccountSASQueryParametersInternal(
       version,
       "", // Reserved for encryption scope
       "", // Account SAS requires an additional newline character
-    ].join("\n");
+    ]);
   } else {
-    stringToSign = [
+    stringToSign = joinSasStringToSign([
       sharedKeyCredential.accountName,
       parsedPermissions,
       parsedServices,
@@ -138,7 +138,7 @@ export function generateAccountSASQueryParametersInternal(
       accountSASSignatureValues.protocol ? accountSASSignatureValues.protocol : "",
       version,
       "", // Account SAS requires an additional newline character
-    ].join("\n");
+    ]);
   }
 
   const signature: string = sharedKeyCredential.computeHMACSHA256(stringToSign);

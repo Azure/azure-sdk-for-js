@@ -1,6 +1,5 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
-import type { StorageSharedKeyCredential } from "../../src/index.js";
 import {
   AccountSASPermissions,
   AccountSASResourceTypes,
@@ -8,6 +7,7 @@ import {
   AnonymousCredential,
   QueueSASPermissions,
   QueueClient,
+  StorageSharedKeyCredential,
   generateAccountSASQueryParameters,
   generateQueueSASQueryParameters,
   QueueServiceClient,
@@ -665,5 +665,136 @@ describe("Shared Access Signature (SAS) generation Node.js only", () => {
       userDelegationKey,
     ).computeHMACSHA256(stringToSign);
     assert.deepEqual(signature, getSignatureFromSasUrl(queueSASUrl));
+  });
+});
+
+describe("SAS validation", () => {
+  const dummyKey = Buffer.from("dummykey").toString("base64");
+  const sharedKeyCredential = new StorageSharedKeyCredential("myaccount", dummyKey);
+  const expiresOn = new Date("2030-01-01T00:00:00Z");
+  const startsOn = new Date("2025-01-01T00:00:00Z");
+  const userDelegationKey = {
+    signedObjectId: "00000000-0000-0000-0000-000000000001",
+    signedTenantId: "00000000-0000-0000-0000-000000000002",
+    signedStartsOn: startsOn,
+    signedExpiresOn: expiresOn,
+    signedService: "q",
+    signedVersion: "2025-07-05",
+    value: dummyKey,
+  };
+
+  const newlineErrorPattern = /^SAS fields cannot contain newline characters\.$/;
+
+  it("rejects newline characters in Queue Service SAS fields", () => {
+    assert.throws(
+      () =>
+        generateQueueSASQueryParameters(
+          {
+            queueName: "myqueue\ninjected",
+            permissions: QueueSASPermissions.parse("r"),
+            expiresOn,
+          },
+          sharedKeyCredential,
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+
+    assert.throws(
+      () =>
+        generateQueueSASQueryParameters(
+          {
+            queueName: "myqueue",
+            identifier: "policy\r\nid",
+          },
+          sharedKeyCredential,
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+
+    assert.throws(
+      () =>
+        generateQueueSASQueryParameters(
+          {
+            queueName: "myqueue",
+            permissions: QueueSASPermissions.parse("r"),
+            expiresOn,
+            version: "2025-07-05\ninjected",
+          },
+          sharedKeyCredential,
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+  });
+
+  it("rejects newline characters in Queue User Delegation SAS fields", () => {
+    assert.throws(
+      () =>
+        generateQueueSASQueryParameters(
+          {
+            queueName: "myqueue",
+            permissions: QueueSASPermissions.parse("r"),
+            expiresOn,
+            delegatedUserObjectId: "user\noid",
+          },
+          userDelegationKey,
+          "myaccount",
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+
+    assert.throws(
+      () =>
+        generateQueueSASQueryParameters(
+          {
+            queueName: "myqueue",
+            permissions: QueueSASPermissions.parse("r"),
+            expiresOn,
+          },
+          { ...userDelegationKey, signedObjectId: "obj\nid" },
+          "myaccount",
+        ),
+      RangeError,
+      newlineErrorPattern,
+    );
+  });
+
+  it("rejects newline characters in Account SAS fields across versions", () => {
+    for (const version of ["2019-12-12", "2020-12-06"]) {
+      assert.throws(
+        () =>
+          generateAccountSASQueryParameters(
+            {
+              services: AccountSASServices.parse("q").toString(),
+              resourceTypes: AccountSASResourceTypes.parse("sco").toString(),
+              permissions: AccountSASPermissions.parse("r"),
+              expiresOn,
+              version,
+            },
+            new StorageSharedKeyCredential("myaccount\ninjected", dummyKey),
+          ),
+        RangeError,
+        newlineErrorPattern,
+      );
+
+      assert.throws(
+        () =>
+          generateAccountSASQueryParameters(
+            {
+              services: AccountSASServices.parse("q").toString(),
+              resourceTypes: AccountSASResourceTypes.parse("sco").toString(),
+              permissions: AccountSASPermissions.parse("r"),
+              expiresOn,
+              version: `${version}\r\n`,
+            },
+            sharedKeyCredential,
+          ),
+        RangeError,
+        newlineErrorPattern,
+      );
+    }
   });
 });

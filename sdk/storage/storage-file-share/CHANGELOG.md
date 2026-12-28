@@ -14,6 +14,7 @@
 - Fixed an uncaught exception when a download with CRC64 content validation is aborted and its body stream is destroyed. [#40863](https://github.com/Azure/azure-sdk-for-js/pull/40863)
 - If `bufferSize` or `maxBuffers` is not a number in the correct range, `ShareFileClient.uploadStream` throws a `RangeError` before it creates the file. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
 - `ShareFileClient.uploadStream` throws an `AbortError` if `abortSignal` is triggered, and does not start more range uploads. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
+- If a value signed into a SAS contains a newline (`\n`), the SAS generation functions and client SAS methods throw a `RangeError`. [PR #41225](https://github.com/Azure/azure-sdk-for-js/pull/41225)
 
 ### Other Changes
 
