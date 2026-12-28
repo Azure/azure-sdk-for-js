@@ -1,14 +1,15 @@
 # Release History
 
-## 2.0.2 (Unreleased)
-
-### Features Added
+## 2.0.2 (2026-12-09)
 
 ### Breaking Changes
 
-### Bugs Fixed
+- Raised the minimum supported Node.js version to 22. [#38887](https://github.com/Azure/azure-sdk-for-js/pull/38887)
 
 ### Other Changes
+
+- Errors thrown while fetching the list of blobs now preserve the original error as the `cause` property. [#39580](https://github.com/Azure/azure-sdk-for-js/pull/39580)
+- The `ContainerClientLike`, `BlobClientLike`, and `BlockBlobClientLike` types are now exported as type-only exports. [#37385](https://github.com/Azure/azure-sdk-for-js/pull/37385)
 
 ## 2.0.0 (2025-04-08)
 
