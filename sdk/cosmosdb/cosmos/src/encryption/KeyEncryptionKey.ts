@@ -2,31 +2,34 @@
 // Licensed under the MIT License.
 
 import { KeyEncryptionAlgorithm } from "./enums/KeyEncryptionAlgorithm.js";
+import type { KeyUnwrapAlgorithm } from "./enums/KeyEncryptionAlgorithm.js";
 import type { EncryptionKeyStoreProvider } from "./EncryptionKeyStoreProvider.js";
 /**
  * A wrapper class containing the info about the key-protecting key stored in an external key provider
  * and provides interface to wrap and unwrap the key.
  */
 export class KeyEncryptionKey {
-  private encryptionAlgorithm: KeyEncryptionAlgorithm;
-
   public name: string;
 
   public path: string;
 
   public keyStoreProvider: EncryptionKeyStoreProvider;
 
-  constructor(name: string, path: string, keyStoreProvider: EncryptionKeyStoreProvider) {
+  constructor(
+    name: string,
+    path: string,
+    keyStoreProvider: EncryptionKeyStoreProvider,
+    public readonly encryptionAlgorithm: KeyUnwrapAlgorithm = KeyEncryptionAlgorithm.RSA_OAEP,
+  ) {
     this.name = name;
     this.path = path;
     this.keyStoreProvider = keyStoreProvider;
-    this.encryptionAlgorithm = KeyEncryptionAlgorithm.RSA_OAEP;
   }
 
   public async wrapEncryptionKey(plainTextEncryptionKey: Buffer): Promise<Buffer> {
     return this.keyStoreProvider.wrapKey(
       this.path,
-      this.encryptionAlgorithm,
+      KeyEncryptionAlgorithm.RSA_OAEP,
       plainTextEncryptionKey,
     );
   }

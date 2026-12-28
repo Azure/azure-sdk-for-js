@@ -6,3 +6,5 @@ export enum KeyEncryptionAlgorithm {
   /** name of supported algo */
   RSA_OAEP = "RSA-OAEP",
 }
+
+export type KeyUnwrapAlgorithm = KeyEncryptionAlgorithm | "RSA-OAEP-256" | "A256KW";

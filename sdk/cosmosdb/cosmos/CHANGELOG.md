@@ -1,5 +1,11 @@
 # Release History
 
+## 4.10.5 (Unreleased)
+
+### Bugs Fixed
+
+- Fixed reads of Always Encrypted items after another SDK rewraps their data encryption key using `RSA-OAEP-256` or `A256KW`.
+
 ## 4.10.4 (2026-12-14)
 
 ### Bugs Fixed

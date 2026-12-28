@@ -19,17 +19,19 @@ import { masterKey } from "../../../public/common/_fakeTestSecrets.js";
 import { MockKeyVaultEncryptionKeyResolver } from "../../../public/common/encryptionTestHelpers.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-describe("EncryptionProcessor patch paths", () => {
+describe("EncryptionProcessor", () => {
   let client: CosmosClient;
   let container: Container;
   let processor: EncryptionProcessor;
+  let resolver: MockKeyVaultEncryptionKeyResolver;
 
   beforeEach(async () => {
+    resolver = new MockKeyVaultEncryptionKeyResolver();
     client = new CosmosClient({
       endpoint: "https://localhost:8081",
       key: masterKey,
       clientEncryptionOptions: {
-        keyEncryptionKeyResolver: new MockKeyVaultEncryptionKeyResolver(),
+        keyEncryptionKeyResolver: resolver,
       },
     });
     const database = client.database("database");
@@ -72,6 +74,88 @@ describe("EncryptionProcessor patch paths", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     client.dispose();
+  });
+
+  describe("reading items after an external key rewrap", () => {
+    const item = { id: "item", sensitive: "protected value" };
+    const wrappedKey = Buffer.alloc(40, 2);
+    let encryptedItem: typeof item;
+
+    beforeEach(async () => {
+      ({ body: encryptedItem } = await processor.encrypt({ ...item }));
+    });
+
+    function mockPersistedKey(algorithm?: string | null): void {
+      vi.spyOn(
+        client["encryptionManager"].clientEncryptionKeyPropertiesCache,
+        "get",
+      ).mockReturnValueOnce(undefined);
+      const result = {
+        id: "key1",
+        _rid: "keyRid",
+        _ts: 0,
+        _self: "dbs/databaseRid/clientencryptionkeys/keyRid",
+        _etag: "rewrappedEtag",
+        encryptionAlgorithm: EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA256,
+        wrappedDataEncryptionKey: wrappedKey.toString("base64"),
+        keyWrapMetadata: {
+          type: EncryptionKeyResolverName.AzureKeyVault,
+          name: "key1",
+          value: "cmkpath1",
+          ...(algorithm === undefined ? {} : { algorithm }),
+        },
+      };
+      vi.spyOn(client["clientContext"], "read").mockResolvedValueOnce({
+        result,
+        headers: {},
+        code: StatusCodes.Ok,
+      });
+    }
+
+    it.each([
+      ["RSA-OAEP-256", "RSA-OAEP-256"],
+      ["A256KW", "A256KW"],
+      ["RSA-OAEP", "RSA-OAEP"],
+      [undefined, "RSA-OAEP"],
+      [null, "RSA-OAEP"],
+      ["", "RSA-OAEP"],
+    ])("decrypts using stored algorithm %j as %s", async (stored, expected) => {
+      mockPersistedKey(stored);
+      const unwrap = vi.spyOn(resolver, "unwrapKey").mockResolvedValueOnce(Buffer.alloc(32));
+
+      await expect(processor.decrypt(encryptedItem)).resolves.toEqual({
+        body: item,
+        propertiesDecryptedCount: 1,
+      });
+      expect(unwrap).toHaveBeenCalledExactlyOnceWith(
+        "cmkpath1",
+        expected,
+        new Uint8Array(wrappedKey),
+      );
+    });
+
+    it("rejects an unsupported persisted algorithm before calling the resolver", async () => {
+      mockPersistedKey("RSA1_5");
+      const unwrap = vi.spyOn(resolver, "unwrapKey");
+
+      await expect(processor.decrypt(encryptedItem)).rejects.toThrow(
+        "Invalid key wrap algorithm 'RSA1_5'",
+      );
+      expect(unwrap).not.toHaveBeenCalled();
+    });
+
+    it("does not fall back to another algorithm after an unwrap failure", async () => {
+      mockPersistedKey("RSA-OAEP-256");
+      const failure = new Error("Unwrap failed");
+      const unwrap = vi.spyOn(resolver, "unwrapKey").mockRejectedValueOnce(failure);
+
+      await expect(processor.decrypt(encryptedItem)).rejects.toBe(failure);
+      expect(unwrap).toHaveBeenCalledExactlyOnceWith(
+        "cmkpath1",
+        "RSA-OAEP-256",
+        new Uint8Array(wrappedKey),
+      );
+    });
   });
 
   it.each([

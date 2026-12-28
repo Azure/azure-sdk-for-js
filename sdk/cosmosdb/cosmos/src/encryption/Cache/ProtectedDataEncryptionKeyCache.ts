@@ -13,7 +13,6 @@ import { startBackgroundTask } from "../../utils/time.js";
  * @hidden
  */
 export class ProtectedDataEncryptionKeyCache {
-  // key is JSON.stringify([encryptionKeyId, keyEncryptionKey.name, keyEncryptionKey.path, encryptedValue.toString("hex")])
   private cache: Map<string, [Date, ProtectedDataEncryptionKey]>;
   // interval for clear cache to run
   cacheRefresher: NodeJS.Timeout;
@@ -64,12 +63,7 @@ export class ProtectedDataEncryptionKeyCache {
     }
     const newKey = new ProtectedDataEncryptionKey(name, keyEncryptionKey, rawKey, encryptedKey);
     if (this.cacheTimeToLive !== 0) {
-      const key = JSON.stringify([
-        name,
-        keyEncryptionKey.name,
-        keyEncryptionKey.path,
-        encryptedKey.toString("hex"),
-      ]);
+      const key = this.getCacheKey(name, keyEncryptionKey, encryptedKey);
       this.set(key, newKey);
     }
     return newKey;
@@ -87,18 +81,27 @@ export class ProtectedDataEncryptionKeyCache {
     }
 
     if (encryptedValueBuffer) {
-      const key = JSON.stringify([
-        name,
-        keyEncryptionKey.name,
-        keyEncryptionKey.path,
-        encryptedValueBuffer.toString("hex"),
-      ]);
+      const key = this.getCacheKey(name, keyEncryptionKey, encryptedValueBuffer);
       const protectedDataEncryptionKey = this.get(key);
       if (protectedDataEncryptionKey) {
         return protectedDataEncryptionKey;
       }
     }
     return this.createProtectedDataEncryptionKey(name, keyEncryptionKey, encryptedValueBuffer);
+  }
+
+  private getCacheKey(
+    name: string,
+    keyEncryptionKey: KeyEncryptionKey,
+    encryptedKey: Buffer,
+  ): string {
+    return JSON.stringify([
+      name,
+      keyEncryptionKey.name,
+      keyEncryptionKey.path,
+      keyEncryptionKey.encryptionAlgorithm,
+      encryptedKey.toString("hex"),
+    ]);
   }
 
   private generateColumnEncryptionKey(): Buffer {

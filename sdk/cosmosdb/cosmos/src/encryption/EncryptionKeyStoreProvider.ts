@@ -5,6 +5,7 @@ import { Constants } from "../common/index.js";
 import { startBackgroundTask } from "../utils/time.js";
 import type { EncryptionKeyResolver } from "./EncryptionKeyResolver/index.js";
 import type { KeyEncryptionAlgorithm } from "./enums/index.js";
+import type { KeyUnwrapAlgorithm } from "./enums/KeyEncryptionAlgorithm.js";
 /**
  * Class to store encryption keys in unwrapped form and provide an interface for wrapping and unwrapping the keys.
  */
@@ -13,7 +14,7 @@ export class EncryptionKeyStoreProvider {
   // interval for clear cache to run
   cacheRefresher: NodeJS.Timeout;
 
-  // cache to store the unwrapped encryption key. Key is the path of the encryption key
+  // Cache identity includes the key path, unwrap algorithm, and wrapped key bytes.
   public unwrappedEncryptionKeyCache: { [key: string]: [Date, Buffer] };
   public providerName: string;
   constructor(
@@ -43,7 +44,7 @@ export class EncryptionKeyStoreProvider {
 
   public async unwrapKey(
     encryptionKeyId: string,
-    algorithm: KeyEncryptionAlgorithm,
+    algorithm: KeyUnwrapAlgorithm,
     wrappedKey: Buffer,
   ): Promise<Buffer> {
     if (this.cacheTimeToLive === 0) {
@@ -54,7 +55,8 @@ export class EncryptionKeyStoreProvider {
       );
       return Buffer.from(res);
     }
-    if (!this.unwrappedEncryptionKeyCache[encryptionKeyId]) {
+    const cacheKey = JSON.stringify([encryptionKeyId, algorithm, wrappedKey.toString("hex")]);
+    if (!this.unwrappedEncryptionKeyCache[cacheKey]) {
       const wrappedKeyUint8Array = new Uint8Array(wrappedKey);
       const plainEncryptionKey = await this.keyEncryptionKeyResolver.unwrapKey(
         encryptionKeyId,
@@ -62,9 +64,9 @@ export class EncryptionKeyStoreProvider {
         wrappedKeyUint8Array,
       );
       const plainEncryptionKeyBuffer = Buffer.from(plainEncryptionKey);
-      this.unwrappedEncryptionKeyCache[encryptionKeyId] = [new Date(), plainEncryptionKeyBuffer];
+      this.unwrappedEncryptionKeyCache[cacheKey] = [new Date(), plainEncryptionKeyBuffer];
     }
-    return this.unwrappedEncryptionKeyCache[encryptionKeyId][1];
+    return this.unwrappedEncryptionKeyCache[cacheKey][1];
   }
 
   private async clearCacheOnTtlExpiry(): Promise<void> {
