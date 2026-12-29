@@ -34,7 +34,7 @@ function timeoutError(): Error {
   return error;
 }
 
-/** The identity check ContainerSessionProvider passes to the now service-agnostic cache. */
+/** The identity check the session cache uses to invalidate only the entry it sent. */
 function sameSession(expected: SessionTokenInfo): (current: SessionTokenInfo) => boolean {
   return (current) =>
     current.kind === "session" &&
