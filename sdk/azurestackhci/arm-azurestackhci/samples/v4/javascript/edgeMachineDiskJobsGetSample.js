@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get a specific disk job.
  *
  * @summary get a specific disk job.
- * x-ms-original-file: 2026-10-01/EdgeMachineDiskJobs_Get_CreateVolume.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineDiskJobs_Get_CreateVolume.json
  */
 async function edgeMachineDiskJobsGetCreateVolume() {
   const credential = new DefaultAzureCredential();

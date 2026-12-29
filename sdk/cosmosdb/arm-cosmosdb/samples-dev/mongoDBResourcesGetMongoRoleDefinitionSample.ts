@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to retrieves the properties of an existing Azure Cosmos DB Mongo Role Definition with the given Id.
  *
  * @summary retrieves the properties of an existing Azure Cosmos DB Mongo Role Definition with the given Id.
- * x-ms-original-file: 2026-07-15/CosmosDBMongoDBRoleDefinitionGet.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBMongoDBRoleDefinitionGet.json
  */
 async function cosmosDBMongoRoleDefinitionGet(): Promise<void> {
   const credential = new DefaultAzureCredential();

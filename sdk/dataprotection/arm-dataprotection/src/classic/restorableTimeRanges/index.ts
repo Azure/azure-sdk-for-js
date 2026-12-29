@@ -11,6 +11,7 @@ import type {
 
 /** Interface representing a RestorableTimeRanges operations. */
 export interface RestorableTimeRangesOperations {
+  /** Performs the find operation. */
   find: (
     resourceGroupName: string,
     vaultName: string,

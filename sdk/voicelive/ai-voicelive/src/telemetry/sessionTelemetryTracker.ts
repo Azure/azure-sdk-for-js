@@ -5,6 +5,7 @@ import type { TracingSpan, TracingContext } from "@azure/core-tracing";
 import { tracingClient } from "./tracing.js";
 import {
   AZ_NAMESPACE,
+  AZURE_RESOURCE_PROVIDER_NAMESPACE,
   AZ_NAMESPACE_VALUE,
   AZ_AI_VOICELIVE_SYSTEM,
   GEN_AI_SYSTEM,
@@ -184,6 +185,7 @@ export class SessionTelemetryTracker {
       {
         spanAttributes: {
           [AZ_NAMESPACE]: AZ_NAMESPACE_VALUE,
+          [AZURE_RESOURCE_PROVIDER_NAMESPACE]: AZ_NAMESPACE_VALUE,
           [GEN_AI_SYSTEM]: AZ_AI_VOICELIVE_SYSTEM,
           [GEN_AI_OPERATION_NAME]: OperationName.Connect,
           [GEN_AI_PROVIDER_NAME]: GEN_AI_PROVIDER_NAME_VALUE,
@@ -441,6 +443,7 @@ export class SessionTelemetryTracker {
     eventType: string | undefined,
   ): void {
     span.setAttribute(AZ_NAMESPACE, AZ_NAMESPACE_VALUE);
+    span.setAttribute(AZURE_RESOURCE_PROVIDER_NAMESPACE, AZ_NAMESPACE_VALUE);
     span.setAttribute(GEN_AI_SYSTEM, AZ_AI_VOICELIVE_SYSTEM);
     span.setAttribute(GEN_AI_OPERATION_NAME, operation);
     span.setAttribute(GEN_AI_PROVIDER_NAME, GEN_AI_PROVIDER_NAME_VALUE);

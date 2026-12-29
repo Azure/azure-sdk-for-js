@@ -60,13 +60,12 @@ export interface ComputePlacementScoresResponse {
     placementScores?: PlacementScore[];
 }
 
-// @public (undocumented)
+// @public
 export class ComputeRecommenderManagementClient {
     constructor(credential: TokenCredential, subscriptionId: string, options?: ComputeRecommenderManagementClientOptionalParams);
     readonly computePlacementScores: ComputePlacementScoresOperations;
     readonly operations: OperationsOperations;
     readonly pipeline: Pipeline;
-    readonly skuMixPlacementScores: SkuMixPlacementScoresOperations;
     readonly spotPlacementScores: SpotPlacementScoresOperations;
 }
 
@@ -137,58 +136,15 @@ export enum KnownPlacementScoreValue {
 }
 
 // @public
-export enum KnownSkuMixPlacementAllocationStrategy {
-    EvictionOptimized = "EvictionOptimized",
-    LowestPrice = "LowestPrice",
-    Prioritized = "Prioritized"
-}
-
-// @public
-export enum KnownSkuMixPlacementCapacityLimitReason {
-    InsufficientCapacity = "InsufficientCapacity",
-    InsufficientQuota = "InsufficientQuota",
-    None = "None",
-    SkuNotAvailable = "SkuNotAvailable"
-}
-
-// @public
-export enum KnownSkuMixPlacementCapacityType {
-    VCpu = "VCpu",
-    Vm = "VM"
-}
-
-// @public
-export enum KnownSkuMixPlacementOSType {
-    Linux = "Linux",
-    Windows = "Windows"
-}
-
-// @public
-export enum KnownSkuMixPlacementPartialFulfillmentReason {
-    InsufficientCapacity = "InsufficientCapacity",
-    InsufficientQuota = "InsufficientQuota",
-    None = "None"
-}
-
-// @public
-export enum KnownSkuMixPlacementPriority {
-    Regular = "Regular",
-    Spot = "Spot"
-}
-
-// @public
-export enum KnownSkuMixPlacementZonalDistributionStrategy {
-    BestEffortBalanced = "BestEffortBalanced",
-    BestEffortSingleZone = "BestEffortSingleZone",
-    Prioritized = "Prioritized"
+export enum KnownSpotPlacementPriority {
+    Spot = "Spot",
+    SpotPlus = "SpotPlus"
 }
 
 // @public
 export enum KnownVersions {
     V20250605 = "2025-06-05",
-    V20260505Preview = "2026-05-05-preview",
-    V20260905Preview = "2026-09-05-preview",
-    V20261005Preview = "2026-10-05-preview"
+    V20261205 = "2026-12-05"
 }
 
 // @public
@@ -269,128 +225,7 @@ export interface ResourceSize {
 export { RestError }
 
 // @public
-export type SkuMixPlacementAllocationStrategy = string;
-
-// @public
-export interface SkuMixPlacementBase extends ProxyResource {
-    properties?: SkuMixPlacementProperties;
-}
-
-// @public
-export interface SkuMixPlacementCapacityLimit {
-    limit: number;
-    name: string;
-    priority: SkuMixPlacementPriority;
-    reason: SkuMixPlacementCapacityLimitReason;
-    zone?: string;
-}
-
-// @public
-export type SkuMixPlacementCapacityLimitReason = string;
-
-// @public
-export interface SkuMixPlacementCapacityProfile {
-    allocationStrategy?: SkuMixPlacementAllocationStrategy;
-    capacity: number;
-    capacityType: SkuMixPlacementCapacityType;
-    osType?: SkuMixPlacementOSType;
-    priority: SkuMixPlacementPriority;
-    spotPriorityProfile?: SkuMixPlacementSpotPriorityProfile;
-    zoneAllocationPolicy?: SkuMixPlacementZoneAllocationPolicy;
-}
-
-// @public
-export type SkuMixPlacementCapacityType = string;
-
-// @public
-export interface SkuMixPlacementDeploymentChoice {
-    score: number;
-    skuSplit: SkuMixPlacementItem[];
-}
-
-// @public
-export interface SkuMixPlacementInstanceDescription {
-    vmSizes: SkuMixPlacementVMSize[];
-}
-
-// @public
-export interface SkuMixPlacementItem {
-    capacity: number;
-    name: string;
-    priority: SkuMixPlacementPriority;
-    zone?: string;
-}
-
-// @public
-export type SkuMixPlacementOSType = string;
-
-// @public
-export type SkuMixPlacementPartialFulfillmentReason = string;
-
-// @public
-export type SkuMixPlacementPriority = string;
-
-// @public
-export interface SkuMixPlacementProperties {
-    supportedResourceTypes?: string[];
-}
-
-// @public
-export interface SkuMixPlacementRequest {
-    capacityProfile: SkuMixPlacementCapacityProfile;
-    instanceDescription: SkuMixPlacementInstanceDescription;
-    zones?: string[];
-}
-
-// @public
-export interface SkuMixPlacementResponse {
-    capacityLimits?: SkuMixPlacementCapacityLimit[];
-    id: string;
-    partialFulfillmentReason: SkuMixPlacementPartialFulfillmentReason;
-    placementChoices: SkuMixPlacementDeploymentChoice[];
-    validUntil?: Date;
-}
-
-// @public
-export interface SkuMixPlacementScoresGetOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface SkuMixPlacementScoresOperations {
-    get: (location: string, options?: SkuMixPlacementScoresGetOptionalParams) => Promise<SkuMixPlacementBase>;
-    post: (location: string, skuMixPlacementRequest: SkuMixPlacementRequest, options?: SkuMixPlacementScoresPostOptionalParams) => Promise<SkuMixPlacementResponse>;
-}
-
-// @public
-export interface SkuMixPlacementScoresPostOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface SkuMixPlacementSpotPriorityProfile {
-    maxPricePerVm?: number;
-}
-
-// @public
-export interface SkuMixPlacementVMSize {
-    name: string;
-    rank?: number;
-}
-
-// @public
-export type SkuMixPlacementZonalDistributionStrategy = string;
-
-// @public
-export interface SkuMixPlacementZoneAllocationPolicy {
-    distributionStrategy?: SkuMixPlacementZonalDistributionStrategy;
-    zonePreferences?: SkuMixPlacementZonePreference[];
-}
-
-// @public
-export interface SkuMixPlacementZonePreference {
-    rank?: number;
-    targetMaxCapacity?: number;
-    zone: string;
-}
+export type SpotPlacementPriority = string;
 
 // @public
 export interface SpotPlacementScoresBase extends ProxyResource {
@@ -407,6 +242,7 @@ export interface SpotPlacementScoresInput {
     desiredCount?: number;
     desiredLocations?: string[];
     desiredSizes: ResourceSize[];
+    priority?: SpotPlacementPriority;
 }
 
 // @public
@@ -426,6 +262,7 @@ export interface SpotPlacementScoresResponse {
     desiredLocations?: string[];
     desiredSizes?: ResourceSize[];
     placementScores?: PlacementScore[];
+    priority?: SpotPlacementPriority;
 }
 
 // @public

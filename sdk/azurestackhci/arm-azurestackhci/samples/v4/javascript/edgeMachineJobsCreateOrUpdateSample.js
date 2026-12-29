@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create a EdgeMachineJob
  *
  * @summary create a EdgeMachineJob
- * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_CollectLog.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_CollectLog.json
  */
 async function edgeMachineJobsCreateOrUpdateCollectLog() {
   const credential = new DefaultAzureCredential();
@@ -27,7 +27,7 @@ async function edgeMachineJobsCreateOrUpdateCollectLog() {
  * This sample demonstrates how to create a EdgeMachineJob
  *
  * @summary create a EdgeMachineJob
- * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_DownloadOs.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_DownloadOs.json
  */
 async function edgeMachineJobsCreateOrUpdateDownloadOs() {
   const credential = new DefaultAzureCredential();
@@ -64,7 +64,7 @@ async function edgeMachineJobsCreateOrUpdateDownloadOs() {
  * This sample demonstrates how to create a EdgeMachineJob
  *
  * @summary create a EdgeMachineJob
- * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_ProvisionOs.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_ProvisionOs.json
  */
 async function edgeMachineJobsCreateOrUpdateProvisionOs() {
   const credential = new DefaultAzureCredential();
@@ -140,7 +140,7 @@ async function edgeMachineJobsCreateOrUpdateProvisionOs() {
  * This sample demonstrates how to create a EdgeMachineJob
  *
  * @summary create a EdgeMachineJob
- * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_RemoteSupport.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_RemoteSupport.json
  */
 async function edgeMachineJobsCreateOrUpdateRemoteSupport() {
   const credential = new DefaultAzureCredential();
@@ -166,7 +166,7 @@ async function edgeMachineJobsCreateOrUpdateRemoteSupport() {
  * This sample demonstrates how to create a EdgeMachineJob
  *
  * @summary create a EdgeMachineJob
- * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_UpdateOs.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_UpdateOs.json
  */
 async function edgeMachineJobsCreateOrUpdateUpdateOs() {
   const credential = new DefaultAzureCredential();

@@ -1,14 +1,18 @@
 # Release History
-## 1.2.1 (Unreleased)
+
+## 1.3.0-beta.1 (Unreleased)
 
 ### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
+- Added `@azure/web-pubsub/api` for service operations and `@azure/web-pubsub/models` for model types. [#38010](https://github.com/Azure/azure-sdk-for-js/pull/38010)
+- Re-exported `RestError` and `isRestError` from `@azure/web-pubsub`. [#39007](https://github.com/Azure/azure-sdk-for-js/pull/39007)
 
 ### Other Changes
-- Generate code from TypeSpec. This is an internal change that should not affect customers.
+- Switched to TypeSpec for code generation. [#38010](https://github.com/Azure/azure-sdk-for-js/pull/38010)
+
+## 1.2.1 (2026-12-18)
+
+### Bugs Fixed
+- Reject `.` and `..` as URL path parameters and encode hub names consistently in client access URLs and token audiences. [#41177](https://github.com/Azure/azure-sdk-for-js/pull/41177)
 
 ## 1.2.0 (2025-05-13)
 

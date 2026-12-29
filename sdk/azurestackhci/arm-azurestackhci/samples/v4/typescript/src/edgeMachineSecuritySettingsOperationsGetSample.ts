@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get an EdgeMachineSecuritySettings
  *
  * @summary get an EdgeMachineSecuritySettings
- * x-ms-original-file: 2026-10-01/EdgeMachineSecuritySettingsOperations_Get.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineSecuritySettingsOperations_Get.json
  */
 async function getEdgeMachineSecuritySettings(): Promise<void> {
   const credential = new DefaultAzureCredential();

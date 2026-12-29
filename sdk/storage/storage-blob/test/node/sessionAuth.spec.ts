@@ -71,7 +71,7 @@ describe("Session authentication Node.js only", () => {
 
   /**
    * The recorder's policies have to travel in the pipeline options rather than be patched onto
-   * the finished client: the session provider builds its own client for Create Session, and
+   * the finished client: the session cache builds its own client for Create Session, and
    * only options reach it. Without this, Create Session bypasses the test proxy in playback.
    */
   function sessionService(mode?: SessionMode): {

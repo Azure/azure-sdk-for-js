@@ -3,6 +3,12 @@
 
 import type { RequestBodyType } from "@azure/core-rest-pipeline";
 
+export function validatePathParameter(value: string, name: string): void {
+  if (value === "." || value === "..") {
+    throw new TypeError(`${name} cannot be '.' or '..'.`);
+  }
+}
+
 function isRequestBody(obj: unknown): obj is RequestBodyType {
   return (
     typeof obj === "function" ||

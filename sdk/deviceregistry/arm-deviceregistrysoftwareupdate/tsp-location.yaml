@@ -1,0 +1,4 @@
+directory: specification/deviceupdate/resource-manager/Microsoft.DeviceUpdate/DuDeviceRegistry
+commit: 8698bdaff368040f1ef06b442fd978df5bd3a152
+repo: Azure/azure-rest-api-specs
+additionalDirectories: 

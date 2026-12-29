@@ -54,7 +54,7 @@ export interface CreateOrReplaceUserOptionalParams extends OperationOptions {
     ifNoneMatch?: string;
 }
 
-// @public (undocumented)
+// @public
 export function createWebPubSubChatService(endpointParam: string, credential: TokenCredential, hub: string, options?: WebPubSubChatServiceClientOptionalParams): WebPubSubChatServiceContext;
 
 // @public
@@ -227,7 +227,7 @@ export interface WebPubSubChatServiceClientOptionalParams extends ClientOptions 
     apiVersion?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface WebPubSubChatServiceContext extends Client {
     apiVersion?: string;
     hub: string;

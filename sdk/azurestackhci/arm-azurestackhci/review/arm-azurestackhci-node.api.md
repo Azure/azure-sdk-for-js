@@ -31,6 +31,14 @@ export interface AddServerJobServerDetails {
 }
 
 // @public
+export interface AppliedCapacityPolicy {
+    cpuOvercommitRatio?: number;
+    failureDomainReservationCount?: number;
+    reservedNodes?: string[];
+    systemReservationRatio?: number;
+}
+
+// @public
 export interface ApplyConfigurationNetworkAdapterJobProperties extends EdgeMachineNetworkAdapterJobProperties {
     jobType: "ApplyConfiguration";
     targetConfiguration: NetworkAdapterConfiguration;
@@ -220,6 +228,7 @@ export class AzureStackHCIClient {
     constructor(credential: TokenCredential, options?: AzureStackHCIClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: AzureStackHCIClientOptionalParams);
     readonly arcSettings: ArcSettingsOperations;
+    readonly capacitySettings: CapacitySettingsOperations;
     readonly clusterJobs: ClusterJobsOperations;
     readonly clusters: ClustersOperations;
     readonly deploymentSettings: DeploymentSettingsOperations;
@@ -229,6 +238,8 @@ export class AzureStackHCIClient {
     readonly edgeMachineDiskJobs: EdgeMachineDiskJobsOperations;
     readonly edgeMachineDiskPrivilegedJobs: EdgeMachineDiskPrivilegedJobsOperations;
     readonly edgeMachineDisks: EdgeMachineDisksOperations;
+    readonly edgeMachineGpuJobs: EdgeMachineGpuJobsOperations;
+    readonly edgeMachineGpus: EdgeMachineGpusOperations;
     readonly edgeMachineJobs: EdgeMachineJobsOperations;
     readonly edgeMachineNetworkAdapterJobs: EdgeMachineNetworkAdapterJobsOperations;
     readonly edgeMachineNetworkAdapters: EdgeMachineNetworkAdaptersOperations;
@@ -260,6 +271,178 @@ export interface AzureStackHCIClientOptionalParams extends ClientOptions {
 export type AzureSupportedClouds = `${AzureClouds}`;
 
 // @public
+export interface CapacityCpuSnapshot {
+    readonly aggregateAvailableVirtualCpu?: number;
+    readonly cpuOvercommitRatio?: number;
+    readonly lastUpdated?: Date;
+    readonly logicalCoreCount?: number;
+    readonly physicalCoreCount?: number;
+    readonly policyReservedVirtualCpu?: number;
+    readonly processorCount?: number;
+    readonly socketCount?: number;
+    readonly systemReservedVirtualCpu?: number;
+    readonly totalEffectiveVirtualCpuCapacity?: number;
+    readonly workloadAllocatedVirtualCpu?: number;
+}
+
+// @public
+export interface CapacityGpuGroup {
+    readonly consumedAssignableGpuCount?: string;
+    readonly consumedPartitionableGpuCount?: string;
+    readonly mode?: string;
+    readonly partitionSizeInMB?: string;
+    readonly reservedAssignableGpuCount?: string;
+    readonly reservedPartitionableGpuCount?: string;
+    readonly totalAssignableGpuCount?: string;
+    readonly totalPartitionableGpuCount?: string;
+    readonly type?: string;
+}
+
+// @public
+export interface CapacityGpuSnapshot {
+    readonly assignableGpuCount?: number;
+    readonly consumedGpuCount?: number;
+    readonly consumedPartitionCount?: number;
+    readonly effectiveAvailablePartitionCount?: number;
+    readonly groups?: CapacityGpuGroup[];
+    readonly lastUpdated?: Date;
+    readonly totalGpuCount?: number;
+    readonly totalPartitionCount?: number;
+}
+
+// @public
+export type CapacityMachineConnectivityStatus = string;
+
+// @public
+export interface CapacityMachineSnapshot {
+    readonly arcMachineResourceId?: string;
+    readonly connectivityStatus?: CapacityMachineConnectivityStatus;
+    readonly cpu?: MachineCpuCapacity;
+    readonly edgeMachineResourceId?: string;
+    readonly gpu?: MachineGpuCapacity;
+    readonly machineName?: string;
+    readonly machineState?: CapacityMachineState;
+    readonly memory?: MachineMemoryCapacity;
+}
+
+// @public
+export type CapacityMachineState = string;
+
+// @public
+export interface CapacityMemorySnapshot {
+    readonly aggregateAvailableBytes?: number;
+    readonly lastUpdated?: Date;
+    readonly policyReservedBytes?: number;
+    readonly systemReservedBytes?: number;
+    readonly totalBytes?: number;
+    readonly workloadAllocatedBytes?: number;
+}
+
+// @public
+export interface CapacityNetworkingSnapshot {
+    readonly allocatedStaticIpAddressCount?: number;
+    readonly availableLogicalNetworkCount?: number;
+    readonly dhcpLogicalNetworkCount?: number;
+    readonly effectiveAvailableStaticIpAddressCount?: number;
+    readonly lastUpdated?: Date;
+    readonly staticLogicalNetworkCount?: number;
+    readonly totalLogicalNetworkCount?: number;
+    readonly totalStaticIpAddressCount?: number;
+}
+
+// @public
+export interface CapacitySetting extends ProxyResource {
+    properties?: CapacitySettingProperties;
+}
+
+// @public
+export interface CapacitySettingPatch {
+    properties?: CapacitySettingPatchProperties;
+}
+
+// @public
+export interface CapacitySettingPatchProperties {
+    appliedPolicy?: AppliedCapacityPolicy;
+}
+
+// @public
+export interface CapacitySettingProperties {
+    appliedPolicy?: AppliedCapacityPolicy;
+    readonly lastUpdated?: Date;
+    readonly provisioningState?: ProvisioningState;
+    readonly reportedCapacity?: ReportedCapacitySnapshot;
+}
+
+// @public
+export interface CapacitySettingsCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface CapacitySettingsDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface CapacitySettingsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface CapacitySettingsListByClustersOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface CapacitySettingsOperations {
+    // @deprecated (undocumented)
+    beginCreateOrUpdate: (resourceGroupName: string, clusterName: string, capacitySettingsName: string, resource: CapacitySetting, options?: CapacitySettingsCreateOrUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<CapacitySetting>, CapacitySetting>>;
+    // @deprecated (undocumented)
+    beginCreateOrUpdateAndWait: (resourceGroupName: string, clusterName: string, capacitySettingsName: string, resource: CapacitySetting, options?: CapacitySettingsCreateOrUpdateOptionalParams) => Promise<CapacitySetting>;
+    // @deprecated (undocumented)
+    beginDelete: (resourceGroupName: string, clusterName: string, capacitySettingsName: string, options?: CapacitySettingsDeleteOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
+    // @deprecated (undocumented)
+    beginDeleteAndWait: (resourceGroupName: string, clusterName: string, capacitySettingsName: string, options?: CapacitySettingsDeleteOptionalParams) => Promise<void>;
+    createOrUpdate: (resourceGroupName: string, clusterName: string, capacitySettingsName: string, resource: CapacitySetting, options?: CapacitySettingsCreateOrUpdateOptionalParams) => PollerLike<OperationState<CapacitySetting>, CapacitySetting>;
+    delete: (resourceGroupName: string, clusterName: string, capacitySettingsName: string, options?: CapacitySettingsDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, clusterName: string, capacitySettingsName: string, options?: CapacitySettingsGetOptionalParams) => Promise<CapacitySetting>;
+    listByClusters: (resourceGroupName: string, clusterName: string, options?: CapacitySettingsListByClustersOptionalParams) => PagedAsyncIterableIterator<CapacitySetting>;
+    update: (resourceGroupName: string, clusterName: string, capacitySettingsName: string, properties: CapacitySettingPatch, options?: CapacitySettingsUpdateOptionalParams) => Promise<CapacitySetting>;
+}
+
+// @public
+export interface CapacitySettingsUpdateOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface CapacityStorageSnapshot {
+    readonly consumedBytes?: number;
+    readonly effectiveAvailableBytes?: number;
+    readonly lastUpdated?: Date;
+    readonly totalBytes?: number;
+    readonly volumes?: CapacityVolumeSnapshot[];
+}
+
+// @public
+export interface CapacityVolumeSnapshot {
+    readonly id?: string;
+    readonly path?: string;
+    readonly sizeConsumedInBytes?: string;
+    readonly sizeInBytes?: string;
+    readonly sizeRemainingInBytes?: string;
+}
+
+// @public
+export interface CapacityWorkloadConsumption {
+    readonly machineName?: string;
+    readonly memoryBytes?: number;
+    readonly resourceId?: string;
+    readonly virtualCpu?: number;
+    readonly workloadId?: string;
+    readonly workloadName?: string;
+    readonly workloadState?: string;
+    readonly workloadType?: string;
+}
+
+// @public
 export interface CheckUpdatesRequest {
     updateName?: string;
 }
@@ -275,6 +458,7 @@ export interface Cluster extends TrackedResource {
     readonly cloudId?: string;
     cloudManagementEndpoint?: string;
     readonly clusterPattern?: ClusterPattern;
+    readonly confidentialVmProperties?: ConfidentialVmProperties;
     readonly connectivityStatus?: ConnectivityStatus;
     desiredProperties?: ClusterDesiredProperties;
     readonly identityProvider?: IdentityProvider;
@@ -300,6 +484,7 @@ export interface Cluster extends TrackedResource {
     readonly tenantId?: string;
     readonly trialDaysRemaining?: number;
     typeIdentityType?: ManagedServiceIdentityType;
+    readonly useManagedIdentityForWitness?: boolean;
     userAssignedIdentities?: Record<string, UserAssignedIdentity>;
 }
 
@@ -356,7 +541,7 @@ export interface ClusterJobProperties {
 }
 
 // @public
-export type ClusterJobPropertiesUnion = HciConfigureSdnIntegrationJobProperties | HciAddServerJobProperties | HciRepairServerJobProperties | ClusterJobProperties;
+export type ClusterJobPropertiesUnion = HciConfigureSdnIntegrationJobProperties | HciConfigureCvmJobProperties | HciAddServerJobProperties | HciRepairServerJobProperties | GpuCreatePartitionJobProperties | HciConfigureLocalAvailabilityZoneJobProperties | ClusterJobProperties;
 
 // @public
 export interface ClusterJobsCreateOrUpdateOptionalParams extends OperationOptions {
@@ -402,6 +587,7 @@ export interface ClusterNode {
     readonly memoryInGiB?: number;
     readonly model?: string;
     readonly name?: string;
+    readonly nodeState?: ClusterNodeState;
     readonly nodeType?: ClusterNodeType;
     readonly oemActivation?: OemActivation;
     readonly osDisplayVersion?: string;
@@ -410,6 +596,9 @@ export interface ClusterNode {
     readonly serialNumber?: string;
     readonly windowsServerSubscription?: WindowsServerSubscription;
 }
+
+// @public
+export type ClusterNodeState = string;
 
 // @public
 export type ClusterNodeType = string;
@@ -449,6 +638,7 @@ export interface ClusterProperties {
     readonly cloudId?: string;
     cloudManagementEndpoint?: string;
     readonly clusterPattern?: ClusterPattern;
+    readonly confidentialVmProperties?: ConfidentialVmProperties;
     readonly connectivityStatus?: ConnectivityStatus;
     desiredProperties?: ClusterDesiredProperties;
     readonly identityProvider?: IdentityProvider;
@@ -470,6 +660,7 @@ export interface ClusterProperties {
     readonly status?: Status;
     readonly storageType?: StorageType;
     readonly trialDaysRemaining?: number;
+    readonly useManagedIdentityForWitness?: boolean;
 }
 
 // @public
@@ -482,6 +673,7 @@ export interface ClusterReportedProperties {
     readonly hardwareClass?: HardwareClass;
     readonly imdsAttestation?: ImdsAttestation;
     readonly lastUpdated?: Date;
+    readonly localAvailabilityZoneCount?: number;
     readonly manufacturer?: string;
     readonly msiExpirationTimeStamp?: Date;
     readonly nodes?: ClusterNode[];
@@ -603,6 +795,25 @@ export type ComplianceAssignmentType = string;
 export type ComplianceStatus = string;
 
 // @public
+export type ConfidentialVmIntent = string;
+
+// @public
+export interface ConfidentialVmProfile {
+    readonly igvmStatus?: IgvmStatus;
+    statusDetails?: IgvmStatusDetail[];
+}
+
+// @public
+export interface ConfidentialVmProperties {
+    readonly confidentialVmIntent?: ConfidentialVmIntent;
+    readonly confidentialVmStatus?: ConfidentialVmStatus;
+    readonly confidentialVmStatusSummary?: string;
+}
+
+// @public
+export type ConfidentialVmStatus = string;
+
+// @public
 export type ConnectionState = string;
 
 // @public
@@ -617,12 +828,24 @@ export type ContinuablePage<TElement, TPage = TElement[]> = TPage & {
 export type CreatedByType = string;
 
 // @public
+export interface CreatePartitionGpuJobProperties extends EdgeMachineGpuJobProperties {
+    jobType: "CreatePartition";
+    partitionCount: number;
+}
+
+// @public
 export interface CreateVolumeJobProperties extends EdgeMachineDiskJobProperties {
     readonly createdVolumeId?: string;
     fileSystem?: DiskFileSystemType;
     jobType: "CreateVolume";
     path: string;
     sizeInBytes: string;
+}
+
+// @public
+export interface DdaDetails {
+    readonly ddaPool?: string;
+    readonly workloadDetail?: WorkloadDetails;
 }
 
 // @public
@@ -639,12 +862,22 @@ export interface DeleteVolumeJobProperties extends EdgeMachineDiskPrivilegedJobP
 }
 
 // @public
+export interface DeploymentCapacityPolicy {
+    cpuOvercommitRatio?: number;
+    failureDomainReservationCount?: number;
+    reservedNodes?: string[];
+    systemReservationRatio?: number;
+}
+
+// @public
 export interface DeploymentCluster {
     azureServiceEndpoint?: string;
     cloudAccountName?: string;
     clusterPattern?: ClusterPattern;
     readonly hardwareClass?: HardwareClass;
     name?: string;
+    useManagedIdentityForWitness?: boolean;
+    witnessLunId?: string;
     witnessPath?: string;
     witnessType?: string;
 }
@@ -1335,6 +1568,124 @@ export interface EdgeMachineDisksOperations {
 }
 
 // @public
+export interface EdgeMachineGpu extends ProxyResource {
+    properties?: EdgeMachineGpuProperties;
+}
+
+// @public
+export interface EdgeMachineGpuJob extends ProxyResource {
+    properties?: EdgeMachineGpuJobPropertiesUnion;
+}
+
+// @public
+export interface EdgeMachineGpuJobProperties {
+    deploymentMode?: DeploymentMode;
+    readonly endTimeUtc?: Date;
+    readonly error?: ErrorDetail;
+    readonly gpuId?: string;
+    readonly jobId?: string;
+    jobType: EdgeMachineGpuJobType;
+    readonly provisioningState?: ProvisioningState;
+    readonly reportedProperties?: JobReportedProperties;
+    readonly startTimeUtc?: Date;
+    readonly status?: JobStatus;
+}
+
+// @public
+export type EdgeMachineGpuJobPropertiesUnion = CreatePartitionGpuJobProperties | EdgeMachineGpuJobProperties;
+
+// @public
+export interface EdgeMachineGpuJobsCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface EdgeMachineGpuJobsDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface EdgeMachineGpuJobsGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EdgeMachineGpuJobsListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EdgeMachineGpuJobsOperations {
+    // @deprecated (undocumented)
+    beginCreateOrUpdate: (resourceGroupName: string, edgeMachineName: string, gpuName: string, jobsName: string, resource: EdgeMachineGpuJob, options?: EdgeMachineGpuJobsCreateOrUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<EdgeMachineGpuJob>, EdgeMachineGpuJob>>;
+    // @deprecated (undocumented)
+    beginCreateOrUpdateAndWait: (resourceGroupName: string, edgeMachineName: string, gpuName: string, jobsName: string, resource: EdgeMachineGpuJob, options?: EdgeMachineGpuJobsCreateOrUpdateOptionalParams) => Promise<EdgeMachineGpuJob>;
+    // @deprecated (undocumented)
+    beginDelete: (resourceGroupName: string, edgeMachineName: string, gpuName: string, jobsName: string, options?: EdgeMachineGpuJobsDeleteOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
+    // @deprecated (undocumented)
+    beginDeleteAndWait: (resourceGroupName: string, edgeMachineName: string, gpuName: string, jobsName: string, options?: EdgeMachineGpuJobsDeleteOptionalParams) => Promise<void>;
+    createOrUpdate: (resourceGroupName: string, edgeMachineName: string, gpuName: string, jobsName: string, resource: EdgeMachineGpuJob, options?: EdgeMachineGpuJobsCreateOrUpdateOptionalParams) => PollerLike<OperationState<EdgeMachineGpuJob>, EdgeMachineGpuJob>;
+    delete: (resourceGroupName: string, edgeMachineName: string, gpuName: string, jobsName: string, options?: EdgeMachineGpuJobsDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, edgeMachineName: string, gpuName: string, jobsName: string, options?: EdgeMachineGpuJobsGetOptionalParams) => Promise<EdgeMachineGpuJob>;
+    list: (resourceGroupName: string, edgeMachineName: string, gpuName: string, options?: EdgeMachineGpuJobsListOptionalParams) => PagedAsyncIterableIterator<EdgeMachineGpuJob>;
+}
+
+// @public
+export type EdgeMachineGpuJobType = string;
+
+// @public
+export interface EdgeMachineGpuProperties {
+    readonly acceleratorType?: string;
+    readonly assignable?: boolean;
+    readonly assignmentStatus?: string;
+    readonly ddaDetails?: DdaDetails;
+    readonly gpuId?: string;
+    readonly gpuMode?: GpuMode;
+    readonly hostDriverVersion?: string;
+    readonly manufacturer?: string;
+    readonly memoryModel?: string;
+    readonly model?: string;
+    readonly partitionable?: boolean;
+    readonly partitionDetails?: GpuPartitionDetails;
+    readonly pciLocation?: string;
+    readonly provisioningState?: ProvisioningState;
+    readonly status?: string;
+    readonly totalMemoryInBytes?: string;
+}
+
+// @public
+export interface EdgeMachineGpusCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface EdgeMachineGpusDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface EdgeMachineGpusGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EdgeMachineGpusListOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EdgeMachineGpusOperations {
+    // @deprecated (undocumented)
+    beginCreateOrUpdate: (resourceGroupName: string, edgeMachineName: string, gpuName: string, resource: EdgeMachineGpu, options?: EdgeMachineGpusCreateOrUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<EdgeMachineGpu>, EdgeMachineGpu>>;
+    // @deprecated (undocumented)
+    beginCreateOrUpdateAndWait: (resourceGroupName: string, edgeMachineName: string, gpuName: string, resource: EdgeMachineGpu, options?: EdgeMachineGpusCreateOrUpdateOptionalParams) => Promise<EdgeMachineGpu>;
+    // @deprecated (undocumented)
+    beginDelete: (resourceGroupName: string, edgeMachineName: string, gpuName: string, options?: EdgeMachineGpusDeleteOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
+    // @deprecated (undocumented)
+    beginDeleteAndWait: (resourceGroupName: string, edgeMachineName: string, gpuName: string, options?: EdgeMachineGpusDeleteOptionalParams) => Promise<void>;
+    createOrUpdate: (resourceGroupName: string, edgeMachineName: string, gpuName: string, resource: EdgeMachineGpu, options?: EdgeMachineGpusCreateOrUpdateOptionalParams) => PollerLike<OperationState<EdgeMachineGpu>, EdgeMachineGpu>;
+    delete: (resourceGroupName: string, edgeMachineName: string, gpuName: string, options?: EdgeMachineGpusDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, edgeMachineName: string, gpuName: string, options?: EdgeMachineGpusGetOptionalParams) => Promise<EdgeMachineGpu>;
+    list: (resourceGroupName: string, edgeMachineName: string, options?: EdgeMachineGpusListOptionalParams) => PagedAsyncIterableIterator<EdgeMachineGpu>;
+}
+
+// @public
 export interface EdgeMachineHostNetwork {
     readonly enableStorageAutoIp?: boolean;
     readonly intents?: EdgeMachineHostNetworkIntent[];
@@ -1591,6 +1942,7 @@ export interface EdgeMachineRemoteSupportNodeSettings {
 
 // @public
 export interface EdgeMachineReportedProperties {
+    readonly confidentialVmProfile?: ConfidentialVmProfile;
     readonly extensionProfile?: ExtensionProfile;
     readonly hardwareProfile?: HardwareProfile;
     readonly lastUpdated?: Date;
@@ -2007,6 +2359,30 @@ export interface ForcePushNetworkAdapterJobProperties extends EdgeMachineNetwork
 }
 
 // @public
+export interface GpuCreatePartitionJobProperties extends ClusterJobProperties {
+    jobType: "GpuCreatePartition";
+    partitionCount: number;
+}
+
+// @public
+export type GpuMode = string;
+
+// @public
+export interface GpuPartitionDetails {
+    readonly assignedPartitions?: number;
+    readonly availableDecode?: string;
+    readonly availableEncode?: string;
+    readonly availablePartitions?: number;
+    readonly availableVram?: string;
+    partitionableGpuName?: string;
+    readonly partitions?: PartitionDetails[];
+    readonly partitionSizeMb?: string;
+    readonly totalPartitions?: number;
+    readonly totalVram?: string;
+    readonly validPartitionCount?: string[];
+}
+
+// @public
 export type HardwareClass = string;
 
 // @public
@@ -2014,6 +2390,7 @@ export interface HardwareProfile {
     readonly architecture?: Architecture;
     readonly cpuCores?: number;
     readonly cpuSockets?: number;
+    readonly logicalCoreCount?: number;
     readonly manufacturer?: string;
     readonly memoryCapacityInGb?: number;
     readonly model?: string;
@@ -2035,6 +2412,18 @@ export interface HciCollectLogJobProperties extends HciEdgeDeviceJobProperties {
     readonly lastLogGenerated?: Date;
     readonly reportedProperties?: LogCollectionReportedProperties;
     toDate: Date;
+}
+
+// @public
+export interface HciConfigureCvmJobProperties extends ClusterJobProperties {
+    confidentialVmIntent: ConfidentialVmIntent;
+    jobType: "ConfigureCVM";
+}
+
+// @public
+export interface HciConfigureLocalAvailabilityZoneJobProperties extends ClusterJobProperties {
+    jobType: "ConfigureLocalAvailabilityZone";
+    localAvailabilityZoneConfiguration: LocalAvailabilityZoneConfiguration;
 }
 
 // @public
@@ -2230,6 +2619,15 @@ export type HealthState = string;
 export type IdentityProvider = string;
 
 // @public
+export type IgvmStatus = string;
+
+// @public
+export interface IgvmStatusDetail {
+    readonly code?: string;
+    readonly message?: string;
+}
+
+// @public
 export type ImdsAttestation = string;
 
 // @public
@@ -2395,6 +2793,33 @@ export enum KnownAvailabilityType {
 }
 
 // @public
+export enum KnownCapacityMachineConnectivityStatus {
+    Connected = "Connected",
+    Disconnected = "Disconnected",
+    Expired = "Expired",
+    Unknown = "Unknown"
+}
+
+// @public
+export enum KnownCapacityMachineState {
+    Active = "Active",
+    Draining = "Draining",
+    Excluded = "Excluded",
+    Maintenance = "Maintenance",
+    Reserved = "Reserved",
+    Unknown = "Unknown"
+}
+
+// @public
+export enum KnownClusterNodeState {
+    NodeDown = "NodeDown",
+    NodeJoining = "NodeJoining",
+    NodePaused = "NodePaused",
+    NodeUp = "NodeUp",
+    Unknown = "Unknown"
+}
+
+// @public
 export enum KnownClusterNodeType {
     FirstParty = "FirstParty",
     ThirdParty = "ThirdParty"
@@ -2417,6 +2842,19 @@ export enum KnownComplianceStatus {
     Compliant = "Compliant",
     NonCompliant = "NonCompliant",
     Pending = "Pending"
+}
+
+// @public
+export enum KnownConfidentialVmIntent {
+    Disable = "Disable",
+    Enable = "Enable"
+}
+
+// @public
+export enum KnownConfidentialVmStatus {
+    Disabled = "Disabled",
+    Enabled = "Enabled",
+    PartiallyEnabled = "PartiallyEnabled"
 }
 
 // @public
@@ -2567,6 +3005,11 @@ export enum KnownEdgeMachineConnectivityStatus {
 }
 
 // @public
+export enum KnownEdgeMachineGpuJobType {
+    CreatePartition = "CreatePartition"
+}
+
+// @public
 export enum KnownEdgeMachineJobType {
     CollectLog = "CollectLog",
     DownloadOs = "DownloadOs",
@@ -2636,6 +3079,13 @@ export enum KnownExtensionManagedBy {
 }
 
 // @public
+export enum KnownGpuMode {
+    DDA = "DDA",
+    Gpup = "GPUP",
+    Unknown = "Unknown"
+}
+
+// @public
 export enum KnownHardwareClass {
     Large = "Large",
     Medium = "Medium",
@@ -2651,7 +3101,10 @@ export enum KnownHciEdgeDeviceJobType {
 // @public
 export enum KnownHciJobType {
     AddServer = "AddServer",
+    ConfigureCVM = "ConfigureCVM",
+    ConfigureLocalAvailabilityZone = "ConfigureLocalAvailabilityZone",
     ConfigureSdnIntegration = "ConfigureSdnIntegration",
+    GpuCreatePartition = "GpuCreatePartition",
     RepairServer = "RepairServer"
 }
 
@@ -2669,6 +3122,13 @@ export enum KnownHealthState {
 export enum KnownIdentityProvider {
     ActiveDirectory = "ActiveDirectory",
     LocalIdentity = "LocalIdentity"
+}
+
+// @public
+export enum KnownIgvmStatus {
+    Disabled = "Disabled",
+    Enabled = "Enabled",
+    Unknown = "Unknown"
 }
 
 // @public
@@ -2723,7 +3183,8 @@ export enum KnownLifecycleOperationStatus {
     Completed = "Completed",
     Failed = "Failed",
     InProgress = "InProgress",
-    NotStarted = "NotStarted"
+    NotStarted = "NotStarted",
+    Skipped = "Skipped"
 }
 
 // @public
@@ -2926,6 +3387,7 @@ export enum KnownRemoteSupportProvisioningState {
     Failed = "Failed",
     GrantInProgress = "GrantInProgress",
     None = "None",
+    PartiallySucceeded = "PartiallySucceeded",
     RevokeInProgress = "RevokeInProgress",
     Succeeded = "Succeeded"
 }
@@ -3083,7 +3545,8 @@ export enum KnownUpdateSummariesPropertiesState {
 export enum KnownVersions {
     V20260201 = "2026-02-01",
     V20260430 = "2026-04-30",
-    V20261001 = "2026-10-01"
+    V20261001 = "2026-10-01",
+    V20270101 = "2027-01-01"
 }
 
 // @public
@@ -3133,6 +3596,17 @@ export interface LifecycleStatus {
     readonly recommendedSteps?: string[];
     readonly stage?: string;
     readonly status: EdgeMachineLifecycleStatus;
+}
+
+// @public
+export interface LocalAvailabilityZoneConfiguration {
+    prefix: string;
+    zones: LocalAvailabilityZoneEntry[];
+}
+
+// @public
+export interface LocalAvailabilityZoneEntry {
+    nodes: string[];
 }
 
 // @public
@@ -3203,6 +3677,39 @@ export interface LogCollectionSession {
 
 // @public
 export type LogCollectionStatus = string;
+
+// @public
+export interface MachineCpuCapacity {
+    readonly availableVirtualCpu?: number;
+    readonly effectiveVirtualCpuCapacity?: number;
+    readonly logicalCoreCount?: number;
+    readonly physicalCoreCount?: number;
+    readonly policyReservedVirtualCpu?: number;
+    readonly processorCount?: number;
+    readonly socketCount?: number;
+    readonly systemReservedVirtualCpu?: number;
+    readonly workloadAllocatedVirtualCpu?: number;
+}
+
+// @public
+export interface MachineGpuCapacity {
+    readonly assignableGpuCount?: number;
+    readonly consumedGpuCount?: number;
+    readonly consumedPartitionCount?: number;
+    readonly effectiveAvailablePartitionCount?: number;
+    readonly groups?: CapacityGpuGroup[];
+    readonly totalGpuCount?: number;
+    readonly totalPartitionCount?: number;
+}
+
+// @public
+export interface MachineMemoryCapacity {
+    readonly availableBytes?: number;
+    readonly policyReservedBytes?: number;
+    readonly systemReservedBytes?: number;
+    readonly totalBytes?: number;
+    readonly workloadAllocatedBytes?: number;
+}
 
 // @public
 export interface ManagedServiceIdentity {
@@ -3466,6 +3973,8 @@ export type OperationType = string;
 
 // @public
 export interface OptionalServices {
+    capacityPolicy?: DeploymentCapacityPolicy;
+    confidentialVmIntent?: ConfidentialVmIntent;
     customLocation?: string;
 }
 
@@ -3583,6 +4092,16 @@ export interface PagedAsyncIterableIterator<TElement, TPage = TElement[], TPageS
 // @public
 export interface PageSettings {
     continuationToken?: string;
+}
+
+// @public
+export interface PartitionDetails {
+    readonly currentDecode?: string;
+    readonly currentEncode?: string;
+    readonly currentVram?: string;
+    readonly partitionId?: number;
+    readonly uniqueId?: string;
+    readonly workloadDetail?: WorkloadDetails;
 }
 
 // @public
@@ -3806,7 +4325,20 @@ export interface RepairServerJobServerDetails {
 }
 
 // @public
+export interface ReportedCapacitySnapshot {
+    readonly cpu?: CapacityCpuSnapshot;
+    readonly gpu?: CapacityGpuSnapshot;
+    readonly lastUpdated?: Date;
+    readonly machines?: CapacityMachineSnapshot[];
+    readonly memory?: CapacityMemorySnapshot;
+    readonly networking?: CapacityNetworkingSnapshot;
+    readonly storage?: CapacityStorageSnapshot;
+    readonly workloads?: CapacityWorkloadConsumption[];
+}
+
+// @public
 export interface ReportedProperties {
+    readonly confidentialVmProfile?: ConfidentialVmProfile;
     readonly deviceState?: DeviceState;
     readonly extensionProfile?: ExtensionProfile;
     readonly lastSyncTimestamp?: Date;
@@ -4161,6 +4693,7 @@ export type StorageInitiatorType = string;
 
 // @public
 export interface StorageProfile {
+    readonly localAvailabilityZoneName?: string;
     readonly poolableDisksCount?: number;
 }
 
@@ -4687,6 +5220,15 @@ export type WifiSecretType = string;
 
 // @public
 export type WindowsServerSubscription = string;
+
+// @public
+export interface WorkloadDetails {
+    readonly slotLocation?: string;
+    readonly workloadId?: string;
+    readonly workloadName?: string;
+    readonly workloadStatus?: string;
+    readonly workloadType?: string;
+}
 
 // (No @packageDocumentation comment for this package)
 

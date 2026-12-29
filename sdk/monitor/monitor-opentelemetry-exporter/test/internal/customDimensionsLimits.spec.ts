@@ -74,6 +74,74 @@ describe("Custom Dimensions Size Limits", () => {
       });
     });
 
+    it("keeps a surrogate pair in a measurement key only if both code units fit", () => {
+      const emoji = "\u{1f600}";
+      const fits = "x".repeat(148) + emoji;
+      const prefix = "y".repeat(149);
+      assert.deepStrictEqual(
+        createCustomMeasurements({
+          [ApplicationInsightsCustomMeasurements]: { [fits + "!"]: 1, [prefix + emoji]: 2 },
+        }),
+        { [fits]: 1, [prefix]: 2 },
+      );
+    });
+
+    it("preserves exact keys and all values when truncated measurement keys collide", () => {
+      const emoji = "\u{1f600}";
+      const stem = "x".repeat(146);
+      const prefix = stem + emoji + "y";
+      const entries: [string, number][] = [
+        [prefix + emoji, 1],
+        [prefix + emoji + "!", 2],
+        [prefix, 3],
+        [stem + "001", 4],
+      ];
+      const expected = { [stem + "002"]: 1, [stem + "003"]: 2, [prefix]: 3, [stem + "001"]: 4 };
+      for (const ordered of [entries, [...entries.slice(2), ...entries.slice(0, 2)]]) {
+        assert.deepStrictEqual(
+          createCustomMeasurements({ [ApplicationInsightsCustomMeasurements]: new Map(ordered) }),
+          expected,
+        );
+      }
+    });
+
+    it("reserves natural truncated keys before assigning suffixes in either input order", () => {
+      const stem = "x".repeat(147);
+      const exact = stem + "000";
+      const entries: [string, number][] = [
+        [exact, 1],
+        [exact + "a", 2],
+        [exact + "b", 3],
+        [stem + "001-extra", 4],
+      ];
+      const expected = { [exact]: 1, [stem + "001"]: 4, [stem + "002"]: 2, [stem + "003"]: 3 };
+
+      for (const ordered of [entries, [...entries].reverse()]) {
+        assert.deepStrictEqual(
+          createCustomMeasurements({ [ApplicationInsightsCustomMeasurements]: new Map(ordered) }),
+          expected,
+        );
+      }
+    });
+
+    it("keeps measurement suffixes stable when an unrelated prefix also collides", () => {
+      const a = "a".repeat(150);
+      const b = "b".repeat(150);
+      const measurements = { [b]: 1, [b + "!"]: 2 };
+      const expected = { [b]: 1, ["b".repeat(147) + "001"]: 2 };
+
+      assert.deepStrictEqual(
+        createCustomMeasurements({ [ApplicationInsightsCustomMeasurements]: measurements }),
+        expected,
+      );
+      assert.deepStrictEqual(
+        createCustomMeasurements({
+          [ApplicationInsightsCustomMeasurements]: { [a]: 3, [a + "!"]: 4, ...measurements },
+        }),
+        { [a]: 3, ["a".repeat(147) + "001"]: 4, ...expected },
+      );
+    });
+
     it("should support Map values and ignore non-map attributes", () => {
       assert.deepStrictEqual(
         createCustomMeasurements({

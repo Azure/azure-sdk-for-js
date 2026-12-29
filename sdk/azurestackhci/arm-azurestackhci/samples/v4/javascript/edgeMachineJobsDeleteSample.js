@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete a EdgeMachineJob
  *
  * @summary delete a EdgeMachineJob
- * x-ms-original-file: 2026-10-01/EdgeMachineJobs_Delete_MaximumSet_Gen.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineJobs_Delete_MaximumSet_Gen.json
  */
 async function edgeMachineJobsDeleteMaximumSet() {
   const credential = new DefaultAzureCredential();

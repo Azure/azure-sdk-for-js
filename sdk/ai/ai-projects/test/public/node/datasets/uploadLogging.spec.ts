@@ -15,6 +15,7 @@ import { AIProjectClient } from "../../../../src/index.js";
 const storage = vi.hoisted(() => ({
   construct: vi.fn<(url: string) => void>(),
   uploadStream: vi.fn<(stream: Readable) => Promise<void>>(),
+  uploaded: new Set<string>(),
   addPolicy: vi.fn(),
 }));
 
@@ -31,13 +32,28 @@ vi.mock("@azure/storage-blob", async (importOriginal) => {
         storage.construct(url);
       }
 
+      async *listBlobsFlat({ prefix = "" } = {}): AsyncIterable<{ name: string }> {
+        for (const name of storage.uploaded) {
+          if (name.startsWith(prefix)) {
+            yield { name };
+          }
+        }
+      }
+
       getBlockBlobClient(name: string): {
         url: string;
-        uploadStream: typeof storage.uploadStream;
+        uploadStream: (stream: Readable) => Promise<{ etag?: string }>;
       } {
         const url = new URL(this.url);
         url.pathname += `/${name}`;
-        return { url: url.toString(), uploadStream: storage.uploadStream };
+        return {
+          url: url.toString(),
+          uploadStream: async (stream: Readable) => {
+            await storage.uploadStream(stream);
+            storage.uploaded.add(name);
+            return {};
+          },
+        };
       }
     },
   };
@@ -79,7 +95,9 @@ const uploadCases = [
     name: "folder",
     type: "uri_folder",
     fileCount: 2,
-    dataUri: unsignedContainerUrl,
+    dataUri: expect.stringMatching(
+      /^https:\/\/storage\.example\.test\/container\/upload-[\da-f-]+\/$/,
+    ),
     run: (client: AIProjectClient) =>
       client.datasets.uploadFolder(datasetName, datasetVersion, fixtureFolder),
   },
@@ -152,6 +170,7 @@ describe("dataset upload diagnostics", () => {
     };
     setLogLevel("verbose");
     storage.construct.mockClear();
+    storage.uploaded.clear();
     storage.addPolicy.mockClear();
     storage.uploadStream.mockReset();
     storage.uploadStream.mockImplementation(async (stream) => {

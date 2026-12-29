@@ -40,6 +40,9 @@ export async function startRecorder(recorder: Recorder): Promise<void> {
       ...(process.env.RESOURCE_GROUP ? { RESOURCE_GROUP: "edgeactions-test-rg" } : {}),
     },
   });
+  await recorder.setMatcher("CustomDefaultMatcher", {
+    ignoredQueryParameters: ["api-version"],
+  });
 }
 
 export function createClient(

@@ -601,9 +601,11 @@ export function listConnectionsInGroup(
   group: string,
   options: ListConnectionsInGroupOptionalParams = { requestOptions: {} },
 ): PagedAsyncIterableIterator<GroupMember> {
+  // Build and validate the path now. The request is sent only when the iterator awaits it.
+  const initialRequest = _listConnectionsInGroupSend(context, group, options);
   return buildPagedAsyncIterator(
     context,
-    () => _listConnectionsInGroupSend(context, group, options),
+    () => initialRequest,
     _listConnectionsInGroupDeserialize,
     ["200"],
     { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2024-12-01" },

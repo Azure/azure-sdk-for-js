@@ -146,6 +146,8 @@ https://www.npmjs.com/package/@azure/arm-redhatopenshifthcp
 https://aka.ms/aks/concurrent-node-operations
 https://learn.microsoft.com/javascript/api/@azure/iot-device-registry-software-update?view=azure-node-preview
 https://www.npmjs.com/package/@azure/iot-device-registry-software-update
+https://learn.microsoft.com/javascript/api/@azure/arm-deviceregistrysoftwareupdate?view=azure-node-preview
+https://www.npmjs.com/package/@azure/arm-deviceregistrysoftwareupdate
 https://learn.microsoft.com/javascript/api/@azure/arm-edgeoperator?view=azure-node-preview
 https://www.npmjs.com/package/@azure/arm-edgeoperator
 https://learn.microsoft.com/javascript/api/@azure/arm-computeworkloadmanager?view=azure-node-preview
@@ -184,5 +186,17 @@ https://learn.microsoft.com/javascript/api/@azure/arm-networksecurity?view=azure
 https://www.npmjs.com/package/@azure/arm-networksecurity
 https://learn.microsoft.com/javascript/api/@azure/provisioning-servicebus?view=azure-node-preview
 https://www.npmjs.com/package/@azure/provisioning-servicebus
+https://learn.microsoft.com/javascript/api/@azure/arm-datatransfer?view=azure-node-preview
+https://www.npmjs.com/package/@azure/arm-datatransfer
+https://learn.microsoft.com/javascript/api/@azure/arm-marketplacesaas?view=azure-node-preview
+https://www.npmjs.com/package/@azure/arm-marketplacesaas
+https://learn.microsoft.com/javascript/api/@azure/arm-costmanagementpriceestimation?view=azure-node-preview
+https://www.npmjs.com/package/@azure/arm-costmanagementpriceestimation
+https://learn.microsoft.com/javascript/api/@azure/arm-migratecontainerappsassessments?view=azure-node-preview
+https://www.npmjs.com/package/@azure/arm-migratecontainerappsassessments
 https://learn.microsoft.com/javascript/api/@azure/arm-digitalassets?view=azure-node-preview
 https://www.npmjs.com/package/@azure/arm-digitalassets
+https://learn.microsoft.com/javascript/api/@azure/arm-windows365serviceconnector?view=azure-node-preview
+https://www.npmjs.com/package/@azure/arm-windows365serviceconnector
+https://learn.microsoft.com/javascript/api/@azure/arm-marketplaceprofessionalservice?view=azure-node-preview
+https://www.npmjs.com/package/@azure/arm-marketplaceprofessionalservice

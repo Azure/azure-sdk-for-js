@@ -4,9 +4,9 @@
 import { describe, it, assert } from "vitest";
 import type { HttpMethods, PipelineRequest } from "@azure/core-rest-pipeline";
 import { createHttpHeaders, createPipelineRequest } from "@azure/core-rest-pipeline";
-import { isSessionEligible } from "../../src/session/ContainerSessionProvider.js";
+import { getSessionContext } from "../../src/policies/StorageSessionAuthenticationPolicy.js";
 
-describe("isSessionEligible", () => {
+describe("getSessionContext", () => {
   const account = "https://myaccount.blob.core.windows.net";
 
   interface Case {
@@ -82,13 +82,14 @@ describe("isSessionEligible", () => {
 
   for (const testCase of eligible) {
     it(`allows ${testCase.name}`, () => {
-      assert.isTrue(isSessionEligible(requestFor(testCase)));
+      const context = getSessionContext(requestFor(testCase));
+      assert.strictEqual(context?.url.href, testCase.url);
     });
   }
 
   for (const testCase of ineligible) {
     it(`rejects ${testCase.name}`, () => {
-      assert.isFalse(isSessionEligible(requestFor(testCase)));
+      assert.isUndefined(getSessionContext(requestFor(testCase)));
     });
   }
 });

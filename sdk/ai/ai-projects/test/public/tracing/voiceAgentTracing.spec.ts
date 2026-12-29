@@ -267,6 +267,12 @@ describe("Voice Agents tracing", () => {
       span("voice_agents.realtime.session").id,
     );
     expect(span("invoke_agent").parentId).toBe(span("voice_agents.realtime.session").id);
+    for (const recordedSpan of spans) {
+      expect(recordedSpan.attributes).toMatchObject({
+        "az.namespace": "Microsoft.CognitiveServices",
+        "azure.resource_provider.namespace": "Microsoft.CognitiveServices",
+      });
+    }
     expect(span("invoke_agent").attributes).toMatchObject({
       "gen_ai.provider.name": "microsoft.foundry",
       "gen_ai.operation.name": "invoke_agent",

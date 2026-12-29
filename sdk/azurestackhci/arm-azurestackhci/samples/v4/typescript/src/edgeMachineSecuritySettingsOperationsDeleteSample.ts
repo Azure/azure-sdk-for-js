@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to delete an EdgeMachineSecuritySettings
  *
  * @summary delete an EdgeMachineSecuritySettings
- * x-ms-original-file: 2026-10-01/EdgeMachineSecuritySettingsOperations_Delete.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineSecuritySettingsOperations_Delete.json
  */
 async function deleteEdgeMachineSecuritySettings(): Promise<void> {
   const credential = new DefaultAzureCredential();

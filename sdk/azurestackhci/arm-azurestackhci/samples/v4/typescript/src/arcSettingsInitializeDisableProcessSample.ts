@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to initializes ARC Disable process on the cluster
  *
  * @summary initializes ARC Disable process on the cluster
- * x-ms-original-file: 2026-10-01/InitializeDisableProcess.json
+ * x-ms-original-file: 2027-01-01/InitializeDisableProcess.json
  */
 async function triggerARCDisable(): Promise<void> {
   const credential = new DefaultAzureCredential();

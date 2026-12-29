@@ -317,6 +317,7 @@ describe("Voice Agents exported traces", () => {
       expect(exported.attributes).toMatchObject({
         "gen_ai.provider.name": "microsoft.foundry",
         "az.namespace": "Microsoft.CognitiveServices",
+        "azure.resource_provider.namespace": "Microsoft.CognitiveServices",
         "server.address": "example.test",
         [testCase.name === "create_agent"
           ? "gen_ai.operation.name"

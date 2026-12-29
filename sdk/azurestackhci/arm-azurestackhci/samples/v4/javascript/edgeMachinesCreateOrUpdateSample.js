@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create or update an edge machine.
  *
  * @summary create or update an edge machine.
- * x-ms-original-file: 2026-10-01/EdgeMachines_CreateOrUpdate.json
+ * x-ms-original-file: 2027-01-01/EdgeMachines_CreateOrUpdate.json
  */
 async function edgeMachinesCreateOrUpdate() {
   const credential = new DefaultAzureCredential();

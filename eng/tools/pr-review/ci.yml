@@ -8,13 +8,7 @@ trigger:
     include:
       - eng/tools/pr-review/
       - .github/workflows/pr-review-*.yml
-      - .github/workflows/archie.*
-      - .github/workflows/dash.*
-      - .github/workflows/dexter.*
       - .github/workflows/mgmt-review.*
-      - .github/workflows/scribe.*
-      - .github/workflows/sentinel.*
-      - .github/workflows/tester.*
 
 pr:
   branches:
@@ -26,13 +20,7 @@ pr:
     include:
       - eng/tools/pr-review/
       - .github/workflows/pr-review-*.yml
-      - .github/workflows/archie.*
-      - .github/workflows/dash.*
-      - .github/workflows/dexter.*
       - .github/workflows/mgmt-review.*
-      - .github/workflows/scribe.*
-      - .github/workflows/sentinel.*
-      - .github/workflows/tester.*
 
 jobs:
   - job: PRReview
