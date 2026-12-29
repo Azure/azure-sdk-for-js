@@ -10,7 +10,7 @@ import { ipRangeToString } from "./SasIPRange.js";
 import type { SASProtocol } from "./SASQueryParameters.js";
 import { SASQueryParameters } from "./SASQueryParameters.js";
 import { SERVICE_VERSION } from "../utils/constants.js";
-import { joinSasStringToSign, truncatedISO8061Date } from "../utils/utils.common.js";
+import { assertNoNewline, truncatedISO8061Date } from "../utils/utils.common.js";
 
 /**
  * ONLY AVAILABLE IN NODE.JS RUNTIME.
@@ -104,6 +104,17 @@ export function generateAccountSASQueryParametersInternal(
     ? accountSASSignatureValues.version
     : SERVICE_VERSION;
 
+  // Check every text field that is signed. Permissions, services, resource types and dates are parsed
+  // or formatted before signing, so they cannot contain a newline.
+  assertNoNewline("accountName", sharedKeyCredential.accountName);
+  assertNoNewline("version", version);
+  assertNoNewline("protocol", accountSASSignatureValues.protocol);
+  assertNoNewline("encryptionScope", accountSASSignatureValues.encryptionScope);
+  assertNoNewline(
+    "ipRange",
+    accountSASSignatureValues.ipRange && ipRangeToString(accountSASSignatureValues.ipRange),
+  );
+
   const parsedPermissions = AccountSASPermissions.parse(
     accountSASSignatureValues.permissions.toString(),
   );
@@ -115,7 +126,7 @@ export function generateAccountSASQueryParametersInternal(
   let stringToSign: string;
 
   if (version >= "2020-12-06") {
-    stringToSign = joinSasStringToSign([
+    stringToSign = [
       sharedKeyCredential.accountName,
       parsedPermissions,
       parsedServices,
@@ -129,9 +140,9 @@ export function generateAccountSASQueryParametersInternal(
       version,
       accountSASSignatureValues.encryptionScope ? accountSASSignatureValues.encryptionScope : "", // Reserve for encryption scope
       "", // Account SAS requires an additional newline character
-    ]);
+    ].join("\n");
   } else {
-    stringToSign = joinSasStringToSign([
+    stringToSign = [
       sharedKeyCredential.accountName,
       parsedPermissions,
       parsedServices,
@@ -144,7 +155,7 @@ export function generateAccountSASQueryParametersInternal(
       accountSASSignatureValues.protocol ? accountSASSignatureValues.protocol : "",
       version,
       "", // Account SAS requires an additional newline character
-    ]);
+    ].join("\n");
   }
 
   const signature: string = sharedKeyCredential.computeHMACSHA256(stringToSign);

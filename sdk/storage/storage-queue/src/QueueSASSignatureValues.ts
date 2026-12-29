@@ -9,7 +9,7 @@ import { ipRangeToString } from "./SasIPRange.js";
 import type { SASProtocol } from "./SASQueryParameters.js";
 import { SASQueryParameters } from "./SASQueryParameters.js";
 import { SERVICE_VERSION } from "./utils/constants.js";
-import { joinSasStringToSign, truncatedISO8061Date } from "./utils/utils.common.js";
+import { assertNoNewline, truncatedISO8061Date } from "./utils/utils.common.js";
 
 /**
  * ONLY AVAILABLE IN NODE.JS RUNTIME.
@@ -130,6 +130,32 @@ export function generateQueueSASQueryParametersInternal(
     );
   }
 
+  // Check every text field that can be signed. Permissions and dates are formatted before signing, so
+  // they cannot contain a newline.
+  assertNoNewline("accountName", sharedKeyCredential?.accountName ?? accountName);
+  assertNoNewline(
+    "ipRange",
+    queueSASSignatureValues.ipRange && ipRangeToString(queueSASSignatureValues.ipRange),
+  );
+  for (const name of [
+    "version",
+    "protocol",
+    "queueName",
+    "identifier",
+    "delegatedUserObjectId",
+  ] as const) {
+    assertNoNewline(name, queueSASSignatureValues[name]);
+  }
+  for (const name of [
+    "signedObjectId",
+    "signedTenantId",
+    "signedService",
+    "signedVersion",
+    "signedDelegatedUserTenantId",
+  ] as const) {
+    assertNoNewline(name, userDelegationKeyCredential?.userDelegationKey[name]);
+  }
+
   if (sharedKeyCredential !== undefined) {
     return generateQueueSASQueryParametersDefault(queueSASSignatureValues, sharedKeyCredential!);
   } else {
@@ -173,7 +199,7 @@ function generateQueueSASQueryParametersDefault(
   }
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = joinSasStringToSign([
+  const stringToSign = [
     verifiedPermissions ? verifiedPermissions : "",
     queueSASSignatureValues.startsOn
       ? truncatedISO8061Date(queueSASSignatureValues.startsOn, false)
@@ -186,7 +212,7 @@ function generateQueueSASQueryParametersDefault(
     queueSASSignatureValues.ipRange ? ipRangeToString(queueSASSignatureValues.ipRange) : "",
     queueSASSignatureValues.protocol ? queueSASSignatureValues.protocol : "",
     version,
-  ]);
+  ].join("\n");
 
   const signature = sharedKeyCredential.computeHMACSHA256(stringToSign);
 
@@ -232,7 +258,7 @@ function generateQueueSASQueryParametersUDK20250705(
   const resource: string = "q";
 
   // Signature is generated on the un-url-encoded values.
-  const stringToSign = joinSasStringToSign([
+  const stringToSign = [
     verifiedPermissions ? verifiedPermissions : "",
     queueSASSignatureValues.startsOn
       ? truncatedISO8061Date(queueSASSignatureValues.startsOn, false)
@@ -256,7 +282,7 @@ function generateQueueSASQueryParametersUDK20250705(
     queueSASSignatureValues.ipRange ? ipRangeToString(queueSASSignatureValues.ipRange) : "",
     queueSASSignatureValues.protocol ? queueSASSignatureValues.protocol : "",
     version,
-  ]);
+  ].join("\n");
 
   const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
 

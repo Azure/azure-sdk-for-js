@@ -573,24 +573,14 @@ export function adjustResponse<
 }
 
 /**
- * Validates that a SAS string-to-sign field does not contain a newline character (`\n`),
- * returning the stringified field (or `""` for `undefined`/`null`).
+ * Throws a RangeError if a SAS field contains a newline. Newlines separate the signed fields, so a
+ * newline inside a value could add or change fields.
+ *
+ * @param name - Name of the field, for the error. The value can be sensitive, so the error omits it.
+ * @param value - Value of the field.
  */
-function assertNoNewline(value: unknown): string {
-  if (value === undefined || value === null) {
-    return "";
+export function assertNoNewline(name: string, value: unknown): void {
+  if (String(value).includes("\n")) {
+    throw new RangeError(`SAS field '${name}' cannot contain a newline ('\\n') character.`);
   }
-  const str = String(value);
-  if (str.includes("\n")) {
-    throw new RangeError("SAS fields cannot contain newline characters.");
-  }
-  return str;
-}
-
-/**
- * Validates that none of the raw SAS string-to-sign fields contain a newline character
- * and joins them with `"\n"`.
- */
-export function joinSasStringToSign(fields: unknown[]): string {
-  return fields.map(assertNoNewline).join("\n");
 }

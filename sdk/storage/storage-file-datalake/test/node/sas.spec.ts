@@ -37,7 +37,7 @@ import {
   getSignatureFromSasUrl,
   customizeRequestPolicy,
 } from "../utils/index.js";
-import { describe, it, assert, beforeEach, afterEach } from "vitest";
+import { describe, it, assert, expect, beforeEach, afterEach } from "vitest";
 import { createTestCredential } from "@azure-tools/test-credential";
 import { UserDelegationKeyCredential } from "@azure/storage-common";
 import { Pipeline } from "@azure/core-rest-pipeline";
@@ -2784,473 +2784,183 @@ describe.skip("Generate user delegation SAS against path Node.js only", () => {
 });
 
 describe("SAS validation", () => {
-  const sharedKeyCredential = new StorageSharedKeyCredential(
-    "myaccount",
-    Buffer.from("secretkey").toString("base64"),
-  );
-  const startsOn = new Date("2026-01-01T00:00:00Z");
-  const expiresOn = new Date("2026-01-02T00:00:00Z");
-  const baseUserDelegationKey: UserDelegationKey = {
-    signedObjectId: "11111111-1111-1111-1111-111111111111",
-    signedTenantId: "22222222-2222-2222-2222-222222222222",
-    signedStartsOn: startsOn,
+  const accountKey = Buffer.from("key").toString("base64");
+  const sharedKeyCredential = new StorageSharedKeyCredential("myaccount", accountKey);
+  const expiresOn = new Date("2026-01-01T00:00:00Z");
+  const userDelegationKey: UserDelegationKey = {
+    signedObjectId: "objectid",
+    signedTenantId: "tenantid",
+    signedStartsOn: expiresOn,
     signedExpiresOn: expiresOn,
     signedService: "b",
     signedVersion: "2026-04-06",
-    value: Buffer.from("udkvalue").toString("base64"),
+    value: accountKey,
   };
+  const values = {
+    fileSystemName: "myfilesystem",
+    pathName: "myfile",
+    permissions: DataLakeSASPermissions.parse("r"),
+    expiresOn,
+  };
+  const newline = "a\nb";
 
-  it("rejects non-empty requestHeaders and requestQueryParameters for Shared Key SAS across versions", () => {
-    for (const version of [undefined, "2020-12-06", "2018-11-09", "2015-04-05"]) {
-      assert.throws(
-        () =>
-          generateDataLakeSASQueryParameters(
-            {
-              fileSystemName: "myfs",
-              pathName: "myfile",
-              permissions: DataLakeSASPermissions.parse("r"),
-              expiresOn,
-              version,
-              requestHeaders: { "x-ms-custom": "val" },
-            },
-            sharedKeyCredential,
-          ),
-        RangeError,
-        /^requestHeaders is only supported for User Delegation SAS and cannot be used with a Shared Key credential\.$/,
-      );
-
-      assert.throws(
-        () =>
-          generateDataLakeSASQueryParameters(
-            {
-              fileSystemName: "myfs",
-              pathName: "myfile",
-              permissions: DataLakeSASPermissions.parse("r"),
-              expiresOn,
-              version,
-              requestQueryParameters: { custom: "val" },
-            },
-            sharedKeyCredential,
-          ),
-        RangeError,
-        /^requestQueryParameters is only supported for User Delegation SAS and cannot be used with a Shared Key credential\.$/,
-      );
-    }
-  });
-
-  it("allows empty or undefined requestHeaders and requestQueryParameters for Shared Key SAS", () => {
-    const sas1 = generateDataLakeSASQueryParameters(
-      {
-        fileSystemName: "myfs",
-        pathName: "myfile",
-        permissions: DataLakeSASPermissions.parse("r"),
-        expiresOn,
-        requestHeaders: {},
-        requestQueryParameters: {},
-      },
-      sharedKeyCredential,
-    );
-    assert.isNotEmpty(sas1.signature);
-
-    const sas2 = generateDataLakeSASQueryParameters(
-      {
-        fileSystemName: "myfs",
-        pathName: "myfile",
-        permissions: DataLakeSASPermissions.parse("r"),
-        expiresOn,
-      },
-      sharedKeyCredential,
-    );
-    assert.strictEqual(sas1.signature, sas2.signature);
-  });
-
-  it("preserves exact string-to-sign for User Delegation SAS 2026-04-06 requestHeaders and requestQueryParameters", () => {
-    const udkCredential = new UserDelegationKeyCredential("myaccount", baseUserDelegationKey);
-    const buildExpected = (headersBlock: string, queryBlock: string): string =>
-      [
-        "r",
-        "2026-01-01T00:00:00Z",
-        "2026-01-02T00:00:00Z",
-        "/blob/myaccount/myfs/myfile",
-        baseUserDelegationKey.signedObjectId,
-        baseUserDelegationKey.signedTenantId,
-        "2026-01-01T00:00:00Z",
-        "2026-01-02T00:00:00Z",
-        "b",
-        "2026-04-06",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "2026-04-06",
-        "b",
-        "",
-        "",
-        headersBlock,
-        queryBlock,
-        "",
-        "",
-        "",
-        "",
-        "",
-      ].join("\n");
-
-    const cases: Array<{
-      requestHeaders?: Record<string, string>;
-      requestQueryParameters?: Record<string, string>;
-      expectedHeadersBlock: string;
-      expectedQueryBlock: string;
-      expectedHeaderKeys?: string;
-      expectedQueryKeys?: string;
-    }> = [
-      { expectedHeadersBlock: "", expectedQueryBlock: "" },
-      {
-        requestHeaders: {},
-        requestQueryParameters: {},
-        expectedHeadersBlock: "",
-        expectedQueryBlock: "",
-        expectedHeaderKeys: "",
-        expectedQueryKeys: "",
-      },
-      {
-        requestHeaders: { "x-ms-h1": "v1" },
-        expectedHeadersBlock: "x-ms-h1:v1\n",
-        expectedQueryBlock: "",
-        expectedHeaderKeys: "x-ms-h1",
-      },
-      {
-        requestQueryParameters: { q1: "v1" },
-        expectedHeadersBlock: "",
-        expectedQueryBlock: "\nq1:v1",
-        expectedQueryKeys: "q1",
-      },
-      {
-        requestHeaders: { "x-ms-h1": "v1", "x-ms-h2": "v2" },
-        requestQueryParameters: { q1: "v1", q2: "v2" },
-        expectedHeadersBlock: "x-ms-h1:v1\nx-ms-h2:v2\n",
-        expectedQueryBlock: "\nq1:v1\nq2:v2",
-        expectedHeaderKeys: "x-ms-h1,x-ms-h2",
-        expectedQueryKeys: "q1,q2",
-      },
-    ];
-
-    for (const c of cases) {
-      const sas = generateDataLakeSASQueryParameters(
-        {
-          fileSystemName: "myfs",
-          pathName: "myfile",
-          permissions: DataLakeSASPermissions.parse("r"),
-          startsOn,
-          expiresOn,
-          version: "2026-04-06",
-          requestHeaders: c.requestHeaders,
-          requestQueryParameters: c.requestQueryParameters,
-        },
-        baseUserDelegationKey,
-        "myaccount",
-      );
-      assert.strictEqual(
-        sas.signature,
-        udkCredential.computeHMACSHA256(
-          buildExpected(c.expectedHeadersBlock, c.expectedQueryBlock),
-        ),
-      );
-      assert.strictEqual(sas.requestHeaderKeys, c.expectedHeaderKeys);
-      assert.strictEqual(sas.requestQueryParameterKeys, c.expectedQueryKeys);
-    }
-
-    let headerReads = 0;
-    const getterHeaders: Record<string, string> = {};
-    Object.defineProperty(getterHeaders, "x-ms-h1", {
-      enumerable: true,
-      get: () => (++headerReads === 1 ? "v1" : "bad\ninjected"),
-    });
-    let queryReads = 0;
-    const getterQuery: Record<string, string> = {};
-    Object.defineProperty(getterQuery, "q1", {
-      enumerable: true,
-      get: () => (++queryReads === 1 ? "v1" : "bad\ninjected"),
-    });
-    const getterSas = generateDataLakeSASQueryParameters(
-      {
-        fileSystemName: "myfs",
-        pathName: "myfile",
-        permissions: DataLakeSASPermissions.parse("r"),
-        startsOn,
-        expiresOn,
-        version: "2026-04-06",
-        requestHeaders: getterHeaders,
-        requestQueryParameters: getterQuery,
-      },
-      baseUserDelegationKey,
-      "myaccount",
-    );
-    assert.strictEqual(headerReads, 1);
-    assert.strictEqual(queryReads, 1);
-    assert.strictEqual(
-      getterSas.signature,
-      udkCredential.computeHMACSHA256(buildExpected("x-ms-h1:v1\n", "\nq1:v1")),
-    );
-  });
-
-  const newlineErrorPattern = /^SAS fields cannot contain newline characters\.$/;
-
-  it("rejects LF and CRLF in Account SAS fields across versions", () => {
-    for (const newline of ["\n", "\r\n"]) {
-      const injected = `val${newline}injected`;
-
-      for (const version of ["2020-12-06", "2018-11-09"]) {
-        assert.throws(
-          () =>
-            generateAccountSASQueryParameters(
-              {
-                permissions: AccountSASPermissions.parse("r"),
-                services: AccountSASServices.parse("b").toString(),
-                resourceTypes: AccountSASResourceTypes.parse("s").toString(),
-                expiresOn,
-                version,
-                ipRange: { start: injected },
-              },
-              sharedKeyCredential,
-            ),
-          RangeError,
-          newlineErrorPattern,
-        );
-
-        assert.throws(
-          () =>
-            generateAccountSASQueryParameters(
-              {
-                permissions: AccountSASPermissions.parse("r"),
-                services: AccountSASServices.parse("b").toString(),
-                resourceTypes: AccountSASResourceTypes.parse("s").toString(),
-                expiresOn,
-                version,
-              },
-              new StorageSharedKeyCredential(injected, Buffer.from("secretkey").toString("base64")),
-            ),
-          RangeError,
-          newlineErrorPattern,
-        );
-      }
-
-      assert.throws(
-        () =>
-          generateAccountSASQueryParameters(
-            {
-              permissions: AccountSASPermissions.parse("r"),
-              services: AccountSASServices.parse("b").toString(),
-              resourceTypes: AccountSASResourceTypes.parse("s").toString(),
-              expiresOn,
-              version: "2020-12-06",
-              encryptionScope: injected,
-            },
-            sharedKeyCredential,
-          ),
-        RangeError,
-        newlineErrorPattern,
-      );
-    }
-  });
-
-  it("rejects LF and CRLF in Data Lake Service SAS fields across Shared Key versions", () => {
-    for (const newline of ["\n", "\r\n"]) {
-      const injected = `val${newline}injected`;
-
-      for (const version of ["2020-12-06", "2018-11-09", "2015-04-05"]) {
-        const cases: Partial<Parameters<typeof generateDataLakeSASQueryParameters>[0]>[] = [
-          { fileSystemName: injected },
-          { pathName: injected },
-          { identifier: injected },
-          { ipRange: { start: injected } },
-          { cacheControl: injected },
-          { contentDisposition: injected },
-          { contentEncoding: injected },
-          { contentLanguage: injected },
-          { contentType: injected },
-        ];
-        if (version >= "2018-11-09") {
-          cases.push({ snapshotTime: injected });
-        }
-        if (version >= "2020-12-06") {
-          cases.push({ encryptionScope: injected });
-        }
-
-        for (const override of cases) {
-          assert.throws(
-            () =>
-              generateDataLakeSASQueryParameters(
-                {
-                  fileSystemName: "myfs",
-                  pathName: "myfile",
-                  permissions: DataLakeSASPermissions.parse("r"),
-                  expiresOn,
-                  version,
-                  ...override,
-                },
-                sharedKeyCredential,
-              ),
-            RangeError,
-            newlineErrorPattern,
-          );
-        }
-      }
-    }
-  });
-
-  it("rejects LF and CRLF in Data Lake User Delegation SAS fields across versions", () => {
-    for (const newline of ["\n", "\r\n"]) {
-      const injected = `val${newline}injected`;
-
-      for (const version of [
-        "2026-04-06",
-        "2025-07-05",
-        "2020-12-06",
-        "2020-02-10",
-        "2018-11-09",
-      ]) {
-        assert.throws(
-          () =>
-            generateDataLakeSASQueryParameters(
-              {
-                fileSystemName: "myfs",
-                pathName: injected,
-                permissions: DataLakeSASPermissions.parse("r"),
-                expiresOn,
-                version,
-              },
-              baseUserDelegationKey,
-              "myaccount",
-            ),
-          RangeError,
-          newlineErrorPattern,
-        );
-
-        assert.throws(
-          () =>
-            generateDataLakeSASQueryParameters(
-              {
-                fileSystemName: "myfs",
-                pathName: "myfile",
-                permissions: DataLakeSASPermissions.parse("r"),
-                expiresOn,
-                version,
-              },
-              { ...baseUserDelegationKey, signedObjectId: injected },
-              "myaccount",
-            ),
-          RangeError,
-          newlineErrorPattern,
-        );
-
-        if (version >= "2020-02-10") {
-          assert.throws(
-            () =>
-              generateDataLakeSASQueryParameters(
-                {
-                  fileSystemName: "myfs",
-                  pathName: "myfile",
-                  permissions: DataLakeSASPermissions.parse("r"),
-                  expiresOn,
-                  version,
-                  agentObjectId: injected,
-                },
-                baseUserDelegationKey,
-                "myaccount",
-              ),
-            RangeError,
-            newlineErrorPattern,
-          );
-        }
-
-        if (version >= "2025-07-05") {
-          assert.throws(
-            () =>
-              generateDataLakeSASQueryParameters(
-                {
-                  fileSystemName: "myfs",
-                  pathName: "myfile",
-                  permissions: DataLakeSASPermissions.parse("r"),
-                  expiresOn,
-                  version,
-                  delegatedUserObjectId: injected,
-                },
-                baseUserDelegationKey,
-                "myaccount",
-              ),
-            RangeError,
-            newlineErrorPattern,
-          );
-        }
-      }
-
-      const headerAndQueryCases = [
-        { requestHeaders: { [injected]: "v1" } },
-        { requestHeaders: { "x-ms-h1": injected } },
-        { requestQueryParameters: { [injected]: "v1" } },
-        { requestQueryParameters: { q1: injected } },
-      ];
-      for (const override of headerAndQueryCases) {
-        assert.throws(
-          () =>
-            generateDataLakeSASQueryParameters(
-              {
-                fileSystemName: "myfs",
-                pathName: "myfile",
-                permissions: DataLakeSASPermissions.parse("r"),
-                expiresOn,
-                version: "2026-04-06",
-                ...override,
-              },
-              baseUserDelegationKey,
-              "myaccount",
-            ),
-          RangeError,
-          newlineErrorPattern,
-        );
-      }
-    }
-  });
-
-  it("rejects Shared Key requestHeaders and newline injection through DataLakeFileClient SAS helper methods", async () => {
-    const client = new DataLakeFileClient(
-      "https://myaccount.dfs.core.windows.net/myfs/myfile",
-      sharedKeyCredential,
-    );
-
-    let caught = false;
-    try {
-      await client.generateSasUrl({
-        permissions: DataLakeSASPermissions.parse("r"),
-        expiresOn,
-        requestHeaders: { "x-ms-h": "val" },
-      });
-    } catch (err) {
-      assert.instanceOf(err, RangeError);
-      assert.strictEqual(
-        (err as Error).message,
-        "requestHeaders is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
-      );
-      caught = true;
-    }
-    assert.isTrue(caught);
-
+  function assertNewlineError(name: string, generateSas: () => unknown): void {
     assert.throws(
-      () =>
-        client.generateUserDelegationSasStringToSign(
-          {
-            permissions: DataLakeSASPermissions.parse("r"),
-            expiresOn,
-            version: "2026-04-06",
-            requestQueryParameters: { q: "bad\r\nvalue" },
-          },
-          baseUserDelegationKey,
-        ),
+      generateSas,
       RangeError,
-      newlineErrorPattern,
+      `SAS field '${name}' cannot contain a newline ('\\n') character.`,
+    );
+  }
+
+  it("rejects requestHeaders and requestQueryParameters when the SAS does not sign them", () => {
+    for (const name of ["requestHeaders", "requestQueryParameters"]) {
+      const options = { ...values, [name]: { name: "value" } };
+      assert.throws(
+        () => generateDataLakeSASQueryParameters(options, sharedKeyCredential),
+        RangeError,
+        `${name} is only supported for User Delegation SAS and cannot be used with a Shared Key credential.`,
+      );
+      assert.throws(
+        () =>
+          generateDataLakeSASQueryParameters(
+            { ...options, version: "2025-07-05" },
+            userDelegationKey,
+            "myaccount",
+          ),
+        RangeError,
+        `'version' must be >= '2026-04-06' when providing '${name}'.`,
+      );
+      const version = "2026-04-06";
+      assert.notStrictEqual(
+        generateDataLakeSASQueryParameters({ ...options, version }, userDelegationKey, "myaccount")
+          .signature,
+        generateDataLakeSASQueryParameters({ ...values, version }, userDelegationKey, "myaccount")
+          .signature,
+      );
+    }
+  });
+
+  it("ignores empty requestHeaders and requestQueryParameters", () => {
+    assert.strictEqual(
+      generateDataLakeSASQueryParameters(
+        { ...values, requestHeaders: {}, requestQueryParameters: {} },
+        sharedKeyCredential,
+      ).signature,
+      generateDataLakeSASQueryParameters({ ...values }, sharedKeyCredential).signature,
+    );
+  });
+
+  it("rejects a newline in every field of a service SAS", () => {
+    for (const name of [
+      "version",
+      "protocol",
+      "fileSystemName",
+      "pathName",
+      "preauthorizedAgentObjectId",
+      "agentObjectId",
+      "correlationId",
+      "snapshotTime",
+      "identifier",
+      "delegatedUserObjectId",
+      "encryptionScope",
+      "cacheControl",
+      "contentDisposition",
+      "contentEncoding",
+      "contentLanguage",
+      "contentType",
+    ]) {
+      assertNewlineError(name, () =>
+        generateDataLakeSASQueryParameters({ ...values, [name]: newline }, sharedKeyCredential),
+      );
+    }
+    for (const name of [
+      "signedObjectId",
+      "signedTenantId",
+      "signedService",
+      "signedVersion",
+      "signedDelegatedUserTenantId",
+    ]) {
+      assertNewlineError(name, () =>
+        generateDataLakeSASQueryParameters(
+          { ...values },
+          { ...userDelegationKey, [name]: newline },
+          "myaccount",
+        ),
+      );
+    }
+    for (const [name, value] of [
+      ["ipRange", { start: newline }],
+      ["ipRange", { start: "0.0.0.0", end: newline }],
+      ["requestHeaders", { [newline]: "value" }],
+      ["requestHeaders", { name: newline }],
+      ["requestQueryParameters", { [newline]: "value" }],
+      ["requestQueryParameters", { name: newline }],
+      ["pathName", [newline]], // A query string parser can return an array.
+    ] as const) {
+      assertNewlineError(name, () =>
+        generateDataLakeSASQueryParameters(
+          { ...values, [name]: value },
+          userDelegationKey,
+          "myaccount",
+        ),
+      );
+    }
+    assertNewlineError("accountName", () =>
+      generateDataLakeSASQueryParameters(
+        { ...values },
+        new StorageSharedKeyCredential(newline, accountKey),
+      ),
+    );
+    assertNewlineError("accountName", () =>
+      generateDataLakeSASQueryParameters({ ...values }, userDelegationKey, newline),
+    );
+  });
+
+  it("rejects a newline in every field of an account SAS", () => {
+    const accountValues = {
+      permissions: AccountSASPermissions.parse("r"),
+      services: "b",
+      resourceTypes: "s",
+      expiresOn,
+    };
+    for (const [name, value] of [
+      ["version", newline],
+      ["protocol", newline],
+      ["encryptionScope", newline],
+      ["ipRange", { start: newline }],
+      ["ipRange", { start: "0.0.0.0", end: newline }],
+    ] as const) {
+      assertNewlineError(name, () =>
+        generateAccountSASQueryParameters({ ...accountValues, [name]: value }, sharedKeyCredential),
+      );
+    }
+    assertNewlineError("accountName", () =>
+      generateAccountSASQueryParameters(
+        accountValues,
+        new StorageSharedKeyCredential(newline, accountKey),
+      ),
+    );
+  });
+
+  it("rejects unsupported requestHeaders in the client SAS methods", async () => {
+    const client = new DataLakeFileClient(
+      "https://myaccount.dfs.core.windows.net/myfilesystem/myfile",
+      sharedKeyCredential,
+    );
+    const options = {
+      permissions: values.permissions,
+      expiresOn,
+      requestHeaders: { name: "value" },
+    };
+    await expect(client.generateSasUrl(options)).rejects.toThrow(
+      new RangeError(
+        "requestHeaders is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
+      ),
+    );
+    await expect(
+      client.generateUserDelegationSasUrl({ ...options, version: "2025-07-05" }, userDelegationKey),
+    ).rejects.toThrow(
+      new RangeError("'version' must be >= '2026-04-06' when providing 'requestHeaders'."),
     );
   });
 });

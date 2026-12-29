@@ -186,15 +186,13 @@ export interface CommonGenerateSasUrlOptions {
   contentType?: string;
 
   /**
-   * Request headers used in generating a SAS token. Only supported for User Delegation SAS (service
-   * version 2026-04-06 and later); non-empty values throw a RangeError when signing with
-   * StorageSharedKeyCredential.
+   * Request headers used in generating a SAS token. Only supported for User Delegation SAS with
+   * version 2026-04-06 or later. For any other SAS, a non-empty value throws a RangeError.
    */
   requestHeaders?: RequestHeaders;
   /**
-   * Request query parameters used in generating a SAS token. Only supported for User Delegation
-   * SAS (service version 2026-04-06 and later); non-empty values throw a RangeError when signing
-   * with StorageSharedKeyCredential.
+   * Request query parameters used in generating a SAS token. Only supported for User Delegation SAS
+   * with version 2026-04-06 or later. For any other SAS, a non-empty value throws a RangeError.
    */
   requestQueryParameters?: RequestQueryParameters;
 }
