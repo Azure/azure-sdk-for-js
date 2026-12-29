@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create a DataflowResource
  *
  * @summary create a DataflowResource
- * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_ComplexContextualization.json
+ * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_ComplexContextualization.json
  */
 async function dataflowCreateOrUpdateComplexContextualization(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -68,7 +68,7 @@ async function dataflowCreateOrUpdateComplexContextualization(): Promise<void> {
  * This sample demonstrates how to create a DataflowResource
  *
  * @summary create a DataflowResource
- * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_ComplexEventHub.json
+ * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_ComplexEventHub.json
  */
 async function dataflowCreateOrUpdateComplexEventHub(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -146,7 +146,7 @@ async function dataflowCreateOrUpdateComplexEventHub(): Promise<void> {
  * This sample demonstrates how to create a DataflowResource
  *
  * @summary create a DataflowResource
- * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_FilterToTopic.json
+ * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_FilterToTopic.json
  */
 async function dataflowCreateOrUpdateFilterToTopic(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -207,7 +207,7 @@ async function dataflowCreateOrUpdateFilterToTopic(): Promise<void> {
  * This sample demonstrates how to create a DataflowResource
  *
  * @summary create a DataflowResource
- * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_MaximumSet_Gen.json
  */
 async function dataflowCreateOrUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -266,6 +266,11 @@ async function dataflowCreateOrUpdate(): Promise<void> {
             destinationSettings: {
               endpointRef: "kybkchnzimerguekuvqlqiqdvvrt",
               dataDestination: "cbrh",
+              headers: [
+                { actionType: "AddIfNotPresent", key: "x-trace-id", value: "trace-12345" },
+                { actionType: "Remove", key: "x-internal-header" },
+                { actionType: "AddOrReplace", key: "x-source-system", value: "iot-operations" },
+              ],
             },
           },
         ],
@@ -283,7 +288,7 @@ async function dataflowCreateOrUpdate(): Promise<void> {
  * This sample demonstrates how to create a DataflowResource
  *
  * @summary create a DataflowResource
- * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_SimpleEventGrid.json
+ * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_SimpleEventGrid.json
  */
 async function dataflowCreateOrUpdateSimpleEventGrid(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -329,7 +334,7 @@ async function dataflowCreateOrUpdateSimpleEventGrid(): Promise<void> {
  * This sample demonstrates how to create a DataflowResource
  *
  * @summary create a DataflowResource
- * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_SimpleFabric.json
+ * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_SimpleFabric.json
  */
 async function dataflowCreateOrUpdateSimpleFabric(): Promise<void> {
   const credential = new DefaultAzureCredential();

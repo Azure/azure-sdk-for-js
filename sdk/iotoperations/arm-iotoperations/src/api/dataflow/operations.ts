@@ -2,12 +2,16 @@
 // Licensed under the MIT License.
 
 import type { IoTOperationsContext as Client } from "../index.js";
-import type { DataflowResource, _DataflowResourceListResult } from "../../models/models.js";
+import type {
+  DataflowResource,
+  _DataflowResourceListResult,
+  DataflowResourceCreateOrUpdate,
+} from "../../models/models.js";
 import {
   errorResponseDeserializer,
-  dataflowResourceSerializer,
   dataflowResourceDeserializer,
   _dataflowResourceListResultDeserializer,
+  dataflowResourceCreateOrUpdateSerializer,
 } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import { buildPagedAsyncIterator } from "../../static-helpers/pagingHelpers.js";
@@ -37,7 +41,7 @@ export function _listByResourceGroupSend(
       resourceGroupName: resourceGroupName,
       instanceName: instanceName,
       dataflowProfileName: dataflowProfileName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -85,7 +89,11 @@ export function listByResourceGroup(
       ),
     _listByResourceGroupDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-10-01" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-12-01-preview",
+    },
   );
 }
 
@@ -105,7 +113,7 @@ export function _$deleteSend(
       instanceName: instanceName,
       dataflowProfileName: dataflowProfileName,
       dataflowName: dataflowName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -150,7 +158,7 @@ export function $delete(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -160,7 +168,7 @@ export function _createOrUpdateSend(
   instanceName: string,
   dataflowProfileName: string,
   dataflowName: string,
-  resource: DataflowResource,
+  resource: DataflowResourceCreateOrUpdate,
   options: DataflowCreateOrUpdateOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -171,7 +179,7 @@ export function _createOrUpdateSend(
       instanceName: instanceName,
       dataflowProfileName: dataflowProfileName,
       dataflowName: dataflowName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -181,7 +189,7 @@ export function _createOrUpdateSend(
     ...operationOptionsToRequestParameters(options),
     contentType: "application/json",
     headers: { accept: "application/json", ...options.requestOptions?.headers },
-    body: dataflowResourceSerializer(resource),
+    body: dataflowResourceCreateOrUpdateSerializer(resource),
   });
 }
 
@@ -208,7 +216,7 @@ export function createOrUpdate(
   instanceName: string,
   dataflowProfileName: string,
   dataflowName: string,
-  resource: DataflowResource,
+  resource: DataflowResourceCreateOrUpdate,
   options: DataflowCreateOrUpdateOptionalParams = { requestOptions: {} },
 ): PollerLike<OperationState<DataflowResource>, DataflowResource> {
   return getLongRunningPoller(context, _createOrUpdateDeserialize, ["200", "201", "202"], {
@@ -225,7 +233,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<DataflowResource>, DataflowResource>;
 }
 
@@ -245,7 +253,7 @@ export function _getSend(
       instanceName: instanceName,
       dataflowProfileName: dataflowProfileName,
       dataflowName: dataflowName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

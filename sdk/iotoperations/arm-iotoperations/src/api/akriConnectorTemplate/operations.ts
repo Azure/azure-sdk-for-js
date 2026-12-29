@@ -5,12 +5,13 @@ import type { IoTOperationsContext as Client } from "../index.js";
 import type {
   AkriConnectorTemplateResource,
   _AkriConnectorTemplateResourceListResult,
+  AkriConnectorTemplateResourceCreateOrUpdate,
 } from "../../models/models.js";
 import {
   errorResponseDeserializer,
-  akriConnectorTemplateResourceSerializer,
   akriConnectorTemplateResourceDeserializer,
   _akriConnectorTemplateResourceListResultDeserializer,
+  akriConnectorTemplateResourceCreateOrUpdateSerializer,
 } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import { buildPagedAsyncIterator } from "../../static-helpers/pagingHelpers.js";
@@ -38,7 +39,7 @@ export function _listByInstanceResourceSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       instanceName: instanceName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -78,7 +79,11 @@ export function listByInstanceResource(
     () => _listByInstanceResourceSend(context, resourceGroupName, instanceName, options),
     _listByInstanceResourceDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-10-01" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-12-01-preview",
+    },
   );
 }
 
@@ -96,7 +101,7 @@ export function _$deleteSend(
       resourceGroupName: resourceGroupName,
       instanceName: instanceName,
       akriConnectorTemplateName: akriConnectorTemplateName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -133,7 +138,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, instanceName, akriConnectorTemplateName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -142,7 +147,7 @@ export function _createOrUpdateSend(
   resourceGroupName: string,
   instanceName: string,
   akriConnectorTemplateName: string,
-  resource: AkriConnectorTemplateResource,
+  resource: AkriConnectorTemplateResourceCreateOrUpdate,
   options: AkriConnectorTemplateCreateOrUpdateOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -152,7 +157,7 @@ export function _createOrUpdateSend(
       resourceGroupName: resourceGroupName,
       instanceName: instanceName,
       akriConnectorTemplateName: akriConnectorTemplateName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -162,7 +167,7 @@ export function _createOrUpdateSend(
     ...operationOptionsToRequestParameters(options),
     contentType: "application/json",
     headers: { accept: "application/json", ...options.requestOptions?.headers },
-    body: akriConnectorTemplateResourceSerializer(resource),
+    body: akriConnectorTemplateResourceCreateOrUpdateSerializer(resource),
   });
 }
 
@@ -188,7 +193,7 @@ export function createOrUpdate(
   resourceGroupName: string,
   instanceName: string,
   akriConnectorTemplateName: string,
-  resource: AkriConnectorTemplateResource,
+  resource: AkriConnectorTemplateResourceCreateOrUpdate,
   options: AkriConnectorTemplateCreateOrUpdateOptionalParams = { requestOptions: {} },
 ): PollerLike<OperationState<AkriConnectorTemplateResource>, AkriConnectorTemplateResource> {
   return getLongRunningPoller(context, _createOrUpdateDeserialize, ["200", "201", "202"], {
@@ -204,7 +209,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<AkriConnectorTemplateResource>, AkriConnectorTemplateResource>;
 }
 
@@ -222,7 +227,7 @@ export function _getSend(
       resourceGroupName: resourceGroupName,
       instanceName: instanceName,
       akriConnectorTemplateName: akriConnectorTemplateName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

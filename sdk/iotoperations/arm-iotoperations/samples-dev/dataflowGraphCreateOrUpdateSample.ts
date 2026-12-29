@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create a DataflowGraphResource
  *
  * @summary create a DataflowGraphResource
- * x-ms-original-file: 2026-10-01/DataflowGraph_CreateOrUpdate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-01-preview/DataflowGraph_CreateOrUpdate_MaximumSet_Gen.json
  */
 async function dataflowGraphCreateOrUpdateMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -23,6 +23,20 @@ async function dataflowGraphCreateOrUpdateMaximumSet(): Promise<void> {
       properties: {
         mode: "Enabled",
         requestDiskPersistence: "Enabled",
+        fileStores: [
+          {
+            persistentVolumeClaimRef: "input-data",
+            subPath: "models",
+            id: "models",
+            readOnly: true,
+          },
+          {
+            persistentVolumeClaimRef: "output-data",
+            subPath: "results",
+            id: "results",
+            readOnly: false,
+          },
+        ],
         nodes: [
           {
             nodeType: "Source",
@@ -52,7 +66,15 @@ async function dataflowGraphCreateOrUpdateMaximumSet(): Promise<void> {
           {
             nodeType: "Destination",
             name: "fabric",
-            destinationSettings: { endpointRef: "fabric", dataDestination: "my-table" },
+            destinationSettings: {
+              endpointRef: "fabric",
+              dataDestination: "my-table",
+              headers: [
+                { actionType: "AddIfNotPresent", key: "x-trace-id", value: "trace-12345" },
+                { actionType: "Remove", key: "x-internal-header" },
+                { actionType: "AddOrReplace", key: "x-source-system", value: "iot-operations" },
+              ],
+            },
           },
         ],
         nodeConnections: [

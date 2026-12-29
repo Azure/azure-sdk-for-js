@@ -26,6 +26,478 @@ export interface AdvancedSettings {
 }
 
 // @public
+export type AioApplicationAccessMode = string;
+
+// @public
+export interface AioApplicationConfigurationCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioApplicationConfigurationDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioApplicationConfigurationDiagnostics {
+    logs: AkriConnectorsDiagnosticsLogs;
+}
+
+// @public
+export interface AioApplicationConfigurationGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioApplicationConfigurationListByAioApplicationDefinitionResourceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioApplicationConfigurationOperations {
+    createOrUpdate: (resourceGroupName: string, instanceName: string, aioApplicationDefinitionName: string, aioApplicationConfigurationName: string, resource: AioApplicationConfigurationResourceCreateOrUpdate, options?: AioApplicationConfigurationCreateOrUpdateOptionalParams) => PollerLike<OperationState<AioApplicationConfigurationResource>, AioApplicationConfigurationResource>;
+    delete: (resourceGroupName: string, instanceName: string, aioApplicationDefinitionName: string, aioApplicationConfigurationName: string, options?: AioApplicationConfigurationDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, instanceName: string, aioApplicationDefinitionName: string, aioApplicationConfigurationName: string, options?: AioApplicationConfigurationGetOptionalParams) => Promise<AioApplicationConfigurationResource>;
+    listByAioApplicationDefinitionResource: (resourceGroupName: string, instanceName: string, aioApplicationDefinitionName: string, options?: AioApplicationConfigurationListByAioApplicationDefinitionResourceOptionalParams) => PagedAsyncIterableIterator<AioApplicationConfigurationResource>;
+}
+
+// @public
+export interface AioApplicationConfigurationProperties {
+    aioIntegration?: AioApplicationIntegration;
+    configuration?: Record<string, any>;
+    diagnostics?: AioApplicationConfigurationDiagnostics;
+    readonly provisioningState?: ProvisioningState;
+    runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+    services?: AioApplicationExposedService[];
+}
+
+// @public
+export interface AioApplicationConfigurationPropertiesCreateOrUpdate {
+    aioIntegration?: AioApplicationIntegration;
+    configuration?: Record<string, any>;
+    diagnostics?: AioApplicationConfigurationDiagnostics;
+    runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+    services?: AioApplicationExposedService[];
+}
+
+// @public
+export interface AioApplicationConfigurationResource extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioApplicationConfigurationProperties;
+}
+
+// @public
+export interface AioApplicationConfigurationResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioApplicationConfigurationPropertiesCreateOrUpdate;
+}
+
+// @public
+export interface AioApplicationConfigurationResources {
+    limits?: AioApplicationResourceQuantities;
+}
+
+// @public
+export interface AioApplicationConfigurationV1CreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioApplicationConfigurationV1DeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioApplicationConfigurationV1GetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioApplicationConfigurationV1ListByAioApplicationProfileResourceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioApplicationConfigurationV1Operations {
+    createOrUpdate: (resourceGroupName: string, instanceName: string, aioApplicationProfileName: string, aioApplicationConfigurationName: string, resource: AioApplicationConfigurationV1ResourceCreateOrUpdate, options?: AioApplicationConfigurationV1CreateOrUpdateOptionalParams) => PollerLike<OperationState<AioApplicationConfigurationV1Resource>, AioApplicationConfigurationV1Resource>;
+    delete: (resourceGroupName: string, instanceName: string, aioApplicationProfileName: string, aioApplicationConfigurationName: string, options?: AioApplicationConfigurationV1DeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, instanceName: string, aioApplicationProfileName: string, aioApplicationConfigurationName: string, options?: AioApplicationConfigurationV1GetOptionalParams) => Promise<AioApplicationConfigurationV1Resource>;
+    listByAioApplicationProfileResource: (resourceGroupName: string, instanceName: string, aioApplicationProfileName: string, options?: AioApplicationConfigurationV1ListByAioApplicationProfileResourceOptionalParams) => PagedAsyncIterableIterator<AioApplicationConfigurationV1Resource>;
+}
+
+// @public
+export interface AioApplicationConfigurationV1Resource extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioApplicationConfigurationProperties;
+}
+
+// @public
+export interface AioApplicationConfigurationV1ResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioApplicationConfigurationPropertiesCreateOrUpdate;
+}
+
+// @public
+export interface AioApplicationDefinitionCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioApplicationDefinitionDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioApplicationDefinitionGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioApplicationDefinitionImage {
+    imageName: string;
+    registrySettings?: AkriConnectorsRegistrySettingsUnion;
+    tagDigestSettings?: AkriConnectorsTagDigestSettingsUnion;
+}
+
+// @public
+export interface AioApplicationDefinitionListByInstanceResourceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioApplicationDefinitionMetadata {
+    aioMaxVersion?: string;
+    aioMinVersion?: string;
+}
+
+// @public
+export interface AioApplicationDefinitionOperations {
+    createOrUpdate: (resourceGroupName: string, instanceName: string, aioApplicationDefinitionName: string, resource: AioApplicationDefinitionResourceCreateOrUpdate, options?: AioApplicationDefinitionCreateOrUpdateOptionalParams) => PollerLike<OperationState<AioApplicationDefinitionResource>, AioApplicationDefinitionResource>;
+    delete: (resourceGroupName: string, instanceName: string, aioApplicationDefinitionName: string, options?: AioApplicationDefinitionDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, instanceName: string, aioApplicationDefinitionName: string, options?: AioApplicationDefinitionGetOptionalParams) => Promise<AioApplicationDefinitionResource>;
+    listByInstanceResource: (resourceGroupName: string, instanceName: string, options?: AioApplicationDefinitionListByInstanceResourceOptionalParams) => PagedAsyncIterableIterator<AioApplicationDefinitionResource>;
+}
+
+// @public
+export interface AioApplicationDefinitionProperties {
+    aioMetadata?: AioApplicationDefinitionMetadata;
+    applicationMetadataRef: string;
+    applicationSource: AioApplicationSource;
+    applicationType: AioApplicationType;
+    imageDetails: AioApplicationDefinitionImage;
+    readonly provisioningState?: ProvisioningState;
+    resources?: AioApplicationDefinitionResources;
+}
+
+// @public
+export interface AioApplicationDefinitionPropertiesCreateOrUpdate {
+    aioMetadata?: AioApplicationDefinitionMetadata;
+    applicationMetadataRef: string;
+    applicationSource: AioApplicationSource;
+    applicationType: AioApplicationType;
+    imageDetails: AioApplicationDefinitionImage;
+    resources?: AioApplicationDefinitionResources;
+}
+
+// @public
+export interface AioApplicationDefinitionResource extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioApplicationDefinitionProperties;
+}
+
+// @public
+export interface AioApplicationDefinitionResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioApplicationDefinitionPropertiesCreateOrUpdate;
+}
+
+// @public
+export interface AioApplicationDefinitionResources {
+    requests?: AioApplicationResourceQuantities;
+}
+
+// @public
+export interface AioApplicationExposedService {
+    name: string;
+    ports: AioApplicationExposedServicePort[];
+    serviceType?: ServiceType;
+}
+
+// @public
+export interface AioApplicationExposedServicePort {
+    name: string;
+    port: number;
+    protocol?: AioApplicationExposedServiceProtocol;
+}
+
+// @public
+export type AioApplicationExposedServiceProtocol = string;
+
+// @public
+export interface AioApplicationImageConfiguration extends AioApplicationRuntimeConfiguration {
+    imageConfigurationSettings: AioApplicationImageConfigurationSettings;
+    runtimeConfigurationType: "ImageConfiguration";
+}
+
+// @public
+export interface AioApplicationImageConfigurationSettings {
+    imagePullPolicy?: AkriConnectorsImagePullPolicy;
+    persistentVolumeClaims?: AioApplicationPersistentVolumeClaim[];
+    persistentVolumeClaimTemplates?: Record<string, any>[];
+    readinessProbe?: AkriConnectorTemplateReadinessProbe;
+    replicas?: number;
+    resources?: AioApplicationConfigurationResources;
+    secrets?: AkriConnectorsSecret[];
+    trustSettings?: AioApplicationTrustList;
+}
+
+// @public
+export interface AioApplicationIntegration {
+    mqttBroker?: AioApplicationMqttBrokerAccessUnion;
+    stateStore?: AioApplicationStateStoreAccessUnion;
+}
+
+// @public
+export interface AioApplicationMqttBrokerAccess {
+    accessMode: AioApplicationAccessMode;
+}
+
+// @public
+export type AioApplicationMqttBrokerAccessUnion = AioApplicationMqttBrokerAllAccess | AioApplicationMqttBrokerAccess;
+
+// @public
+export interface AioApplicationMqttBrokerAllAccess extends AioApplicationMqttBrokerAccess {
+    accessMode: "All";
+}
+
+// @public
+export interface AioApplicationPersistentVolumeClaim {
+    claimName: string;
+    mountPath: string;
+}
+
+// @public
+export interface AioApplicationProfileCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioApplicationProfileDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioApplicationProfileGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioApplicationProfileListByInstanceResourceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioApplicationProfileOperations {
+    createOrUpdate: (resourceGroupName: string, instanceName: string, aioApplicationProfileName: string, resource: AioApplicationProfileResourceCreateOrUpdate, options?: AioApplicationProfileCreateOrUpdateOptionalParams) => PollerLike<OperationState<AioApplicationProfileResource>, AioApplicationProfileResource>;
+    delete: (resourceGroupName: string, instanceName: string, aioApplicationProfileName: string, options?: AioApplicationProfileDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, instanceName: string, aioApplicationProfileName: string, options?: AioApplicationProfileGetOptionalParams) => Promise<AioApplicationProfileResource>;
+    listByInstanceResource: (resourceGroupName: string, instanceName: string, options?: AioApplicationProfileListByInstanceResourceOptionalParams) => PagedAsyncIterableIterator<AioApplicationProfileResource>;
+}
+
+// @public
+export interface AioApplicationProfileResource extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioApplicationDefinitionProperties;
+}
+
+// @public
+export interface AioApplicationProfileResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioApplicationDefinitionPropertiesCreateOrUpdate;
+}
+
+// @public
+export interface AioApplicationResourceQuantities {
+    cpu?: string;
+    memory?: string;
+}
+
+// @public
+export interface AioApplicationRuntimeConfiguration {
+    runtimeConfigurationType: AioApplicationRuntimeConfigurationType;
+}
+
+// @public
+export type AioApplicationRuntimeConfigurationType = string;
+
+// @public
+export type AioApplicationRuntimeConfigurationUnion = AioApplicationImageConfiguration | AioApplicationRuntimeConfiguration;
+
+// @public
+export type AioApplicationSource = string;
+
+// @public
+export interface AioApplicationStateStoreAccess {
+    accessMode: AioApplicationAccessMode;
+}
+
+// @public
+export type AioApplicationStateStoreAccessUnion = AioApplicationStateStoreAllAccess | AioApplicationStateStoreAccess;
+
+// @public
+export interface AioApplicationStateStoreAllAccess extends AioApplicationStateStoreAccess {
+    accessMode: "All";
+}
+
+// @public
+export interface AioApplicationTrustList {
+    trustListSecretRef: string;
+}
+
+// @public
+export type AioApplicationType = string;
+
+// @public
+export interface AioConnectorApplicationAllocation {
+    policy: AioConnectorApplicationAllocationPolicy;
+}
+
+// @public
+export type AioConnectorApplicationAllocationPolicy = string;
+
+// @public
+export type AioConnectorApplicationAllocationUnion = AioConnectorApplicationBucketizedAllocation | AioConnectorApplicationAllocation;
+
+// @public
+export interface AioConnectorApplicationBucketizedAllocation extends AioConnectorApplicationAllocation {
+    bucketSize?: number;
+    policy: "Bucketized";
+}
+
+// @public
+export interface AioConnectorApplicationConfigurationCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioConnectorApplicationConfigurationDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioConnectorApplicationConfigurationGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioConnectorApplicationConfigurationListByAioApplicationProfileResourceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioConnectorApplicationConfigurationOperations {
+    createOrUpdate: (resourceGroupName: string, instanceName: string, aioApplicationProfileName: string, aioConnectorApplicationConfigurationName: string, resource: AioConnectorApplicationConfigurationResourceCreateOrUpdate, options?: AioConnectorApplicationConfigurationCreateOrUpdateOptionalParams) => PollerLike<OperationState<AioConnectorApplicationConfigurationResource>, AioConnectorApplicationConfigurationResource>;
+    delete: (resourceGroupName: string, instanceName: string, aioApplicationProfileName: string, aioConnectorApplicationConfigurationName: string, options?: AioConnectorApplicationConfigurationDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, instanceName: string, aioApplicationProfileName: string, aioConnectorApplicationConfigurationName: string, options?: AioConnectorApplicationConfigurationGetOptionalParams) => Promise<AioConnectorApplicationConfigurationResource>;
+    listByAioApplicationProfileResource: (resourceGroupName: string, instanceName: string, aioApplicationProfileName: string, options?: AioConnectorApplicationConfigurationListByAioApplicationProfileResourceOptionalParams) => PagedAsyncIterableIterator<AioConnectorApplicationConfigurationResource>;
+}
+
+// @public
+export interface AioConnectorApplicationConfigurationProperties {
+    aioIntegration?: AioApplicationIntegration;
+    configuration?: Record<string, any>;
+    deviceConfiguration: AioConnectorApplicationDeviceConfiguration;
+    diagnostics?: AioApplicationConfigurationDiagnostics;
+    readonly provisioningState?: ProvisioningState;
+    runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+    services?: AioApplicationExposedService[];
+}
+
+// @public
+export interface AioConnectorApplicationConfigurationPropertiesCreateOrUpdate {
+    aioIntegration?: AioApplicationIntegration;
+    configuration?: Record<string, any>;
+    deviceConfiguration: AioConnectorApplicationDeviceConfiguration;
+    diagnostics?: AioApplicationConfigurationDiagnostics;
+    runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+    services?: AioApplicationExposedService[];
+}
+
+// @public
+export interface AioConnectorApplicationConfigurationResource extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioConnectorApplicationConfigurationProperties;
+}
+
+// @public
+export interface AioConnectorApplicationConfigurationResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioConnectorApplicationConfigurationPropertiesCreateOrUpdate;
+}
+
+// @public
+export interface AioConnectorApplicationDeviceConfiguration {
+    allocation: AioConnectorApplicationAllocationUnion;
+    deviceInboundEndpointTypes: AioConnectorApplicationDeviceInboundEndpointType[];
+}
+
+// @public
+export interface AioConnectorApplicationDeviceInboundEndpointType {
+    displayName?: string;
+    endpointType: string;
+    version?: string;
+}
+
+// @public
+export interface AioConnectorConfigurationCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioConnectorConfigurationDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface AioConnectorConfigurationGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioConnectorConfigurationListByAioApplicationDefinitionResourceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface AioConnectorConfigurationOperations {
+    createOrUpdate: (resourceGroupName: string, instanceName: string, aioApplicationDefinitionName: string, aioConnectorConfigurationName: string, resource: AioConnectorConfigurationResourceCreateOrUpdate, options?: AioConnectorConfigurationCreateOrUpdateOptionalParams) => PollerLike<OperationState<AioConnectorConfigurationResource>, AioConnectorConfigurationResource>;
+    delete: (resourceGroupName: string, instanceName: string, aioApplicationDefinitionName: string, aioConnectorConfigurationName: string, options?: AioConnectorConfigurationDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, instanceName: string, aioApplicationDefinitionName: string, aioConnectorConfigurationName: string, options?: AioConnectorConfigurationGetOptionalParams) => Promise<AioConnectorConfigurationResource>;
+    listByAioApplicationDefinitionResource: (resourceGroupName: string, instanceName: string, aioApplicationDefinitionName: string, options?: AioConnectorConfigurationListByAioApplicationDefinitionResourceOptionalParams) => PagedAsyncIterableIterator<AioConnectorConfigurationResource>;
+}
+
+// @public
+export interface AioConnectorConfigurationProperties {
+    aioIntegration?: AioApplicationIntegration;
+    configuration?: Record<string, any>;
+    deviceConfiguration: AioConnectorApplicationDeviceConfiguration;
+    diagnostics?: AioApplicationConfigurationDiagnostics;
+    readonly provisioningState?: ProvisioningState;
+    runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+    services?: AioApplicationExposedService[];
+}
+
+// @public
+export interface AioConnectorConfigurationPropertiesCreateOrUpdate {
+    aioIntegration?: AioApplicationIntegration;
+    configuration?: Record<string, any>;
+    deviceConfiguration: AioConnectorApplicationDeviceConfiguration;
+    diagnostics?: AioApplicationConfigurationDiagnostics;
+    runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+    services?: AioApplicationExposedService[];
+}
+
+// @public
+export interface AioConnectorConfigurationResource extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioConnectorConfigurationProperties;
+}
+
+// @public
+export interface AioConnectorConfigurationResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: AioConnectorConfigurationPropertiesCreateOrUpdate;
+}
+
+// @public
 export interface AkriConnectorAllocatedDevice {
     readonly deviceInboundEndpointName: string;
     readonly deviceName: string;
@@ -51,7 +523,7 @@ export interface AkriConnectorListByTemplateOptionalParams extends OperationOpti
 
 // @public
 export interface AkriConnectorOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, akriConnectorTemplateName: string, connectorName: string, resource: AkriConnectorResource, options?: AkriConnectorCreateOrUpdateOptionalParams) => PollerLike<OperationState<AkriConnectorResource>, AkriConnectorResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, akriConnectorTemplateName: string, connectorName: string, resource: AkriConnectorResourceCreateOrUpdate, options?: AkriConnectorCreateOrUpdateOptionalParams) => PollerLike<OperationState<AkriConnectorResource>, AkriConnectorResource>;
     delete: (resourceGroupName: string, instanceName: string, akriConnectorTemplateName: string, connectorName: string, options?: AkriConnectorDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, akriConnectorTemplateName: string, connectorName: string, options?: AkriConnectorGetOptionalParams) => Promise<AkriConnectorResource>;
     listByTemplate: (resourceGroupName: string, instanceName: string, akriConnectorTemplateName: string, options?: AkriConnectorListByTemplateOptionalParams) => PagedAsyncIterableIterator<AkriConnectorResource>;
@@ -66,9 +538,19 @@ export interface AkriConnectorProperties {
 }
 
 // @public
+export interface AkriConnectorPropertiesCreateOrUpdate {
+}
+
+// @public
 export interface AkriConnectorResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: AkriConnectorProperties;
+}
+
+// @public
+export interface AkriConnectorResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: AkriConnectorPropertiesCreateOrUpdate;
 }
 
 // @public
@@ -268,7 +750,7 @@ export type AkriConnectorTemplateManagedConfigurationType = string;
 
 // @public
 export interface AkriConnectorTemplateOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, akriConnectorTemplateName: string, resource: AkriConnectorTemplateResource, options?: AkriConnectorTemplateCreateOrUpdateOptionalParams) => PollerLike<OperationState<AkriConnectorTemplateResource>, AkriConnectorTemplateResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, akriConnectorTemplateName: string, resource: AkriConnectorTemplateResourceCreateOrUpdate, options?: AkriConnectorTemplateCreateOrUpdateOptionalParams) => PollerLike<OperationState<AkriConnectorTemplateResource>, AkriConnectorTemplateResource>;
     delete: (resourceGroupName: string, instanceName: string, akriConnectorTemplateName: string, options?: AkriConnectorTemplateDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, akriConnectorTemplateName: string, options?: AkriConnectorTemplateGetOptionalParams) => Promise<AkriConnectorTemplateResource>;
     listByInstanceResource: (resourceGroupName: string, instanceName: string, options?: AkriConnectorTemplateListByInstanceResourceOptionalParams) => PagedAsyncIterableIterator<AkriConnectorTemplateResource>;
@@ -293,6 +775,16 @@ export interface AkriConnectorTemplateProperties {
 }
 
 // @public
+export interface AkriConnectorTemplatePropertiesCreateOrUpdate {
+    aioMetadata?: AkriConnectorTemplateAioMetadata;
+    connectorMetadataRef?: string;
+    deviceInboundEndpointTypes: AkriConnectorTemplateDeviceInboundEndpointType[];
+    diagnostics?: AkriConnectorTemplateDiagnostics;
+    mqttConnectionConfiguration?: AkriConnectorsMqttConnectionConfiguration;
+    runtimeConfiguration: AkriConnectorTemplateRuntimeConfigurationUnion;
+}
+
+// @public
 export interface AkriConnectorTemplateReadinessProbe {
     exec?: AkriConnectorTemplateExecAction;
     failureThreshold?: number;
@@ -306,6 +798,12 @@ export interface AkriConnectorTemplateReadinessProbe {
 export interface AkriConnectorTemplateResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: AkriConnectorTemplateProperties;
+}
+
+// @public
+export interface AkriConnectorTemplateResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: AkriConnectorTemplatePropertiesCreateOrUpdate;
 }
 
 // @public
@@ -366,7 +864,7 @@ export interface AkriServiceListByInstanceResourceOptionalParams extends Operati
 
 // @public
 export interface AkriServiceOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, akriServiceName: string, resource: AkriServiceResource, options?: AkriServiceCreateOrUpdateOptionalParams) => PollerLike<OperationState<AkriServiceResource>, AkriServiceResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, akriServiceName: string, resource: AkriServiceResourceCreateOrUpdate, options?: AkriServiceCreateOrUpdateOptionalParams) => PollerLike<OperationState<AkriServiceResource>, AkriServiceResource>;
     delete: (resourceGroupName: string, instanceName: string, akriServiceName: string, options?: AkriServiceDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, akriServiceName: string, options?: AkriServiceGetOptionalParams) => Promise<AkriServiceResource>;
     listByInstanceResource: (resourceGroupName: string, instanceName: string, options?: AkriServiceListByInstanceResourceOptionalParams) => PagedAsyncIterableIterator<AkriServiceResource>;
@@ -379,9 +877,19 @@ export interface AkriServiceProperties {
 }
 
 // @public
+export interface AkriServicePropertiesCreateOrUpdate {
+}
+
+// @public
 export interface AkriServiceResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: AkriServiceProperties;
+}
+
+// @public
+export interface AkriServiceResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: AkriServicePropertiesCreateOrUpdate;
 }
 
 // @public
@@ -453,7 +961,7 @@ export type BrokerAuthenticationMethod = string;
 
 // @public
 export interface BrokerAuthenticationOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, brokerName: string, authenticationName: string, resource: BrokerAuthenticationResource, options?: BrokerAuthenticationCreateOrUpdateOptionalParams) => PollerLike<OperationState<BrokerAuthenticationResource>, BrokerAuthenticationResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, brokerName: string, authenticationName: string, resource: BrokerAuthenticationResourceCreateOrUpdate, options?: BrokerAuthenticationCreateOrUpdateOptionalParams) => PollerLike<OperationState<BrokerAuthenticationResource>, BrokerAuthenticationResource>;
     delete: (resourceGroupName: string, instanceName: string, brokerName: string, authenticationName: string, options?: BrokerAuthenticationDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, brokerName: string, authenticationName: string, options?: BrokerAuthenticationGetOptionalParams) => Promise<BrokerAuthenticationResource>;
     listByResourceGroup: (resourceGroupName: string, instanceName: string, brokerName: string, options?: BrokerAuthenticationListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<BrokerAuthenticationResource>;
@@ -467,9 +975,20 @@ export interface BrokerAuthenticationProperties {
 }
 
 // @public
+export interface BrokerAuthenticationPropertiesCreateOrUpdate {
+    authenticationMethods: BrokerAuthenticatorMethods[];
+}
+
+// @public
 export interface BrokerAuthenticationResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: BrokerAuthenticationProperties;
+}
+
+// @public
+export interface BrokerAuthenticationResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: BrokerAuthenticationPropertiesCreateOrUpdate;
 }
 
 // @public
@@ -534,7 +1053,7 @@ export interface BrokerAuthorizationListByResourceGroupOptionalParams extends Op
 
 // @public
 export interface BrokerAuthorizationOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, brokerName: string, authorizationName: string, resource: BrokerAuthorizationResource, options?: BrokerAuthorizationCreateOrUpdateOptionalParams) => PollerLike<OperationState<BrokerAuthorizationResource>, BrokerAuthorizationResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, brokerName: string, authorizationName: string, resource: BrokerAuthorizationResourceCreateOrUpdate, options?: BrokerAuthorizationCreateOrUpdateOptionalParams) => PollerLike<OperationState<BrokerAuthorizationResource>, BrokerAuthorizationResource>;
     delete: (resourceGroupName: string, instanceName: string, brokerName: string, authorizationName: string, options?: BrokerAuthorizationDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, brokerName: string, authorizationName: string, options?: BrokerAuthorizationGetOptionalParams) => Promise<BrokerAuthorizationResource>;
     listByResourceGroup: (resourceGroupName: string, instanceName: string, brokerName: string, options?: BrokerAuthorizationListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<BrokerAuthorizationResource>;
@@ -548,9 +1067,20 @@ export interface BrokerAuthorizationProperties {
 }
 
 // @public
+export interface BrokerAuthorizationPropertiesCreateOrUpdate {
+    authorizationPolicies: AuthorizationConfig;
+}
+
+// @public
 export interface BrokerAuthorizationResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: BrokerAuthorizationProperties;
+}
+
+// @public
+export interface BrokerAuthorizationResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: BrokerAuthorizationPropertiesCreateOrUpdate;
 }
 
 // @public
@@ -599,7 +1129,7 @@ export interface BrokerListenerListByResourceGroupOptionalParams extends Operati
 
 // @public
 export interface BrokerListenerOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, brokerName: string, listenerName: string, resource: BrokerListenerResource, options?: BrokerListenerCreateOrUpdateOptionalParams) => PollerLike<OperationState<BrokerListenerResource>, BrokerListenerResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, brokerName: string, listenerName: string, resource: BrokerListenerResourceCreateOrUpdate, options?: BrokerListenerCreateOrUpdateOptionalParams) => PollerLike<OperationState<BrokerListenerResource>, BrokerListenerResource>;
     delete: (resourceGroupName: string, instanceName: string, brokerName: string, listenerName: string, options?: BrokerListenerDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, brokerName: string, listenerName: string, options?: BrokerListenerGetOptionalParams) => Promise<BrokerListenerResource>;
     listByResourceGroup: (resourceGroupName: string, instanceName: string, brokerName: string, options?: BrokerListenerListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<BrokerListenerResource>;
@@ -615,9 +1145,22 @@ export interface BrokerListenerProperties {
 }
 
 // @public
+export interface BrokerListenerPropertiesCreateOrUpdate {
+    ports: ListenerPort[];
+    serviceName?: string;
+    serviceType?: ServiceType;
+}
+
+// @public
 export interface BrokerListenerResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: BrokerListenerProperties;
+}
+
+// @public
+export interface BrokerListenerResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: BrokerListenerPropertiesCreateOrUpdate;
 }
 
 // @public
@@ -625,7 +1168,7 @@ export type BrokerMemoryProfile = string;
 
 // @public
 export interface BrokerOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, brokerName: string, resource: BrokerResource, options?: BrokerCreateOrUpdateOptionalParams) => PollerLike<OperationState<BrokerResource>, BrokerResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, brokerName: string, resource: BrokerResourceCreateOrUpdate, options?: BrokerCreateOrUpdateOptionalParams) => PollerLike<OperationState<BrokerResource>, BrokerResource>;
     delete: (resourceGroupName: string, instanceName: string, brokerName: string, options?: BrokerDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, brokerName: string, options?: BrokerGetOptionalParams) => Promise<BrokerResource>;
     listByResourceGroup: (resourceGroupName: string, instanceName: string, options?: BrokerListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<BrokerResource>;
@@ -665,12 +1208,30 @@ export interface BrokerProperties {
 }
 
 // @public
+export interface BrokerPropertiesCreateOrUpdate {
+    advanced?: AdvancedSettings;
+    cardinality?: Cardinality;
+    diagnostics?: BrokerDiagnostics;
+    diskBackedMessageBuffer?: DiskBackedMessageBuffer;
+    generateResourceLimits?: GenerateResourceLimits;
+    highPriorityMessagesBackpressureHandling?: HighPriorityMessagesBackpressureHandling;
+    memoryProfile?: BrokerMemoryProfile;
+    persistence?: BrokerPersistence;
+}
+
+// @public
 export type BrokerProtocolType = string;
 
 // @public
 export interface BrokerResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: BrokerProperties;
+}
+
+// @public
+export interface BrokerResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: BrokerPropertiesCreateOrUpdate;
 }
 
 // @public
@@ -1110,7 +1671,7 @@ export interface DataflowEndpointOpenTelemetry {
 
 // @public
 export interface DataflowEndpointOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, dataflowEndpointName: string, resource: DataflowEndpointResource, options?: DataflowEndpointCreateOrUpdateOptionalParams) => PollerLike<OperationState<DataflowEndpointResource>, DataflowEndpointResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, dataflowEndpointName: string, resource: DataflowEndpointResourceCreateOrUpdate, options?: DataflowEndpointCreateOrUpdateOptionalParams) => PollerLike<OperationState<DataflowEndpointResource>, DataflowEndpointResource>;
     delete: (resourceGroupName: string, instanceName: string, dataflowEndpointName: string, options?: DataflowEndpointDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, dataflowEndpointName: string, options?: DataflowEndpointGetOptionalParams) => Promise<DataflowEndpointResource>;
     listByResourceGroup: (resourceGroupName: string, instanceName: string, options?: DataflowEndpointListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<DataflowEndpointResource>;
@@ -1132,9 +1693,28 @@ export interface DataflowEndpointProperties {
 }
 
 // @public
+export interface DataflowEndpointPropertiesCreateOrUpdate {
+    dataExplorerSettings?: DataflowEndpointDataExplorer;
+    dataLakeStorageSettings?: DataflowEndpointDataLakeStorage;
+    endpointType: EndpointType;
+    fabricOneLakeSettings?: DataflowEndpointFabricOneLake;
+    hostType?: DataflowEndpointHostType;
+    kafkaSettings?: DataflowEndpointKafka;
+    localStorageSettings?: DataflowEndpointLocalStorage;
+    mqttSettings?: DataflowEndpointMqtt;
+    openTelemetrySettings?: DataflowEndpointOpenTelemetry;
+}
+
+// @public
 export interface DataflowEndpointResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: DataflowEndpointProperties;
+}
+
+// @public
+export interface DataflowEndpointResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: DataflowEndpointPropertiesCreateOrUpdate;
 }
 
 // @public
@@ -1229,6 +1809,14 @@ export interface DataflowGraphDestinationSchemaSettings {
 }
 
 // @public
+export interface DataflowGraphFileStore {
+    id: string;
+    persistentVolumeClaimRef: string;
+    readOnly?: boolean;
+    subPath?: string;
+}
+
+// @public
 export interface DataflowGraphGetOptionalParams extends OperationOptions {
 }
 
@@ -1275,7 +1863,7 @@ export type DataflowGraphNodeUnion = DataflowGraphSourceNode | DataflowGraphGrap
 
 // @public
 export interface DataflowGraphOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, dataflowGraphName: string, resource: DataflowGraphResource, options?: DataflowGraphCreateOrUpdateOptionalParams) => PollerLike<OperationState<DataflowGraphResource>, DataflowGraphResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, dataflowGraphName: string, resource: DataflowGraphResourceCreateOrUpdate, options?: DataflowGraphCreateOrUpdateOptionalParams) => PollerLike<OperationState<DataflowGraphResource>, DataflowGraphResource>;
     delete: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, dataflowGraphName: string, options?: DataflowGraphDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, dataflowGraphName: string, options?: DataflowGraphGetOptionalParams) => Promise<DataflowGraphResource>;
     listByDataflowProfile: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, options?: DataflowGraphListByDataflowProfileOptionalParams) => PagedAsyncIterableIterator<DataflowGraphResource>;
@@ -1283,6 +1871,7 @@ export interface DataflowGraphOperations {
 
 // @public
 export interface DataflowGraphProperties {
+    fileStores?: DataflowGraphFileStore[];
     readonly healthState?: ResourceHealthState;
     mode?: OperationalMode;
     nodeConnections: DataflowGraphNodeConnection[];
@@ -1293,9 +1882,24 @@ export interface DataflowGraphProperties {
 }
 
 // @public
+export interface DataflowGraphPropertiesCreateOrUpdate {
+    fileStores?: DataflowGraphFileStore[];
+    mode?: OperationalMode;
+    nodeConnections: DataflowGraphNodeConnection[];
+    nodes: DataflowGraphNodeUnion[];
+    requestDiskPersistence?: OperationalMode;
+}
+
+// @public
 export interface DataflowGraphResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: DataflowGraphProperties;
+}
+
+// @public
+export interface DataflowGraphResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: DataflowGraphPropertiesCreateOrUpdate;
 }
 
 // @public
@@ -1366,7 +1970,7 @@ export interface DataflowOperation {
 
 // @public
 export interface DataflowOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, dataflowName: string, resource: DataflowResource, options?: DataflowCreateOrUpdateOptionalParams) => PollerLike<OperationState<DataflowResource>, DataflowResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, dataflowName: string, resource: DataflowResourceCreateOrUpdate, options?: DataflowCreateOrUpdateOptionalParams) => PollerLike<OperationState<DataflowResource>, DataflowResource>;
     delete: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, dataflowName: string, options?: DataflowDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, dataflowName: string, options?: DataflowGetOptionalParams) => Promise<DataflowResource>;
     listByResourceGroup: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, options?: DataflowListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<DataflowResource>;
@@ -1392,7 +1996,7 @@ export interface DataflowProfileListByResourceGroupOptionalParams extends Operat
 
 // @public
 export interface DataflowProfileOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, resource: DataflowProfileResource, options?: DataflowProfileCreateOrUpdateOptionalParams) => PollerLike<OperationState<DataflowProfileResource>, DataflowProfileResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, resource: DataflowProfileResourceCreateOrUpdate, options?: DataflowProfileCreateOrUpdateOptionalParams) => PollerLike<OperationState<DataflowProfileResource>, DataflowProfileResource>;
     delete: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, options?: DataflowProfileDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, dataflowProfileName: string, options?: DataflowProfileGetOptionalParams) => Promise<DataflowProfileResource>;
     listByResourceGroup: (resourceGroupName: string, instanceName: string, options?: DataflowProfileListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<DataflowProfileResource>;
@@ -1408,9 +2012,21 @@ export interface DataflowProfileProperties {
 }
 
 // @public
+export interface DataflowProfilePropertiesCreateOrUpdate {
+    diagnostics?: ProfileDiagnostics;
+    instanceCount?: number;
+}
+
+// @public
 export interface DataflowProfileResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: DataflowProfileProperties;
+}
+
+// @public
+export interface DataflowProfileResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: DataflowProfilePropertiesCreateOrUpdate;
 }
 
 // @public
@@ -1429,9 +2045,22 @@ export interface DataflowProperties {
 }
 
 // @public
+export interface DataflowPropertiesCreateOrUpdate {
+    mode?: OperationalMode;
+    operations: DataflowOperation[];
+    requestDiskPersistence?: OperationalMode;
+}
+
+// @public
 export interface DataflowResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: DataflowProperties;
+}
+
+// @public
+export interface DataflowResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: DataflowPropertiesCreateOrUpdate;
 }
 
 // @public
@@ -1461,6 +2090,59 @@ export interface DiskBackedMessageBuffer {
     ephemeralVolumeClaimSpec?: VolumeClaimSpec;
     maxSize: string;
     persistentVolumeClaimSpec?: VolumeClaimSpec;
+}
+
+// @public
+export interface EdgeRegistryCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface EdgeRegistryDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface EdgeRegistryGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EdgeRegistryListByInstanceResourceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface EdgeRegistryOperations {
+    createOrUpdate: (resourceGroupName: string, instanceName: string, edgeRegistryName: string, resource: EdgeRegistryResourceCreateOrUpdate, options?: EdgeRegistryCreateOrUpdateOptionalParams) => PollerLike<OperationState<EdgeRegistryResource>, EdgeRegistryResource>;
+    delete: (resourceGroupName: string, instanceName: string, edgeRegistryName: string, options?: EdgeRegistryDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, instanceName: string, edgeRegistryName: string, options?: EdgeRegistryGetOptionalParams) => Promise<EdgeRegistryResource>;
+    listByInstanceResource: (resourceGroupName: string, instanceName: string, options?: EdgeRegistryListByInstanceResourceOptionalParams) => PagedAsyncIterableIterator<EdgeRegistryResource>;
+}
+
+// @public
+export interface EdgeRegistryProperties {
+    readonly provisioningState?: ProvisioningState;
+    readonly status?: EdgeRegistryStatus;
+}
+
+// @public
+export interface EdgeRegistryPropertiesCreateOrUpdate {
+}
+
+// @public
+export interface EdgeRegistryResource extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
+    properties?: EdgeRegistryProperties;
+}
+
+// @public
+export interface EdgeRegistryResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: EdgeRegistryPropertiesCreateOrUpdate;
+}
+
+// @public
+export interface EdgeRegistryStatus {
+    readonly healthState?: ResourceHealthStatus;
 }
 
 // @public
@@ -1548,17 +2230,23 @@ export interface InstanceListBySubscriptionOptionalParams extends OperationOptio
 
 // @public
 export interface InstanceOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, resource: InstanceResource, options?: InstanceCreateOrUpdateOptionalParams) => PollerLike<OperationState<InstanceResource>, InstanceResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, resource: InstanceResourceCreateOrUpdate, options?: InstanceCreateOrUpdateOptionalParams) => PollerLike<OperationState<InstanceResource>, InstanceResource>;
     delete: (resourceGroupName: string, instanceName: string, options?: InstanceDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, options?: InstanceGetOptionalParams) => Promise<InstanceResource>;
     listByResourceGroup: (resourceGroupName: string, options?: InstanceListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<InstanceResource>;
     listBySubscription: (options?: InstanceListBySubscriptionOptionalParams) => PagedAsyncIterableIterator<InstanceResource>;
-    update: (resourceGroupName: string, instanceName: string, properties: InstancePatchModel, options?: InstanceUpdateOptionalParams) => Promise<InstanceResource>;
+    update: (resourceGroupName: string, instanceName: string, properties: InstancePatchModelUpdate, options?: InstanceUpdateOptionalParams) => Promise<InstanceResource>;
 }
 
 // @public
 export interface InstancePatchModel {
     identity?: ManagedServiceIdentity;
+    tags?: Record<string, string>;
+}
+
+// @public
+export interface InstancePatchModelUpdate {
+    identity?: ManagedServiceIdentityUpdate;
     tags?: Record<string, string>;
 }
 
@@ -1575,10 +2263,27 @@ export interface InstanceProperties {
 }
 
 // @public
+export interface InstancePropertiesCreateOrUpdate {
+    adrNamespaceRef?: AzureDeviceRegistryNamespaceRef;
+    defaultSecretProviderClassRef?: SecretProviderClassRef;
+    description?: string;
+    features?: Record<string, InstanceFeature>;
+    schemaRegistryRef: SchemaRegistryRef;
+}
+
+// @public
 export interface InstanceResource extends TrackedResource {
     extendedLocation: ExtendedLocation;
     identity?: ManagedServiceIdentity;
     properties?: InstanceProperties;
+    sku?: InstanceSku;
+}
+
+// @public
+export interface InstanceResourceCreateOrUpdate extends TrackedResourceCreateOrUpdate {
+    extendedLocation: ExtendedLocation;
+    identity?: ManagedServiceIdentityCreateOrUpdate;
+    properties?: InstancePropertiesCreateOrUpdate;
     sku?: InstanceSku;
 }
 
@@ -1594,9 +2299,15 @@ export type InstanceSkuName = string;
 export interface InstanceUpdateOptionalParams extends OperationOptions {
 }
 
-// @public (undocumented)
+// @public
 export class IoTOperationsClient {
     constructor(credential: TokenCredential, subscriptionId: string, options?: IoTOperationsClientOptionalParams);
+    readonly aioApplicationConfiguration: AioApplicationConfigurationOperations;
+    readonly aioApplicationConfigurationV1: AioApplicationConfigurationV1Operations;
+    readonly aioApplicationDefinition: AioApplicationDefinitionOperations;
+    readonly aioApplicationProfile: AioApplicationProfileOperations;
+    readonly aioConnectorApplicationConfiguration: AioConnectorApplicationConfigurationOperations;
+    readonly aioConnectorConfiguration: AioConnectorConfigurationOperations;
     readonly akriConnector: AkriConnectorOperations;
     readonly akriConnectorTemplate: AkriConnectorTemplateOperations;
     readonly akriService: AkriServiceOperations;
@@ -1608,7 +2319,11 @@ export class IoTOperationsClient {
     readonly dataflowEndpoint: DataflowEndpointOperations;
     readonly dataflowGraph: DataflowGraphOperations;
     readonly dataflowProfile: DataflowProfileOperations;
+    readonly edgeRegistry: EdgeRegistryOperations;
     readonly instance: InstanceOperations;
+    readonly mcpAuthorizationPolicy: McpAuthorizationPolicyOperations;
+    readonly mcpGateway: McpGatewayOperations;
+    readonly mcpServerConnection: McpServerConnectionOperations;
     readonly operations: OperationsOperations;
     readonly pipeline: Pipeline;
     readonly registryEndpoint: RegistryEndpointOperations;
@@ -1628,6 +2343,41 @@ export type KafkaAuthMethod = string;
 // @public
 export enum KnownActionType {
     Internal = "Internal"
+}
+
+// @public
+export enum KnownAioApplicationAccessMode {
+    All = "All"
+}
+
+// @public
+export enum KnownAioApplicationExposedServiceProtocol {
+    Grpc = "Grpc",
+    Http = "Http",
+    Https = "Https",
+    Mrpc = "Mrpc"
+}
+
+// @public
+export enum KnownAioApplicationRuntimeConfigurationType {
+    ImageConfiguration = "ImageConfiguration"
+}
+
+// @public
+export enum KnownAioApplicationSource {
+    Marketplace = "Marketplace",
+    UserDefined = "UserDefined"
+}
+
+// @public
+export enum KnownAioApplicationType {
+    AioApplication = "AioApplication",
+    Connector = "Connector"
+}
+
+// @public
+export enum KnownAioConnectorApplicationAllocationPolicy {
+    Bucketized = "Bucketized"
 }
 
 // @public
@@ -1917,6 +2667,23 @@ export enum KnownManagedServiceIdentityType {
 }
 
 // @public
+export enum KnownMcpAuthorizationAction {
+    ToolCall = "ToolCall"
+}
+
+// @public
+export enum KnownMcpAuthorizationPrincipalType {
+    Identities = "Identities",
+    Role = "Role"
+}
+
+// @public
+export enum KnownMcpServerConnectionAuthorizationMode {
+    Disabled = "Disabled",
+    PolicyBased = "PolicyBased"
+}
+
+// @public
 export enum KnownMqttAuthMethod {
     Anonymous = "Anonymous",
     ServiceAccountToken = "ServiceAccountToken",
@@ -2010,6 +2777,18 @@ export enum KnownResourceHealthState {
 }
 
 // @public
+export enum KnownResourceProvisioningState {
+    Canceled = "Canceled",
+    Failed = "Failed",
+    Succeeded = "Succeeded"
+}
+
+// @public
+export enum KnownServiceAccountTokenMethod {
+    ServiceAccountToken = "ServiceAccountToken"
+}
+
+// @public
 export enum KnownServiceType {
     ClusterIp = "ClusterIp",
     LoadBalancer = "LoadBalancer",
@@ -2058,10 +2837,12 @@ export enum KnownTransformationSerializationFormat {
 export enum KnownVersions {
     "V2024-11-01" = "2024-11-01",
     V20250401 = "2025-04-01",
+    V20250701Preview = "2025-07-01-preview",
     V20251001 = "2025-10-01",
     V20260301 = "2026-03-01",
     V20260701 = "2026-07-01",
-    V20261001 = "2026-10-01"
+    V20261001 = "2026-10-01",
+    V20261201Preview = "2026-12-01-preview"
 }
 
 // @public
@@ -2098,7 +2879,279 @@ export interface ManagedServiceIdentity {
 }
 
 // @public
+export interface ManagedServiceIdentityCreateOrUpdate {
+    type: ManagedServiceIdentityType;
+    userAssignedIdentities?: Record<string, UserAssignedIdentityCreateOrUpdate>;
+}
+
+// @public
 export type ManagedServiceIdentityType = string;
+
+// @public
+export interface ManagedServiceIdentityUpdate {
+    type: ManagedServiceIdentityType;
+    userAssignedIdentities?: Record<string, UserAssignedIdentityUpdate>;
+}
+
+// @public
+export type McpAuthorizationAction = string;
+
+// @public
+export interface McpAuthorizationIdentitiesPrincipal extends McpAuthorizationPrincipal {
+    identities: string[];
+    principalType: "Identities";
+}
+
+// @public
+export interface McpAuthorizationPolicyCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface McpAuthorizationPolicyDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface McpAuthorizationPolicyGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface McpAuthorizationPolicyListByInstanceResourceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface McpAuthorizationPolicyOperations {
+    createOrUpdate: (resourceGroupName: string, instanceName: string, mcpAuthorizationPolicyName: string, resource: McpAuthorizationPolicyResourceCreateOrUpdate, options?: McpAuthorizationPolicyCreateOrUpdateOptionalParams) => PollerLike<OperationState<McpAuthorizationPolicyResource>, McpAuthorizationPolicyResource>;
+    delete: (resourceGroupName: string, instanceName: string, mcpAuthorizationPolicyName: string, options?: McpAuthorizationPolicyDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, instanceName: string, mcpAuthorizationPolicyName: string, options?: McpAuthorizationPolicyGetOptionalParams) => Promise<McpAuthorizationPolicyResource>;
+    listByInstanceResource: (resourceGroupName: string, instanceName: string, options?: McpAuthorizationPolicyListByInstanceResourceOptionalParams) => PagedAsyncIterableIterator<McpAuthorizationPolicyResource>;
+}
+
+// @public
+export interface McpAuthorizationPolicyProperties {
+    policies: McpAuthorizationPolicyRule[];
+    readonly provisioningState?: ResourceProvisioningState;
+}
+
+// @public
+export interface McpAuthorizationPolicyPropertiesCreateOrUpdate {
+    policies: McpAuthorizationPolicyRule[];
+}
+
+// @public
+export interface McpAuthorizationPolicyReference {
+    name: string;
+}
+
+// @public
+export interface McpAuthorizationPolicyResource extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
+    properties?: McpAuthorizationPolicyProperties;
+}
+
+// @public
+export interface McpAuthorizationPolicyResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: McpAuthorizationPolicyPropertiesCreateOrUpdate;
+}
+
+// @public
+export interface McpAuthorizationPolicyRule {
+    action: McpAuthorizationAction;
+    context?: Record<string, any>;
+    principal: McpAuthorizationPrincipalUnion;
+    resources: string[];
+}
+
+// @public
+export interface McpAuthorizationPrincipal {
+    principalType: McpAuthorizationPrincipalType;
+}
+
+// @public
+export type McpAuthorizationPrincipalType = string;
+
+// @public
+export type McpAuthorizationPrincipalUnion = McpAuthorizationIdentitiesPrincipal | McpAuthorizationRolePrincipal | McpAuthorizationPrincipal;
+
+// @public
+export interface McpAuthorizationRolePrincipal extends McpAuthorizationPrincipal {
+    principalType: "Role";
+    role: string;
+}
+
+// @public
+export interface McpGatewayAuthentication {
+    method: ServiceAccountTokenMethod;
+    serviceAccountTokenSettings?: BrokerAuthenticatorMethodSat;
+}
+
+// @public
+export interface McpGatewayCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface McpGatewayDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface McpGatewayEndpoint {
+    authentication: McpGatewayAuthentication;
+    servicePort?: number;
+    tls: TlsCertMethod;
+}
+
+// @public
+export interface McpGatewayGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface McpGatewayListByInstanceResourceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface McpGatewayOperations {
+    createOrUpdate: (resourceGroupName: string, instanceName: string, mcpGatewayName: string, resource: McpGatewayResourceCreateOrUpdate, options?: McpGatewayCreateOrUpdateOptionalParams) => PollerLike<OperationState<McpGatewayResource>, McpGatewayResource>;
+    delete: (resourceGroupName: string, instanceName: string, mcpGatewayName: string, options?: McpGatewayDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, instanceName: string, mcpGatewayName: string, options?: McpGatewayGetOptionalParams) => Promise<McpGatewayResource>;
+    listByInstanceResource: (resourceGroupName: string, instanceName: string, options?: McpGatewayListByInstanceResourceOptionalParams) => PagedAsyncIterableIterator<McpGatewayResource>;
+}
+
+// @public
+export interface McpGatewayProperties {
+    endpoint: McpGatewayEndpoint;
+    readonly provisioningState?: ProvisioningState;
+    readonly status?: McpGatewayStatus;
+}
+
+// @public
+export interface McpGatewayPropertiesCreateOrUpdate {
+    endpoint: McpGatewayEndpoint;
+}
+
+// @public
+export interface McpGatewayResource extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
+    properties?: McpGatewayProperties;
+}
+
+// @public
+export interface McpGatewayResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: McpGatewayPropertiesCreateOrUpdate;
+}
+
+// @public
+export interface McpGatewayStatus {
+    readonly healthState?: ResourceHealthStatus;
+}
+
+// @public
+export interface McpServerConnectionAuthentication {
+    method: ServiceAccountTokenMethod;
+    serviceAccountTokenSettings?: McpServerConnectionServiceAccountTokenSettings;
+}
+
+// @public
+export interface McpServerConnectionAuthorization {
+    mode: McpServerConnectionAuthorizationMode;
+}
+
+// @public
+export type McpServerConnectionAuthorizationMode = string;
+
+// @public
+export type McpServerConnectionAuthorizationUnion = McpServerConnectionPolicyBasedAuthorization | McpServerConnectionDisabledAuthorization | McpServerConnectionAuthorization;
+
+// @public
+export interface McpServerConnectionCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface McpServerConnectionDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface McpServerConnectionDisabledAuthorization extends McpServerConnectionAuthorization {
+    mode: "Disabled";
+}
+
+// @public
+export interface McpServerConnectionGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface McpServerConnectionListByInstanceResourceOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface McpServerConnectionOperations {
+    createOrUpdate: (resourceGroupName: string, instanceName: string, mcpServerConnectionName: string, resource: McpServerConnectionResourceCreateOrUpdate, options?: McpServerConnectionCreateOrUpdateOptionalParams) => PollerLike<OperationState<McpServerConnectionResource>, McpServerConnectionResource>;
+    delete: (resourceGroupName: string, instanceName: string, mcpServerConnectionName: string, options?: McpServerConnectionDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, instanceName: string, mcpServerConnectionName: string, options?: McpServerConnectionGetOptionalParams) => Promise<McpServerConnectionResource>;
+    listByInstanceResource: (resourceGroupName: string, instanceName: string, options?: McpServerConnectionListByInstanceResourceOptionalParams) => PagedAsyncIterableIterator<McpServerConnectionResource>;
+}
+
+// @public
+export interface McpServerConnectionPolicyBasedAuthorization extends McpServerConnectionAuthorization {
+    mode: "PolicyBased";
+    policyRef: McpAuthorizationPolicyReference;
+}
+
+// @public
+export interface McpServerConnectionProperties {
+    authentication?: McpServerConnectionAuthentication;
+    authorization: McpServerConnectionAuthorizationUnion;
+    mcpProtocolVersion?: string;
+    readonly provisioningState?: ProvisioningState;
+    service: McpServerConnectionService;
+    readonly status?: McpServerConnectionStatus;
+    trustedCaCertificateConfigMapRef?: string;
+}
+
+// @public
+export interface McpServerConnectionPropertiesCreateOrUpdate {
+    authentication?: McpServerConnectionAuthentication;
+    authorization: McpServerConnectionAuthorizationUnion;
+    mcpProtocolVersion?: string;
+    service: McpServerConnectionService;
+    trustedCaCertificateConfigMapRef?: string;
+}
+
+// @public
+export interface McpServerConnectionResource extends ProxyResource {
+    extendedLocation?: ExtendedLocation;
+    properties?: McpServerConnectionProperties;
+}
+
+// @public
+export interface McpServerConnectionResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: McpServerConnectionPropertiesCreateOrUpdate;
+}
+
+// @public
+export interface McpServerConnectionService {
+    name: string;
+    namespace?: string;
+    path?: string;
+    port?: number;
+}
+
+// @public
+export interface McpServerConnectionServiceAccountTokenSettings {
+    audience?: string;
+}
+
+// @public
+export interface McpServerConnectionStatus {
+    readonly healthState?: ResourceHealthStatus;
+}
 
 // @public
 export interface Metrics {
@@ -2188,6 +3241,10 @@ export interface ProxyResource extends Resource {
 }
 
 // @public
+export interface ProxyResourceCreateOrUpdate extends ResourceCreateOrUpdate {
+}
+
+// @public
 export interface RegistryEndpointAnonymousAuthentication extends RegistryEndpointAuthentication {
     anonymousSettings: RegistryEndpointAnonymousSettings;
     method: "Anonymous";
@@ -2239,7 +3296,7 @@ export interface RegistryEndpointListByInstanceResourceOptionalParams extends Op
 
 // @public
 export interface RegistryEndpointOperations {
-    createOrUpdate: (resourceGroupName: string, instanceName: string, registryEndpointName: string, resource: RegistryEndpointResource, options?: RegistryEndpointCreateOrUpdateOptionalParams) => PollerLike<OperationState<RegistryEndpointResource>, RegistryEndpointResource>;
+    createOrUpdate: (resourceGroupName: string, instanceName: string, registryEndpointName: string, resource: RegistryEndpointResourceCreateOrUpdate, options?: RegistryEndpointCreateOrUpdateOptionalParams) => PollerLike<OperationState<RegistryEndpointResource>, RegistryEndpointResource>;
     delete: (resourceGroupName: string, instanceName: string, registryEndpointName: string, options?: RegistryEndpointDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, instanceName: string, registryEndpointName: string, options?: RegistryEndpointGetOptionalParams) => Promise<RegistryEndpointResource>;
     listByInstanceResource: (resourceGroupName: string, instanceName: string, options?: RegistryEndpointListByInstanceResourceOptionalParams) => PagedAsyncIterableIterator<RegistryEndpointResource>;
@@ -2255,9 +3312,22 @@ export interface RegistryEndpointProperties {
 }
 
 // @public
+export interface RegistryEndpointPropertiesCreateOrUpdate {
+    authentication: RegistryEndpointAuthenticationUnion;
+    codeSigningCas?: RegistryEndpointTrustedSigningKeyUnion[];
+    host: string;
+}
+
+// @public
 export interface RegistryEndpointResource extends ProxyResource {
     extendedLocation?: ExtendedLocation;
     properties?: RegistryEndpointProperties;
+}
+
+// @public
+export interface RegistryEndpointResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+    extendedLocation?: ExtendedLocation;
+    properties?: RegistryEndpointPropertiesCreateOrUpdate;
 }
 
 // @public
@@ -2316,6 +3386,10 @@ export interface Resource {
 }
 
 // @public
+export interface ResourceCreateOrUpdate {
+}
+
+// @public
 export type ResourceHealthState = string;
 
 // @public
@@ -2327,12 +3401,15 @@ export interface ResourceHealthStatus {
     readonly status?: ResourceHealthState;
 }
 
+// @public
+export type ResourceProvisioningState = string;
+
 export { RestError }
 
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: IoTOperationsClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
@@ -2367,6 +3444,9 @@ export interface SelfTracing {
     intervalSeconds?: number;
     mode?: OperationalMode;
 }
+
+// @public
+export type ServiceAccountTokenMethod = string;
 
 // @public
 export type ServiceType = string;
@@ -2437,12 +3517,26 @@ export interface TrackedResource extends Resource {
 }
 
 // @public
+export interface TrackedResourceCreateOrUpdate extends ResourceCreateOrUpdate {
+    location: string;
+    tags?: Record<string, string>;
+}
+
+// @public
 export type TransformationSerializationFormat = string;
 
 // @public
 export interface UserAssignedIdentity {
     readonly clientId?: string;
     readonly principalId?: string;
+}
+
+// @public
+export interface UserAssignedIdentityCreateOrUpdate {
+}
+
+// @public
+export interface UserAssignedIdentityUpdate {
 }
 
 // @public

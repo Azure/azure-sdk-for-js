@@ -2,7 +2,42 @@
 // Licensed under the MIT License.
 
 import type { IoTOperationsClient } from "./ioTOperationsClient.js";
-import { _$deleteDeserialize, _createOrUpdateDeserialize } from "./api/akriService/operations.js";
+import {
+  _$deleteDeserialize,
+  _createOrUpdateDeserialize,
+} from "./api/aioApplicationConfiguration/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeAioApplicationConfigurationV1,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeAioApplicationConfigurationV1,
+} from "./api/aioApplicationConfigurationV1/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeAioConnectorConfiguration,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeAioConnectorConfiguration,
+} from "./api/aioConnectorConfiguration/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeAioConnectorApplicationConfiguration,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeAioConnectorApplicationConfiguration,
+} from "./api/aioConnectorApplicationConfiguration/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeAioApplicationDefinition,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeAioApplicationDefinition,
+} from "./api/aioApplicationDefinition/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeAioApplicationProfile,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeAioApplicationProfile,
+} from "./api/aioApplicationProfile/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeMcpAuthorizationPolicy,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeMcpAuthorizationPolicy,
+} from "./api/mcpAuthorizationPolicy/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeMcpServerConnection,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeMcpServerConnection,
+} from "./api/mcpServerConnection/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeAkriService,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeAkriService,
+} from "./api/akriService/operations.js";
 import {
   _$deleteDeserialize as _$deleteDeserializeAkriConnector,
   _createOrUpdateDeserialize as _createOrUpdateDeserializeAkriConnector,
@@ -11,6 +46,14 @@ import {
   _$deleteDeserialize as _$deleteDeserializeAkriConnectorTemplate,
   _createOrUpdateDeserialize as _createOrUpdateDeserializeAkriConnectorTemplate,
 } from "./api/akriConnectorTemplate/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeMcpGateway,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeMcpGateway,
+} from "./api/mcpGateway/operations.js";
+import {
+  _$deleteDeserialize as _$deleteDeserializeEdgeRegistry,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeEdgeRegistry,
+} from "./api/edgeRegistry/operations.js";
 import {
   _$deleteDeserialize as _$deleteDeserializeRegistryEndpoint,
   _createOrUpdateDeserialize as _createOrUpdateDeserializeRegistryEndpoint,
@@ -57,6 +100,7 @@ import type { AbortSignalLike } from "@azure/abort-controller";
 import type { PollerLike, OperationState, ResourceLocationConfig } from "@azure/core-lro";
 import { deserializeState } from "@azure/core-lro";
 
+/** Options for restoring a long-running operation poller. */
 export interface RestorePollerOptions<
   TResult,
   TResponse extends PathUncheckedResponse = PathUncheckedResponse,
@@ -121,10 +165,87 @@ interface DeserializationHelper {
 }
 
 const deserializeMap: Record<string, DeserializationHelper> = {
-  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriServices/{akriServiceName}":
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/aioApplicationDefinitions/{aioApplicationDefinitionName}/aioApplicationConfigurations/{aioApplicationConfigurationName}":
     { deserializer: _$deleteDeserialize, expectedStatuses: ["202", "204", "200"] },
-  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriServices/{akriServiceName}":
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/aioApplicationDefinitions/{aioApplicationDefinitionName}/aioApplicationConfigurations/{aioApplicationConfigurationName}":
     { deserializer: _createOrUpdateDeserialize, expectedStatuses: ["200", "201", "202"] },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriApplicationProfiles/{aioApplicationProfileName}/akriEdgeApplicationConfigurations/{aioApplicationConfigurationName}":
+    {
+      deserializer: _$deleteDeserializeAioApplicationConfigurationV1,
+      expectedStatuses: ["202", "204", "200"],
+    },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriApplicationProfiles/{aioApplicationProfileName}/akriEdgeApplicationConfigurations/{aioApplicationConfigurationName}":
+    {
+      deserializer: _createOrUpdateDeserializeAioApplicationConfigurationV1,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/aioApplicationDefinitions/{aioApplicationDefinitionName}/aioConnectorConfigurations/{aioConnectorConfigurationName}":
+    {
+      deserializer: _$deleteDeserializeAioConnectorConfiguration,
+      expectedStatuses: ["202", "204", "200"],
+    },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/aioApplicationDefinitions/{aioApplicationDefinitionName}/aioConnectorConfigurations/{aioConnectorConfigurationName}":
+    {
+      deserializer: _createOrUpdateDeserializeAioConnectorConfiguration,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriApplicationProfiles/{aioApplicationProfileName}/akriConnectorApplicationConfigurations/{aioConnectorApplicationConfigurationName}":
+    {
+      deserializer: _$deleteDeserializeAioConnectorApplicationConfiguration,
+      expectedStatuses: ["202", "204", "200"],
+    },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriApplicationProfiles/{aioApplicationProfileName}/akriConnectorApplicationConfigurations/{aioConnectorApplicationConfigurationName}":
+    {
+      deserializer: _createOrUpdateDeserializeAioConnectorApplicationConfiguration,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/aioApplicationDefinitions/{aioApplicationDefinitionName}":
+    {
+      deserializer: _$deleteDeserializeAioApplicationDefinition,
+      expectedStatuses: ["202", "204", "200"],
+    },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/aioApplicationDefinitions/{aioApplicationDefinitionName}":
+    {
+      deserializer: _createOrUpdateDeserializeAioApplicationDefinition,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriApplicationProfiles/{aioApplicationProfileName}":
+    {
+      deserializer: _$deleteDeserializeAioApplicationProfile,
+      expectedStatuses: ["202", "204", "200"],
+    },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriApplicationProfiles/{aioApplicationProfileName}":
+    {
+      deserializer: _createOrUpdateDeserializeAioApplicationProfile,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/mcpAuthorizationPolicies/{mcpAuthorizationPolicyName}":
+    {
+      deserializer: _$deleteDeserializeMcpAuthorizationPolicy,
+      expectedStatuses: ["202", "204", "200"],
+    },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/mcpAuthorizationPolicies/{mcpAuthorizationPolicyName}":
+    {
+      deserializer: _createOrUpdateDeserializeMcpAuthorizationPolicy,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/mcpServerConnections/{mcpServerConnectionName}":
+    {
+      deserializer: _$deleteDeserializeMcpServerConnection,
+      expectedStatuses: ["202", "204", "200"],
+    },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/mcpServerConnections/{mcpServerConnectionName}":
+    {
+      deserializer: _createOrUpdateDeserializeMcpServerConnection,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriServices/{akriServiceName}":
+    { deserializer: _$deleteDeserializeAkriService, expectedStatuses: ["202", "204", "200"] },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriServices/{akriServiceName}":
+    {
+      deserializer: _createOrUpdateDeserializeAkriService,
+      expectedStatuses: ["200", "201", "202"],
+    },
   "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriConnectorTemplates/{akriConnectorTemplateName}/connectors/{connectorName}":
     { deserializer: _$deleteDeserializeAkriConnector, expectedStatuses: ["202", "204", "200"] },
   "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriConnectorTemplates/{akriConnectorTemplateName}/connectors/{connectorName}":
@@ -140,6 +261,17 @@ const deserializeMap: Record<string, DeserializationHelper> = {
   "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/akriConnectorTemplates/{akriConnectorTemplateName}":
     {
       deserializer: _createOrUpdateDeserializeAkriConnectorTemplate,
+      expectedStatuses: ["200", "201", "202"],
+    },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/mcpGateways/{mcpGatewayName}":
+    { deserializer: _$deleteDeserializeMcpGateway, expectedStatuses: ["202", "204", "200"] },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/mcpGateways/{mcpGatewayName}":
+    { deserializer: _createOrUpdateDeserializeMcpGateway, expectedStatuses: ["200", "201", "202"] },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/edgeRegistries/{edgeRegistryName}":
+    { deserializer: _$deleteDeserializeEdgeRegistry, expectedStatuses: ["202", "204", "200"] },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/edgeRegistries/{edgeRegistryName}":
+    {
+      deserializer: _createOrUpdateDeserializeEdgeRegistry,
       expectedStatuses: ["200", "201", "202"],
     },
   "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTOperations/instances/{instanceName}/registryEndpoints/{registryEndpointName}":

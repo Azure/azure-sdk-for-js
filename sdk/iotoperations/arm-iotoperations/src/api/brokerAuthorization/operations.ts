@@ -5,12 +5,13 @@ import type { IoTOperationsContext as Client } from "../index.js";
 import type {
   BrokerAuthorizationResource,
   _BrokerAuthorizationResourceListResult,
+  BrokerAuthorizationResourceCreateOrUpdate,
 } from "../../models/models.js";
 import {
   errorResponseDeserializer,
-  brokerAuthorizationResourceSerializer,
   brokerAuthorizationResourceDeserializer,
   _brokerAuthorizationResourceListResultDeserializer,
+  brokerAuthorizationResourceCreateOrUpdateSerializer,
 } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import { buildPagedAsyncIterator } from "../../static-helpers/pagingHelpers.js";
@@ -40,7 +41,7 @@ export function _listByResourceGroupSend(
       resourceGroupName: resourceGroupName,
       instanceName: instanceName,
       brokerName: brokerName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -81,7 +82,11 @@ export function listByResourceGroup(
     () => _listByResourceGroupSend(context, resourceGroupName, instanceName, brokerName, options),
     _listByResourceGroupDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-10-01" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-12-01-preview",
+    },
   );
 }
 
@@ -101,7 +106,7 @@ export function _$deleteSend(
       instanceName: instanceName,
       brokerName: brokerName,
       authorizationName: authorizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -146,7 +151,7 @@ export function $delete(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -156,7 +161,7 @@ export function _createOrUpdateSend(
   instanceName: string,
   brokerName: string,
   authorizationName: string,
-  resource: BrokerAuthorizationResource,
+  resource: BrokerAuthorizationResourceCreateOrUpdate,
   options: BrokerAuthorizationCreateOrUpdateOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -167,7 +172,7 @@ export function _createOrUpdateSend(
       instanceName: instanceName,
       brokerName: brokerName,
       authorizationName: authorizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -177,7 +182,7 @@ export function _createOrUpdateSend(
     ...operationOptionsToRequestParameters(options),
     contentType: "application/json",
     headers: { accept: "application/json", ...options.requestOptions?.headers },
-    body: brokerAuthorizationResourceSerializer(resource),
+    body: brokerAuthorizationResourceCreateOrUpdateSerializer(resource),
   });
 }
 
@@ -204,7 +209,7 @@ export function createOrUpdate(
   instanceName: string,
   brokerName: string,
   authorizationName: string,
-  resource: BrokerAuthorizationResource,
+  resource: BrokerAuthorizationResourceCreateOrUpdate,
   options: BrokerAuthorizationCreateOrUpdateOptionalParams = { requestOptions: {} },
 ): PollerLike<OperationState<BrokerAuthorizationResource>, BrokerAuthorizationResource> {
   return getLongRunningPoller(context, _createOrUpdateDeserialize, ["200", "201", "202"], {
@@ -221,7 +226,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<BrokerAuthorizationResource>, BrokerAuthorizationResource>;
 }
 
@@ -241,7 +246,7 @@ export function _getSend(
       instanceName: instanceName,
       brokerName: brokerName,
       authorizationName: authorizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

@@ -14,7 +14,10 @@ import type {
   AkriServiceCreateOrUpdateOptionalParams,
   AkriServiceGetOptionalParams,
 } from "../../api/akriService/options.js";
-import type { AkriServiceResource } from "../../models/models.js";
+import type {
+  AkriServiceResource,
+  AkriServiceResourceCreateOrUpdate,
+} from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { PollerLike, OperationState } from "@azure/core-lro";
 
@@ -38,7 +41,7 @@ export interface AkriServiceOperations {
     resourceGroupName: string,
     instanceName: string,
     akriServiceName: string,
-    resource: AkriServiceResource,
+    resource: AkriServiceResourceCreateOrUpdate,
     options?: AkriServiceCreateOrUpdateOptionalParams,
   ) => PollerLike<OperationState<AkriServiceResource>, AkriServiceResource>;
   /** Get a AkriServiceResource */
@@ -67,7 +70,7 @@ function _getAkriService(context: IoTOperationsContext) {
       resourceGroupName: string,
       instanceName: string,
       akriServiceName: string,
-      resource: AkriServiceResource,
+      resource: AkriServiceResourceCreateOrUpdate,
       options?: AkriServiceCreateOrUpdateOptionalParams,
     ) =>
       createOrUpdate(context, resourceGroupName, instanceName, akriServiceName, resource, options),

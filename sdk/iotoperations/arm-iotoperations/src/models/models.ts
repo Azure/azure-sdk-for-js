@@ -719,6 +719,27 @@ export enum KnownCreatedByType {
  */
 export type CreatedByType = string;
 
+/** The provisioning state of a resource type. */
+export enum KnownResourceProvisioningState {
+  /** Resource has been created. */
+  Succeeded = "Succeeded",
+  /** Resource creation failed. */
+  Failed = "Failed",
+  /** Resource creation was canceled. */
+  Canceled = "Canceled",
+}
+
+/**
+ * The provisioning state of a resource type. \
+ * {@link KnownResourceProvisioningState} can be used interchangeably with ResourceProvisioningState,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Succeeded**: Resource has been created. \
+ * **Failed**: Resource creation failed. \
+ * **Canceled**: Resource creation was canceled.
+ */
+export type ResourceProvisioningState = string;
+
 /** The Instance update model. */
 export interface InstancePatchModel {
   /** Resource tags. */
@@ -5791,6 +5812,8 @@ export interface DataflowGraphProperties {
   mode?: OperationalMode;
   /** Disk persistence mode. */
   requestDiskPersistence?: OperationalMode;
+  /** List of persistent volume claim-backed file stores exposed to graph nodes. */
+  fileStores?: DataflowGraphFileStore[];
   /** List of nodes in the dataflow graph. */
   nodes: DataflowGraphNodeUnion[];
   /** List of connections between nodes in the dataflow graph. */
@@ -5807,6 +5830,9 @@ export function dataflowGraphPropertiesSerializer(item: DataflowGraphProperties)
   return {
     mode: item["mode"],
     requestDiskPersistence: item["requestDiskPersistence"],
+    fileStores: !item["fileStores"]
+      ? item["fileStores"]
+      : dataflowGraphFileStoreArraySerializer(item["fileStores"]),
     nodes: dataflowGraphNodeUnionArraySerializer(item["nodes"]),
     nodeConnections: dataflowGraphNodeConnectionArraySerializer(item["nodeConnections"]),
   };
@@ -5816,11 +5842,60 @@ export function dataflowGraphPropertiesDeserializer(item: any): DataflowGraphPro
   return {
     mode: item["mode"],
     requestDiskPersistence: item["requestDiskPersistence"],
+    fileStores: !item["fileStores"]
+      ? item["fileStores"]
+      : dataflowGraphFileStoreArrayDeserializer(item["fileStores"]),
     nodes: dataflowGraphNodeUnionArrayDeserializer(item["nodes"]),
     nodeConnections: dataflowGraphNodeConnectionArrayDeserializer(item["nodeConnections"]),
     provisioningState: item["provisioningState"],
     status: !item["status"] ? item["status"] : dataflowGraphStatusDeserializer(item["status"]),
     healthState: item["healthState"],
+  };
+}
+
+export function dataflowGraphFileStoreArraySerializer(
+  result: Array<DataflowGraphFileStore>,
+): any[] {
+  return result.map((item) => {
+    return dataflowGraphFileStoreSerializer(item);
+  });
+}
+
+export function dataflowGraphFileStoreArrayDeserializer(
+  result: Array<DataflowGraphFileStore>,
+): any[] {
+  return result.map((item) => {
+    return dataflowGraphFileStoreDeserializer(item);
+  });
+}
+
+/** File store exposed to dataflow graph nodes. */
+export interface DataflowGraphFileStore {
+  /** Reference to the persistent volume claim that backs the file store. */
+  persistentVolumeClaimRef: string;
+  /** Relative path in the persistent volume claim to expose. The persistent volume claim root is exposed when the subpath is omitted or empty. Absolute paths and parent directory segments are not allowed. */
+  subPath?: string;
+  /** Identifier used by graph nodes to address the file store. The identifier must be unique within the dataflow graph. */
+  id: string;
+  /** Indicates whether the file store is mounted as read-only. Defaults to true. Set to false to allow writes. */
+  readOnly?: boolean;
+}
+
+export function dataflowGraphFileStoreSerializer(item: DataflowGraphFileStore): any {
+  return {
+    persistentVolumeClaimRef: item["persistentVolumeClaimRef"],
+    subPath: item["subPath"],
+    id: item["id"],
+    readOnly: item["readOnly"],
+  };
+}
+
+export function dataflowGraphFileStoreDeserializer(item: any): DataflowGraphFileStore {
+  return {
+    persistentVolumeClaimRef: item["persistentVolumeClaimRef"],
+    subPath: item["subPath"],
+    id: item["id"],
+    readOnly: item["readOnly"],
   };
 }
 
@@ -7100,6 +7175,279 @@ export function registryEndpointResourceArrayDeserializer(
 ): any[] {
   return result.map((item) => {
     return registryEndpointResourceDeserializer(item);
+  });
+}
+
+/** An Edge Registry service resource. */
+export interface EdgeRegistryResource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: EdgeRegistryProperties;
+  /** The edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function edgeRegistryResourceSerializer(item: EdgeRegistryResource): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : edgeRegistryPropertiesSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+export function edgeRegistryResourceDeserializer(item: any): EdgeRegistryResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : edgeRegistryPropertiesDeserializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationDeserializer(item["extendedLocation"]),
+  };
+}
+
+/** The properties of the Edge Registry resource. */
+export interface EdgeRegistryProperties {
+  /** The status of the last resource provisioning operation. */
+  readonly provisioningState?: ProvisioningState;
+  /** The runtime status of the Edge Registry service. */
+  readonly status?: EdgeRegistryStatus;
+}
+
+export function edgeRegistryPropertiesSerializer(_item: EdgeRegistryProperties): any {
+  return {};
+}
+
+export function edgeRegistryPropertiesDeserializer(item: any): EdgeRegistryProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    status: !item["status"] ? item["status"] : edgeRegistryStatusDeserializer(item["status"]),
+  };
+}
+
+/** The runtime status of the Edge Registry service. */
+export interface EdgeRegistryStatus {
+  /** The health state of the Edge Registry service. */
+  readonly healthState?: ResourceHealthStatus;
+}
+
+export function edgeRegistryStatusDeserializer(item: any): EdgeRegistryStatus {
+  return {
+    healthState: !item["healthState"]
+      ? item["healthState"]
+      : resourceHealthStatusDeserializer(item["healthState"]),
+  };
+}
+
+/** The response of a EdgeRegistryResource list operation. */
+export interface _EdgeRegistryResourceListResult {
+  /** The EdgeRegistryResource items on this page */
+  value: EdgeRegistryResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _edgeRegistryResourceListResultDeserializer(
+  item: any,
+): _EdgeRegistryResourceListResult {
+  return {
+    value: edgeRegistryResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function edgeRegistryResourceArraySerializer(result: Array<EdgeRegistryResource>): any[] {
+  return result.map((item) => {
+    return edgeRegistryResourceSerializer(item);
+  });
+}
+
+export function edgeRegistryResourceArrayDeserializer(result: Array<EdgeRegistryResource>): any[] {
+  return result.map((item) => {
+    return edgeRegistryResourceDeserializer(item);
+  });
+}
+
+/**
+ * The configuration of the instance's client-facing MCP gateway.
+ * An instance supports one gateway, enforced by edge admission validation.
+ * Creating a second gateway is rejected with a validation error; PUT to the existing name updates it.
+ */
+export interface McpGatewayResource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: McpGatewayProperties;
+  /** The custom location of the gateway's Kubernetes cluster. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function mcpGatewayResourceSerializer(item: McpGatewayResource): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : mcpGatewayPropertiesSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+export function mcpGatewayResourceDeserializer(item: any): McpGatewayResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : mcpGatewayPropertiesDeserializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationDeserializer(item["extendedLocation"]),
+  };
+}
+
+/** The desired gateway endpoint and its output-only runtime status. */
+export interface McpGatewayProperties {
+  /** The incoming HTTPS endpoint. Backend registration and trust remain connection-owned. */
+  endpoint: McpGatewayEndpoint;
+  /** The status of the last provisioning operation. */
+  readonly provisioningState?: ProvisioningState;
+  /** The health of the gateway itself, without aggregating backend health. */
+  readonly status?: McpGatewayStatus;
+}
+
+export function mcpGatewayPropertiesSerializer(item: McpGatewayProperties): any {
+  return { endpoint: mcpGatewayEndpointSerializer(item["endpoint"]) };
+}
+
+export function mcpGatewayPropertiesDeserializer(item: any): McpGatewayProperties {
+  return {
+    endpoint: mcpGatewayEndpointDeserializer(item["endpoint"]),
+    provisioningState: item["provisioningState"],
+    status: !item["status"] ? item["status"] : mcpGatewayStatusDeserializer(item["status"]),
+  };
+}
+
+/** The gateway's Service port, incoming authentication, and required serving certificate. */
+export interface McpGatewayEndpoint {
+  /** The Kubernetes Service port, distinct from the owner-managed container port. */
+  servicePort?: number;
+  /** The required authentication for incoming client requests. */
+  authentication: McpGatewayAuthentication;
+  /** The required serving TLS configuration, using the same certificate settings as BrokerListener. */
+  tls: TlsCertMethod;
+}
+
+export function mcpGatewayEndpointSerializer(item: McpGatewayEndpoint): any {
+  return {
+    servicePort: item["servicePort"],
+    authentication: mcpGatewayAuthenticationSerializer(item["authentication"]),
+    tls: tlsCertMethodSerializer(item["tls"]),
+  };
+}
+
+export function mcpGatewayEndpointDeserializer(item: any): McpGatewayEndpoint {
+  return {
+    servicePort: item["servicePort"],
+    authentication: mcpGatewayAuthenticationDeserializer(item["authentication"]),
+    tls: tlsCertMethodDeserializer(item["tls"]),
+  };
+}
+
+/** The authentication configuration for clients calling the gateway. */
+export interface McpGatewayAuthentication {
+  /** The incoming authentication method. Only ServiceAccountToken is supported. */
+  method: ServiceAccountTokenMethod;
+  /**
+   * The accepted incoming token audiences, independent of outbound backend tokens.
+   * When omitted, the gateway accepts the default audience `aio-mcp-frontend`.
+   */
+  serviceAccountTokenSettings?: BrokerAuthenticatorMethodSat;
+}
+
+export function mcpGatewayAuthenticationSerializer(item: McpGatewayAuthentication): any {
+  return {
+    method: item["method"],
+    serviceAccountTokenSettings: !item["serviceAccountTokenSettings"]
+      ? item["serviceAccountTokenSettings"]
+      : brokerAuthenticatorMethodSatSerializer(item["serviceAccountTokenSettings"]),
+  };
+}
+
+export function mcpGatewayAuthenticationDeserializer(item: any): McpGatewayAuthentication {
+  return {
+    method: item["method"],
+    serviceAccountTokenSettings: !item["serviceAccountTokenSettings"]
+      ? item["serviceAccountTokenSettings"]
+      : brokerAuthenticatorMethodSatDeserializer(item["serviceAccountTokenSettings"]),
+  };
+}
+
+/** Service Account Token Method */
+export enum KnownServiceAccountTokenMethod {
+  /** ServiceAccountToken Option */
+  ServiceAccountToken = "ServiceAccountToken",
+}
+
+/**
+ * Service Account Token Method \
+ * {@link KnownServiceAccountTokenMethod} can be used interchangeably with ServiceAccountTokenMethod,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **ServiceAccountToken**: ServiceAccountToken Option
+ */
+export type ServiceAccountTokenMethod = string;
+
+/** The output-only health of the gateway's serving, authentication, and routing subsystems. */
+export interface McpGatewayStatus {
+  /** Gateway runtime health. AIO MCP and other backend health remain on their connections. */
+  readonly healthState?: ResourceHealthStatus;
+}
+
+export function mcpGatewayStatusDeserializer(item: any): McpGatewayStatus {
+  return {
+    healthState: !item["healthState"]
+      ? item["healthState"]
+      : resourceHealthStatusDeserializer(item["healthState"]),
+  };
+}
+
+/** The response of a McpGatewayResource list operation. */
+export interface _McpGatewayResourceListResult {
+  /** The McpGatewayResource items on this page */
+  value: McpGatewayResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _mcpGatewayResourceListResultDeserializer(
+  item: any,
+): _McpGatewayResourceListResult {
+  return {
+    value: mcpGatewayResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function mcpGatewayResourceArraySerializer(result: Array<McpGatewayResource>): any[] {
+  return result.map((item) => {
+    return mcpGatewayResourceSerializer(item);
+  });
+}
+
+export function mcpGatewayResourceArrayDeserializer(result: Array<McpGatewayResource>): any[] {
+  return result.map((item) => {
+    return mcpGatewayResourceDeserializer(item);
   });
 }
 
@@ -8781,12 +9129,3378 @@ export function akriServiceResourceArrayDeserializer(result: Array<AkriServiceRe
   });
 }
 
+/** An MCP server connection resource. */
+export interface McpServerConnectionResource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: McpServerConnectionProperties;
+  /** The edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function mcpServerConnectionResourceSerializer(item: McpServerConnectionResource): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : mcpServerConnectionPropertiesSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+export function mcpServerConnectionResourceDeserializer(item: any): McpServerConnectionResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : mcpServerConnectionPropertiesDeserializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationDeserializer(item["extendedLocation"]),
+  };
+}
+
+/** The configuration of an MCP server connection. */
+export interface McpServerConnectionProperties {
+  /** The Kubernetes service that hosts the MCP server. */
+  service: McpServerConnectionService;
+  /** The name of the ConfigMap that contains the trusted certificate authority bundle. */
+  trustedCaCertificateConfigMapRef?: string;
+  /** The MCP protocol version in YYYY-MM-DD format. */
+  mcpProtocolVersion?: string;
+  /** The authentication configuration used to connect to the MCP server. */
+  authentication?: McpServerConnectionAuthentication;
+  /** The authorization configuration for the MCP server connection. */
+  authorization: McpServerConnectionAuthorizationUnion;
+  /** The status of the last operation. */
+  readonly provisioningState?: ProvisioningState;
+  /** The runtime status of the MCP server connection. */
+  readonly status?: McpServerConnectionStatus;
+}
+
+export function mcpServerConnectionPropertiesSerializer(item: McpServerConnectionProperties): any {
+  return {
+    service: mcpServerConnectionServiceSerializer(item["service"]),
+    trustedCaCertificateConfigMapRef: item["trustedCaCertificateConfigMapRef"],
+    mcpProtocolVersion: item["mcpProtocolVersion"],
+    authentication: !item["authentication"]
+      ? item["authentication"]
+      : mcpServerConnectionAuthenticationSerializer(item["authentication"]),
+    authorization: mcpServerConnectionAuthorizationUnionSerializer(item["authorization"]),
+  };
+}
+
+export function mcpServerConnectionPropertiesDeserializer(
+  item: any,
+): McpServerConnectionProperties {
+  return {
+    service: mcpServerConnectionServiceDeserializer(item["service"]),
+    trustedCaCertificateConfigMapRef: item["trustedCaCertificateConfigMapRef"],
+    mcpProtocolVersion: item["mcpProtocolVersion"],
+    authentication: !item["authentication"]
+      ? item["authentication"]
+      : mcpServerConnectionAuthenticationDeserializer(item["authentication"]),
+    authorization: mcpServerConnectionAuthorizationUnionDeserializer(item["authorization"]),
+    provisioningState: item["provisioningState"],
+    status: !item["status"]
+      ? item["status"]
+      : mcpServerConnectionStatusDeserializer(item["status"]),
+  };
+}
+
+/** A reference to the Kubernetes service that hosts an MCP server. */
+export interface McpServerConnectionService {
+  /** The name of the Kubernetes service. */
+  name: string;
+  /** The namespace of the Kubernetes service. */
+  namespace?: string;
+  /** The port of the Kubernetes service that hosts the MCP endpoint. */
+  port?: number;
+  /** The HTTP path of the MCP endpoint. */
+  path?: string;
+}
+
+export function mcpServerConnectionServiceSerializer(item: McpServerConnectionService): any {
+  return {
+    name: item["name"],
+    namespace: item["namespace"],
+    port: item["port"],
+    path: item["path"],
+  };
+}
+
+export function mcpServerConnectionServiceDeserializer(item: any): McpServerConnectionService {
+  return {
+    name: item["name"],
+    namespace: item["namespace"],
+    port: item["port"],
+    path: item["path"],
+  };
+}
+
+/** The authentication configuration used to connect to the MCP server. */
+export interface McpServerConnectionAuthentication {
+  /** The authentication method. Only ServiceAccountToken is supported. */
+  method: ServiceAccountTokenMethod;
+  /** The Kubernetes service account token authentication settings. */
+  serviceAccountTokenSettings?: McpServerConnectionServiceAccountTokenSettings;
+}
+
+export function mcpServerConnectionAuthenticationSerializer(
+  item: McpServerConnectionAuthentication,
+): any {
+  return {
+    method: item["method"],
+    serviceAccountTokenSettings: !item["serviceAccountTokenSettings"]
+      ? item["serviceAccountTokenSettings"]
+      : mcpServerConnectionServiceAccountTokenSettingsSerializer(
+          item["serviceAccountTokenSettings"],
+        ),
+  };
+}
+
+export function mcpServerConnectionAuthenticationDeserializer(
+  item: any,
+): McpServerConnectionAuthentication {
+  return {
+    method: item["method"],
+    serviceAccountTokenSettings: !item["serviceAccountTokenSettings"]
+      ? item["serviceAccountTokenSettings"]
+      : mcpServerConnectionServiceAccountTokenSettingsDeserializer(
+          item["serviceAccountTokenSettings"],
+        ),
+  };
+}
+
+/** The Kubernetes service account token settings for an MCP server connection. */
+export interface McpServerConnectionServiceAccountTokenSettings {
+  /** The audience for the service account token. */
+  audience?: string;
+}
+
+export function mcpServerConnectionServiceAccountTokenSettingsSerializer(
+  item: McpServerConnectionServiceAccountTokenSettings,
+): any {
+  return { audience: item["audience"] };
+}
+
+export function mcpServerConnectionServiceAccountTokenSettingsDeserializer(
+  item: any,
+): McpServerConnectionServiceAccountTokenSettings {
+  return {
+    audience: item["audience"],
+  };
+}
+
+/** The authorization configuration for an MCP server connection. */
+export interface McpServerConnectionAuthorization {
+  /** The authorization mode. */
+  /** The discriminator possible values: PolicyBased, Disabled */
+  mode: McpServerConnectionAuthorizationMode;
+}
+
+export function mcpServerConnectionAuthorizationSerializer(
+  item: McpServerConnectionAuthorization,
+): any {
+  return { mode: item["mode"] };
+}
+
+export function mcpServerConnectionAuthorizationDeserializer(
+  item: any,
+): McpServerConnectionAuthorization {
+  return {
+    mode: item["mode"],
+  };
+}
+
+/** Alias for McpServerConnectionAuthorizationUnion */
+export type McpServerConnectionAuthorizationUnion =
+  | McpServerConnectionPolicyBasedAuthorization
+  | McpServerConnectionDisabledAuthorization
+  | McpServerConnectionAuthorization;
+
+export function mcpServerConnectionAuthorizationUnionSerializer(
+  item: McpServerConnectionAuthorizationUnion,
+): any {
+  switch (item.mode) {
+    case "PolicyBased":
+      return mcpServerConnectionPolicyBasedAuthorizationSerializer(
+        item as McpServerConnectionPolicyBasedAuthorization,
+      );
+
+    case "Disabled":
+      return mcpServerConnectionDisabledAuthorizationSerializer(
+        item as McpServerConnectionDisabledAuthorization,
+      );
+
+    default:
+      return mcpServerConnectionAuthorizationSerializer(item);
+  }
+}
+
+export function mcpServerConnectionAuthorizationUnionDeserializer(
+  item: any,
+): McpServerConnectionAuthorizationUnion {
+  switch (item["mode"]) {
+    case "PolicyBased":
+      return mcpServerConnectionPolicyBasedAuthorizationDeserializer(
+        item as McpServerConnectionPolicyBasedAuthorization,
+      );
+
+    case "Disabled":
+      return mcpServerConnectionDisabledAuthorizationDeserializer(
+        item as McpServerConnectionDisabledAuthorization,
+      );
+
+    default:
+      return mcpServerConnectionAuthorizationDeserializer(item);
+  }
+}
+
+/** The supported authorization modes for an MCP server connection. */
+export enum KnownMcpServerConnectionAuthorizationMode {
+  /** Authorization is evaluated using a referenced policy. */
+  PolicyBased = "PolicyBased",
+  /** Authorization policy evaluation is disabled. */
+  Disabled = "Disabled",
+}
+
+/**
+ * The supported authorization modes for an MCP server connection. \
+ * {@link KnownMcpServerConnectionAuthorizationMode} can be used interchangeably with McpServerConnectionAuthorizationMode,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **PolicyBased**: Authorization is evaluated using a referenced policy. \
+ * **Disabled**: Authorization policy evaluation is disabled.
+ */
+export type McpServerConnectionAuthorizationMode = string;
+
+/** Policy-based authorization for an MCP server connection. */
+export interface McpServerConnectionPolicyBasedAuthorization extends McpServerConnectionAuthorization {
+  /** The authorization mode. */
+  mode: "PolicyBased";
+  /** The authorization policy used for the connection. */
+  policyRef: McpAuthorizationPolicyReference;
+}
+
+export function mcpServerConnectionPolicyBasedAuthorizationSerializer(
+  item: McpServerConnectionPolicyBasedAuthorization,
+): any {
+  return {
+    mode: item["mode"],
+    policyRef: mcpAuthorizationPolicyReferenceSerializer(item["policyRef"]),
+  };
+}
+
+export function mcpServerConnectionPolicyBasedAuthorizationDeserializer(
+  item: any,
+): McpServerConnectionPolicyBasedAuthorization {
+  return {
+    mode: item["mode"],
+    policyRef: mcpAuthorizationPolicyReferenceDeserializer(item["policyRef"]),
+  };
+}
+
+/** A reference to an MCP authorization policy in the same Kubernetes namespace. */
+export interface McpAuthorizationPolicyReference {
+  /** The name of the MCP authorization policy. */
+  name: string;
+}
+
+export function mcpAuthorizationPolicyReferenceSerializer(
+  item: McpAuthorizationPolicyReference,
+): any {
+  return { name: item["name"] };
+}
+
+export function mcpAuthorizationPolicyReferenceDeserializer(
+  item: any,
+): McpAuthorizationPolicyReference {
+  return {
+    name: item["name"],
+  };
+}
+
+/** Disabled authorization for an MCP server connection. */
+export interface McpServerConnectionDisabledAuthorization extends McpServerConnectionAuthorization {
+  /** The authorization mode. */
+  mode: "Disabled";
+}
+
+export function mcpServerConnectionDisabledAuthorizationSerializer(
+  item: McpServerConnectionDisabledAuthorization,
+): any {
+  return { mode: item["mode"] };
+}
+
+export function mcpServerConnectionDisabledAuthorizationDeserializer(
+  item: any,
+): McpServerConnectionDisabledAuthorization {
+  return {
+    mode: item["mode"],
+  };
+}
+
+/** The runtime status of an MCP server connection. */
+export interface McpServerConnectionStatus {
+  /** The health state of the MCP server connection. */
+  readonly healthState?: ResourceHealthStatus;
+}
+
+export function mcpServerConnectionStatusDeserializer(item: any): McpServerConnectionStatus {
+  return {
+    healthState: !item["healthState"]
+      ? item["healthState"]
+      : resourceHealthStatusDeserializer(item["healthState"]),
+  };
+}
+
+/** The response of a McpServerConnectionResource list operation. */
+export interface _McpServerConnectionResourceListResult {
+  /** The McpServerConnectionResource items on this page */
+  value: McpServerConnectionResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _mcpServerConnectionResourceListResultDeserializer(
+  item: any,
+): _McpServerConnectionResourceListResult {
+  return {
+    value: mcpServerConnectionResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function mcpServerConnectionResourceArraySerializer(
+  result: Array<McpServerConnectionResource>,
+): any[] {
+  return result.map((item) => {
+    return mcpServerConnectionResourceSerializer(item);
+  });
+}
+
+export function mcpServerConnectionResourceArrayDeserializer(
+  result: Array<McpServerConnectionResource>,
+): any[] {
+  return result.map((item) => {
+    return mcpServerConnectionResourceDeserializer(item);
+  });
+}
+
+/** An MCP authorization policy resource. */
+export interface McpAuthorizationPolicyResource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: McpAuthorizationPolicyProperties;
+  /** The edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function mcpAuthorizationPolicyResourceSerializer(
+  item: McpAuthorizationPolicyResource,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : mcpAuthorizationPolicyPropertiesSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+export function mcpAuthorizationPolicyResourceDeserializer(
+  item: any,
+): McpAuthorizationPolicyResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : mcpAuthorizationPolicyPropertiesDeserializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationDeserializer(item["extendedLocation"]),
+  };
+}
+
+/** The rules and runtime state of an MCP authorization policy. */
+export interface McpAuthorizationPolicyProperties {
+  /** The provisioning state of the resource. */
+  readonly provisioningState?: ResourceProvisioningState;
+  /** The allow rules evaluated for MCP tool calls. */
+  policies: McpAuthorizationPolicyRule[];
+}
+
+export function mcpAuthorizationPolicyPropertiesSerializer(
+  item: McpAuthorizationPolicyProperties,
+): any {
+  return { policies: mcpAuthorizationPolicyRuleArraySerializer(item["policies"]) };
+}
+
+export function mcpAuthorizationPolicyPropertiesDeserializer(
+  item: any,
+): McpAuthorizationPolicyProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    policies: mcpAuthorizationPolicyRuleArrayDeserializer(item["policies"]),
+  };
+}
+
+export function mcpAuthorizationPolicyRuleArraySerializer(
+  result: Array<McpAuthorizationPolicyRule>,
+): any[] {
+  return result.map((item) => {
+    return mcpAuthorizationPolicyRuleSerializer(item);
+  });
+}
+
+export function mcpAuthorizationPolicyRuleArrayDeserializer(
+  result: Array<McpAuthorizationPolicyRule>,
+): any[] {
+  return result.map((item) => {
+    return mcpAuthorizationPolicyRuleDeserializer(item);
+  });
+}
+
+/** An allow rule for MCP tool calls. */
+export interface McpAuthorizationPolicyRule {
+  /** The action authorized by the rule. */
+  action: McpAuthorizationAction;
+  /** The principal selector that must match the caller. */
+  principal: McpAuthorizationPrincipalUnion;
+  /** The MCP tool names authorized by the rule. */
+  resources: string[];
+  /** Additional values that must match the tool call context. */
+  context?: Record<string, any>;
+}
+
+export function mcpAuthorizationPolicyRuleSerializer(item: McpAuthorizationPolicyRule): any {
+  return {
+    action: item["action"],
+    principal: mcpAuthorizationPrincipalUnionSerializer(item["principal"]),
+    resources: item["resources"].map((p: any) => {
+      return p;
+    }),
+    context: item["context"],
+  };
+}
+
+export function mcpAuthorizationPolicyRuleDeserializer(item: any): McpAuthorizationPolicyRule {
+  return {
+    action: item["action"],
+    principal: mcpAuthorizationPrincipalUnionDeserializer(item["principal"]),
+    resources: item["resources"].map((p: any) => {
+      return p;
+    }),
+    context: !item["context"]
+      ? item["context"]
+      : Object.fromEntries(Object.entries(item["context"]).map(([k, p]: [string, any]) => [k, p])),
+  };
+}
+
+/** The supported MCP authorization actions. */
+export enum KnownMcpAuthorizationAction {
+  /** Invoke an MCP tool. */
+  ToolCall = "ToolCall",
+}
+
+/**
+ * The supported MCP authorization actions. \
+ * {@link KnownMcpAuthorizationAction} can be used interchangeably with McpAuthorizationAction,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **ToolCall**: Invoke an MCP tool.
+ */
+export type McpAuthorizationAction = string;
+
+/** The principal selector for an MCP authorization rule. */
+export interface McpAuthorizationPrincipal {
+  /** The type of principal selector. */
+  /** The discriminator possible values: Identities, Role */
+  principalType: McpAuthorizationPrincipalType;
+}
+
+export function mcpAuthorizationPrincipalSerializer(item: McpAuthorizationPrincipal): any {
+  return { principalType: item["principalType"] };
+}
+
+export function mcpAuthorizationPrincipalDeserializer(item: any): McpAuthorizationPrincipal {
+  return {
+    principalType: item["principalType"],
+  };
+}
+
+/** Alias for McpAuthorizationPrincipalUnion */
+export type McpAuthorizationPrincipalUnion =
+  McpAuthorizationIdentitiesPrincipal | McpAuthorizationRolePrincipal | McpAuthorizationPrincipal;
+
+export function mcpAuthorizationPrincipalUnionSerializer(
+  item: McpAuthorizationPrincipalUnion,
+): any {
+  switch (item.principalType) {
+    case "Identities":
+      return mcpAuthorizationIdentitiesPrincipalSerializer(
+        item as McpAuthorizationIdentitiesPrincipal,
+      );
+
+    case "Role":
+      return mcpAuthorizationRolePrincipalSerializer(item as McpAuthorizationRolePrincipal);
+
+    default:
+      return mcpAuthorizationPrincipalSerializer(item);
+  }
+}
+
+export function mcpAuthorizationPrincipalUnionDeserializer(
+  item: any,
+): McpAuthorizationPrincipalUnion {
+  switch (item["principalType"]) {
+    case "Identities":
+      return mcpAuthorizationIdentitiesPrincipalDeserializer(
+        item as McpAuthorizationIdentitiesPrincipal,
+      );
+
+    case "Role":
+      return mcpAuthorizationRolePrincipalDeserializer(item as McpAuthorizationRolePrincipal);
+
+    default:
+      return mcpAuthorizationPrincipalDeserializer(item);
+  }
+}
+
+/** The supported principal selector types. */
+export enum KnownMcpAuthorizationPrincipalType {
+  /** Match one or more named identities. */
+  Identities = "Identities",
+  /** Match an assigned authorization role. */
+  Role = "Role",
+}
+
+/**
+ * The supported principal selector types. \
+ * {@link KnownMcpAuthorizationPrincipalType} can be used interchangeably with McpAuthorizationPrincipalType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Identities**: Match one or more named identities. \
+ * **Role**: Match an assigned authorization role.
+ */
+export type McpAuthorizationPrincipalType = string;
+
+/** A principal selector that matches one of the named identities. */
+export interface McpAuthorizationIdentitiesPrincipal extends McpAuthorizationPrincipal {
+  /** The type of principal selector. */
+  principalType: "Identities";
+  /** The identities that can match the rule. */
+  identities: string[];
+}
+
+export function mcpAuthorizationIdentitiesPrincipalSerializer(
+  item: McpAuthorizationIdentitiesPrincipal,
+): any {
+  return {
+    principalType: item["principalType"],
+    identities: item["identities"].map((p: any) => {
+      return p;
+    }),
+  };
+}
+
+export function mcpAuthorizationIdentitiesPrincipalDeserializer(
+  item: any,
+): McpAuthorizationIdentitiesPrincipal {
+  return {
+    principalType: item["principalType"],
+    identities: item["identities"].map((p: any) => {
+      return p;
+    }),
+  };
+}
+
+/** A principal selector that matches an assigned authorization role. */
+export interface McpAuthorizationRolePrincipal extends McpAuthorizationPrincipal {
+  /** The type of principal selector. */
+  principalType: "Role";
+  /** The authorization role that can match the rule. */
+  role: string;
+}
+
+export function mcpAuthorizationRolePrincipalSerializer(item: McpAuthorizationRolePrincipal): any {
+  return { principalType: item["principalType"], role: item["role"] };
+}
+
+export function mcpAuthorizationRolePrincipalDeserializer(
+  item: any,
+): McpAuthorizationRolePrincipal {
+  return {
+    principalType: item["principalType"],
+    role: item["role"],
+  };
+}
+
+/** The response of a McpAuthorizationPolicyResource list operation. */
+export interface _McpAuthorizationPolicyResourceListResult {
+  /** The McpAuthorizationPolicyResource items on this page */
+  value: McpAuthorizationPolicyResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _mcpAuthorizationPolicyResourceListResultDeserializer(
+  item: any,
+): _McpAuthorizationPolicyResourceListResult {
+  return {
+    value: mcpAuthorizationPolicyResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function mcpAuthorizationPolicyResourceArraySerializer(
+  result: Array<McpAuthorizationPolicyResource>,
+): any[] {
+  return result.map((item) => {
+    return mcpAuthorizationPolicyResourceSerializer(item);
+  });
+}
+
+export function mcpAuthorizationPolicyResourceArrayDeserializer(
+  result: Array<McpAuthorizationPolicyResource>,
+): any[] {
+  return result.map((item) => {
+    return mcpAuthorizationPolicyResourceDeserializer(item);
+  });
+}
+
+/** AioApplicationProfile resource. */
+export interface AioApplicationProfileResource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: AioApplicationDefinitionProperties;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioApplicationProfileResourceSerializer(item: AioApplicationProfileResource): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationDefinitionPropertiesSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+export function aioApplicationProfileResourceDeserializer(
+  item: any,
+): AioApplicationProfileResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationDefinitionPropertiesDeserializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationDeserializer(item["extendedLocation"]),
+  };
+}
+
+/** Defines an application image and the constraints under which it runs. */
+export interface AioApplicationDefinitionProperties {
+  /** The status of the last operation. */
+  readonly provisioningState?: ProvisioningState;
+  /** The AIO version range supported by the application image. */
+  aioMetadata?: AioApplicationDefinitionMetadata;
+  /** A reference to the application metadata document in a container registry. */
+  applicationMetadataRef: string;
+  /** The image and the settings used to resolve and pull it. */
+  imageDetails: AioApplicationDefinitionImage;
+  /** The source of the application deployment. This value cannot be changed after creation. */
+  applicationSource: AioApplicationSource;
+  /** The application type. Connector configurations require a parent definition with applicationType set to connector. This value cannot be changed after creation. */
+  applicationType: AioApplicationType;
+  /** The compute resources for the application container. */
+  resources?: AioApplicationDefinitionResources;
+}
+
+export function aioApplicationDefinitionPropertiesSerializer(
+  item: AioApplicationDefinitionProperties,
+): any {
+  return {
+    aioMetadata: !item["aioMetadata"]
+      ? item["aioMetadata"]
+      : aioApplicationDefinitionMetadataSerializer(item["aioMetadata"]),
+    applicationMetadataRef: item["applicationMetadataRef"],
+    imageDetails: aioApplicationDefinitionImageSerializer(item["imageDetails"]),
+    applicationSource: item["applicationSource"],
+    applicationType: item["applicationType"],
+    resources: !item["resources"]
+      ? item["resources"]
+      : aioApplicationDefinitionResourcesSerializer(item["resources"]),
+  };
+}
+
+export function aioApplicationDefinitionPropertiesDeserializer(
+  item: any,
+): AioApplicationDefinitionProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    aioMetadata: !item["aioMetadata"]
+      ? item["aioMetadata"]
+      : aioApplicationDefinitionMetadataDeserializer(item["aioMetadata"]),
+    applicationMetadataRef: item["applicationMetadataRef"],
+    imageDetails: aioApplicationDefinitionImageDeserializer(item["imageDetails"]),
+    applicationSource: item["applicationSource"],
+    applicationType: item["applicationType"],
+    resources: !item["resources"]
+      ? item["resources"]
+      : aioApplicationDefinitionResourcesDeserializer(item["resources"]),
+  };
+}
+
+/** AIO version metadata for the application image. */
+export interface AioApplicationDefinitionMetadata {
+  /** The minimum version of AIO required for the connector. */
+  aioMinVersion?: string;
+  /** The maximum version of AIO required for the connector. */
+  aioMaxVersion?: string;
+}
+
+export function aioApplicationDefinitionMetadataSerializer(
+  item: AioApplicationDefinitionMetadata,
+): any {
+  return { aioMinVersion: item["aioMinVersion"], aioMaxVersion: item["aioMaxVersion"] };
+}
+
+export function aioApplicationDefinitionMetadataDeserializer(
+  item: any,
+): AioApplicationDefinitionMetadata {
+  return {
+    aioMinVersion: item["aioMinVersion"],
+    aioMaxVersion: item["aioMaxVersion"],
+  };
+}
+
+/** Image settings for the application. */
+export interface AioApplicationDefinitionImage {
+  /** The image name without any registry reference, tag, or digest. */
+  imageName: string;
+  /** The registry settings for the image. You can omit this field if using the default docker hub repository or using a local image. */
+  registrySettings?: AkriConnectorsRegistrySettingsUnion;
+  /** Optional image tag or digest. If not specified, the default tag is `latest`. */
+  tagDigestSettings?: AkriConnectorsTagDigestSettingsUnion;
+}
+
+export function aioApplicationDefinitionImageSerializer(item: AioApplicationDefinitionImage): any {
+  return {
+    imageName: item["imageName"],
+    registrySettings: !item["registrySettings"]
+      ? item["registrySettings"]
+      : akriConnectorsRegistrySettingsUnionSerializer(item["registrySettings"]),
+    tagDigestSettings: !item["tagDigestSettings"]
+      ? item["tagDigestSettings"]
+      : akriConnectorsTagDigestSettingsUnionSerializer(item["tagDigestSettings"]),
+  };
+}
+
+export function aioApplicationDefinitionImageDeserializer(
+  item: any,
+): AioApplicationDefinitionImage {
+  return {
+    imageName: item["imageName"],
+    registrySettings: !item["registrySettings"]
+      ? item["registrySettings"]
+      : akriConnectorsRegistrySettingsUnionDeserializer(item["registrySettings"]),
+    tagDigestSettings: !item["tagDigestSettings"]
+      ? item["tagDigestSettings"]
+      : akriConnectorsTagDigestSettingsUnionDeserializer(item["tagDigestSettings"]),
+  };
+}
+
+/** The source of an application deployment. */
+export enum KnownAioApplicationSource {
+  /** An application deployed from Azure Marketplace. */
+  Marketplace = "Marketplace",
+  /** An application defined by the user. */
+  UserDefined = "UserDefined",
+}
+
+/**
+ * The source of an application deployment. \
+ * {@link KnownAioApplicationSource} can be used interchangeably with AioApplicationSource,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Marketplace**: An application deployed from Azure Marketplace. \
+ * **UserDefined**: An application defined by the user.
+ */
+export type AioApplicationSource = string;
+
+/** The type of application defined by an application definition. */
+export enum KnownAioApplicationType {
+  /** An AIO application. */
+  AioApplication = "AioApplication",
+  /** A connector application. */
+  Connector = "Connector",
+}
+
+/**
+ * The type of application defined by an application definition. \
+ * {@link KnownAioApplicationType} can be used interchangeably with AioApplicationType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **AioApplication**: An AIO application. \
+ * **Connector**: A connector application.
+ */
+export type AioApplicationType = string;
+
+/** Compute resources for the application container. */
+export interface AioApplicationDefinitionResources {
+  /** The minimum compute resources reserved for the application container. */
+  requests?: AioApplicationResourceQuantities;
+}
+
+export function aioApplicationDefinitionResourcesSerializer(
+  item: AioApplicationDefinitionResources,
+): any {
+  return {
+    requests: !item["requests"]
+      ? item["requests"]
+      : aioApplicationResourceQuantitiesSerializer(item["requests"]),
+  };
+}
+
+export function aioApplicationDefinitionResourcesDeserializer(
+  item: any,
+): AioApplicationDefinitionResources {
+  return {
+    requests: !item["requests"]
+      ? item["requests"]
+      : aioApplicationResourceQuantitiesDeserializer(item["requests"]),
+  };
+}
+
+/** A set of compute quantities for an application container. */
+export interface AioApplicationResourceQuantities {
+  /** The CPU quantity uses the same units as Kubernetes CPU limits. See [Meaning of CPU](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#meaning-of-cpu). */
+  cpu?: string;
+  /** The memory quantity uses the same units as Kubernetes memory limits. See [Meaning of memory](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#meaning-of-memory). */
+  memory?: string;
+}
+
+export function aioApplicationResourceQuantitiesSerializer(
+  item: AioApplicationResourceQuantities,
+): any {
+  return { cpu: item["cpu"], memory: item["memory"] };
+}
+
+export function aioApplicationResourceQuantitiesDeserializer(
+  item: any,
+): AioApplicationResourceQuantities {
+  return {
+    cpu: item["cpu"],
+    memory: item["memory"],
+  };
+}
+
+/** The response of a AioApplicationProfileResource list operation. */
+export interface _AioApplicationProfileResourceListResult {
+  /** The AioApplicationProfileResource items on this page */
+  value: AioApplicationProfileResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _aioApplicationProfileResourceListResultDeserializer(
+  item: any,
+): _AioApplicationProfileResourceListResult {
+  return {
+    value: aioApplicationProfileResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function aioApplicationProfileResourceArraySerializer(
+  result: Array<AioApplicationProfileResource>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationProfileResourceSerializer(item);
+  });
+}
+
+export function aioApplicationProfileResourceArrayDeserializer(
+  result: Array<AioApplicationProfileResource>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationProfileResourceDeserializer(item);
+  });
+}
+
+/** AioApplicationDefinition resource. */
+export interface AioApplicationDefinitionResource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: AioApplicationDefinitionProperties;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioApplicationDefinitionResourceSerializer(
+  item: AioApplicationDefinitionResource,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationDefinitionPropertiesSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+export function aioApplicationDefinitionResourceDeserializer(
+  item: any,
+): AioApplicationDefinitionResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationDefinitionPropertiesDeserializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationDeserializer(item["extendedLocation"]),
+  };
+}
+
+/** The response of a AioApplicationDefinitionResource list operation. */
+export interface _AioApplicationDefinitionResourceListResult {
+  /** The AioApplicationDefinitionResource items on this page */
+  value: AioApplicationDefinitionResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _aioApplicationDefinitionResourceListResultDeserializer(
+  item: any,
+): _AioApplicationDefinitionResourceListResult {
+  return {
+    value: aioApplicationDefinitionResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function aioApplicationDefinitionResourceArraySerializer(
+  result: Array<AioApplicationDefinitionResource>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationDefinitionResourceSerializer(item);
+  });
+}
+
+export function aioApplicationDefinitionResourceArrayDeserializer(
+  result: Array<AioApplicationDefinitionResource>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationDefinitionResourceDeserializer(item);
+  });
+}
+
+/** AioConnectorApplicationConfiguration resource. */
+export interface AioConnectorApplicationConfigurationResource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: AioConnectorApplicationConfigurationProperties;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioConnectorApplicationConfigurationResourceSerializer(
+  item: AioConnectorApplicationConfigurationResource,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioConnectorApplicationConfigurationPropertiesSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+export function aioConnectorApplicationConfigurationResourceDeserializer(
+  item: any,
+): AioConnectorApplicationConfigurationResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioConnectorApplicationConfigurationPropertiesDeserializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationDeserializer(item["extendedLocation"]),
+  };
+}
+
+/** Defines the customer-owned operational configuration for an application. */
+export interface AioConnectorApplicationConfigurationProperties {
+  /** The status of the last operation. */
+  readonly provisioningState?: ProvisioningState;
+  /** Application-defined configuration supplied to every application instance. */
+  configuration?: Record<string, any>;
+  /** Diagnostics settings for the application. */
+  diagnostics?: AioApplicationConfigurationDiagnostics;
+  /**
+   * The network services that expose the application inside the cluster. The
+   * operator creates a Kubernetes service for each entry.
+   */
+  services?: AioApplicationExposedService[];
+  /** Access to customer-defined MQTT topics and State Store keys. */
+  aioIntegration?: AioApplicationIntegration;
+  /** The runtime configuration for the application. */
+  runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+  /** The device inbound endpoints served by the application and their allocation. */
+  deviceConfiguration: AioConnectorApplicationDeviceConfiguration;
+}
+
+export function aioConnectorApplicationConfigurationPropertiesSerializer(
+  item: AioConnectorApplicationConfigurationProperties,
+): any {
+  return {
+    configuration: item["configuration"],
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : aioApplicationConfigurationDiagnosticsSerializer(item["diagnostics"]),
+    services: !item["services"]
+      ? item["services"]
+      : aioApplicationExposedServiceArraySerializer(item["services"]),
+    aioIntegration: !item["aioIntegration"]
+      ? item["aioIntegration"]
+      : aioApplicationIntegrationSerializer(item["aioIntegration"]),
+    runtimeConfiguration: aioApplicationRuntimeConfigurationUnionSerializer(
+      item["runtimeConfiguration"],
+    ),
+    deviceConfiguration: aioConnectorApplicationDeviceConfigurationSerializer(
+      item["deviceConfiguration"],
+    ),
+  };
+}
+
+export function aioConnectorApplicationConfigurationPropertiesDeserializer(
+  item: any,
+): AioConnectorApplicationConfigurationProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    configuration: !item["configuration"]
+      ? item["configuration"]
+      : Object.fromEntries(
+          Object.entries(item["configuration"]).map(([k, p]: [string, any]) => [k, p]),
+        ),
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : aioApplicationConfigurationDiagnosticsDeserializer(item["diagnostics"]),
+    services: !item["services"]
+      ? item["services"]
+      : aioApplicationExposedServiceArrayDeserializer(item["services"]),
+    aioIntegration: !item["aioIntegration"]
+      ? item["aioIntegration"]
+      : aioApplicationIntegrationDeserializer(item["aioIntegration"]),
+    runtimeConfiguration: aioApplicationRuntimeConfigurationUnionDeserializer(
+      item["runtimeConfiguration"],
+    ),
+    deviceConfiguration: aioConnectorApplicationDeviceConfigurationDeserializer(
+      item["deviceConfiguration"],
+    ),
+  };
+}
+
+/** Diagnostics settings for an application. */
+export interface AioApplicationConfigurationDiagnostics {
+  /** The log settings for the application. */
+  logs: AkriConnectorsDiagnosticsLogs;
+}
+
+export function aioApplicationConfigurationDiagnosticsSerializer(
+  item: AioApplicationConfigurationDiagnostics,
+): any {
+  return { logs: akriConnectorsDiagnosticsLogsSerializer(item["logs"]) };
+}
+
+export function aioApplicationConfigurationDiagnosticsDeserializer(
+  item: any,
+): AioApplicationConfigurationDiagnostics {
+  return {
+    logs: akriConnectorsDiagnosticsLogsDeserializer(item["logs"]),
+  };
+}
+
+export function aioApplicationExposedServiceArraySerializer(
+  result: Array<AioApplicationExposedService>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationExposedServiceSerializer(item);
+  });
+}
+
+export function aioApplicationExposedServiceArrayDeserializer(
+  result: Array<AioApplicationExposedService>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationExposedServiceDeserializer(item);
+  });
+}
+
+/** A network service that exposes an application inside the cluster. */
+export interface AioApplicationExposedService {
+  /** The name of the service. Must be unique within the application. */
+  name: string;
+  /** Kubernetes Service type of this service. */
+  serviceType?: ServiceType;
+  /** The ports exposed by the service. */
+  ports: AioApplicationExposedServicePort[];
+}
+
+export function aioApplicationExposedServiceSerializer(item: AioApplicationExposedService): any {
+  return {
+    name: item["name"],
+    serviceType: item["serviceType"],
+    ports: aioApplicationExposedServicePortArraySerializer(item["ports"]),
+  };
+}
+
+export function aioApplicationExposedServiceDeserializer(item: any): AioApplicationExposedService {
+  return {
+    name: item["name"],
+    serviceType: item["serviceType"],
+    ports: aioApplicationExposedServicePortArrayDeserializer(item["ports"]),
+  };
+}
+
+export function aioApplicationExposedServicePortArraySerializer(
+  result: Array<AioApplicationExposedServicePort>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationExposedServicePortSerializer(item);
+  });
+}
+
+export function aioApplicationExposedServicePortArrayDeserializer(
+  result: Array<AioApplicationExposedServicePort>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationExposedServicePortDeserializer(item);
+  });
+}
+
+/** A port exposed by an application service. */
+export interface AioApplicationExposedServicePort {
+  /** The name of the service port. Must be unique within the service. */
+  name: string;
+  /** The port exposed by the service. */
+  port: number;
+  /** The protocol spoken on the port. */
+  protocol?: AioApplicationExposedServiceProtocol;
+}
+
+export function aioApplicationExposedServicePortSerializer(
+  item: AioApplicationExposedServicePort,
+): any {
+  return { name: item["name"], port: item["port"], protocol: item["protocol"] };
+}
+
+export function aioApplicationExposedServicePortDeserializer(
+  item: any,
+): AioApplicationExposedServicePort {
+  return {
+    name: item["name"],
+    port: item["port"],
+    protocol: item["protocol"],
+  };
+}
+
+/** The protocol spoken on an application service port. */
+export enum KnownAioApplicationExposedServiceProtocol {
+  /** Uses HTTP. */
+  Http = "Http",
+  /** HTTP over TLS. */
+  Https = "Https",
+  /** Uses gRPC. */
+  Grpc = "Grpc",
+  /** AIO Mrpc. */
+  Mrpc = "Mrpc",
+}
+
+/**
+ * The protocol spoken on an application service port. \
+ * {@link KnownAioApplicationExposedServiceProtocol} can be used interchangeably with AioApplicationExposedServiceProtocol,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Http**: Uses HTTP. \
+ * **Https**: HTTP over TLS. \
+ * **Grpc**: Uses gRPC. \
+ * **Mrpc**: AIO Mrpc.
+ */
+export type AioApplicationExposedServiceProtocol = string;
+
+/** Configurable access to customer-defined AIO resources. */
+export interface AioApplicationIntegration {
+  /**
+   * Access to MQTT topics beyond the topics that are implicitly available to
+   * the application.
+   */
+  mqttBroker?: AioApplicationMqttBrokerAccessUnion;
+  /**
+   * Access to State Store keys beyond the keys that are implicitly available
+   * to the application.
+   */
+  stateStore?: AioApplicationStateStoreAccessUnion;
+}
+
+export function aioApplicationIntegrationSerializer(item: AioApplicationIntegration): any {
+  return {
+    mqttBroker: !item["mqttBroker"]
+      ? item["mqttBroker"]
+      : aioApplicationMqttBrokerAccessUnionSerializer(item["mqttBroker"]),
+    stateStore: !item["stateStore"]
+      ? item["stateStore"]
+      : aioApplicationStateStoreAccessUnionSerializer(item["stateStore"]),
+  };
+}
+
+export function aioApplicationIntegrationDeserializer(item: any): AioApplicationIntegration {
+  return {
+    mqttBroker: !item["mqttBroker"]
+      ? item["mqttBroker"]
+      : aioApplicationMqttBrokerAccessUnionDeserializer(item["mqttBroker"]),
+    stateStore: !item["stateStore"]
+      ? item["stateStore"]
+      : aioApplicationStateStoreAccessUnionDeserializer(item["stateStore"]),
+  };
+}
+
+/** Configurable access to customer-defined MQTT topics. */
+export interface AioApplicationMqttBrokerAccess {
+  /** The level of access granted to customer-defined MQTT topics. */
+  /** The discriminator possible values: All */
+  accessMode: AioApplicationAccessMode;
+}
+
+export function aioApplicationMqttBrokerAccessSerializer(
+  item: AioApplicationMqttBrokerAccess,
+): any {
+  return { accessMode: item["accessMode"] };
+}
+
+export function aioApplicationMqttBrokerAccessDeserializer(
+  item: any,
+): AioApplicationMqttBrokerAccess {
+  return {
+    accessMode: item["accessMode"],
+  };
+}
+
+/** Alias for AioApplicationMqttBrokerAccessUnion */
+export type AioApplicationMqttBrokerAccessUnion =
+  AioApplicationMqttBrokerAllAccess | AioApplicationMqttBrokerAccess;
+
+export function aioApplicationMqttBrokerAccessUnionSerializer(
+  item: AioApplicationMqttBrokerAccessUnion,
+): any {
+  switch (item.accessMode) {
+    case "All":
+      return aioApplicationMqttBrokerAllAccessSerializer(item as AioApplicationMqttBrokerAllAccess);
+
+    default:
+      return aioApplicationMqttBrokerAccessSerializer(item);
+  }
+}
+
+export function aioApplicationMqttBrokerAccessUnionDeserializer(
+  item: any,
+): AioApplicationMqttBrokerAccessUnion {
+  switch (item["accessMode"]) {
+    case "All":
+      return aioApplicationMqttBrokerAllAccessDeserializer(
+        item as AioApplicationMqttBrokerAllAccess,
+      );
+
+    default:
+      return aioApplicationMqttBrokerAccessDeserializer(item);
+  }
+}
+
+/** The level of access granted to an application. */
+export enum KnownAioApplicationAccessMode {
+  /** Access is granted to all resources. */
+  All = "All",
+}
+
+/**
+ * The level of access granted to an application. \
+ * {@link KnownAioApplicationAccessMode} can be used interchangeably with AioApplicationAccessMode,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **All**: Access is granted to all resources.
+ */
+export type AioApplicationAccessMode = string;
+
+/** Configuration that grants access to all MQTT topics. */
+export interface AioApplicationMqttBrokerAllAccess extends AioApplicationMqttBrokerAccess {
+  /** The level of access granted to customer-defined MQTT topics. */
+  accessMode: "All";
+}
+
+export function aioApplicationMqttBrokerAllAccessSerializer(
+  item: AioApplicationMqttBrokerAllAccess,
+): any {
+  return { accessMode: item["accessMode"] };
+}
+
+export function aioApplicationMqttBrokerAllAccessDeserializer(
+  item: any,
+): AioApplicationMqttBrokerAllAccess {
+  return {
+    accessMode: item["accessMode"],
+  };
+}
+
+/** Configurable access to customer-defined State Store keys. */
+export interface AioApplicationStateStoreAccess {
+  /** The level of access granted to customer-defined State Store keys. */
+  /** The discriminator possible values: All */
+  accessMode: AioApplicationAccessMode;
+}
+
+export function aioApplicationStateStoreAccessSerializer(
+  item: AioApplicationStateStoreAccess,
+): any {
+  return { accessMode: item["accessMode"] };
+}
+
+export function aioApplicationStateStoreAccessDeserializer(
+  item: any,
+): AioApplicationStateStoreAccess {
+  return {
+    accessMode: item["accessMode"],
+  };
+}
+
+/** Alias for AioApplicationStateStoreAccessUnion */
+export type AioApplicationStateStoreAccessUnion =
+  AioApplicationStateStoreAllAccess | AioApplicationStateStoreAccess;
+
+export function aioApplicationStateStoreAccessUnionSerializer(
+  item: AioApplicationStateStoreAccessUnion,
+): any {
+  switch (item.accessMode) {
+    case "All":
+      return aioApplicationStateStoreAllAccessSerializer(item as AioApplicationStateStoreAllAccess);
+
+    default:
+      return aioApplicationStateStoreAccessSerializer(item);
+  }
+}
+
+export function aioApplicationStateStoreAccessUnionDeserializer(
+  item: any,
+): AioApplicationStateStoreAccessUnion {
+  switch (item["accessMode"]) {
+    case "All":
+      return aioApplicationStateStoreAllAccessDeserializer(
+        item as AioApplicationStateStoreAllAccess,
+      );
+
+    default:
+      return aioApplicationStateStoreAccessDeserializer(item);
+  }
+}
+
+/** Configuration that grants access to all State Store keys. */
+export interface AioApplicationStateStoreAllAccess extends AioApplicationStateStoreAccess {
+  /** The level of access granted to customer-defined State Store keys. */
+  accessMode: "All";
+}
+
+export function aioApplicationStateStoreAllAccessSerializer(
+  item: AioApplicationStateStoreAllAccess,
+): any {
+  return { accessMode: item["accessMode"] };
+}
+
+export function aioApplicationStateStoreAllAccessDeserializer(
+  item: any,
+): AioApplicationStateStoreAllAccess {
+  return {
+    accessMode: item["accessMode"],
+  };
+}
+
+/** Runtime configuration for the application. */
+export interface AioApplicationRuntimeConfiguration {
+  /** The runtime configuration type. */
+  /** The discriminator possible values: ImageConfiguration */
+  runtimeConfigurationType: AioApplicationRuntimeConfigurationType;
+}
+
+export function aioApplicationRuntimeConfigurationSerializer(
+  item: AioApplicationRuntimeConfiguration,
+): any {
+  return { runtimeConfigurationType: item["runtimeConfigurationType"] };
+}
+
+export function aioApplicationRuntimeConfigurationDeserializer(
+  item: any,
+): AioApplicationRuntimeConfiguration {
+  return {
+    runtimeConfigurationType: item["runtimeConfigurationType"],
+  };
+}
+
+/** Alias for AioApplicationRuntimeConfigurationUnion */
+export type AioApplicationRuntimeConfigurationUnion =
+  AioApplicationImageConfiguration | AioApplicationRuntimeConfiguration;
+
+export function aioApplicationRuntimeConfigurationUnionSerializer(
+  item: AioApplicationRuntimeConfigurationUnion,
+): any {
+  switch (item.runtimeConfigurationType) {
+    case "ImageConfiguration":
+      return aioApplicationImageConfigurationSerializer(item as AioApplicationImageConfiguration);
+
+    default:
+      return aioApplicationRuntimeConfigurationSerializer(item);
+  }
+}
+
+export function aioApplicationRuntimeConfigurationUnionDeserializer(
+  item: any,
+): AioApplicationRuntimeConfigurationUnion {
+  switch (item["runtimeConfigurationType"]) {
+    case "ImageConfiguration":
+      return aioApplicationImageConfigurationDeserializer(item as AioApplicationImageConfiguration);
+
+    default:
+      return aioApplicationRuntimeConfigurationDeserializer(item);
+  }
+}
+
+/** Runtime configuration types. */
+export enum KnownAioApplicationRuntimeConfigurationType {
+  /** Image configuration type. */
+  ImageConfiguration = "ImageConfiguration",
+}
+
+/**
+ * Runtime configuration types. \
+ * {@link KnownAioApplicationRuntimeConfigurationType} can be used interchangeably with AioApplicationRuntimeConfigurationType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **ImageConfiguration**: Image configuration type.
+ */
+export type AioApplicationRuntimeConfigurationType = string;
+
+/** Image runtime configuration for the application. */
+export interface AioApplicationImageConfiguration extends AioApplicationRuntimeConfiguration {
+  /** The runtime configuration type. */
+  runtimeConfigurationType: "ImageConfiguration";
+  /** The image configuration settings for the application. */
+  imageConfigurationSettings: AioApplicationImageConfigurationSettings;
+}
+
+export function aioApplicationImageConfigurationSerializer(
+  item: AioApplicationImageConfiguration,
+): any {
+  return {
+    runtimeConfigurationType: item["runtimeConfigurationType"],
+    imageConfigurationSettings: aioApplicationImageConfigurationSettingsSerializer(
+      item["imageConfigurationSettings"],
+    ),
+  };
+}
+
+export function aioApplicationImageConfigurationDeserializer(
+  item: any,
+): AioApplicationImageConfiguration {
+  return {
+    runtimeConfigurationType: item["runtimeConfigurationType"],
+    imageConfigurationSettings: aioApplicationImageConfigurationSettingsDeserializer(
+      item["imageConfigurationSettings"],
+    ),
+  };
+}
+
+/** Image configuration settings for the application. */
+export interface AioApplicationImageConfigurationSettings {
+  /** The pull policy of the image. */
+  imagePullPolicy?: AkriConnectorsImagePullPolicy;
+  /**
+   * The persistent volume claim templates for the application.
+   * See https://raw.githubusercontent.com/kubernetes/kubernetes/refs/heads/master/api/openapi-spec/v3/apis__apps__v1_openapi.json.
+   */
+  persistentVolumeClaimTemplates?: Record<string, any>[];
+  /** The persistent volume claims mounted onto all application instances. */
+  persistentVolumeClaims?: AioApplicationPersistentVolumeClaim[];
+  /** Optional readiness probe for the application container. */
+  readinessProbe?: AkriConnectorTemplateReadinessProbe;
+  /** The number of application replicas. */
+  replicas?: number;
+  /** The compute resources for the application container. */
+  resources?: AioApplicationConfigurationResources;
+  /** Secrets mounted onto all application instances. */
+  secrets?: AkriConnectorsSecret[];
+  /** Certificates trusted by all application instances. */
+  trustSettings?: AioApplicationTrustList;
+}
+
+export function aioApplicationImageConfigurationSettingsSerializer(
+  item: AioApplicationImageConfigurationSettings,
+): any {
+  return {
+    imagePullPolicy: item["imagePullPolicy"],
+    persistentVolumeClaimTemplates: !item["persistentVolumeClaimTemplates"]
+      ? item["persistentVolumeClaimTemplates"]
+      : item["persistentVolumeClaimTemplates"].map((p: any) => {
+          return p;
+        }),
+    persistentVolumeClaims: !item["persistentVolumeClaims"]
+      ? item["persistentVolumeClaims"]
+      : aioApplicationPersistentVolumeClaimArraySerializer(item["persistentVolumeClaims"]),
+    readinessProbe: !item["readinessProbe"]
+      ? item["readinessProbe"]
+      : akriConnectorTemplateReadinessProbeSerializer(item["readinessProbe"]),
+    replicas: item["replicas"],
+    resources: !item["resources"]
+      ? item["resources"]
+      : aioApplicationConfigurationResourcesSerializer(item["resources"]),
+    secrets: !item["secrets"]
+      ? item["secrets"]
+      : akriConnectorsSecretArraySerializer(item["secrets"]),
+    trustSettings: !item["trustSettings"]
+      ? item["trustSettings"]
+      : aioApplicationTrustListSerializer(item["trustSettings"]),
+  };
+}
+
+export function aioApplicationImageConfigurationSettingsDeserializer(
+  item: any,
+): AioApplicationImageConfigurationSettings {
+  return {
+    imagePullPolicy: item["imagePullPolicy"],
+    persistentVolumeClaimTemplates: !item["persistentVolumeClaimTemplates"]
+      ? item["persistentVolumeClaimTemplates"]
+      : item["persistentVolumeClaimTemplates"].map((p: any) => {
+          return Object.fromEntries(Object.entries(p).map(([k1, p1]: [string, any]) => [k1, p1]));
+        }),
+    persistentVolumeClaims: !item["persistentVolumeClaims"]
+      ? item["persistentVolumeClaims"]
+      : aioApplicationPersistentVolumeClaimArrayDeserializer(item["persistentVolumeClaims"]),
+    readinessProbe: !item["readinessProbe"]
+      ? item["readinessProbe"]
+      : akriConnectorTemplateReadinessProbeDeserializer(item["readinessProbe"]),
+    replicas: item["replicas"],
+    resources: !item["resources"]
+      ? item["resources"]
+      : aioApplicationConfigurationResourcesDeserializer(item["resources"]),
+    secrets: !item["secrets"]
+      ? item["secrets"]
+      : akriConnectorsSecretArrayDeserializer(item["secrets"]),
+    trustSettings: !item["trustSettings"]
+      ? item["trustSettings"]
+      : aioApplicationTrustListDeserializer(item["trustSettings"]),
+  };
+}
+
+export function aioApplicationPersistentVolumeClaimArraySerializer(
+  result: Array<AioApplicationPersistentVolumeClaim>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationPersistentVolumeClaimSerializer(item);
+  });
+}
+
+export function aioApplicationPersistentVolumeClaimArrayDeserializer(
+  result: Array<AioApplicationPersistentVolumeClaim>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationPersistentVolumeClaimDeserializer(item);
+  });
+}
+
+/** A persistent volume claim mounted by the application. */
+export interface AioApplicationPersistentVolumeClaim {
+  /** The name of the persistent volume claim. */
+  claimName: string;
+  /** The mount path for the persistent volume claim. */
+  mountPath: string;
+}
+
+export function aioApplicationPersistentVolumeClaimSerializer(
+  item: AioApplicationPersistentVolumeClaim,
+): any {
+  return { claimName: item["claimName"], mountPath: item["mountPath"] };
+}
+
+export function aioApplicationPersistentVolumeClaimDeserializer(
+  item: any,
+): AioApplicationPersistentVolumeClaim {
+  return {
+    claimName: item["claimName"],
+    mountPath: item["mountPath"],
+  };
+}
+
+/** Compute resources for the application container. */
+export interface AioApplicationConfigurationResources {
+  /** The maximum compute resources the application container may use. */
+  limits?: AioApplicationResourceQuantities;
+}
+
+export function aioApplicationConfigurationResourcesSerializer(
+  item: AioApplicationConfigurationResources,
+): any {
+  return {
+    limits: !item["limits"]
+      ? item["limits"]
+      : aioApplicationResourceQuantitiesSerializer(item["limits"]),
+  };
+}
+
+export function aioApplicationConfigurationResourcesDeserializer(
+  item: any,
+): AioApplicationConfigurationResources {
+  return {
+    limits: !item["limits"]
+      ? item["limits"]
+      : aioApplicationResourceQuantitiesDeserializer(item["limits"]),
+  };
+}
+
+/** Certificates trusted by the application. */
+export interface AioApplicationTrustList {
+  /** The secret reference for certificates to trust. */
+  trustListSecretRef: string;
+}
+
+export function aioApplicationTrustListSerializer(item: AioApplicationTrustList): any {
+  return { trustListSecretRef: item["trustListSecretRef"] };
+}
+
+export function aioApplicationTrustListDeserializer(item: any): AioApplicationTrustList {
+  return {
+    trustListSecretRef: item["trustListSecretRef"],
+  };
+}
+
+/** Device inbound endpoints and allocation settings for the application. */
+export interface AioConnectorApplicationDeviceConfiguration {
+  /** How device inbound endpoints are distributed across application instances. */
+  allocation: AioConnectorApplicationAllocationUnion;
+  /** The device inbound endpoint types served by the application. */
+  deviceInboundEndpointTypes: AioConnectorApplicationDeviceInboundEndpointType[];
+}
+
+export function aioConnectorApplicationDeviceConfigurationSerializer(
+  item: AioConnectorApplicationDeviceConfiguration,
+): any {
+  return {
+    allocation: aioConnectorApplicationAllocationUnionSerializer(item["allocation"]),
+    deviceInboundEndpointTypes: aioConnectorApplicationDeviceInboundEndpointTypeArraySerializer(
+      item["deviceInboundEndpointTypes"],
+    ),
+  };
+}
+
+export function aioConnectorApplicationDeviceConfigurationDeserializer(
+  item: any,
+): AioConnectorApplicationDeviceConfiguration {
+  return {
+    allocation: aioConnectorApplicationAllocationUnionDeserializer(item["allocation"]),
+    deviceInboundEndpointTypes: aioConnectorApplicationDeviceInboundEndpointTypeArrayDeserializer(
+      item["deviceInboundEndpointTypes"],
+    ),
+  };
+}
+
+/** Allocation settings for application device inbound endpoints. */
+export interface AioConnectorApplicationAllocation {
+  /** The allocation policy type. */
+  /** The discriminator possible values: Bucketized */
+  policy: AioConnectorApplicationAllocationPolicy;
+}
+
+export function aioConnectorApplicationAllocationSerializer(
+  item: AioConnectorApplicationAllocation,
+): any {
+  return { policy: item["policy"] };
+}
+
+export function aioConnectorApplicationAllocationDeserializer(
+  item: any,
+): AioConnectorApplicationAllocation {
+  return {
+    policy: item["policy"],
+  };
+}
+
+/** Alias for AioConnectorApplicationAllocationUnion */
+export type AioConnectorApplicationAllocationUnion =
+  AioConnectorApplicationBucketizedAllocation | AioConnectorApplicationAllocation;
+
+export function aioConnectorApplicationAllocationUnionSerializer(
+  item: AioConnectorApplicationAllocationUnion,
+): any {
+  switch (item.policy) {
+    case "Bucketized":
+      return aioConnectorApplicationBucketizedAllocationSerializer(
+        item as AioConnectorApplicationBucketizedAllocation,
+      );
+
+    default:
+      return aioConnectorApplicationAllocationSerializer(item);
+  }
+}
+
+export function aioConnectorApplicationAllocationUnionDeserializer(
+  item: any,
+): AioConnectorApplicationAllocationUnion {
+  switch (item["policy"]) {
+    case "Bucketized":
+      return aioConnectorApplicationBucketizedAllocationDeserializer(
+        item as AioConnectorApplicationBucketizedAllocation,
+      );
+
+    default:
+      return aioConnectorApplicationAllocationDeserializer(item);
+  }
+}
+
+/** Allocation policy types. */
+export enum KnownAioConnectorApplicationAllocationPolicy {
+  /** Bucketized allocation policy. */
+  Bucketized = "Bucketized",
+}
+
+/**
+ * Allocation policy types. \
+ * {@link KnownAioConnectorApplicationAllocationPolicy} can be used interchangeably with AioConnectorApplicationAllocationPolicy,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Bucketized**: Bucketized allocation policy.
+ */
+export type AioConnectorApplicationAllocationPolicy = string;
+
+/** Bucketized allocation settings. */
+export interface AioConnectorApplicationBucketizedAllocation extends AioConnectorApplicationAllocation {
+  /** The allocation policy type. */
+  policy: "Bucketized";
+  /** The number of device inbound endpoints assigned to each application instance. */
+  bucketSize?: number;
+}
+
+export function aioConnectorApplicationBucketizedAllocationSerializer(
+  item: AioConnectorApplicationBucketizedAllocation,
+): any {
+  return { policy: item["policy"], bucketSize: item["bucketSize"] };
+}
+
+export function aioConnectorApplicationBucketizedAllocationDeserializer(
+  item: any,
+): AioConnectorApplicationBucketizedAllocation {
+  return {
+    policy: item["policy"],
+    bucketSize: item["bucketSize"],
+  };
+}
+
+export function aioConnectorApplicationDeviceInboundEndpointTypeArraySerializer(
+  result: Array<AioConnectorApplicationDeviceInboundEndpointType>,
+): any[] {
+  return result.map((item) => {
+    return aioConnectorApplicationDeviceInboundEndpointTypeSerializer(item);
+  });
+}
+
+export function aioConnectorApplicationDeviceInboundEndpointTypeArrayDeserializer(
+  result: Array<AioConnectorApplicationDeviceInboundEndpointType>,
+): any[] {
+  return result.map((item) => {
+    return aioConnectorApplicationDeviceInboundEndpointTypeDeserializer(item);
+  });
+}
+
+/** A device inbound endpoint type served by the application. */
+export interface AioConnectorApplicationDeviceInboundEndpointType {
+  /** The display name of the device inbound endpoint. */
+  displayName?: string;
+  /** The type of the device inbound endpoint. */
+  endpointType: string;
+  /** The version of the device inbound endpoint. */
+  version?: string;
+}
+
+export function aioConnectorApplicationDeviceInboundEndpointTypeSerializer(
+  item: AioConnectorApplicationDeviceInboundEndpointType,
+): any {
+  return {
+    displayName: item["displayName"],
+    endpointType: item["endpointType"],
+    version: item["version"],
+  };
+}
+
+export function aioConnectorApplicationDeviceInboundEndpointTypeDeserializer(
+  item: any,
+): AioConnectorApplicationDeviceInboundEndpointType {
+  return {
+    displayName: item["displayName"],
+    endpointType: item["endpointType"],
+    version: item["version"],
+  };
+}
+
+/** The response of a AioConnectorApplicationConfigurationResource list operation. */
+export interface _AioConnectorApplicationConfigurationResourceListResult {
+  /** The AioConnectorApplicationConfigurationResource items on this page */
+  value: AioConnectorApplicationConfigurationResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _aioConnectorApplicationConfigurationResourceListResultDeserializer(
+  item: any,
+): _AioConnectorApplicationConfigurationResourceListResult {
+  return {
+    value: aioConnectorApplicationConfigurationResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function aioConnectorApplicationConfigurationResourceArraySerializer(
+  result: Array<AioConnectorApplicationConfigurationResource>,
+): any[] {
+  return result.map((item) => {
+    return aioConnectorApplicationConfigurationResourceSerializer(item);
+  });
+}
+
+export function aioConnectorApplicationConfigurationResourceArrayDeserializer(
+  result: Array<AioConnectorApplicationConfigurationResource>,
+): any[] {
+  return result.map((item) => {
+    return aioConnectorApplicationConfigurationResourceDeserializer(item);
+  });
+}
+
+/**
+ * AioConnectorConfiguration resource. The parent AioApplicationDefinition must
+ * have applicationType set to connector.
+ */
+export interface AioConnectorConfigurationResource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: AioConnectorConfigurationProperties;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioConnectorConfigurationResourceSerializer(
+  item: AioConnectorConfigurationResource,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioConnectorConfigurationPropertiesSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+export function aioConnectorConfigurationResourceDeserializer(
+  item: any,
+): AioConnectorConfigurationResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioConnectorConfigurationPropertiesDeserializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationDeserializer(item["extendedLocation"]),
+  };
+}
+
+/** Defines the customer-owned operational configuration for a connector application. */
+export interface AioConnectorConfigurationProperties {
+  /** The status of the last operation. */
+  readonly provisioningState?: ProvisioningState;
+  /** Application-defined configuration supplied to every application instance. */
+  configuration?: Record<string, any>;
+  /** Diagnostics settings for the application. */
+  diagnostics?: AioApplicationConfigurationDiagnostics;
+  /**
+   * The network services that expose the application inside the cluster. The
+   * operator creates a Kubernetes service for each entry.
+   */
+  services?: AioApplicationExposedService[];
+  /** Access to customer-defined MQTT topics and State Store keys. */
+  aioIntegration?: AioApplicationIntegration;
+  /** The runtime configuration for the application. */
+  runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+  /** The device inbound endpoints served by the application and their allocation. */
+  deviceConfiguration: AioConnectorApplicationDeviceConfiguration;
+}
+
+export function aioConnectorConfigurationPropertiesSerializer(
+  item: AioConnectorConfigurationProperties,
+): any {
+  return {
+    configuration: item["configuration"],
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : aioApplicationConfigurationDiagnosticsSerializer(item["diagnostics"]),
+    services: !item["services"]
+      ? item["services"]
+      : aioApplicationExposedServiceArraySerializer(item["services"]),
+    aioIntegration: !item["aioIntegration"]
+      ? item["aioIntegration"]
+      : aioApplicationIntegrationSerializer(item["aioIntegration"]),
+    runtimeConfiguration: aioApplicationRuntimeConfigurationUnionSerializer(
+      item["runtimeConfiguration"],
+    ),
+    deviceConfiguration: aioConnectorApplicationDeviceConfigurationSerializer(
+      item["deviceConfiguration"],
+    ),
+  };
+}
+
+export function aioConnectorConfigurationPropertiesDeserializer(
+  item: any,
+): AioConnectorConfigurationProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    configuration: !item["configuration"]
+      ? item["configuration"]
+      : Object.fromEntries(
+          Object.entries(item["configuration"]).map(([k, p]: [string, any]) => [k, p]),
+        ),
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : aioApplicationConfigurationDiagnosticsDeserializer(item["diagnostics"]),
+    services: !item["services"]
+      ? item["services"]
+      : aioApplicationExposedServiceArrayDeserializer(item["services"]),
+    aioIntegration: !item["aioIntegration"]
+      ? item["aioIntegration"]
+      : aioApplicationIntegrationDeserializer(item["aioIntegration"]),
+    runtimeConfiguration: aioApplicationRuntimeConfigurationUnionDeserializer(
+      item["runtimeConfiguration"],
+    ),
+    deviceConfiguration: aioConnectorApplicationDeviceConfigurationDeserializer(
+      item["deviceConfiguration"],
+    ),
+  };
+}
+
+/** The response of a AioConnectorConfigurationResource list operation. */
+export interface _AioConnectorConfigurationResourceListResult {
+  /** The AioConnectorConfigurationResource items on this page */
+  value: AioConnectorConfigurationResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _aioConnectorConfigurationResourceListResultDeserializer(
+  item: any,
+): _AioConnectorConfigurationResourceListResult {
+  return {
+    value: aioConnectorConfigurationResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function aioConnectorConfigurationResourceArraySerializer(
+  result: Array<AioConnectorConfigurationResource>,
+): any[] {
+  return result.map((item) => {
+    return aioConnectorConfigurationResourceSerializer(item);
+  });
+}
+
+export function aioConnectorConfigurationResourceArrayDeserializer(
+  result: Array<AioConnectorConfigurationResource>,
+): any[] {
+  return result.map((item) => {
+    return aioConnectorConfigurationResourceDeserializer(item);
+  });
+}
+
+/** AioApplicationConfiguration resource. */
+export interface AioApplicationConfigurationV1Resource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: AioApplicationConfigurationProperties;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioApplicationConfigurationV1ResourceSerializer(
+  item: AioApplicationConfigurationV1Resource,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationConfigurationPropertiesSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+export function aioApplicationConfigurationV1ResourceDeserializer(
+  item: any,
+): AioApplicationConfigurationV1Resource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationConfigurationPropertiesDeserializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationDeserializer(item["extendedLocation"]),
+  };
+}
+
+/** Operator-authored configuration for an edge application. */
+export interface AioApplicationConfigurationProperties {
+  /** The status of the last operation. */
+  readonly provisioningState?: ProvisioningState;
+  /** Application-defined configuration supplied to every application instance. */
+  configuration?: Record<string, any>;
+  /** Diagnostics settings for the application. */
+  diagnostics?: AioApplicationConfigurationDiagnostics;
+  /**
+   * The network services that expose the application inside the cluster. The
+   * operator creates a Kubernetes service for each entry.
+   */
+  services?: AioApplicationExposedService[];
+  /** Access to customer-defined MQTT topics and State Store keys. */
+  aioIntegration?: AioApplicationIntegration;
+  /** The runtime configuration for the application. */
+  runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+}
+
+export function aioApplicationConfigurationPropertiesSerializer(
+  item: AioApplicationConfigurationProperties,
+): any {
+  return {
+    configuration: item["configuration"],
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : aioApplicationConfigurationDiagnosticsSerializer(item["diagnostics"]),
+    services: !item["services"]
+      ? item["services"]
+      : aioApplicationExposedServiceArraySerializer(item["services"]),
+    aioIntegration: !item["aioIntegration"]
+      ? item["aioIntegration"]
+      : aioApplicationIntegrationSerializer(item["aioIntegration"]),
+    runtimeConfiguration: aioApplicationRuntimeConfigurationUnionSerializer(
+      item["runtimeConfiguration"],
+    ),
+  };
+}
+
+export function aioApplicationConfigurationPropertiesDeserializer(
+  item: any,
+): AioApplicationConfigurationProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    configuration: !item["configuration"]
+      ? item["configuration"]
+      : Object.fromEntries(
+          Object.entries(item["configuration"]).map(([k, p]: [string, any]) => [k, p]),
+        ),
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : aioApplicationConfigurationDiagnosticsDeserializer(item["diagnostics"]),
+    services: !item["services"]
+      ? item["services"]
+      : aioApplicationExposedServiceArrayDeserializer(item["services"]),
+    aioIntegration: !item["aioIntegration"]
+      ? item["aioIntegration"]
+      : aioApplicationIntegrationDeserializer(item["aioIntegration"]),
+    runtimeConfiguration: aioApplicationRuntimeConfigurationUnionDeserializer(
+      item["runtimeConfiguration"],
+    ),
+  };
+}
+
+/** The response of a AioApplicationConfigurationV1Resource list operation. */
+export interface _AioApplicationConfigurationV1ResourceListResult {
+  /** The AioApplicationConfigurationV1Resource items on this page */
+  value: AioApplicationConfigurationV1Resource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _aioApplicationConfigurationV1ResourceListResultDeserializer(
+  item: any,
+): _AioApplicationConfigurationV1ResourceListResult {
+  return {
+    value: aioApplicationConfigurationV1ResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function aioApplicationConfigurationV1ResourceArraySerializer(
+  result: Array<AioApplicationConfigurationV1Resource>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationConfigurationV1ResourceSerializer(item);
+  });
+}
+
+export function aioApplicationConfigurationV1ResourceArrayDeserializer(
+  result: Array<AioApplicationConfigurationV1Resource>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationConfigurationV1ResourceDeserializer(item);
+  });
+}
+
+/** AioApplicationConfiguration resource. */
+export interface AioApplicationConfigurationResource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: AioApplicationConfigurationProperties;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioApplicationConfigurationResourceSerializer(
+  item: AioApplicationConfigurationResource,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationConfigurationPropertiesSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+export function aioApplicationConfigurationResourceDeserializer(
+  item: any,
+): AioApplicationConfigurationResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationConfigurationPropertiesDeserializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationDeserializer(item["extendedLocation"]),
+  };
+}
+
+/** The response of a AioApplicationConfigurationResource list operation. */
+export interface _AioApplicationConfigurationResourceListResult {
+  /** The AioApplicationConfigurationResource items on this page */
+  value: AioApplicationConfigurationResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _aioApplicationConfigurationResourceListResultDeserializer(
+  item: any,
+): _AioApplicationConfigurationResourceListResult {
+  return {
+    value: aioApplicationConfigurationResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function aioApplicationConfigurationResourceArraySerializer(
+  result: Array<AioApplicationConfigurationResource>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationConfigurationResourceSerializer(item);
+  });
+}
+
+export function aioApplicationConfigurationResourceArrayDeserializer(
+  result: Array<AioApplicationConfigurationResource>,
+): any[] {
+  return result.map((item) => {
+    return aioApplicationConfigurationResourceDeserializer(item);
+  });
+}
+
+/** AioApplicationConfiguration resource. */
+export interface AioApplicationConfigurationResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: AioApplicationConfigurationPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioApplicationConfigurationResourceCreateOrUpdateSerializer(
+  item: AioApplicationConfigurationResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationConfigurationPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** Operator-authored configuration for an edge application. */
+export interface AioApplicationConfigurationPropertiesCreateOrUpdate {
+  /** Application-defined configuration supplied to every application instance. */
+  configuration?: Record<string, any>;
+  /** Diagnostics settings for the application. */
+  diagnostics?: AioApplicationConfigurationDiagnostics;
+  /**
+   * The network services that expose the application inside the cluster. The
+   * operator creates a Kubernetes service for each entry.
+   */
+  services?: AioApplicationExposedService[];
+  /** Access to customer-defined MQTT topics and State Store keys. */
+  aioIntegration?: AioApplicationIntegration;
+  /** The runtime configuration for the application. */
+  runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+}
+
+export function aioApplicationConfigurationPropertiesCreateOrUpdateSerializer(
+  item: AioApplicationConfigurationPropertiesCreateOrUpdate,
+): any {
+  return {
+    configuration: item["configuration"],
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : aioApplicationConfigurationDiagnosticsSerializer(item["diagnostics"]),
+    services: !item["services"]
+      ? item["services"]
+      : aioApplicationExposedServiceArraySerializer(item["services"]),
+    aioIntegration: !item["aioIntegration"]
+      ? item["aioIntegration"]
+      : aioApplicationIntegrationSerializer(item["aioIntegration"]),
+    runtimeConfiguration: aioApplicationRuntimeConfigurationUnionSerializer(
+      item["runtimeConfiguration"],
+    ),
+  };
+}
+
+/** The resource model definition for a Azure Resource Manager proxy resource. It will not have tags and a location */
+export interface ProxyResourceCreateOrUpdate extends ResourceCreateOrUpdate {}
+
+export function proxyResourceCreateOrUpdateSerializer(_item: ProxyResourceCreateOrUpdate): any {
+  return {};
+}
+
+/** Common fields that are returned in the response for all Azure Resource Manager resources */
+export interface ResourceCreateOrUpdate {}
+
+export function resourceCreateOrUpdateSerializer(_item: ResourceCreateOrUpdate): any {
+  return {};
+}
+
+/** AioApplicationConfiguration resource. */
+export interface AioApplicationConfigurationV1ResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: AioApplicationConfigurationPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioApplicationConfigurationV1ResourceCreateOrUpdateSerializer(
+  item: AioApplicationConfigurationV1ResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationConfigurationPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/**
+ * AioConnectorConfiguration resource. The parent AioApplicationDefinition must
+ * have applicationType set to connector.
+ */
+export interface AioConnectorConfigurationResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: AioConnectorConfigurationPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioConnectorConfigurationResourceCreateOrUpdateSerializer(
+  item: AioConnectorConfigurationResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioConnectorConfigurationPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** Defines the customer-owned operational configuration for a connector application. */
+export interface AioConnectorConfigurationPropertiesCreateOrUpdate {
+  /** Application-defined configuration supplied to every application instance. */
+  configuration?: Record<string, any>;
+  /** Diagnostics settings for the application. */
+  diagnostics?: AioApplicationConfigurationDiagnostics;
+  /**
+   * The network services that expose the application inside the cluster. The
+   * operator creates a Kubernetes service for each entry.
+   */
+  services?: AioApplicationExposedService[];
+  /** Access to customer-defined MQTT topics and State Store keys. */
+  aioIntegration?: AioApplicationIntegration;
+  /** The runtime configuration for the application. */
+  runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+  /** The device inbound endpoints served by the application and their allocation. */
+  deviceConfiguration: AioConnectorApplicationDeviceConfiguration;
+}
+
+export function aioConnectorConfigurationPropertiesCreateOrUpdateSerializer(
+  item: AioConnectorConfigurationPropertiesCreateOrUpdate,
+): any {
+  return {
+    configuration: item["configuration"],
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : aioApplicationConfigurationDiagnosticsSerializer(item["diagnostics"]),
+    services: !item["services"]
+      ? item["services"]
+      : aioApplicationExposedServiceArraySerializer(item["services"]),
+    aioIntegration: !item["aioIntegration"]
+      ? item["aioIntegration"]
+      : aioApplicationIntegrationSerializer(item["aioIntegration"]),
+    runtimeConfiguration: aioApplicationRuntimeConfigurationUnionSerializer(
+      item["runtimeConfiguration"],
+    ),
+    deviceConfiguration: aioConnectorApplicationDeviceConfigurationSerializer(
+      item["deviceConfiguration"],
+    ),
+  };
+}
+
+/** AioConnectorApplicationConfiguration resource. */
+export interface AioConnectorApplicationConfigurationResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: AioConnectorApplicationConfigurationPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioConnectorApplicationConfigurationResourceCreateOrUpdateSerializer(
+  item: AioConnectorApplicationConfigurationResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioConnectorApplicationConfigurationPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** Defines the customer-owned operational configuration for an application. */
+export interface AioConnectorApplicationConfigurationPropertiesCreateOrUpdate {
+  /** Application-defined configuration supplied to every application instance. */
+  configuration?: Record<string, any>;
+  /** Diagnostics settings for the application. */
+  diagnostics?: AioApplicationConfigurationDiagnostics;
+  /**
+   * The network services that expose the application inside the cluster. The
+   * operator creates a Kubernetes service for each entry.
+   */
+  services?: AioApplicationExposedService[];
+  /** Access to customer-defined MQTT topics and State Store keys. */
+  aioIntegration?: AioApplicationIntegration;
+  /** The runtime configuration for the application. */
+  runtimeConfiguration: AioApplicationRuntimeConfigurationUnion;
+  /** The device inbound endpoints served by the application and their allocation. */
+  deviceConfiguration: AioConnectorApplicationDeviceConfiguration;
+}
+
+export function aioConnectorApplicationConfigurationPropertiesCreateOrUpdateSerializer(
+  item: AioConnectorApplicationConfigurationPropertiesCreateOrUpdate,
+): any {
+  return {
+    configuration: item["configuration"],
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : aioApplicationConfigurationDiagnosticsSerializer(item["diagnostics"]),
+    services: !item["services"]
+      ? item["services"]
+      : aioApplicationExposedServiceArraySerializer(item["services"]),
+    aioIntegration: !item["aioIntegration"]
+      ? item["aioIntegration"]
+      : aioApplicationIntegrationSerializer(item["aioIntegration"]),
+    runtimeConfiguration: aioApplicationRuntimeConfigurationUnionSerializer(
+      item["runtimeConfiguration"],
+    ),
+    deviceConfiguration: aioConnectorApplicationDeviceConfigurationSerializer(
+      item["deviceConfiguration"],
+    ),
+  };
+}
+
+/** AioApplicationDefinition resource. */
+export interface AioApplicationDefinitionResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: AioApplicationDefinitionPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioApplicationDefinitionResourceCreateOrUpdateSerializer(
+  item: AioApplicationDefinitionResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationDefinitionPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** Defines an application image and the constraints under which it runs. */
+export interface AioApplicationDefinitionPropertiesCreateOrUpdate {
+  /** The AIO version range supported by the application image. */
+  aioMetadata?: AioApplicationDefinitionMetadata;
+  /** A reference to the application metadata document in a container registry. */
+  applicationMetadataRef: string;
+  /** The image and the settings used to resolve and pull it. */
+  imageDetails: AioApplicationDefinitionImage;
+  /** The source of the application deployment. This value cannot be changed after creation. */
+  applicationSource: AioApplicationSource;
+  /** The application type. Connector configurations require a parent definition with applicationType set to connector. This value cannot be changed after creation. */
+  applicationType: AioApplicationType;
+  /** The compute resources for the application container. */
+  resources?: AioApplicationDefinitionResources;
+}
+
+export function aioApplicationDefinitionPropertiesCreateOrUpdateSerializer(
+  item: AioApplicationDefinitionPropertiesCreateOrUpdate,
+): any {
+  return {
+    aioMetadata: !item["aioMetadata"]
+      ? item["aioMetadata"]
+      : aioApplicationDefinitionMetadataSerializer(item["aioMetadata"]),
+    applicationMetadataRef: item["applicationMetadataRef"],
+    imageDetails: aioApplicationDefinitionImageSerializer(item["imageDetails"]),
+    applicationSource: item["applicationSource"],
+    applicationType: item["applicationType"],
+    resources: !item["resources"]
+      ? item["resources"]
+      : aioApplicationDefinitionResourcesSerializer(item["resources"]),
+  };
+}
+
+/** AioApplicationProfile resource. */
+export interface AioApplicationProfileResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: AioApplicationDefinitionPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function aioApplicationProfileResourceCreateOrUpdateSerializer(
+  item: AioApplicationProfileResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : aioApplicationDefinitionPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** An MCP authorization policy resource. */
+export interface McpAuthorizationPolicyResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: McpAuthorizationPolicyPropertiesCreateOrUpdate;
+  /** The edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function mcpAuthorizationPolicyResourceCreateOrUpdateSerializer(
+  item: McpAuthorizationPolicyResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : mcpAuthorizationPolicyPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** The rules and runtime state of an MCP authorization policy. */
+export interface McpAuthorizationPolicyPropertiesCreateOrUpdate {
+  /** The allow rules evaluated for MCP tool calls. */
+  policies: McpAuthorizationPolicyRule[];
+}
+
+export function mcpAuthorizationPolicyPropertiesCreateOrUpdateSerializer(
+  item: McpAuthorizationPolicyPropertiesCreateOrUpdate,
+): any {
+  return { policies: mcpAuthorizationPolicyRuleArraySerializer(item["policies"]) };
+}
+
+/** An MCP server connection resource. */
+export interface McpServerConnectionResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: McpServerConnectionPropertiesCreateOrUpdate;
+  /** The edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function mcpServerConnectionResourceCreateOrUpdateSerializer(
+  item: McpServerConnectionResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : mcpServerConnectionPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** The configuration of an MCP server connection. */
+export interface McpServerConnectionPropertiesCreateOrUpdate {
+  /** The Kubernetes service that hosts the MCP server. */
+  service: McpServerConnectionService;
+  /** The name of the ConfigMap that contains the trusted certificate authority bundle. */
+  trustedCaCertificateConfigMapRef?: string;
+  /** The MCP protocol version in YYYY-MM-DD format. */
+  mcpProtocolVersion?: string;
+  /** The authentication configuration used to connect to the MCP server. */
+  authentication?: McpServerConnectionAuthentication;
+  /** The authorization configuration for the MCP server connection. */
+  authorization: McpServerConnectionAuthorizationUnion;
+}
+
+export function mcpServerConnectionPropertiesCreateOrUpdateSerializer(
+  item: McpServerConnectionPropertiesCreateOrUpdate,
+): any {
+  return {
+    service: mcpServerConnectionServiceSerializer(item["service"]),
+    trustedCaCertificateConfigMapRef: item["trustedCaCertificateConfigMapRef"],
+    mcpProtocolVersion: item["mcpProtocolVersion"],
+    authentication: !item["authentication"]
+      ? item["authentication"]
+      : mcpServerConnectionAuthenticationSerializer(item["authentication"]),
+    authorization: mcpServerConnectionAuthorizationUnionSerializer(item["authorization"]),
+  };
+}
+
+/** AkriService resource. */
+export interface AkriServiceResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: AkriServicePropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function akriServiceResourceCreateOrUpdateSerializer(
+  item: AkriServiceResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : akriServicePropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** AkriService properties. */
+export interface AkriServicePropertiesCreateOrUpdate {}
+
+export function akriServicePropertiesCreateOrUpdateSerializer(
+  _item: AkriServicePropertiesCreateOrUpdate,
+): any {
+  return {};
+}
+
+/** AkriConnector resource. */
+export interface AkriConnectorResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: AkriConnectorPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function akriConnectorResourceCreateOrUpdateSerializer(
+  item: AkriConnectorResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : akriConnectorPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** AkriConnector properties. */
+export interface AkriConnectorPropertiesCreateOrUpdate {}
+
+export function akriConnectorPropertiesCreateOrUpdateSerializer(
+  _item: AkriConnectorPropertiesCreateOrUpdate,
+): any {
+  return {};
+}
+
+/** AkriConnectorTemplate resource. */
+export interface AkriConnectorTemplateResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: AkriConnectorTemplatePropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function akriConnectorTemplateResourceCreateOrUpdateSerializer(
+  item: AkriConnectorTemplateResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : akriConnectorTemplatePropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** AkriConnectorTemplate properties. */
+export interface AkriConnectorTemplatePropertiesCreateOrUpdate {
+  /** Metadata about AIO. */
+  aioMetadata?: AkriConnectorTemplateAioMetadata;
+  /** The runtime configuration for the Connector template. */
+  runtimeConfiguration: AkriConnectorTemplateRuntimeConfigurationUnion;
+  /** Diagnostics settings for the Connector template. */
+  diagnostics?: AkriConnectorTemplateDiagnostics;
+  /** Device inbound endpoint types. */
+  deviceInboundEndpointTypes: AkriConnectorTemplateDeviceInboundEndpointType[];
+  /** Mqtt connection configuration settings. */
+  mqttConnectionConfiguration?: AkriConnectorsMqttConnectionConfiguration;
+  /** A reference to a connector metadata document reference in a container registry. */
+  connectorMetadataRef?: string;
+}
+
+export function akriConnectorTemplatePropertiesCreateOrUpdateSerializer(
+  item: AkriConnectorTemplatePropertiesCreateOrUpdate,
+): any {
+  return {
+    aioMetadata: !item["aioMetadata"]
+      ? item["aioMetadata"]
+      : akriConnectorTemplateAioMetadataSerializer(item["aioMetadata"]),
+    runtimeConfiguration: akriConnectorTemplateRuntimeConfigurationUnionSerializer(
+      item["runtimeConfiguration"],
+    ),
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : akriConnectorTemplateDiagnosticsSerializer(item["diagnostics"]),
+    deviceInboundEndpointTypes: akriConnectorTemplateDeviceInboundEndpointTypeArraySerializer(
+      item["deviceInboundEndpointTypes"],
+    ),
+    mqttConnectionConfiguration: !item["mqttConnectionConfiguration"]
+      ? item["mqttConnectionConfiguration"]
+      : akriConnectorsMqttConnectionConfigurationSerializer(item["mqttConnectionConfiguration"]),
+    connectorMetadataRef: item["connectorMetadataRef"],
+  };
+}
+
+/**
+ * The configuration of the instance's client-facing MCP gateway.
+ * An instance supports one gateway, enforced by edge admission validation.
+ * Creating a second gateway is rejected with a validation error; PUT to the existing name updates it.
+ */
+export interface McpGatewayResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: McpGatewayPropertiesCreateOrUpdate;
+  /** The custom location of the gateway's Kubernetes cluster. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function mcpGatewayResourceCreateOrUpdateSerializer(
+  item: McpGatewayResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : mcpGatewayPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** The desired gateway endpoint and its output-only runtime status. */
+export interface McpGatewayPropertiesCreateOrUpdate {
+  /** The incoming HTTPS endpoint. Backend registration and trust remain connection-owned. */
+  endpoint: McpGatewayEndpoint;
+}
+
+export function mcpGatewayPropertiesCreateOrUpdateSerializer(
+  item: McpGatewayPropertiesCreateOrUpdate,
+): any {
+  return { endpoint: mcpGatewayEndpointSerializer(item["endpoint"]) };
+}
+
+/** An Edge Registry service resource. */
+export interface EdgeRegistryResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: EdgeRegistryPropertiesCreateOrUpdate;
+  /** The edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function edgeRegistryResourceCreateOrUpdateSerializer(
+  item: EdgeRegistryResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : edgeRegistryPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** The properties of the Edge Registry resource. */
+export interface EdgeRegistryPropertiesCreateOrUpdate {}
+
+export function edgeRegistryPropertiesCreateOrUpdateSerializer(
+  _item: EdgeRegistryPropertiesCreateOrUpdate,
+): any {
+  return {};
+}
+
+/** RegistryEndpoint resource */
+export interface RegistryEndpointResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: RegistryEndpointPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function registryEndpointResourceCreateOrUpdateSerializer(
+  item: RegistryEndpointResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : registryEndpointPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** RegistryEndpoint properties */
+export interface RegistryEndpointPropertiesCreateOrUpdate {
+  /** The Container Registry endpoint hostname. */
+  host: string;
+  /** The authentication settings for the Azure Container Registry. */
+  authentication: RegistryEndpointAuthenticationUnion;
+  /** The signing certificate authorities used by artifacts in the registry endpoint */
+  codeSigningCas?: RegistryEndpointTrustedSigningKeyUnion[];
+}
+
+export function registryEndpointPropertiesCreateOrUpdateSerializer(
+  item: RegistryEndpointPropertiesCreateOrUpdate,
+): any {
+  return {
+    host: item["host"],
+    authentication: registryEndpointAuthenticationUnionSerializer(item["authentication"]),
+    codeSigningCas: !item["codeSigningCas"]
+      ? item["codeSigningCas"]
+      : registryEndpointTrustedSigningKeyUnionArraySerializer(item["codeSigningCas"]),
+  };
+}
+
+/** Instance dataflowEndpoint resource. */
+export interface DataflowGraphResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: DataflowGraphPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function dataflowGraphResourceCreateOrUpdateSerializer(
+  item: DataflowGraphResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : dataflowGraphPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** DataflowGraph properties. */
+export interface DataflowGraphPropertiesCreateOrUpdate {
+  /** The mode of the dataflow graph. */
+  mode?: OperationalMode;
+  /** Disk persistence mode. */
+  requestDiskPersistence?: OperationalMode;
+  /** List of persistent volume claim-backed file stores exposed to graph nodes. */
+  fileStores?: DataflowGraphFileStore[];
+  /** List of nodes in the dataflow graph. */
+  nodes: DataflowGraphNodeUnion[];
+  /** List of connections between nodes in the dataflow graph. */
+  nodeConnections: DataflowGraphNodeConnection[];
+}
+
+export function dataflowGraphPropertiesCreateOrUpdateSerializer(
+  item: DataflowGraphPropertiesCreateOrUpdate,
+): any {
+  return {
+    mode: item["mode"],
+    requestDiskPersistence: item["requestDiskPersistence"],
+    fileStores: !item["fileStores"]
+      ? item["fileStores"]
+      : dataflowGraphFileStoreArraySerializer(item["fileStores"]),
+    nodes: dataflowGraphNodeUnionArraySerializer(item["nodes"]),
+    nodeConnections: dataflowGraphNodeConnectionArraySerializer(item["nodeConnections"]),
+  };
+}
+
+/** Instance dataflowEndpoint resource */
+export interface DataflowEndpointResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: DataflowEndpointPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function dataflowEndpointResourceCreateOrUpdateSerializer(
+  item: DataflowEndpointResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : dataflowEndpointPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** DataflowEndpoint Resource properties. NOTE - Only one type of endpoint is supported for one Resource */
+export interface DataflowEndpointPropertiesCreateOrUpdate {
+  /** Endpoint Type. */
+  endpointType: EndpointType;
+  /** The type of the Kafka host. E.g FabricRT, EventGrid. */
+  hostType?: DataflowEndpointHostType;
+  /** Azure Data Explorer endpoint. */
+  dataExplorerSettings?: DataflowEndpointDataExplorer;
+  /** Azure Data Lake endpoint. */
+  dataLakeStorageSettings?: DataflowEndpointDataLakeStorage;
+  /** Microsoft Fabric endpoint. */
+  fabricOneLakeSettings?: DataflowEndpointFabricOneLake;
+  /** Kafka endpoint. */
+  kafkaSettings?: DataflowEndpointKafka;
+  /** Local persistent volume endpoint. */
+  localStorageSettings?: DataflowEndpointLocalStorage;
+  /** Broker endpoint. */
+  mqttSettings?: DataflowEndpointMqtt;
+  /** OpenTelemetry endpoint. */
+  openTelemetrySettings?: DataflowEndpointOpenTelemetry;
+}
+
+export function dataflowEndpointPropertiesCreateOrUpdateSerializer(
+  item: DataflowEndpointPropertiesCreateOrUpdate,
+): any {
+  return {
+    endpointType: item["endpointType"],
+    hostType: item["hostType"],
+    dataExplorerSettings: !item["dataExplorerSettings"]
+      ? item["dataExplorerSettings"]
+      : dataflowEndpointDataExplorerSerializer(item["dataExplorerSettings"]),
+    dataLakeStorageSettings: !item["dataLakeStorageSettings"]
+      ? item["dataLakeStorageSettings"]
+      : dataflowEndpointDataLakeStorageSerializer(item["dataLakeStorageSettings"]),
+    fabricOneLakeSettings: !item["fabricOneLakeSettings"]
+      ? item["fabricOneLakeSettings"]
+      : dataflowEndpointFabricOneLakeSerializer(item["fabricOneLakeSettings"]),
+    kafkaSettings: !item["kafkaSettings"]
+      ? item["kafkaSettings"]
+      : dataflowEndpointKafkaSerializer(item["kafkaSettings"]),
+    localStorageSettings: !item["localStorageSettings"]
+      ? item["localStorageSettings"]
+      : dataflowEndpointLocalStorageSerializer(item["localStorageSettings"]),
+    mqttSettings: !item["mqttSettings"]
+      ? item["mqttSettings"]
+      : dataflowEndpointMqttSerializer(item["mqttSettings"]),
+    openTelemetrySettings: !item["openTelemetrySettings"]
+      ? item["openTelemetrySettings"]
+      : dataflowEndpointOpenTelemetrySerializer(item["openTelemetrySettings"]),
+  };
+}
+
+/** Instance dataflowProfile dataflow resource */
+export interface DataflowResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: DataflowPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function dataflowResourceCreateOrUpdateSerializer(
+  item: DataflowResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : dataflowPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** Dataflow Resource properties */
+export interface DataflowPropertiesCreateOrUpdate {
+  /** Mode for Dataflow. Optional; defaults to Enabled. */
+  mode?: OperationalMode;
+  /** Disk persistence mode. */
+  requestDiskPersistence?: OperationalMode;
+  /** List of operations including source and destination references as well as transformation. */
+  operations: DataflowOperation[];
+}
+
+export function dataflowPropertiesCreateOrUpdateSerializer(
+  item: DataflowPropertiesCreateOrUpdate,
+): any {
+  return {
+    mode: item["mode"],
+    requestDiskPersistence: item["requestDiskPersistence"],
+    operations: dataflowOperationArraySerializer(item["operations"]),
+  };
+}
+
+/** Instance dataflowProfile resource */
+export interface DataflowProfileResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: DataflowProfilePropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function dataflowProfileResourceCreateOrUpdateSerializer(
+  item: DataflowProfileResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : dataflowProfilePropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** DataflowProfile Resource properties */
+export interface DataflowProfilePropertiesCreateOrUpdate {
+  /** Spec defines the desired identities of NBC diagnostics settings. */
+  diagnostics?: ProfileDiagnostics;
+  /** To manually scale the dataflow profile, specify the maximum number of instances you want to run. */
+  instanceCount?: number;
+}
+
+export function dataflowProfilePropertiesCreateOrUpdateSerializer(
+  item: DataflowProfilePropertiesCreateOrUpdate,
+): any {
+  return {
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : profileDiagnosticsSerializer(item["diagnostics"]),
+    instanceCount: item["instanceCount"],
+  };
+}
+
+/** Instance broker authorizations resource */
+export interface BrokerAuthorizationResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: BrokerAuthorizationPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function brokerAuthorizationResourceCreateOrUpdateSerializer(
+  item: BrokerAuthorizationResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : brokerAuthorizationPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** BrokerAuthorization Resource properties */
+export interface BrokerAuthorizationPropertiesCreateOrUpdate {
+  /** The list of authorization policies supported by the Authorization Resource. */
+  authorizationPolicies: AuthorizationConfig;
+}
+
+export function brokerAuthorizationPropertiesCreateOrUpdateSerializer(
+  item: BrokerAuthorizationPropertiesCreateOrUpdate,
+): any {
+  return { authorizationPolicies: authorizationConfigSerializer(item["authorizationPolicies"]) };
+}
+
+/** Instance broker authentication resource */
+export interface BrokerAuthenticationResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: BrokerAuthenticationPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function brokerAuthenticationResourceCreateOrUpdateSerializer(
+  item: BrokerAuthenticationResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : brokerAuthenticationPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** BrokerAuthentication Resource properties */
+export interface BrokerAuthenticationPropertiesCreateOrUpdate {
+  /** Defines a set of Broker authentication methods to be used on `BrokerListeners`. For each array element one authenticator type supported. */
+  authenticationMethods: BrokerAuthenticatorMethods[];
+}
+
+export function brokerAuthenticationPropertiesCreateOrUpdateSerializer(
+  item: BrokerAuthenticationPropertiesCreateOrUpdate,
+): any {
+  return {
+    authenticationMethods: brokerAuthenticatorMethodsArraySerializer(item["authenticationMethods"]),
+  };
+}
+
+/** Instance broker resource */
+export interface BrokerListenerResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: BrokerListenerPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function brokerListenerResourceCreateOrUpdateSerializer(
+  item: BrokerListenerResourceCreateOrUpdate,
+): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : brokerListenerPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** Defines a Broker listener. A listener is a collection of ports on which the broker accepts connections from clients. */
+export interface BrokerListenerPropertiesCreateOrUpdate {
+  /** Kubernetes Service name of this listener. */
+  serviceName?: string;
+  /** Ports on which this listener accepts client connections. */
+  ports: ListenerPort[];
+  /** Kubernetes Service type of this listener. */
+  serviceType?: ServiceType;
+}
+
+export function brokerListenerPropertiesCreateOrUpdateSerializer(
+  item: BrokerListenerPropertiesCreateOrUpdate,
+): any {
+  return {
+    serviceName: item["serviceName"],
+    ports: listenerPortArraySerializer(item["ports"]),
+    serviceType: item["serviceType"],
+  };
+}
+
+/** Instance broker resource */
+export interface BrokerResourceCreateOrUpdate extends ProxyResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: BrokerPropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation?: ExtendedLocation;
+}
+
+export function brokerResourceCreateOrUpdateSerializer(item: BrokerResourceCreateOrUpdate): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : brokerPropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: !item["extendedLocation"]
+      ? item["extendedLocation"]
+      : extendedLocationSerializer(item["extendedLocation"]),
+  };
+}
+
+/** Broker Resource properties */
+export interface BrokerPropertiesCreateOrUpdate {
+  /** Advanced settings of Broker. */
+  advanced?: AdvancedSettings;
+  /** The cardinality details of the broker. */
+  cardinality?: Cardinality;
+  /** Spec defines the desired identities of Broker diagnostics settings. */
+  diagnostics?: BrokerDiagnostics;
+  /** Settings of Disk Backed Message Buffer. */
+  diskBackedMessageBuffer?: DiskBackedMessageBuffer;
+  /** This setting controls whether Kubernetes CPU resource limits are requested. Increasing the number of replicas or workers proportionally increases the amount of CPU resources requested. If this setting is enabled and there are insufficient CPU resources, an error will be emitted. */
+  generateResourceLimits?: GenerateResourceLimits;
+  /**
+   *   Handling of high-priority messages in the event that regular-priority messages are being backpressured.
+   *
+   *   When set to "Accept", the broker continues to accept high-priority messages even while regular-priority messages are rejected due to backpressure.
+   *
+   *   When set to "Reject", backpressure also affects high-priority messages.
+   *
+   *   Defaults to "Accept".
+   */
+  highPriorityMessagesBackpressureHandling?: HighPriorityMessagesBackpressureHandling;
+  /** Memory profile of Broker. */
+  memoryProfile?: BrokerMemoryProfile;
+  /** The persistence settings of the Broker. */
+  persistence?: BrokerPersistence;
+}
+
+export function brokerPropertiesCreateOrUpdateSerializer(
+  item: BrokerPropertiesCreateOrUpdate,
+): any {
+  return {
+    advanced: !item["advanced"] ? item["advanced"] : advancedSettingsSerializer(item["advanced"]),
+    cardinality: !item["cardinality"]
+      ? item["cardinality"]
+      : cardinalitySerializer(item["cardinality"]),
+    diagnostics: !item["diagnostics"]
+      ? item["diagnostics"]
+      : brokerDiagnosticsSerializer(item["diagnostics"]),
+    diskBackedMessageBuffer: !item["diskBackedMessageBuffer"]
+      ? item["diskBackedMessageBuffer"]
+      : diskBackedMessageBufferSerializer(item["diskBackedMessageBuffer"]),
+    generateResourceLimits: !item["generateResourceLimits"]
+      ? item["generateResourceLimits"]
+      : generateResourceLimitsSerializer(item["generateResourceLimits"]),
+    highPriorityMessagesBackpressureHandling: item["highPriorityMessagesBackpressureHandling"],
+    memoryProfile: item["memoryProfile"],
+    persistence: !item["persistence"]
+      ? item["persistence"]
+      : brokerPersistenceSerializer(item["persistence"]),
+  };
+}
+
+/** A Instance resource is a logical container for a set of child resources. */
+export interface InstanceResourceCreateOrUpdate extends TrackedResourceCreateOrUpdate {
+  /** The resource-specific properties for this resource. */
+  properties?: InstancePropertiesCreateOrUpdate;
+  /** Edge location of the resource. */
+  extendedLocation: ExtendedLocation;
+  /** The managed service identities assigned to this resource. */
+  identity?: ManagedServiceIdentityCreateOrUpdate;
+  /** The billing SKU for the AIO Instance. Defaults to Standard. */
+  sku?: InstanceSku;
+}
+
+export function instanceResourceCreateOrUpdateSerializer(
+  item: InstanceResourceCreateOrUpdate,
+): any {
+  return {
+    tags: item["tags"],
+    location: item["location"],
+    properties: !item["properties"]
+      ? item["properties"]
+      : instancePropertiesCreateOrUpdateSerializer(item["properties"]),
+    extendedLocation: extendedLocationSerializer(item["extendedLocation"]),
+    identity: !item["identity"]
+      ? item["identity"]
+      : managedServiceIdentityCreateOrUpdateSerializer(item["identity"]),
+    sku: !item["sku"] ? item["sku"] : instanceSkuSerializer(item["sku"]),
+  };
+}
+
+/** The properties of the Instance resource. */
+export interface InstancePropertiesCreateOrUpdate {
+  /** Detailed description of the Instance. */
+  description?: string;
+  /** The reference to the Schema Registry for this AIO Instance. */
+  schemaRegistryRef: SchemaRegistryRef;
+  /** The reference to the AIO Secret provider class. */
+  defaultSecretProviderClassRef?: SecretProviderClassRef;
+  /** The features of the AIO Instance. */
+  features?: Record<string, InstanceFeature>;
+  /** The Azure Device Registry Namespace used by Assets, Discovered Assets and devices */
+  adrNamespaceRef?: AzureDeviceRegistryNamespaceRef;
+}
+
+export function instancePropertiesCreateOrUpdateSerializer(
+  item: InstancePropertiesCreateOrUpdate,
+): any {
+  return {
+    description: item["description"],
+    schemaRegistryRef: schemaRegistryRefSerializer(item["schemaRegistryRef"]),
+    defaultSecretProviderClassRef: !item["defaultSecretProviderClassRef"]
+      ? item["defaultSecretProviderClassRef"]
+      : secretProviderClassRefSerializer(item["defaultSecretProviderClassRef"]),
+    features: !item["features"]
+      ? item["features"]
+      : instanceFeatureRecordSerializer(item["features"]),
+    adrNamespaceRef: !item["adrNamespaceRef"]
+      ? item["adrNamespaceRef"]
+      : azureDeviceRegistryNamespaceRefSerializer(item["adrNamespaceRef"]),
+  };
+}
+
+/** Managed service identity (system assigned and/or user assigned identities) */
+export interface ManagedServiceIdentityCreateOrUpdate {
+  /** The type of managed identity assigned to this resource. */
+  type: ManagedServiceIdentityType;
+  /** The identities assigned to this resource by the user. */
+  userAssignedIdentities?: Record<string, UserAssignedIdentityCreateOrUpdate>;
+}
+
+export function managedServiceIdentityCreateOrUpdateSerializer(
+  item: ManagedServiceIdentityCreateOrUpdate,
+): any {
+  return { type: item["type"], userAssignedIdentities: item["userAssignedIdentities"] };
+}
+
+/** User assigned identity properties */
+export interface UserAssignedIdentityCreateOrUpdate {}
+
+export function userAssignedIdentityCreateOrUpdateSerializer(
+  _item: UserAssignedIdentityCreateOrUpdate,
+): any {
+  return {};
+}
+
+/** The resource model definition for an Azure Resource Manager tracked top level resource which has 'tags' and a 'location' */
+export interface TrackedResourceCreateOrUpdate extends ResourceCreateOrUpdate {
+  /** Resource tags. */
+  tags?: Record<string, string>;
+  /** The geo-location where the resource lives */
+  location: string;
+}
+
+export function trackedResourceCreateOrUpdateSerializer(item: TrackedResourceCreateOrUpdate): any {
+  return { tags: item["tags"], location: item["location"] };
+}
+
+/** The Instance update model. */
+export interface InstancePatchModelUpdate {
+  /** Resource tags. */
+  tags?: Record<string, string>;
+  /** The managed service identities assigned to this resource. */
+  identity?: ManagedServiceIdentityUpdate;
+}
+
+export function instancePatchModelUpdateSerializer(item: InstancePatchModelUpdate): any {
+  return {
+    tags: item["tags"],
+    identity: !item["identity"]
+      ? item["identity"]
+      : managedServiceIdentityUpdateSerializer(item["identity"]),
+  };
+}
+
+/** Managed service identity (system assigned and/or user assigned identities) */
+export interface ManagedServiceIdentityUpdate {
+  /** The type of managed identity assigned to this resource. */
+  type: ManagedServiceIdentityType;
+  /** The identities assigned to this resource by the user. */
+  userAssignedIdentities?: Record<string, UserAssignedIdentityUpdate>;
+}
+
+export function managedServiceIdentityUpdateSerializer(item: ManagedServiceIdentityUpdate): any {
+  return { type: item["type"], userAssignedIdentities: item["userAssignedIdentities"] };
+}
+
+/** User assigned identity properties */
+export interface UserAssignedIdentityUpdate {}
+
+export function userAssignedIdentityUpdateSerializer(_item: UserAssignedIdentityUpdate): any {
+  return {};
+}
+
 /** Api versions */
 export enum KnownVersions {
   /** 2024-11-01 version */
   "V2024-11-01" = "2024-11-01",
   /** 2025-04-01 version */
   V20250401 = "2025-04-01",
+  /** 2025-07-01-preview */
+  V20250701Preview = "2025-07-01-preview",
   /** 2025-10-01 */
   V20251001 = "2025-10-01",
   /** 2026-03-01 version */
@@ -8795,4 +12509,6 @@ export enum KnownVersions {
   V20260701 = "2026-07-01",
   /** 2026-10-01 version */
   V20261001 = "2026-10-01",
+  /** 2026-12-01-preview */
+  V20261201Preview = "2026-12-01-preview",
 }
