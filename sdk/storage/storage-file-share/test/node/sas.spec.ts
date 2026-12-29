@@ -1198,6 +1198,21 @@ describe("SAS validation", () => {
     );
   }
 
+  it("rejects delegatedUserObjectId with a Shared Key credential", () => {
+    assert.throws(
+      () =>
+        generateFileSASQueryParameters(
+          { ...values, delegatedUserObjectId: "objectid" },
+          sharedKeyCredential,
+        ),
+      RangeError,
+      "delegatedUserObjectId is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
+    );
+    assert.doesNotThrow(() =>
+      generateFileSASQueryParameters({ ...values, delegatedUserObjectId: "" }, sharedKeyCredential),
+    );
+  });
+
   it("rejects a newline in every field of a service SAS", () => {
     for (const name of [
       "version",

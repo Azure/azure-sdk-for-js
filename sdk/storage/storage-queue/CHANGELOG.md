@@ -6,6 +6,8 @@
 
 ### Breaking Changes
 
+- If `delegatedUserObjectId` is not empty, `generateQueueSASQueryParameters` throws a `RangeError` when signing with a `StorageSharedKeyCredential`. [#41159](https://github.com/Azure/azure-sdk-for-js/pull/41159)
+
 ### Bugs Fixed
 
 - If a SAS field contains a newline (`\n`), the SAS generation functions and client SAS methods throw a `RangeError` that names the field. [#41159](https://github.com/Azure/azure-sdk-for-js/pull/41159)

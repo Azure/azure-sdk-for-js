@@ -82,7 +82,8 @@ export interface BlobSASSignatureValues {
   /**
    * Optional. Beginning in version 2025-07-05, this value specifies the Entra ID of the user would is authorized to
    * use the resulting SAS URL.  The resulting SAS URL must be used in conjunction with an Entra ID token that has been
-   * issued to the user specified in this value.
+   * issued to the user specified in this value. Only supported for User Delegation SAS. For any other SAS, or an earlier
+   * version, a non-empty value throws a RangeError.
    */
   delegatedUserObjectId?: string;
 
@@ -409,21 +410,29 @@ export function generateBlobSASQueryParametersInternal(
     assertNoNewline(name, userDelegationKeyCredential?.userDelegationKey[name]);
   }
 
-  // These options restrict the SAS, but only a User Delegation SAS from version 2026-04-06 signs them.
+  // These options restrict the SAS, but only a User Delegation SAS signs them, from these versions.
+  for (const [name, firstVersion] of [
+    ["delegatedUserObjectId", "2025-07-05"],
+    ["requestHeaders", "2026-04-06"],
+    ["requestQueryParameters", "2026-04-06"],
+  ] as const) {
+    const value = blobSASSignatureValues[name];
+    // An empty string or object adds no restriction.
+    if (!value || (name !== "delegatedUserObjectId" && Object.keys(value).length === 0)) {
+      continue;
+    }
+    if (sharedKeyCredential !== undefined) {
+      throw new RangeError(
+        `${name} is only supported for User Delegation SAS and cannot be used with a Shared Key credential.`,
+      );
+    }
+    if (version < firstVersion) {
+      throw new RangeError(`'version' must be >= '${firstVersion}' when providing '${name}'.`);
+    }
+  }
   for (const name of ["requestHeaders", "requestQueryParameters"] as const) {
-    const entries = Object.entries(blobSASSignatureValues[name] ?? {});
-    if (entries.length > 0) {
-      if (sharedKeyCredential !== undefined) {
-        throw new RangeError(
-          `${name} is only supported for User Delegation SAS and cannot be used with a Shared Key credential.`,
-        );
-      }
-      if (version < "2026-04-06") {
-        throw new RangeError(`'version' must be >= '2026-04-06' when providing '${name}'.`);
-      }
-      for (const [key, value] of entries) {
-        assertNoNewline(name, key + ":" + value);
-      }
+    for (const [key, value] of Object.entries(blobSASSignatureValues[name] ?? {})) {
+      assertNoNewline(name, key + ":" + value);
     }
   }
 

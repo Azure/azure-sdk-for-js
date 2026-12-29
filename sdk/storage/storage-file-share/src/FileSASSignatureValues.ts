@@ -73,7 +73,8 @@ export interface FileSASSignatureValues {
   /**
    * Optional. Beginning in version 2025-07-05, this value specifies the Entra ID of the user who is authorized to
    * use the resulting SAS URL.  The resulting SAS URL must be used in conjunction with an Entra ID token that has been
-   * issued to the user specified in this value.
+   * issued to the user specified in this value. Only supported for User Delegation SAS. For any other SAS, or an earlier
+   * version, a non-empty value throws a RangeError.
    */
   delegatedUserObjectId?: string;
 
@@ -195,6 +196,11 @@ export function generateFileSASQueryParametersInternal(
   }
 
   if (sharedKeyCredential !== undefined) {
+    if (fileSASSignatureValues.delegatedUserObjectId) {
+      throw new RangeError(
+        "delegatedUserObjectId is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
+      );
+    }
     return generateFileSASQueryParametersDefault(fileSASSignatureValues, sharedKeyCredential!);
   } else {
     if (version >= "2025-07-05") {

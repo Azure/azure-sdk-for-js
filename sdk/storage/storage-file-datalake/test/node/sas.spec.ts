@@ -2812,9 +2812,13 @@ describe("SAS validation", () => {
     );
   }
 
-  it("rejects requestHeaders and requestQueryParameters when the SAS does not sign them", () => {
-    for (const name of ["requestHeaders", "requestQueryParameters"]) {
-      const options = { ...values, [name]: { name: "value" } };
+  it("rejects options that restrict the SAS when it does not sign them", () => {
+    for (const [name, value, version, earlierVersion] of [
+      ["delegatedUserObjectId", "objectid", "2025-07-05", "2025-05-05"],
+      ["requestHeaders", { name: "value" }, "2026-04-06", "2025-07-05"],
+      ["requestQueryParameters", { name: "value" }, "2026-04-06", "2025-07-05"],
+    ] as const) {
+      const options = { ...values, [name]: value };
       assert.throws(
         () => generateDataLakeSASQueryParameters(options, sharedKeyCredential),
         RangeError,
@@ -2823,14 +2827,13 @@ describe("SAS validation", () => {
       assert.throws(
         () =>
           generateDataLakeSASQueryParameters(
-            { ...options, version: "2025-07-05" },
+            { ...options, version: earlierVersion },
             userDelegationKey,
             "myaccount",
           ),
         RangeError,
-        `'version' must be >= '2026-04-06' when providing '${name}'.`,
+        `'version' must be >= '${version}' when providing '${name}'.`,
       );
-      const version = "2026-04-06";
       assert.notStrictEqual(
         generateDataLakeSASQueryParameters({ ...options, version }, userDelegationKey, "myaccount")
           .signature,
@@ -2840,10 +2843,10 @@ describe("SAS validation", () => {
     }
   });
 
-  it("ignores empty requestHeaders and requestQueryParameters", () => {
+  it("ignores empty options that restrict the SAS", () => {
     assert.strictEqual(
       generateDataLakeSASQueryParameters(
-        { ...values, requestHeaders: {}, requestQueryParameters: {} },
+        { ...values, delegatedUserObjectId: "", requestHeaders: {}, requestQueryParameters: {} },
         sharedKeyCredential,
       ).signature,
       generateDataLakeSASQueryParameters({ ...values }, sharedKeyCredential).signature,

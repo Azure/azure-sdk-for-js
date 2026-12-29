@@ -8,6 +8,7 @@
 
 ### Breaking Changes
 
+- If `delegatedUserObjectId` is not empty, `generateBlobSASQueryParameters` and the client methods that accept it throw a `RangeError` when signing with a `StorageSharedKeyCredential` or when `version` is earlier than `2025-07-05`. [#41159](https://github.com/Azure/azure-sdk-for-js/pull/41159)
 - If `requestHeaders` or `requestQueryParameters` is not empty, `generateBlobSASQueryParameters` throws a `RangeError` when signing with a `StorageSharedKeyCredential` or when `version` is earlier than `2026-04-06`. [#41159](https://github.com/Azure/azure-sdk-for-js/pull/41159)
 
 ### Bugs Fixed
