@@ -1,6 +1,6 @@
 # Release History
 
-## 25.10.0-beta.1 (2026-12-24)
+## 25.10.0-beta.1 (2026-12-29)
 Compared with version 25.9.0
 
 ### Features Added
