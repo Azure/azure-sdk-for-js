@@ -3,7 +3,7 @@
 
 import {
   CommunicationIdentifier,
-  // createCommunicationAuthPolicy,
+  createCommunicationAuthPolicy,
 } from "@azure/communication-common";
 import { CallMedia } from "./callMedia.js";
 import {
@@ -54,7 +54,6 @@ import {
 } from "./utli/converters.js";
 import { randomUUID } from "@azure/core-util";
 import type { KeyCredential, TokenCredential } from "@azure/core-auth";
-import { createCustomCallAutomationApiClient } from "./credential/callAutomationAuthPolicy.js";
 
 /**
  * CallConnection class represents call connection based APIs.
@@ -72,25 +71,14 @@ export class CallConnection {
     credential: KeyCredential | TokenCredential,
     options?: CallAutomationApiClientOptionalParams,
   ) {
-    // this.callAutomationApiClient = new CallAutomationApiClient(endpoint, options);
-    // const authPolicy = createCommunicationAuthPolicy(credential);
-    // this.callAutomationApiClient.pipeline.addPolicy(authPolicy);
-    // this.callConnectionId = callConnectionId;
-    // this.callConnection = new CallConnectionImpl(this.callAutomationApiClient);
-    // this.endpoint = endpoint;
-    // this.credential = credential;
-    // this.callAutomationApiClientOptions = options;
-
-      this.callAutomationApiClient = createCustomCallAutomationApiClient(
-          credential,
-          options,
-          endpoint,
-      );
-      this.callConnectionId = callConnectionId;
-      this.callConnection = new CallConnectionImpl(this.callAutomationApiClient);
-      this.endpoint = endpoint;
-      this.credential = credential;
-      this.callAutomationApiClientOptions = options;
+    this.callAutomationApiClient = new CallAutomationApiClient(endpoint, options);
+    const authPolicy = createCommunicationAuthPolicy(credential);
+    this.callAutomationApiClient.pipeline.addPolicy(authPolicy);
+    this.callConnectionId = callConnectionId;
+    this.callConnection = new CallConnectionImpl(this.callAutomationApiClient);
+    this.endpoint = endpoint;
+    this.credential = credential;
+    this.callAutomationApiClientOptions = options;
   }
 
   /**
