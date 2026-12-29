@@ -171,7 +171,7 @@ Follow the guidelines in [mgmt-review-guidelines.md](../prompts/mgmt-review-guid
 - Do **not** flag issues in submodules.
 - Do **not** flag `AzureClouds` relevant enums. Its inconsistency is by design.
 - Do **not** raise CHANGELOG `Compared with version X.Y.Z` baseline issues except an `alpha` baseline — see the **CHANGELOG comparison baseline** rule in the guidelines for why skipped previews and "missing" intermediate entries are expected.
-- **Do** flag if the `api-version` introduced in this PR is not strictly newer than the one already present in the package (i.e., it is the same as or older than the existing version).
+- **Do** flag if the `api-version` introduced in this PR is older than the one already present in the package, or if it is the same as the existing version **except** when advancing a beta/preview release against the same preview `api-version` (for example, `9.1.0-beta.1` → `9.1.0-beta.2` both targeting `2026-11-15-preview`, which is acceptable and must **not** be flagged).
 
 ### Step 1 — Context Gathering
 
