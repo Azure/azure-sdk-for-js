@@ -1,5 +1,11 @@
 # Release History
 
+## 1.0.1 (Unreleased)
+
+### Bugs Fixed
+
+- Improved validation for client and operation parameters.
+
 ## 1.0.0 (2026-12-21)
 
 ### Features Added

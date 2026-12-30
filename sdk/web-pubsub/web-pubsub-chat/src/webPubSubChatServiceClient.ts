@@ -83,6 +83,8 @@ import type { TokenCredential, AzureKeyCredential } from "@azure/core-auth";
 import { isKeyCredential, isTokenCredential } from "@azure/core-auth";
 import type { Pipeline } from "@azure/core-rest-pipeline";
 import { parseConnectionString } from "./parseConnectionString.js";
+import { expandUrlTemplate } from "./static-helpers/urlTemplate.js";
+import { validatePathParameter } from "./utils.js";
 import { webPubSubChatCredentialPolicy } from "./webPubSubChatCredentialPolicy.js";
 import { webPubSubReverseProxyPolicy } from "./reverseProxyPolicy.js";
 import type { ClientAccessToken, GetClientAccessTokenOptions } from "./models/clientToken.js";
@@ -142,6 +144,8 @@ export class WebPubSubChatServiceClient {
       hub = hubOrOptions as string;
       options = maybeOptions ?? {};
     }
+
+    validatePathParameter(hub, "hub");
 
     const prefixFromOptions = options?.userAgentOptions?.userAgentPrefix;
     const userAgentPrefix = prefixFromOptions
@@ -725,7 +729,11 @@ export class WebPubSubChatServiceClient {
       async (updatedOptions) => {
         const endpoint = this.endpoint.endsWith("/") ? this.endpoint : this.endpoint + "/";
         const clientEndpoint = endpoint.replace(/(http)(s?:\/\/)/gi, "ws$2");
-        const clientPath = `client/hubs/${this.hub}`;
+        // Custom methods constructing URL paths outside generated operations should use
+        // expandUrlTemplate so path parameters are validated and encoded consistently.
+        const clientPath = expandUrlTemplate("client/hubs/{hub}", {
+          hub: this.hub,
+        });
         const baseUrl = clientEndpoint + clientPath;
 
         let token: string;
