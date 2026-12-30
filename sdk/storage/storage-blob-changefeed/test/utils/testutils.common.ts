@@ -17,7 +17,9 @@ export const testPollerProperties = {
 export function configureBlobStorageClient(recorder: Recorder, client: BlobChangeFeedClient): void {
   const options = recorder.configureClientOptions({});
 
-  const pipeline: Pipeline = (client as any).blobServiceClient.storageClientContext.pipeline;
+  // Blob 12.35.0 moved the pipeline to `client`.
+  const context = (client as any).blobServiceClient.storageClientContext;
+  const pipeline: Pipeline = context.client?.pipeline ?? context.pipeline;
   for (const { policy } of options.additionalPolicies ?? []) {
     pipeline.addPolicy(policy, { afterPhase: "Sign", afterPolicies: ["injectorPolicy"] });
   }
