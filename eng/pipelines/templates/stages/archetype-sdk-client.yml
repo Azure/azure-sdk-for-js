@@ -51,11 +51,15 @@ parameters:
   - name: EnableCiCodeCoverage
     type: boolean
     default: false
+  - name: UsePermissiveNetworkIsolation
+    type: boolean
+    default: false
 
 extends:
   template: /eng/pipelines/templates/stages/1es-redirect.yml
   parameters:
     oneESTemplateTag: ${{ parameters.oneESTemplateTag }}
+    UsePermissiveNetworkIsolation: ${{ parameters.UsePermissiveNetworkIsolation }}
     stages:
       - ${{ if and(eq(parameters.SkipPrValidation, true), eq(variables['Build.Reason'], 'Manual')) }}:
           - stage: NoOp

@@ -70,6 +70,9 @@ parameters:
   - name: PersistOidcToken
     type: boolean
     default: false
+  - name: UseValidationJobs
+    type: boolean
+    default: true
 
 stages:
   - ${{ each cloud in parameters.CloudConfig }}:
@@ -99,6 +102,7 @@ stages:
                 PublishCodeCoverage: ${{ parameters.PublishCodeCoverage }}
                 UseFederatedAuth: ${{ parameters.UseFederatedAuth }}
                 PersistOidcToken: ${{ parameters.PersistOidcToken }}
+                UseValidationJobs: ${{ and(parameters.UseValidationJobs, eq(variables['System.TeamProject'], 'internal')) }}
                 PreSteps:
                   - ${{ parameters.PreSteps }}
                 PostSteps:
