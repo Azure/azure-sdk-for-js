@@ -61,7 +61,7 @@ export function _configureRemoteSupportSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       clusterName: clusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -111,7 +111,7 @@ export function configureRemoteSupport(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2027-01-01",
   }) as PollerLike<OperationState<Cluster>, Cluster>;
 }
 
@@ -128,7 +128,7 @@ export function _triggerLogCollectionSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       clusterName: clusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -178,7 +178,7 @@ export function triggerLogCollection(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2027-01-01",
   }) as PollerLike<OperationState<Cluster>, Cluster>;
 }
 
@@ -195,7 +195,7 @@ export function _extendSoftwareAssuranceBenefitSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       clusterName: clusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -249,7 +249,7 @@ export function extendSoftwareAssuranceBenefit(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-10-01",
+      apiVersion: context.apiVersion ?? "2027-01-01",
     },
   ) as PollerLike<OperationState<Cluster>, Cluster>;
 }
@@ -266,7 +266,7 @@ export function _createIdentitySend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       clusterName: clusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -306,7 +306,7 @@ export function createIdentity(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _createIdentitySend(context, resourceGroupName, clusterName, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2027-01-01",
   }) as PollerLike<OperationState<ClusterIdentityResponse>, ClusterIdentityResponse>;
 }
 
@@ -323,7 +323,7 @@ export function _uploadCertificateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       clusterName: clusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -370,7 +370,7 @@ export function uploadCertificate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2027-01-01",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -387,7 +387,7 @@ export function _updateSecretsLocationsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       clusterName: clusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -431,7 +431,7 @@ export function updateSecretsLocations(
     getInitialResponse: () =>
       _updateSecretsLocationsSend(context, resourceGroupName, clusterName, body, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2027-01-01",
   }) as PollerLike<OperationState<Cluster>, Cluster>;
 }
 
@@ -443,7 +443,7 @@ export function _listBySubscriptionSend(
     "/subscriptions/{subscriptionId}/providers/Microsoft.AzureStackHCI/clusters{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -481,7 +481,7 @@ export function listBySubscription(
     () => _listBySubscriptionSend(context, options),
     _listBySubscriptionDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-10-01" },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2027-01-01" },
   );
 }
 
@@ -495,7 +495,7 @@ export function _listByResourceGroupSend(
     {
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -534,7 +534,7 @@ export function listByResourceGroup(
     () => _listByResourceGroupSend(context, resourceGroupName, options),
     _listByResourceGroupDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-10-01" },
+    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2027-01-01" },
   );
 }
 
@@ -550,7 +550,7 @@ export function _$deleteSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       clusterName: clusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -585,7 +585,7 @@ export function $delete(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _$deleteSend(context, resourceGroupName, clusterName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2027-01-01",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -602,7 +602,7 @@ export function _updateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       clusterName: clusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -655,7 +655,7 @@ export function _createSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       clusterName: clusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -707,7 +707,7 @@ export function _getSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       clusterName: clusterName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2027-01-01",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

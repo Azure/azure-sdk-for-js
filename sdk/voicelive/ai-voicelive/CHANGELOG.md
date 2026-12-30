@@ -1,5 +1,17 @@
 # Release History
 
+## 1.1.2 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+- Added `azure.resource_provider.namespace` alongside `az.namespace` on session spans. [#41165](https://github.com/Azure/azure-sdk-for-js/issues/41165)
+
+### Other Changes
+
 ## 1.1.1 (2026-12-04)
 
 ### Bugs Fixed

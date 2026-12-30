@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create a ClusterJob
  *
  * @summary create a ClusterJob
- * x-ms-original-file: 2026-10-01/ClusterJobs_CreateOrUpdate_AddServer.json
+ * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_AddServer.json
  */
 async function clusterJobsCreateOrUpdateAddServerJob() {
   const credential = new DefaultAzureCredential();
@@ -49,7 +49,60 @@ async function clusterJobsCreateOrUpdateAddServerJob() {
  * This sample demonstrates how to create a ClusterJob
  *
  * @summary create a ClusterJob
- * x-ms-original-file: 2026-10-01/ClusterJobs_CreateOrUpdate_ConfigureSdnIntegration_Enable.json
+ * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_ConfigureCVM.json
+ */
+async function clusterJobsCreateOrUpdateConfigureCVMJob() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "fd3c3665-1729-4b7b-9a38-238e83b0f98b";
+  const client = new AzureStackHCIClient(credential, subscriptionId);
+  const result = await client.clusterJobs.createOrUpdate("test-rg", "myCluster", "ConfigureCVM", {
+    properties: {
+      jobType: "ConfigureCVM",
+      deploymentMode: "Deploy",
+      confidentialVmIntent: "Enable",
+    },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to create a ClusterJob
+ *
+ * @summary create a ClusterJob
+ * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_ConfigureLocalAvailabilityZone.json
+ */
+async function clusterJobsCreateOrUpdateConfigureLocalAvailabilityZone() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "fd3c3665-1729-4b7b-9a38-238e83b0f98b";
+  const client = new AzureStackHCIClient(credential, subscriptionId);
+  const result = await client.clusterJobs.createOrUpdate(
+    "test-rg",
+    "myCluster",
+    "ConfigureLocalAvailabilityZone",
+    {
+      properties: {
+        jobType: "ConfigureLocalAvailabilityZone",
+        deploymentMode: "Deploy",
+        localAvailabilityZoneConfiguration: {
+          prefix: "Rack",
+          zones: [
+            { nodes: ["ASRR1N42R13U17", "ASRR1N42R13U18"] },
+            { nodes: ["ASRR1N42R13U19", "ASRR1N42R13U20"] },
+            { nodes: ["ASRR1N42R13U21", "ASRR1N42R13U22"] },
+            { nodes: ["ASRR1N42R13U23", "ASRR1N42R13U24"] },
+          ],
+        },
+      },
+    },
+  );
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to create a ClusterJob
+ *
+ * @summary create a ClusterJob
+ * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_ConfigureSdnIntegration_Enable.json
  */
 async function clusterJobsCreateOrUpdateConfigureSdnIntegrationEnable() {
   const credential = new DefaultAzureCredential();
@@ -74,7 +127,26 @@ async function clusterJobsCreateOrUpdateConfigureSdnIntegrationEnable() {
  * This sample demonstrates how to create a ClusterJob
  *
  * @summary create a ClusterJob
- * x-ms-original-file: 2026-10-01/ClusterJobs_CreateOrUpdate_RepairServer.json
+ * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_GpuCreatePartition.json
+ */
+async function clusterJobsCreateOrUpdateGpuCreatePartitionJob() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "fd3c3665-1729-4b7b-9a38-238e83b0f98b";
+  const client = new AzureStackHCIClient(credential, subscriptionId);
+  const result = await client.clusterJobs.createOrUpdate(
+    "test-rg",
+    "myCluster",
+    "gpuCreatePartition",
+    { properties: { jobType: "GpuCreatePartition", deploymentMode: "Deploy", partitionCount: 4 } },
+  );
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to create a ClusterJob
+ *
+ * @summary create a ClusterJob
+ * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_RepairServer.json
  */
 async function clusterJobsCreateOrUpdateRepairServerJob() {
   const credential = new DefaultAzureCredential();
@@ -112,7 +184,10 @@ async function clusterJobsCreateOrUpdateRepairServerJob() {
 
 async function main() {
   await clusterJobsCreateOrUpdateAddServerJob();
+  await clusterJobsCreateOrUpdateConfigureCVMJob();
+  await clusterJobsCreateOrUpdateConfigureLocalAvailabilityZone();
   await clusterJobsCreateOrUpdateConfigureSdnIntegrationEnable();
+  await clusterJobsCreateOrUpdateGpuCreatePartitionJob();
   await clusterJobsCreateOrUpdateRepairServerJob();
 }
 

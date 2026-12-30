@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get an edge machine.
  *
  * @summary get an edge machine.
- * x-ms-original-file: 2026-10-01/EdgeMachines_Get.json
+ * x-ms-original-file: 2027-01-01/EdgeMachines_Get.json
  */
 async function edgeMachinesGetMaximumSet() {
   const credential = new DefaultAzureCredential();

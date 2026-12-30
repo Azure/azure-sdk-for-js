@@ -228,7 +228,17 @@ export async function _deleteUserDeserialize(result: PathUncheckedResponse): Pro
   return;
 }
 
-/** Delete a user. */
+/**
+ * Delete a user.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteUser(
   context: Client,
   userId: string,
@@ -281,7 +291,17 @@ export async function _createOrReplaceUserDeserialize(
   return chatUserUnionDeserializer(result.body);
 }
 
-/** Create or replace a user. The request body is a polymorphic `ChatUser` (e.g. `HumanChatUser`) selected by the `kind` discriminator. */
+/**
+ * Create or replace a user. The request body is a polymorphic `ChatUser` (e.g. `HumanChatUser`) selected by the `kind` discriminator.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceUser(
   context: Client,
   userId: string,
@@ -422,7 +442,17 @@ export async function _deleteRoomMemberDeserialize(result: PathUncheckedResponse
   return;
 }
 
-/** Delete a room member. */
+/**
+ * Delete a room member.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteRoomMember(
   context: Client,
   roomId: string,
@@ -478,7 +508,17 @@ export async function _createOrReplaceRoomMemberDeserialize(
   return chatRoomMemberDeserializer(result.body);
 }
 
-/** Create or replace a room member. */
+/**
+ * Create or replace a room member.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceRoomMember(
   context: Client,
   roomId: string,
@@ -580,7 +620,17 @@ export async function _deleteTopicDeserialize(result: PathUncheckedResponse): Pr
   return;
 }
 
-/** Soft delete a topic. */
+/**
+ * Soft delete a topic.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteTopic(
   context: Client,
   roomId: string,
@@ -634,7 +684,17 @@ export async function _updateTopicDeserialize(result: PathUncheckedResponse): Pr
   return chatTopicDeserializer(result.body);
 }
 
-/** Update a topic. */
+/**
+ * Update a topic.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function updateTopic(
   context: Client,
   roomId: string,
@@ -737,7 +797,17 @@ export async function _createOrReplaceTopicDeserialize(
   return chatTopicDeserializer(result.body);
 }
 
-/** Create or replace a topic with a client-specified ID. */
+/**
+ * Create or replace a topic with a client-specified ID.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceTopic(
   context: Client,
   roomId: string,
@@ -837,7 +907,17 @@ export async function _deleteRoomDeserialize(result: PathUncheckedResponse): Pro
   return;
 }
 
-/** Delete a room. */
+/**
+ * Delete a room.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteRoom(
   context: Client,
   roomId: string,
@@ -933,7 +1013,17 @@ export async function _createOrReplaceRoomDeserialize(
   return chatRoomDeserializer(result.body);
 }
 
-/** Create or replace a room with a client-specified ID. */
+/**
+ * Create or replace a room with a client-specified ID.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceRoom(
   context: Client,
   roomId: string,
@@ -1029,7 +1119,17 @@ export async function _deleteRoleDeserialize(result: PathUncheckedResponse): Pro
   return;
 }
 
-/** Delete a role. */
+/**
+ * Delete a role.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteRole(
   context: Client,
   roleName: string,
@@ -1082,7 +1182,17 @@ export async function _createOrReplaceRoleDeserialize(
   return chatRoleDeserializer(result.body);
 }
 
-/** Create or replace a role. */
+/**
+ * Create or replace a role.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrReplaceRole(
   context: Client,
   roleName: string,
@@ -1229,7 +1339,17 @@ export async function _updateMessageDeserialize(
   return chatMessageDeserializer(result.body);
 }
 
-/** Update a message. */
+/**
+ * Update a message.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function updateMessage(
   context: Client,
   conversationId: string,
@@ -1280,7 +1400,17 @@ export async function _deleteMessageDeserialize(result: PathUncheckedResponse): 
   return;
 }
 
-/** Delete a message. */
+/**
+ * Delete a message.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function deleteMessage(
   context: Client,
   conversationId: string,

@@ -32,6 +32,12 @@ export interface TracingPolicyOptions {
    */
   userAgentPrefix?: string;
   /**
+   * Whether to include the request's `User-Agent` header in HTTP client spans
+   * as `user_agent.original` when the header is available to the SDK. Defaults
+   * to false. The value is recorded as-is, including any caller-supplied content.
+   */
+  includeUserAgentOriginal?: boolean;
+  /**
    * Query string names whose values will be logged when logging is enabled. By default no
    * query string values are logged.
    */
@@ -59,15 +65,24 @@ export function tracingPolicy(options: TracingPolicyOptions = {}): PipelinePolic
       }
 
       const userAgent = await userAgentPromise;
+      // Unlike logs, span URLs must omit userinfo entirely, even when redacted.
+      const sanitizedUrl = sanitizer
+        .sanitizeUrl(request.url)
+        .replace(/^([a-z][a-z\d+.-]*:\/\/)[^/?#]*@/i, "$1");
 
-      const spanAttributes = {
-        "http.url": sanitizer.sanitizeUrl(request.url),
+      const spanAttributes: Record<string, unknown> = {
+        "http.url": sanitizedUrl,
+        "url.full": sanitizedUrl,
         "http.method": request.method,
+        "http.request.method": request.method,
         "http.user_agent": userAgent,
         requestId: request.requestId,
       };
-      if (userAgent) {
-        spanAttributes["http.user_agent"] = userAgent;
+      if (options.includeUserAgentOriginal) {
+        const requestUserAgent = request.headers.get("User-Agent");
+        if (requestUserAgent !== undefined) {
+          spanAttributes["user_agent.original"] = requestUserAgent;
+        }
       }
 
       const { span, tracingContext } = tryCreateSpan(tracingClient, request, spanAttributes) ?? {};
@@ -145,6 +160,7 @@ function tryProcessError(span: TracingSpan, error: unknown): void {
     });
     if (isRestError(error) && error.statusCode) {
       span.setAttribute("http.status_code", error.statusCode);
+      span.setAttribute("http.response.status_code", error.statusCode);
     }
     span.end();
   } catch (e: any) {
@@ -155,6 +171,9 @@ function tryProcessError(span: TracingSpan, error: unknown): void {
 function tryProcessResponse(span: TracingSpan, response: PipelineResponse): void {
   try {
     span.setAttribute("http.status_code", response.status);
+    if (response.status !== 0) {
+      span.setAttribute("http.response.status_code", response.status);
+    }
     const serviceRequestId = response.headers.get("x-ms-request-id");
     if (serviceRequestId) {
       span.setAttribute("serviceRequestId", serviceRequestId);

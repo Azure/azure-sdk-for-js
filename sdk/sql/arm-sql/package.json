@@ -1,6 +1,6 @@
 {
   "name": "@azure/arm-sql",
-  "version": "12.0.0-beta.2",
+  "version": "12.0.0-beta.3",
   "description": "A generated SDK for SqlManagementClient.",
   "engines": {
     "node": ">=22.0.0"
@@ -588,6 +588,20 @@
         "default": "./dist/commonjs/api/serverOperations/index.js"
       }
     },
+    "./api/topQueries": {
+      "browser": {
+        "types": "./dist/browser/api/topQueries/index.d.ts",
+        "default": "./dist/browser/api/topQueries/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/topQueries/index.d.ts",
+        "default": "./dist/esm/api/topQueries/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/topQueries/index.d.ts",
+        "default": "./dist/commonjs/api/topQueries/index.js"
+      }
+    },
     "./api/synapseLinkWorkspaces": {
       "browser": {
         "types": "./dist/browser/api/synapseLinkWorkspaces/index.d.ts",
@@ -854,6 +868,20 @@
         "default": "./dist/commonjs/api/serverSecurityAlertPolicies/index.js"
       }
     },
+    "./api/serverProtectionSettings": {
+      "browser": {
+        "types": "./dist/browser/api/serverProtectionSettings/index.d.ts",
+        "default": "./dist/browser/api/serverProtectionSettings/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/serverProtectionSettings/index.d.ts",
+        "default": "./dist/esm/api/serverProtectionSettings/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/serverProtectionSettings/index.d.ts",
+        "default": "./dist/commonjs/api/serverProtectionSettings/index.js"
+      }
+    },
     "./api/serverKeys": {
       "browser": {
         "types": "./dist/browser/api/serverKeys/index.d.ts",
@@ -950,20 +978,6 @@
       "require": {
         "types": "./dist/commonjs/api/serverAzureADAdministrators/index.d.ts",
         "default": "./dist/commonjs/api/serverAzureADAdministrators/index.js"
-      }
-    },
-    "./api/restorableDroppedManagedDatabases": {
-      "browser": {
-        "types": "./dist/browser/api/restorableDroppedManagedDatabases/index.d.ts",
-        "default": "./dist/browser/api/restorableDroppedManagedDatabases/index.js"
-      },
-      "import": {
-        "types": "./dist/esm/api/restorableDroppedManagedDatabases/index.d.ts",
-        "default": "./dist/esm/api/restorableDroppedManagedDatabases/index.js"
-      },
-      "require": {
-        "types": "./dist/commonjs/api/restorableDroppedManagedDatabases/index.d.ts",
-        "default": "./dist/commonjs/api/restorableDroppedManagedDatabases/index.js"
       }
     },
     "./api/restorableDroppedDatabases": {
@@ -1106,6 +1120,20 @@
         "default": "./dist/commonjs/api/managedInstanceVulnerabilityAssessments/index.js"
       }
     },
+    "./api/managedInstanceServerProtectionSettings": {
+      "browser": {
+        "types": "./dist/browser/api/managedInstanceServerProtectionSettings/index.d.ts",
+        "default": "./dist/browser/api/managedInstanceServerProtectionSettings/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/managedInstanceServerProtectionSettings/index.d.ts",
+        "default": "./dist/esm/api/managedInstanceServerProtectionSettings/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/managedInstanceServerProtectionSettings/index.d.ts",
+        "default": "./dist/commonjs/api/managedInstanceServerProtectionSettings/index.js"
+      }
+    },
     "./api/managedInstancePrivateEndpointConnections": {
       "browser": {
         "types": "./dist/browser/api/managedInstancePrivateEndpointConnections/index.d.ts",
@@ -1232,6 +1260,62 @@
         "default": "./dist/commonjs/api/managedDatabaseSecurityAlertPolicies/index.js"
       }
     },
+    "./api/restorableDroppedManagedInstancesByLocation": {
+      "browser": {
+        "types": "./dist/browser/api/restorableDroppedManagedInstancesByLocation/index.d.ts",
+        "default": "./dist/browser/api/restorableDroppedManagedInstancesByLocation/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/restorableDroppedManagedInstancesByLocation/index.d.ts",
+        "default": "./dist/esm/api/restorableDroppedManagedInstancesByLocation/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/restorableDroppedManagedInstancesByLocation/index.d.ts",
+        "default": "./dist/commonjs/api/restorableDroppedManagedInstancesByLocation/index.js"
+      }
+    },
+    "./api/restorableDroppedManagedDatabases": {
+      "browser": {
+        "types": "./dist/browser/api/restorableDroppedManagedDatabases/index.d.ts",
+        "default": "./dist/browser/api/restorableDroppedManagedDatabases/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/restorableDroppedManagedDatabases/index.d.ts",
+        "default": "./dist/esm/api/restorableDroppedManagedDatabases/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/restorableDroppedManagedDatabases/index.d.ts",
+        "default": "./dist/commonjs/api/restorableDroppedManagedDatabases/index.js"
+      }
+    },
+    "./api/restorableDroppedManagedDatabasesFromDroppedManagedInstance": {
+      "browser": {
+        "types": "./dist/browser/api/restorableDroppedManagedDatabasesFromDroppedManagedInstance/index.d.ts",
+        "default": "./dist/browser/api/restorableDroppedManagedDatabasesFromDroppedManagedInstance/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/restorableDroppedManagedDatabasesFromDroppedManagedInstance/index.d.ts",
+        "default": "./dist/esm/api/restorableDroppedManagedDatabasesFromDroppedManagedInstance/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/restorableDroppedManagedDatabasesFromDroppedManagedInstance/index.d.ts",
+        "default": "./dist/commonjs/api/restorableDroppedManagedDatabasesFromDroppedManagedInstance/index.js"
+      }
+    },
+    "./api/managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies": {
+      "browser": {
+        "types": "./dist/browser/api/managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies/index.d.ts",
+        "default": "./dist/browser/api/managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies/index.d.ts",
+        "default": "./dist/esm/api/managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies/index.d.ts",
+        "default": "./dist/commonjs/api/managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies/index.js"
+      }
+    },
     "./api/managedRestorableDroppedDatabaseBackupShortTermRetentionPolicies": {
       "browser": {
         "types": "./dist/browser/api/managedRestorableDroppedDatabaseBackupShortTermRetentionPolicies/index.d.ts",
@@ -1272,6 +1356,20 @@
       "require": {
         "types": "./dist/commonjs/api/longTermRetentionPolicies/index.d.ts",
         "default": "./dist/commonjs/api/longTermRetentionPolicies/index.js"
+      }
+    },
+    "./api/managedInstanceLongTermRetentionBackups": {
+      "browser": {
+        "types": "./dist/browser/api/managedInstanceLongTermRetentionBackups/index.d.ts",
+        "default": "./dist/browser/api/managedInstanceLongTermRetentionBackups/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/managedInstanceLongTermRetentionBackups/index.d.ts",
+        "default": "./dist/esm/api/managedInstanceLongTermRetentionBackups/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/managedInstanceLongTermRetentionBackups/index.d.ts",
+        "default": "./dist/commonjs/api/managedInstanceLongTermRetentionBackups/index.js"
       }
     },
     "./api/longTermRetentionManagedInstanceBackups": {
@@ -1512,6 +1610,34 @@
         "default": "./dist/commonjs/api/geoBackupPolicies/index.js"
       }
     },
+    "./api/readerEndpointsList": {
+      "browser": {
+        "types": "./dist/browser/api/readerEndpointsList/index.d.ts",
+        "default": "./dist/browser/api/readerEndpointsList/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/readerEndpointsList/index.d.ts",
+        "default": "./dist/esm/api/readerEndpointsList/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/readerEndpointsList/index.d.ts",
+        "default": "./dist/commonjs/api/readerEndpointsList/index.js"
+      }
+    },
+    "./api/readerEndpoints": {
+      "browser": {
+        "types": "./dist/browser/api/readerEndpoints/index.d.ts",
+        "default": "./dist/browser/api/readerEndpoints/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/readerEndpoints/index.d.ts",
+        "default": "./dist/esm/api/readerEndpoints/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/readerEndpoints/index.d.ts",
+        "default": "./dist/commonjs/api/readerEndpoints/index.js"
+      }
+    },
     "./api/failoverGroups": {
       "browser": {
         "types": "./dist/browser/api/failoverGroups/index.d.ts",
@@ -1566,6 +1692,20 @@
       "require": {
         "types": "./dist/commonjs/api/elasticPools/index.d.ts",
         "default": "./dist/commonjs/api/elasticPools/index.js"
+      }
+    },
+    "./api/distributedAvailabilityGroupsDatabaseOperations": {
+      "browser": {
+        "types": "./dist/browser/api/distributedAvailabilityGroupsDatabaseOperations/index.d.ts",
+        "default": "./dist/browser/api/distributedAvailabilityGroupsDatabaseOperations/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/distributedAvailabilityGroupsDatabaseOperations/index.d.ts",
+        "default": "./dist/esm/api/distributedAvailabilityGroupsDatabaseOperations/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/distributedAvailabilityGroupsDatabaseOperations/index.d.ts",
+        "default": "./dist/commonjs/api/distributedAvailabilityGroupsDatabaseOperations/index.js"
       }
     },
     "./api/managedInstances": {
@@ -2028,6 +2168,34 @@
       "require": {
         "types": "./dist/commonjs/api/firewallRules/index.d.ts",
         "default": "./dist/commonjs/api/firewallRules/index.js"
+      }
+    },
+    "./api/topQueriesQueryText": {
+      "browser": {
+        "types": "./dist/browser/api/topQueriesQueryText/index.d.ts",
+        "default": "./dist/browser/api/topQueriesQueryText/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/topQueriesQueryText/index.d.ts",
+        "default": "./dist/esm/api/topQueriesQueryText/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/topQueriesQueryText/index.d.ts",
+        "default": "./dist/commonjs/api/topQueriesQueryText/index.js"
+      }
+    },
+    "./api/topQueryStatistics": {
+      "browser": {
+        "types": "./dist/browser/api/topQueryStatistics/index.d.ts",
+        "default": "./dist/browser/api/topQueryStatistics/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/topQueryStatistics/index.d.ts",
+        "default": "./dist/esm/api/topQueryStatistics/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/topQueryStatistics/index.d.ts",
+        "default": "./dist/commonjs/api/topQueryStatistics/index.js"
       }
     },
     "./api/databases": {

@@ -20,6 +20,7 @@
 - If `bufferSize` is not a positive integer or `maxConcurrency` is not a positive number, `BlockBlobClient.uploadStream` throws a `RangeError`. [#31760](https://github.com/Azure/azure-sdk-for-js/issues/31760)
 - If `blockSize` is not a whole number, `BlockBlobClient.uploadData`, `uploadFile` and `uploadBrowserData` throw a `RangeError`. [#31763](https://github.com/Azure/azure-sdk-for-js/issues/31763)
 - `BlockBlobClient.uploadStream` throws an `AbortError` if `abortSignal` is triggered, and cancels its block uploads. [#32028](https://github.com/Azure/azure-sdk-for-js/issues/32028)
+- With session authentication enabled, a `401` for an evicted session leaves other containers' cached sessions intact. [#41129](https://github.com/Azure/azure-sdk-for-js/pull/41129)
 
 ### Other Changes
 

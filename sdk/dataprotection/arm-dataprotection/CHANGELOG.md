@@ -1,5 +1,54 @@
 # Release History
 
+## 5.2.0-beta.1 (2026-12-17)
+Compared with version 5.1.0
+
+### Features Added
+  - Added operation group BackupInstanceFromDppCrossTenantVaultOperations
+  - Added operation group BackupInstanceOperationResultFromDppCrossTenantVaultOperations
+  - Added operation group BackupInstanceOperationStatusFromDppCrossTenantVaultOperations
+  - Added operation group BackupInstancesFromDppCrossTenantVaultOperations
+  - Added operation group BackupJobsFromDppCrossTenantVaultOperations
+  - Added operation group DppCrossTenantVaultMappingsOperations
+  - Added operation group DppCrossTenantVaultMappingStatusOperations
+  - Added operation group JobFromDppCrossTenantVaultOperations
+  - Added operation group RecoveryPointFromDppCrossTenantVaultOperations
+  - Added operation group RecoveryPointsFromDppCrossTenantVaultOperations
+  - Added operation group RestorableTimeRangesFromDppCrossTenantVaultOperations
+  - Added operation group RestoresFromDppCrossTenantVaultOperations
+  - Added operation group ValidateRestoreFromDppCrossTenantVaultOperations
+  - Added Interface BackupInstanceFromDppCrossTenantVaultGetOptionalParams
+  - Added Interface BackupInstanceOperationResultFromDppCrossTenantVaultGetOptionalParams
+  - Added Interface BackupInstanceOperationStatusFromDppCrossTenantVaultGetOptionalParams
+  - Added Interface BackupInstancesFromDppCrossTenantVaultListOptionalParams
+  - Added Interface BackupJobsFromDppCrossTenantVaultListOptionalParams
+  - Added Interface CrossTenantAuthCredentials
+  - Added Interface CrossTenantBackupInstance
+  - Added Interface CrossTenantBackupInstanceResource
+  - Added Interface CrossTenantSecretStoreBasedAuthCredentials
+  - Added Interface CrossTenantSecretStoreResource
+  - Added Interface CrossTenantVaultMapping
+  - Added Interface CrossTenantVaultMappingProperties
+  - Added Interface CrossTenantVaultMappingRemoveRequest
+  - Added Interface CrossTenantVaultMappingRemoveRequestProperties
+  - Added Interface CrossTenantVaultMappingStatusResponse
+  - Added Interface DppCrossTenantVaultMappingsCreateOrUpdateOptionalParams
+  - Added Interface DppCrossTenantVaultMappingsGetOptionalParams
+  - Added Interface DppCrossTenantVaultMappingsListOptionalParams
+  - Added Interface DppCrossTenantVaultMappingsRemoveOptionalParams
+  - Added Interface DppCrossTenantVaultMappingStatusCheckOptionalParams
+  - Added Interface JobFromDppCrossTenantVaultGetOptionalParams
+  - Added Interface RecoveryPointFromDppCrossTenantVaultGetOptionalParams
+  - Added Interface RecoveryPointsFromDppCrossTenantVaultListOptionalParams
+  - Added Interface RestorableTimeRangesFromDppCrossTenantVaultFindOptionalParams
+  - Added Interface RestoresFromDppCrossTenantVaultTriggerOptionalParams
+  - Added Interface ValidateRestoreFromDppCrossTenantVaultTriggerOptionalParams
+  - Added Type Alias CrossTenantAuthCredentialsUnion
+  - Added Type Alias VaultMappingState
+  - Added Enum KnownVaultMappingState
+  - Enum KnownVersions has a new value V20260401Preview
+  - Enum KnownVersions has a new value V20260831Preview
+
 ## 5.1.0 (2026-12-01)
 
 ### Features Added

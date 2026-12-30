@@ -135,6 +135,7 @@ safe-outputs:
   messages:
     run-failure: "⚡ [{workflow_name}]({run_url}) failed to post merge guidance. ❌"
 timeout-minutes: 10
+model-routing: false
 
 ---
 

@@ -9,7 +9,7 @@ import type {
   NetworkGroupsCreateOrUpdateOptionalParams,
   NetworkGroupsGetOptionalParams,
 } from "../../api/networkGroups/options.js";
-import type { NetworkGroup } from "../../models/network/models.js";
+import type { NetworkGroup } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { SimplePollerLike } from "../../static-helpers/simplePollerHelpers.js";
 import { getSimplePoller } from "../../static-helpers/simplePollerHelpers.js";
@@ -44,7 +44,17 @@ export interface NetworkGroupsOperations {
     networkGroupName: string,
     options?: NetworkGroupsDeleteOptionalParams,
   ) => Promise<void>;
-  /** Creates or updates a network group. */
+  /**
+   * Creates or updates a network group.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   createOrUpdate: (
     resourceGroupName: string,
     networkManagerName: string,
