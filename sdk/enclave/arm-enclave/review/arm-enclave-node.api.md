@@ -194,6 +194,32 @@ export enum AzureClouds {
 export type AzureSupportedClouds = `${AzureClouds}`;
 
 // @public
+export interface CatalogServiceProperties {
+    readonly displayName: string;
+    readonly group?: string;
+    readonly versions: string[];
+}
+
+// @public
+export interface CatalogServiceResource extends ProxyResource {
+    properties?: CatalogServiceProperties;
+}
+
+// @public
+export interface CatalogServicesGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface CatalogServicesListBySubscriptionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface CatalogServicesOperations {
+    get: (catalogServiceName: string, options?: CatalogServicesGetOptionalParams) => Promise<CatalogServiceResource>;
+    listBySubscription: (options?: CatalogServicesListBySubscriptionOptionalParams) => PagedAsyncIterableIterator<CatalogServiceResource>;
+}
+
+// @public
 export interface CheckAddressSpaceAvailabilityRequest {
     addressSpace?: string;
     communityResourceId: string;
@@ -1028,7 +1054,8 @@ export enum KnownVersions {
     V20251101Preview = "2025-11-01-preview",
     V20260301Preview = "2026-03-01-preview",
     V20260401 = "2026-04-01",
-    V20261001Preview = "2026-10-01-preview"
+    V20261001Preview = "2026-10-01-preview",
+    V20261101Preview = "2026-11-01-preview"
 }
 
 // @public
@@ -1072,11 +1099,12 @@ export interface MandatoryApprover {
     approverEntraId: string;
 }
 
-// @public (undocumented)
+// @public
 export class MissionClient {
     constructor(credential: TokenCredential, options?: MissionClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: MissionClientOptionalParams);
     readonly approval: ApprovalOperations;
+    readonly catalogServices: CatalogServicesOperations;
     readonly community: CommunityOperations;
     readonly communityEndpoints: CommunityEndpointsOperations;
     readonly dedicatedHub: DedicatedHubOperations;
@@ -1084,6 +1112,7 @@ export class MissionClient {
     readonly enclaveEndpoints: EnclaveEndpointsOperations;
     readonly operations: OperationsOperations;
     readonly pipeline: Pipeline;
+    readonly serviceCatalog: ServiceCatalogOperations;
     readonly transitHub: TransitHubOperations;
     readonly virtualEnclave: VirtualEnclaveOperations;
     readonly workload: WorkloadOperations;
@@ -1183,6 +1212,10 @@ export type PrincipalType = string;
 export type ProvisioningState = string;
 
 // @public
+export interface ProxyResource extends Resource {
+}
+
+// @public
 export type RbacInheritanceMode = string;
 
 // @public
@@ -1217,7 +1250,7 @@ export { RestError }
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: MissionClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;
@@ -1236,6 +1269,75 @@ export type RuleDirection = string;
 
 // @public
 export type SecurityProvider = string;
+
+// @public
+export interface ServiceCatalogCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ServiceCatalogDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
+
+// @public
+export interface ServiceCatalogGetOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ServiceCatalogItem {
+    readonly availableVersions?: string[];
+    serviceName: string;
+    readonly templateSpecId?: string;
+    version?: string;
+}
+
+// @public
+export interface ServiceCatalogListByResourceGroupOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ServiceCatalogListBySubscriptionOptionalParams extends OperationOptions {
+}
+
+// @public
+export interface ServiceCatalogOperations {
+    createOrUpdate: (resourceGroupName: string, serviceCatalogName: string, resource: ServiceCatalogResource, options?: ServiceCatalogCreateOrUpdateOptionalParams) => PollerLike<OperationState<ServiceCatalogResource>, ServiceCatalogResource>;
+    delete: (resourceGroupName: string, serviceCatalogName: string, options?: ServiceCatalogDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
+    get: (resourceGroupName: string, serviceCatalogName: string, options?: ServiceCatalogGetOptionalParams) => Promise<ServiceCatalogResource>;
+    listByResourceGroup: (resourceGroupName: string, options?: ServiceCatalogListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<ServiceCatalogResource>;
+    listBySubscription: (options?: ServiceCatalogListBySubscriptionOptionalParams) => PagedAsyncIterableIterator<ServiceCatalogResource>;
+    update: (resourceGroupName: string, serviceCatalogName: string, properties: ServiceCatalogPatchModel, options?: ServiceCatalogUpdateOptionalParams) => PollerLike<OperationState<ServiceCatalogResource>, ServiceCatalogResource>;
+}
+
+// @public
+export interface ServiceCatalogPatchModel {
+    properties?: ServiceCatalogPatchProperties;
+    tags?: Record<string, string>;
+}
+
+// @public
+export interface ServiceCatalogPatchProperties {
+    services?: ServiceCatalogItem[];
+}
+
+// @public
+export interface ServiceCatalogProperties {
+    readonly managedOnBehalfOfConfiguration?: ManagedOnBehalfOfConfiguration;
+    readonly managedResourceGroupName?: string;
+    readonly provisioningState?: ProvisioningState;
+    services: ServiceCatalogItem[];
+}
+
+// @public
+export interface ServiceCatalogResource extends TrackedResource {
+    properties: ServiceCatalogProperties;
+}
+
+// @public
+export interface ServiceCatalogUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
+}
 
 // @public
 export type ServiceIdentifier = string;
@@ -1457,6 +1559,7 @@ export interface VirtualEnclavePatchProperties {
     approvalSettings?: VirtualEnclaveApprovalSettingsPatchProperties;
     bastionEnabled?: boolean;
     dedicatedHubResourceId?: string;
+    dnsServers?: string[];
     enclaveDefaultSettings?: EnclaveDefaultSettingsPatchModel;
     enclaveRoleAssignments?: RoleAssignmentItem[];
     governedServiceList?: GovernedServiceItem[];
@@ -1477,6 +1580,7 @@ export interface VirtualEnclaveProperties {
     communityResourceId: string;
     readonly computedAddressSpaces?: ComputedAddressSpaceEntry[];
     dedicatedHubResourceId?: string;
+    dnsServers?: string[];
     enclaveDefaultSettings?: EnclaveDefaultSettingsModel;
     enclaveRoleAssignments?: RoleAssignmentItem[];
     governedServiceList?: GovernedServiceItem[];

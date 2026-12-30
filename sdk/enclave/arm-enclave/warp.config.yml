@@ -5,6 +5,8 @@ exports:
   ".": "./src/index.ts"
   "./api": "./src/api/index.ts"
   "./api/approval": "./src/api/approval/index.ts"
+  "./api/catalogServices": "./src/api/catalogServices/index.ts"
+  "./api/serviceCatalog": "./src/api/serviceCatalog/index.ts"
   "./api/dedicatedHub": "./src/api/dedicatedHub/index.ts"
   "./api/communityEndpoints": "./src/api/communityEndpoints/index.ts"
   "./api/enclaveEndpoints": "./src/api/enclaveEndpoints/index.ts"

@@ -53,7 +53,7 @@ export function _syncSend(
       resourceGroupName: resourceGroupName,
       communityName: communityName,
       communityEndpointName: communityEndpointName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -95,7 +95,7 @@ export function sync(
     getInitialResponse: () =>
       _syncSend(context, resourceGroupName, communityName, communityEndpointName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<CommunityEndpointResource>, CommunityEndpointResource>;
 }
 
@@ -114,7 +114,7 @@ export function _handleApprovalDeletionSend(
       resourceGroupName: resourceGroupName,
       communityName: communityName,
       communityEndpointName: communityEndpointName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -166,7 +166,7 @@ export function handleApprovalDeletion(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<ApprovalActionResponse>, ApprovalActionResponse>;
 }
 
@@ -185,7 +185,7 @@ export function _handleApprovalCreationSend(
       resourceGroupName: resourceGroupName,
       communityName: communityName,
       communityEndpointName: communityEndpointName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -237,7 +237,7 @@ export function handleApprovalCreation(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<ApprovalActionResponse>, ApprovalActionResponse>;
 }
 
@@ -251,7 +251,7 @@ export function _listBySubscriptionSend(
     {
       subscriptionId: context.subscriptionId,
       communityName: communityName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -293,7 +293,7 @@ export function listBySubscription(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-10-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   );
 }
@@ -310,7 +310,7 @@ export function _listByCommunityResourceSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       communityName: communityName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -353,7 +353,7 @@ export function listByCommunityResource(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-10-01-preview",
+      apiVersion: context.apiVersion ?? "2026-11-01-preview",
     },
   );
 }
@@ -372,7 +372,7 @@ export function _$deleteSend(
       resourceGroupName: resourceGroupName,
       communityName: communityName,
       communityEndpointName: communityEndpointName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -409,7 +409,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, communityName, communityEndpointName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -428,7 +428,7 @@ export function _updateSend(
       resourceGroupName: resourceGroupName,
       communityName: communityName,
       communityEndpointName: communityEndpointName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -480,7 +480,7 @@ export function update(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<CommunityEndpointResource>, CommunityEndpointResource>;
 }
 
@@ -499,7 +499,7 @@ export function _createOrUpdateSend(
       resourceGroupName: resourceGroupName,
       communityName: communityName,
       communityEndpointName: communityEndpointName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -551,7 +551,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-01-preview",
+    apiVersion: context.apiVersion ?? "2026-11-01-preview",
   }) as PollerLike<OperationState<CommunityEndpointResource>, CommunityEndpointResource>;
 }
 
@@ -569,7 +569,7 @@ export function _getSend(
       resourceGroupName: resourceGroupName,
       communityName: communityName,
       communityEndpointName: communityEndpointName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-11-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

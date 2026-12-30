@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to update a DedicatedHubResource
  *
  * @summary update a DedicatedHubResource
- * x-ms-original-file: 2026-10-01-preview/DedicatedHubs_Update.json
+ * x-ms-original-file: 2026-11-01-preview/DedicatedHubs_Update.json
  */
 async function dedicatedHubUpdate() {
   const credential = new DefaultAzureCredential();

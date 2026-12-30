@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete a ApprovalResource
  *
  * @summary delete a ApprovalResource
- * x-ms-original-file: 2026-10-01-preview/Approvals_Delete.json
+ * x-ms-original-file: 2026-11-01-preview/Approvals_Delete.json
  */
 async function approvalDelete() {
   const credential = new DefaultAzureCredential();

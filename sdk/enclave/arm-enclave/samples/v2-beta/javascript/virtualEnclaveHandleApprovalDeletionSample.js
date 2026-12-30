@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to callback that triggers on approval deletion state change.
  *
  * @summary callback that triggers on approval deletion state change.
- * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_HandleApprovalDeletion.json
+ * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_HandleApprovalDeletion.json
  */
 async function virtualEnclaveHandleApprovalDeletion() {
   const credential = new DefaultAzureCredential();

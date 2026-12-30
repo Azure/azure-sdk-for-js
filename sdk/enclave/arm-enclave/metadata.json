@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Microsoft.Mission": "2026-10-01-preview"
+    "Microsoft.Mission": "2026-11-01-preview"
   },
-  "emitterVersion": "0.58.1",
+  "emitterVersion": "0.58.3",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.Mission",
     "CrossLanguageDefinitionId": {
@@ -91,6 +91,16 @@
       "@azure/arm-enclave!DedicatedHubPatchModel:interface": "Microsoft.Mission.DedicatedHubPatchModel",
       "@azure/arm-enclave!DedicatedHubPatchProperties:interface": "Microsoft.Mission.DedicatedHubPatchProperties",
       "@azure/arm-enclave!DedicatedHubResourceListResult:interface": "Azure.ResourceManager.ResourceListResult",
+      "@azure/arm-enclave!ServiceCatalogResource:interface": "Microsoft.Mission.ServiceCatalogResource",
+      "@azure/arm-enclave!ServiceCatalogProperties:interface": "Microsoft.Mission.ServiceCatalogProperties",
+      "@azure/arm-enclave!ServiceCatalogItem:interface": "Microsoft.Mission.ServiceCatalogItem",
+      "@azure/arm-enclave!ServiceCatalogPatchModel:interface": "Microsoft.Mission.ServiceCatalogPatchModel",
+      "@azure/arm-enclave!ServiceCatalogPatchProperties:interface": "Microsoft.Mission.ServiceCatalogPatchProperties",
+      "@azure/arm-enclave!ServiceCatalogResourceListResult:interface": "Azure.ResourceManager.ResourceListResult",
+      "@azure/arm-enclave!CatalogServiceResource:interface": "Microsoft.Mission.CatalogServiceResource",
+      "@azure/arm-enclave!CatalogServiceProperties:interface": "Microsoft.Mission.CatalogServiceProperties",
+      "@azure/arm-enclave!ProxyResource:interface": "Azure.ResourceManager.CommonTypes.ProxyResource",
+      "@azure/arm-enclave!CatalogServiceResourceListResult:interface": "Azure.ResourceManager.ResourceListResult",
       "@azure/arm-enclave!ApprovalResource:interface": "Microsoft.Mission.ApprovalResource",
       "@azure/arm-enclave!ApprovalProperties:interface": "Microsoft.Mission.ApprovalProperties",
       "@azure/arm-enclave!Approver:interface": "Microsoft.Mission.Approver",
@@ -149,6 +159,14 @@
       "@azure/arm-enclave!ApprovalOperations#listByParent:member": "Microsoft.Mission.Approval.listByParent",
       "@azure/arm-enclave!ApprovalOperations#createOrUpdate:member": "Microsoft.Mission.Approval.createOrUpdate",
       "@azure/arm-enclave!ApprovalOperations#get:member": "Microsoft.Mission.Approval.get",
+      "@azure/arm-enclave!CatalogServicesOperations#listBySubscription:member": "Microsoft.Mission.CatalogServices.listBySubscription",
+      "@azure/arm-enclave!CatalogServicesOperations#get:member": "Microsoft.Mission.CatalogServices.get",
+      "@azure/arm-enclave!ServiceCatalogOperations#listBySubscription:member": "Microsoft.Mission.ServiceCatalog.listBySubscription",
+      "@azure/arm-enclave!ServiceCatalogOperations#listByResourceGroup:member": "Microsoft.Mission.ServiceCatalog.listByResourceGroup",
+      "@azure/arm-enclave!ServiceCatalogOperations#delete:member": "Microsoft.Mission.ServiceCatalog.delete",
+      "@azure/arm-enclave!ServiceCatalogOperations#update:member": "Microsoft.Mission.ServiceCatalog.update",
+      "@azure/arm-enclave!ServiceCatalogOperations#createOrUpdate:member": "Microsoft.Mission.ServiceCatalog.createOrUpdate",
+      "@azure/arm-enclave!ServiceCatalogOperations#get:member": "Microsoft.Mission.ServiceCatalog.get",
       "@azure/arm-enclave!DedicatedHubOperations#listBySubscription:member": "Microsoft.Mission.DedicatedHub.listBySubscription",
       "@azure/arm-enclave!DedicatedHubOperations#listByCommunityResource:member": "Microsoft.Mission.DedicatedHub.listByCommunityResource",
       "@azure/arm-enclave!DedicatedHubOperations#delete:member": "Microsoft.Mission.DedicatedHub.delete",

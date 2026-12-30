@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to update a TransitHubResource
  *
  * @summary update a TransitHubResource
- * x-ms-original-file: 2026-10-01-preview/TransitHub_Update.json
+ * x-ms-original-file: 2026-11-01-preview/TransitHub_Update.json
  */
 async function transitHubUpdate() {
   const credential = new DefaultAzureCredential();

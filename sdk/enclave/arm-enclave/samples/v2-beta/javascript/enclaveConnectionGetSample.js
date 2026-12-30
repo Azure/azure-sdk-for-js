@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get a EnclaveConnectionResource
  *
  * @summary get a EnclaveConnectionResource
- * x-ms-original-file: 2026-10-01-preview/EnclaveConnection_Get.json
+ * x-ms-original-file: 2026-11-01-preview/EnclaveConnection_Get.json
  */
 async function enclaveConnectionGet() {
   const credential = new DefaultAzureCredential();

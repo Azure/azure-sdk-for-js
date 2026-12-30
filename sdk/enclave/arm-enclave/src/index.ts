@@ -124,6 +124,14 @@ export type {
   CommunityEndpointPatchProperties,
   DedicatedHubPatchModel,
   DedicatedHubPatchProperties,
+  ServiceCatalogResource,
+  ServiceCatalogProperties,
+  ServiceCatalogItem,
+  ServiceCatalogPatchModel,
+  ServiceCatalogPatchProperties,
+  CatalogServiceResource,
+  CatalogServiceProperties,
+  ProxyResource,
   ApprovalResource,
   ApprovalProperties,
   Approver,
@@ -189,6 +197,10 @@ export type {
   ApprovalGetOptionalParams,
 } from "./api/approval/index.js";
 export type {
+  CatalogServicesListBySubscriptionOptionalParams,
+  CatalogServicesGetOptionalParams,
+} from "./api/catalogServices/index.js";
+export type {
   CommunityCheckAddressSpaceAvailabilityOptionalParams,
   CommunityListBySubscriptionOptionalParams,
   CommunityListByResourceGroupOptionalParams,
@@ -238,6 +250,14 @@ export type {
 } from "./api/enclaveEndpoints/index.js";
 export type { OperationsListOptionalParams } from "./api/operations/index.js";
 export type {
+  ServiceCatalogListBySubscriptionOptionalParams,
+  ServiceCatalogListByResourceGroupOptionalParams,
+  ServiceCatalogDeleteOptionalParams,
+  ServiceCatalogUpdateOptionalParams,
+  ServiceCatalogCreateOrUpdateOptionalParams,
+  ServiceCatalogGetOptionalParams,
+} from "./api/serviceCatalog/index.js";
+export type {
   TransitHubListBySubscriptionOptionalParams,
   TransitHubListByCommunityResourceOptionalParams,
   TransitHubDeleteOptionalParams,
@@ -265,12 +285,14 @@ export type {
 } from "./api/workload/index.js";
 export type {
   ApprovalOperations,
+  CatalogServicesOperations,
   CommunityOperations,
   CommunityEndpointsOperations,
   DedicatedHubOperations,
   EnclaveConnectionOperations,
   EnclaveEndpointsOperations,
   OperationsOperations,
+  ServiceCatalogOperations,
   TransitHubOperations,
   VirtualEnclaveOperations,
   WorkloadOperations,

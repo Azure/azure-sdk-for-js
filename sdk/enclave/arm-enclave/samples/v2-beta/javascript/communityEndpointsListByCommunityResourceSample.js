@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list CommunityEndpointResource resources by CommunityResource
  *
  * @summary list CommunityEndpointResource resources by CommunityResource
- * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_ListByCommunityResource.json
+ * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_ListByCommunityResource.json
  */
 async function communityEndpointsListByCommunityResource() {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to update a CommunityEndpointResource
  *
  * @summary update a CommunityEndpointResource
- * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_Update.json
+ * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_Update.json
  */
 async function communityEndpointsUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();

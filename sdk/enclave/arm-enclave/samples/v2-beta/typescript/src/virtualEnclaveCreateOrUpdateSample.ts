@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create a EnclaveResource
  *
  * @summary create a EnclaveResource
- * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_CreateOrUpdate.json
+ * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_CreateOrUpdate.json
  */
 async function virtualEnclaveCreateOrUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -24,7 +24,7 @@ async function virtualEnclaveCreateOrUpdate(): Promise<void> {
     },
     properties: {
       communityResourceId:
-        "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/microsoft.mission/communities/TestMyCommunity",
+        "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/communities/TestMyCommunity",
       enclaveDefaultSettings: { diagnosticDestination: "Both" },
       maintenanceModeConfiguration: {
         mode: "Off",
@@ -101,6 +101,7 @@ async function virtualEnclaveCreateOrUpdate(): Promise<void> {
       },
       subnetConfigurations: [{ subnetName: "test", networkPrefixSize: 26 }],
       allowSubnetCommunication: true,
+      dnsServers: ["10.1.0.4", "10.1.0.5"],
       addressSpaces: [{ prefixLength: 23, addressSpace: "10.1.0.0/23" }],
     },
     tags: { Tag1: "Value1" },

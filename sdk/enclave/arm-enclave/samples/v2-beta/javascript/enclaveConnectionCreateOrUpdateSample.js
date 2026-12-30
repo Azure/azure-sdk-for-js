@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create a EnclaveConnectionResource
  *
  * @summary create a EnclaveConnectionResource
- * x-ms-original-file: 2026-10-01-preview/EnclaveConnection_CreateOrUpdate.json
+ * x-ms-original-file: 2026-11-01-preview/EnclaveConnection_CreateOrUpdate.json
  */
 async function enclaveConnectionCreateOrUpdate() {
   const credential = new DefaultAzureCredential();
@@ -22,10 +22,10 @@ async function enclaveConnectionCreateOrUpdate() {
         communityResourceId:
           "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/testrg/providers/Microsoft.Mission/communities/TestMyCommunity",
         sourceResourceId:
-          "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/microsoft.mission/virtualenclaves/TestMyEnclave",
+          "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualEnclaves/TestMyEnclave",
         sourceCidr: "10.0.0.0/24",
         destinationEndpointId:
-          "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualenclaves/TestMyEnclave/enclaveendpoints/TestMyEnclaveEndpoint",
+          "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualEnclaves/TestMyEnclave/enclaveEndpoints/TestMyEnclaveEndpoint",
       },
       tags: { sampletag: "samplevalue" },
       location: "West US",
