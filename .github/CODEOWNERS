@@ -320,7 +320,7 @@
 
 # ServiceLabel: %Storage
 # PRLabel: %Storage
-/sdk/storage/    @jainakanksha-msft @aanubhav-msft @syeleti-msft @gunjansingh-msft
+/sdk/storage/    @jainakanksha-msft @aanubhav-msft @syeleti-msft @gunjansingh-msft @bhattmanish98
 
 # AzureSdkOwners: @wanyang7
 # ServiceLabel: %Synapse
