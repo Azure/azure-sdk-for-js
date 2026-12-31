@@ -35,7 +35,7 @@ export function _$deleteSend(
       organizationName: organizationName,
       environmentId: environmentId,
       clusterId: clusterId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -73,7 +73,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, organizationName, environmentId, clusterId, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-21-preview",
+    apiVersion: context.apiVersion ?? "2026-12-10-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -93,7 +93,7 @@ export function _createOrUpdateSend(
       organizationName: organizationName,
       environmentId: environmentId,
       clusterId: clusterId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

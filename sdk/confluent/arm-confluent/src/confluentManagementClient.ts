@@ -37,17 +37,21 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { ConfluentManagementClientOptionalParams } from "./api/confluentManagementContext.js";
 
+/** Client for ConfluentManagement. */
 export class ConfluentManagementClient {
   private _client: ConfluentManagementContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Creates an instance of ConfluentManagementClient. */
   constructor(credential: TokenCredential, options?: ConfluentManagementClientOptionalParams);
+  /** Creates an instance of ConfluentManagementClient. */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,
     options?: ConfluentManagementClientOptionalParams,
   );
+  /** Creates an instance of ConfluentManagementClient. */
   constructor(
     credential: TokenCredential,
     subscriptionIdOrOptions?: string | ConfluentManagementClientOptionalParams,

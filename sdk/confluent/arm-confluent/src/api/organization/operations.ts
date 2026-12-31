@@ -88,7 +88,7 @@ export function _createAPIKeySend(
       organizationName: organizationName,
       environmentId: environmentId,
       clusterId: clusterId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -154,7 +154,7 @@ export function _listClustersSend(
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
       environmentId: environmentId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
       pageSize: options?.pageSize,
       pageToken: options?.pageToken,
     },
@@ -200,7 +200,7 @@ export function listClusters(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-10-21-preview",
+      apiVersion: context.apiVersion ?? "2026-12-10-preview",
     },
   );
 }
@@ -221,7 +221,7 @@ export function _getClusterByIdSend(
       organizationName: organizationName,
       environmentId: environmentId,
       clusterId: clusterId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -285,7 +285,7 @@ export function _getSchemaRegistryClusterByIdSend(
       organizationName: organizationName,
       environmentId: environmentId,
       clusterId: clusterId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -347,7 +347,7 @@ export function _listSchemaRegistryClustersSend(
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
       environmentId: environmentId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
       pageSize: options?.pageSize,
       pageToken: options?.pageToken,
     },
@@ -400,7 +400,7 @@ export function listSchemaRegistryClusters(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-10-21-preview",
+      apiVersion: context.apiVersion ?? "2026-12-10-preview",
     },
   );
 }
@@ -417,7 +417,7 @@ export function _listEnvironmentsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
       pageSize: options?.pageSize,
       pageToken: options?.pageToken,
     },
@@ -462,7 +462,7 @@ export function listEnvironments(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-10-21-preview",
+      apiVersion: context.apiVersion ?? "2026-12-10-preview",
     },
   );
 }
@@ -481,7 +481,7 @@ export function _getEnvironmentByIdSend(
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
       environmentId: environmentId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -536,7 +536,7 @@ export function _activateResourceSend(
     "/subscriptions/{subscriptionId}/providers/Microsoft.Confluent/activateSaaS{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -577,7 +577,7 @@ export function activateResource(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _activateResourceSend(context, body, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-21-preview",
+    apiVersion: context.apiVersion ?? "2026-12-10-preview",
   }) as PollerLike<OperationState<SaaSResourceDetailsResponse>, SaaSResourceDetailsResponse>;
 }
 
@@ -593,7 +593,7 @@ export function _latestLinkedSaaSSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -645,7 +645,7 @@ export function _linkSaaSSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -689,7 +689,7 @@ export function linkSaaS(
     getInitialResponse: () =>
       _linkSaaSSend(context, resourceGroupName, organizationName, body, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-21-preview",
+    apiVersion: context.apiVersion ?? "2026-12-10-preview",
   }) as PollerLike<OperationState<OrganizationResource>, OrganizationResource>;
 }
 
@@ -706,7 +706,7 @@ export function _listRegionsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -762,7 +762,7 @@ export function _listBySubscriptionSend(
     "/subscriptions/{subscriptionId}/providers/Microsoft.Confluent/organizations{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -803,7 +803,7 @@ export function listBySubscription(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-10-21-preview",
+      apiVersion: context.apiVersion ?? "2026-12-10-preview",
     },
   );
 }
@@ -818,7 +818,7 @@ export function _listByResourceGroupSend(
     {
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -860,7 +860,7 @@ export function listByResourceGroup(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-10-21-preview",
+      apiVersion: context.apiVersion ?? "2026-12-10-preview",
     },
   );
 }
@@ -877,7 +877,7 @@ export function _$deleteSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -912,7 +912,7 @@ export function $delete(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _$deleteSend(context, resourceGroupName, organizationName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-21-preview",
+    apiVersion: context.apiVersion ?? "2026-12-10-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -928,7 +928,7 @@ export function _updateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -981,7 +981,7 @@ export function _createSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1023,7 +1023,7 @@ export function create(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _createSend(context, resourceGroupName, organizationName, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-21-preview",
+    apiVersion: context.apiVersion ?? "2026-12-10-preview",
   }) as PollerLike<OperationState<OrganizationResource>, OrganizationResource>;
 }
 
@@ -1039,7 +1039,7 @@ export function _getSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1092,7 +1092,7 @@ export function _deleteClusterAPIKeySend(
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
       apiKeyId: apiKeyId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1149,7 +1149,7 @@ export function _getClusterAPIKeySend(
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
       apiKeyId: apiKeyId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

@@ -42,7 +42,7 @@ export function _listByOrganizationSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -85,7 +85,7 @@ export function listByOrganization(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-10-21-preview",
+      apiVersion: context.apiVersion ?? "2026-12-10-preview",
     },
   );
 }
@@ -104,7 +104,7 @@ export function _$deleteSend(
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
       monitorName: monitorName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -144,7 +144,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, organizationName, monitorName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-21-preview",
+    apiVersion: context.apiVersion ?? "2026-12-10-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -163,7 +163,7 @@ export function _updateSend(
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
       monitorName: monitorName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -206,7 +206,7 @@ export function update(
     getInitialResponse: () =>
       _updateSend(context, resourceGroupName, organizationName, monitorName, properties, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-21-preview",
+    apiVersion: context.apiVersion ?? "2026-12-10-preview",
   }) as PollerLike<OperationState<MonitorResource>, MonitorResource>;
 }
 
@@ -225,7 +225,7 @@ export function _createOrUpdateSend(
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
       monitorName: monitorName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -280,7 +280,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-21-preview",
+    apiVersion: context.apiVersion ?? "2026-12-10-preview",
   }) as PollerLike<OperationState<MonitorResource>, MonitorResource>;
 }
 
@@ -298,7 +298,7 @@ export function _getSend(
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
       monitorName: monitorName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

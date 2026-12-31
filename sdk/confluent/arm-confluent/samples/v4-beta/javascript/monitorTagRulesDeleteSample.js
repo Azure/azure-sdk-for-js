@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to deletes a named rule set from a Confluent monitor.
  *
  * @summary deletes a named rule set from a Confluent monitor.
- * x-ms-original-file: 2026-10-21-preview/MonitorTagRules_Delete_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-10-preview/MonitorTagRules_Delete_MaximumSet_Gen.json
  */
 async function monitorTagRulesDeleteMaximumSet() {
   const credential = new DefaultAzureCredential();

@@ -60,7 +60,7 @@ export function _listRoleBindingNameListSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -121,7 +121,7 @@ export function _createRoleBindingSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -182,7 +182,7 @@ export function _listRoleBindingsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -243,7 +243,7 @@ export function _listClustersSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -304,7 +304,7 @@ export function _listEnvironmentsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -365,7 +365,7 @@ export function _inviteUserSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -420,7 +420,7 @@ export function _listInvitationsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -481,7 +481,7 @@ export function _listServiceAccountsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -542,7 +542,7 @@ export function _listUsersSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -598,7 +598,7 @@ export function _deleteRoleBindingSend(
       resourceGroupName: resourceGroupName,
       organizationName: organizationName,
       roleBindingId: roleBindingId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

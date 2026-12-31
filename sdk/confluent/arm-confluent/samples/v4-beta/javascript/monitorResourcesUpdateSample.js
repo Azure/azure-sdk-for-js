@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to updates the Azure resource tags assigned to a monitor.
  *
  * @summary updates the Azure resource tags assigned to a monitor.
- * x-ms-original-file: 2026-10-21-preview/MonitorResources_Update_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-10-preview/MonitorResources_Update_MaximumSet_Gen.json
  */
 async function monitorResourcesUpdateMaximumSet() {
   const credential = new DefaultAzureCredential();

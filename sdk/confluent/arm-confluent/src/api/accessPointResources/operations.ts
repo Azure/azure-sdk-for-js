@@ -39,7 +39,7 @@ export function _listSend(
       organizationName: organizationName,
       environmentId: environmentId,
       networkGatewayId: networkGatewayId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -92,7 +92,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-10-21-preview",
+      apiVersion: context.apiVersion ?? "2026-12-10-preview",
     },
   );
 }
@@ -115,7 +115,7 @@ export function _$deleteSend(
       environmentId: environmentId,
       networkGatewayId: networkGatewayId,
       accessPointId: accessPointId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -162,7 +162,7 @@ export function $delete(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-21-preview",
+    apiVersion: context.apiVersion ?? "2026-12-10-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -185,7 +185,7 @@ export function _createOrReplaceSend(
       environmentId: environmentId,
       networkGatewayId: networkGatewayId,
       accessPointId: accessPointId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -241,7 +241,7 @@ export function createOrReplace(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-21-preview",
+    apiVersion: context.apiVersion ?? "2026-12-10-preview",
   }) as PollerLike<OperationState<AccessPointResource>, AccessPointResource>;
 }
 
@@ -263,7 +263,7 @@ export function _getSend(
       environmentId: environmentId,
       networkGatewayId: networkGatewayId,
       accessPointId: accessPointId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-21-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-10-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

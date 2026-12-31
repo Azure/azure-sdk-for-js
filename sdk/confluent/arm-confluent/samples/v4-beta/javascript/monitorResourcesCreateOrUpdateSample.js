@@ -10,7 +10,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  *
  * @summary creates or replaces a monitor with the Confluent environment, cluster, and
  * topic to which selected Azure logs are sent.
- * x-ms-original-file: 2026-10-21-preview/MonitorResources_CreateOrUpdate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-10-preview/MonitorResources_CreateOrUpdate_MaximumSet_Gen.json
  */
 async function monitorResourcesCreateOrUpdateMaximumSet() {
   const credential = new DefaultAzureCredential();
