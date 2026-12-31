@@ -70,6 +70,7 @@ import type {
 import type { KeyCredential, TokenCredential } from "@azure/core-auth";
 import type { Pipeline } from "@azure/core-rest-pipeline";
 
+export { KnownSearchAudience } from "./api/searchIndexerContext.js";
 export type { SearchIndexerClientOptionalParams } from "./api/searchIndexerContext.js";
 
 export class SearchIndexerClient {

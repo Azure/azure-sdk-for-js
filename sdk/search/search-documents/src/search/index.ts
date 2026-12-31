@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-export { SearchClient } from "./searchClient.js";
+export { SearchClient, KnownSearchAudience } from "./searchClient.js";
 export type {
   AutocompletePostOptionalParams,
   AutocompleteGetOptionalParams,

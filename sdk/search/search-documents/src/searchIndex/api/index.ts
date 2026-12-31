@@ -88,4 +88,4 @@ export type {
   CreateOrUpdateSynonymMapOptionalParams,
 } from "./options.js";
 export type { SearchIndexContext, SearchIndexClientOptionalParams } from "./searchIndexContext.js";
-export { createSearchIndex } from "./searchIndexContext.js";
+export { createSearchIndex, KnownSearchAudience } from "./searchIndexContext.js";

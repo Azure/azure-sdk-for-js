@@ -132,7 +132,7 @@ export interface CreateOrUpdateSynonymMapOptionalParams extends OperationOptions
     ifNoneMatch?: string;
 }
 
-// @public (undocumented)
+// @public
 export function createSearchIndex(endpointParam: string, credential: KeyCredential | TokenCredential, options?: SearchIndexClientOptionalParams): SearchIndexContext;
 
 // @public
@@ -321,6 +321,13 @@ export interface IngestKnowledgeSourceFileReplacementOptionalParams extends Oper
 }
 
 // @public
+export enum KnownSearchAudience {
+    AzureChina = "https://search.azure.cn",
+    AzureGovernment = "https://search.azure.us",
+    AzurePublicCloud = "https://search.azure.com"
+}
+
+// @public
 export function listAliases(context: SearchIndexContext, options?: ListAliasesOptionalParams): PagedAsyncIterableIterator<SearchAlias>;
 
 // @public
@@ -433,9 +440,10 @@ export interface ListSynonymMapsOptionalParams extends OperationOptions {
 // @public
 export interface SearchIndexClientOptionalParams extends ClientOptions {
     apiVersion?: string;
+    audience?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface SearchIndexContext extends Client {
     apiVersion?: string;
 }

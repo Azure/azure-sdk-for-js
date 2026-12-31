@@ -5,6 +5,9 @@ export type {
   KnowledgeBaseRetrievalContext,
   KnowledgeBaseRetrievalClientOptionalParams,
 } from "./knowledgeBaseRetrievalContext.js";
-export { createKnowledgeBaseRetrieval } from "./knowledgeBaseRetrievalContext.js";
+export {
+  createKnowledgeBaseRetrieval,
+  KnownSearchAudience,
+} from "./knowledgeBaseRetrievalContext.js";
 export { retrieveStream, retrieve } from "./operations.js";
 export type { RetrieveStreamOptionalParams, RetrieveOptionalParams } from "./options.js";

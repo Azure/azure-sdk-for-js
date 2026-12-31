@@ -3,11 +3,12 @@
 
 import { logger } from "../../logger.js";
 import pkgJson from "@azure/search-documents/package.json" with { type: "json" };
-import { KnownVersions } from "../../models/models.js";
+import type { KnownVersions } from "../../models/models.js";
 import type { Client, ClientOptions } from "@azure-rest/core-client";
 import { getClient } from "@azure-rest/core-client";
 import type { KeyCredential, TokenCredential } from "@azure/core-auth";
 
+/** The client context for Search. */
 export interface SearchContext extends Client {
   /** The name of the index. */
   indexName: string;
@@ -16,26 +17,43 @@ export interface SearchContext extends Client {
   apiVersion?: string;
 }
 
+/** Known Microsoft Entra audiences for {@link SearchClient}. */
+export enum KnownSearchAudience {
+  /** The endpoint URL of the search service. */
+  AzurePublicCloud = "https://search.azure.com",
+  /** The endpoint URL of the search service in Azure Government. */
+  AzureGovernment = "https://search.azure.us",
+  /** The endpoint URL of the search service in Azure China. */
+  AzureChina = "https://search.azure.cn",
+}
+
 /** Optional parameters for the client. */
 export interface SearchClientOptionalParams extends ClientOptions {
   /** The API version to use for this operation. */
   /** Known values of {@link KnownVersions} that the service accepts. */
   apiVersion?: string;
+  /** The Microsoft Entra audience to use for authentication. {@link KnownSearchAudience} can be used interchangeably with audience. */
+  audience?: string;
 }
 
+/** Creates a Search client context. */
 export function createSearch(
   endpointParam: string,
   credential: KeyCredential | TokenCredential,
   indexName: string,
   options: SearchClientOptionalParams = {},
 ): SearchContext {
-  const endpointUrl = options.endpoint ?? String(endpointParam);
+  const endpointUrl = options.endpoint ?? `${endpointParam}`;
   const prefixFromOptions = options?.userAgentOptions?.userAgentPrefix;
   const userAgentInfo = `azsdk-js-search-documents/${pkgJson.version}`;
   const userAgentPrefix = prefixFromOptions
     ? `${prefixFromOptions} ${userAgentInfo}`
     : `${userAgentInfo}`;
-  const { apiVersion: _, ...updatedOptions } = {
+  const {
+    apiVersion: _,
+    audience: _audience,
+    ...updatedOptions
+  } = {
     ...options,
     userAgentOptions: { userAgentPrefix },
     loggingOptions: {
@@ -43,7 +61,15 @@ export function createSearch(
       logger: options.loggingOptions?.logger ?? logger.info,
     },
     credentials: {
-      scopes: options.credentials?.scopes ?? ["https://search.azure.com/.default"],
+      scopes:
+        options.credentials?.scopes ??
+        (options.audience
+          ? [
+              options.audience.endsWith("/.default")
+                ? options.audience
+                : `${options.audience}/.default`,
+            ]
+          : ["https://search.azure.com/.default"]),
       apiKeyHeaderName: options.credentials?.apiKeyHeaderName ?? "api-key",
     },
   };

@@ -7,10 +7,6 @@ import type { KnowledgeSourceInput, SearchIndexInput } from "./inputModels.js";
 import type { KeyCredential, TokenCredential } from "@azure/core-auth";
 import { isTokenCredential } from "@azure/core-auth";
 import type { Pipeline } from "@azure/core-rest-pipeline";
-import {
-  bearerTokenAuthenticationPolicy,
-  bearerTokenAuthenticationPolicyName,
-} from "@azure/core-rest-pipeline";
 import type {
   AnalyzeResult,
   IndexStatisticsSummary,
@@ -28,7 +24,6 @@ import { KnowledgeRetrievalClient } from "./knowledgeRetrievalClient.js";
 import { logger } from "./logger.js";
 import { createOdataMetadataPolicy } from "./odataMetadataPolicy.js";
 import { createSearchApiKeyCredentialPolicy } from "./searchApiKeyCredentialPolicy.js";
-import { KnownSearchAudience } from "./searchAudience.js";
 import type { SearchClientOptions as GetSearchClientOptions } from "./searchClient.js";
 import { SearchClient } from "./searchClient.js";
 import type {
@@ -280,18 +275,7 @@ export class SearchIndexClient {
     this.client = new GeneratedClient(this.endpoint, credential, internalClientPipelineOptions);
     this.pipeline = this.client.pipeline;
 
-    // Replaced with a custom policy below
-    this.pipeline.removePolicy({ name: bearerTokenAuthenticationPolicyName });
-
-    if (isTokenCredential(credential)) {
-      const scope: string = this.options.audience
-        ? `${this.options.audience}/.default`
-        : `${KnownSearchAudience.AzurePublicCloud}/.default`;
-
-      this.client.pipeline.addPolicy(
-        bearerTokenAuthenticationPolicy({ credential, scopes: scope }),
-      );
-    } else {
+    if (!isTokenCredential(credential)) {
       this.client.pipeline.addPolicy(createSearchApiKeyCredentialPolicy(credential));
     }
 

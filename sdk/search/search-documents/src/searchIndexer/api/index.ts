@@ -57,4 +57,4 @@ export type {
   SearchIndexerContext,
   SearchIndexerClientOptionalParams,
 } from "./searchIndexerContext.js";
-export { createSearchIndexer } from "./searchIndexerContext.js";
+export { createSearchIndexer, KnownSearchAudience } from "./searchIndexerContext.js";

@@ -634,7 +634,7 @@ export {
   type KnowledgeRetrievalClientOptions,
 } from "./knowledgeRetrievalClient.js";
 export { odata } from "./odata.js";
-export { KnownSearchAudience } from "./searchAudience.js";
+export { KnownSearchAudience } from "./search/index.js";
 export { SearchClient, type SearchClientOptions } from "./searchClient.js";
 export { SearchIndexClient, type SearchIndexClientOptions } from "./searchIndexClient.js";
 export { SearchIndexerClient, type SearchIndexerClientOptions } from "./searchIndexerClient.js";

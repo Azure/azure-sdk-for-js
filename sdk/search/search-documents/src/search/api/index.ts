@@ -26,4 +26,4 @@ export type {
   GraphOptionalParams,
 } from "./options.js";
 export type { SearchContext, SearchClientOptionalParams } from "./searchContext.js";
-export { createSearch } from "./searchContext.js";
+export { createSearch, KnownSearchAudience } from "./searchContext.js";
