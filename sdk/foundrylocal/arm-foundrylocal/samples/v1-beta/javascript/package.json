@@ -1,0 +1,36 @@
+{
+  "name": "@azure-samples/arm-foundrylocal-js-beta",
+  "private": true,
+  "version": "1.0.0",
+  "description": "@azure/arm-foundrylocal client library samples for JavaScript (Beta)",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Azure/azure-sdk-for-js.git",
+    "directory": "sdk/foundrylocal/arm-foundrylocal"
+  },
+  "keywords": [
+    "node",
+    "azure",
+    "cloud",
+    "typescript",
+    "browser",
+    "isomorphic"
+  ],
+  "author": "Microsoft Corporation",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Azure/azure-sdk-for-js/issues"
+  },
+  "homepage": "https://github.com/Azure/azure-sdk-for-js/tree/main/sdk/foundrylocal/arm-foundrylocal",
+  "dependencies": {
+    "@azure/arm-foundrylocal": "beta",
+    "dotenv": "latest",
+    "@azure/identity": "^4.13.0"
+  },
+  "devDependencies": {
+    "cross-env": "latest"
+  }
+}
