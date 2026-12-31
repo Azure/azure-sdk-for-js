@@ -1583,6 +1583,8 @@ export interface CyberResiliencyPlanProperties extends RecoveryPlanResiliencyPro
   resiliencyType: "CyberResiliency";
   /** The required subscriptions and locations where recovery is targeted. */
   targetEnvironment: TargetEnvironment;
+  /** The status of the most recent restore readiness check of the recovery plan. */
+  readonly latestRestoreReadinessStatus?: CyberRecoveryRestoreReadinessStatus;
 }
 
 export function cyberResiliencyPlanPropertiesSerializer(item: CyberResiliencyPlanProperties): any {
@@ -1598,6 +1600,9 @@ export function cyberResiliencyPlanPropertiesDeserializer(
   return {
     resiliencyType: item["resiliencyType"],
     targetEnvironment: targetEnvironmentDeserializer(item["targetEnvironment"]),
+    latestRestoreReadinessStatus: !item["latestRestoreReadinessStatus"]
+      ? item["latestRestoreReadinessStatus"]
+      : cyberRecoveryRestoreReadinessStatusDeserializer(item["latestRestoreReadinessStatus"]),
   };
 }
 
@@ -1631,21 +1636,23 @@ export function targetEnvironmentDeserializer(item: any): TargetEnvironment {
   };
 }
 
-/** Details of the recovery orchestration plan failover operation execution. */
-export interface RecoveryPlanFailoverOperationStatus {
+/** Details of the most recent restore readiness check of a cyber recovery plan. */
+export interface CyberRecoveryRestoreReadinessStatus {
   /** The most recent execution time of the recovery orchestration plan in UTC. */
   readonly lastExecutedAt?: Date;
   /** The status of the most recent execution of the recovery orchestration plan. */
   readonly operationStatus?: RecoveryOperationStatus;
   /** Error details for the most recent execution of the recovery orchestration plan. */
   readonly errorDetails?: ErrorDetail;
-  /** The actual recovery time of the most recent recovery orchestration plan. */
-  readonly recoveryTimeActual?: string;
+  /** The resource ID of the recovery job that ran the restore readiness check. */
+  readonly jobId?: string;
+  /** Whether the restore readiness check was triggered by a user or by the system. */
+  readonly triggeredBy?: JobTriggeredBy;
 }
 
-export function recoveryPlanFailoverOperationStatusDeserializer(
+export function cyberRecoveryRestoreReadinessStatusDeserializer(
   item: any,
-): RecoveryPlanFailoverOperationStatus {
+): CyberRecoveryRestoreReadinessStatus {
   return {
     lastExecutedAt: !item["lastExecutedAt"]
       ? item["lastExecutedAt"]
@@ -1654,7 +1661,8 @@ export function recoveryPlanFailoverOperationStatusDeserializer(
     errorDetails: !item["errorDetails"]
       ? item["errorDetails"]
       : errorDetailDeserializer(item["errorDetails"]),
-    recoveryTimeActual: item["recoveryTimeActual"],
+    jobId: item["jobId"],
+    triggeredBy: item["triggeredBy"],
   };
 }
 
@@ -1693,6 +1701,51 @@ export enum KnownRecoveryOperationStatus {
  * **Canceled**: Operation has been canceled by the user.
  */
 export type RecoveryOperationStatus = string;
+
+/** Job TriggeredBy */
+export enum KnownJobTriggeredBy {
+  /** Triggered by the system. */
+  System = "System",
+  /** Triggered by the user. */
+  User = "User",
+}
+
+/**
+ * Job TriggeredBy \
+ * {@link KnownJobTriggeredBy} can be used interchangeably with JobTriggeredBy,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **System**: Triggered by the system. \
+ * **User**: Triggered by the user.
+ */
+export type JobTriggeredBy = string;
+
+/** Details of the recovery orchestration plan failover operation execution. */
+export interface RecoveryPlanFailoverOperationStatus {
+  /** The most recent execution time of the recovery orchestration plan in UTC. */
+  readonly lastExecutedAt?: Date;
+  /** The status of the most recent execution of the recovery orchestration plan. */
+  readonly operationStatus?: RecoveryOperationStatus;
+  /** Error details for the most recent execution of the recovery orchestration plan. */
+  readonly errorDetails?: ErrorDetail;
+  /** The actual recovery time of the most recent recovery orchestration plan. */
+  readonly recoveryTimeActual?: string;
+}
+
+export function recoveryPlanFailoverOperationStatusDeserializer(
+  item: any,
+): RecoveryPlanFailoverOperationStatus {
+  return {
+    lastExecutedAt: !item["lastExecutedAt"]
+      ? item["lastExecutedAt"]
+      : new Date(item["lastExecutedAt"]),
+    operationStatus: item["operationStatus"],
+    errorDetails: !item["errorDetails"]
+      ? item["errorDetails"]
+      : errorDetailDeserializer(item["errorDetails"]),
+    recoveryTimeActual: item["recoveryTimeActual"],
+  };
+}
 
 /** Details of the recovery orchestration plan operation execution. */
 export interface RecoveryPlanOperationStatus {
@@ -1853,7 +1906,7 @@ export function recoveryConfigProfileDeserializer(item: any): RecoveryConfigProf
 /** Properties of a plan-scoped recovery configuration profile. */
 export interface RecoveryConfigProfileProperties {
   /** The workload type configured by this profile. This response-only value is populated by the service from workloadConfig.workloadType. */
-  readonly workloadType: WorkloadType;
+  readonly workloadType?: WorkloadType;
   /** The subscription and location targeted by this profile. */
   targetScope: TargetScope;
   /** The workload-specific recovery configuration. */
@@ -1965,13 +2018,13 @@ export interface VmRecoveryConfig extends WorkloadConfig {
   /** The prefix used when naming recovered virtual machines. */
   targetNamePrefix?: string;
   /** The target resource group. */
-  resourceGroup: TargetResourceSpec;
+  resourceGroup?: TargetResourceSpec;
   /** The target virtual network. */
-  virtualNetwork: TargetResourceSpec;
+  virtualNetwork?: TargetResourceSpec;
   /** The target subnet. */
-  subnet: TargetResourceSpec;
+  subnet?: TargetResourceSpec;
   /** The target storage account. */
-  storageAccount: TargetResourceSpec;
+  storageAccount?: TargetResourceSpec;
   /** The workload type represented by this configuration. */
   workloadType: "AzureVm";
   /** The target disk encryption set. */
@@ -1987,10 +2040,16 @@ export function vmRecoveryConfigSerializer(item: VmRecoveryConfig): any {
     workloadType: item["workloadType"],
     recoveryType: item["recoveryType"],
     targetNamePrefix: item["targetNamePrefix"],
-    resourceGroup: targetResourceSpecSerializer(item["resourceGroup"]),
-    virtualNetwork: targetResourceSpecSerializer(item["virtualNetwork"]),
-    subnet: targetResourceSpecSerializer(item["subnet"]),
-    storageAccount: targetResourceSpecSerializer(item["storageAccount"]),
+    resourceGroup: !item["resourceGroup"]
+      ? item["resourceGroup"]
+      : targetResourceSpecSerializer(item["resourceGroup"]),
+    virtualNetwork: !item["virtualNetwork"]
+      ? item["virtualNetwork"]
+      : targetResourceSpecSerializer(item["virtualNetwork"]),
+    subnet: !item["subnet"] ? item["subnet"] : targetResourceSpecSerializer(item["subnet"]),
+    storageAccount: !item["storageAccount"]
+      ? item["storageAccount"]
+      : targetResourceSpecSerializer(item["storageAccount"]),
     diskEncryptionSet: !item["diskEncryptionSet"]
       ? item["diskEncryptionSet"]
       : targetResourceSpecSerializer(item["diskEncryptionSet"]),
@@ -2010,10 +2069,16 @@ export function vmRecoveryConfigDeserializer(item: any): VmRecoveryConfig {
     workloadType: item["workloadType"],
     recoveryType: item["recoveryType"],
     targetNamePrefix: item["targetNamePrefix"],
-    resourceGroup: targetResourceSpecDeserializer(item["resourceGroup"]),
-    virtualNetwork: targetResourceSpecDeserializer(item["virtualNetwork"]),
-    subnet: targetResourceSpecDeserializer(item["subnet"]),
-    storageAccount: targetResourceSpecDeserializer(item["storageAccount"]),
+    resourceGroup: !item["resourceGroup"]
+      ? item["resourceGroup"]
+      : targetResourceSpecDeserializer(item["resourceGroup"]),
+    virtualNetwork: !item["virtualNetwork"]
+      ? item["virtualNetwork"]
+      : targetResourceSpecDeserializer(item["virtualNetwork"]),
+    subnet: !item["subnet"] ? item["subnet"] : targetResourceSpecDeserializer(item["subnet"]),
+    storageAccount: !item["storageAccount"]
+      ? item["storageAccount"]
+      : targetResourceSpecDeserializer(item["storageAccount"]),
     diskEncryptionSet: !item["diskEncryptionSet"]
       ? item["diskEncryptionSet"]
       : targetResourceSpecDeserializer(item["diskEncryptionSet"]),
@@ -2175,7 +2240,7 @@ export interface RecoveryPointPolicy {
   endTime?: Date;
   /** A positive, fixed ISO 8601 duration for relative Random selection, such as P10D or PT12H. Only days, hours, minutes, and seconds are supported; calendar-dependent months and years are not supported. Mutually exclusive with startTime and endTime. The service resolves the duration to absolute bounds at execution time without modifying the saved profile. */
   lookbackDuration?: string;
-  /** The explicit, non-empty list of unique backup mechanisms to consider. Random selection cannot include Log, even when other mechanisms are also selected. */
+  /** The explicit, non-empty list of unique backup mechanisms to consider. Random selection cannot include a backup type that contains log backups, even when other mechanisms are also selected. */
   backupType: BackupType[];
   /** The health filter for discrete recovery points. Omission means All. Log and point-in-time recovery candidates are not health-filtered. */
   recoveryPointHealthStatus?: RecoveryPointHealthStatus;
@@ -2227,12 +2292,14 @@ export type RecoveryPointPolicyType = string;
 
 /** The backup mechanism used to select recovery points. */
 export enum KnownBackupType {
-  /** Streaming backups, including full, differential, incremental, and other supported backup categories. */
-  Streaming = "Streaming",
-  /** Log backups that provide point-in-time recovery candidates. */
-  Log = "Log",
+  /** Full and differential backups. */
+  FullDifferential = "FullDifferential",
+  /** Full and differential backups, plus log backups that provide point-in-time recovery candidates. */
+  FullDifferentialAndLog = "FullDifferentialAndLog",
   /** Snapshot backups. */
   Snapshot = "Snapshot",
+  /** Snapshot backups, plus log backups that provide point-in-time recovery candidates. */
+  SnapshotAndLog = "SnapshotAndLog",
 }
 
 /**
@@ -2240,9 +2307,10 @@ export enum KnownBackupType {
  * {@link KnownBackupType} can be used interchangeably with BackupType,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
- * **Streaming**: Streaming backups, including full, differential, incremental, and other supported backup categories. \
- * **Log**: Log backups that provide point-in-time recovery candidates. \
- * **Snapshot**: Snapshot backups.
+ * **FullDifferential**: Full and differential backups. \
+ * **FullDifferentialAndLog**: Full and differential backups, plus log backups that provide point-in-time recovery candidates. \
+ * **Snapshot**: Snapshot backups. \
+ * **SnapshotAndLog**: Snapshot backups, plus log backups that provide point-in-time recovery candidates.
  */
 export type BackupType = string;
 
@@ -2583,6 +2651,8 @@ export enum KnownResourceInclusionDisabledReason {
   ResourceHighlyAvailable = "ResourceHighlyAvailable",
   /** The resource uses active-active protection. */
   ResourceActiveActiveProtection = "ResourceActiveActiveProtection",
+  /** The resource is not recoverable in any of the recovery plan's target locations. */
+  NotRecoverableInTargetLocations = "NotRecoverableInTargetLocations",
 }
 
 /**
@@ -2591,7 +2661,8 @@ export enum KnownResourceInclusionDisabledReason {
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **ResourceHighlyAvailable**: The resource is highly available and does not require recovery-plan inclusion. \
- * **ResourceActiveActiveProtection**: The resource uses active-active protection.
+ * **ResourceActiveActiveProtection**: The resource uses active-active protection. \
+ * **NotRecoverableInTargetLocations**: The resource is not recoverable in any of the recovery plan's target locations.
  */
 export type ResourceInclusionDisabledReason = string;
 
@@ -2718,6 +2789,10 @@ export enum KnownResourceProtectionSolutionType {
   AzureNetAppFiles = "AzureNetAppFiles",
   /** Resource is protected with Azure Cosmos DB multiregion replication using customer-managed failover, where recovery promotes a secondary region to the write region. */
   AzureCosmosDB = "AzureCosmosDB",
+  /** Resource is protected with Azure Backup using a Recovery Services vault. */
+  AzureBackupRecoveryServices = "AzureBackupRecoveryServices",
+  /** Resource is protected with Azure Backup using a Data Protection backup vault. */
+  AzureBackupDataProtection = "AzureBackupDataProtection",
 }
 
 /**
@@ -2734,7 +2809,9 @@ export enum KnownResourceProtectionSolutionType {
  * **AzureStorageAccount**: Resource is protected with Azure Storage account customer-managed failover. \
  * **AzureServiceBus**: Resource is protected with Azure Service Bus geo-replication, where a premium namespace replicates data to a secondary region and recovery promotes that secondary in place. \
  * **AzureNetAppFiles**: Resource is protected with Azure NetApp Files cross-region replication, where recovery fails over to the destination volume. \
- * **AzureCosmosDB**: Resource is protected with Azure Cosmos DB multiregion replication using customer-managed failover, where recovery promotes a secondary region to the write region.
+ * **AzureCosmosDB**: Resource is protected with Azure Cosmos DB multiregion replication using customer-managed failover, where recovery promotes a secondary region to the write region. \
+ * **AzureBackupRecoveryServices**: Resource is protected with Azure Backup using a Recovery Services vault. \
+ * **AzureBackupDataProtection**: Resource is protected with Azure Backup using a Data Protection backup vault.
  */
 export type ResourceProtectionSolutionType = string;
 
@@ -3548,6 +3625,8 @@ export enum KnownRecoveryResourceInclusionEligibility {
   CanBeIncluded = "CanBeIncluded",
   /** The recovery resource cannot be included. */
   CannotBeIncluded = "CannotBeIncluded",
+  /** The recovery resource is not supported for inclusion. */
+  Unsupported = "Unsupported",
 }
 
 /**
@@ -3556,7 +3635,8 @@ export enum KnownRecoveryResourceInclusionEligibility {
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **CanBeIncluded**: The recovery resource can be included. \
- * **CannotBeIncluded**: The recovery resource cannot be included.
+ * **CannotBeIncluded**: The recovery resource cannot be included. \
+ * **Unsupported**: The recovery resource is not supported for inclusion.
  */
 export type RecoveryResourceInclusionEligibility = string;
 
@@ -3950,6 +4030,172 @@ export function recoveryPlanActionBaseResponseDeserializer(
   };
 }
 
+/** Request options shared by Restore and ValidateForRestore. Selections and recovery point policies apply only to this request and do not modify the recovery plan or its saved recovery configuration profiles. */
+export interface RecoveryPlanRestoreContent {
+  /** An optional filter over the recovery plan's included resource catalog. Omission selects all included resources. */
+  resourceFilter?: RestoreResourceFilter;
+  /** The operation-wide recovery point policy. An explicit resource recoveryPointId or pointInTime takes precedence, followed by a recovery group policy, this operation policy, the associated profile policy, and finally Latest. All overrides are transient and do not modify saved profiles. */
+  recoveryPointPolicy?: RecoveryPointPolicy;
+}
+
+export function recoveryPlanRestoreContentSerializer(item: RecoveryPlanRestoreContent): any {
+  return {
+    resourceFilter: !item["resourceFilter"]
+      ? item["resourceFilter"]
+      : restoreResourceFilterSerializer(item["resourceFilter"]),
+    recoveryPointPolicy: !item["recoveryPointPolicy"]
+      ? item["recoveryPointPolicy"]
+      : recoveryPointPolicySerializer(item["recoveryPointPolicy"]),
+  };
+}
+
+/** Selects included recovery plan resources by resource GUID, workload, or recovery group. Criteria form a union, not an intersection. Exclude removes that union and cannot specify recovery point IDs, point-in-time selections, or recovery group policy overrides. */
+export interface RestoreResourceFilter {
+  /** Whether matching resources are included in or excluded from the request. */
+  filterType: RestoreFilterType;
+  /** Recovery resource GUID selectors with optional per-resource recovery point IDs or point-in-time selections. Duplicate recoveryResourceId values are not allowed. */
+  recoveryResources?: RecoveryResourcesInput[];
+  /** Workload selectors combined with the recovery resource and recovery group selectors by union. */
+  workloadTypes?: WorkloadType[];
+  /** Recovery group selectors and optional request-only recovery point policy overrides. Duplicate recoveryGroupId values are not allowed. */
+  recoveryGroups?: RecoveryGroupsInput[];
+}
+
+export function restoreResourceFilterSerializer(item: RestoreResourceFilter): any {
+  return {
+    filterType: item["filterType"],
+    recoveryResources: !item["recoveryResources"]
+      ? item["recoveryResources"]
+      : recoveryResourcesInputArraySerializer(item["recoveryResources"]),
+    workloadTypes: !item["workloadTypes"]
+      ? item["workloadTypes"]
+      : item["workloadTypes"].map((p: any) => {
+          return p;
+        }),
+    recoveryGroups: !item["recoveryGroups"]
+      ? item["recoveryGroups"]
+      : recoveryGroupsInputArraySerializer(item["recoveryGroups"]),
+  };
+}
+
+/** Whether matching resources are included in or excluded from this restore request. */
+export enum KnownRestoreFilterType {
+  /** Selects the union of resources matching the supplied recovery resource, workload, and recovery group selectors within the plan's included resource catalog. */
+  Include = "Include",
+  /** Removes the union of resources matching the supplied selectors from the plan's included resource catalog. */
+  Exclude = "Exclude",
+}
+
+/**
+ * Whether matching resources are included in or excluded from this restore request. \
+ * {@link KnownRestoreFilterType} can be used interchangeably with RestoreFilterType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Include**: Selects the union of resources matching the supplied recovery resource, workload, and recovery group selectors within the plan's included resource catalog. \
+ * **Exclude**: Removes the union of resources matching the supplied selectors from the plan's included resource catalog.
+ */
+export type RestoreFilterType = string;
+
+export function recoveryResourcesInputArraySerializer(
+  result: Array<RecoveryResourcesInput>,
+): any[] {
+  return result.map((item) => {
+    return recoveryResourcesInputSerializer(item);
+  });
+}
+
+/** Selects a recovery resource within the plan by GUID. The service resolves its backup protected items from the resource catalog. recoveryPointId and pointInTime are alternatives; the service rejects a request containing both for the same resource. Either selection overrides group, operation, and profile policies. When neither is supplied, policy precedence applies. Exclude selectors must omit both. */
+export interface RecoveryResourcesInput {
+  /** The GUID identifying the recovery resource within the selected recovery plan. This is not an Azure resource ID or a backup protected item ID. */
+  recoveryResourceId: string;
+  /** An optional recovery point name or full recovery point Azure resource ID. The service verifies ownership against the selected resource's backup protected items. Mutually exclusive with pointInTime and not allowed in Exclude filters. */
+  recoveryPointId?: string;
+  /** An optional UTC timestamp for point-in-time recovery of the selected resource. Mutually exclusive with recoveryPointId and not allowed in Exclude filters. The service validates that the resource supports point-in-time recovery and that the timestamp is recoverable. */
+  pointInTime?: Date;
+}
+
+export function recoveryResourcesInputSerializer(item: RecoveryResourcesInput): any {
+  return {
+    recoveryResourceId: item["recoveryResourceId"],
+    recoveryPointId: item["recoveryPointId"],
+    pointInTime: !item["pointInTime"] ? item["pointInTime"] : item["pointInTime"].toISOString(),
+  };
+}
+
+export function recoveryGroupsInputArraySerializer(result: Array<RecoveryGroupsInput>): any[] {
+  return result.map((item) => {
+    return recoveryGroupsInputSerializer(item);
+  });
+}
+
+/** Selects a recovery group in the recovery plan, with an optional request-only recovery point policy override. Used by Restore, ValidateForRestore, and FetchRecoveryPoints. */
+export interface RecoveryGroupsInput {
+  /** The GUID identifying the recovery group within the recovery plan. */
+  recoveryGroupId: string;
+  /** A request-only recovery point policy for the selected recovery group. An explicit resource recovery point selection takes precedence; this policy overrides operation and profile defaults. Restore and ValidateForRestore Exclude filters cannot specify a recovery group policy. */
+  recoveryPointPolicy?: RecoveryPointPolicy;
+}
+
+export function recoveryGroupsInputSerializer(item: RecoveryGroupsInput): any {
+  return {
+    recoveryGroupId: item["recoveryGroupId"],
+    recoveryPointPolicy: !item["recoveryPointPolicy"]
+      ? item["recoveryPointPolicy"]
+      : recoveryPointPolicySerializer(item["recoveryPointPolicy"]),
+  };
+}
+
+/** Optional scope and request-only recovery point policy overrides for fetching recovery points. Overrides apply only to this request and do not modify the recovery plan or its saved recovery configuration profiles. */
+export interface FetchRecoveryPointsRequest {
+  /** The request-wide recovery point policy override. */
+  recoveryPointPolicy?: RecoveryPointPolicy;
+  /** Selected recovery groups and their optional recovery point policy overrides. */
+  recoveryGroups?: RecoveryGroupsInput[];
+  /** Selected sets of recovery resources, each with an optional shared recovery point policy override. */
+  recoveryResources?: RecoveryResourcePolicySet[];
+}
+
+export function fetchRecoveryPointsRequestSerializer(item: FetchRecoveryPointsRequest): any {
+  return {
+    recoveryPointPolicy: !item["recoveryPointPolicy"]
+      ? item["recoveryPointPolicy"]
+      : recoveryPointPolicySerializer(item["recoveryPointPolicy"]),
+    recoveryGroups: !item["recoveryGroups"]
+      ? item["recoveryGroups"]
+      : recoveryGroupsInputArraySerializer(item["recoveryGroups"]),
+    recoveryResources: !item["recoveryResources"]
+      ? item["recoveryResources"]
+      : recoveryResourcePolicySetArraySerializer(item["recoveryResources"]),
+  };
+}
+
+export function recoveryResourcePolicySetArraySerializer(
+  result: Array<RecoveryResourcePolicySet>,
+): any[] {
+  return result.map((item) => {
+    return recoveryResourcePolicySetSerializer(item);
+  });
+}
+
+/** Recovery resource selectors that share one optional request-only recovery point policy override. */
+export interface RecoveryResourcePolicySet {
+  /** GUIDs identifying recovery resources within the recovery plan. */
+  recoveryResourceIds: string[];
+  /** The recovery point policy override shared by the recovery resources in this set. */
+  recoveryPointPolicy?: RecoveryPointPolicy;
+}
+
+export function recoveryResourcePolicySetSerializer(item: RecoveryResourcePolicySet): any {
+  return {
+    recoveryResourceIds: item["recoveryResourceIds"].map((p: any) => {
+      return p;
+    }),
+    recoveryPointPolicy: !item["recoveryPointPolicy"]
+      ? item["recoveryPointPolicy"]
+      : recoveryPointPolicySerializer(item["recoveryPointPolicy"]),
+  };
+}
+
 /** TestFailoverCleanup post action request. */
 export interface TestFailoverCleanupRequest {
   /** Comments for test failover cleanup. */
@@ -4160,6 +4406,8 @@ export interface JobErrorInfo {
   readonly errorMessage?: string;
   /** A list of recommendations to resolve the error. */
   readonly recommendations?: string[];
+  /** Structured child errors that provide additional details about this error. Each child can contain further errors. */
+  readonly additionalErrorDetails?: JobErrorInfo[];
 }
 
 export function jobErrorInfoDeserializer(item: any): JobErrorInfo {
@@ -4171,7 +4419,16 @@ export function jobErrorInfoDeserializer(item: any): JobErrorInfo {
       : item["recommendations"].map((p: any) => {
           return p;
         }),
+    additionalErrorDetails: !item["additionalErrorDetails"]
+      ? item["additionalErrorDetails"]
+      : jobErrorInfoArrayDeserializer(item["additionalErrorDetails"]),
   };
+}
+
+export function jobErrorInfoArrayDeserializer(result: Array<JobErrorInfo>): any[] {
+  return result.map((item) => {
+    return jobErrorInfoDeserializer(item);
+  });
 }
 
 export function jobRetryDetailsArrayDeserializer(result: Array<JobRetryDetails>): any[] {
@@ -4262,6 +4519,8 @@ export interface JobExtendedInfo {
   readonly tasksList?: JobTaskDetail[];
   /** Non localized error message on job execution. */
   readonly dynamicErrorMessage?: string;
+  /** Additional job details as name-value pairs. The service can add new names without an API version change; clients should ignore unrecognized names. */
+  readonly additionalDetails?: JobAdditionalDetail[];
 }
 
 export function jobExtendedInfoDeserializer(item: any): JobExtendedInfo {
@@ -4270,6 +4529,9 @@ export function jobExtendedInfoDeserializer(item: any): JobExtendedInfo {
       ? item["tasksList"]
       : jobTaskDetailArrayDeserializer(item["tasksList"]),
     dynamicErrorMessage: item["dynamicErrorMessage"],
+    additionalDetails: !item["additionalDetails"]
+      ? item["additionalDetails"]
+      : jobAdditionalDetailArrayDeserializer(item["additionalDetails"]),
   };
 }
 
@@ -4333,6 +4595,27 @@ export function jobTaskDetailDeserializer(item: any): JobTaskDetail {
   };
 }
 
+export function jobAdditionalDetailArrayDeserializer(result: Array<JobAdditionalDetail>): any[] {
+  return result.map((item) => {
+    return jobAdditionalDetailDeserializer(item);
+  });
+}
+
+/** A name-value pair that provides an additional job detail. */
+export interface JobAdditionalDetail {
+  /** The name of the job detail. */
+  name: string;
+  /** The value of the job detail. */
+  value: string;
+}
+
+export function jobAdditionalDetailDeserializer(item: any): JobAdditionalDetail {
+  return {
+    name: item["name"],
+    value: item["value"],
+  };
+}
+
 /** A job type indicates the kind of job. */
 export enum KnownJobType {
   /** Abstract job - invalid. */
@@ -4353,24 +4636,6 @@ export enum KnownJobType {
  * **DrillRun**: Drill Oober job which represents a given instance of Drill.
  */
 export type JobType = string;
-
-/** Job TriggeredBy */
-export enum KnownJobTriggeredBy {
-  /** Triggered by the system. */
-  System = "System",
-  /** Triggered by the user. */
-  User = "User",
-}
-
-/**
- * Job TriggeredBy \
- * {@link KnownJobTriggeredBy} can be used interchangeably with JobTriggeredBy,
- *  this enum contains the known values that the service supports.
- * ### Known values supported by the service
- * **System**: Triggered by the system. \
- * **User**: Triggered by the user.
- */
-export type JobTriggeredBy = string;
 
 /** Properties of the Resiliency DrillRun. */
 export interface DrillRunProperties extends JobProperties {
@@ -4752,6 +5017,8 @@ export interface RecoveryJobResourceProperties extends JobResourceProperties {
   readonly protectionSolutionType?: ResourceProtectionSolutionType;
   /** The recovery action settings. */
   readonly recoveryGroupActionSettings?: RecoveryGroupActionSettings;
+  /** The unique identifier of the recovery orchestration group that contains the resource. */
+  readonly recoveryGroupId?: string;
 }
 
 export function recoveryJobResourcePropertiesDeserializer(
@@ -4785,6 +5052,7 @@ export function recoveryJobResourcePropertiesDeserializer(
     recoveryGroupActionSettings: !item["recoveryGroupActionSettings"]
       ? item["recoveryGroupActionSettings"]
       : recoveryGroupActionSettingsDeserializer(item["recoveryGroupActionSettings"]),
+    recoveryGroupId: item["recoveryGroupId"],
   };
 }
 
@@ -7503,4 +7771,8 @@ export enum KnownVersions {
   V20261031Preview = "2026-10-31-preview",
   /** Microsoft.AzureResilienceManagement Resource Provider management API version 2026-11-30-preview. */
   V20261130Preview = "2026-11-30-preview",
+  /** Microsoft.AzureResilienceManagement Resource Provider management API version 2026-12-30-preview. */
+  V20261230Preview = "2026-12-30-preview",
+  /** Microsoft.AzureResilienceManagement Resource Provider management API version 2026-12-31-preview. */
+  V20261231Preview = "2026-12-31-preview",
 }

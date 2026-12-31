@@ -22,6 +22,8 @@ import {
   validateForRecoveryOperationBaseResponseDeserializer,
   reprotectRequestSerializer,
   recoveryPlanActionBaseResponseDeserializer,
+  recoveryPlanRestoreContentSerializer,
+  fetchRecoveryPointsRequestSerializer,
   testFailoverCleanupRequestSerializer,
 } from "../../models/models.js";
 import { getLongRunningPoller } from "../../static-helpers/pollingHelpers.js";
@@ -32,6 +34,9 @@ import type {
   RecoveryPlanActionsReprotectOptionalParams,
   RecoveryPlanActionsFailoverCommitOptionalParams,
   RecoveryPlanActionsFailoverOptionalParams,
+  RecoveryPlanActionsFetchRecoveryPointsOptionalParams,
+  RecoveryPlanActionsRestoreOptionalParams,
+  RecoveryPlanActionsValidateForRestoreOptionalParams,
   RecoveryPlanActionsCheckReadinessOptionalParams,
   RecoveryPlanActionsValidateForReprotectOptionalParams,
   RecoveryPlanActionsValidateForTestFailoverCleanupOptionalParams,
@@ -59,7 +64,7 @@ export function _testFailoverCleanupSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -115,7 +120,7 @@ export function testFailoverCleanup(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>;
 }
 
@@ -132,7 +137,7 @@ export function _testFailoverSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -181,7 +186,7 @@ export function testFailover(
     getInitialResponse: () =>
       _testFailoverSend(context, serviceGroupName, operationId, recoveryPlanName, body, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>;
 }
 
@@ -197,7 +202,7 @@ export function _reprotectSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -245,7 +250,7 @@ export function reprotect(
     getInitialResponse: () =>
       _reprotectSend(context, serviceGroupName, operationId, recoveryPlanName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>;
 }
 
@@ -261,7 +266,7 @@ export function _failoverCommitSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -307,7 +312,7 @@ export function failoverCommit(
     getInitialResponse: () =>
       _failoverCommitSend(context, serviceGroupName, operationId, recoveryPlanName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>;
 }
 
@@ -324,7 +329,7 @@ export function _failoverSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -373,8 +378,196 @@ export function failover(
     getInitialResponse: () =>
       _failoverSend(context, serviceGroupName, operationId, recoveryPlanName, body, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<OperationState<RecoveryPlanActionBaseResponse>, RecoveryPlanActionBaseResponse>;
+}
+
+export function _fetchRecoveryPointsSend(
+  context: Client,
+  serviceGroupName: string,
+  operationId: string,
+  recoveryPlanName: string,
+  options: RecoveryPlanActionsFetchRecoveryPointsOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/fetchRecoveryPoints{?api%2Dversion}",
+    {
+      serviceGroupName: serviceGroupName,
+      recoveryPlanName: recoveryPlanName,
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    contentType: "application/json",
+    headers: {
+      "operation-id": operationId,
+      accept: "application/json",
+      ...options.requestOptions?.headers,
+    },
+    body: !options?.body ? options?.body : fetchRecoveryPointsRequestSerializer(options?.body),
+  });
+}
+
+export async function _fetchRecoveryPointsDeserialize(
+  result: PathUncheckedResponse,
+): Promise<void> {
+  const expectedStatuses = ["200", "202", "201"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return;
+}
+
+/** Fetches the recovery point selected for each selected recovery resource using the effective recovery point policy. Request policy overrides apply only to this request and do not modify saved profiles. The final result of the long-running operation contains the selected recovery points. */
+export function fetchRecoveryPoints(
+  context: Client,
+  serviceGroupName: string,
+  operationId: string,
+  recoveryPlanName: string,
+  options: RecoveryPlanActionsFetchRecoveryPointsOptionalParams = { requestOptions: {} },
+): PollerLike<OperationState<void>, void> {
+  return getLongRunningPoller(context, _fetchRecoveryPointsDeserialize, ["200", "202", "201"], {
+    updateIntervalInMs: options?.updateIntervalInMs,
+    abortSignal: options?.abortSignal,
+    getInitialResponse: () =>
+      _fetchRecoveryPointsSend(context, serviceGroupName, operationId, recoveryPlanName, options),
+    resourceLocationConfig: "location",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
+  }) as PollerLike<OperationState<void>, void>;
+}
+
+export function _restoreSend(
+  context: Client,
+  serviceGroupName: string,
+  operationId: string,
+  recoveryPlanName: string,
+  options: RecoveryPlanActionsRestoreOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/restore{?api%2Dversion}",
+    {
+      serviceGroupName: serviceGroupName,
+      recoveryPlanName: recoveryPlanName,
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    contentType: "application/json",
+    headers: {
+      "operation-id": operationId,
+      accept: "application/json",
+      ...options.requestOptions?.headers,
+    },
+    body: !options?.body ? options?.body : recoveryPlanRestoreContentSerializer(options?.body),
+  });
+}
+
+export async function _restoreDeserialize(result: PathUncheckedResponse): Promise<void> {
+  const expectedStatuses = ["200", "202", "201"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return;
+}
+
+/** Starts a restore job for the selected included recovery resources. Omitted request content selects all included resources using policy defaults. Recovery point selections and policy overrides apply only to this request and do not modify saved profiles. */
+export function restore(
+  context: Client,
+  serviceGroupName: string,
+  operationId: string,
+  recoveryPlanName: string,
+  options: RecoveryPlanActionsRestoreOptionalParams = { requestOptions: {} },
+): PollerLike<OperationState<void>, void> {
+  return getLongRunningPoller(context, _restoreDeserialize, ["200", "202", "201"], {
+    updateIntervalInMs: options?.updateIntervalInMs,
+    abortSignal: options?.abortSignal,
+    getInitialResponse: () =>
+      _restoreSend(context, serviceGroupName, operationId, recoveryPlanName, options),
+    resourceLocationConfig: "location",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
+  }) as PollerLike<OperationState<void>, void>;
+}
+
+export function _validateForRestoreSend(
+  context: Client,
+  serviceGroupName: string,
+  operationId: string,
+  recoveryPlanName: string,
+  options: RecoveryPlanActionsValidateForRestoreOptionalParams = { requestOptions: {} },
+): StreamableMethod {
+  const path = expandUrlTemplate(
+    "/providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/validateForRestore{?api%2Dversion}",
+    {
+      serviceGroupName: serviceGroupName,
+      recoveryPlanName: recoveryPlanName,
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
+    },
+    {
+      allowReserved: options?.requestOptions?.skipUrlEncoding,
+    },
+  );
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    contentType: "application/json",
+    headers: {
+      "operation-id": operationId,
+      accept: "application/json",
+      ...options.requestOptions?.headers,
+    },
+    body: !options?.body ? options?.body : recoveryPlanRestoreContentSerializer(options?.body),
+  });
+}
+
+export async function _validateForRestoreDeserialize(result: PathUncheckedResponse): Promise<void> {
+  const expectedStatuses = ["200", "202", "201"];
+  if (!expectedStatuses.includes(result.status)) {
+    const error = createRestError(result);
+    if (result.body) {
+      error.details = errorResponseDeserializer(result.body);
+    }
+
+    throw error;
+  }
+
+  return;
+}
+
+/** Starts a job to validate restore readiness for the selected included recovery resources. Returns a job acknowledgement, not qualification results. Readiness failures are reported through the job, task, and job resource error details. Omitted request content selects all included resources using policy defaults; request overrides do not modify saved profiles. */
+export function validateForRestore(
+  context: Client,
+  serviceGroupName: string,
+  operationId: string,
+  recoveryPlanName: string,
+  options: RecoveryPlanActionsValidateForRestoreOptionalParams = { requestOptions: {} },
+): PollerLike<OperationState<void>, void> {
+  return getLongRunningPoller(context, _validateForRestoreDeserialize, ["200", "202", "201"], {
+    updateIntervalInMs: options?.updateIntervalInMs,
+    abortSignal: options?.abortSignal,
+    getInitialResponse: () =>
+      _validateForRestoreSend(context, serviceGroupName, operationId, recoveryPlanName, options),
+    resourceLocationConfig: "location",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
+  }) as PollerLike<OperationState<void>, void>;
 }
 
 export function _checkReadinessSend(
@@ -389,7 +582,7 @@ export function _checkReadinessSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -433,7 +626,7 @@ export function checkReadiness(
     getInitialResponse: () =>
       _checkReadinessSend(context, serviceGroupName, operationId, recoveryPlanName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -449,7 +642,7 @@ export function _validateForReprotectSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -500,7 +693,7 @@ export function validateForReprotect(
     getInitialResponse: () =>
       _validateForReprotectSend(context, serviceGroupName, operationId, recoveryPlanName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<
     OperationState<ValidateForRecoveryOperationBaseResponse>,
     ValidateForRecoveryOperationBaseResponse
@@ -519,7 +712,7 @@ export function _validateForTestFailoverCleanupSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -578,7 +771,7 @@ export function validateForTestFailoverCleanup(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-11-30-preview",
+      apiVersion: context.apiVersion ?? "2026-12-31-preview",
     },
   ) as PollerLike<
     OperationState<ValidateForRecoveryOperationBaseResponse>,
@@ -599,7 +792,7 @@ export function _validateForTestFailoverSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -658,7 +851,7 @@ export function validateForTestFailover(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<
     OperationState<ValidateForRecoveryOperationBaseResponse>,
     ValidateForRecoveryOperationBaseResponse
@@ -677,7 +870,7 @@ export function _validateForFailoverCommitSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -736,7 +929,7 @@ export function validateForFailoverCommit(
           options,
         ),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-11-30-preview",
+      apiVersion: context.apiVersion ?? "2026-12-31-preview",
     },
   ) as PollerLike<
     OperationState<ValidateForRecoveryOperationBaseResponse>,
@@ -757,7 +950,7 @@ export function _validateForFailoverSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -816,7 +1009,7 @@ export function validateForFailover(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<
     OperationState<ValidateForRecoveryOperationBaseResponse>,
     ValidateForRecoveryOperationBaseResponse
@@ -836,7 +1029,7 @@ export function _validateForOperationSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -894,7 +1087,7 @@ export function validateForOperation(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<OperationState<ArmResponseErrorResponse>, ArmResponseErrorResponse>;
 }
 
@@ -911,7 +1104,7 @@ export function _updateResourcesSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -960,7 +1153,7 @@ export function updateResources(
     getInitialResponse: () =>
       _updateResourcesSend(context, serviceGroupName, operationId, recoveryPlanName, body, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<
     OperationState<UpdateRecoveryResourcesResponse>,
     UpdateRecoveryResourcesResponse
@@ -979,7 +1172,7 @@ export function _finalizeSend(
     {
       serviceGroupName: serviceGroupName,
       recoveryPlanName: recoveryPlanName,
-      "api%2Dversion": context.apiVersion ?? "2026-11-30-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-31-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -1027,6 +1220,6 @@ export function finalize(
     getInitialResponse: () =>
       _finalizeSend(context, serviceGroupName, operationId, recoveryPlanName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-11-30-preview",
+    apiVersion: context.apiVersion ?? "2026-12-31-preview",
   }) as PollerLike<OperationState<ArmResponseErrorResponse>, ArmResponseErrorResponse>;
 }

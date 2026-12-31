@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to updates a recovery configuration profile. Omitted fields remain unchanged.
  *
  * @summary updates a recovery configuration profile. Omitted fields remain unchanged.
- * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Update.json
+ * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_Update.json
  */
 async function recoveryConfigProfilesUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -57,7 +57,7 @@ async function recoveryConfigProfilesUpdate(): Promise<void> {
  * This sample demonstrates how to updates a recovery configuration profile. Omitted fields remain unchanged.
  *
  * @summary updates a recovery configuration profile. Omitted fields remain unchanged.
- * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Update_SqlDatabase.json
+ * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_Update_SqlDatabase.json
  */
 async function recoveryConfigProfilesUpdateSqlDatabase(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -72,7 +72,7 @@ async function recoveryConfigProfilesUpdateSqlDatabase(): Promise<void> {
         recoveryPointPolicy: {
           type: "Random",
           lookbackDuration: "P10D",
-          backupType: ["Streaming", "Snapshot"],
+          backupType: ["FullDifferential", "Snapshot"],
           recoveryPointHealthStatus: "HealthyOnly",
         },
       },

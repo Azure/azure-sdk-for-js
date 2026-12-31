@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to gets a goal assignment.
  *
  * @summary gets a goal assignment.
- * x-ms-original-file: 2026-11-30-preview/GoalAssignments_Get_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-31-preview/GoalAssignments_Get_MaximumSet_Gen.json
  */
 async function goalAssignmentsGetMaximumSet() {
   const credential = new DefaultAzureCredential();

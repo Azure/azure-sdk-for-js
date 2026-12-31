@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create a RecoveryPlan
  *
  * @summary create a RecoveryPlan
- * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_CreateOrUpdate_CyberRecovery.json
+ * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_CreateOrUpdate_CyberRecovery.json
  */
 async function recoveryPlansCreateOrUpdateCyberRecovery() {
   const credential = new DefaultAzureCredential();
@@ -68,7 +68,7 @@ async function recoveryPlansCreateOrUpdateCyberRecovery() {
  * This sample demonstrates how to create a RecoveryPlan
  *
  * @summary create a RecoveryPlan
- * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_CreateOrUpdate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_CreateOrUpdate_MaximumSet_Gen.json
  */
 async function recoveryPlansCreateOrUpdateMaximumSet() {
   const credential = new DefaultAzureCredential();

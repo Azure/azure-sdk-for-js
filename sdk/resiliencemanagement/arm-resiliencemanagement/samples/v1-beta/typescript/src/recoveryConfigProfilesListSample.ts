@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to lists recovery configuration profiles under a recovery plan.
  *
  * @summary lists recovery configuration profiles under a recovery plan.
- * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_List_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_List_MaximumSet_Gen.json
  */
 async function recoveryConfigProfilesListMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to updates a goal assignment.
  *
  * @summary updates a goal assignment.
- * x-ms-original-file: 2026-11-30-preview/GoalAssignments_Update_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-31-preview/GoalAssignments_Update_MaximumSet_Gen.json
  */
 async function goalAssignmentsUpdateMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();

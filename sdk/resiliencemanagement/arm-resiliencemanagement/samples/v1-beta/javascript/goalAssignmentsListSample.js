@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to lists goal assignments in a service group.
  *
  * @summary lists goal assignments in a service group.
- * x-ms-original-file: 2026-11-30-preview/GoalAssignments_List_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-31-preview/GoalAssignments_List_MaximumSet_Gen.json
  */
 async function goalAssignmentsListMaximumSet() {
   const credential = new DefaultAzureCredential();
@@ -28,7 +28,7 @@ async function goalAssignmentsListMaximumSet() {
  * This sample demonstrates how to lists goal assignments in a service group.
  *
  * @summary lists goal assignments in a service group.
- * x-ms-original-file: 2026-11-30-preview/GoalAssignments_List_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-12-31-preview/GoalAssignments_List_MinimumSet_Gen.json
  */
 async function goalAssignmentsListMinimumSet() {
   const credential = new DefaultAzureCredential();
