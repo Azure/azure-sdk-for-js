@@ -1318,6 +1318,38 @@ describe("Challenge based authentication tests", function () {
       });
     });
 
+    it("should extract the tenantId from a dSTS v2 authorization URI", () => {
+      const tenantId = "de763a21-49f7-4b08-a8e1-52c8fbc103b4";
+      for (const segment of ["dstsv2", "DSTSv2"]) {
+        const authorization = `https://uswest2-passive-dsts.dsts.core.windows.net/${segment}/${tenantId}`;
+        const parsed = parseWWWAuthenticateHeader(
+          `Bearer authorization="${authorization}", resource="https://some.url"`,
+        );
+        expect(parsed).to.deep.equal({
+          authorization,
+          resource: "https://some.url",
+          tenantId,
+        });
+      }
+    });
+
+    it("should use only the first path segment of the authorization URI as the tenantId", () => {
+      for (const path of ["9999/", "9999/oauth2/authorize"]) {
+        const parsed = parseWWWAuthenticateHeader(
+          `Bearer authorization="https://login.microsoftonline.com/${path}", resource="https://some.url"`,
+        );
+        expect(parsed.tenantId).to.equal("9999");
+      }
+    });
+
+    it("should not strip a dstsv2 segment without a following tenantId", () => {
+      const authorization = "https://uswest2-passive-dsts.dsts.core.windows.net/dstsv2";
+      const parsed = parseWWWAuthenticateHeader(
+        `Bearer authorization="${authorization}", resource="https://some.url"`,
+      );
+      expect(parsed.tenantId).to.equal("dstsv2");
+    });
+
     it("should handle Base64-encoded claims", () => {
       const header = `Bearer claims="SGVsbG8=", error="insufficient_claims"`;
       const parsed = parseWWWAuthenticateHeader(header);

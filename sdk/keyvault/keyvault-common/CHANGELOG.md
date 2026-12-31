@@ -1,5 +1,11 @@
 # Release History
 
+## 2.1.2 (Unreleased)
+
+### Bugs Fixed
+
+- Fixed the tenant ID parsed from a challenge's authorization URI. A dSTS v2 authority (`https://<host>/dstsv2/<tenantId>`) previously produced `dstsv2/<tenantId>`, and any path after the tenant ID was kept. [#37354](https://github.com/Azure/azure-sdk-for-js/issues/37354)
+
 ## 2.1.1 (2026-10-30)
 
 ### Bugs Fixed
