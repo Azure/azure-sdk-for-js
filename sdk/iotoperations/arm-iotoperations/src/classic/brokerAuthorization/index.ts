@@ -14,7 +14,10 @@ import type {
   BrokerAuthorizationCreateOrUpdateOptionalParams,
   BrokerAuthorizationGetOptionalParams,
 } from "../../api/brokerAuthorization/options.js";
-import type { BrokerAuthorizationResource } from "../../models/models.js";
+import type {
+  BrokerAuthorizationResource,
+  BrokerAuthorizationResourceCreateOrUpdate,
+} from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { PollerLike, OperationState } from "@azure/core-lro";
 
@@ -41,7 +44,7 @@ export interface BrokerAuthorizationOperations {
     instanceName: string,
     brokerName: string,
     authorizationName: string,
-    resource: BrokerAuthorizationResource,
+    resource: BrokerAuthorizationResourceCreateOrUpdate,
     options?: BrokerAuthorizationCreateOrUpdateOptionalParams,
   ) => PollerLike<OperationState<BrokerAuthorizationResource>, BrokerAuthorizationResource>;
   /** Get a BrokerAuthorizationResource */
@@ -74,7 +77,7 @@ function _getBrokerAuthorization(context: IoTOperationsContext) {
       instanceName: string,
       brokerName: string,
       authorizationName: string,
-      resource: BrokerAuthorizationResource,
+      resource: BrokerAuthorizationResourceCreateOrUpdate,
       options?: BrokerAuthorizationCreateOrUpdateOptionalParams,
     ) =>
       createOrUpdate(

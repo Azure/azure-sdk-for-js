@@ -1,6 +1,6 @@
 {
   "name": "@azure/arm-iotoperations",
-  "version": "3.0.0",
+  "version": "3.1.0-beta.1",
   "description": "A generated SDK for IoTOperationsClient.",
   "engines": {
     "node": ">=22.0.0"
@@ -97,7 +97,7 @@
       "azure"
     ],
     "disableDocsMs": true,
-    "apiRefLink": "https://learn.microsoft.com/javascript/api/@azure/arm-iotoperations"
+    "apiRefLink": "https://learn.microsoft.com/javascript/api/@azure/arm-iotoperations?view=azure-node-preview"
   },
   "exports": {
     "./package.json": "./package.json",
@@ -127,6 +127,118 @@
       "require": {
         "types": "./dist/commonjs/api/index.d.ts",
         "default": "./dist/commonjs/api/index.js"
+      }
+    },
+    "./api/aioApplicationConfiguration": {
+      "browser": {
+        "types": "./dist/browser/api/aioApplicationConfiguration/index.d.ts",
+        "default": "./dist/browser/api/aioApplicationConfiguration/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/aioApplicationConfiguration/index.d.ts",
+        "default": "./dist/esm/api/aioApplicationConfiguration/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/aioApplicationConfiguration/index.d.ts",
+        "default": "./dist/commonjs/api/aioApplicationConfiguration/index.js"
+      }
+    },
+    "./api/aioApplicationConfigurationV1": {
+      "browser": {
+        "types": "./dist/browser/api/aioApplicationConfigurationV1/index.d.ts",
+        "default": "./dist/browser/api/aioApplicationConfigurationV1/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/aioApplicationConfigurationV1/index.d.ts",
+        "default": "./dist/esm/api/aioApplicationConfigurationV1/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/aioApplicationConfigurationV1/index.d.ts",
+        "default": "./dist/commonjs/api/aioApplicationConfigurationV1/index.js"
+      }
+    },
+    "./api/aioConnectorConfiguration": {
+      "browser": {
+        "types": "./dist/browser/api/aioConnectorConfiguration/index.d.ts",
+        "default": "./dist/browser/api/aioConnectorConfiguration/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/aioConnectorConfiguration/index.d.ts",
+        "default": "./dist/esm/api/aioConnectorConfiguration/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/aioConnectorConfiguration/index.d.ts",
+        "default": "./dist/commonjs/api/aioConnectorConfiguration/index.js"
+      }
+    },
+    "./api/aioConnectorApplicationConfiguration": {
+      "browser": {
+        "types": "./dist/browser/api/aioConnectorApplicationConfiguration/index.d.ts",
+        "default": "./dist/browser/api/aioConnectorApplicationConfiguration/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/aioConnectorApplicationConfiguration/index.d.ts",
+        "default": "./dist/esm/api/aioConnectorApplicationConfiguration/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/aioConnectorApplicationConfiguration/index.d.ts",
+        "default": "./dist/commonjs/api/aioConnectorApplicationConfiguration/index.js"
+      }
+    },
+    "./api/aioApplicationDefinition": {
+      "browser": {
+        "types": "./dist/browser/api/aioApplicationDefinition/index.d.ts",
+        "default": "./dist/browser/api/aioApplicationDefinition/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/aioApplicationDefinition/index.d.ts",
+        "default": "./dist/esm/api/aioApplicationDefinition/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/aioApplicationDefinition/index.d.ts",
+        "default": "./dist/commonjs/api/aioApplicationDefinition/index.js"
+      }
+    },
+    "./api/aioApplicationProfile": {
+      "browser": {
+        "types": "./dist/browser/api/aioApplicationProfile/index.d.ts",
+        "default": "./dist/browser/api/aioApplicationProfile/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/aioApplicationProfile/index.d.ts",
+        "default": "./dist/esm/api/aioApplicationProfile/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/aioApplicationProfile/index.d.ts",
+        "default": "./dist/commonjs/api/aioApplicationProfile/index.js"
+      }
+    },
+    "./api/mcpAuthorizationPolicy": {
+      "browser": {
+        "types": "./dist/browser/api/mcpAuthorizationPolicy/index.d.ts",
+        "default": "./dist/browser/api/mcpAuthorizationPolicy/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/mcpAuthorizationPolicy/index.d.ts",
+        "default": "./dist/esm/api/mcpAuthorizationPolicy/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/mcpAuthorizationPolicy/index.d.ts",
+        "default": "./dist/commonjs/api/mcpAuthorizationPolicy/index.js"
+      }
+    },
+    "./api/mcpServerConnection": {
+      "browser": {
+        "types": "./dist/browser/api/mcpServerConnection/index.d.ts",
+        "default": "./dist/browser/api/mcpServerConnection/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/mcpServerConnection/index.d.ts",
+        "default": "./dist/esm/api/mcpServerConnection/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/mcpServerConnection/index.d.ts",
+        "default": "./dist/commonjs/api/mcpServerConnection/index.js"
       }
     },
     "./api/akriService": {
@@ -169,6 +281,34 @@
       "require": {
         "types": "./dist/commonjs/api/akriConnectorTemplate/index.d.ts",
         "default": "./dist/commonjs/api/akriConnectorTemplate/index.js"
+      }
+    },
+    "./api/mcpGateway": {
+      "browser": {
+        "types": "./dist/browser/api/mcpGateway/index.d.ts",
+        "default": "./dist/browser/api/mcpGateway/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/mcpGateway/index.d.ts",
+        "default": "./dist/esm/api/mcpGateway/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/mcpGateway/index.d.ts",
+        "default": "./dist/commonjs/api/mcpGateway/index.js"
+      }
+    },
+    "./api/edgeRegistry": {
+      "browser": {
+        "types": "./dist/browser/api/edgeRegistry/index.d.ts",
+        "default": "./dist/browser/api/edgeRegistry/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/edgeRegistry/index.d.ts",
+        "default": "./dist/esm/api/edgeRegistry/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/edgeRegistry/index.d.ts",
+        "default": "./dist/commonjs/api/edgeRegistry/index.js"
       }
     },
     "./api/registryEndpoint": {

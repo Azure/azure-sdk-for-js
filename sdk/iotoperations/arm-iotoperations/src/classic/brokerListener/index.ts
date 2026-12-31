@@ -14,7 +14,10 @@ import type {
   BrokerListenerCreateOrUpdateOptionalParams,
   BrokerListenerGetOptionalParams,
 } from "../../api/brokerListener/options.js";
-import type { BrokerListenerResource } from "../../models/models.js";
+import type {
+  BrokerListenerResource,
+  BrokerListenerResourceCreateOrUpdate,
+} from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { PollerLike, OperationState } from "@azure/core-lro";
 
@@ -41,7 +44,7 @@ export interface BrokerListenerOperations {
     instanceName: string,
     brokerName: string,
     listenerName: string,
-    resource: BrokerListenerResource,
+    resource: BrokerListenerResourceCreateOrUpdate,
     options?: BrokerListenerCreateOrUpdateOptionalParams,
   ) => PollerLike<OperationState<BrokerListenerResource>, BrokerListenerResource>;
   /** Get a BrokerListenerResource */
@@ -74,7 +77,7 @@ function _getBrokerListener(context: IoTOperationsContext) {
       instanceName: string,
       brokerName: string,
       listenerName: string,
-      resource: BrokerListenerResource,
+      resource: BrokerListenerResourceCreateOrUpdate,
       options?: BrokerListenerCreateOrUpdateOptionalParams,
     ) =>
       createOrUpdate(

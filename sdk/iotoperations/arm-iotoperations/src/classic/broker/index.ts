@@ -9,7 +9,7 @@ import type {
   BrokerCreateOrUpdateOptionalParams,
   BrokerGetOptionalParams,
 } from "../../api/broker/options.js";
-import type { BrokerResource } from "../../models/models.js";
+import type { BrokerResource, BrokerResourceCreateOrUpdate } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { PollerLike, OperationState } from "@azure/core-lro";
 
@@ -33,7 +33,7 @@ export interface BrokerOperations {
     resourceGroupName: string,
     instanceName: string,
     brokerName: string,
-    resource: BrokerResource,
+    resource: BrokerResourceCreateOrUpdate,
     options?: BrokerCreateOrUpdateOptionalParams,
   ) => PollerLike<OperationState<BrokerResource>, BrokerResource>;
   /** Get a BrokerResource */
@@ -62,7 +62,7 @@ function _getBroker(context: IoTOperationsContext) {
       resourceGroupName: string,
       instanceName: string,
       brokerName: string,
-      resource: BrokerResource,
+      resource: BrokerResourceCreateOrUpdate,
       options?: BrokerCreateOrUpdateOptionalParams,
     ) => createOrUpdate(context, resourceGroupName, instanceName, brokerName, resource, options),
     get: (

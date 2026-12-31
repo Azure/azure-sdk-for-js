@@ -14,7 +14,10 @@ import type {
   DataflowGraphCreateOrUpdateOptionalParams,
   DataflowGraphGetOptionalParams,
 } from "../../api/dataflowGraph/options.js";
-import type { DataflowGraphResource } from "../../models/models.js";
+import type {
+  DataflowGraphResource,
+  DataflowGraphResourceCreateOrUpdate,
+} from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { PollerLike, OperationState } from "@azure/core-lro";
 
@@ -41,7 +44,7 @@ export interface DataflowGraphOperations {
     instanceName: string,
     dataflowProfileName: string,
     dataflowGraphName: string,
-    resource: DataflowGraphResource,
+    resource: DataflowGraphResourceCreateOrUpdate,
     options?: DataflowGraphCreateOrUpdateOptionalParams,
   ) => PollerLike<OperationState<DataflowGraphResource>, DataflowGraphResource>;
   /** Get a DataflowGraphResource */
@@ -83,7 +86,7 @@ function _getDataflowGraph(context: IoTOperationsContext) {
       instanceName: string,
       dataflowProfileName: string,
       dataflowGraphName: string,
-      resource: DataflowGraphResource,
+      resource: DataflowGraphResourceCreateOrUpdate,
       options?: DataflowGraphCreateOrUpdateOptionalParams,
     ) =>
       createOrUpdate(

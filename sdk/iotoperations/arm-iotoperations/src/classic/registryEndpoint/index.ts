@@ -14,7 +14,10 @@ import type {
   RegistryEndpointCreateOrUpdateOptionalParams,
   RegistryEndpointGetOptionalParams,
 } from "../../api/registryEndpoint/options.js";
-import type { RegistryEndpointResource } from "../../models/models.js";
+import type {
+  RegistryEndpointResource,
+  RegistryEndpointResourceCreateOrUpdate,
+} from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { PollerLike, OperationState } from "@azure/core-lro";
 
@@ -38,7 +41,7 @@ export interface RegistryEndpointOperations {
     resourceGroupName: string,
     instanceName: string,
     registryEndpointName: string,
-    resource: RegistryEndpointResource,
+    resource: RegistryEndpointResourceCreateOrUpdate,
     options?: RegistryEndpointCreateOrUpdateOptionalParams,
   ) => PollerLike<OperationState<RegistryEndpointResource>, RegistryEndpointResource>;
   /** Get a RegistryEndpointResource */
@@ -67,7 +70,7 @@ function _getRegistryEndpoint(context: IoTOperationsContext) {
       resourceGroupName: string,
       instanceName: string,
       registryEndpointName: string,
-      resource: RegistryEndpointResource,
+      resource: RegistryEndpointResourceCreateOrUpdate,
       options?: RegistryEndpointCreateOrUpdateOptionalParams,
     ) =>
       createOrUpdate(

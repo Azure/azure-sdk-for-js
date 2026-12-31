@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create a AkriConnectorTemplateResource
  *
  * @summary create a AkriConnectorTemplateResource
- * x-ms-original-file: 2026-10-01/AkriConnectorTemplate_CreateOrUpdate_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-12-01-preview/AkriConnectorTemplate_CreateOrUpdate_MaximumSet_Gen.json
  */
 async function akriConnectorTemplateCreateOrUpdateMaximumSet(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -28,10 +28,15 @@ async function akriConnectorTemplateCreateOrUpdateMaximumSet(): Promise<void> {
             imageConfigurationSettings: {
               registrySettings: {
                 registrySettingsType: "ContainerRegistry",
-                containerRegistrySettings: { registry: "akribuilds.azurecr.io" },
+                containerRegistrySettings: {
+                  registry: "akribuilds.azurecr.io",
+                  imagePullSecrets: [{ secretRef: "akribuilds-pull-secret" }],
+                },
               },
               imageName: "akri-connectors/rest",
               tagDigestSettings: { tagDigestType: "Tag", tag: "0.5.0-20250825.4" },
+              imagePullPolicy: "IfNotPresent",
+              replicas: 3,
               readinessProbe: {
                 exec: { command: ["cat", "/tmp/ready"] },
                 failureThreshold: 3,
@@ -41,10 +46,36 @@ async function akriConnectorTemplateCreateOrUpdateMaximumSet(): Promise<void> {
                 timeoutSeconds: 2,
               },
             },
+            allocation: { policy: "Bucketized", bucketSize: 10 },
+            persistentVolumeClaims: [{ claimName: "akri-pvc-data", mountPath: "/var/akri/data" }],
+            persistentVolumeClaimTemplates: [
+              {
+                metadata: { name: "akri-pvc-template" },
+                spec: {
+                  accessModes: ["ReadWriteOnce"],
+                  resources: { requests: { storage: "1Gi" } },
+                },
+              },
+            ],
+            additionalConfiguration: { configKey1: "configValue1" },
+            secrets: [
+              {
+                secretAlias: "rest-credentials",
+                secretKey: "username",
+                secretRef: "rest-credentials-secret",
+              },
+            ],
+            trustSettings: { trustListSecretRef: "akri-trust-bundle" },
           },
         },
         diagnostics: { logs: { level: "info" } },
-        deviceInboundEndpointTypes: [{ endpointType: "Microsoft.Rest", version: "0.0.1" }],
+        deviceInboundEndpointTypes: [
+          {
+            endpointType: "Microsoft.Rest",
+            version: "0.0.1",
+            displayName: "Microsoft REST connector",
+          },
+        ],
         mqttConnectionConfiguration: {
           authentication: {
             method: "ServiceAccountToken",
@@ -60,6 +91,7 @@ async function akriConnectorTemplateCreateOrUpdateMaximumSet(): Promise<void> {
             trustedCaCertificateConfigMapRef: "azure-iot-operations-aio-ca-trust-bundle",
           },
         },
+        connectorMetadataRef: "akri-connectors/metadata:0.5.0",
       },
       extendedLocation: {
         name: "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123",

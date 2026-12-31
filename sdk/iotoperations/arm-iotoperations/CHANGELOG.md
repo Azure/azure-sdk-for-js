@@ -1,5 +1,202 @@
 # Release History
 
+## 3.1.0-beta.1 (2026-12-31)
+Compared with version 3.0.0
+
+### Features Added
+
+  - Package API version: Microsoft.IoTOperations to `2026-12-01-preview`.
+  - Added operation group AioApplicationConfigurationOperations
+  - Added operation group AioApplicationConfigurationV1Operations
+  - Added operation group AioApplicationDefinitionOperations
+  - Added operation group AioApplicationProfileOperations
+  - Added operation group AioConnectorApplicationConfigurationOperations
+  - Added operation group AioConnectorConfigurationOperations
+  - Added operation group EdgeRegistryOperations
+  - Added operation group McpAuthorizationPolicyOperations
+  - Added operation group McpGatewayOperations
+  - Added operation group McpServerConnectionOperations
+  - Added Interface AioApplicationConfigurationCreateOrUpdateOptionalParams
+  - Added Interface AioApplicationConfigurationDeleteOptionalParams
+  - Added Interface AioApplicationConfigurationDiagnostics
+  - Added Interface AioApplicationConfigurationGetOptionalParams
+  - Added Interface AioApplicationConfigurationListByAioApplicationDefinitionResourceOptionalParams
+  - Added Interface AioApplicationConfigurationProperties
+  - Added Interface AioApplicationConfigurationPropertiesCreateOrUpdate
+  - Added Interface AioApplicationConfigurationResource
+  - Added Interface AioApplicationConfigurationResourceCreateOrUpdate
+  - Added Interface AioApplicationConfigurationResources
+  - Added Interface AioApplicationConfigurationV1CreateOrUpdateOptionalParams
+  - Added Interface AioApplicationConfigurationV1DeleteOptionalParams
+  - Added Interface AioApplicationConfigurationV1GetOptionalParams
+  - Added Interface AioApplicationConfigurationV1ListByAioApplicationProfileResourceOptionalParams
+  - Added Interface AioApplicationConfigurationV1Resource
+  - Added Interface AioApplicationConfigurationV1ResourceCreateOrUpdate
+  - Added Interface AioApplicationDefinitionCreateOrUpdateOptionalParams
+  - Added Interface AioApplicationDefinitionDeleteOptionalParams
+  - Added Interface AioApplicationDefinitionGetOptionalParams
+  - Added Interface AioApplicationDefinitionImage
+  - Added Interface AioApplicationDefinitionListByInstanceResourceOptionalParams
+  - Added Interface AioApplicationDefinitionMetadata
+  - Added Interface AioApplicationDefinitionProperties
+  - Added Interface AioApplicationDefinitionPropertiesCreateOrUpdate
+  - Added Interface AioApplicationDefinitionResource
+  - Added Interface AioApplicationDefinitionResourceCreateOrUpdate
+  - Added Interface AioApplicationDefinitionResources
+  - Added Interface AioApplicationExposedService
+  - Added Interface AioApplicationExposedServicePort
+  - Added Interface AioApplicationImageConfiguration
+  - Added Interface AioApplicationImageConfigurationSettings
+  - Added Interface AioApplicationIntegration
+  - Added Interface AioApplicationMqttBrokerAccess
+  - Added Interface AioApplicationMqttBrokerAllAccess
+  - Added Interface AioApplicationPersistentVolumeClaim
+  - Added Interface AioApplicationProfileCreateOrUpdateOptionalParams
+  - Added Interface AioApplicationProfileDeleteOptionalParams
+  - Added Interface AioApplicationProfileGetOptionalParams
+  - Added Interface AioApplicationProfileListByInstanceResourceOptionalParams
+  - Added Interface AioApplicationProfileResource
+  - Added Interface AioApplicationProfileResourceCreateOrUpdate
+  - Added Interface AioApplicationResourceQuantities
+  - Added Interface AioApplicationRuntimeConfiguration
+  - Added Interface AioApplicationStateStoreAccess
+  - Added Interface AioApplicationStateStoreAllAccess
+  - Added Interface AioApplicationTrustList
+  - Added Interface AioConnectorApplicationAllocation
+  - Added Interface AioConnectorApplicationBucketizedAllocation
+  - Added Interface AioConnectorApplicationConfigurationCreateOrUpdateOptionalParams
+  - Added Interface AioConnectorApplicationConfigurationDeleteOptionalParams
+  - Added Interface AioConnectorApplicationConfigurationGetOptionalParams
+  - Added Interface AioConnectorApplicationConfigurationListByAioApplicationProfileResourceOptionalParams
+  - Added Interface AioConnectorApplicationConfigurationProperties
+  - Added Interface AioConnectorApplicationConfigurationPropertiesCreateOrUpdate
+  - Added Interface AioConnectorApplicationConfigurationResource
+  - Added Interface AioConnectorApplicationConfigurationResourceCreateOrUpdate
+  - Added Interface AioConnectorApplicationDeviceConfiguration
+  - Added Interface AioConnectorApplicationDeviceInboundEndpointType
+  - Added Interface AioConnectorConfigurationCreateOrUpdateOptionalParams
+  - Added Interface AioConnectorConfigurationDeleteOptionalParams
+  - Added Interface AioConnectorConfigurationGetOptionalParams
+  - Added Interface AioConnectorConfigurationListByAioApplicationDefinitionResourceOptionalParams
+  - Added Interface AioConnectorConfigurationProperties
+  - Added Interface AioConnectorConfigurationPropertiesCreateOrUpdate
+  - Added Interface AioConnectorConfigurationResource
+  - Added Interface AioConnectorConfigurationResourceCreateOrUpdate
+  - Added Interface AkriConnectorPropertiesCreateOrUpdate
+  - Added Interface AkriConnectorResourceCreateOrUpdate
+  - Added Interface AkriConnectorTemplatePropertiesCreateOrUpdate
+  - Added Interface AkriConnectorTemplateResourceCreateOrUpdate
+  - Added Interface AkriServicePropertiesCreateOrUpdate
+  - Added Interface AkriServiceResourceCreateOrUpdate
+  - Added Interface BrokerAuthenticationPropertiesCreateOrUpdate
+  - Added Interface BrokerAuthenticationResourceCreateOrUpdate
+  - Added Interface BrokerAuthorizationPropertiesCreateOrUpdate
+  - Added Interface BrokerAuthorizationResourceCreateOrUpdate
+  - Added Interface BrokerListenerPropertiesCreateOrUpdate
+  - Added Interface BrokerListenerResourceCreateOrUpdate
+  - Added Interface BrokerPropertiesCreateOrUpdate
+  - Added Interface BrokerResourceCreateOrUpdate
+  - Added Interface DataflowEndpointPropertiesCreateOrUpdate
+  - Added Interface DataflowEndpointResourceCreateOrUpdate
+  - Added Interface DataflowGraphFileStore
+  - Added Interface DataflowGraphPropertiesCreateOrUpdate
+  - Added Interface DataflowGraphResourceCreateOrUpdate
+  - Added Interface DataflowProfilePropertiesCreateOrUpdate
+  - Added Interface DataflowProfileResourceCreateOrUpdate
+  - Added Interface DataflowPropertiesCreateOrUpdate
+  - Added Interface DataflowResourceCreateOrUpdate
+  - Added Interface EdgeRegistryCreateOrUpdateOptionalParams
+  - Added Interface EdgeRegistryDeleteOptionalParams
+  - Added Interface EdgeRegistryGetOptionalParams
+  - Added Interface EdgeRegistryListByInstanceResourceOptionalParams
+  - Added Interface EdgeRegistryProperties
+  - Added Interface EdgeRegistryPropertiesCreateOrUpdate
+  - Added Interface EdgeRegistryResource
+  - Added Interface EdgeRegistryResourceCreateOrUpdate
+  - Added Interface EdgeRegistryStatus
+  - Added Interface InstancePatchModelUpdate
+  - Added Interface InstancePropertiesCreateOrUpdate
+  - Added Interface InstanceResourceCreateOrUpdate
+  - Added Interface ManagedServiceIdentityCreateOrUpdate
+  - Added Interface ManagedServiceIdentityUpdate
+  - Added Interface McpAuthorizationIdentitiesPrincipal
+  - Added Interface McpAuthorizationPolicyCreateOrUpdateOptionalParams
+  - Added Interface McpAuthorizationPolicyDeleteOptionalParams
+  - Added Interface McpAuthorizationPolicyGetOptionalParams
+  - Added Interface McpAuthorizationPolicyListByInstanceResourceOptionalParams
+  - Added Interface McpAuthorizationPolicyProperties
+  - Added Interface McpAuthorizationPolicyPropertiesCreateOrUpdate
+  - Added Interface McpAuthorizationPolicyReference
+  - Added Interface McpAuthorizationPolicyResource
+  - Added Interface McpAuthorizationPolicyResourceCreateOrUpdate
+  - Added Interface McpAuthorizationPolicyRule
+  - Added Interface McpAuthorizationPrincipal
+  - Added Interface McpAuthorizationRolePrincipal
+  - Added Interface McpGatewayAuthentication
+  - Added Interface McpGatewayCreateOrUpdateOptionalParams
+  - Added Interface McpGatewayDeleteOptionalParams
+  - Added Interface McpGatewayEndpoint
+  - Added Interface McpGatewayGetOptionalParams
+  - Added Interface McpGatewayListByInstanceResourceOptionalParams
+  - Added Interface McpGatewayProperties
+  - Added Interface McpGatewayPropertiesCreateOrUpdate
+  - Added Interface McpGatewayResource
+  - Added Interface McpGatewayResourceCreateOrUpdate
+  - Added Interface McpGatewayStatus
+  - Added Interface McpServerConnectionAuthentication
+  - Added Interface McpServerConnectionAuthorization
+  - Added Interface McpServerConnectionCreateOrUpdateOptionalParams
+  - Added Interface McpServerConnectionDeleteOptionalParams
+  - Added Interface McpServerConnectionDisabledAuthorization
+  - Added Interface McpServerConnectionGetOptionalParams
+  - Added Interface McpServerConnectionListByInstanceResourceOptionalParams
+  - Added Interface McpServerConnectionPolicyBasedAuthorization
+  - Added Interface McpServerConnectionProperties
+  - Added Interface McpServerConnectionPropertiesCreateOrUpdate
+  - Added Interface McpServerConnectionResource
+  - Added Interface McpServerConnectionResourceCreateOrUpdate
+  - Added Interface McpServerConnectionService
+  - Added Interface McpServerConnectionServiceAccountTokenSettings
+  - Added Interface McpServerConnectionStatus
+  - Added Interface ProxyResourceCreateOrUpdate
+  - Added Interface RegistryEndpointPropertiesCreateOrUpdate
+  - Added Interface RegistryEndpointResourceCreateOrUpdate
+  - Added Interface ResourceCreateOrUpdate
+  - Added Interface TrackedResourceCreateOrUpdate
+  - Added Interface UserAssignedIdentityCreateOrUpdate
+  - Added Interface UserAssignedIdentityUpdate
+  - Interface DataflowGraphProperties has a new optional parameter fileStores
+  - Added Type Alias AioApplicationAccessMode
+  - Added Type Alias AioApplicationExposedServiceProtocol
+  - Added Type Alias AioApplicationMqttBrokerAccessUnion
+  - Added Type Alias AioApplicationRuntimeConfigurationType
+  - Added Type Alias AioApplicationRuntimeConfigurationUnion
+  - Added Type Alias AioApplicationSource
+  - Added Type Alias AioApplicationStateStoreAccessUnion
+  - Added Type Alias AioApplicationType
+  - Added Type Alias AioConnectorApplicationAllocationPolicy
+  - Added Type Alias AioConnectorApplicationAllocationUnion
+  - Added Type Alias McpAuthorizationAction
+  - Added Type Alias McpAuthorizationPrincipalType
+  - Added Type Alias McpAuthorizationPrincipalUnion
+  - Added Type Alias McpServerConnectionAuthorizationMode
+  - Added Type Alias McpServerConnectionAuthorizationUnion
+  - Added Type Alias ResourceProvisioningState
+  - Added Type Alias ServiceAccountTokenMethod
+  - Added Enum KnownAioApplicationAccessMode
+  - Added Enum KnownAioApplicationExposedServiceProtocol
+  - Added Enum KnownAioApplicationRuntimeConfigurationType
+  - Added Enum KnownAioApplicationSource
+  - Added Enum KnownAioApplicationType
+  - Added Enum KnownAioConnectorApplicationAllocationPolicy
+  - Added Enum KnownMcpAuthorizationAction
+  - Added Enum KnownMcpAuthorizationPrincipalType
+  - Added Enum KnownMcpServerConnectionAuthorizationMode
+  - Added Enum KnownResourceProvisioningState
+  - Added Enum KnownServiceAccountTokenMethod
+  - Enum KnownVersions has a new value V20250701Preview
+  - Enum KnownVersions has a new value V20261201Preview
+
 ## 3.0.0 (2026-10-02)
 
 ### Features Added

@@ -14,7 +14,10 @@ import type {
   AkriConnectorCreateOrUpdateOptionalParams,
   AkriConnectorGetOptionalParams,
 } from "../../api/akriConnector/options.js";
-import type { AkriConnectorResource } from "../../models/models.js";
+import type {
+  AkriConnectorResource,
+  AkriConnectorResourceCreateOrUpdate,
+} from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { PollerLike, OperationState } from "@azure/core-lro";
 
@@ -41,7 +44,7 @@ export interface AkriConnectorOperations {
     instanceName: string,
     akriConnectorTemplateName: string,
     connectorName: string,
-    resource: AkriConnectorResource,
+    resource: AkriConnectorResourceCreateOrUpdate,
     options?: AkriConnectorCreateOrUpdateOptionalParams,
   ) => PollerLike<OperationState<AkriConnectorResource>, AkriConnectorResource>;
   /** Get a AkriConnectorResource */
@@ -83,7 +86,7 @@ function _getAkriConnector(context: IoTOperationsContext) {
       instanceName: string,
       akriConnectorTemplateName: string,
       connectorName: string,
-      resource: AkriConnectorResource,
+      resource: AkriConnectorResourceCreateOrUpdate,
       options?: AkriConnectorCreateOrUpdateOptionalParams,
     ) =>
       createOrUpdate(

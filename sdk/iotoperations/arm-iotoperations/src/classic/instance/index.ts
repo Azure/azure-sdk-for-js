@@ -18,7 +18,11 @@ import type {
   InstanceCreateOrUpdateOptionalParams,
   InstanceGetOptionalParams,
 } from "../../api/instance/options.js";
-import type { InstanceResource, InstancePatchModel } from "../../models/models.js";
+import type {
+  InstanceResource,
+  InstanceResourceCreateOrUpdate,
+  InstancePatchModelUpdate,
+} from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { PollerLike, OperationState } from "@azure/core-lro";
 
@@ -43,14 +47,14 @@ export interface InstanceOperations {
   update: (
     resourceGroupName: string,
     instanceName: string,
-    properties: InstancePatchModel,
+    properties: InstancePatchModelUpdate,
     options?: InstanceUpdateOptionalParams,
   ) => Promise<InstanceResource>;
   /** Create a InstanceResource */
   createOrUpdate: (
     resourceGroupName: string,
     instanceName: string,
-    resource: InstanceResource,
+    resource: InstanceResourceCreateOrUpdate,
     options?: InstanceCreateOrUpdateOptionalParams,
   ) => PollerLike<OperationState<InstanceResource>, InstanceResource>;
   /** Get a InstanceResource */
@@ -77,13 +81,13 @@ function _getInstance(context: IoTOperationsContext) {
     update: (
       resourceGroupName: string,
       instanceName: string,
-      properties: InstancePatchModel,
+      properties: InstancePatchModelUpdate,
       options?: InstanceUpdateOptionalParams,
     ) => update(context, resourceGroupName, instanceName, properties, options),
     createOrUpdate: (
       resourceGroupName: string,
       instanceName: string,
-      resource: InstanceResource,
+      resource: InstanceResourceCreateOrUpdate,
       options?: InstanceCreateOrUpdateOptionalParams,
     ) => createOrUpdate(context, resourceGroupName, instanceName, resource, options),
     get: (resourceGroupName: string, instanceName: string, options?: InstanceGetOptionalParams) =>

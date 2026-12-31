@@ -4,15 +4,16 @@
 import type { IoTOperationsContext as Client } from "../index.js";
 import type {
   InstanceResource,
-  InstancePatchModel,
   _InstanceResourceListResult,
+  InstanceResourceCreateOrUpdate,
+  InstancePatchModelUpdate,
 } from "../../models/models.js";
 import {
   errorResponseDeserializer,
-  instanceResourceSerializer,
   instanceResourceDeserializer,
-  instancePatchModelSerializer,
   _instanceResourceListResultDeserializer,
+  instanceResourceCreateOrUpdateSerializer,
+  instancePatchModelUpdateSerializer,
 } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import { buildPagedAsyncIterator } from "../../static-helpers/pagingHelpers.js";
@@ -38,7 +39,7 @@ export function _listBySubscriptionSend(
     "/subscriptions/{subscriptionId}/providers/Microsoft.IoTOperations/instances{?api%2Dversion}",
     {
       subscriptionId: context.subscriptionId,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -76,7 +77,11 @@ export function listBySubscription(
     () => _listBySubscriptionSend(context, options),
     _listBySubscriptionDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-10-01" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-12-01-preview",
+    },
   );
 }
 
@@ -90,7 +95,7 @@ export function _listByResourceGroupSend(
     {
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -129,7 +134,11 @@ export function listByResourceGroup(
     () => _listByResourceGroupSend(context, resourceGroupName, options),
     _listByResourceGroupDeserialize,
     ["200"],
-    { itemName: "value", nextLinkName: "nextLink", apiVersion: context.apiVersion ?? "2026-10-01" },
+    {
+      itemName: "value",
+      nextLinkName: "nextLink",
+      apiVersion: context.apiVersion ?? "2026-12-01-preview",
+    },
   );
 }
 
@@ -145,7 +154,7 @@ export function _$deleteSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       instanceName: instanceName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -180,7 +189,7 @@ export function $delete(
     abortSignal: options?.abortSignal,
     getInitialResponse: () => _$deleteSend(context, resourceGroupName, instanceName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -188,7 +197,7 @@ export function _updateSend(
   context: Client,
   resourceGroupName: string,
   instanceName: string,
-  properties: InstancePatchModel,
+  properties: InstancePatchModelUpdate,
   options: InstanceUpdateOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -197,7 +206,7 @@ export function _updateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       instanceName: instanceName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -207,7 +216,7 @@ export function _updateSend(
     ...operationOptionsToRequestParameters(options),
     contentType: "application/json",
     headers: { accept: "application/json", ...options.requestOptions?.headers },
-    body: instancePatchModelSerializer(properties),
+    body: instancePatchModelUpdateSerializer(properties),
   });
 }
 
@@ -230,7 +239,7 @@ export async function update(
   context: Client,
   resourceGroupName: string,
   instanceName: string,
-  properties: InstancePatchModel,
+  properties: InstancePatchModelUpdate,
   options: InstanceUpdateOptionalParams = { requestOptions: {} },
 ): Promise<InstanceResource> {
   const result = await _updateSend(context, resourceGroupName, instanceName, properties, options);
@@ -241,7 +250,7 @@ export function _createOrUpdateSend(
   context: Client,
   resourceGroupName: string,
   instanceName: string,
-  resource: InstanceResource,
+  resource: InstanceResourceCreateOrUpdate,
   options: InstanceCreateOrUpdateOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -250,7 +259,7 @@ export function _createOrUpdateSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       instanceName: instanceName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -260,7 +269,7 @@ export function _createOrUpdateSend(
     ...operationOptionsToRequestParameters(options),
     contentType: "application/json",
     headers: { accept: "application/json", ...options.requestOptions?.headers },
-    body: instanceResourceSerializer(resource),
+    body: instanceResourceCreateOrUpdateSerializer(resource),
   });
 }
 
@@ -285,7 +294,7 @@ export function createOrUpdate(
   context: Client,
   resourceGroupName: string,
   instanceName: string,
-  resource: InstanceResource,
+  resource: InstanceResourceCreateOrUpdate,
   options: InstanceCreateOrUpdateOptionalParams = { requestOptions: {} },
 ): PollerLike<OperationState<InstanceResource>, InstanceResource> {
   return getLongRunningPoller(context, _createOrUpdateDeserialize, ["200", "201", "202"], {
@@ -294,7 +303,7 @@ export function createOrUpdate(
     getInitialResponse: () =>
       _createOrUpdateSend(context, resourceGroupName, instanceName, resource, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-10-01",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<InstanceResource>, InstanceResource>;
 }
 
@@ -310,7 +319,7 @@ export function _getSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       instanceName: instanceName,
-      "api%2Dversion": context.apiVersion ?? "2026-10-01",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
