@@ -6,8 +6,6 @@
  * Changes may cause incorrect behavior and will be lost if the code is regenerated.
  */
 
-import { OperationOptions } from "@azure-rest/core-client";
-
 /** Storage Service Properties. */
 export interface BlobServiceProperties {
   /** Azure Analytics Logging settings. */
@@ -3006,14 +3004,6 @@ export type ServiceGetUserDelegationKeyResponse = ServiceGetUserDelegationKeyHea
 /** Contains response data for the getAccountInfo operation. */
 export type ServiceGetAccountInfoResponse = ServiceGetAccountInfoHeaders;
 
-/** Optional parameters. */
-export interface ServiceSubmitBatchOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the submitBatch operation. */
 export type ServiceSubmitBatchResponse = ServiceSubmitBatchHeaders & {
   /**
@@ -3089,18 +3079,6 @@ export type ContainerReleaseLeaseResponse = ContainerReleaseLeaseHeaders;
 /** Contains response data for the renewLease operation. */
 export type ContainerRenewLeaseResponse = ContainerRenewLeaseHeaders;
 
-/** Optional parameters. */
-export interface ContainerBreakLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** For a break operation, proposed duration the lease should continue before it is broken, in seconds, between 0 and 60. This break period is only used if it is shorter than the time remaining on the lease. If longer, the time remaining on the lease is used. A new lease will not be available before the break period has expired, but the lease may be held for longer than the break period. If this header does not appear with a break operation, a fixed-duration lease breaks after the remaining lease period elapses, and an infinite lease breaks immediately. */
-  breakPeriod?: number;
-}
-
 /** Contains response data for the breakLease operation. */
 export type ContainerBreakLeaseResponse = ContainerBreakLeaseHeaders;
 
@@ -3155,32 +3133,6 @@ export type ContainerListBlobHierarchySegmentApacheArrowResponse =
 
 /** Contains response data for the getAccountInfo operation. */
 export type ContainerGetAccountInfoResponse = ContainerGetAccountInfoHeaders;
-
-/** Optional parameters. */
-export interface BlobDownloadOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-  /** The version id parameter is an opaque DateTime value that, when present, specifies the version of the blob to operate on. It's for service version 2019-10-10 and newer. */
-  versionId?: string;
-  /** Return only the bytes of the blob in the specified range. */
-  range?: string;
-  /** When set to true and specified together with the Range, the service returns the MD5 hash for the range, as long as the range is less than or equal to 4 MB in size. */
-  rangeGetContentMD5?: boolean;
-  /** When set to true and specified together with the Range, the service returns the CRC64 hash for the range, as long as the range is less than or equal to 4 MB in size. */
-  rangeGetContentCRC64?: boolean;
-  /** Specifies the response content should be returned as a structured message and specifies the message schema version and properties. */
-  structuredBodyType?: string;
-}
 
 /** Contains response data for the download operation. */
 export type BlobDownloadResponse = BlobDownloadHeaders & {
