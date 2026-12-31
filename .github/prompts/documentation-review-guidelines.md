@@ -204,6 +204,8 @@ The package version appears in multiple places that must stay in sync:
   `packageVersion` as a hardcoded string used in user-agent headers
   and tracing. This must match the `package.json` version.
 
+Version bumps should be produced by running `npx dev-tool package increment-version` from the package directory rather than editing files by hand; the command updates `package.json`, `CHANGELOG.md`, and tracked version constants together.
+
 When a PR bumps the version in `package.json`, flag if:
 - The CHANGELOG heading was not updated to match
 - `SDK_VERSION` / `packageVersion` in source still shows the old

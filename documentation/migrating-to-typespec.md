@@ -273,7 +273,7 @@ After migration, your development workflow becomes:
 
 ### Version Management
 
-- Update your package version according to Azure SDK versioning guidelines
+- Update your package version according to Azure SDK versioning guidelines by running `npx dev-tool package increment-version` from the package directory (do not edit version files by hand, as version constants may be missed)
 - Add changelog entries describing the migration (usually marked as internal changes)
 - Coordinate with the Azure SDK team for any breaking changes
 
