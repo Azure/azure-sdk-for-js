@@ -3,6 +3,7 @@
 
 import { randomUUID } from "node:crypto";
 import { PerfTest, getEnvVar } from "@azure-tools/test-perf";
+import type { Pipeline } from "@azure/core-rest-pipeline";
 import {
   BlobServiceClient,
   ContainerClient,
@@ -29,7 +30,10 @@ export abstract class StorageBlobTest<TOptions> extends PerfTest<TOptions> {
     this.blobServiceClient = BlobServiceClient.fromConnectionString(connectionString);
     const options = this.configureClientOptions({ additionalPolicies: [] });
 
-    const pipeline = this.blobServiceClient["storageClientContext"].pipeline;
+    // Blob 12.35.0 moved the pipeline to `client`.
+    const context = this.blobServiceClient["storageClientContext"] as
+      { client: { pipeline: Pipeline } } | { pipeline: Pipeline };
+    const pipeline = "client" in context ? context.client.pipeline : context.pipeline;
     for (const { policy } of options.additionalPolicies ?? []) {
       pipeline.addPolicy(policy, { afterPhase: "Sign" });
     }

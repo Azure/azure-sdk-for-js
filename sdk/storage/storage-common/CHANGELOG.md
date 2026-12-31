@@ -1,13 +1,12 @@
 # Release History
 
-## 12.6.0-beta.2 (Unreleased)
+## 12.6.0 (Unreleased)
 
 ### Features Added
 
+- Includes all features released in 12.6.0-beta.1. [#40709](https://github.com/Azure/azure-sdk-for-js/pull/40709)
 - Added a `./compatibility` subpath export containing the compatibility layer previously provided by `@azure/core-http-compat`, for use by other Azure Storage client libraries. [PR #40857](https://github.com/Azure/azure-sdk-for-js/pull/40857)
-- Added `storageServiceErrorPolicy`, a pipeline policy that turns a failed request's storage error response into a `RestError` with the error message, error code and error details that the service returned, for use by other Azure Storage client libraries.
-
-### Breaking Changes
+- Added `storageServiceErrorPolicy`, a pipeline policy that turns a failed request's storage error response into a `RestError` with the error message, error code and error details that the service returned, for use by other Azure Storage client libraries. [#40864](https://github.com/Azure/azure-sdk-for-js/pull/40864)
 
 ### Bugs Fixed
 

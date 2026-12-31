@@ -1,10 +1,10 @@
 # Release History
 
-## 12.34.0-beta.2 (Unreleased)
+## 12.34.0 (Unreleased)
 
 ### Features Added
 
-### Breaking Changes
+- Includes all features released in 12.34.0-beta.1. [#40709](https://github.com/Azure/azure-sdk-for-js/pull/40709)
 
 ### Bugs Fixed
 

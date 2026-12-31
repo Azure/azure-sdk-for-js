@@ -1,12 +1,15 @@
 # Release History
 
-## 12.32.0-beta.2 (Unreleased)
+## 12.32.0 (Unreleased)
 
 ### Features Added
 
-- When `sessionOptions.mode` is `"enabled"`, file reads that validate content with CRC64 are now signed with a session token too, as in `@azure/storage-blob`. Before, they always used a bearer token.
+- Includes all features released in 12.32.0-beta.1. [#40709](https://github.com/Azure/azure-sdk-for-js/pull/40709)
+- When `sessionOptions.mode` is `"enabled"`, file reads that validate content with CRC64 also use session authentication. [#40905](https://github.com/Azure/azure-sdk-for-js/pull/40905)
 
 ### Breaking Changes
+
+- `DataLakeFileClient.upload` and `uploadFile` now default to an 8 MB `singleUploadThreshold`. Larger uploads use multiple requests. Set `singleUploadThreshold` to `100 * 1024 * 1024` to restore the previous threshold. [#40286](https://github.com/Azure/azure-sdk-for-js/pull/40286)
 
 ### Bugs Fixed
 
