@@ -1202,6 +1202,8 @@ export interface CveResult {
   kev?: KevProperties;
   /** The component versions in which this weakness was fixed, if any. */
   fixedInVersions?: string[];
+  /** The date the CVE was published. */
+  publishedDate?: Date;
   /** The status of the last operation. */
   readonly provisioningState?: ProvisioningState;
 }
@@ -1236,6 +1238,7 @@ export function cveResultDeserializer(item: any): CveResult {
       : item["fixedInVersions"].map((p: any) => {
           return p;
         }),
+    publishedDate: !item["publishedDate"] ? item["publishedDate"] : new Date(item["publishedDate"]),
     provisioningState: item["provisioningState"],
   };
 }
@@ -1409,6 +1412,208 @@ export enum KnownRansomwareCampaignUse {
  * **Unknown**: CISA lacks confirmation the vulnerability has been utilized for ransomware.
  */
 export type RansomwareCampaignUse = string;
+
+/** The response of a LatestCveResource list operation. */
+export interface _LatestCveResourceListResult {
+  /** The LatestCveResource items on this page */
+  value: LatestCveResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _latestCveResourceListResultDeserializer(item: any): _LatestCveResourceListResult {
+  return {
+    value: latestCveResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function latestCveResourceArrayDeserializer(result: Array<LatestCveResource>): any[] {
+  return result.map((item) => {
+    return latestCveResourceDeserializer(item);
+  });
+}
+
+/** The object representing a firmware analysis CVE rescan result resource. */
+export interface LatestCveResource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: LatestCveResult;
+}
+
+export function latestCveResourceDeserializer(item: any): LatestCveResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : latestCveResultDeserializer(item["properties"]),
+  };
+}
+
+/** Details of a CVE rescan result, including how it changed relative to the prior CVE analysis. */
+export interface LatestCveResult {
+  /** ID of the CVE result. */
+  cveId?: string;
+  /** ID of the affected SBOM component. */
+  componentId?: string;
+  /** Name of the affected SBOM component. */
+  componentName?: string;
+  /** Version of the affected SBOM component. */
+  componentVersion?: string;
+  /** Severity of the CVE. */
+  severity?: string;
+  /** Name of the CVE. */
+  cveName?: string;
+  /** Legacy property for what is now componentName */
+  component?: CveComponent;
+  /** Legacy property for the effective CVE score (deprecated). */
+  cvssScore?: string;
+  /** Legacy property for the CVE CVSS version 2 score, if one existed. (deprecated) */
+  cvssV2Score?: string;
+  /** Legacy property for the CVE CVSS version 3 score, if one existed. (deprecated) */
+  cvssV3Score?: string;
+  /** Legacy property for the what CVSS version score was stored in the cvssScore property (deprecated). */
+  cvssVersion?: string;
+  /** The most recent CVSS score of the CVE. */
+  effectiveCvssScore?: number;
+  /** The version of the effectiveCvssScore property. */
+  effectiveCvssVersion?: number;
+  /** The CVSS vector string for the effectiveCvssVersion. */
+  effectiveVectorString?: string;
+  /** The CVSS exploit maturity value for the effectiveCvssVersion. */
+  effectiveExploitMaturity?: ExploitMaturityLevel;
+  /** All known CVSS scores for the CVE. */
+  cvssScores?: CvssScore[];
+  /** The list of reference links for the CVE. */
+  readonly links?: CveLink[];
+  /** The CVE description. */
+  description?: string;
+  /** EPSS (Exploit Prediction Scoring System) information related to this CVE. */
+  epss?: EpssProperties;
+  /** CWE (Common Weakness Enumeration) information related to this CVE. */
+  cwes?: CweProperties[];
+  /** KEV (Known Exploited Vulnerabilities) information related to this CVE. */
+  kev?: KevProperties;
+  /** The component versions in which this weakness was fixed, if any. */
+  fixedInVersions?: string[];
+  /** The date the CVE was published. */
+  publishedDate?: Date;
+  /** The status of the last operation. */
+  readonly provisioningState?: ProvisioningState;
+  /** Describes how this CVE changed relative to the prior CVE analysis. */
+  changeStatus?: ChangeStatus;
+  /** The fields that changed relative to the prior CVE analysis. */
+  modifications?: CveModification[];
+}
+
+export function latestCveResultDeserializer(item: any): LatestCveResult {
+  return {
+    cveId: item["cveId"],
+    componentId: item["componentId"],
+    componentName: item["componentName"],
+    componentVersion: item["componentVersion"],
+    severity: item["severity"],
+    cveName: item["cveName"],
+    component: !item["component"] ? item["component"] : cveComponentDeserializer(item["component"]),
+    cvssScore: item["cvssScore"],
+    cvssV2Score: item["cvssV2Score"],
+    cvssV3Score: item["cvssV3Score"],
+    cvssVersion: item["cvssVersion"],
+    effectiveCvssScore: item["effectiveCvssScore"],
+    effectiveCvssVersion: item["effectiveCvssVersion"],
+    effectiveVectorString: item["effectiveVectorString"],
+    effectiveExploitMaturity: item["effectiveExploitMaturity"],
+    cvssScores: !item["cvssScores"]
+      ? item["cvssScores"]
+      : cvssScoreArrayDeserializer(item["cvssScores"]),
+    links: !item["links"] ? item["links"] : cveLinkArrayDeserializer(item["links"]),
+    description: item["description"],
+    epss: !item["epss"] ? item["epss"] : epssPropertiesDeserializer(item["epss"]),
+    cwes: !item["cwes"] ? item["cwes"] : cwePropertiesArrayDeserializer(item["cwes"]),
+    kev: !item["kev"] ? item["kev"] : kevPropertiesDeserializer(item["kev"]),
+    fixedInVersions: !item["fixedInVersions"]
+      ? item["fixedInVersions"]
+      : item["fixedInVersions"].map((p: any) => {
+          return p;
+        }),
+    publishedDate: !item["publishedDate"] ? item["publishedDate"] : new Date(item["publishedDate"]),
+    provisioningState: item["provisioningState"],
+    changeStatus: item["changeStatus"],
+    modifications: !item["modifications"]
+      ? item["modifications"]
+      : cveModificationArrayDeserializer(item["modifications"]),
+  };
+}
+
+/** Describes how a CVE result changed between this rescan and the prior CVE analysis. */
+export enum KnownChangeStatus {
+  /** The CVE was not present in the prior analysis and is newly detected in this rescan. */
+  New = "New",
+  /** The CVE was present in the prior analysis and remains present in this rescan, unchanged. */
+  Original = "Original",
+  /** The CVE was present in the prior analysis and remains present in this rescan, but one or more of its properties changed. */
+  Modified = "Modified",
+  /** The CVE was present in the prior analysis but is no longer detected in this rescan. */
+  Removed = "Removed",
+}
+
+/**
+ * Describes how a CVE result changed between this rescan and the prior CVE analysis. \
+ * {@link KnownChangeStatus} can be used interchangeably with ChangeStatus,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **New**: The CVE was not present in the prior analysis and is newly detected in this rescan. \
+ * **Original**: The CVE was present in the prior analysis and remains present in this rescan, unchanged. \
+ * **Modified**: The CVE was present in the prior analysis and remains present in this rescan, but one or more of its properties changed. \
+ * **Removed**: The CVE was present in the prior analysis but is no longer detected in this rescan.
+ */
+export type ChangeStatus = string;
+
+export function cveModificationArrayDeserializer(result: Array<CveModification>): any[] {
+  return result.map((item) => {
+    return cveModificationDeserializer(item);
+  });
+}
+
+/** Describes a single field that changed value between this rescan and the prior CVE analysis. */
+export interface CveModification {
+  /** The name of the field that changed. Always the swagger field name. */
+  fieldName: string;
+  /** The risk trend resulting from the change to this field. */
+  riskTrend: RiskTrend;
+}
+
+export function cveModificationDeserializer(item: any): CveModification {
+  return {
+    fieldName: item["fieldName"],
+    riskTrend: item["riskTrend"],
+  };
+}
+
+/** Describes the risk trend of a field that changed value between this rescan and the prior CVE analysis. */
+export enum KnownRiskTrend {
+  /** The change increased the risk associated with the CVE. */
+  Increased = "Increased",
+  /** The change decreased the risk associated with the CVE. */
+  Decreased = "Decreased",
+  /** The risk impact of the change could not be determined. */
+  Unknown = "Unknown",
+}
+
+/**
+ * Describes the risk trend of a field that changed value between this rescan and the prior CVE analysis. \
+ * {@link KnownRiskTrend} can be used interchangeably with RiskTrend,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Increased**: The change increased the risk associated with the CVE. \
+ * **Decreased**: The change decreased the risk associated with the CVE. \
+ * **Unknown**: The risk impact of the change could not be determined.
+ */
+export type RiskTrend = string;
 
 /** The response of a PasswordHashResource list operation. */
 export interface _PasswordHashResourceListResult {
@@ -1585,7 +1790,7 @@ export function summaryResourceDeserializer(item: any): SummaryResource {
 /** Properties of an analysis summary. */
 export interface SummaryResourceProperties {
   /** The type of summary. */
-  /** The discriminator possible values: Firmware, CommonVulnerabilitiesAndExposures, BinaryHardening, CryptoCertificate, CryptoKey, CVE, SBOM, PasswordHash, UnsafeFunctionCalls */
+  /** The discriminator possible values: Firmware, CommonVulnerabilitiesAndExposures, BinaryHardening, CryptoCertificate, CryptoKey, CVE, LatestCve, SBOM, PasswordHash, UnsafeFunctionCalls */
   summaryType: SummaryType;
   /** The status of the last operation. */
   readonly provisioningState?: ProvisioningState;
@@ -1606,6 +1811,7 @@ export type SummaryResourcePropertiesUnion =
   | CryptoCertificateSummaryResource
   | CryptoKeySummaryResource
   | CveSummaryResource
+  | LatestCveSummaryResource
   | SbomSummaryResource
   | PasswordHashSummaryResource
   | UnsafeFunctionCallsSummaryResource
@@ -1632,6 +1838,9 @@ export function summaryResourcePropertiesUnionDeserializer(
 
     case "CVE":
       return cveSummaryResourceDeserializer(item as CveSummaryResource);
+
+    case "LatestCve":
+      return latestCveSummaryResourceDeserializer(item as LatestCveSummaryResource);
 
     case "SBOM":
       return sbomSummaryResourceDeserializer(item as SbomSummaryResource);
@@ -1669,6 +1878,8 @@ export enum KnownSummaryType {
   PasswordHash = "PasswordHash",
   /** The summary contains information about the unsafe function call analysis results */
   UnsafeFunctionCalls = "UnsafeFunctionCalls",
+  /** The summary contains information about the latest CVE rescan analysis results */
+  LatestCve = "LatestCve",
 }
 
 /**
@@ -1684,7 +1895,8 @@ export enum KnownSummaryType {
  * **CVE**: The summary contains information about the CVE analysis results \
  * **SBOM**: The summary contains information about the SBOM (Software Bill of Materials) analysis results \
  * **PasswordHash**: The summary contains information about the password hash analysis results \
- * **UnsafeFunctionCalls**: The summary contains information about the unsafe function call analysis results
+ * **UnsafeFunctionCalls**: The summary contains information about the unsafe function call analysis results \
+ * **LatestCve**: The summary contains information about the latest CVE rescan analysis results
  */
 export type SummaryType = string;
 
@@ -1865,6 +2077,8 @@ export interface CveSummaryResource extends SummaryResourceProperties {
   summaryType: "CVE";
   /** Schema version of the CVE data for this firmware. */
   schemaVersion?: string;
+  /** Total number of CVEs found in the CISA KEV (Known Exploited Vulnerabilities) catalog. */
+  cisaKevCount?: number;
 }
 
 export function cveSummaryResourceDeserializer(item: any): CveSummaryResource {
@@ -1878,8 +2092,99 @@ export function cveSummaryResourceDeserializer(item: any): CveSummaryResource {
     lowCveCount: item["lowCveCount"],
     unknownCveCount: item["unknownCveCount"],
     schemaVersion: item["schemaVersion"],
+    cisaKevCount: item["cisaKevCount"],
   };
 }
+
+/** Properties for a CVE rescan analysis summary, describing the difference between this rescan and the prior CVE analysis. */
+export interface LatestCveSummaryResource extends SummaryResourceProperties {
+  /** Total number of CVEs found. */
+  totalCveCount?: number;
+  /** The total number of critical severity CVEs detected */
+  criticalCveCount?: number;
+  /** The total number of high severity CVEs detected */
+  highCveCount?: number;
+  /** The total number of medium severity CVEs detected */
+  mediumCveCount?: number;
+  /** The total number of low severity CVEs detected */
+  lowCveCount?: number;
+  /** The total number of unknown severity CVEs detected */
+  unknownCveCount?: number;
+  /** Total number of CVEs found in the CISA KEV (Known Exploited Vulnerabilities) catalog. */
+  cisaKevCount?: number;
+  /** Schema version of the CVE data for this firmware. */
+  schemaVersion?: string;
+  /** The status of the CVE rescan. */
+  rescanStatus?: RescanStatus;
+  /** The change in the number of critical severity CVEs detected since the prior CVE analysis. */
+  diffCriticalCveCount?: number;
+  /** The change in the number of high severity CVEs detected since the prior CVE analysis. */
+  diffHighCveCount?: number;
+  /** The change in the number of medium severity CVEs detected since the prior CVE analysis. */
+  diffMediumCveCount?: number;
+  /** The change in the number of low severity CVEs detected since the prior CVE analysis. */
+  diffLowCveCount?: number;
+  /** The change in the number of unknown severity CVEs detected since the prior CVE analysis. */
+  diffUnknownCveCount?: number;
+  /** The change in the number of CVEs found in the CISA KEV (Known Exploited Vulnerabilities) catalog since the prior CVE analysis. */
+  diffCisaKevCount?: number;
+  /** The timestamp of the last update to the CVE database used for this rescan. */
+  lastCveDatabaseUpdate?: Date;
+  /** Describes the type of summary object. */
+  summaryType: "LatestCve";
+}
+
+export function latestCveSummaryResourceDeserializer(item: any): LatestCveSummaryResource {
+  return {
+    summaryType: item["summaryType"],
+    provisioningState: item["provisioningState"],
+    totalCveCount: item["totalCveCount"],
+    criticalCveCount: item["criticalCveCount"],
+    highCveCount: item["highCveCount"],
+    mediumCveCount: item["mediumCveCount"],
+    lowCveCount: item["lowCveCount"],
+    unknownCveCount: item["unknownCveCount"],
+    cisaKevCount: item["cisaKevCount"],
+    schemaVersion: item["schemaVersion"],
+    rescanStatus: item["rescanStatus"],
+    diffCriticalCveCount: item["diffCriticalCveCount"],
+    diffHighCveCount: item["diffHighCveCount"],
+    diffMediumCveCount: item["diffMediumCveCount"],
+    diffLowCveCount: item["diffLowCveCount"],
+    diffUnknownCveCount: item["diffUnknownCveCount"],
+    diffCisaKevCount: item["diffCisaKevCount"],
+    lastCveDatabaseUpdate: !item["lastCveDatabaseUpdate"]
+      ? item["lastCveDatabaseUpdate"]
+      : new Date(item["lastCveDatabaseUpdate"]),
+  };
+}
+
+/** Describes the status of a CVE rescan. */
+export enum KnownRescanStatus {
+  /** A rescan has not yet been performed for this firmware. */
+  NotAvailable = "NotAvailable",
+  /** The CVE database has been updated since the last rescan; a new rescan is recommended. */
+  Stale = "Stale",
+  /** A rescan is currently running. */
+  InProgress = "InProgress",
+  /** The rescan completed successfully and results are available. */
+  Complete = "Complete",
+  /** The rescan failed. */
+  Error = "Error",
+}
+
+/**
+ * Describes the status of a CVE rescan. \
+ * {@link KnownRescanStatus} can be used interchangeably with RescanStatus,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **NotAvailable**: A rescan has not yet been performed for this firmware. \
+ * **Stale**: The CVE database has been updated since the last rescan; a new rescan is recommended. \
+ * **InProgress**: A rescan is currently running. \
+ * **Complete**: The rescan completed successfully and results are available. \
+ * **Error**: The rescan failed.
+ */
+export type RescanStatus = string;
 
 /** Properties for SBOM analysis summary. */
 export interface SbomSummaryResource extends SummaryResourceProperties {
@@ -2127,4 +2432,6 @@ export enum KnownVersions {
   V20251201Preview = "2025-12-01-preview",
   /** The 2026-06-01-preview API version. */
   V20260601Preview = "2026-06-01-preview",
+  /** The 2026-10-01-preview API version. */
+  V20261001Preview = "2026-10-01-preview",
 }

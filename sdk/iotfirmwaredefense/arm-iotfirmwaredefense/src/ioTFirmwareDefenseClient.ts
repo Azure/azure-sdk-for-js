@@ -16,6 +16,8 @@ import type { CvesOperations } from "./classic/cves/index.js";
 import { _getCvesOperations } from "./classic/cves/index.js";
 import type { FirmwaresOperations } from "./classic/firmwares/index.js";
 import { _getFirmwaresOperations } from "./classic/firmwares/index.js";
+import type { LatestCvesOperations } from "./classic/latestCves/index.js";
+import { _getLatestCvesOperations } from "./classic/latestCves/index.js";
 import type { OperationsOperations } from "./classic/operations/index.js";
 import { _getOperationsOperations } from "./classic/operations/index.js";
 import type { PasswordHashesOperations } from "./classic/passwordHashes/index.js";
@@ -35,6 +37,7 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { IoTFirmwareDefenseClientOptionalParams } from "./api/ioTFirmwareDefenseContext.js";
 
+/** Firmware & IoT Security REST API */
 export class IoTFirmwareDefenseClient {
   private _client: IoTFirmwareDefenseContext;
   /** The pipeline used by this client to make requests */
@@ -53,6 +56,7 @@ export class IoTFirmwareDefenseClient {
     this.summaries = _getSummariesOperations(this._client);
     this.sbomComponents = _getSbomComponentsOperations(this._client);
     this.passwordHashes = _getPasswordHashesOperations(this._client);
+    this.latestCves = _getLatestCvesOperations(this._client);
     this.cves = _getCvesOperations(this._client);
     this.cryptoKeys = _getCryptoKeysOperations(this._client);
     this.cryptoCertificates = _getCryptoCertificatesOperations(this._client);
@@ -72,6 +76,8 @@ export class IoTFirmwareDefenseClient {
   public readonly sbomComponents: SbomComponentsOperations;
   /** The operation groups for passwordHashes */
   public readonly passwordHashes: PasswordHashesOperations;
+  /** The operation groups for latestCves */
+  public readonly latestCves: LatestCvesOperations;
   /** The operation groups for cves */
   public readonly cves: CvesOperations;
   /** The operation groups for cryptoKeys */

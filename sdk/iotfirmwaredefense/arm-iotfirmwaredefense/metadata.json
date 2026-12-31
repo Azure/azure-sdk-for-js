@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Microsoft.IoTFirmwareDefense": "2026-06-01-preview"
+    "Microsoft.IoTFirmwareDefense": "2026-10-01-preview"
   },
-  "emitterVersion": "0.56.0",
+  "emitterVersion": "0.58.3",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.IoTFirmwareDefense",
     "CrossLanguageDefinitionId": {
@@ -50,6 +50,10 @@
       "@azure/arm-iotfirmwaredefense!EpssProperties:interface": "Microsoft.IoTFirmwareDefense.EpssProperties",
       "@azure/arm-iotfirmwaredefense!CweProperties:interface": "Microsoft.IoTFirmwareDefense.CweProperties",
       "@azure/arm-iotfirmwaredefense!KevProperties:interface": "Microsoft.IoTFirmwareDefense.KevProperties",
+      "@azure/arm-iotfirmwaredefense!LatestCveResourceListResult:interface": "Azure.ResourceManager.ResourceListResult",
+      "@azure/arm-iotfirmwaredefense!LatestCveResource:interface": "Microsoft.IoTFirmwareDefense.LatestCveResource",
+      "@azure/arm-iotfirmwaredefense!LatestCveResult:interface": "Microsoft.IoTFirmwareDefense.LatestCveResult",
+      "@azure/arm-iotfirmwaredefense!CveModification:interface": "Microsoft.IoTFirmwareDefense.CveModification",
       "@azure/arm-iotfirmwaredefense!PasswordHashResourceListResult:interface": "Azure.ResourceManager.ResourceListResult",
       "@azure/arm-iotfirmwaredefense!PasswordHashResource:interface": "Microsoft.IoTFirmwareDefense.PasswordHashResource",
       "@azure/arm-iotfirmwaredefense!PasswordHash:interface": "Microsoft.IoTFirmwareDefense.PasswordHash",
@@ -64,6 +68,7 @@
       "@azure/arm-iotfirmwaredefense!CryptoCertificateSummaryResource:interface": "Microsoft.IoTFirmwareDefense.CryptoCertificateSummaryResource",
       "@azure/arm-iotfirmwaredefense!CryptoKeySummaryResource:interface": "Microsoft.IoTFirmwareDefense.CryptoKeySummaryResource",
       "@azure/arm-iotfirmwaredefense!CveSummaryResource:interface": "Microsoft.IoTFirmwareDefense.CveSummaryResource",
+      "@azure/arm-iotfirmwaredefense!LatestCveSummaryResource:interface": "Microsoft.IoTFirmwareDefense.LatestCveSummaryResource",
       "@azure/arm-iotfirmwaredefense!SbomSummaryResource:interface": "Microsoft.IoTFirmwareDefense.SbomSummaryResource",
       "@azure/arm-iotfirmwaredefense!PasswordHashSummaryResource:interface": "Microsoft.IoTFirmwareDefense.PasswordHashSummaryResource",
       "@azure/arm-iotfirmwaredefense!UnsafeFunctionCallsSummaryResource:interface": "Microsoft.IoTFirmwareDefense.UnsafeFunctionCallsSummaryResource",
@@ -87,7 +92,10 @@
       "@azure/arm-iotfirmwaredefense!KnownCryptoKeyType:enum": "Microsoft.IoTFirmwareDefense.CryptoKeyType",
       "@azure/arm-iotfirmwaredefense!KnownExploitMaturityLevel:enum": "Microsoft.IoTFirmwareDefense.ExploitMaturityLevel",
       "@azure/arm-iotfirmwaredefense!KnownRansomwareCampaignUse:enum": "Microsoft.IoTFirmwareDefense.RansomwareCampaignUse",
+      "@azure/arm-iotfirmwaredefense!KnownChangeStatus:enum": "Microsoft.IoTFirmwareDefense.ChangeStatus",
+      "@azure/arm-iotfirmwaredefense!KnownRiskTrend:enum": "Microsoft.IoTFirmwareDefense.RiskTrend",
       "@azure/arm-iotfirmwaredefense!KnownSummaryType:enum": "Microsoft.IoTFirmwareDefense.SummaryType",
+      "@azure/arm-iotfirmwaredefense!KnownRescanStatus:enum": "Microsoft.IoTFirmwareDefense.RescanStatus",
       "@azure/arm-iotfirmwaredefense!KnownVersions:enum": "Microsoft.IoTFirmwareDefense.Versions",
       "@azure/arm-iotfirmwaredefense!UnsafeFunctionCallsOperations#listByFirmware:member": "Microsoft.IoTFirmwareDefense.UnsafeFunctionCalls.listByFirmware",
       "@azure/arm-iotfirmwaredefense!UsageMetricsOperations#listByWorkspace:member": "Microsoft.IoTFirmwareDefense.UsageMetrics.listByWorkspace",
@@ -96,6 +104,7 @@
       "@azure/arm-iotfirmwaredefense!SummariesOperations#get:member": "Microsoft.IoTFirmwareDefense.Summaries.get",
       "@azure/arm-iotfirmwaredefense!SbomComponentsOperations#listByFirmware:member": "Microsoft.IoTFirmwareDefense.SbomComponents.listByFirmware",
       "@azure/arm-iotfirmwaredefense!PasswordHashesOperations#listByFirmware:member": "Microsoft.IoTFirmwareDefense.PasswordHashes.listByFirmware",
+      "@azure/arm-iotfirmwaredefense!LatestCvesOperations#listByFirmware:member": "Microsoft.IoTFirmwareDefense.LatestCves.listByFirmware",
       "@azure/arm-iotfirmwaredefense!CvesOperations#listByFirmware:member": "Microsoft.IoTFirmwareDefense.Cves.listByFirmware",
       "@azure/arm-iotfirmwaredefense!CryptoKeysOperations#listByFirmware:member": "Microsoft.IoTFirmwareDefense.CryptoKeys.listByFirmware",
       "@azure/arm-iotfirmwaredefense!CryptoCertificatesOperations#listByFirmware:member": "Microsoft.IoTFirmwareDefense.CryptoCertificates.listByFirmware",

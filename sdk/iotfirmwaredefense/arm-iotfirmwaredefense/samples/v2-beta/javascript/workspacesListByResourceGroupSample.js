@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to lists all of the firmware analysis workspaces in the specified resource group.
  *
  * @summary lists all of the firmware analysis workspaces in the specified resource group.
- * x-ms-original-file: 2026-06-01-preview/Workspaces_ListByResourceGroup_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Workspaces_ListByResourceGroup_MaximumSet_Gen.json
  */
 async function workspacesListByResourceGroupMaximumSetGenGeneratedByMaximumSetRule() {
   const credential = new DefaultAzureCredential();
@@ -26,7 +26,7 @@ async function workspacesListByResourceGroupMaximumSetGenGeneratedByMaximumSetRu
  * This sample demonstrates how to lists all of the firmware analysis workspaces in the specified resource group.
  *
  * @summary lists all of the firmware analysis workspaces in the specified resource group.
- * x-ms-original-file: 2026-06-01-preview/Workspaces_ListByResourceGroup_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Workspaces_ListByResourceGroup_MinimumSet_Gen.json
  */
 async function workspacesListByResourceGroupMinimumSet() {
   const credential = new DefaultAzureCredential();

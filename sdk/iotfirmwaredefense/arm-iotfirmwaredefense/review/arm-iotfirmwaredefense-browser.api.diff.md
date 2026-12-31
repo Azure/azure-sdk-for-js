@@ -7,7 +7,7 @@ For the complete API surface, see the corresponding -node.api.md file.
 ===================================================================
 --- NodeJS
 +++ browser
-@@ -145,9 +145,9 @@
+@@ -148,9 +148,9 @@
      weakSignatureCount?: number;
  }
  
@@ -18,7 +18,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      cryptoKeySize?: number;
      readonly filePaths?: string[];
      isShortKeySize?: boolean;
-@@ -156,12 +156,13 @@
+@@ -159,12 +159,13 @@
      pairedKey?: PairedKey;
      readonly provisioningState?: ProvisioningState;
      usage?: string[];

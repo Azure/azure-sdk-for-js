@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to gets monthly usage information for a workspace.
  *
  * @summary gets monthly usage information for a workspace.
- * x-ms-original-file: 2026-06-01-preview/UsageMetrics_Get_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/UsageMetrics_Get_MaximumSet_Gen.json
  */
 async function usageMetricsGetGeneratedByMaximumSetRule() {
   const credential = new DefaultAzureCredential();

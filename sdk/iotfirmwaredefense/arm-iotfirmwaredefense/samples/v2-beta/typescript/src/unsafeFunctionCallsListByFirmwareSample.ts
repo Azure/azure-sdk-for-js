@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to lists unsafe function call analysis results of a firmware.
  *
  * @summary lists unsafe function call analysis results of a firmware.
- * x-ms-original-file: 2026-06-01-preview/UnsafeFunctionCalls_ListByFirmware_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/UnsafeFunctionCalls_ListByFirmware_MaximumSet_Gen.json
  */
 async function unsafeFunctionCallsListByFirmwareMaximumSetGenGeneratedByMaximumSetRule(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -30,7 +30,7 @@ async function unsafeFunctionCallsListByFirmwareMaximumSetGenGeneratedByMaximumS
  * This sample demonstrates how to lists unsafe function call analysis results of a firmware.
  *
  * @summary lists unsafe function call analysis results of a firmware.
- * x-ms-original-file: 2026-06-01-preview/UnsafeFunctionCalls_ListByFirmware_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/UnsafeFunctionCalls_ListByFirmware_MinimumSet_Gen.json
  */
 async function unsafeFunctionCallsListByFirmwareMinimumSetGen(): Promise<void> {
   const credential = new DefaultAzureCredential();

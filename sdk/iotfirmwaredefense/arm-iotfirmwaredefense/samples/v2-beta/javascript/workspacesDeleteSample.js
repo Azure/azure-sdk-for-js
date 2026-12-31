@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to the operation to delete a firmware analysis workspace.
  *
  * @summary the operation to delete a firmware analysis workspace.
- * x-ms-original-file: 2026-06-01-preview/Workspaces_Delete_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Workspaces_Delete_MaximumSet_Gen.json
  */
 async function workspacesDeleteMaximumSetGenGeneratedByMaximumSetRule() {
   const credential = new DefaultAzureCredential();
@@ -21,7 +21,7 @@ async function workspacesDeleteMaximumSetGenGeneratedByMaximumSetRule() {
  * This sample demonstrates how to the operation to delete a firmware analysis workspace.
  *
  * @summary the operation to delete a firmware analysis workspace.
- * x-ms-original-file: 2026-06-01-preview/Workspaces_Delete_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-10-01-preview/Workspaces_Delete_MinimumSet_Gen.json
  */
 async function workspacesDeleteMinimumSetGen() {
   const credential = new DefaultAzureCredential();

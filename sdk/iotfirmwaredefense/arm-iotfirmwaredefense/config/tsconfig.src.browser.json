@@ -11,6 +11,7 @@
     "../src/api/summaries/index.ts",
     "../src/api/sbomComponents/index.ts",
     "../src/api/passwordHashes/index.ts",
+    "../src/api/latestCves/index.ts",
     "../src/api/cves/index.ts",
     "../src/api/cryptoKeys/index.ts",
     "../src/api/cryptoCertificates/index.ts",

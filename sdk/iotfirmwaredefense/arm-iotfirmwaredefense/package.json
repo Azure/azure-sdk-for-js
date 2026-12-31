@@ -1,6 +1,6 @@
 {
   "name": "@azure/arm-iotfirmwaredefense",
-  "version": "2.1.0-beta.1",
+  "version": "2.1.0-beta.2",
   "description": "A generated SDK for IoTFirmwareDefenseClient.",
   "engines": {
     "node": ">=22.0.0"
@@ -88,7 +88,8 @@
     "test": "tsc -b --noEmit && npm run test:node && npm run test:browser",
     "test:browser": "dev-tool run test:vitest --browser",
     "test:node": "dev-tool run test:vitest",
-    "update-snippets": "dev-tool run update-snippets"
+    "update-snippets": "dev-tool run update-snippets",
+    "customize": "echo skipped"
   },
   "//sampleConfiguration": {
     "productName": "@azure/arm-iotfirmwaredefense",
@@ -196,6 +197,20 @@
       "require": {
         "types": "./dist/commonjs/api/passwordHashes/index.d.ts",
         "default": "./dist/commonjs/api/passwordHashes/index.js"
+      }
+    },
+    "./api/latestCves": {
+      "browser": {
+        "types": "./dist/browser/api/latestCves/index.d.ts",
+        "default": "./dist/browser/api/latestCves/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/latestCves/index.d.ts",
+        "default": "./dist/esm/api/latestCves/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/latestCves/index.d.ts",
+        "default": "./dist/commonjs/api/latestCves/index.js"
       }
     },
     "./api/cves": {
