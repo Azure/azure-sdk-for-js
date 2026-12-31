@@ -10,7 +10,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  *
  * @summary trigger an on-demand refresh of applicable updates for the edge machine.
  * Creates or updates the default EdgeMachineUpdate child resource with the latest set of applicable updates.
- * x-ms-original-file: 2026-10-01/EdgeMachines_RefreshApplicableUpdates.json
+ * x-ms-original-file: 2027-01-01/EdgeMachines_RefreshApplicableUpdates.json
  */
 async function refreshEdgeMachineApplicableUpdates() {
   const credential = new DefaultAzureCredential();

@@ -1,189 +1,251 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { execFile } from "@azure/core-process";
+import {
+  chmod,
+  link,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
-
-import * as fileHelper from "../../../../../src/utils/fileSystem.js";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { DiagFileConsoleLogger } from "../../../../../src/shared/logging/diagFileConsoleLogger.js";
-import { vi, assert, describe, beforeEach, afterEach, it, expect } from "vitest";
+import * as diagnosticLogFile from "../../../../../src/shared/logging/diagnosticLogFile.js";
 
-describe("Library/DiagFileConsoleLogger", () => {
-  let originalEnv: NodeJS.ProcessEnv;
+describe("DiagFileConsoleLogger", () => {
+  const filename = "applicationinsights.log";
+  const unix = process.platform !== "win32";
+  let fixture: string;
+  let directory: string;
   let logger: DiagFileConsoleLogger;
 
-  beforeEach(() => {
-    originalEnv = process.env;
+  function configure(destination?: string, logdir = directory): Mock<(...args: unknown[]) => void> {
+    vi.stubEnv("APPLICATIONINSIGHTS_LOG_DESTINATION", destination);
+    vi.stubEnv("APPLICATIONINSIGHTS_LOGDIR", logdir);
+    logger = new DiagFileConsoleLogger();
+    const sink = vi.fn<(...args: unknown[]) => void>();
+    if (destination) logger["_writeToConsole"] = sink;
+    return sink;
+  }
+
+  beforeEach(async () => {
+    // On Unix, CI can point TMPDIR into a workspace the logger must reject.
+    fixture = await mkdtemp(path.join(unix ? "/tmp" : os.tmpdir(), "monitor-diag-"));
+    directory = path.join(fixture, "logs");
   });
 
-  afterEach(() => {
-    process.env = originalEnv;
+  afterEach(async () => {
+    if (logger?.["_fileCleanupTimer"]) clearInterval(logger["_fileCleanupTimer"]);
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
-    (logger as any) = null;
+    await rm(fixture, { recursive: true, force: true });
   });
 
-  describe("Set logDesitination", () => {
-    it("should set file+console logDestination", () => {
-      process.env["APPLICATIONINSIGHTS_LOG_DESTINATION"] = "file+console";
-      logger = new DiagFileConsoleLogger();
-      assert.strictEqual(logger["_logDestination"], "file+console");
-    });
-
-    it("should set file logDestination", () => {
-      process.env["APPLICATIONINSIGHTS_LOG_DESTINATION"] = "file";
-      logger = new DiagFileConsoleLogger();
-      assert.strictEqual(logger["_logDestination"], "file");
-    });
+  it("uses only the original console by default", async () => {
+    configure();
+    // The logger captures console.log before instrumentation patches it.
+    const patched = vi.spyOn(console, "log").mockImplementation(() => {});
+    await logger.logMessage("console diagnostic");
+    expect(patched).not.toHaveBeenCalled();
+    expect(await readdir(fixture)).toEqual([]);
+    expect(logger["_fileCleanupTimer"]).toBeNull();
   });
 
-  describe("Set logDesitination", () => {
-    it("should set absolute path for log dir", () => {
-      process.env["APPLICATIONINSIGHTS_LOGDIR"] = "/tmp/example/test";
-      logger = new DiagFileConsoleLogger();
-      assert.strictEqual(logger["_tempDir"], "/tmp/example/test");
-    });
-    it("should set relative path for log dir", () => {
-      process.env["APPLICATIONINSIGHTS_LOGDIR"] = "./tmp/example/test";
-      logger = new DiagFileConsoleLogger();
-      assert.strictEqual(logger["_tempDir"], path.join(process.cwd(), "tmp/example/test"));
-    });
+  it("appends each diagnostic once in the default file directory", async () => {
+    vi.spyOn(os, "tmpdir").mockReturnValue(fixture);
+    const check = vi.spyOn(diagnosticLogFile, "getLogDirectory");
+    const sink = configure("file", "");
+    await Promise.all([logger.logMessage("one"), logger.logMessage("two")]);
+    expect(check).toHaveBeenCalledTimes(1);
+    directory = path.join(fixture, "appInsights-node");
+    const active = path.join(directory, filename);
+    expect(await readFile(active, "utf8")).toBe("one\r\ntwo\r\n");
+    expect(sink).not.toHaveBeenCalled();
+    expect(logger["_fileCleanupTimer"]).not.toBeNull();
+    if (unix) {
+      expect((await lstat(directory)).mode & 0o077).toBe(0);
+      expect((await lstat(active)).mode & 0o077).toBe(0);
+    }
   });
 
-  describe("Write to file", () => {
-    beforeEach(() => {
-      logger = new DiagFileConsoleLogger();
-    });
+  it("limits a failed directory check to one batch and writes the rest of the queue", async () => {
+    const sink = configure("file");
+    const check = vi
+      .spyOn(diagnosticLogFile, "getLogDirectory")
+      .mockRejectedValueOnce(new Error("Unsafe diagnostic log directory"));
+    const messages = Array.from({ length: 66 }, (_, i) => `message ${i}`);
+    await Promise.all(messages.map((message) => logger.logMessage(message)));
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(sink.mock.calls.filter((args) => args.length === 1).map(([message]) => message)).toEqual(
+      messages.slice(0, 64),
+    );
+    expect(await readFile(path.join(directory, filename), "utf8")).toBe(
+      "message 64\r\nmessage 65\r\n",
+    );
+  });
 
-    it("should log message to new file", async () => {
-      const confirmDirStub = vi
-        .spyOn(fileHelper, "confirmDirExists")
-        .mockImplementation(async () => {
-          // Fake directory creation
-        });
-      const appendFileAsyncStub = vi.spyOn(fileHelper, "appendFileAsync");
-      logger["_logToFile"] = true;
+  it("rotates in a custom directory and retains only the newest backup", async () => {
+    const sink = configure("file+console", path.relative(process.cwd(), directory));
+    const now = vi.spyOn(Date, "now").mockReturnValue(10);
+    logger["_maxSizeBytes"] = 1;
+    await logger.logMessage("one");
+    await logger.logMessage("two");
+    now.mockReturnValue(20);
+    await logger.logMessage("three");
+    expect(sink.mock.calls).toEqual([["one"], ["two"], ["three"]]);
+    expect(await readFile(path.join(directory, `10.${filename}`), "utf8")).toBe("one\r\n");
+    await writeFile(path.join(directory, `5.${filename}.other`), "unrelated");
+    await logger["_fileCleanupTask"]();
+    expect((await readdir(directory)).sort()).toEqual([
+      `20.${filename}`,
+      `5.${filename}.other`,
+      filename,
+    ]);
+    expect(await readFile(path.join(directory, `20.${filename}`), "utf8")).toBe("two\r\n");
+    expect(await readFile(path.join(directory, filename), "utf8")).toBe("three\r\n");
+  });
 
-      await logger["logMessage"]("testMessage");
-      expect(confirmDirStub).toHaveBeenCalled();
-      expect(appendFileAsyncStub).toHaveBeenCalled();
-      expect(appendFileAsyncStub.mock.lastCall![1]).toEqual("testMessage\r\n");
-    });
-
-    it("should write console output through the console captured before instrumentation patched it", async () => {
-      logger["_logToFile"] = false;
-      logger["_logToConsole"] = true;
-      // Replace console.log after module initialization to simulate instrumentation.
-      const patchedConsoleLog = vi.fn();
-      const realConsoleLog = console.log;
-      // eslint-disable-next-line no-console
-      console.log = patchedConsoleLog;
-      try {
-        await logger["logMessage"]("diagMessage");
-      } finally {
-        // eslint-disable-next-line no-console
-        console.log = realConsoleLog;
-      }
-      expect(patchedConsoleLog).not.toHaveBeenCalled();
-    });
-
-    it("should create backup file", async () => {
-      vi.spyOn(fileHelper, "confirmDirExists").mockImplementation(async () => {});
-      vi.spyOn(fileHelper, "accessAsync").mockImplementation(async () => {});
-      vi.spyOn(fileHelper, "getShallowFileSize").mockImplementation(
-        // eslint-disable-next-line @typescript-eslint/require-await
-        async () =>
-          // Fake file size check
-          123,
+  it.each(["file", "file+console"])(
+    "preserves both files on a rotation collision (%s)",
+    async (destination) => {
+      const sink = configure(destination);
+      await logger.logMessage("original");
+      const backup = path.join(directory, `42.${filename}`);
+      await writeFile(backup, "existing");
+      vi.spyOn(Date, "now").mockReturnValue(42);
+      logger["_maxSizeBytes"] = 1;
+      sink.mockClear();
+      await logger.logMessage("new diagnostic");
+      expect(await readFile(backup, "utf8")).toBe("existing");
+      expect(await readFile(path.join(directory, filename), "utf8")).toBe("original\r\n");
+      expect(sink.mock.calls.filter(([arg]) => arg === "new diagnostic")).toHaveLength(1);
+      expect(sink).toHaveBeenCalledWith(
+        "DiagFileConsoleLogger:",
+        expect.stringContaining("Failed to log to file"),
       );
-      logger["_maxSizeBytes"] = 122;
+    },
+  );
 
-      const writeStub = vi.spyOn(fileHelper, "writeFileAsync").mockImplementation(async () => {});
-      const appendStub = vi.spyOn(fileHelper, "appendFileAsync").mockImplementation(async () => {});
-      const readStub = vi.spyOn(fileHelper, "readFileAsync").mockImplementation(
-        // eslint-disable-next-line @typescript-eslint/require-await
-        async () => Buffer.from("existing content"),
-      );
-      logger["_logToFile"] = true;
-
-      await logger["logMessage"]("backupTestMessage");
-      expect(readStub).toHaveBeenCalledOnce();
-      expect(appendStub).not.toHaveBeenCalled();
-      expect(writeStub).toHaveBeenCalledTimes(2);
-      // assert.equal(writeSpy.args[0][0], "C:\Users\hectorh\AppData\Local\Temp\appInsights-node\1636481017787.applicationinsights.log"); // Backup file format
-      assert.isTrue(
-        writeStub.mock.calls[0][0].toString().indexOf(".applicationinsights.log") > 0,
-        ".applicationinsights.log present in backup file name",
-      ); // First call is for backup file
-      // assert.equal(writeSpy.args[1][1], "C:\Users\hectorh\AppData\Local\Temp\appInsights-node\applicationinsights.log"); // Main file format
-      assert.equal(writeStub.mock.calls[1][1], "backupTestMessage\r\n");
-    });
-
-    it("should create multiple backup files", async () => {
-      vi.spyOn(fileHelper, "confirmDirExists").mockImplementation(async () => {});
-      vi.spyOn(fileHelper, "accessAsync").mockImplementation(async () => {});
-      vi.spyOn(fileHelper, "getShallowFileSize").mockImplementation(
-        // eslint-disable-next-line @typescript-eslint/require-await
-        async () =>
-          // Fake file size check
-          123,
-      );
-      const writeStub = vi.spyOn(fileHelper, "writeFileAsync").mockImplementation(async () => {});
-      const readStub = vi.spyOn(fileHelper, "readFileAsync").mockImplementation(
-        // eslint-disable-next-line @typescript-eslint/require-await
-        async () => Buffer.from("existing content"),
-      );
-      logger["_maxSizeBytes"] = 122;
-      logger["_logToFile"] = true;
-      await logger["logMessage"]("backupTestMessage");
-      await logger["logMessage"]("backupTestMessage");
-      expect(writeStub).toHaveBeenCalledTimes(4);
-      expect(readStub).toHaveBeenCalledTimes(2);
-    });
-
-    it("should start file cleanup task", () => {
-      (logger as any) = null;
-      const env = <{ [id: string]: string }>{};
-      env["APPLICATIONINSIGHTS_LOG_DESTINATION"] = "file";
-      process.env = env;
-      const setIntervalSpy = vi.spyOn(global, "setInterval");
-      logger = new DiagFileConsoleLogger();
-      expect(setIntervalSpy).toHaveBeenCalled();
-      assert.isDefined(logger["_fileCleanupTimer"]);
-    });
-
-    it("should remove backup files", async () => {
-      vi.spyOn(fileHelper, "readdirAsync").mockImplementation(
-        // eslint-disable-next-line @typescript-eslint/require-await, @typescript-eslint/no-unsafe-return
-        async () =>
-          [
-            "applicationinsights.log",
-            "123.applicationinsights.log",
-            "456.applicationinsights.log",
-          ] as never,
-      );
+  it.runIf(unix).each(["default", "custom"])(
+    "rejects a replaceable ancestor of the %s log directory",
+    async (destination) => {
+      const parent = path.join(fixture, "parent");
+      await mkdir(parent, { mode: 0o700 });
+      vi.spyOn(os, "tmpdir").mockReturnValue(parent);
+      const dir = path.join(parent, destination === "default" ? "appInsights-node" : "logs");
+      const sink = configure("file", destination === "default" ? "" : dir);
+      await logger.logMessage("first");
+      const backup = path.join(dir, `1.${filename}`);
+      await writeFile(backup, "keep", { mode: 0o600 });
+      // A private leaf is not sufficient if another user can replace it.
+      await chmod(parent, 0o777);
+      await logger.logMessage("console only");
       logger["_maxHistory"] = 0;
-      const unlinkStub = vi.spyOn(fileHelper, "unlinkAsync").mockImplementation(async () => {});
       await logger["_fileCleanupTask"]();
-      expect(unlinkStub).toHaveBeenCalledTimes(2);
-    });
+      expect(await readFile(path.join(dir, filename), "utf8")).toBe("first\r\n");
+      expect(await readFile(backup, "utf8")).toBe("keep");
+      expect(sink).toHaveBeenCalledWith("console only");
+    },
+  );
 
-    it("cleanup should keep configured number of backups", async () => {
-      vi.spyOn(fileHelper, "readdirAsync").mockImplementation(
-        // eslint-disable-next-line @typescript-eslint/require-await, @typescript-eslint/no-unsafe-return
-        async () =>
-          [
-            "applicationinsights.log",
-            "123.applicationinsights.log",
-            "456.applicationinsights.log",
-          ] as never,
+  it("rejects a rotation handle that does not match the active file", async () => {
+    const active = path.join(fixture, filename);
+    const other = path.join(fixture, "other");
+    await writeFile(active, "active", { mode: 0o600 });
+    await writeFile(other, "other", { mode: 0o600 });
+    const entry = await lstat(active, { bigint: true });
+    await expect(diagnosticLogFile.openExistingLogFile(other, entry, "rotate")).rejects.toThrow(
+      "Unsafe diagnostic log file",
+    );
+    expect(await readFile(other, "utf8")).toBe("other");
+  });
+
+  it.runIf(process.platform === "darwin").each(["ancestor", "directory", "file"])(
+    "checks macOS ACLs on the %s even when its mode is private",
+    async (target) => {
+      await mkdir(directory, { mode: 0o700 });
+      const active = path.join(directory, filename);
+      await writeFile(active, "", { mode: 0o600 });
+      const entry = target === "file" ? active : target === "directory" ? directory : fixture;
+      const right = target === "file" ? "append" : "delete_child";
+      const sink = configure("file");
+      await execFile("/bin/chmod", ["+a", `user:${os.userInfo().username} allow ${right}`, entry]);
+      await logger.logMessage("owner only");
+      expect(sink).not.toHaveBeenCalled();
+      expect(await readFile(active, "utf8")).toBe("owner only\r\n");
+
+      await execFile("/bin/chmod", ["+a", `group:everyone allow ${right}`, entry]);
+      expect((await lstat(entry)).mode & 0o022).toBe(0);
+      await logger.logMessage("console only");
+      expect(sink.mock.calls.filter(([arg]) => arg === "console only")).toHaveLength(1);
+      expect(sink).toHaveBeenCalledWith(
+        "DiagFileConsoleLogger:",
+        expect.stringContaining("Unsafe diagnostic log"),
       );
-      logger["_maxHistory"] = 1;
-      const unlinkStub = vi.spyOn(fileHelper, "unlinkAsync").mockImplementation(async () => {});
-      await logger["_fileCleanupTask"]();
-      expect(unlinkStub).toHaveBeenCalledTimes(1);
-      assert.isTrue(
-        unlinkStub.mock.calls[0][0].toString().indexOf("123.applicationinsights.log") > 0,
-        "Oldest file is deleted",
+      expect(await readFile(active, "utf8")).toBe("owner only\r\n");
+    },
+  );
+
+  it.runIf(unix).each(["shared", "symlink"])("rejects a %s log directory", async (kind) => {
+    const sink = configure("file");
+    if (kind === "shared") {
+      await mkdir(directory);
+      await chmod(directory, 0o777);
+    } else {
+      await symlink(path.join(fixture, "absent"), directory);
+    }
+    await logger.logMessage("console only");
+    expect(sink).toHaveBeenCalledWith("console only");
+    expect(sink).toHaveBeenCalledWith(
+      "DiagFileConsoleLogger:",
+      expect.stringContaining("Unsafe diagnostic log directory"),
+    );
+  });
+
+  it.runIf(unix).each(["symlink", "hard link", "shared file", "directory"])(
+    "rejects a %s as the active file",
+    async (kind) => {
+      const sink = configure("file");
+      await mkdir(directory, { mode: 0o700 });
+      const active = path.join(directory, filename);
+      if (kind === "symlink") {
+        await symlink(path.join(directory, "absent"), active);
+      } else if (kind === "directory") {
+        await mkdir(active);
+      } else {
+        await writeFile(active, "existing", { mode: 0o600 });
+        if (kind === "hard link") await link(active, path.join(directory, "second-name"));
+        else await chmod(active, 0o666);
+      }
+      await logger.logMessage("console only");
+      expect(sink).toHaveBeenCalledWith("console only");
+      expect(sink).toHaveBeenCalledWith(
+        "DiagFileConsoleLogger:",
+        expect.stringContaining("Unsafe diagnostic log file"),
       );
-    });
+    },
+  );
+
+  it.runIf(unix)("does not delete or count unsafe entries during retention", async () => {
+    const sink = configure("file");
+    await mkdir(directory, { mode: 0o700 });
+    const safe = `1.${filename}`;
+    const unsafe = `2.${filename}`;
+    await writeFile(path.join(directory, safe), "keep", { mode: 0o600 });
+    await symlink(path.join(directory, "absent"), path.join(directory, unsafe));
+    await logger["_fileCleanupTask"]();
+    expect((await readdir(directory)).sort()).toEqual([safe, unsafe]);
+    expect(sink).toHaveBeenCalledWith(
+      "DiagFileConsoleLogger:",
+      expect.stringContaining("Skipping unsafe"),
+    );
   });
 });

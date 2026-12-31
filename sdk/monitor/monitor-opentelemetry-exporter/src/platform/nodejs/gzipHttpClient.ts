@@ -47,8 +47,8 @@ export function createGzipHttpClient(httpClient: HttpClient): HttpClient {
       let body: Buffer;
       try {
         body = await gzipAsync(request.body);
-      } catch (error) {
-        diag.warn("Failed to gzip telemetry. Sending the uncompressed request.", error);
+      } catch {
+        diag.warn("Failed to gzip telemetry. Sending the uncompressed request.");
         return httpClient.sendRequest(request);
       }
       const headers = createHttpHeaders(request.headers.toJSON());

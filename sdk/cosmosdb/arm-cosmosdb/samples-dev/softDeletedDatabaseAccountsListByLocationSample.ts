@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to lists all the soft-deleted Azure Cosmos DB database accounts available under the subscription and in a region. This call requires 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/read' permission.
  *
  * @summary lists all the soft-deleted Azure Cosmos DB database accounts available under the subscription and in a region. This call requires 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/read' permission.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSoftDeletedDatabaseAccountListByLocation.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSoftDeletedDatabaseAccountListByLocation.json
  */
 async function cosmosDBSoftDeletedDatabaseAccountListByLocation(): Promise<void> {
   const credential = new DefaultAzureCredential();

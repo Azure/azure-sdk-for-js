@@ -5,7 +5,7 @@ description: "Apply language-specific post-emitter fixes to ai-projects after a 
 
 # Apply Post-Emitter Edits to ai-projects
 
-The TypeSpec emitter writes **directly into `src/` and `generated/`**. The `customize` hook reconciles emitted changes with the committed generated and customized trees using the package's guarded resolver. This skill audits that working-tree diff and handles unresolved changes in five categories: recovery-worklist dispositions, conflict cleanup, protected-file checks, public-surface propagation, and targeted post-emitter workarounds. There is no `incoming/` staging directory.
+The TypeSpec emitter writes **directly into `src/` and `generated/`**. Local customization reconciles emitted changes with the committed generated and customized trees using the package's guarded resolver. This skill audits that working-tree diff and handles unresolved changes in five categories: recovery-worklist dispositions, conflict cleanup, protected-file checks, public-surface propagation, and targeted post-emitter workarounds. There is no `incoming/` staging directory.
 
 When the preceding `regenerate-from-typespec` skill produced `temp/typespec-commit-descriptions.md`, use that file only to validate whether changed SDK source matches upstream TypeSpec intent. The standing workarounds still apply, but upstream commit descriptions can justify specific non-additive spec changes that should be preserved rather than reverted.
 
@@ -30,10 +30,11 @@ The canonical copy of the workarounds doc is [scripts/post-emitter-workarounds.m
 
 Run from `sdk/ai/ai-projects/`.
 
-`npm run customize` applies the generic customization merge, runs
-`scripts/customize.mjs` to reconcile declarations and validate the proposed source,
-then formats and runs the guards again with `--check`. Both local
-`npm run generate:client` and the SDK generation pipeline use this hook.
+After the emitter, `generate-client.ps1` and `npm run generate:client` run the
+customization steps: the generic customization merge
+(`dev-tool customization apply -s ./generated -t ./src`), `scripts/customize.mjs` to
+reconcile declarations and validate the proposed source, formatting, and the guards
+again with `--check`.
 See [the resolver workflow](../../../scripts/customization/README.md) for supported
 changes and fixture tests. The audits and per-rule edits below are still required
 for unresolved changes. Never bypass a resolver diagnostic by loosening a guard or
@@ -41,20 +42,15 @@ editing `generated/`. When the resolver could not merge a change, `generate-clie
 continues in recovery mode and writes `temp/customization-worklist.md`; resolve each kept
 change by editing `src/` as Step 0a describes.
 
-SDK Validation runs `npm run customize` in strict mode; it does not invoke
-`generate-client.ps1`'s recovery fallback. For a resolver-policy bug in that
-pipeline, add a regression fixture using the committed generated, committed
-customized, and new emitted inputs, then follow the
+Customization runs only locally. The SDK Generation and SDK Validation pipelines run
+`npm run --if-present customize`, and this package intentionally defines no `customize`
+script, so they skip customization and do not produce a reconciled `src/`. Do not add a
+`customize` script; `dev-tool customization init` adds one when it is missing. SDK
+Validation follows the `package.json` of the SDK branch named in the spec project's
+`sdk-validation.yaml` (`feature/ai-projects/vnext`), not `main`. For a resolver-policy
+bug, add a regression fixture using the committed generated, committed customized, and
+new emitted inputs, then follow the
 [resolver development checks](../../../scripts/customization/README.md#development).
-Do not enable recovery in CI to bypass an unsafe merge or drop emitted additions.
-
-SDK Validation checks out the SDK branch named in the spec project's
-`sdk-validation.yaml` (`feature/ai-projects/vnext`), not `main`; the log line
-`Resolved SDK repo branch` confirms it. Reproduce against that branch's commit at
-the run's checkout time: save the emitted `generated/` tree, restore the package,
-and run `node scripts/customize.mjs --dry-run --generated-dir <saved-tree> --base-ref <commit>`.
-If the current branch tip already passes, a rerun fixes the pipeline; still fix a
-resolver gap that the failing baseline exposed.
 
 `Conflicting additions with no common baseline` on a union converter case, for
 example `evalRunDataSourceUnionSerializer...caseBlock.["string","azure_ai_trace_data_source"]`,
@@ -101,14 +97,14 @@ Use this phase order to avoid mixing unrelated decisions:
 
 ### Recovery: customization stopped on a dirty target
 
-Older versions of `npm run generate:client` ran formatting before `dev-tool customization apply`; the current `customize` hook merges before formatting. When recovering from an older run, formatter rewrites to committed `src/` files can explain `Uncommitted changes were detected in the target directory` after generation has already updated `generated/`.
+Older versions of `npm run generate:client` ran formatting before `dev-tool customization apply`; the current customization steps merge before formatting. When recovering from an older run, formatter rewrites to committed `src/` files can explain `Uncommitted changes were detected in the target directory` after generation has already updated `generated/`.
 
-Do not regenerate again and do not restore all of `src/`. First confirm that regeneration preflight recorded a clean `src/` tree, inspect every current `src/` diff, and identify changes that are formatter-only. Restore only those proven formatter-created files, then apply customization to the already-emitted `generated/` tree:
+Do not regenerate again and do not restore all of `src/`. First confirm that regeneration preflight recorded a clean `src/` tree, inspect every current `src/` diff, and identify changes that are formatter-only. Restore only those proven formatter-created files, then run the strict customization steps on the already-emitted `generated/` tree:
 
 ```powershell
 git diff -- src
 git restore --source=HEAD -- <verified-formatter-only-files>
-npm run customize
+npx --no dev-tool customization apply -s ./generated -t ./src && node scripts/customize.mjs && npm run format && node scripts/customize.mjs --check
 ```
 
 If any affected file had a user change before regeneration, stop and recover that change instead of restoring the file. After customization completes, continue with Step 0 and repeat the protected-file audit in Step 1.
@@ -152,7 +148,7 @@ When strict customization cannot merge an emitted change, `generate-client.ps1` 
 
 Recovery is a hold, not a resolution. For every entry the resolver kept the **customized** declaration and did **not** apply the emitted change. Decide what each declaration should be after this regeneration, make `src/` say so, and keep going. An unmergeable change is an expected part of regeneration and never a reason to stop: use your best judgement, apply the rubric below, and record the call so a reviewer can overrule it.
 
-Verify with `node scripts/customize.mjs --recover --check`: it re-plans from the committed baseline and is strict without `--recover`, so it would fail on the very entries you have already dealt with. Once you have edited `src/`, never rerun `npm run customize` or a non-check `customize.mjs`: the first refuses a `src/` with uncommitted changes, and the second rewrites `src/` from the committed baseline and discards your edits. `npm run clean`, which `npm run build` and `pnpm turbo build` run, deletes `temp/` including the worklist and `typespec-commit-descriptions.md`, so build with `npx dev-tool run build-package` from here on. If the worklist is lost, `node scripts/customize.mjs --recover --dry-run` rebuilds it without touching `src/` (add `--base-ref <clean-ref>` on a resumed session).
+Verify with `node scripts/customize.mjs --recover --check`: it re-plans from the committed baseline and is strict without `--recover`, so it would fail on the very entries you have already dealt with. Once you have edited `src/`, never rerun the customization steps or a non-check `customize.mjs`: the generic merge that starts the steps refuses a `src/` with uncommitted changes, and a non-check `customize.mjs` rewrites `src/` from the committed baseline and discards your edits. `npm run clean`, which `npm run build` and `pnpm turbo build` run, deletes `temp/` including the worklist and `typespec-commit-descriptions.md`, so build with `npx dev-tool run build-package` from here on. If the worklist is lost, `node scripts/customize.mjs --recover --dry-run` rebuilds it without touching `src/` (add `--base-ref <clean-ref>` on a resumed session).
 
 For each entry:
 
@@ -544,7 +540,7 @@ from Node.js, including `NodeReadableStream` resolving to `never` outside Node.j
 
 `src/restorePollerHelpers.ts` should not exist — there's a single `restorePollerHelpers.ts` under `generated/` only. `.tmp`, `.tmp2`, and `.bak` files are subagent scratch from earlier in the workflow.
 
-The `customize` hook intentionally does not run `scripts/post-emitter.mjs`: that script removes the existing `azsdk-js-client` and `azsdk-js-api` user-agent tokens from protected client/context files. Preserve those tokens and follow the per-rule checks instead. If the script is run manually, immediately repeat Step 1 and restore unintended user-agent changes before building.
+Customization intentionally does not run `scripts/post-emitter.mjs`: that script removes the existing `azsdk-js-client` and `azsdk-js-api` user-agent tokens from protected client/context files. Preserve those tokens and follow the per-rule checks instead. If the script is run manually, immediately repeat Step 1 and restore unintended user-agent changes before building.
 
 ### Step 6: Build and surface verification
 
@@ -584,9 +580,9 @@ Once the build is green, hand off to the `author-samples` skill. When Step 0a pr
 
 ## Anti-patterns
 
-- Do **not** stop, or report a failed regeneration, because `npm run customize` printed `Customization rejected N unresolved or unsafe change(s)` or `missing resolved operation ...`. Strict rejection is expected. `generate-client.ps1` recovers, and Step 0a gives every kept change a disposition.
+- Do **not** stop, or report a failed regeneration, because strict customization printed `Customization rejected N unresolved or unsafe change(s)` or `missing resolved operation ...`. Strict rejection is expected. `generate-client.ps1` recovers, and Step 0a gives every kept change a disposition.
 - Do **not** call a worklist entry resolved because `src/` compiles. A kept declaration can silently miss an emitted wire change, so each entry needs a decision and a row in the disposition table.
-- Do **not** run `customize.mjs --check` without `--recover` after recovery (it is strict without it and fails on entries you have already dealt with), and never rerun a non-check `customize.mjs` or `npm run customize` once `src/` has your edits.
+- Do **not** run `customize.mjs --check` without `--recover` after recovery (it is strict without it and fails on entries you have already dealt with), and never rerun a non-check `customize.mjs` or the customization steps once `src/` has your edits.
 - Do **not** accept broad emitter rewrites of protected files. Permit only narrowly scoped, necessary integration changes backed by upstream evidence, an intentional-delta audit, and focused validation.
 - Do **not** stage or commit before this skill completes; downstream skills (`author-samples`, `author-tests`, `update-changelog`, `open-regeneration-pr`) rely on the working-tree diff being intact.
 - Do **not** introduce an `incoming/` staging directory or `git merge-file` workflow — the emitter writes directly to `src/` and `generated/`, and the workflow operates on the resulting `git diff`.

@@ -99,21 +99,31 @@ import {
   _voiceResponseMaxOutputTokensDeserializer,
   LiveSessionUsage,
   liveSessionUsageDeserializer,
-  RealtimeReasoning,
-  realtimeReasoningSerializer,
-  realtimeReasoningDeserializer,
   RealtimeServerEvent,
+  RealtimeServerEventErrorError,
+  realtimeServerEventErrorErrorSerializer,
+  realtimeServerEventErrorErrorDeserializer,
+  RealtimeServerEventConversationItemAdded,
   RealtimeServerEventConversationItemCreated,
   RealtimeServerEventConversationItemDeleted,
+  RealtimeServerEventConversationItemDone,
   RealtimeServerEventConversationItemInputAudioTranscriptionCompleted,
   RealtimeServerEventConversationItemInputAudioTranscriptionDelta,
   RealtimeServerEventConversationItemInputAudioTranscriptionFailed,
+  RealtimeServerEventConversationItemInputAudioTranscriptionSegment,
   RealtimeServerEventConversationItemRetrieved,
   RealtimeServerEventConversationItemTruncated,
   RealtimeServerEventInputAudioBufferCleared,
   RealtimeServerEventInputAudioBufferCommitted,
   RealtimeServerEventInputAudioBufferSpeechStarted,
   RealtimeServerEventInputAudioBufferSpeechStopped,
+  RealtimeServerEventInputAudioBufferTimeoutTriggered,
+  RealtimeServerEventMCPListToolsCompleted,
+  RealtimeServerEventMCPListToolsFailed,
+  RealtimeServerEventMCPListToolsInProgress,
+  RealtimeServerEventOutputAudioBufferStarted,
+  RealtimeServerEventOutputAudioBufferStopped,
+  RealtimeServerEventOutputAudioBufferCleared,
   RealtimeServerEventRateLimitsUpdated,
   RealtimeServerEventResponseAudioDelta,
   RealtimeServerEventResponseAudioDone,
@@ -125,28 +135,20 @@ import {
   RealtimeServerEventResponseDone,
   RealtimeServerEventResponseFunctionCallArgumentsDelta,
   RealtimeServerEventResponseFunctionCallArgumentsDone,
+  RealtimeServerEventResponseMCPCallArgumentsDelta,
+  RealtimeServerEventResponseMCPCallArgumentsDone,
+  RealtimeServerEventResponseMCPCallCompleted,
+  RealtimeServerEventResponseMCPCallFailed,
+  RealtimeServerEventResponseMCPCallInProgress,
   RealtimeServerEventResponseOutputItemAdded,
   RealtimeServerEventResponseOutputItemDone,
   RealtimeServerEventResponseTextDelta,
   RealtimeServerEventResponseTextDone,
   RealtimeServerEventSessionCreated,
+  RealtimeReasoning,
+  realtimeReasoningSerializer,
+  realtimeReasoningDeserializer,
   RealtimeServerEventSessionUpdated,
-  RealtimeServerEventOutputAudioBufferCleared,
-  RealtimeServerEventConversationItemAdded,
-  RealtimeServerEventConversationItemDone,
-  RealtimeServerEventInputAudioBufferTimeoutTriggered,
-  RealtimeServerEventConversationItemInputAudioTranscriptionSegment,
-  RealtimeServerEventMCPListToolsInProgress,
-  RealtimeServerEventMCPListToolsCompleted,
-  RealtimeServerEventMCPListToolsFailed,
-  RealtimeServerEventResponseMCPCallArgumentsDelta,
-  RealtimeServerEventResponseMCPCallArgumentsDone,
-  RealtimeServerEventResponseMCPCallInProgress,
-  RealtimeServerEventResponseMCPCallCompleted,
-  RealtimeServerEventResponseMCPCallFailed,
-  RealtimeServerEventErrorError,
-  realtimeServerEventErrorErrorSerializer,
-  realtimeServerEventErrorErrorDeserializer,
   RealtimeClientEvent,
   RealtimeClientEventConversationItemCreate,
   RealtimeClientEventConversationItemDelete,
@@ -555,6 +557,8 @@ export interface HostedAgentDefinition extends AgentDefinition {
   session_configuration?: SessionConfiguration;
   /** Whether this agent version uses memory snapshots. Sessions for a snapshot-enabled version start from a snapshot of the agent's initialized process rather than starting the process from its image. Defaults to false. */
   enable_memory_snapshot?: boolean;
+  /** Egress settings for this agent version. `credential_rules` say which credential Foundry may deliver and where egress may use it. Requires `Foundry-Features: EgressCredentialRules=V1Preview`. */
+  egress_policy?: EgressPolicy;
 }
 
 export function hostedAgentDefinitionSerializer(item: HostedAgentDefinition): any {
@@ -580,6 +584,9 @@ export function hostedAgentDefinitionSerializer(item: HostedAgentDefinition): an
       ? item["session_configuration"]
       : sessionConfigurationSerializer(item["session_configuration"]),
     enable_memory_snapshot: item["enable_memory_snapshot"],
+    egress_policy: !item["egress_policy"]
+      ? item["egress_policy"]
+      : egressPolicySerializer(item["egress_policy"]),
   };
 }
 
@@ -612,6 +619,9 @@ export function hostedAgentDefinitionDeserializer(item: any): HostedAgentDefinit
       ? item["session_configuration"]
       : sessionConfigurationDeserializer(item["session_configuration"]),
     enable_memory_snapshot: item["enable_memory_snapshot"],
+    egress_policy: !item["egress_policy"]
+      ? item["egress_policy"]
+      : egressPolicyDeserializer(item["egress_policy"]),
   };
 }
 
@@ -943,6 +953,366 @@ export function sessionConfigurationSerializer(item: SessionConfiguration): any 
 export function sessionConfigurationDeserializer(item: any): SessionConfiguration {
   return {
     idle_timeout_seconds: item["idle_timeout_seconds"],
+  };
+}
+
+/** The egress settings of a hosted agent version. */
+export interface EgressPolicy {
+  /**
+   * Unordered rules that say which credential Foundry may attach to which outbound destination. When omitted or
+   * empty, the version keeps today's behavior. When present, the sandbox token endpoint serves only resources covered
+   * by a rule or a platform audience. All rules together can declare at most 100 matches.
+   */
+  credential_rules?: CredentialRuleUnion[];
+}
+
+export function egressPolicySerializer(item: EgressPolicy): any {
+  return {
+    credential_rules: !item["credential_rules"]
+      ? item["credential_rules"]
+      : credentialRuleUnionArraySerializer(item["credential_rules"]),
+  };
+}
+
+export function egressPolicyDeserializer(item: any): EgressPolicy {
+  return {
+    credential_rules: !item["credential_rules"]
+      ? item["credential_rules"]
+      : credentialRuleUnionArrayDeserializer(item["credential_rules"]),
+  };
+}
+
+export function credentialRuleUnionArraySerializer(result: Array<CredentialRuleUnion>): any[] {
+  return result.map((item) => {
+    return credentialRuleUnionSerializer(item);
+  });
+}
+
+export function credentialRuleUnionArrayDeserializer(result: Array<CredentialRuleUnion>): any[] {
+  return result.map((item) => {
+    return credentialRuleUnionDeserializer(item);
+  });
+}
+
+/** A rule that binds one credential source to the destinations where egress may use it. */
+export interface CredentialRule {
+  /** A unique name for the rule within the agent version. */
+  name: string;
+  /** The credential source. */
+  /** The discriminator possible values: entra, entra_wildcard, connection */
+  type: CredentialRuleType;
+}
+
+export function credentialRuleSerializer(item: CredentialRule): any {
+  return { name: item["name"], type: item["type"] };
+}
+
+export function credentialRuleDeserializer(item: any): CredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+  };
+}
+
+/** Alias for CredentialRuleUnion */
+export type CredentialRuleUnion =
+  EntraCredentialRule | EntraWildcardCredentialRule | ConnectionCredentialRule | CredentialRule;
+
+export function credentialRuleUnionSerializer(item: CredentialRuleUnion): any {
+  switch (item.type) {
+    case "entra":
+      return entraCredentialRuleSerializer(item as EntraCredentialRule);
+
+    case "entra_wildcard":
+      return entraWildcardCredentialRuleSerializer(item as EntraWildcardCredentialRule);
+
+    case "connection":
+      return connectionCredentialRuleSerializer(item as ConnectionCredentialRule);
+
+    default:
+      return credentialRuleSerializer(item);
+  }
+}
+
+export function credentialRuleUnionDeserializer(item: any): CredentialRuleUnion {
+  switch (item["type"]) {
+    case "entra":
+      return entraCredentialRuleDeserializer(item as EntraCredentialRule);
+
+    case "entra_wildcard":
+      return entraWildcardCredentialRuleDeserializer(item as EntraWildcardCredentialRule);
+
+    case "connection":
+      return connectionCredentialRuleDeserializer(item as ConnectionCredentialRule);
+
+    default:
+      return credentialRuleDeserializer(item);
+  }
+}
+
+/** The source of the credential that a credential rule delivers. */
+export type CredentialRuleType = "entra" | "entra_wildcard" | "connection";
+
+/** A credential rule for one Entra resource. */
+export interface EntraCredentialRule extends CredentialRule {
+  type: "entra";
+  /** The Entra resource URI or application id, for example `https://graph.microsoft.com`. `*` is not allowed. */
+  resource: string;
+  /** Who the rule acts as. */
+  identity: CredentialRuleIdentity;
+  /** How the credential is delivered to sandbox code. */
+  mode: CredentialRuleMode;
+  /** Fully qualified delegated scopes, such as `https://graph.microsoft.com/User.Read`. Allowed only with `identity: agent_on_behalf_of_user`. When omitted, the token is for `<resource>/.default`. */
+  scopes?: string[];
+  /**
+   * Where egress may use the credential. Required for `mask`. Optional for `real`, where every destination must set
+   * `inject: true`.
+   */
+  destinations?: CredentialDestination[];
+}
+
+export function entraCredentialRuleSerializer(item: EntraCredentialRule): any {
+  return {
+    name: item["name"],
+    type: item["type"],
+    resource: item["resource"],
+    identity: item["identity"],
+    mode: item["mode"],
+    scopes: !item["scopes"]
+      ? item["scopes"]
+      : item["scopes"].map((p: any) => {
+          return p;
+        }),
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArraySerializer(item["destinations"]),
+  };
+}
+
+export function entraCredentialRuleDeserializer(item: any): EntraCredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+    resource: item["resource"],
+    identity: item["identity"],
+    mode: item["mode"],
+    scopes: !item["scopes"]
+      ? item["scopes"]
+      : item["scopes"].map((p: any) => {
+          return p;
+        }),
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArrayDeserializer(item["destinations"]),
+  };
+}
+
+/** Who a credential rule acts as. */
+export type CredentialRuleIdentity = "agent" | "agent_on_behalf_of_user";
+
+/** How a credential is delivered to code in the hosted agent sandbox. */
+export type CredentialRuleMode = "mask" | "real";
+
+export function credentialDestinationArraySerializer(result: Array<CredentialDestination>): any[] {
+  return result.map((item) => {
+    return credentialDestinationSerializer(item);
+  });
+}
+
+export function credentialDestinationArrayDeserializer(
+  result: Array<CredentialDestination>,
+): any[] {
+  return result.map((item) => {
+    return credentialDestinationDeserializer(item);
+  });
+}
+
+/** Where a credential may be used and how it is written into the request. */
+export interface CredentialDestination {
+  /** The requests this destination covers. */
+  match: CredentialMatch[];
+  /** The headers that carry the credential. Defaults to `Authorization: Bearer <credential>`. */
+  headers?: CredentialHeader[];
+  /**
+   * When `true`, the credential is also set on a matching request that carries no placeholder or handle. When
+   * `false`, it replaces only this rule's placeholder or handle.
+   */
+  inject?: boolean;
+}
+
+export function credentialDestinationSerializer(item: CredentialDestination): any {
+  return {
+    match: credentialMatchArraySerializer(item["match"]),
+    headers: !item["headers"] ? item["headers"] : credentialHeaderArraySerializer(item["headers"]),
+    inject: item["inject"],
+  };
+}
+
+export function credentialDestinationDeserializer(item: any): CredentialDestination {
+  return {
+    match: credentialMatchArrayDeserializer(item["match"]),
+    headers: !item["headers"]
+      ? item["headers"]
+      : credentialHeaderArrayDeserializer(item["headers"]),
+    inject: item["inject"],
+  };
+}
+
+export function credentialMatchArraySerializer(result: Array<CredentialMatch>): any[] {
+  return result.map((item) => {
+    return credentialMatchSerializer(item);
+  });
+}
+
+export function credentialMatchArrayDeserializer(result: Array<CredentialMatch>): any[] {
+  return result.map((item) => {
+    return credentialMatchDeserializer(item);
+  });
+}
+
+/** A request pattern covered by a credential destination. */
+export interface CredentialMatch {
+  /** An exact host, `*.suffix` (subdomains only), or `*` (`entra_wildcard` rules only). */
+  host: string;
+  /** An exact path, or a prefix ending in `/*`. Compared case-insensitively. Omit to match every path. */
+  path?: string;
+  /** HTTP methods, compared case-insensitively. Omit to match every method. */
+  methods?: string[];
+}
+
+export function credentialMatchSerializer(item: CredentialMatch): any {
+  return {
+    host: item["host"],
+    path: item["path"],
+    methods: !item["methods"]
+      ? item["methods"]
+      : item["methods"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function credentialMatchDeserializer(item: any): CredentialMatch {
+  return {
+    host: item["host"],
+    path: item["path"],
+    methods: !item["methods"]
+      ? item["methods"]
+      : item["methods"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function credentialHeaderArraySerializer(result: Array<CredentialHeader>): any[] {
+  return result.map((item) => {
+    return credentialHeaderSerializer(item);
+  });
+}
+
+export function credentialHeaderArrayDeserializer(result: Array<CredentialHeader>): any[] {
+  return result.map((item) => {
+    return credentialHeaderDeserializer(item);
+  });
+}
+
+/** A header that carries the credential. */
+export interface CredentialHeader {
+  /** The header name. Defaults to `Authorization`. Hop-by-hop, framing, `Host`, and `Proxy-Authorization` are not allowed. */
+  name?: string;
+  /** How the credential is written into the header. Defaults to `bearer` on `Authorization` and `raw` otherwise. */
+  type?: CredentialHeaderType;
+  /** For `raw`: a template with exactly one `{0}`, for example `token {0}`. Defaults to `{0}`. */
+  format?: string;
+}
+
+export function credentialHeaderSerializer(item: CredentialHeader): any {
+  return { name: item["name"], type: item["type"], format: item["format"] };
+}
+
+export function credentialHeaderDeserializer(item: any): CredentialHeader {
+  return {
+    name: item["name"],
+    type: item["type"],
+    format: item["format"],
+  };
+}
+
+/** How a credential is written into a header. */
+export type CredentialHeaderType = "bearer" | "raw";
+
+/** A credential rule for every non-platform Entra resource without an `entra` rule of its own. */
+export interface EntraWildcardCredentialRule extends CredentialRule {
+  type: "entra_wildcard";
+  /**
+   * Who the rule acts as. With `mode: real`, only `agent` is accepted; a real on-behalf-of-user token needs an
+   * `entra` rule that names the resource.
+   */
+  identity: CredentialRuleIdentity;
+  /** How the credential is delivered to sandbox code. */
+  mode: CredentialRuleMode;
+  /**
+   * Where egress may replace a wildcard placeholder. Required for `mask`, where no destination may set `inject: true`.
+   * Not allowed for `real`.
+   */
+  destinations?: CredentialDestination[];
+}
+
+export function entraWildcardCredentialRuleSerializer(item: EntraWildcardCredentialRule): any {
+  return {
+    name: item["name"],
+    type: item["type"],
+    identity: item["identity"],
+    mode: item["mode"],
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArraySerializer(item["destinations"]),
+  };
+}
+
+export function entraWildcardCredentialRuleDeserializer(item: any): EntraWildcardCredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+    identity: item["identity"],
+    mode: item["mode"],
+    destinations: !item["destinations"]
+      ? item["destinations"]
+      : credentialDestinationArrayDeserializer(item["destinations"]),
+  };
+}
+
+/** A credential rule for an egress-enabled project connection. */
+export interface ConnectionCredentialRule extends CredentialRule {
+  type: "connection";
+  /**
+   * The connection name, or the full ARM id of a connection in the agent's project. Stored and returned exactly as
+   * sent.
+   */
+  connection_id: string;
+  /** How the credential is delivered to sandbox code. Only `mask` is supported. */
+  mode?: CredentialRuleMode;
+  /** Where egress sets the connection credential. Every destination must set `inject: true`. */
+  destinations: CredentialDestination[];
+}
+
+export function connectionCredentialRuleSerializer(item: ConnectionCredentialRule): any {
+  return {
+    name: item["name"],
+    type: item["type"],
+    connection_id: item["connection_id"],
+    mode: item["mode"],
+    destinations: credentialDestinationArraySerializer(item["destinations"]),
+  };
+}
+
+export function connectionCredentialRuleDeserializer(item: any): ConnectionCredentialRule {
+  return {
+    name: item["name"],
+    type: item["type"],
+    connection_id: item["connection_id"],
+    mode: item["mode"],
+    destinations: credentialDestinationArrayDeserializer(item["destinations"]),
   };
 }
 
@@ -5719,7 +6089,7 @@ export interface VoiceAgentVoiceConfig {
   speed?: number;
   /** The voice variation temperature. Applies to `azure-standard`, `azure-custom`, `azure-personal`, and `avatar-voice-sync`. */
   voice_temperature?: number;
-  /** The URL of a custom pronunciation lexicon. Applies to `azure-standard`, `azure-custom`, `azure-personal`, and `avatar-voice-sync`. */
+  /** The URL of a custom pronunciation lexicon (PLS). Use an HTTPS URL or a base64 data URL, for example `data:application/pls+xml;base64,<base64-encoded PLS>`. Applies to `azure-standard`, `azure-custom`, `azure-personal`, and `avatar-voice-sync`. */
   custom_lexicon_url?: string;
   /** The URL of a custom text-normalization configuration. Applies to `azure-standard`, `azure-custom`, `azure-personal`, and `avatar-voice-sync`. */
   custom_text_normalization_url?: string;
@@ -6737,6 +7107,7 @@ export type AgentEndpointAuthorizationSchemeUnion =
   | BotServiceAuthorizationScheme
   | BotServiceRbacAuthorizationScheme
   | BotServiceTenantAuthorizationScheme
+  | AccessBoundaryAuthorizationScheme
   | AgentEndpointAuthorizationScheme;
 
 export function agentEndpointAuthorizationSchemeUnionSerializer(
@@ -6756,6 +7127,9 @@ export function agentEndpointAuthorizationSchemeUnionSerializer(
       return botServiceTenantAuthorizationSchemeSerializer(
         item as BotServiceTenantAuthorizationScheme,
       );
+
+    case "AccessBoundary":
+      return accessBoundaryAuthorizationSchemeSerializer(item as AccessBoundaryAuthorizationScheme);
 
     default:
       return agentEndpointAuthorizationSchemeSerializer(item);
@@ -6782,6 +7156,11 @@ export function agentEndpointAuthorizationSchemeUnionDeserializer(
         item as BotServiceTenantAuthorizationScheme,
       );
 
+    case "AccessBoundary":
+      return accessBoundaryAuthorizationSchemeDeserializer(
+        item as AccessBoundaryAuthorizationScheme,
+      );
+
     default:
       return agentEndpointAuthorizationSchemeDeserializer(item);
   }
@@ -6789,7 +7168,7 @@ export function agentEndpointAuthorizationSchemeUnionDeserializer(
 
 /** Type of AgentEndpointAuthorizationSchemeType */
 export type AgentEndpointAuthorizationSchemeType =
-  "Entra" | "BotService" | "BotServiceRbac" | "BotServiceTenant";
+  "Entra" | "BotService" | "BotServiceRbac" | "BotServiceTenant" | "AccessBoundary";
 
 /** model interface EntraAuthorizationScheme */
 export interface EntraAuthorizationScheme extends AgentEndpointAuthorizationScheme {
@@ -6860,6 +7239,64 @@ export function botServiceTenantAuthorizationSchemeDeserializer(
     type: item["type"],
   };
 }
+
+/**
+ * Authorizes inbound Activity Protocol messages using the Autopilot's instance read policy.
+ * Supported only for M365 digital workers or agents published as Autopilots, with a native Activity Protocol endpoint.
+ * Configure this scheme at creation with digital_worker_type set to m365, or after Autopilot publication.
+ * It must be the sole authorization scheme, without legacy activity access_boundaries.
+ * Channel authentication and the project tenant check still apply. This policy does not restrict outbound messages or chat recipients.
+ */
+export interface AccessBoundaryAuthorizationScheme extends AgentEndpointAuthorizationScheme {
+  /** The authorization scheme type. Always `AccessBoundary`. */
+  type: "AccessBoundary";
+  /** The policy for delivering inbound messages to the Autopilot. No write policy is supported. */
+  read: ReadAccessPolicy;
+}
+
+export function accessBoundaryAuthorizationSchemeSerializer(
+  item: AccessBoundaryAuthorizationScheme,
+): any {
+  return { type: item["type"], read: readAccessPolicySerializer(item["read"]) };
+}
+
+export function accessBoundaryAuthorizationSchemeDeserializer(
+  item: any,
+): AccessBoundaryAuthorizationScheme {
+  return {
+    type: item["type"],
+    read: readAccessPolicyDeserializer(item["read"]),
+  };
+}
+
+/** A conversation-independent policy for delivering inbound messages to an Autopilot. */
+export interface ReadAccessPolicy {
+  /**
+   * The senders allowed to prompt the Autopilot. Currently, only `allowlisted` is supported in requests: it uses the instance's existing interaction allowlist,
+   * which implicitly includes the instance manager. An empty array denies user messages.
+   * Trusted lifecycle events are not governed by this policy. Clients must handle unrecognized values in responses.
+   */
+  responds_to: ReadAccessResponder[];
+}
+
+export function readAccessPolicySerializer(item: ReadAccessPolicy): any {
+  return {
+    responds_to: item["responds_to"].map((p: any) => {
+      return p;
+    }),
+  };
+}
+
+export function readAccessPolicyDeserializer(item: any): ReadAccessPolicy {
+  return {
+    responds_to: item["responds_to"].map((p: any) => {
+      return p;
+    }),
+  };
+}
+
+/** A category of senders allowed to prompt an Autopilot. Additional values may be returned in future responses. */
+export type ReadAccessResponder = "allowlisted";
 
 /** The Microsoft Agent Certification review status of the Microsoft 365 store title published for an agent. */
 export type PublishApprovalStatus =
@@ -7463,8 +7900,9 @@ export function agentOptimizationCandidatePromotionInfoDeserializer(
   };
 }
 
-/** model interface AgentReference */
+/** Identifies an agent by name and, optionally, a specific version. */
 export interface AgentReference {
+  /** Identifies this object as an agent reference. */
   type: "agent_reference";
   /** The name of the agent. */
   name: string;
@@ -8267,6 +8705,8 @@ export function userConversationSimulationTestCaseDeserializer(
 
 /** Configures the number, length, audio effects, and simulated user behavior of conversations. */
 export interface UserConversationSimulationConfiguration {
+  /** Simulator strategy used to drive the simulated user turns (`default` or `adversarial`). When set on a test case's `simulation_configuration`, overrides the run-level `default_simulation_configuration.simulator_type`. */
+  simulator_type?: UserConversationSimulationSimulatorType;
   /** Hard limit on turns in each conversation. When omitted, the service defaults to 20. */
   max_num_turns?: number;
   /** Number of independent conversation repetitions for each test case. Defaults to 1 when not specified at either the data-source or test-case level. */
@@ -8283,6 +8723,7 @@ export function userConversationSimulationConfigurationSerializer(
   item: UserConversationSimulationConfiguration,
 ): any {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -8299,6 +8740,7 @@ export function userConversationSimulationConfigurationDeserializer(
   item: any,
 ): UserConversationSimulationConfiguration {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -8310,6 +8752,9 @@ export function userConversationSimulationConfigurationDeserializer(
       : userConversationSimulationUserBehaviorConfigurationDeserializer(item["user_behavior"]),
   };
 }
+
+/** Simulator strategy used to generate user turns during conversation simulation. The union is extensible for additional simulators. */
+export type UserConversationSimulationSimulatorType = "default" | "adversarial";
 
 /** Configures effects applied to simulated conversation audio. */
 export interface UserConversationSimulationAudioEffectsConfiguration {
@@ -9804,6 +10249,7 @@ export function agentOptimizationCandidateOutputUnionDeserializer(
 
 /** Candidate output produced by an agent-optimization job. */
 export interface AgentOptimizationAgentCandidateOutput extends AgentOptimizationCandidateOutput {
+  /** Identifies candidate output produced by agent optimization. */
   type: "agent_optimization";
   /** Typed configuration mutations applied to the baseline. Omitted for the baseline candidate. LIST without `expand=mutations` returns mutation items with only `type`; expanded LIST and candidate GET populate each mutation's `value`. */
   mutations?: AgentOptimizationMutationUnion[];
@@ -9874,6 +10320,7 @@ export function agentOptimizationMutationUnionDeserializer(
 
 /** Instructions mutation. */
 export interface AgentOptimizationInstructionsMutation extends AgentOptimizationMutation {
+  /** Identifies a mutation to the agent's instructions. */
   type: "instructions";
   /** Optimized agent instructions. Omitted on LIST unless `expand=mutations` is specified. */
   value?: string;
@@ -9890,6 +10337,7 @@ export function agentOptimizationInstructionsMutationDeserializer(
 
 /** Model mutation. */
 export interface AgentOptimizationModelMutation extends AgentOptimizationMutation {
+  /** Identifies a mutation to the agent's model selection. */
   type: "model";
   /** Selected model name or deployment name. Omitted on LIST unless `expand=mutations` is specified. */
   value?: string;
@@ -9906,6 +10354,7 @@ export function agentOptimizationModelMutationDeserializer(
 
 /** Skill mutations. */
 export interface AgentOptimizationSkillsMutation extends AgentOptimizationMutation {
+  /** Identifies a mutation to the agent's skills. */
   type: "skills";
   /** Added or changed skills. Omitted on LIST unless `expand=mutations` is specified. */
   value?: AgentOptimizationSkill[];
@@ -9922,6 +10371,7 @@ export function agentOptimizationSkillsMutationDeserializer(
 
 /** Tool mutations. */
 export interface AgentOptimizationToolsMutation extends AgentOptimizationMutation {
+  /** Identifies a mutation to the agent's function tools. */
   type: "tools";
   /** Added or changed function tools. Omitted on LIST unless `expand=mutations` is specified. */
   value?: ChatCompletionTool[];
@@ -9938,6 +10388,7 @@ export function agentOptimizationToolsMutationDeserializer(
 
 /** Candidate output produced by a prompt-optimization job. */
 export interface AgentOptimizationPromptCandidateOutput extends AgentOptimizationCandidateOutput {
+  /** Identifies candidate output produced by prompt optimization. */
   type: "prompt_optimization";
   /** Typed configuration mutations applied to the baseline. Omitted for the baseline candidate. LIST without `expand=mutations` returns mutation items with only `type`; expanded LIST and candidate GET populate each mutation's `value`. */
   mutations?: AgentOptimizationMutationUnion[];
@@ -10492,6 +10943,30 @@ export function sessionDirectoryEntryDeserializer(item: any): SessionDirectoryEn
   };
 }
 
+/** The calling user's authorization of one project connection for one agent. */
+export interface ConnectionAuthorization {
+  /** The project connection name. Equals the path key. */
+  connection: string;
+  /** The authorization status. */
+  status: ConnectionAuthorizationStatus;
+  /** An opaque, short-lived sign-in link. Present only on `:grant` when `status` is `authorization_required`. Treat it as a secret: show it only to the user and never log it. */
+  url?: string;
+  /** When `url` expires. Present only with `url`. */
+  expires_at?: Date;
+}
+
+export function connectionAuthorizationDeserializer(item: any): ConnectionAuthorization {
+  return {
+    connection: item["connection"],
+    status: item["status"],
+    url: item["url"],
+    expires_at: !item["expires_at"] ? item["expires_at"] : new Date(item["expires_at"] * 1000),
+  };
+}
+
+/** Whether the calling user has authorized a connection for an agent. */
+export type ConnectionAuthorizationStatus = "authorized" | "authorization_required";
+
 /** Evaluation rule model. */
 export interface EvaluationRule {
   /** Unique identifier for the evaluation rule. */
@@ -10915,7 +11390,10 @@ export interface AgentFilterTraceSource extends TraceSource {
   type: "agent_filter";
   /** The identifier of the agent to filter traces by. */
   agent_id?: string;
-  /** The name of the agent to filter traces by. */
+  /**
+   * The name of the agent to filter traces by.
+   * When omitted and the evaluation's `testing_criteria` references a rubric evaluator generated from an agent source (`generation_agent_source`), the service automatically infers `agent_name` from that rubric evaluator.
+   */
   agent_name?: string;
   /** The version of the agent to filter traces by. */
   agent_version?: string;
@@ -11864,6 +12342,8 @@ export function userConversationSimulationInlineTestCasesSourceDeserializer(
 
 /** Configures default conversation behavior and optional run-wide persistence of generated conversations. */
 export interface UserConversationSimulationDefaultConfiguration {
+  /** Simulator strategy used to drive the simulated user turns (`default` or `adversarial`). When set on a test case's `simulation_configuration`, overrides the run-level `default_simulation_configuration.simulator_type`. */
+  simulator_type?: UserConversationSimulationSimulatorType;
   /** Hard limit on turns in each conversation. When omitted, the service defaults to 20. */
   max_num_turns?: number;
   /** Number of independent conversation repetitions for each test case. Defaults to 1 when not specified at either the data-source or test-case level. */
@@ -11884,6 +12364,7 @@ export function userConversationSimulationDefaultConfigurationSerializer(
   item: UserConversationSimulationDefaultConfiguration,
 ): any {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -11902,6 +12383,7 @@ export function userConversationSimulationDefaultConfigurationDeserializer(
   item: any,
 ): UserConversationSimulationDefaultConfiguration {
   return {
+    simulator_type: item["simulator_type"],
     max_num_turns: item["max_num_turns"],
     conversation_repetitions: item["conversation_repetitions"],
     desired_num_turns: item["desired_num_turns"],
@@ -17130,6 +17612,7 @@ export function browserAutomationPreviewToolboxToolDeserializer(
 
 /** A browser automation tool stored in a toolbox. */
 export interface BrowserAutomationToolboxTool extends ToolboxTool {
+  /** Identifies a browser automation tool in the toolbox. */
   type: "browser_automation";
   /** The Browser Automation Tool parameters. */
   browser_automation: BrowserAutomationToolParameters;
@@ -17600,6 +18083,194 @@ export function toolboxVersionObjectArrayDeserializer(result: Array<ToolboxVersi
   return result.map((item) => {
     return toolboxVersionObjectDeserializer(item);
   });
+}
+
+/** A skill resource. */
+export interface Skill {
+  /** The unique identifier of the skill. */
+  id: string;
+  /** The unique name of the skill. */
+  name: string;
+  /** A human-readable description of the skill. */
+  description: string;
+  /** The Unix timestamp (seconds) when the skill was created. */
+  created_at: Date;
+  /** The default version for the skill. Can be changed via updateSkill. */
+  default_version: string;
+  /** The latest version for the skill. */
+  latest_version: string;
+}
+
+export function skillDeserializer(item: any): Skill {
+  return {
+    id: item["id"],
+    name: item["name"],
+    description: item["description"],
+    created_at: new Date(item["created_at"] * 1000),
+    default_version: item["default_version"],
+    latest_version: item["latest_version"],
+  };
+}
+
+/** The response data for a requested list of items. */
+export interface _AgentsPagedResultSkill {
+  /** The requested list of items. */
+  data: Skill[];
+  /** The first ID represented in this list. */
+  first_id?: string;
+  /** The last ID represented in this list. */
+  last_id?: string;
+  /** A value indicating whether there are additional values available not captured in this list. */
+  has_more: boolean;
+}
+
+export function _agentsPagedResultSkillDeserializer(item: any): _AgentsPagedResultSkill {
+  return {
+    data: skillArrayDeserializer(item["data"]),
+    first_id: item["first_id"],
+    last_id: item["last_id"],
+    has_more: item["has_more"],
+  };
+}
+
+export function skillArrayDeserializer(result: Array<Skill>): any[] {
+  return result.map((item) => {
+    return skillDeserializer(item);
+  });
+}
+
+/** A deleted skill. */
+export interface DeleteSkillResponse {
+  /** The unique identifier of the deleted skill. */
+  id: string;
+  /** The unique name of the skill. */
+  name: string;
+  /** Whether the skill was successfully deleted. */
+  deleted: boolean;
+}
+
+export function deleteSkillResponseDeserializer(item: any): DeleteSkillResponse {
+  return {
+    id: item["id"],
+    name: item["name"],
+    deleted: item["deleted"],
+  };
+}
+
+/** Inline content for defining a simple skill without uploading files. Follows the agentskills.io SKILL.md specification. */
+export interface SkillInlineContent {
+  /** A human-readable description of what the skill does and when to use it. */
+  description: string;
+  /** The skill instructions in markdown format. This is the body content of the SKILL.md file. */
+  instructions: string;
+  /** License name or reference to a bundled license file. */
+  license?: string;
+  /** Environment requirements or compatibility notes for the skill. */
+  compatibility?: string;
+  /** Arbitrary key-value metadata for additional properties. */
+  metadata?: Record<string, string>;
+}
+
+export function skillInlineContentSerializer(item: SkillInlineContent): any {
+  return {
+    description: item["description"],
+    instructions: item["instructions"],
+    license: item["license"],
+    compatibility: item["compatibility"],
+    metadata: item["metadata"],
+  };
+}
+
+/** A specific version of a skill. */
+export interface SkillVersion {
+  /** The unique identifier of the skill version. */
+  id: string;
+  /** The identifier of the parent skill. */
+  skill_id: string;
+  /** The name of the skill version. */
+  name: string;
+  /** The version identifier. Skill versions are immutable. */
+  version: string;
+  /** A human-readable description of the skill version. */
+  description: string;
+  /** The Unix timestamp (seconds) when the skill version was created. */
+  created_at: Date;
+}
+
+export function skillVersionDeserializer(item: any): SkillVersion {
+  return {
+    id: item["id"],
+    skill_id: item["skill_id"],
+    name: item["name"],
+    version: item["version"],
+    description: item["description"],
+    created_at: new Date(item["created_at"] * 1000),
+  };
+}
+
+/** Multipart request body for creating a skill version from files. Accepts either a single zip file or multiple individual skill files (directory upload). For zip uploads, the server extracts and validates contents. For directory uploads, files are validated as-is. */
+export interface CreateSkillFromFilesBody {
+  /** Skill files to upload. Upload a single zip file or multiple individual files with relative paths. */
+  files: Array<FileContents | { contents: FileContents; contentType?: string; filename?: string }>;
+  /** Whether to set this version as the default. Defaults to false. */
+  default?: boolean;
+}
+
+export function createSkillFromFilesBodySerializer(item: CreateSkillFromFilesBody): any {
+  return [
+    ...item["files"].map((x: unknown) => createFilePartDescriptor("files", x)),
+    ...(item["default"] === undefined ? [] : [{ name: "default", body: item["default"] }]),
+  ];
+}
+
+/** The response data for a requested list of items. */
+export interface _AgentsPagedResultSkillVersion {
+  /** The requested list of items. */
+  data: SkillVersion[];
+  /** The first ID represented in this list. */
+  first_id?: string;
+  /** The last ID represented in this list. */
+  last_id?: string;
+  /** A value indicating whether there are additional values available not captured in this list. */
+  has_more: boolean;
+}
+
+export function _agentsPagedResultSkillVersionDeserializer(
+  item: any,
+): _AgentsPagedResultSkillVersion {
+  return {
+    data: skillVersionArrayDeserializer(item["data"]),
+    first_id: item["first_id"],
+    last_id: item["last_id"],
+    has_more: item["has_more"],
+  };
+}
+
+export function skillVersionArrayDeserializer(result: Array<SkillVersion>): any[] {
+  return result.map((item) => {
+    return skillVersionDeserializer(item);
+  });
+}
+
+/** A deleted skill version. */
+export interface DeleteSkillVersionResponse {
+  /** The unique identifier of the deleted skill version. */
+  id: string;
+  /** The name of the skill. */
+  name: string;
+  /** Whether the skill version was successfully deleted. */
+  deleted: boolean;
+  /** The version that was deleted. */
+  version: string;
+}
+
+export function deleteSkillVersionResponseDeserializer(item: any): DeleteSkillVersionResponse {
+  return {
+    id: item["id"],
+    name: item["name"],
+    deleted: item["deleted"],
+    version: item["version"],
+  };
 }
 
 /** Evaluation Taxonomy Definition */
@@ -20810,203 +21481,6 @@ export function scheduleRunArrayDeserializer(result: Array<ScheduleRun>): any[] 
   });
 }
 
-/** A skill resource. */
-export interface Skill {
-  /** The unique identifier of the skill. */
-  id: string;
-  /** The unique name of the skill. */
-  name: string;
-  /** A human-readable description of the skill. */
-  description: string;
-  /** The Unix timestamp (seconds) when the skill was created. */
-  created_at: Date;
-  /** The default version for the skill. Can be changed via updateSkill. */
-  default_version: string;
-  /** The latest version for the skill. */
-  latest_version: string;
-}
-
-export function skillDeserializer(item: any): Skill {
-  return {
-    id: item["id"],
-    name: item["name"],
-    description: item["description"],
-    created_at: new Date(item["created_at"] * 1000),
-    default_version: item["default_version"],
-    latest_version: item["latest_version"],
-  };
-}
-
-/** The response data for a requested list of items. */
-export interface _AgentsPagedResultSkill {
-  /** The requested list of items. */
-  data: Skill[];
-  /** The first ID represented in this list. */
-  first_id?: string;
-  /** The last ID represented in this list. */
-  last_id?: string;
-  /** A value indicating whether there are additional values available not captured in this list. */
-  has_more: boolean;
-}
-
-export function _agentsPagedResultSkillDeserializer(item: any): _AgentsPagedResultSkill {
-  return {
-    data: skillArrayDeserializer(item["data"]),
-    first_id: item["first_id"],
-    last_id: item["last_id"],
-    has_more: item["has_more"],
-  };
-}
-
-export function skillArrayDeserializer(result: Array<Skill>): any[] {
-  return result.map((item) => {
-    return skillDeserializer(item);
-  });
-}
-
-/** A deleted skill. */
-export interface DeleteSkillResponse {
-  /** The unique identifier of the deleted skill. */
-  id: string;
-  /** The unique name of the skill. */
-  name: string;
-  /** Whether the skill was successfully deleted. */
-  deleted: boolean;
-}
-
-export function deleteSkillResponseDeserializer(item: any): DeleteSkillResponse {
-  return {
-    id: item["id"],
-    name: item["name"],
-    deleted: item["deleted"],
-  };
-}
-
-/** Inline content for defining a simple skill without uploading files. Follows the agentskills.io SKILL.md specification. */
-export interface SkillInlineContent {
-  /** A human-readable description of what the skill does and when to use it. */
-  description: string;
-  /** The skill instructions in markdown format. This is the body content of the SKILL.md file. */
-  instructions: string;
-  /** License name or reference to a bundled license file. */
-  license?: string;
-  /** Environment requirements or compatibility notes for the skill. */
-  compatibility?: string;
-  /** Arbitrary key-value metadata for additional properties. */
-  metadata?: Record<string, string>;
-  /** List of pre-approved tools the skill may use. Experimental. */
-  allowed_tools?: string[];
-}
-
-export function skillInlineContentSerializer(item: SkillInlineContent): any {
-  return {
-    description: item["description"],
-    instructions: item["instructions"],
-    license: item["license"],
-    compatibility: item["compatibility"],
-    metadata: item["metadata"],
-    allowed_tools: !item["allowed_tools"]
-      ? item["allowed_tools"]
-      : item["allowed_tools"].map((p: any) => {
-          return p;
-        }),
-  };
-}
-
-/** A specific version of a skill. */
-export interface SkillVersion {
-  /** The unique identifier of the skill version. */
-  id: string;
-  /** The identifier of the parent skill. */
-  skill_id: string;
-  /** The name of the skill version. */
-  name: string;
-  /** The version identifier. Skill versions are immutable. */
-  version: string;
-  /** A human-readable description of the skill version. */
-  description: string;
-  /** The Unix timestamp (seconds) when the skill version was created. */
-  created_at: Date;
-}
-
-export function skillVersionDeserializer(item: any): SkillVersion {
-  return {
-    id: item["id"],
-    skill_id: item["skill_id"],
-    name: item["name"],
-    version: item["version"],
-    description: item["description"],
-    created_at: new Date(item["created_at"] * 1000),
-  };
-}
-
-/** Multipart request body for creating a skill version from files. Accepts either a single zip file or multiple individual skill files (directory upload). For zip uploads, the server extracts and validates contents. For directory uploads, files are validated as-is. */
-export interface CreateSkillVersionFromFilesBody {
-  /** Skill files to upload. Upload a single zip file or multiple individual files with relative paths. */
-  files: Array<FileContents | { contents: FileContents; contentType?: string; filename?: string }>;
-  /** Whether to set this version as the default. Defaults to false. */
-  default?: boolean;
-}
-
-export function createSkillVersionFromFilesBodySerializer(
-  item: CreateSkillVersionFromFilesBody,
-): any {
-  return [
-    ...item["files"].map((x: unknown) => createFilePartDescriptor("files", x)),
-    ...(item["default"] === undefined ? [] : [{ name: "default", body: item["default"] }]),
-  ];
-}
-
-/** The response data for a requested list of items. */
-export interface _AgentsPagedResultSkillVersion {
-  /** The requested list of items. */
-  data: SkillVersion[];
-  /** The first ID represented in this list. */
-  first_id?: string;
-  /** The last ID represented in this list. */
-  last_id?: string;
-  /** A value indicating whether there are additional values available not captured in this list. */
-  has_more: boolean;
-}
-
-export function _agentsPagedResultSkillVersionDeserializer(
-  item: any,
-): _AgentsPagedResultSkillVersion {
-  return {
-    data: skillVersionArrayDeserializer(item["data"]),
-    first_id: item["first_id"],
-    last_id: item["last_id"],
-    has_more: item["has_more"],
-  };
-}
-
-export function skillVersionArrayDeserializer(result: Array<SkillVersion>): any[] {
-  return result.map((item) => {
-    return skillVersionDeserializer(item);
-  });
-}
-
-/** A deleted skill version. */
-export interface DeleteSkillVersionResponse {
-  /** The unique identifier of the deleted skill version. */
-  id: string;
-  /** The name of the skill. */
-  name: string;
-  /** Whether the skill version was successfully deleted. */
-  deleted: boolean;
-  /** The version that was deleted. */
-  version: string;
-}
-
-export function deleteSkillVersionResponseDeserializer(item: any): DeleteSkillVersionResponse {
-  return {
-    id: item["id"],
-    name: item["name"],
-    deleted: item["deleted"],
-    version: item["version"],
-  };
-}
-
 /** The response data for a requested list of items. */
 export interface _AgentsPagedResultVoiceConversation {
   /** The requested list of items. */
@@ -23535,558 +24009,6 @@ export function telephonyCampaignValidationErrorDeserializer(
   };
 }
 
-/** The stable realtime session settings accepted in a `session.update` client event. */
-export interface VoiceAgentSessionUpdateConfig {
-  /** The session type. Always `realtime`. */
-  type: "realtime";
-  /** Instructions applied throughout the session. */
-  instructions?: string;
-  /** The sampling temperature for compatible cascaded pipelines. */
-  temperature?: number;
-  /** The maximum output-token count for one response. */
-  max_output_tokens?: VoiceAgentMaxOutputTokens;
-  /** The output modalities enabled for the session. */
-  output_modalities?: VoiceOutputModality[];
-  /** The input- and output-audio settings for the session. */
-  audio?: VoiceAgentAudioConfig;
-  /** The avatar settings for the session. */
-  avatar?: VoiceAgentSessionAvatarConfig;
-  /** Animation settings for the session. */
-  animation?: VoiceAgentAnimationConfig;
-  /** Tools available to the session. */
-  tools?: VoiceAgentToolUnion[];
-  /** Tool-selection behavior for the session. */
-  tool_choice?: VoiceAgentToolChoice;
-  /** Reasoning settings for compatible realtime models. */
-  reasoning?: RealtimeReasoning;
-  /** Whether the model may call multiple tools in parallel. */
-  parallel_tool_calls?: boolean;
-  /** Additional fields to include in service outputs. */
-  include?: VoiceAgentSessionIncludeOption[];
-  /** Up to 16 string key-value pairs attached to the session. */
-  metadata?: Record<string, string>;
-  /** Interim-response settings for latency and tool execution. */
-  interim_response?: VoiceAgentInterimResponseConfigUnion;
-  /** A proactive assistant greeting started after session configuration. */
-  greeting?: VoiceAgentGreetingConfigUnion;
-}
-
-export function voiceAgentSessionUpdateConfigSerializer(item: VoiceAgentSessionUpdateConfig): any {
-  return {
-    type: item["type"],
-    instructions: item["instructions"],
-    temperature: item["temperature"],
-    max_output_tokens: !item["max_output_tokens"]
-      ? item["max_output_tokens"]
-      : voiceAgentMaxOutputTokensSerializer(item["max_output_tokens"]),
-    output_modalities: !item["output_modalities"]
-      ? item["output_modalities"]
-      : item["output_modalities"].map((p: any) => {
-          return p;
-        }),
-    audio: !item["audio"] ? item["audio"] : voiceAgentAudioConfigSerializer(item["audio"]),
-    avatar: !item["avatar"]
-      ? item["avatar"]
-      : voiceAgentSessionAvatarConfigSerializer(item["avatar"]),
-    animation: !item["animation"]
-      ? item["animation"]
-      : voiceAgentAnimationConfigSerializer(item["animation"]),
-    tools: !item["tools"] ? item["tools"] : voiceAgentToolUnionArraySerializer(item["tools"]),
-    tool_choice: !item["tool_choice"]
-      ? item["tool_choice"]
-      : voiceAgentToolChoiceSerializer(item["tool_choice"]),
-    reasoning: !item["reasoning"]
-      ? item["reasoning"]
-      : realtimeReasoningSerializer(item["reasoning"]),
-    parallel_tool_calls: item["parallel_tool_calls"],
-    include: !item["include"]
-      ? item["include"]
-      : item["include"].map((p: any) => {
-          return p;
-        }),
-    metadata: item["metadata"],
-    interim_response: !item["interim_response"]
-      ? item["interim_response"]
-      : voiceAgentInterimResponseConfigUnionSerializer(item["interim_response"]),
-    greeting: !item["greeting"]
-      ? item["greeting"]
-      : voiceAgentGreetingConfigUnionSerializer(item["greeting"]),
-  };
-}
-
-export function voiceAgentSessionUpdateConfigDeserializer(
-  item: any,
-): VoiceAgentSessionUpdateConfig {
-  return {
-    type: item["type"],
-    instructions: item["instructions"],
-    temperature: item["temperature"],
-    max_output_tokens: !item["max_output_tokens"]
-      ? item["max_output_tokens"]
-      : voiceAgentMaxOutputTokensDeserializer(item["max_output_tokens"]),
-    output_modalities: !item["output_modalities"]
-      ? item["output_modalities"]
-      : item["output_modalities"].map((p: any) => {
-          return p;
-        }),
-    audio: !item["audio"] ? item["audio"] : voiceAgentAudioConfigDeserializer(item["audio"]),
-    avatar: !item["avatar"]
-      ? item["avatar"]
-      : voiceAgentSessionAvatarConfigDeserializer(item["avatar"]),
-    animation: !item["animation"]
-      ? item["animation"]
-      : voiceAgentAnimationConfigDeserializer(item["animation"]),
-    tools: !item["tools"] ? item["tools"] : voiceAgentToolUnionArrayDeserializer(item["tools"]),
-    tool_choice: !item["tool_choice"]
-      ? item["tool_choice"]
-      : voiceAgentToolChoiceDeserializer(item["tool_choice"]),
-    reasoning: !item["reasoning"]
-      ? item["reasoning"]
-      : realtimeReasoningDeserializer(item["reasoning"]),
-    parallel_tool_calls: item["parallel_tool_calls"],
-    include: !item["include"]
-      ? item["include"]
-      : item["include"].map((p: any) => {
-          return p;
-        }),
-    metadata: !item["metadata"]
-      ? item["metadata"]
-      : Object.fromEntries(Object.entries(item["metadata"]).map(([k, p]: [string, any]) => [k, p])),
-    interim_response: !item["interim_response"]
-      ? item["interim_response"]
-      : voiceAgentInterimResponseConfigUnionDeserializer(item["interim_response"]),
-    greeting: !item["greeting"]
-      ? item["greeting"]
-      : voiceAgentGreetingConfigUnionDeserializer(item["greeting"]),
-  };
-}
-
-/** Avatar settings accepted by the stable voice-agent WebSocket contract. */
-export interface VoiceAgentSessionAvatarConfig extends VoiceAgentAvatarConfig {
-  ice_servers?: VoiceAgentAvatarIceServer[];
-}
-
-export function voiceAgentSessionAvatarConfigSerializer(item: VoiceAgentSessionAvatarConfig): any {
-  return {
-    type: item["type"],
-    character: item["character"],
-    style: item["style"],
-    customized: item["customized"],
-    output_protocol: item["output_protocol"],
-    model: item["model"],
-    video: !item["video"] ? item["video"] : voiceAgentAvatarVideoParamsSerializer(item["video"]),
-    scene: !item["scene"] ? item["scene"] : voiceAgentAvatarSceneSerializer(item["scene"]),
-    output_audit_audio: item["output_audit_audio"],
-    ice_servers: !item["ice_servers"]
-      ? item["ice_servers"]
-      : voiceAgentAvatarIceServerArraySerializer(item["ice_servers"]),
-  };
-}
-
-export function voiceAgentSessionAvatarConfigDeserializer(
-  item: any,
-): VoiceAgentSessionAvatarConfig {
-  return {
-    type: item["type"],
-    character: item["character"],
-    style: item["style"],
-    customized: item["customized"],
-    output_protocol: item["output_protocol"],
-    model: item["model"],
-    video: !item["video"] ? item["video"] : voiceAgentAvatarVideoParamsDeserializer(item["video"]),
-    scene: !item["scene"] ? item["scene"] : voiceAgentAvatarSceneDeserializer(item["scene"]),
-    output_audit_audio: item["output_audit_audio"],
-    ice_servers: !item["ice_servers"]
-      ? item["ice_servers"]
-      : voiceAgentAvatarIceServerArrayDeserializer(item["ice_servers"]),
-  };
-}
-
-export function voiceAgentAvatarIceServerArraySerializer(
-  result: Array<VoiceAgentAvatarIceServer>,
-): any[] {
-  return result.map((item) => {
-    return voiceAgentAvatarIceServerSerializer(item);
-  });
-}
-
-export function voiceAgentAvatarIceServerArrayDeserializer(
-  result: Array<VoiceAgentAvatarIceServer>,
-): any[] {
-  return result.map((item) => {
-    return voiceAgentAvatarIceServerDeserializer(item);
-  });
-}
-
-/** An ICE server used for avatar WebRTC negotiation. */
-export interface VoiceAgentAvatarIceServer {
-  urls: string[];
-  username?: string;
-  credential?: string;
-}
-
-export function voiceAgentAvatarIceServerSerializer(item: VoiceAgentAvatarIceServer): any {
-  return {
-    urls: item["urls"].map((p: any) => {
-      return p;
-    }),
-    username: item["username"],
-    credential: item["credential"],
-  };
-}
-
-export function voiceAgentAvatarIceServerDeserializer(item: any): VoiceAgentAvatarIceServer {
-  return {
-    urls: item["urls"].map((p: any) => {
-      return p;
-    }),
-    username: item["username"],
-    credential: item["credential"],
-  };
-}
-
-/** Animation settings for a voice-agent session. */
-export interface VoiceAgentAnimationConfig {
-  /** The animation model name. */
-  model_name?: string;
-  /** The requested animation output kinds. */
-  outputs?: VoiceAgentAnimationOutputType[];
-}
-
-export function voiceAgentAnimationConfigSerializer(item: VoiceAgentAnimationConfig): any {
-  return {
-    model_name: item["model_name"],
-    outputs: !item["outputs"]
-      ? item["outputs"]
-      : item["outputs"].map((p: any) => {
-          return p;
-        }),
-  };
-}
-
-export function voiceAgentAnimationConfigDeserializer(item: any): VoiceAgentAnimationConfig {
-  return {
-    model_name: item["model_name"],
-    outputs: !item["outputs"]
-      ? item["outputs"]
-      : item["outputs"].map((p: any) => {
-          return p;
-        }),
-  };
-}
-
-/** An animation output produced by a voice-agent session. */
-export type VoiceAgentAnimationOutputType = "blendshapes" | "viseme_id";
-
-/** The effective stable realtime session settings returned by the voice-agent service. */
-export interface VoiceAgentSessionResponseConfig {
-  /** The session type. Always `realtime`. */
-  type: "realtime";
-  /** Instructions applied throughout the session. */
-  instructions?: string;
-  /** The sampling temperature for compatible cascaded pipelines. */
-  temperature?: number;
-  /** The maximum output-token count for one response. */
-  max_output_tokens?: VoiceAgentMaxOutputTokens;
-  /** The output modalities enabled for the session. */
-  output_modalities?: VoiceOutputModality[];
-  /** The input- and output-audio settings for the session. */
-  audio?: VoiceAgentAudioConfig;
-  /** The avatar settings for the session. */
-  avatar?: VoiceAgentSessionAvatarConfig;
-  /** Animation settings for the session. */
-  animation?: VoiceAgentAnimationConfig;
-  /** Tools available to the session. */
-  tools?: VoiceAgentToolUnion[];
-  /** Tool-selection behavior for the session. */
-  tool_choice?: VoiceAgentToolChoice;
-  /** Reasoning settings for compatible realtime models. */
-  reasoning?: RealtimeReasoning;
-  /** Whether the model may call multiple tools in parallel. */
-  parallel_tool_calls?: boolean;
-  /** Additional fields to include in service outputs. */
-  include?: VoiceAgentSessionIncludeOption[];
-  /** Up to 16 string key-value pairs attached to the session. */
-  metadata?: Record<string, string>;
-  /** Interim-response settings for latency and tool execution. */
-  interim_response?: VoiceAgentInterimResponseConfigUnion;
-  /** A proactive assistant greeting started after session configuration. */
-  greeting?: VoiceAgentGreetingConfigUnion;
-  /** The effective handoff topology and runtime state, when handoff is configured. */
-  handoff?: VoiceAgentHandoffState;
-  /** The object type. Always `realtime.session`. */
-  object: "realtime.session";
-  /** The session identifier. */
-  id: string;
-  /** The selected model. */
-  model: string;
-  /** The session expiration time as a Unix timestamp in seconds. */
-  expires_at?: Date;
-}
-
-export function voiceAgentSessionResponseConfigSerializer(
-  item: VoiceAgentSessionResponseConfig,
-): any {
-  return {
-    type: item["type"],
-    instructions: item["instructions"],
-    temperature: item["temperature"],
-    max_output_tokens: !item["max_output_tokens"]
-      ? item["max_output_tokens"]
-      : voiceAgentMaxOutputTokensSerializer(item["max_output_tokens"]),
-    output_modalities: !item["output_modalities"]
-      ? item["output_modalities"]
-      : item["output_modalities"].map((p: any) => {
-          return p;
-        }),
-    audio: !item["audio"] ? item["audio"] : voiceAgentAudioConfigSerializer(item["audio"]),
-    avatar: !item["avatar"]
-      ? item["avatar"]
-      : voiceAgentSessionAvatarConfigSerializer(item["avatar"]),
-    animation: !item["animation"]
-      ? item["animation"]
-      : voiceAgentAnimationConfigSerializer(item["animation"]),
-    tools: !item["tools"] ? item["tools"] : voiceAgentToolUnionArraySerializer(item["tools"]),
-    tool_choice: !item["tool_choice"]
-      ? item["tool_choice"]
-      : voiceAgentToolChoiceSerializer(item["tool_choice"]),
-    reasoning: !item["reasoning"]
-      ? item["reasoning"]
-      : realtimeReasoningSerializer(item["reasoning"]),
-    parallel_tool_calls: item["parallel_tool_calls"],
-    include: !item["include"]
-      ? item["include"]
-      : item["include"].map((p: any) => {
-          return p;
-        }),
-    metadata: item["metadata"],
-    interim_response: !item["interim_response"]
-      ? item["interim_response"]
-      : voiceAgentInterimResponseConfigUnionSerializer(item["interim_response"]),
-    greeting: !item["greeting"]
-      ? item["greeting"]
-      : voiceAgentGreetingConfigUnionSerializer(item["greeting"]),
-    handoff: !item["handoff"] ? item["handoff"] : voiceAgentHandoffStateSerializer(item["handoff"]),
-    object: item["object"],
-    id: item["id"],
-    model: item["model"],
-    expires_at: !item["expires_at"]
-      ? item["expires_at"]
-      : (item["expires_at"].getTime() / 1000) | 0,
-  };
-}
-
-export function voiceAgentSessionResponseConfigDeserializer(
-  item: any,
-): VoiceAgentSessionResponseConfig {
-  return {
-    type: item["type"],
-    instructions: item["instructions"],
-    temperature: item["temperature"],
-    max_output_tokens: !item["max_output_tokens"]
-      ? item["max_output_tokens"]
-      : voiceAgentMaxOutputTokensDeserializer(item["max_output_tokens"]),
-    output_modalities: !item["output_modalities"]
-      ? item["output_modalities"]
-      : item["output_modalities"].map((p: any) => {
-          return p;
-        }),
-    audio: !item["audio"] ? item["audio"] : voiceAgentAudioConfigDeserializer(item["audio"]),
-    avatar: !item["avatar"]
-      ? item["avatar"]
-      : voiceAgentSessionAvatarConfigDeserializer(item["avatar"]),
-    animation: !item["animation"]
-      ? item["animation"]
-      : voiceAgentAnimationConfigDeserializer(item["animation"]),
-    tools: !item["tools"] ? item["tools"] : voiceAgentToolUnionArrayDeserializer(item["tools"]),
-    tool_choice: !item["tool_choice"]
-      ? item["tool_choice"]
-      : voiceAgentToolChoiceDeserializer(item["tool_choice"]),
-    reasoning: !item["reasoning"]
-      ? item["reasoning"]
-      : realtimeReasoningDeserializer(item["reasoning"]),
-    parallel_tool_calls: item["parallel_tool_calls"],
-    include: !item["include"]
-      ? item["include"]
-      : item["include"].map((p: any) => {
-          return p;
-        }),
-    metadata: !item["metadata"]
-      ? item["metadata"]
-      : Object.fromEntries(Object.entries(item["metadata"]).map(([k, p]: [string, any]) => [k, p])),
-    interim_response: !item["interim_response"]
-      ? item["interim_response"]
-      : voiceAgentInterimResponseConfigUnionDeserializer(item["interim_response"]),
-    greeting: !item["greeting"]
-      ? item["greeting"]
-      : voiceAgentGreetingConfigUnionDeserializer(item["greeting"]),
-    handoff: !item["handoff"]
-      ? item["handoff"]
-      : voiceAgentHandoffStateDeserializer(item["handoff"]),
-    object: item["object"],
-    id: item["id"],
-    model: item["model"],
-    expires_at: !item["expires_at"] ? item["expires_at"] : new Date(item["expires_at"] * 1000),
-  };
-}
-
-/** The effective topology and runtime state of a voice-agent handoff graph. */
-export interface VoiceAgentHandoffState {
-  /** The immutable execution pipeline family. */
-  pipeline_family: VoiceAgentHandoffPipelineFamily;
-  /** The currently committed node identifier or `$entrypoint`. */
-  active_node_id: string;
-  /** The monotonically increasing generation of the committed active-node configuration. */
-  node_generation: number;
-  /** The number of successfully completed handoffs. */
-  transfer_count: number;
-  /** The number of unique reserved handoff attempts. */
-  attempt_count: number;
-  /** The edge identifiers currently available from the active node. */
-  available_edge_ids: string[];
-  /** The generated handoff function visible to the active model, or null when no route is available. */
-  transfer_tool: VoiceAgentFunctionTool | null;
-  /** The compiled handoff nodes, including the implicit or explicit `$entrypoint`. */
-  nodes: VoiceAgentHandoffNodeState[];
-  /** The compiled handoff edges. */
-  edges: VoiceAgentHandoffEdgeState[];
-}
-
-export function voiceAgentHandoffStateSerializer(item: VoiceAgentHandoffState): any {
-  return {
-    pipeline_family: item["pipeline_family"],
-    active_node_id: item["active_node_id"],
-    node_generation: item["node_generation"],
-    transfer_count: item["transfer_count"],
-    attempt_count: item["attempt_count"],
-    available_edge_ids: item["available_edge_ids"].map((p: any) => {
-      return p;
-    }),
-    transfer_tool: !item["transfer_tool"]
-      ? item["transfer_tool"]
-      : voiceAgentFunctionToolSerializer(item["transfer_tool"]),
-    nodes: voiceAgentHandoffNodeStateArraySerializer(item["nodes"]),
-    edges: voiceAgentHandoffEdgeStateArraySerializer(item["edges"]),
-  };
-}
-
-export function voiceAgentHandoffStateDeserializer(item: any): VoiceAgentHandoffState {
-  return {
-    pipeline_family: item["pipeline_family"],
-    active_node_id: item["active_node_id"],
-    node_generation: item["node_generation"],
-    transfer_count: item["transfer_count"],
-    attempt_count: item["attempt_count"],
-    available_edge_ids: item["available_edge_ids"].map((p: any) => {
-      return p;
-    }),
-    transfer_tool: !item["transfer_tool"]
-      ? item["transfer_tool"]
-      : voiceAgentFunctionToolDeserializer(item["transfer_tool"]),
-    nodes: voiceAgentHandoffNodeStateArrayDeserializer(item["nodes"]),
-    edges: voiceAgentHandoffEdgeStateArrayDeserializer(item["edges"]),
-  };
-}
-
-/** The immutable pipeline family selected for a voice-agent handoff graph. */
-export type VoiceAgentHandoffPipelineFamily = "cascaded" | "realtime";
-
-export function voiceAgentHandoffNodeStateArraySerializer(
-  result: Array<VoiceAgentHandoffNodeState>,
-): any[] {
-  return result.map((item) => {
-    return voiceAgentHandoffNodeStateSerializer(item);
-  });
-}
-
-export function voiceAgentHandoffNodeStateArrayDeserializer(
-  result: Array<VoiceAgentHandoffNodeState>,
-): any[] {
-  return result.map((item) => {
-    return voiceAgentHandoffNodeStateDeserializer(item);
-  });
-}
-
-/** Non-sensitive topology metadata for one compiled handoff node. */
-export interface VoiceAgentHandoffNodeState {
-  /** The node identifier or `$entrypoint`. */
-  id: string;
-  /** The display-only node description. This value is not provided to the model. */
-  display_description: string;
-  /** Whether this is the implicit `$entrypoint` node. */
-  implicit?: boolean;
-}
-
-export function voiceAgentHandoffNodeStateSerializer(item: VoiceAgentHandoffNodeState): any {
-  return { id: item["id"], description: item["display_description"], implicit: item["implicit"] };
-}
-
-export function voiceAgentHandoffNodeStateDeserializer(item: any): VoiceAgentHandoffNodeState {
-  return {
-    id: item["id"],
-    display_description: item["description"],
-    implicit: item["implicit"],
-  };
-}
-
-export function voiceAgentHandoffEdgeStateArraySerializer(
-  result: Array<VoiceAgentHandoffEdgeState>,
-): any[] {
-  return result.map((item) => {
-    return voiceAgentHandoffEdgeStateSerializer(item);
-  });
-}
-
-export function voiceAgentHandoffEdgeStateArrayDeserializer(
-  result: Array<VoiceAgentHandoffEdgeState>,
-): any[] {
-  return result.map((item) => {
-    return voiceAgentHandoffEdgeStateDeserializer(item);
-  });
-}
-
-/** Non-sensitive topology metadata for one compiled handoff edge. */
-export interface VoiceAgentHandoffEdgeState {
-  /** The edge identifier. */
-  id: string;
-  /** The source node identifier or `$entrypoint`. */
-  source: string;
-  /** The target node identifier or `$entrypoint`. */
-  target: string;
-  /** Whether user interruption before commit cancels the pending handoff. */
-  cancel_on_interruption?: boolean;
-  /** The minimum delay before target activation, in milliseconds. */
-  delay_ms?: number;
-  /** The deterministic source-voice announcement played before target activation. */
-  transfer_message?: string;
-  /** Whether Voice Live automatically starts a response after target activation. */
-  target_response?: VoiceAgentHandoffTargetResponse;
-}
-
-export function voiceAgentHandoffEdgeStateSerializer(item: VoiceAgentHandoffEdgeState): any {
-  return {
-    id: item["id"],
-    source: item["source"],
-    target: item["target"],
-    cancel_on_interruption: item["cancel_on_interruption"],
-    delay_ms: item["delay_ms"],
-    transfer_message: item["transfer_message"],
-    target_response: item["target_response"],
-  };
-}
-
-export function voiceAgentHandoffEdgeStateDeserializer(item: any): VoiceAgentHandoffEdgeState {
-  return {
-    id: item["id"],
-    source: item["source"],
-    target: item["target"],
-    cancel_on_interruption: item["cancel_on_interruption"],
-    delay_ms: item["delay_ms"],
-    transfer_message: item["transfer_message"],
-    target_response: item["target_response"],
-  };
-}
-
 /** The `session.handoff.completed` server event. */
 export interface VoiceAgentServerEventSessionHandoffCompleted extends RealtimeServerEvent {
   /** The server-generated event identifier. */
@@ -24177,6 +24099,135 @@ export type VoiceAgentServerEventTypeExtension =
   | "session.handoff.started"
   | "session.handoff.completed"
   | "session.handoff.aborted";
+
+/** The `session.handoff.started` server event. */
+export interface VoiceAgentServerEventSessionHandoffStarted extends RealtimeServerEvent {
+  /** The server-generated event identifier. */
+  event_id: string;
+  /** The server-generated handoff attempt identifier. */
+  handoff_id: string;
+  /** The configured edge selected for this handoff. */
+  edge_id: string;
+  /** The source node identifier or `$entrypoint`. */
+  from_node_id: string;
+  /** The target node identifier or `$entrypoint`. */
+  to_node_id: string;
+  /** The model active before the handoff. */
+  from_model: string;
+  /** The model prepared for the target behavior. */
+  to_model: string;
+  /** The function-call identifier that initiated the handoff. */
+  tool_call_id: string;
+  /** The source generation for started or aborted events, and the committed target generation for completed events. */
+  node_generation: number;
+  /** The event type. Always `session.handoff.started`. */
+  type: "session.handoff.started";
+}
+
+export function voiceAgentServerEventSessionHandoffStartedSerializer(
+  item: VoiceAgentServerEventSessionHandoffStarted,
+): any {
+  return {
+    type: item["type"],
+    event_id: item["event_id"],
+    handoff_id: item["handoff_id"],
+    edge_id: item["edge_id"],
+    from_node_id: item["from_node_id"],
+    to_node_id: item["to_node_id"],
+    from_model: item["from_model"],
+    to_model: item["to_model"],
+    tool_call_id: item["tool_call_id"],
+    node_generation: item["node_generation"],
+  };
+}
+
+export function voiceAgentServerEventSessionHandoffStartedDeserializer(
+  item: any,
+): VoiceAgentServerEventSessionHandoffStarted {
+  return {
+    type: item["type"],
+    event_id: item["event_id"],
+    handoff_id: item["handoff_id"],
+    edge_id: item["edge_id"],
+    from_node_id: item["from_node_id"],
+    to_node_id: item["to_node_id"],
+    from_model: item["from_model"],
+    to_model: item["to_model"],
+    tool_call_id: item["tool_call_id"],
+    node_generation: item["node_generation"],
+  };
+}
+
+/** The `session.handoff.aborted` server event. */
+export interface VoiceAgentServerEventSessionHandoffAborted extends RealtimeServerEvent {
+  /** The server-generated event identifier. */
+  event_id: string;
+  /** The server-generated handoff attempt identifier. */
+  handoff_id: string;
+  /** The configured edge selected for this handoff. */
+  edge_id: string;
+  /** The source node identifier or `$entrypoint`. */
+  from_node_id: string;
+  /** The target node identifier or `$entrypoint`. */
+  to_node_id: string;
+  /** The model active before the handoff. */
+  from_model: string;
+  /** The model prepared for the target behavior. */
+  to_model: string;
+  /** The function-call identifier that initiated the handoff. */
+  tool_call_id: string;
+  /** The source generation for started or aborted events, and the committed target generation for completed events. */
+  node_generation: number;
+  /** Why the handoff ended before target commit. */
+  reason: VoiceAgentHandoffAbortReason;
+  /** The handoff failure detail when `reason` is `error`. */
+  error?: RealtimeServerEventErrorError;
+  /** The event type. Always `session.handoff.aborted`. */
+  type: "session.handoff.aborted";
+}
+
+export function voiceAgentServerEventSessionHandoffAbortedSerializer(
+  item: VoiceAgentServerEventSessionHandoffAborted,
+): any {
+  return {
+    type: item["type"],
+    event_id: item["event_id"],
+    handoff_id: item["handoff_id"],
+    edge_id: item["edge_id"],
+    from_node_id: item["from_node_id"],
+    to_node_id: item["to_node_id"],
+    from_model: item["from_model"],
+    to_model: item["to_model"],
+    tool_call_id: item["tool_call_id"],
+    node_generation: item["node_generation"],
+    reason: item["reason"],
+    error: !item["error"] ? item["error"] : realtimeServerEventErrorErrorSerializer(item["error"]),
+  };
+}
+
+export function voiceAgentServerEventSessionHandoffAbortedDeserializer(
+  item: any,
+): VoiceAgentServerEventSessionHandoffAborted {
+  return {
+    type: item["type"],
+    event_id: item["event_id"],
+    handoff_id: item["handoff_id"],
+    edge_id: item["edge_id"],
+    from_node_id: item["from_node_id"],
+    to_node_id: item["to_node_id"],
+    from_model: item["from_model"],
+    to_model: item["to_model"],
+    tool_call_id: item["tool_call_id"],
+    node_generation: item["node_generation"],
+    reason: item["reason"],
+    error: !item["error"]
+      ? item["error"]
+      : realtimeServerEventErrorErrorDeserializer(item["error"]),
+  };
+}
+
+/** Why a server-managed handoff ended before target commit. */
+export type VoiceAgentHandoffAbortReason = "user_interruption" | "error";
 
 export function voiceAgentTranscriptionPhraseArraySerializer(
   result: Array<VoiceAgentTranscriptionPhrase>,
@@ -24379,146 +24430,6 @@ export function voiceAgentRealtimeResponseDeserializer(item: any): VoiceAgentRea
   };
 }
 
-/** The effective session configuration returned in voice-agent session lifecycle events. */
-export type VoiceAgentSessionResponse = VoiceAgentSessionResponseConfig;
-
-export function voiceAgentSessionResponseSerializer(item: VoiceAgentSessionResponse): any {
-  return item;
-}
-
-export function voiceAgentSessionResponseDeserializer(item: any): VoiceAgentSessionResponse {
-  return item;
-}
-
-/** The `session.handoff.started` server event. */
-export interface VoiceAgentServerEventSessionHandoffStarted extends RealtimeServerEvent {
-  /** The server-generated event identifier. */
-  event_id: string;
-  /** The server-generated handoff attempt identifier. */
-  handoff_id: string;
-  /** The configured edge selected for this handoff. */
-  edge_id: string;
-  /** The source node identifier or `$entrypoint`. */
-  from_node_id: string;
-  /** The target node identifier or `$entrypoint`. */
-  to_node_id: string;
-  /** The model active before the handoff. */
-  from_model: string;
-  /** The model prepared for the target behavior. */
-  to_model: string;
-  /** The function-call identifier that initiated the handoff. */
-  tool_call_id: string;
-  /** The source generation for started or aborted events, and the committed target generation for completed events. */
-  node_generation: number;
-  /** The event type. Always `session.handoff.started`. */
-  type: "session.handoff.started";
-}
-
-export function voiceAgentServerEventSessionHandoffStartedSerializer(
-  item: VoiceAgentServerEventSessionHandoffStarted,
-): any {
-  return {
-    type: item["type"],
-    event_id: item["event_id"],
-    handoff_id: item["handoff_id"],
-    edge_id: item["edge_id"],
-    from_node_id: item["from_node_id"],
-    to_node_id: item["to_node_id"],
-    from_model: item["from_model"],
-    to_model: item["to_model"],
-    tool_call_id: item["tool_call_id"],
-    node_generation: item["node_generation"],
-  };
-}
-
-export function voiceAgentServerEventSessionHandoffStartedDeserializer(
-  item: any,
-): VoiceAgentServerEventSessionHandoffStarted {
-  return {
-    type: item["type"],
-    event_id: item["event_id"],
-    handoff_id: item["handoff_id"],
-    edge_id: item["edge_id"],
-    from_node_id: item["from_node_id"],
-    to_node_id: item["to_node_id"],
-    from_model: item["from_model"],
-    to_model: item["to_model"],
-    tool_call_id: item["tool_call_id"],
-    node_generation: item["node_generation"],
-  };
-}
-
-/** The `session.handoff.aborted` server event. */
-export interface VoiceAgentServerEventSessionHandoffAborted extends RealtimeServerEvent {
-  /** The server-generated event identifier. */
-  event_id: string;
-  /** The server-generated handoff attempt identifier. */
-  handoff_id: string;
-  /** The configured edge selected for this handoff. */
-  edge_id: string;
-  /** The source node identifier or `$entrypoint`. */
-  from_node_id: string;
-  /** The target node identifier or `$entrypoint`. */
-  to_node_id: string;
-  /** The model active before the handoff. */
-  from_model: string;
-  /** The model prepared for the target behavior. */
-  to_model: string;
-  /** The function-call identifier that initiated the handoff. */
-  tool_call_id: string;
-  /** The source generation for started or aborted events, and the committed target generation for completed events. */
-  node_generation: number;
-  /** Why the handoff ended before target commit. */
-  reason: VoiceAgentHandoffAbortReason;
-  /** The handoff failure detail when `reason` is `error`. */
-  error?: RealtimeServerEventErrorError;
-  /** The event type. Always `session.handoff.aborted`. */
-  type: "session.handoff.aborted";
-}
-
-export function voiceAgentServerEventSessionHandoffAbortedSerializer(
-  item: VoiceAgentServerEventSessionHandoffAborted,
-): any {
-  return {
-    type: item["type"],
-    event_id: item["event_id"],
-    handoff_id: item["handoff_id"],
-    edge_id: item["edge_id"],
-    from_node_id: item["from_node_id"],
-    to_node_id: item["to_node_id"],
-    from_model: item["from_model"],
-    to_model: item["to_model"],
-    tool_call_id: item["tool_call_id"],
-    node_generation: item["node_generation"],
-    reason: item["reason"],
-    error: !item["error"] ? item["error"] : realtimeServerEventErrorErrorSerializer(item["error"]),
-  };
-}
-
-export function voiceAgentServerEventSessionHandoffAbortedDeserializer(
-  item: any,
-): VoiceAgentServerEventSessionHandoffAborted {
-  return {
-    type: item["type"],
-    event_id: item["event_id"],
-    handoff_id: item["handoff_id"],
-    edge_id: item["edge_id"],
-    from_node_id: item["from_node_id"],
-    to_node_id: item["to_node_id"],
-    from_model: item["from_model"],
-    to_model: item["to_model"],
-    tool_call_id: item["tool_call_id"],
-    node_generation: item["node_generation"],
-    reason: item["reason"],
-    error: !item["error"]
-      ? item["error"]
-      : realtimeServerEventErrorErrorDeserializer(item["error"]),
-  };
-}
-
-/** Why a server-managed handoff ended before target commit. */
-export type VoiceAgentHandoffAbortReason = "user_interruption" | "error";
-
 /** An incremental model-argument fragment for a service-managed system tool. */
 export interface VoiceAgentServerEventSystemToolArgumentsDelta extends RealtimeServerEvent {
   /** The event type. Always `response.system_tool_arguments.delta`. */
@@ -24695,6 +24606,443 @@ export type VoiceAgentInputCollectionStatus =
   | "provider_failed_or_unsupported"
   | "provider_result_uncertain"
   | "provider_not_executed";
+
+/** The effective session configuration returned in voice-agent session lifecycle events. */
+export type VoiceAgentSessionResponse = VoiceAgentSessionResponseConfig;
+
+export function voiceAgentSessionResponseSerializer(item: VoiceAgentSessionResponse): any {
+  return item;
+}
+
+export function voiceAgentSessionResponseDeserializer(item: any): VoiceAgentSessionResponse {
+  return item;
+}
+
+/** The effective stable realtime session settings returned by the voice-agent service. */
+export interface VoiceAgentSessionResponseConfig {
+  /** The session type. Always `realtime`. */
+  type: "realtime";
+  /** Instructions applied throughout the session. */
+  instructions?: string;
+  /** The sampling temperature for compatible cascaded pipelines. */
+  temperature?: number;
+  /** The maximum output-token count for one response. */
+  max_output_tokens?: VoiceAgentMaxOutputTokens;
+  /** The output modalities enabled for the session. */
+  output_modalities?: VoiceOutputModality[];
+  /** The input- and output-audio settings for the session. */
+  audio?: VoiceAgentAudioConfig;
+  /** The avatar settings for the session. */
+  avatar?: VoiceAgentSessionAvatarConfig;
+  /** Animation settings for the session. */
+  animation?: VoiceAgentAnimationConfig;
+  /** Tools available to the session. */
+  tools?: VoiceAgentToolUnion[];
+  /** Tool-selection behavior for the session. */
+  tool_choice?: VoiceAgentToolChoice;
+  /** Reasoning settings for compatible realtime models. */
+  reasoning?: RealtimeReasoning;
+  /** Whether the model may call multiple tools in parallel. */
+  parallel_tool_calls?: boolean;
+  /** Additional fields to include in service outputs. */
+  include?: VoiceAgentSessionIncludeOption[];
+  /** Up to 16 string key-value pairs attached to the session. */
+  metadata?: Record<string, string>;
+  /** Interim-response settings for latency and tool execution. */
+  interim_response?: VoiceAgentInterimResponseConfigUnion;
+  /** A proactive assistant greeting started after session configuration. */
+  greeting?: VoiceAgentGreetingConfigUnion;
+  /** The effective handoff topology and runtime state, when handoff is configured. */
+  handoff?: VoiceAgentHandoffState;
+  /** The object type. Always `realtime.session`. */
+  object: "realtime.session";
+  /** The session identifier. */
+  id: string;
+  /** The selected model. */
+  model: string;
+  /** The session expiration time as a Unix timestamp in seconds. */
+  expires_at?: Date;
+}
+
+export function voiceAgentSessionResponseConfigSerializer(
+  item: VoiceAgentSessionResponseConfig,
+): any {
+  return {
+    type: item["type"],
+    instructions: item["instructions"],
+    temperature: item["temperature"],
+    max_output_tokens: !item["max_output_tokens"]
+      ? item["max_output_tokens"]
+      : voiceAgentMaxOutputTokensSerializer(item["max_output_tokens"]),
+    output_modalities: !item["output_modalities"]
+      ? item["output_modalities"]
+      : item["output_modalities"].map((p: any) => {
+          return p;
+        }),
+    audio: !item["audio"] ? item["audio"] : voiceAgentAudioConfigSerializer(item["audio"]),
+    avatar: !item["avatar"]
+      ? item["avatar"]
+      : voiceAgentSessionAvatarConfigSerializer(item["avatar"]),
+    animation: !item["animation"]
+      ? item["animation"]
+      : voiceAgentAnimationConfigSerializer(item["animation"]),
+    tools: !item["tools"] ? item["tools"] : voiceAgentToolUnionArraySerializer(item["tools"]),
+    tool_choice: !item["tool_choice"]
+      ? item["tool_choice"]
+      : voiceAgentToolChoiceSerializer(item["tool_choice"]),
+    reasoning: !item["reasoning"]
+      ? item["reasoning"]
+      : realtimeReasoningSerializer(item["reasoning"]),
+    parallel_tool_calls: item["parallel_tool_calls"],
+    include: !item["include"]
+      ? item["include"]
+      : item["include"].map((p: any) => {
+          return p;
+        }),
+    metadata: item["metadata"],
+    interim_response: !item["interim_response"]
+      ? item["interim_response"]
+      : voiceAgentInterimResponseConfigUnionSerializer(item["interim_response"]),
+    greeting: !item["greeting"]
+      ? item["greeting"]
+      : voiceAgentGreetingConfigUnionSerializer(item["greeting"]),
+    handoff: !item["handoff"] ? item["handoff"] : voiceAgentHandoffStateSerializer(item["handoff"]),
+    object: item["object"],
+    id: item["id"],
+    model: item["model"],
+    expires_at: !item["expires_at"]
+      ? item["expires_at"]
+      : (item["expires_at"].getTime() / 1000) | 0,
+  };
+}
+
+export function voiceAgentSessionResponseConfigDeserializer(
+  item: any,
+): VoiceAgentSessionResponseConfig {
+  return {
+    type: item["type"],
+    instructions: item["instructions"],
+    temperature: item["temperature"],
+    max_output_tokens: !item["max_output_tokens"]
+      ? item["max_output_tokens"]
+      : voiceAgentMaxOutputTokensDeserializer(item["max_output_tokens"]),
+    output_modalities: !item["output_modalities"]
+      ? item["output_modalities"]
+      : item["output_modalities"].map((p: any) => {
+          return p;
+        }),
+    audio: !item["audio"] ? item["audio"] : voiceAgentAudioConfigDeserializer(item["audio"]),
+    avatar: !item["avatar"]
+      ? item["avatar"]
+      : voiceAgentSessionAvatarConfigDeserializer(item["avatar"]),
+    animation: !item["animation"]
+      ? item["animation"]
+      : voiceAgentAnimationConfigDeserializer(item["animation"]),
+    tools: !item["tools"] ? item["tools"] : voiceAgentToolUnionArrayDeserializer(item["tools"]),
+    tool_choice: !item["tool_choice"]
+      ? item["tool_choice"]
+      : voiceAgentToolChoiceDeserializer(item["tool_choice"]),
+    reasoning: !item["reasoning"]
+      ? item["reasoning"]
+      : realtimeReasoningDeserializer(item["reasoning"]),
+    parallel_tool_calls: item["parallel_tool_calls"],
+    include: !item["include"]
+      ? item["include"]
+      : item["include"].map((p: any) => {
+          return p;
+        }),
+    metadata: !item["metadata"]
+      ? item["metadata"]
+      : Object.fromEntries(Object.entries(item["metadata"]).map(([k, p]: [string, any]) => [k, p])),
+    interim_response: !item["interim_response"]
+      ? item["interim_response"]
+      : voiceAgentInterimResponseConfigUnionDeserializer(item["interim_response"]),
+    greeting: !item["greeting"]
+      ? item["greeting"]
+      : voiceAgentGreetingConfigUnionDeserializer(item["greeting"]),
+    handoff: !item["handoff"]
+      ? item["handoff"]
+      : voiceAgentHandoffStateDeserializer(item["handoff"]),
+    object: item["object"],
+    id: item["id"],
+    model: item["model"],
+    expires_at: !item["expires_at"] ? item["expires_at"] : new Date(item["expires_at"] * 1000),
+  };
+}
+
+/** Avatar settings accepted by the stable voice-agent WebSocket contract. */
+export interface VoiceAgentSessionAvatarConfig extends VoiceAgentAvatarConfig {
+  ice_servers?: VoiceAgentAvatarIceServer[];
+}
+
+export function voiceAgentSessionAvatarConfigSerializer(item: VoiceAgentSessionAvatarConfig): any {
+  return {
+    type: item["type"],
+    character: item["character"],
+    style: item["style"],
+    customized: item["customized"],
+    output_protocol: item["output_protocol"],
+    model: item["model"],
+    video: !item["video"] ? item["video"] : voiceAgentAvatarVideoParamsSerializer(item["video"]),
+    scene: !item["scene"] ? item["scene"] : voiceAgentAvatarSceneSerializer(item["scene"]),
+    output_audit_audio: item["output_audit_audio"],
+    ice_servers: !item["ice_servers"]
+      ? item["ice_servers"]
+      : voiceAgentAvatarIceServerArraySerializer(item["ice_servers"]),
+  };
+}
+
+export function voiceAgentSessionAvatarConfigDeserializer(
+  item: any,
+): VoiceAgentSessionAvatarConfig {
+  return {
+    type: item["type"],
+    character: item["character"],
+    style: item["style"],
+    customized: item["customized"],
+    output_protocol: item["output_protocol"],
+    model: item["model"],
+    video: !item["video"] ? item["video"] : voiceAgentAvatarVideoParamsDeserializer(item["video"]),
+    scene: !item["scene"] ? item["scene"] : voiceAgentAvatarSceneDeserializer(item["scene"]),
+    output_audit_audio: item["output_audit_audio"],
+    ice_servers: !item["ice_servers"]
+      ? item["ice_servers"]
+      : voiceAgentAvatarIceServerArrayDeserializer(item["ice_servers"]),
+  };
+}
+
+export function voiceAgentAvatarIceServerArraySerializer(
+  result: Array<VoiceAgentAvatarIceServer>,
+): any[] {
+  return result.map((item) => {
+    return voiceAgentAvatarIceServerSerializer(item);
+  });
+}
+
+export function voiceAgentAvatarIceServerArrayDeserializer(
+  result: Array<VoiceAgentAvatarIceServer>,
+): any[] {
+  return result.map((item) => {
+    return voiceAgentAvatarIceServerDeserializer(item);
+  });
+}
+
+/** An ICE server used for avatar WebRTC negotiation. */
+export interface VoiceAgentAvatarIceServer {
+  urls: string[];
+  username?: string;
+  credential?: string;
+}
+
+export function voiceAgentAvatarIceServerSerializer(item: VoiceAgentAvatarIceServer): any {
+  return {
+    urls: item["urls"].map((p: any) => {
+      return p;
+    }),
+    username: item["username"],
+    credential: item["credential"],
+  };
+}
+
+export function voiceAgentAvatarIceServerDeserializer(item: any): VoiceAgentAvatarIceServer {
+  return {
+    urls: item["urls"].map((p: any) => {
+      return p;
+    }),
+    username: item["username"],
+    credential: item["credential"],
+  };
+}
+
+/** Animation settings for a voice-agent session. */
+export interface VoiceAgentAnimationConfig {
+  /** The animation model name. */
+  model_name?: string;
+  /** The requested animation output kinds. */
+  outputs?: VoiceAgentAnimationOutputType[];
+}
+
+export function voiceAgentAnimationConfigSerializer(item: VoiceAgentAnimationConfig): any {
+  return {
+    model_name: item["model_name"],
+    outputs: !item["outputs"]
+      ? item["outputs"]
+      : item["outputs"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+export function voiceAgentAnimationConfigDeserializer(item: any): VoiceAgentAnimationConfig {
+  return {
+    model_name: item["model_name"],
+    outputs: !item["outputs"]
+      ? item["outputs"]
+      : item["outputs"].map((p: any) => {
+          return p;
+        }),
+  };
+}
+
+/** An animation output produced by a voice-agent session. */
+export type VoiceAgentAnimationOutputType = "blendshapes" | "viseme_id";
+
+/** The effective topology and runtime state of a voice-agent handoff graph. */
+export interface VoiceAgentHandoffState {
+  /** The immutable execution pipeline family. */
+  pipeline_family: VoiceAgentHandoffPipelineFamily;
+  /** The currently committed node identifier or `$entrypoint`. */
+  active_node_id: string;
+  /** The monotonically increasing generation of the committed active-node configuration. */
+  node_generation: number;
+  /** The number of successfully completed handoffs. */
+  transfer_count: number;
+  /** The number of unique reserved handoff attempts. */
+  attempt_count: number;
+  /** The edge identifiers currently available from the active node. */
+  available_edge_ids: string[];
+  /** The generated handoff function visible to the active model, or null when no route is available. */
+  transfer_tool: VoiceAgentFunctionTool | null;
+  /** The compiled handoff nodes, including the implicit or explicit `$entrypoint`. */
+  nodes: VoiceAgentHandoffNodeState[];
+  /** The compiled handoff edges. */
+  edges: VoiceAgentHandoffEdgeState[];
+}
+
+export function voiceAgentHandoffStateSerializer(item: VoiceAgentHandoffState): any {
+  return {
+    pipeline_family: item["pipeline_family"],
+    active_node_id: item["active_node_id"],
+    node_generation: item["node_generation"],
+    transfer_count: item["transfer_count"],
+    attempt_count: item["attempt_count"],
+    available_edge_ids: item["available_edge_ids"].map((p: any) => {
+      return p;
+    }),
+    transfer_tool: !item["transfer_tool"]
+      ? item["transfer_tool"]
+      : voiceAgentFunctionToolSerializer(item["transfer_tool"]),
+    nodes: voiceAgentHandoffNodeStateArraySerializer(item["nodes"]),
+    edges: voiceAgentHandoffEdgeStateArraySerializer(item["edges"]),
+  };
+}
+
+export function voiceAgentHandoffStateDeserializer(item: any): VoiceAgentHandoffState {
+  return {
+    pipeline_family: item["pipeline_family"],
+    active_node_id: item["active_node_id"],
+    node_generation: item["node_generation"],
+    transfer_count: item["transfer_count"],
+    attempt_count: item["attempt_count"],
+    available_edge_ids: item["available_edge_ids"].map((p: any) => {
+      return p;
+    }),
+    transfer_tool: !item["transfer_tool"]
+      ? item["transfer_tool"]
+      : voiceAgentFunctionToolDeserializer(item["transfer_tool"]),
+    nodes: voiceAgentHandoffNodeStateArrayDeserializer(item["nodes"]),
+    edges: voiceAgentHandoffEdgeStateArrayDeserializer(item["edges"]),
+  };
+}
+
+/** The immutable pipeline family selected for a voice-agent handoff graph. */
+export type VoiceAgentHandoffPipelineFamily = "cascaded" | "realtime";
+
+export function voiceAgentHandoffNodeStateArraySerializer(
+  result: Array<VoiceAgentHandoffNodeState>,
+): any[] {
+  return result.map((item) => {
+    return voiceAgentHandoffNodeStateSerializer(item);
+  });
+}
+
+export function voiceAgentHandoffNodeStateArrayDeserializer(
+  result: Array<VoiceAgentHandoffNodeState>,
+): any[] {
+  return result.map((item) => {
+    return voiceAgentHandoffNodeStateDeserializer(item);
+  });
+}
+
+/** Non-sensitive topology metadata for one compiled handoff node. */
+export interface VoiceAgentHandoffNodeState {
+  /** The node identifier or `$entrypoint`. */
+  id: string;
+  /** The display-only node description. This value is not provided to the model. */
+  display_description: string;
+  /** Whether this is the implicit `$entrypoint` node. */
+  implicit?: boolean;
+}
+
+export function voiceAgentHandoffNodeStateSerializer(item: VoiceAgentHandoffNodeState): any {
+  return { id: item["id"], description: item["display_description"], implicit: item["implicit"] };
+}
+
+export function voiceAgentHandoffNodeStateDeserializer(item: any): VoiceAgentHandoffNodeState {
+  return {
+    id: item["id"],
+    display_description: item["description"],
+    implicit: item["implicit"],
+  };
+}
+
+export function voiceAgentHandoffEdgeStateArraySerializer(
+  result: Array<VoiceAgentHandoffEdgeState>,
+): any[] {
+  return result.map((item) => {
+    return voiceAgentHandoffEdgeStateSerializer(item);
+  });
+}
+
+export function voiceAgentHandoffEdgeStateArrayDeserializer(
+  result: Array<VoiceAgentHandoffEdgeState>,
+): any[] {
+  return result.map((item) => {
+    return voiceAgentHandoffEdgeStateDeserializer(item);
+  });
+}
+
+/** Non-sensitive topology metadata for one compiled handoff edge. */
+export interface VoiceAgentHandoffEdgeState {
+  /** The edge identifier. */
+  id: string;
+  /** The source node identifier or `$entrypoint`. */
+  source: string;
+  /** The target node identifier or `$entrypoint`. */
+  target: string;
+  /** Whether user interruption before commit cancels the pending handoff. */
+  cancel_on_interruption?: boolean;
+  /** The minimum delay before target activation, in milliseconds. */
+  delay_ms?: number;
+  /** The deterministic source-voice announcement played before target activation. */
+  transfer_message?: string;
+  /** Whether Voice Live automatically starts a response after target activation. */
+  target_response?: VoiceAgentHandoffTargetResponse;
+}
+
+export function voiceAgentHandoffEdgeStateSerializer(item: VoiceAgentHandoffEdgeState): any {
+  return {
+    id: item["id"],
+    source: item["source"],
+    target: item["target"],
+    cancel_on_interruption: item["cancel_on_interruption"],
+    delay_ms: item["delay_ms"],
+    transfer_message: item["transfer_message"],
+    target_response: item["target_response"],
+  };
+}
+
+export function voiceAgentHandoffEdgeStateDeserializer(item: any): VoiceAgentHandoffEdgeState {
+  return {
+    id: item["id"],
+    source: item["source"],
+    target: item["target"],
+    cancel_on_interruption: item["cancel_on_interruption"],
+    delay_ms: item["delay_ms"],
+    transfer_message: item["transfer_message"],
+    target_response: item["target_response"],
+  };
+}
 
 /** The `session.subagent.started` server event. */
 export interface VoiceAgentServerEventSessionSubagentStarted extends RealtimeServerEvent {
@@ -25314,6 +25662,132 @@ export function voiceAgentServerEventResponseVideoDeltaDeserializer(
   };
 }
 
+/** The stable realtime session settings accepted in a `session.update` client event. */
+export interface VoiceAgentSessionUpdateConfig {
+  /** The session type. Always `realtime`. */
+  type: "realtime";
+  /** Instructions applied throughout the session. */
+  instructions?: string;
+  /** The sampling temperature for compatible cascaded pipelines. */
+  temperature?: number;
+  /** The maximum output-token count for one response. */
+  max_output_tokens?: VoiceAgentMaxOutputTokens;
+  /** The output modalities enabled for the session. */
+  output_modalities?: VoiceOutputModality[];
+  /** The input- and output-audio settings for the session. */
+  audio?: VoiceAgentAudioConfig;
+  /** The avatar settings for the session. */
+  avatar?: VoiceAgentSessionAvatarConfig;
+  /** Animation settings for the session. */
+  animation?: VoiceAgentAnimationConfig;
+  /** Tools available to the session. */
+  tools?: VoiceAgentToolUnion[];
+  /** Tool-selection behavior for the session. */
+  tool_choice?: VoiceAgentToolChoice;
+  /** Reasoning settings for compatible realtime models. */
+  reasoning?: RealtimeReasoning;
+  /** Whether the model may call multiple tools in parallel. */
+  parallel_tool_calls?: boolean;
+  /** Additional fields to include in service outputs. */
+  include?: VoiceAgentSessionIncludeOption[];
+  /** Up to 16 string key-value pairs attached to the session. */
+  metadata?: Record<string, string>;
+  /** Interim-response settings for latency and tool execution. */
+  interim_response?: VoiceAgentInterimResponseConfigUnion;
+  /** A proactive assistant greeting started after session configuration. */
+  greeting?: VoiceAgentGreetingConfigUnion;
+}
+
+export function voiceAgentSessionUpdateConfigSerializer(item: VoiceAgentSessionUpdateConfig): any {
+  return {
+    type: item["type"],
+    instructions: item["instructions"],
+    temperature: item["temperature"],
+    max_output_tokens: !item["max_output_tokens"]
+      ? item["max_output_tokens"]
+      : voiceAgentMaxOutputTokensSerializer(item["max_output_tokens"]),
+    output_modalities: !item["output_modalities"]
+      ? item["output_modalities"]
+      : item["output_modalities"].map((p: any) => {
+          return p;
+        }),
+    audio: !item["audio"] ? item["audio"] : voiceAgentAudioConfigSerializer(item["audio"]),
+    avatar: !item["avatar"]
+      ? item["avatar"]
+      : voiceAgentSessionAvatarConfigSerializer(item["avatar"]),
+    animation: !item["animation"]
+      ? item["animation"]
+      : voiceAgentAnimationConfigSerializer(item["animation"]),
+    tools: !item["tools"] ? item["tools"] : voiceAgentToolUnionArraySerializer(item["tools"]),
+    tool_choice: !item["tool_choice"]
+      ? item["tool_choice"]
+      : voiceAgentToolChoiceSerializer(item["tool_choice"]),
+    reasoning: !item["reasoning"]
+      ? item["reasoning"]
+      : realtimeReasoningSerializer(item["reasoning"]),
+    parallel_tool_calls: item["parallel_tool_calls"],
+    include: !item["include"]
+      ? item["include"]
+      : item["include"].map((p: any) => {
+          return p;
+        }),
+    metadata: item["metadata"],
+    interim_response: !item["interim_response"]
+      ? item["interim_response"]
+      : voiceAgentInterimResponseConfigUnionSerializer(item["interim_response"]),
+    greeting: !item["greeting"]
+      ? item["greeting"]
+      : voiceAgentGreetingConfigUnionSerializer(item["greeting"]),
+  };
+}
+
+export function voiceAgentSessionUpdateConfigDeserializer(
+  item: any,
+): VoiceAgentSessionUpdateConfig {
+  return {
+    type: item["type"],
+    instructions: item["instructions"],
+    temperature: item["temperature"],
+    max_output_tokens: !item["max_output_tokens"]
+      ? item["max_output_tokens"]
+      : voiceAgentMaxOutputTokensDeserializer(item["max_output_tokens"]),
+    output_modalities: !item["output_modalities"]
+      ? item["output_modalities"]
+      : item["output_modalities"].map((p: any) => {
+          return p;
+        }),
+    audio: !item["audio"] ? item["audio"] : voiceAgentAudioConfigDeserializer(item["audio"]),
+    avatar: !item["avatar"]
+      ? item["avatar"]
+      : voiceAgentSessionAvatarConfigDeserializer(item["avatar"]),
+    animation: !item["animation"]
+      ? item["animation"]
+      : voiceAgentAnimationConfigDeserializer(item["animation"]),
+    tools: !item["tools"] ? item["tools"] : voiceAgentToolUnionArrayDeserializer(item["tools"]),
+    tool_choice: !item["tool_choice"]
+      ? item["tool_choice"]
+      : voiceAgentToolChoiceDeserializer(item["tool_choice"]),
+    reasoning: !item["reasoning"]
+      ? item["reasoning"]
+      : realtimeReasoningDeserializer(item["reasoning"]),
+    parallel_tool_calls: item["parallel_tool_calls"],
+    include: !item["include"]
+      ? item["include"]
+      : item["include"].map((p: any) => {
+          return p;
+        }),
+    metadata: !item["metadata"]
+      ? item["metadata"]
+      : Object.fromEntries(Object.entries(item["metadata"]).map(([k, p]: [string, any]) => [k, p])),
+    interim_response: !item["interim_response"]
+      ? item["interim_response"]
+      : voiceAgentInterimResponseConfigUnionDeserializer(item["interim_response"]),
+    greeting: !item["greeting"]
+      ? item["greeting"]
+      : voiceAgentGreetingConfigUnionDeserializer(item["greeting"]),
+  };
+}
+
 /** The `session.avatar.connect` client event. */
 export interface VoiceAgentClientEventSessionAvatarConnect extends RealtimeClientEvent {
   /** The event type. Always `session.avatar.connect`. */
@@ -25796,6 +26270,16 @@ export function generateAgentRequestSerializer(item: GenerateAgentRequest): any 
   return item;
 }
 
+/** Alias for _PatchAgentObjectRequestFoundryFeatures */
+export type _PatchAgentObjectRequestFoundryFeatures =
+  "A2AAgents=V1Preview" | "DigitalWorker=V1Preview";
+
+export function _patchAgentObjectRequestFoundryFeaturesSerializer(
+  item: _PatchAgentObjectRequestFoundryFeatures,
+): any {
+  return item;
+}
+
 /** Alias for _ListVersionsRequestType */
 export type _ListVersionsRequestType = EvaluatorType | "all";
 
@@ -25827,7 +26311,7 @@ export function voiceAgentClientEventDeserializer(item: any): VoiceAgentClientEv
   return item;
 }
 
-/** A stable v1 message sent by the service over a voice-agent WebSocket. */
+/** A stable v1 message sent by the service over a voice-agent transport. In WebSocket transport mode, messages are JSON text frames on the WebSocket. In WebRTC transport mode, JSON event messages are exchanged over the peer-to-peer data channel while the signaling WebSocket carries only SDP. */
 export type VoiceAgentServerEvent =
   | RealtimeServerEventConversationItemAdded
   | RealtimeServerEventConversationItemCreated
@@ -25847,6 +26331,8 @@ export type VoiceAgentServerEvent =
   | RealtimeServerEventMCPListToolsCompleted
   | RealtimeServerEventMCPListToolsFailed
   | RealtimeServerEventMCPListToolsInProgress
+  | RealtimeServerEventOutputAudioBufferStarted
+  | RealtimeServerEventOutputAudioBufferStopped
   | RealtimeServerEventOutputAudioBufferCleared
   | RealtimeServerEventRateLimitsUpdated
   | RealtimeServerEventResponseAudioDelta
@@ -25927,6 +26413,7 @@ export type AgentDefinitionOptInKeys =
   | "DigitalWorker=V1Preview"
   | "GitHubCopilot=V1Preview"
   | "Skills=V1Preview"
+  | "EgressCredentialRules=V1Preview"
   | "MicrosoftCopilot=V1Preview";
 
 /** Type of PageOrder */
@@ -25943,11 +26430,11 @@ export type FoundryFeaturesOptInKeys =
   | "Insights=V1Preview"
   | "MemoryStores=V1Preview"
   | "Routines=V2Preview"
-  | "Skills=V1Preview"
   | "DataGenerationJobs=V1Preview"
   | "Models=V1Preview"
   | "ModelRouterControls=V1Preview"
-  | "FineTuningSessions=V1Preview";
+  | "FineTuningSessions=V1Preview"
+  | "ConnectionAuthorizations=V1Preview";
 
 /** The type of pending upload. */
 export type PendingUploadType = "None" | "BlobReference" | "TemporaryBlobReference";
@@ -25967,6 +26454,40 @@ export enum KnownVersions {
 
 /** The transport used for a voice-agent connection. */
 export type VoiceAgentTransport = "websocket" | "webrtc";
+
+export type DownloadVersionResponse = {
+  /**
+   * BROWSER ONLY
+   *
+   * The response body as a browser Blob.
+   * Always `undefined` in node.js.
+   */
+  blobBody?: Promise<Blob>;
+  /**
+   * NODEJS ONLY
+   *
+   * The response body as a node.js Readable stream.
+   * Always `undefined` in the browser.
+   */
+  readableStreamBody?: NodeReadableStream;
+};
+
+export type SkillsDownloadResponse = {
+  /**
+   * BROWSER ONLY
+   *
+   * The response body as a browser Blob.
+   * Always `undefined` in node.js.
+   */
+  blobBody?: Promise<Blob>;
+  /**
+   * NODEJS ONLY
+   *
+   * The response body as a node.js Readable stream.
+   * Always `undefined` in the browser.
+   */
+  readableStreamBody?: NodeReadableStream;
+};
 
 export type ToolboxesInvokeLatestToolboxMcpResponse = { body: any };
 
@@ -26073,40 +26594,6 @@ export type VoiceAgentsConversationsDownloadGeneratedAudioItemResponse = {
 };
 
 export type VoiceAgentsConversationsDownloadAudioItemResponse = {
-  /**
-   * BROWSER ONLY
-   *
-   * The response body as a browser Blob.
-   * Always `undefined` in node.js.
-   */
-  blobBody?: Promise<Blob>;
-  /**
-   * NODEJS ONLY
-   *
-   * The response body as a node.js Readable stream.
-   * Always `undefined` in the browser.
-   */
-  readableStreamBody?: NodeReadableStream;
-};
-
-export type DownloadVersionResponse = {
-  /**
-   * BROWSER ONLY
-   *
-   * The response body as a browser Blob.
-   * Always `undefined` in node.js.
-   */
-  blobBody?: Promise<Blob>;
-  /**
-   * NODEJS ONLY
-   *
-   * The response body as a node.js Readable stream.
-   * Always `undefined` in the browser.
-   */
-  readableStreamBody?: NodeReadableStream;
-};
-
-export type BetaSkillsDownloadResponse = {
   /**
    * BROWSER ONLY
    *

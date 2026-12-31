@@ -41,7 +41,7 @@ export class ContentProvenanceClient {
     return getOperationStatus(this._client, operationId, options);
   }
 
-  /** Starts an asynchronous Content Provenance Detection operation that inspects the supplied media for Microsoft-issued C2PA and imperceptible watermark signals indicating the content was created or modified using AI. */
+  /** Starts an asynchronous Content Provenance Detection operation that inspects the supplied image, audio, video, or text content for signals indicating the content was created or modified using AI: Microsoft-issued C2PA credentials, imperceptible watermarks in media, and AI declarations in metadata. */
   detect(
     options: DetectOptions,
 

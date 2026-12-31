@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get a specific volume on an Edge Machine.
  *
  * @summary get a specific volume on an Edge Machine.
- * x-ms-original-file: 2026-10-01/EdgeMachineVolumes_Get.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineVolumes_Get.json
  */
 async function edgeMachineVolumesGet(): Promise<void> {
   const credential = new DefaultAzureCredential();

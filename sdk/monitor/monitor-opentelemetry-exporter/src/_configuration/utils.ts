@@ -89,8 +89,8 @@ export async function makeOneSettingsRequest(
     const { pipeline, httpClient } = getOneSettingsSender();
     const response = await pipeline.sendRequest(httpClient, request);
     return parseOneSettingsResponse(response);
-  } catch (error) {
-    diag.debug("Failed to fetch configuration from OneSettings:", error);
+  } catch {
+    diag.debug("Failed to fetch configuration from OneSettings.");
     return {
       refreshIntervalMs: ONE_SETTINGS_DEFAULT_REFRESH_INTERVAL_MS,
       settings: {},
@@ -131,7 +131,7 @@ function parseOneSettingsResponse(response: PipelineResponse): OneSettingsRespon
     if (Number.isInteger(minutes) && minutes > 0) {
       refreshIntervalMs = Math.min(minutes * 60 * 1000, ONE_SETTINGS_MAX_REFRESH_INTERVAL_MS);
     } else {
-      diag.debug(`Invalid OneSettings refresh interval header: ${refreshIntervalHeader}`);
+      diag.debug("Invalid OneSettings refresh interval header. Using the default interval.");
     }
   }
 
@@ -140,8 +140,8 @@ function parseOneSettingsResponse(response: PipelineResponse): OneSettingsRespon
     if (response.bodyAsText) {
       try {
         settings = JSON.parse(response.bodyAsText).settings ?? {};
-      } catch (error) {
-        diag.debug("Failed to parse OneSettings response body:", error);
+      } catch {
+        diag.debug("Failed to parse OneSettings response body.");
       }
     }
   } else if (statusCode !== 304) {

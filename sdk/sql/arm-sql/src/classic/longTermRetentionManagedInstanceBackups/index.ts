@@ -11,6 +11,10 @@ import {
   $delete,
   get,
   listByResourceGroupDatabase,
+  setLegalHoldImmutabilityByResourceGroup,
+  removeTimeBasedImmutabilityByResourceGroup,
+  removeLegalHoldImmutabilityByResourceGroup,
+  lockTimeBasedImmutabilityByResourceGroup,
   deleteByResourceGroup,
   getByResourceGroup,
 } from "../../api/longTermRetentionManagedInstanceBackups/operations.js";
@@ -23,6 +27,10 @@ import type {
   LongTermRetentionManagedInstanceBackupsDeleteOptionalParams,
   LongTermRetentionManagedInstanceBackupsGetOptionalParams,
   LongTermRetentionManagedInstanceBackupsListByResourceGroupDatabaseOptionalParams,
+  LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams,
+  LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams,
   LongTermRetentionManagedInstanceBackupsDeleteByResourceGroupOptionalParams,
   LongTermRetentionManagedInstanceBackupsGetByResourceGroupOptionalParams,
 } from "../../api/longTermRetentionManagedInstanceBackups/options.js";
@@ -105,6 +113,146 @@ export interface LongTermRetentionManagedInstanceBackupsOperations {
     databaseName: string,
     options?: LongTermRetentionManagedInstanceBackupsListByResourceGroupDatabaseOptionalParams,
   ) => PagedAsyncIterableIterator<ManagedInstanceLongTermRetentionBackup>;
+  /** Set legal hold immutability of an existing managed instance long term retention backup. */
+  setLegalHoldImmutabilityByResourceGroup: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams,
+  ) => PollerLike<
+    OperationState<ManagedInstanceLongTermRetentionBackup>,
+    ManagedInstanceLongTermRetentionBackup
+  >;
+  /** @deprecated use setLegalHoldImmutabilityByResourceGroup instead */
+  beginSetLegalHoldImmutabilityByResourceGroup: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams,
+  ) => Promise<
+    SimplePollerLike<
+      OperationState<ManagedInstanceLongTermRetentionBackup>,
+      ManagedInstanceLongTermRetentionBackup
+    >
+  >;
+  /** @deprecated use setLegalHoldImmutabilityByResourceGroup instead */
+  beginSetLegalHoldImmutabilityByResourceGroupAndWait: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams,
+  ) => Promise<ManagedInstanceLongTermRetentionBackup>;
+  /** Remove time based immutability of an existing managed instance long term retention backup. */
+  removeTimeBasedImmutabilityByResourceGroup: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams,
+  ) => PollerLike<
+    OperationState<ManagedInstanceLongTermRetentionBackup>,
+    ManagedInstanceLongTermRetentionBackup
+  >;
+  /** @deprecated use removeTimeBasedImmutabilityByResourceGroup instead */
+  beginRemoveTimeBasedImmutabilityByResourceGroup: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams,
+  ) => Promise<
+    SimplePollerLike<
+      OperationState<ManagedInstanceLongTermRetentionBackup>,
+      ManagedInstanceLongTermRetentionBackup
+    >
+  >;
+  /** @deprecated use removeTimeBasedImmutabilityByResourceGroup instead */
+  beginRemoveTimeBasedImmutabilityByResourceGroupAndWait: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams,
+  ) => Promise<ManagedInstanceLongTermRetentionBackup>;
+  /** Remove legal hold immutability of an existing managed instance long term retention backup. */
+  removeLegalHoldImmutabilityByResourceGroup: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams,
+  ) => PollerLike<
+    OperationState<ManagedInstanceLongTermRetentionBackup>,
+    ManagedInstanceLongTermRetentionBackup
+  >;
+  /** @deprecated use removeLegalHoldImmutabilityByResourceGroup instead */
+  beginRemoveLegalHoldImmutabilityByResourceGroup: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams,
+  ) => Promise<
+    SimplePollerLike<
+      OperationState<ManagedInstanceLongTermRetentionBackup>,
+      ManagedInstanceLongTermRetentionBackup
+    >
+  >;
+  /** @deprecated use removeLegalHoldImmutabilityByResourceGroup instead */
+  beginRemoveLegalHoldImmutabilityByResourceGroupAndWait: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams,
+  ) => Promise<ManagedInstanceLongTermRetentionBackup>;
+  /** Lock time based immutability of an existing managed instance long term retention backup. */
+  lockTimeBasedImmutabilityByResourceGroup: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams,
+  ) => PollerLike<
+    OperationState<ManagedInstanceLongTermRetentionBackup>,
+    ManagedInstanceLongTermRetentionBackup
+  >;
+  /** @deprecated use lockTimeBasedImmutabilityByResourceGroup instead */
+  beginLockTimeBasedImmutabilityByResourceGroup: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams,
+  ) => Promise<
+    SimplePollerLike<
+      OperationState<ManagedInstanceLongTermRetentionBackup>,
+      ManagedInstanceLongTermRetentionBackup
+    >
+  >;
+  /** @deprecated use lockTimeBasedImmutabilityByResourceGroup instead */
+  beginLockTimeBasedImmutabilityByResourceGroupAndWait: (
+    resourceGroupName: string,
+    locationName: string,
+    managedInstanceName: string,
+    databaseName: string,
+    backupName: string,
+    options?: LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams,
+  ) => Promise<ManagedInstanceLongTermRetentionBackup>;
   /** Deletes a long term retention backup. */
   deleteByResourceGroup: (
     resourceGroupName: string,
@@ -241,6 +389,226 @@ function _getLongTermRetentionManagedInstanceBackups(context: SqlManagementConte
         databaseName,
         options,
       ),
+    setLegalHoldImmutabilityByResourceGroup: (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams,
+    ) =>
+      setLegalHoldImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      ),
+    beginSetLegalHoldImmutabilityByResourceGroup: async (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams,
+    ) => {
+      const poller = setLegalHoldImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      );
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginSetLegalHoldImmutabilityByResourceGroupAndWait: async (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsSetLegalHoldImmutabilityByResourceGroupOptionalParams,
+    ) => {
+      return await setLegalHoldImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      );
+    },
+    removeTimeBasedImmutabilityByResourceGroup: (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams,
+    ) =>
+      removeTimeBasedImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      ),
+    beginRemoveTimeBasedImmutabilityByResourceGroup: async (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams,
+    ) => {
+      const poller = removeTimeBasedImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      );
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginRemoveTimeBasedImmutabilityByResourceGroupAndWait: async (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsRemoveTimeBasedImmutabilityByResourceGroupOptionalParams,
+    ) => {
+      return await removeTimeBasedImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      );
+    },
+    removeLegalHoldImmutabilityByResourceGroup: (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams,
+    ) =>
+      removeLegalHoldImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      ),
+    beginRemoveLegalHoldImmutabilityByResourceGroup: async (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams,
+    ) => {
+      const poller = removeLegalHoldImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      );
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginRemoveLegalHoldImmutabilityByResourceGroupAndWait: async (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsRemoveLegalHoldImmutabilityByResourceGroupOptionalParams,
+    ) => {
+      return await removeLegalHoldImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      );
+    },
+    lockTimeBasedImmutabilityByResourceGroup: (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams,
+    ) =>
+      lockTimeBasedImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      ),
+    beginLockTimeBasedImmutabilityByResourceGroup: async (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams,
+    ) => {
+      const poller = lockTimeBasedImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      );
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginLockTimeBasedImmutabilityByResourceGroupAndWait: async (
+      resourceGroupName: string,
+      locationName: string,
+      managedInstanceName: string,
+      databaseName: string,
+      backupName: string,
+      options?: LongTermRetentionManagedInstanceBackupsLockTimeBasedImmutabilityByResourceGroupOptionalParams,
+    ) => {
+      return await lockTimeBasedImmutabilityByResourceGroup(
+        context,
+        resourceGroupName,
+        locationName,
+        managedInstanceName,
+        databaseName,
+        backupName,
+        options,
+      );
+    },
     deleteByResourceGroup: (
       resourceGroupName: string,
       locationName: string,

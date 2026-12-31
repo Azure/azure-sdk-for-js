@@ -16,6 +16,14 @@ import { RestError } from '@azure/core-rest-pipeline';
 import type { TokenCredential } from '@azure/core-auth';
 
 // @public
+export interface AggregateOperationStatus {
+    readonly capabilities?: CapabilityDependencyStatus[];
+    readonly kubernetesBinding?: DependencyStatus;
+    readonly runtimeLink?: DependencyStatus;
+    readonly serverlessBinding?: DependencyStatus;
+}
+
+// @public
 export enum AzureClouds {
     AZURE_CHINA_CLOUD = "AZURE_CHINA_CLOUD",
     AZURE_PUBLIC_CLOUD = "AZURE_PUBLIC_CLOUD",
@@ -58,9 +66,16 @@ export interface CapabilitiesUpdateOptionalParams extends OperationOptions {
 }
 
 // @public
-export interface Capability extends TrackedResource {
-    kind?: CapabilityKind;
-    properties?: CapabilityProperties;
+export interface Capability extends ProxyResource {
+    kind: CapabilityKind;
+    properties: CapabilityProperties;
+}
+
+// @public
+export interface CapabilityDependencyStatus {
+    readonly message?: string;
+    readonly name: string;
+    readonly state: DependencyState;
 }
 
 // @public
@@ -68,19 +83,30 @@ export type CapabilityKind = string;
 
 // @public
 export interface CapabilityProperties {
-    readonly effectiveVersion?: string;
+    readonly message?: string;
     readonly provisioningState?: ProvisioningState;
-    versionPolicy: VersionPolicy;
+    settings?: CapabilitySetting[];
+    readonly state?: CapabilityState;
+    versionPolicy?: VersionPolicy;
 }
+
+// @public
+export interface CapabilitySetting {
+    name: string;
+    value: string;
+}
+
+// @public
+export type CapabilityState = string;
 
 // @public
 export interface CapabilityUpdate {
     properties?: CapabilityUpdateProperties;
-    tags?: Record<string, string>;
 }
 
 // @public
 export interface CapabilityUpdateProperties {
+    settings?: CapabilitySetting[];
     versionPolicy?: VersionPolicy;
 }
 
@@ -103,6 +129,16 @@ export type ContinuablePage<TElement, TPage = TElement[]> = TPage & {
 
 // @public
 export type CreatedByType = string;
+
+// @public
+export type DependencyState = string;
+
+// @public
+export interface DependencyStatus {
+    readonly message?: string;
+    readonly providerResourceId?: string;
+    readonly state: DependencyState;
+}
 
 // @public
 export type EgressMode = string;
@@ -151,7 +187,15 @@ export { isRestError }
 
 // @public
 export enum KnownCapabilityKind {
-    AgentSandbox = "AgentSandbox"
+    AgentSandbox = "AgentSandbox",
+    PodSnapshotRestore = "PodSnapshotRestore"
+}
+
+// @public
+export enum KnownCapabilityState {
+    Failed = "Failed",
+    Pending = "Pending",
+    Ready = "Ready"
 }
 
 // @public
@@ -163,8 +207,18 @@ export enum KnownCreatedByType {
 }
 
 // @public
+export enum KnownDependencyState {
+    Failed = "Failed",
+    InProgress = "InProgress",
+    NotRequested = "NotRequested",
+    Pending = "Pending",
+    Succeeded = "Succeeded"
+}
+
+// @public
 export enum KnownEgressMode {
-    CustomerManaged = "CustomerManaged"
+    CustomerManaged = "CustomerManaged",
+    ServiceManaged = "ServiceManaged"
 }
 
 // @public
@@ -202,6 +256,26 @@ export enum KnownRuntimeBindingProvisioningMode {
 }
 
 // @public
+export enum KnownRuntimeOwnership {
+    Created = "Created",
+    Referenced = "Referenced"
+}
+
+// @public
+export enum KnownRuntimeState {
+    Failed = "Failed",
+    Pending = "Pending",
+    Provisioning = "Provisioning",
+    Ready = "Ready"
+}
+
+// @public
+export enum KnownSystemAssignedServiceIdentityType {
+    None = "None",
+    SystemAssigned = "SystemAssigned"
+}
+
+// @public
 export enum KnownVersionPolicy {
     ServiceManaged = "ServiceManaged"
 }
@@ -209,6 +283,14 @@ export enum KnownVersionPolicy {
 // @public
 export enum KnownVersions {
     V20261101Preview = "2026-11-01-preview"
+}
+
+// @public
+export enum KnownWorkloadSpaceState {
+    Deleting = "Deleting",
+    Failed = "Failed",
+    PendingConfiguration = "PendingConfiguration",
+    Ready = "Ready"
 }
 
 // @public
@@ -237,6 +319,10 @@ export interface PageSettings {
 
 // @public
 export type ProvisioningState = string;
+
+// @public
+export interface ProxyResource extends Resource {
+}
 
 // @public
 export interface ReferencedExecutionIdentity extends ExecutionIdentity {
@@ -271,9 +357,9 @@ export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedRe
 }
 
 // @public
-export interface RuntimeBinding extends TrackedResource {
-    kind?: RuntimeBindingKind;
-    properties?: RuntimeBindingPropertiesUnion;
+export interface RuntimeBinding extends ProxyResource {
+    kind: RuntimeBindingKind;
+    properties: RuntimeBindingPropertiesUnion;
 }
 
 // @public
@@ -282,10 +368,13 @@ export type RuntimeBindingKind = string;
 // @public
 export interface RuntimeBindingProperties {
     identityProfile?: RuntimeIdentityProfile;
+    readonly message?: string;
     networkProfile?: RuntimeNetworkProfile;
+    readonly ownership?: RuntimeOwnership;
     readonly providerResourceId?: string;
     provisioningMode: RuntimeBindingProvisioningMode;
     readonly provisioningState?: ProvisioningState;
+    readonly state?: RuntimeState;
 }
 
 // @public
@@ -329,7 +418,6 @@ export interface RuntimeBindingsUpdateOptionalParams extends OperationOptions {
 // @public
 export interface RuntimeBindingUpdate {
     properties?: RuntimeBindingUpdateProperties;
-    tags?: Record<string, string>;
 }
 
 // @public
@@ -340,7 +428,7 @@ export interface RuntimeBindingUpdateProperties {
 
 // @public
 export interface RuntimeIdentityProfile {
-    executionIdentity?: ExecutionIdentityUnion;
+    executionIdentity: ExecutionIdentityUnion;
 }
 
 // @public
@@ -349,8 +437,8 @@ export interface RuntimeIdentityProfileUpdate {
 }
 
 // @public
-export interface RuntimeLink extends TrackedResource {
-    properties?: RuntimeLinkProperties;
+export interface RuntimeLink extends ProxyResource {
+    properties: RuntimeLinkProperties;
 }
 
 // @public
@@ -363,9 +451,12 @@ export interface RuntimeLinkProperties {
     capacityProfile?: CapacityProfile;
     executionBindingResourceId?: string;
     integrationProfile?: RuntimeLinkIntegrationProfile;
+    readonly message?: string;
     orchestratorBindingResourceId: string;
     readonly providerResourceId?: string;
     readonly provisioningState?: ProvisioningState;
+    readonly state?: RuntimeState;
+    subnetResourceId?: string;
 }
 
 // @public
@@ -403,7 +494,6 @@ export interface RuntimeLinksUpdateOptionalParams extends OperationOptions {
 // @public
 export interface RuntimeLinkUpdate {
     properties?: RuntimeLinkUpdateProperties;
-    tags?: Record<string, string>;
 }
 
 // @public
@@ -418,10 +508,26 @@ export interface RuntimeNetworkProfile {
 }
 
 // @public
+export type RuntimeOwnership = string;
+
+// @public
+export type RuntimeState = string;
+
+// @public
 export interface ServiceManagedExecutionIdentity extends ExecutionIdentity {
     provisioningMode: "ServiceManaged";
     readonly userAssignedIdentityResourceId?: string;
 }
+
+// @public
+export interface SystemAssignedServiceIdentity {
+    readonly principalId?: string;
+    readonly tenantId?: string;
+    type: SystemAssignedServiceIdentityType;
+}
+
+// @public
+export type SystemAssignedServiceIdentityType = string;
 
 // @public
 export interface SystemData {
@@ -460,12 +566,15 @@ export interface WorkloadManagerClientOptionalParams extends ClientOptions {
 
 // @public
 export interface WorkloadSpace extends TrackedResource {
+    identity?: SystemAssignedServiceIdentity;
     properties?: WorkloadSpaceProperties;
 }
 
 // @public
 export interface WorkloadSpaceProperties {
+    readonly operationStatus?: AggregateOperationStatus;
     readonly provisioningState?: ProvisioningState;
+    readonly state?: WorkloadSpaceState;
 }
 
 // @public
@@ -501,12 +610,16 @@ export interface WorkloadSpacesOperations {
 }
 
 // @public
+export type WorkloadSpaceState = string;
+
+// @public
 export interface WorkloadSpacesUpdateOptionalParams extends OperationOptions {
     updateIntervalInMs?: number;
 }
 
 // @public
 export interface WorkloadSpaceUpdate {
+    identity?: SystemAssignedServiceIdentity;
     tags?: Record<string, string>;
 }
 

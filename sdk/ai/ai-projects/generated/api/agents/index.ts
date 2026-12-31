@@ -2,12 +2,16 @@
 // Licensed under the MIT License.
 
 export {
+  revokeAuthorization,
+  grantAuthorization,
+  getAuthorization,
   deleteSessionFile,
   listSessionFiles,
   downloadSessionFile,
   uploadSessionFile,
   getMicrosoft365PublishDefaults,
   getMicrosoft365Package,
+  unpublishFromMicrosoft365,
   publishToMicrosoft365,
   promoteOptimizationCandidate,
   getOptimizationCandidate,
@@ -45,12 +49,16 @@ export {
   get,
 } from "./operations.js";
 export type {
+  AgentsRevokeAuthorizationOptionalParams,
+  AgentsGrantAuthorizationOptionalParams,
+  AgentsGetAuthorizationOptionalParams,
   AgentsDeleteSessionFileOptionalParams,
   AgentsListSessionFilesOptionalParams,
   AgentsDownloadSessionFileOptionalParams,
   AgentsUploadSessionFileOptionalParams,
   GetMicrosoft365PublishDefaultsOptionalParams,
   GetMicrosoft365PackageOptionalParams,
+  UnpublishFromMicrosoft365OptionalParams,
   PublishToMicrosoft365OptionalParams,
   AgentsPromoteOptimizationCandidateOptionalParams,
   AgentsGetOptimizationCandidateOptionalParams,

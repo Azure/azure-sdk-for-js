@@ -502,6 +502,8 @@ connect (parent span — open for the entire session lifetime)
 
 Span attributes follow the [OpenTelemetry GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/) (`gen_ai.system`, `gen_ai.operation.name`, `gen_ai.request.model`, etc.) plus VoiceLive-specific extensions (`gen_ai.voice.session_id`, `gen_ai.voice.turn_count`, `gen_ai.voice.audio_bytes_sent`, …). Session-level metrics are aggregated onto the `connect` span when the session ends.
 
+For MCP tool definitions, spans record only the tool type and server label. They omit the server URL, authorization, and headers even when message content recording is enabled. The configuration sent to Voice Live is unchanged.
+
 #### Enable tracing (Node.js, CommonJS — recommended)
 
 For CommonJS apps, use the standard Azure SDK instrumentation bridge:

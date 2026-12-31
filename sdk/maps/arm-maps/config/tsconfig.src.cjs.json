@@ -1,6 +1,16 @@
 {
   "extends": "../../../../eng/tsconfigs/src.cjs.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
   "include": [
-    "../src/index.ts"
+    "../src/index.ts",
+    "../src/api/index.ts",
+    "../src/api/operationStatus/index.ts",
+    "../src/api/maps/index.ts",
+    "../src/api/privateEndpointConnections/index.ts",
+    "../src/api/privateLinkResources/index.ts",
+    "../src/api/accounts/index.ts",
+    "../src/models/index.ts"
   ]
 }

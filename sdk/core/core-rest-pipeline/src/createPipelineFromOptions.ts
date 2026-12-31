@@ -63,6 +63,13 @@ export interface TelemetryOptions {
    * The name of the header to pass the request ID to.
    */
   clientRequestIdHeaderName?: string;
+
+  /**
+   * Whether to include the request's `User-Agent` header in HTTP client spans
+   * as `user_agent.original` when the header is available to the SDK. Defaults
+   * to false. The value is recorded as-is, including any caller-supplied content.
+   */
+  includeUserAgentOriginal?: boolean;
 }
 
 /**
@@ -104,9 +111,14 @@ export function createPipelineFromOptions(options: InternalPipelineOptions): Pip
   // properties (e.g., making the boundary constant in recorded tests).
   pipeline.addPolicy(multipartPolicy(), { afterPhase: "Deserialize" });
   pipeline.addPolicy(defaultRetryPolicy(options.retryOptions), { phase: "Retry" });
-  pipeline.addPolicy(tracingPolicy({ ...options.userAgentOptions, ...options.loggingOptions }), {
-    afterPhase: "Retry",
-  });
+  pipeline.addPolicy(
+    tracingPolicy({
+      ...options.userAgentOptions,
+      ...options.loggingOptions,
+      includeUserAgentOriginal: options.telemetryOptions?.includeUserAgentOriginal,
+    }),
+    { afterPhase: "Retry" },
+  );
   if (isNodeLike) {
     // Both XHR and Fetch expect to handle redirects automatically,
     // so only include this policy when we're in Node.

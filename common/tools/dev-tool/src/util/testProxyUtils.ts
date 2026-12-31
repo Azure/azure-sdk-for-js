@@ -23,8 +23,6 @@ import { createWriteStream, existsSync } from "node:fs";
 import path from "node:path";
 import { extract } from "tar";
 import * as unzipper from "unzipper";
-import { PassThrough } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { delay } from "./checkWithTimeout.ts";
 import process from "node:process";
 import os from "node:os";
@@ -148,10 +146,7 @@ async function downloadTestProxy(downloadLocation: string, downloadUrl: string):
   const data = await response.arrayBuffer();
   log(`Extracting test proxy binary to ${downloadLocation}`);
   if (downloadUrl.endsWith(".tar.gz")) {
-    const stream = new PassThrough();
-    stream.write(Buffer.from(data));
-    stream.end();
-    await pipeline(stream, extract({ cwd: downloadLocation }));
+    await extract({ input: new Uint8Array(data), cwd: downloadLocation });
   } else {
     const stream = await unzipper.Open.buffer(Buffer.from(data));
     await stream.extract({ path: downloadLocation });

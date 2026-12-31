@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to creates a new firewall rule or updates an existing firewall rule on a DocumentDB cluster.
  *
  * @summary creates a new firewall rule or updates an existing firewall rule on a DocumentDB cluster.
- * x-ms-original-file: 2026-09-01/MongoClusters_FirewallRuleCreate.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_FirewallRuleCreate.json
  */
 async function createsAFirewallRuleOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();

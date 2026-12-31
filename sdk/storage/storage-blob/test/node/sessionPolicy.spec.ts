@@ -6,7 +6,7 @@ import * as http from "node:http";
 import type { AddressInfo } from "node:net";
 import { Readable } from "node:stream";
 import { finished } from "node:stream/promises";
-import type { WebResourceLike } from "@azure/core-http-compat";
+import type { WebResourceLike } from "@azure/storage-common/compatibility";
 import type {
   HttpMethods,
   PipelinePolicy,
@@ -161,6 +161,21 @@ describe("storageSessionAuthenticationPolicy", () => {
 
     assert.lengthOf(harness.bearerSeen, 1);
     assert.strictEqual(harness.sent[0].authorization, "Bearer fake-token");
+  });
+
+  it("propagates a missing container error from Create Session without sending the download", async () => {
+    const harness = createHarness({
+      createSessionResponse: () => ({
+        status: 404,
+        headers: { "x-ms-error-code": "ContainerNotFound" },
+      }),
+    });
+
+    await expect(harness.send()).rejects.toMatchObject({
+      statusCode: 404,
+      code: "ContainerNotFound",
+    });
+    assert.isEmpty(harness.sent);
   });
 
   it("returns non-401 responses without falling back", async () => {

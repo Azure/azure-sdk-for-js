@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to delete a privileged job.
  *
  * @summary delete a privileged job.
- * x-ms-original-file: 2026-10-01/EdgeMachineDiskPrivilegedJobs_Delete.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineDiskPrivilegedJobs_Delete.json
  */
 async function edgeMachineDiskPrivilegedJobsDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();

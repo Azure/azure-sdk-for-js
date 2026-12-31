@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to creates or updates an Azure Cosmos DB database account. The "Update" method is preferred when performing updates on an account.
  *
  * @summary creates or updates an Azure Cosmos DB database account. The "Update" method is preferred when performing updates on an account.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBDatabaseAccountCreateMax.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBDatabaseAccountCreateMax.json
  */
 async function cosmosDBDatabaseAccountCreateMax(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -82,7 +82,7 @@ async function cosmosDBDatabaseAccountCreateMax(): Promise<void> {
  * This sample demonstrates how to creates or updates an Azure Cosmos DB database account. The "Update" method is preferred when performing updates on an account.
  *
  * @summary creates or updates an Azure Cosmos DB database account. The "Update" method is preferred when performing updates on an account.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBDatabaseAccountCreateMin.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBDatabaseAccountCreateMin.json
  */
 async function cosmosDBDatabaseAccountCreateMin(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -101,7 +101,7 @@ async function cosmosDBDatabaseAccountCreateMin(): Promise<void> {
  * This sample demonstrates how to creates or updates an Azure Cosmos DB database account. The "Update" method is preferred when performing updates on an account.
  *
  * @summary creates or updates an Azure Cosmos DB database account. The "Update" method is preferred when performing updates on an account.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBRestoreDatabaseAccountCreateUpdate.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBRestoreDatabaseAccountCreateUpdate.json
  */
 async function cosmosDBRestoreDatabaseAccountCreateUpdateJson(): Promise<void> {
   const credential = new DefaultAzureCredential();

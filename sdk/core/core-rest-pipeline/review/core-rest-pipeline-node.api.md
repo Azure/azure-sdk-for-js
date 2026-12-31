@@ -49,6 +49,9 @@ export interface AuthorizeRequestOnChallengeOptions {
 }
 
 // @public
+export const authorizeRequestOnTenantChallenge: (challengeOptions: AuthorizeRequestOnChallengeOptions) => Promise<boolean>;
+
+// @public
 export interface AuthorizeRequestOptions {
     getAccessToken: (scopes: string[], options: GetTokenOptions) => Promise<AccessToken | null>;
     logger?: AzureLogger;
@@ -467,6 +470,7 @@ export interface SystemErrorRetryPolicyOptions {
 // @public
 export interface TelemetryOptions {
     clientRequestIdHeaderName?: string;
+    includeUserAgentOriginal?: boolean;
 }
 
 // @public
@@ -504,6 +508,7 @@ export const tracingPolicyName = "tracingPolicy";
 // @public
 export interface TracingPolicyOptions {
     additionalAllowedQueryParameters?: string[];
+    includeUserAgentOriginal?: boolean;
     userAgentPrefix?: string;
 }
 

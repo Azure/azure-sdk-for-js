@@ -5,7 +5,7 @@ import type {
   KeepAliveOptions,
   ExtendedServiceClientOptions,
   HttpPipelineLogLevel,
-} from "@azure/core-http-compat";
+} from "@azure/storage-common/compatibility";
 import {
   CompatResponse as HttpOperationResponse,
   RequestPolicy as IHttpClient,
@@ -16,7 +16,7 @@ import {
   WebResourceLike as WebResource,
   convertHttpClient,
   createRequestPolicyFactoryPolicy,
-} from "@azure/core-http-compat";
+} from "@azure/storage-common/compatibility";
 import type {
   ProxySettings as ProxyOptions,
   UserAgentPolicyOptions as UserAgentOptions,
@@ -27,9 +27,11 @@ import type {
 } from "@azure/core-rest-pipeline";
 import {
   bearerTokenAuthenticationPolicy,
+  createPipelineFromOptions,
   decompressResponsePolicyName,
 } from "@azure/core-rest-pipeline";
-import { authorizeRequestOnTenantChallenge, createClientPipeline } from "@azure/core-client";
+import { authorizeRequestOnTenantChallenge } from "@azure/core-client";
+import type { AdditionalPolicyConfig } from "@azure-rest/core-client";
 import type { TokenCredential } from "@azure/core-auth";
 import { isTokenCredential } from "@azure/core-auth";
 
@@ -46,6 +48,7 @@ import {
   StorageBrowserPolicyFactory,
   storageCorrectContentLengthPolicy,
   storageRequestFailureDetailsParserPolicy,
+  storageServiceErrorPolicy,
 } from "@azure/storage-common";
 import {
   StorageOAuthScopes,
@@ -261,7 +264,13 @@ function processDownlevelPipeline(
 }
 
 export function getCoreClientOptions(pipeline: PipelineLike): ExtendedServiceClientOptions {
-  const { httpClient: v1Client, ...restOptions } = pipeline.options as StoragePipelineOptions;
+  const {
+    httpClient: v1Client,
+    additionalPolicies,
+    ...restOptions
+  } = pipeline.options as StoragePipelineOptions & {
+    additionalPolicies?: AdditionalPolicyConfig[];
+  };
 
   let httpClient: HttpClient = (pipeline as any)._coreHttpClient;
   if (!httpClient) {
@@ -276,7 +285,7 @@ export function getCoreClientOptions(pipeline: PipelineLike): ExtendedServiceCli
       restOptions.userAgentOptions && restOptions.userAgentOptions.userAgentPrefix
         ? `${restOptions.userAgentOptions.userAgentPrefix} ${packageDetails}`
         : `${packageDetails}`;
-    corePipeline = createClientPipeline({
+    corePipeline = createPipelineFromOptions({
       ...restOptions,
       loggingOptions: {
         additionalAllowedHeaderNames: StorageQueueLoggingAllowedHeaderNames,
@@ -289,11 +298,10 @@ export function getCoreClientOptions(pipeline: PipelineLike): ExtendedServiceCli
     });
     corePipeline.removePolicy({ phase: "Retry" });
     corePipeline.removePolicy({ name: decompressResponsePolicyName });
-    corePipeline.removePolicy({ name: "deserializationPolicy" });
-    corePipeline.removePolicy({ name: "serializationPolicy" });
     corePipeline.addPolicy(storageCorrectContentLengthPolicy());
     corePipeline.addPolicy(storageRetryPolicy(restOptions.retryOptions), { phase: "Retry" });
     corePipeline.addPolicy(storageRequestFailureDetailsParserPolicy());
+    corePipeline.addPolicy(storageServiceErrorPolicy(), { afterPhase: "Deserialize" });
     corePipeline.addPolicy(storageBrowserPolicy());
     const downlevelResults = processDownlevelPipeline(pipeline);
     if (downlevelResults) {
@@ -320,6 +328,13 @@ export function getCoreClientOptions(pipeline: PipelineLike): ExtendedServiceCli
         }),
         { phase: "Sign" },
       );
+    }
+    // Added once here: the generated client would otherwise add them again for every client
+    // sharing this pipeline.
+    for (const { policy, position } of additionalPolicies ?? []) {
+      corePipeline.addPolicy(policy, {
+        afterPhase: position === "perRetry" ? "Sign" : undefined,
+      });
     }
     (pipeline as any)._corePipeline = corePipeline;
   }

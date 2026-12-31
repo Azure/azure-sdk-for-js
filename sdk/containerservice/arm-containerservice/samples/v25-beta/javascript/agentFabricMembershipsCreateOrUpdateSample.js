@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to creates or updates the AgentFabric membership of a managed cluster.
  *
  * @summary creates or updates the AgentFabric membership of a managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentFabricMemberships_CreateOrUpdate.json
+ * x-ms-original-file: 2026-10-02-preview/AgentFabricMemberships_CreateOrUpdate.json
  */
 async function createOrUpdateAgentFabricMembership() {
   const credential = new DefaultAzureCredential();

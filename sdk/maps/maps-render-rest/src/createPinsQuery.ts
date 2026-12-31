@@ -71,7 +71,7 @@ export interface PinSet {
  * @example
  * ```ts snippet:ReadmeSampleCreatePinsQuery
  * import { DefaultAzureCredential } from "@azure/identity";
- * import MapsRender, { PinSet, createPinsQuery } from "@azure-rest/maps-render";
+ * import MapsRender, { type PinSet, createPinsQuery } from "@azure-rest/maps-render";
  * import { createWriteStream } from "node:fs";
  *
  * const credential = new DefaultAzureCredential();

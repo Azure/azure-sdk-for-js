@@ -121,6 +121,9 @@ export function getSubscriptionId(): string {
  * and #32 — applied to BOTH record and playback modes so that source-code
  * literals (`SYNTHETICS_SUBSCRIPTION_ID`, role-assignment GUIDs, principal IDs)
  * match the sanitized values in committed cassettes.
+ *
+ * Playback ignores the `api-version` query value so version-only updates can
+ * reuse existing recordings.
  */
 export async function setupRecorder(ctx: TestInfo): Promise<{
   recorder: Recorder;
@@ -130,6 +133,9 @@ export async function setupRecorder(ctx: TestInfo): Promise<{
   const recorder = new Recorder(ctx);
   try {
     await recorder.start(recorderOptions);
+    await recorder.setMatcher("CustomDefaultMatcher", {
+      ignoredQueryParameters: ["api-version"],
+    });
     // Cross-sub sanitizers must be added in both "record" and "playback" so
     // that on playback the proxy rewrites outgoing source-code literals to
     // match the cassette. Mirrors the Python conftest.

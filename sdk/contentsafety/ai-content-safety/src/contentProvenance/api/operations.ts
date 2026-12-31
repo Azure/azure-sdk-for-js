@@ -3,6 +3,7 @@
 
 import { ContentProvenanceContext as Client } from "./index.js";
 import {
+  KnownVersions,
   DetectOptions,
   detectOptionsSerializer,
   DetectProvenanceResult,
@@ -30,7 +31,7 @@ export function _getOperationStatusSend(
     "/provenance/operations/{operationId}{?api%2Dversion}",
     {
       operationId: operationId,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? KnownVersions.V20260901Preview,
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -71,7 +72,7 @@ export function _detectSend(
   const path = expandUrlTemplate(
     "/provenance:detect{?api%2Dversion}",
     {
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? KnownVersions.V20260901Preview,
     },
     {
       allowReserved: optionalParams?.requestOptions?.skipUrlEncoding,
@@ -103,7 +104,7 @@ export async function _detectDeserialize(
   return detectProvenanceResultDeserializer(result.body.result);
 }
 
-/** Starts an asynchronous Content Provenance Detection operation that inspects the supplied media for Microsoft-issued C2PA and imperceptible watermark signals indicating the content was created or modified using AI. */
+/** Starts an asynchronous Content Provenance Detection operation that inspects the supplied image, audio, video, or text content for signals indicating the content was created or modified using AI: Microsoft-issued C2PA credentials, imperceptible watermarks in media, and AI declarations in metadata. */
 export function detect(
   context: Client,
   options: DetectOptions,
@@ -115,6 +116,6 @@ export function detect(
     abortSignal: optionalParams?.abortSignal,
     getInitialResponse: () => _detectSend(context, options, optionalParams),
     resourceLocationConfig: "operation-location",
-    apiVersion: context.apiVersion ?? "2026-09-01-preview",
+    apiVersion: context.apiVersion ?? KnownVersions.V20260901Preview,
   }) as PollerLike<OperationState<DetectProvenanceResult>, DetectProvenanceResult>;
 }

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to restores a soft-deleted Azure Cosmos DB SQL database.
  *
  * @summary restores a soft-deleted Azure Cosmos DB SQL database.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSoftDeletedSqlDatabaseRestore.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSoftDeletedSqlDatabaseRestore.json
  */
 async function cosmosDBSoftDeletedSqlDatabaseRestore(): Promise<void> {
   const credential = new DefaultAzureCredential();

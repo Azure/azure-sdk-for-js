@@ -135,6 +135,8 @@ export interface AgentPool extends ProxyResource {
   localDNSProfile?: LocalDNSProfile;
   /** Settings to determine the prepared image specification used to provision nodes in a pool. */
   preparedImageSpecificationProfile?: PreparedImageSpecificationProfile;
+  /** FlexNode-only settings. Only valid when the pool type is FlexNodes. */
+  flexNodesProfile?: AgentPoolFlexNodesProfile;
 }
 
 export function agentPoolSerializer(item: AgentPool): any {
@@ -197,6 +199,7 @@ export function agentPoolSerializer(item: AgentPool): any {
       "status",
       "localDNSProfile",
       "preparedImageSpecificationProfile",
+      "flexNodesProfile",
     ])
       ? undefined
       : _agentPoolPropertiesSerializer(item),
@@ -342,6 +345,8 @@ export interface ManagedClusterAgentPoolProfileProperties {
   localDNSProfile?: LocalDNSProfile;
   /** Settings to determine the prepared image specification used to provision nodes in a pool. */
   preparedImageSpecificationProfile?: PreparedImageSpecificationProfile;
+  /** FlexNode-only settings. Only valid when the pool type is FlexNodes. */
+  flexNodesProfile?: AgentPoolFlexNodesProfile;
 }
 
 export function managedClusterAgentPoolProfilePropertiesSerializer(
@@ -445,6 +450,9 @@ export function managedClusterAgentPoolProfilePropertiesSerializer(
     preparedImageSpecificationProfile: !item["preparedImageSpecificationProfile"]
       ? item["preparedImageSpecificationProfile"]
       : preparedImageSpecificationProfileSerializer(item["preparedImageSpecificationProfile"]),
+    flexNodesProfile: !item["flexNodesProfile"]
+      ? item["flexNodesProfile"]
+      : agentPoolFlexNodesProfileSerializer(item["flexNodesProfile"]),
   };
 }
 
@@ -562,6 +570,9 @@ export function managedClusterAgentPoolProfilePropertiesDeserializer(
     preparedImageSpecificationProfile: !item["preparedImageSpecificationProfile"]
       ? item["preparedImageSpecificationProfile"]
       : preparedImageSpecificationProfileDeserializer(item["preparedImageSpecificationProfile"]),
+    flexNodesProfile: !item["flexNodesProfile"]
+      ? item["flexNodesProfile"]
+      : agentPoolFlexNodesProfileDeserializer(item["flexNodesProfile"]),
   };
 }
 
@@ -1579,8 +1590,8 @@ export interface AgentPoolNetworkInterface {
   vnetSubnetId?: string;
   /** Whether accelerated networking is enabled on this secondary NIC. If omitted, this defaults to true only when the agent pool VM SKU supports accelerated networking. Validation will fail if it is enabled on an unsupported SKU or NIC configuration. */
   enableAcceleratedNetworking?: boolean;
-  /** Public IP configuration for this secondary NIC. Only valid when `type` is `Standard`. Set `publicIPAddressVersion` to provision a per-VM instance-level public IP for the NIC, then optionally shape it with `ipTags` or `publicIPPrefixID`. If omitted, no public IP is provisioned. Idle timeout is not configurable. For more information, see https://aka.ms/aks/multi-nic */
-  publicIPAddressConfiguration?: AgentPoolNICPublicIPAddressConfiguration;
+  /** Public IP configurations for a Standard secondary NIC on a VirtualMachineScaleSets pool. Specify IPv4 alone, or IPv4 and IPv6 in either order. IPv6 requires a dual-stack cluster and secondary subnet. AKS Automatic and node auto-provisioning are unsupported. Configurations are immutable after creation. If omitted on creation, no public IP is provisioned. Older APIs expose IPv4 only; unchanged GET/PUT round trips preserve the full stored configuration. For more information, see https://aka.ms/aks/multi-nic */
+  publicIPAddressConfigurations?: AgentPoolNICPublicIPAddressConfiguration[];
 }
 
 export function agentPoolNetworkInterfaceSerializer(item: AgentPoolNetworkInterface): any {
@@ -1588,9 +1599,11 @@ export function agentPoolNetworkInterfaceSerializer(item: AgentPoolNetworkInterf
     type: item["type"],
     vnetSubnetId: item["vnetSubnetId"],
     enableAcceleratedNetworking: item["enableAcceleratedNetworking"],
-    publicIPAddressConfiguration: !item["publicIPAddressConfiguration"]
-      ? item["publicIPAddressConfiguration"]
-      : agentPoolNICPublicIPAddressConfigurationSerializer(item["publicIPAddressConfiguration"]),
+    publicIPAddressConfigurations: !item["publicIPAddressConfigurations"]
+      ? item["publicIPAddressConfigurations"]
+      : agentPoolNICPublicIPAddressConfigurationArraySerializer(
+          item["publicIPAddressConfigurations"],
+        ),
   };
 }
 
@@ -1599,9 +1612,11 @@ export function agentPoolNetworkInterfaceDeserializer(item: any): AgentPoolNetwo
     type: item["type"],
     vnetSubnetId: item["vnetSubnetId"],
     enableAcceleratedNetworking: item["enableAcceleratedNetworking"],
-    publicIPAddressConfiguration: !item["publicIPAddressConfiguration"]
-      ? item["publicIPAddressConfiguration"]
-      : agentPoolNICPublicIPAddressConfigurationDeserializer(item["publicIPAddressConfiguration"]),
+    publicIPAddressConfigurations: !item["publicIPAddressConfigurations"]
+      ? item["publicIPAddressConfigurations"]
+      : agentPoolNICPublicIPAddressConfigurationArrayDeserializer(
+          item["publicIPAddressConfigurations"],
+        ),
   };
 }
 
@@ -1623,13 +1638,29 @@ export enum KnownAgentPoolNetworkInterfaceType {
  */
 export type AgentPoolNetworkInterfaceType = string;
 
-/** Public IP configuration applied to a secondary NIC on an agent pool. `ipTags` and `publicIPPrefixID` are mutually exclusive, matching the primary NIC's behavior. For more information, see https://aka.ms/aks/multi-nic */
+export function agentPoolNICPublicIPAddressConfigurationArraySerializer(
+  result: Array<AgentPoolNICPublicIPAddressConfiguration>,
+): any[] {
+  return result.map((item) => {
+    return agentPoolNICPublicIPAddressConfigurationSerializer(item);
+  });
+}
+
+export function agentPoolNICPublicIPAddressConfigurationArrayDeserializer(
+  result: Array<AgentPoolNICPublicIPAddressConfiguration>,
+): any[] {
+  return result.map((item) => {
+    return agentPoolNICPublicIPAddressConfigurationDeserializer(item);
+  });
+}
+
+/** Public IP configuration for one address family on a Standard secondary NIC. Each NIC requires IPv4 and may also configure IPv6 on a dual-stack cluster and secondary subnet. IP tags cannot be combined with a public IP prefix on any configuration of the same NIC. For more information, see https://aka.ms/aks/multi-nic */
 export interface AgentPoolNICPublicIPAddressConfiguration {
-  /** IP version of the public IP provisioned for this NIC. Required: its presence is what enables public IP provisioning, so an empty configuration allocates nothing. `IPv4` is the only accepted value. */
+  /** Address family of this public IP configuration. IPv4 is required on the NIC; an additional IPv6 configuration requires a dual-stack cluster and secondary subnet. Each family may appear at most once. */
   publicIPAddressVersion: AgentPoolNICPublicIPAddressVersion;
-  /** IP tags to attach to the public IP allocated for this NIC. Each tag's `ipTagType` must be `FirstPartyUsage`, `NetworkDomain`, or `RoutingPreference`. Mutually exclusive with `publicIPPrefixID`. */
+  /** IP tags supported for the address family of this public IP configuration. Each tag's `ipTagType` must be `FirstPartyUsage`, `NetworkDomain`, or `RoutingPreference`. RoutingPreference=Internet is supported only for IPv4. No configuration on the same NIC may use a public IP prefix when tags are specified. */
   ipTags?: IPTag[];
-  /** The resource ID of a public IP prefix to draw this NIC's public IP from. Mutually exclusive with `ipTags`. */
+  /** The resource ID of a public IP prefix with the same address family as this configuration. An IPv6 prefix requires an IPv4 prefix on the same NIC. No configuration on that NIC may use IP tags when a prefix is specified. */
   publicIPPrefixID?: string;
 }
 
@@ -1653,18 +1684,21 @@ export function agentPoolNICPublicIPAddressConfigurationDeserializer(
   };
 }
 
-/** IP version of the public IP allocated for a secondary NIC. `IPv4` is the only accepted value. */
+/** Address family of a public IP allocated for a Standard secondary NIC. IPv4 is required; IPv6 may also be configured on a dual-stack cluster and secondary subnet. */
 export enum KnownAgentPoolNICPublicIPAddressVersion {
   /** The public IP allocated for the NIC will be IPv4. */
   IPv4 = "IPv4",
+  /** The public IP allocated for the NIC will be IPv6. */
+  IPv6 = "IPv6",
 }
 
 /**
- * IP version of the public IP allocated for a secondary NIC. `IPv4` is the only accepted value. \
+ * Address family of a public IP allocated for a Standard secondary NIC. IPv4 is required; IPv6 may also be configured on a dual-stack cluster and secondary subnet. \
  * {@link KnownAgentPoolNICPublicIPAddressVersion} can be used interchangeably with AgentPoolNICPublicIPAddressVersion,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
- * **IPv4**: The public IP allocated for the NIC will be IPv4.
+ * **IPv4**: The public IP allocated for the NIC will be IPv4. \
+ * **IPv6**: The public IP allocated for the NIC will be IPv6.
  */
 export type AgentPoolNICPublicIPAddressVersion = string;
 
@@ -2433,6 +2467,44 @@ export function preparedImageSpecificationProfileDeserializer(
   };
 }
 
+/** Settings that apply only to FlexNodes agent pools. */
+export interface AgentPoolFlexNodesProfile {
+  /** Disconnect-tolerance settings. */
+  disconnectTolerance?: DisconnectToleranceProfile;
+}
+
+export function agentPoolFlexNodesProfileSerializer(item: AgentPoolFlexNodesProfile): any {
+  return {
+    disconnectTolerance: !item["disconnectTolerance"]
+      ? item["disconnectTolerance"]
+      : disconnectToleranceProfileSerializer(item["disconnectTolerance"]),
+  };
+}
+
+export function agentPoolFlexNodesProfileDeserializer(item: any): AgentPoolFlexNodesProfile {
+  return {
+    disconnectTolerance: !item["disconnectTolerance"]
+      ? item["disconnectTolerance"]
+      : disconnectToleranceProfileDeserializer(item["disconnectTolerance"]),
+  };
+}
+
+/** Disconnect-tolerance settings for FlexNode nodes. */
+export interface DisconnectToleranceProfile {
+  /** Whether nodes keep running their local workloads when disconnected from the API server. The default is true for FlexNode agent pools. Turn it off to keep standard Kubernetes behavior, where pods on an unreachable node are evicted and rescheduled on other nodes. */
+  enabled?: boolean;
+}
+
+export function disconnectToleranceProfileSerializer(item: DisconnectToleranceProfile): any {
+  return { enabled: item["enabled"] };
+}
+
+export function disconnectToleranceProfileDeserializer(item: any): DisconnectToleranceProfile {
+  return {
+    enabled: item["enabled"],
+  };
+}
+
 /** The resource model definition for a Azure Resource Manager proxy resource. It will not have tags and a location */
 export interface ProxyResource extends Resource {}
 
@@ -2724,6 +2796,8 @@ export interface BootstrapNodeConfig {
   readonly taints?: string[];
   /** Kubelet configuration. */
   readonly kubelet?: BootstrapKubeletConfig;
+  /** The effective disconnect-tolerance setting for nodes joining this FlexNode agent pool. */
+  readonly disconnectTolerance?: DisconnectToleranceProfile;
 }
 
 export function bootstrapNodeConfigDeserializer(item: any): BootstrapNodeConfig {
@@ -2740,6 +2814,9 @@ export function bootstrapNodeConfigDeserializer(item: any): BootstrapNodeConfig 
     kubelet: !item["kubelet"]
       ? item["kubelet"]
       : bootstrapKubeletConfigDeserializer(item["kubelet"]),
+    disconnectTolerance: !item["disconnectTolerance"]
+      ? item["disconnectTolerance"]
+      : disconnectToleranceProfileDeserializer(item["disconnectTolerance"]),
   };
 }
 
@@ -3785,6 +3862,9 @@ export function managedClusterAgentPoolProfileSerializer(
     preparedImageSpecificationProfile: !item["preparedImageSpecificationProfile"]
       ? item["preparedImageSpecificationProfile"]
       : preparedImageSpecificationProfileSerializer(item["preparedImageSpecificationProfile"]),
+    flexNodesProfile: !item["flexNodesProfile"]
+      ? item["flexNodesProfile"]
+      : agentPoolFlexNodesProfileSerializer(item["flexNodesProfile"]),
     name: item["name"],
   };
 }
@@ -3903,6 +3983,9 @@ export function managedClusterAgentPoolProfileDeserializer(
     preparedImageSpecificationProfile: !item["preparedImageSpecificationProfile"]
       ? item["preparedImageSpecificationProfile"]
       : preparedImageSpecificationProfileDeserializer(item["preparedImageSpecificationProfile"]),
+    flexNodesProfile: !item["flexNodesProfile"]
+      ? item["flexNodesProfile"]
+      : agentPoolFlexNodesProfileDeserializer(item["flexNodesProfile"]),
     name: item["name"],
   };
 }
@@ -8198,6 +8281,8 @@ export enum KnownControlPlaneScalingSize {
   H4 = "H4",
   /** H8 scaling size provides increased guaranteed performance over H4. */
   H8 = "H8",
+  /** Disables control plane scaling profile on a cluster where it is enabled. */
+  Disabled = "Disabled",
 }
 
 /**
@@ -8207,7 +8292,8 @@ export enum KnownControlPlaneScalingSize {
  * ### Known values supported by the service
  * **H2**: H2 is the smallest scaling size with guaranteed capacity and predictable performance beyond standard tier defaults. \
  * **H4**: H4 scaling size provides increased guaranteed performance over H2. \
- * **H8**: H8 scaling size provides increased guaranteed performance over H4.
+ * **H8**: H8 scaling size provides increased guaranteed performance over H4. \
+ * **Disabled**: Disables control plane scaling profile on a cluster where it is enabled.
  */
 export type ControlPlaneScalingSize = string;
 
@@ -10291,6 +10377,8 @@ export interface MachineProperties {
   localDNSProfile?: LocalDNSProfile;
   /** The Capacity Reservation Group to provide virtual machines from a reserved group of Machines */
   capacityReservation?: CapacityReservation;
+  /** The effective FlexNode-only settings for this machine. Returned only for FlexNode machines. */
+  readonly flexNodesProfile?: MachineFlexNodesProfile;
 }
 
 export function machinePropertiesSerializer(item: MachineProperties): any {
@@ -10361,6 +10449,9 @@ export function machinePropertiesDeserializer(item: any): MachineProperties {
     capacityReservation: !item["capacityReservation"]
       ? item["capacityReservation"]
       : capacityReservationDeserializer(item["capacityReservation"]),
+    flexNodesProfile: !item["flexNodesProfile"]
+      ? item["flexNodesProfile"]
+      : machineFlexNodesProfileDeserializer(item["flexNodesProfile"]),
   };
 }
 
@@ -10769,6 +10860,20 @@ export function capacityReservationGroupSerializer(item: CapacityReservationGrou
 export function capacityReservationGroupDeserializer(item: any): CapacityReservationGroup {
   return {
     id: item["id"],
+  };
+}
+
+/** Effective FlexNode-only settings for a machine, set by AKS from its agent pool. */
+export interface MachineFlexNodesProfile {
+  /** Disconnect-tolerance settings. */
+  disconnectTolerance?: DisconnectToleranceProfile;
+}
+
+export function machineFlexNodesProfileDeserializer(item: any): MachineFlexNodesProfile {
+  return {
+    disconnectTolerance: !item["disconnectTolerance"]
+      ? item["disconnectTolerance"]
+      : disconnectToleranceProfileDeserializer(item["disconnectTolerance"]),
   };
 }
 
@@ -14223,8 +14328,10 @@ export enum KnownVersions {
   V20260801 = "2026-08-01",
   /** The 2026-09-01 API version. */
   V20260901 = "2026-09-01",
-  /** The 2026-09-02-preview API version. */
-  V20260902Preview = "2026-09-02-preview",
+  /** The 2026-10-01 API version. */
+  V20261001 = "2026-10-01",
+  /** The 2026-10-02-preview API version. */
+  V20261002Preview = "2026-10-02-preview",
 }
 
 export function _agentPoolPropertiesSerializer(item: AgentPool): any {
@@ -14326,6 +14433,9 @@ export function _agentPoolPropertiesSerializer(item: AgentPool): any {
     preparedImageSpecificationProfile: !item["preparedImageSpecificationProfile"]
       ? item["preparedImageSpecificationProfile"]
       : preparedImageSpecificationProfileSerializer(item["preparedImageSpecificationProfile"]),
+    flexNodesProfile: !item["flexNodesProfile"]
+      ? item["flexNodesProfile"]
+      : agentPoolFlexNodesProfileSerializer(item["flexNodesProfile"]),
   };
 }
 
@@ -14441,6 +14551,9 @@ export function _agentPoolPropertiesDeserializer(item: any) {
     preparedImageSpecificationProfile: !item["preparedImageSpecificationProfile"]
       ? item["preparedImageSpecificationProfile"]
       : preparedImageSpecificationProfileDeserializer(item["preparedImageSpecificationProfile"]),
+    flexNodesProfile: !item["flexNodesProfile"]
+      ? item["flexNodesProfile"]
+      : agentPoolFlexNodesProfileDeserializer(item["flexNodesProfile"]),
   };
 }
 

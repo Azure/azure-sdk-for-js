@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
  *
  * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
- * x-ms-original-file: 2026-09-01/MongoClusters_PatchCMK.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PatchCMK.json
  */
 async function updatesTheCustomerManagedEncryptionKeyOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -42,7 +42,7 @@ async function updatesTheCustomerManagedEncryptionKeyOnADocumentDBClusterResourc
  * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
  *
  * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
- * x-ms-original-file: 2026-09-01/MongoClusters_PatchDataApi.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PatchDataApi.json
  */
 async function enablesDataAPIOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -58,7 +58,7 @@ async function enablesDataAPIOnADocumentDBClusterResource(): Promise<void> {
  * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
  *
  * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
- * x-ms-original-file: 2026-09-01/MongoClusters_PatchDisableNativeAuth.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PatchDisableNativeAuth.json
  */
 async function updatesTheAllowedAuthenticationModesToRemoveNativeAuthentication(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -74,7 +74,23 @@ async function updatesTheAllowedAuthenticationModesToRemoveNativeAuthentication(
  * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
  *
  * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
- * x-ms-original-file: 2026-09-01/MongoClusters_PatchDiskSize.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PatchDisableServiceManagedFailover.json
+ */
+async function disablesServiceManagedFailoverOnADocumentDBCluster(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new MongoClusterManagementClient(credential, subscriptionId);
+  const result = await client.mongoClusters.update("TestResourceGroup", "myMongoCluster", {
+    properties: { serviceManagedFailover: { mode: "Disabled" } },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
+ *
+ * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PatchDiskSize.json
  */
 async function updatesTheDiskSizeOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -90,7 +106,7 @@ async function updatesTheDiskSizeOnADocumentDBClusterResource(): Promise<void> {
  * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
  *
  * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
- * x-ms-original-file: 2026-09-01/MongoClusters_PatchEnableEntraIDAuth.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PatchEnableEntraIDAuth.json
  */
 async function updatesTheAllowedAuthenticationModesToIncludeMicrosoftEntraIDAuthentication(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -106,7 +122,23 @@ async function updatesTheAllowedAuthenticationModesToIncludeMicrosoftEntraIDAuth
  * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
  *
  * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
- * x-ms-original-file: 2026-09-01/MongoClusters_PatchNetworkBypassMode.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PatchEnableServiceManagedFailover.json
+ */
+async function enablesServiceManagedFailoverOnAPrimaryDocumentDBClusterWithACrossRegionReplica(): Promise<void> {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+  const client = new MongoClusterManagementClient(credential, subscriptionId);
+  const result = await client.mongoClusters.update("TestResourceGroup", "myMongoCluster", {
+    properties: { serviceManagedFailover: { mode: "Enabled" } },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
+ *
+ * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PatchNetworkBypassMode.json
  */
 async function enablesNetworkBypassModeOnAnAzureDocumentDBClusterResourceToAllowTheAzureCosmosDBServiceToBypassNetworkRestrictions(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -122,7 +154,7 @@ async function enablesNetworkBypassModeOnAnAzureDocumentDBClusterResourceToAllow
  * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
  *
  * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
- * x-ms-original-file: 2026-09-01/MongoClusters_PatchPrivateNetworkAccess.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PatchPrivateNetworkAccess.json
  */
 async function disablesPublicNetworkAccessOnADocumentDBClusterResourceWithAPrivateEndpointConnection(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -138,7 +170,7 @@ async function disablesPublicNetworkAccessOnADocumentDBClusterResourceWithAPriva
  * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
  *
  * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
- * x-ms-original-file: 2026-09-01/MongoClusters_PatchSSDv2.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PatchSSDv2.json
  */
 async function updatesThePremiumSSDv2SizeOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -154,7 +186,7 @@ async function updatesThePremiumSSDv2SizeOnADocumentDBClusterResource(): Promise
  * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
  *
  * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
- * x-ms-original-file: 2026-09-01/MongoClusters_PatchTags.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_PatchTags.json
  */
 async function updatesStringValuedResourceTagsWithoutChangingTheExistingPremiumSSDStorageType(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -170,7 +202,7 @@ async function updatesStringValuedResourceTagsWithoutChangingTheExistingPremiumS
  * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
  *
  * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
- * x-ms-original-file: 2026-09-01/MongoClusters_ResetPassword.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_ResetPassword.json
  */
 async function resetsTheAdministratorLoginPassword(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -186,7 +218,7 @@ async function resetsTheAdministratorLoginPassword(): Promise<void> {
  * This sample demonstrates how to updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
  *
  * @summary updates an existing DocumentDB cluster. The request body can contain one to many of the properties present in the normal DocumentDB cluster definition.
- * x-ms-original-file: 2026-09-01/MongoClusters_Update.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_Update.json
  */
 async function updatesADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -213,8 +245,10 @@ async function main(): Promise<void> {
   await updatesTheCustomerManagedEncryptionKeyOnADocumentDBClusterResource();
   await enablesDataAPIOnADocumentDBClusterResource();
   await updatesTheAllowedAuthenticationModesToRemoveNativeAuthentication();
+  await disablesServiceManagedFailoverOnADocumentDBCluster();
   await updatesTheDiskSizeOnADocumentDBClusterResource();
   await updatesTheAllowedAuthenticationModesToIncludeMicrosoftEntraIDAuthentication();
+  await enablesServiceManagedFailoverOnAPrimaryDocumentDBClusterWithACrossRegionReplica();
   await enablesNetworkBypassModeOnAnAzureDocumentDBClusterResourceToAllowTheAzureCosmosDBServiceToBypassNetworkRestrictions();
   await disablesPublicNetworkAccessOnADocumentDBClusterResourceWithAPrivateEndpointConnection();
   await updatesThePremiumSSDv2SizeOnADocumentDBClusterResource();

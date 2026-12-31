@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to delete an Azure Kubernetes Application Network resource.
  *
  * @summary delete an Azure Kubernetes Application Network resource.
- * x-ms-original-file: 2026-08-01-preview/AppLinks_Delete.json
+ * x-ms-original-file: 2026-11-01/AppLinks_Delete.json
  */
 async function appLinksDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();

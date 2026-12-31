@@ -14,10 +14,14 @@ parameters:
   - name: TargetDocRepoName
     type: string
     default: azure-docs-sdk-node
+  - name: UsePermissiveNetworkIsolation
+    type: boolean
+    default: false
 
 extends:
   template: /eng/pipelines/templates/stages/1es-redirect.yml
   parameters:
+    UsePermissiveNetworkIsolation: ${{ parameters.UsePermissiveNetworkIsolation }}
     stages:
       - stage: Build
         jobs:

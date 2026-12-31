@@ -369,7 +369,17 @@ export interface ManagedClustersOperations {
     resourceGroupName: string,
     options?: ManagedClustersListByResourceGroupOptionalParams,
   ) => PagedAsyncIterableIterator<ManagedCluster>;
-  /** Deletes a managed cluster. */
+  /**
+   * Deletes a managed cluster.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   delete: (
     resourceGroupName: string,
     resourceName: string,
@@ -387,7 +397,17 @@ export interface ManagedClustersOperations {
     resourceName: string,
     options?: ManagedClustersDeleteOptionalParams,
   ) => Promise<void>;
-  /** Updates tags on a managed cluster. */
+  /**
+   * Updates tags on a managed cluster.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   updateTags: (
     resourceGroupName: string,
     resourceName: string,
@@ -408,7 +428,17 @@ export interface ManagedClustersOperations {
     parameters: TagsObject,
     options?: ManagedClustersUpdateTagsOptionalParams,
   ) => Promise<ManagedCluster>;
-  /** Creates or updates a managed cluster. */
+  /**
+   * Creates or updates a managed cluster.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   createOrUpdate: (
     resourceGroupName: string,
     resourceName: string,

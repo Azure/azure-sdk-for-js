@@ -4,7 +4,7 @@ description: "Azure SDK source code review rules covering architecture, performa
 ---
 # SDK Source Review — Architecture, Performance, Security
 
-**Scope:** Production `src/` and `review/*.api.md`. Skip `src/generated/`, private methods, `@internal`, tests, style.
+**Scope:** Production `src/` and `review/*.api.md`. Skip `src/generated/`, auto-generated ARM management packages (`sdk/*/arm-*/**`, governed by `mgmt-sdk.instructions.md`), private methods, `@internal`, tests, style.
 
 ## ARCHITECTURE
 

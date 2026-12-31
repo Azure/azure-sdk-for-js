@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to merges the partitions of a SQL Container
  *
  * @summary merges the partitions of a SQL Container
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSqlContainerPartitionMerge.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSqlContainerPartitionMerge.json
  */
 async function cosmosDBSqlContainerPartitionMerge(): Promise<void> {
   const credential = new DefaultAzureCredential();

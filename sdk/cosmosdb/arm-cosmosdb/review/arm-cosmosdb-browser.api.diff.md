@@ -7,7 +7,7 @@ For the complete API surface, see the corresponding -node.api.md file.
 ===================================================================
 --- NodeJS
 +++ browser
-@@ -1574,9 +1574,9 @@
+@@ -1576,9 +1576,9 @@
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
      keyVaultKeyUri?: string;
@@ -17,8 +17,8 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
-     publicNetworkAccess?: PublicNetworkAccess;
-@@ -1619,9 +1619,9 @@
+     perPartitionAutomaticFailoverEnabled?: boolean;
+@@ -1623,9 +1623,9 @@
      ipRules?: IpAddressOrRange[];
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
@@ -28,8 +28,8 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
-     publicNetworkAccess?: PublicNetworkAccess;
-@@ -1669,22 +1669,22 @@
+     perPartitionAutomaticFailoverEnabled?: boolean;
+@@ -1675,23 +1675,23 @@
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
      keyVaultKeyUri?: string;
@@ -39,6 +39,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
+     perPartitionAutomaticFailoverEnabled?: boolean;
      readonly privateEndpointConnections?: PrivateEndpointConnection[];
      readonly provisioningState?: string;
      publicNetworkAccess?: PublicNetworkAccess;
@@ -55,7 +56,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  // @public
  export interface DatabaseAccountGetResults extends ProxyResource {
-@@ -1728,23 +1728,23 @@
+@@ -1736,24 +1736,24 @@
      keyVaultKeyUri?: string;
      readonly keyVaultKeyUriVersion?: string;
      kind?: DatabaseAccountKind;
@@ -65,6 +66,7 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
+     perPartitionAutomaticFailoverEnabled?: boolean;
      readonly privateEndpointConnections?: PrivateEndpointConnection[];
      readonly provisioningState?: string;
      publicNetworkAccess?: PublicNetworkAccess;
@@ -82,7 +84,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  
  // @public
  export interface DatabaseAccountKeysMetadata {
-@@ -1958,9 +1958,9 @@
+@@ -1968,9 +1968,9 @@
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
      keyVaultKeyUri?: string;
@@ -92,8 +94,8 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
-     publicNetworkAccess?: PublicNetworkAccess;
-@@ -2001,9 +2001,9 @@
+     perPartitionAutomaticFailoverEnabled?: boolean;
+@@ -2013,9 +2013,9 @@
      ipRules?: IpAddressOrRange[];
      isVirtualNetworkFilterEnabled?: boolean;
      readonly keysMetadata?: DatabaseAccountKeysMetadata;
@@ -103,9 +105,9 @@ For the complete API surface, see the corresponding -node.api.md file.
      minimalTlsVersion?: MinimalTlsVersion;
      networkAclBypass?: NetworkAclBypass;
      networkAclBypassResourceIds?: string[];
-     publicNetworkAccess?: PublicNetworkAccess;
-@@ -3635,16 +3635,17 @@
-     V20260401Preview = "2026-04-01-preview"
+     perPartitionAutomaticFailoverEnabled?: boolean;
+@@ -3719,16 +3719,17 @@
+     V20260901Preview = "2026-09-01-preview"
  }
  
  // @public
@@ -123,7 +125,7 @@ For the complete API surface, see the corresponding -node.api.md file.
  // @public
  export interface LocationGetResult extends ProxyResource {
      properties?: LocationProperties;
-@@ -5470,11 +5471,11 @@
+@@ -5554,11 +5555,11 @@
  }
  
  // @public

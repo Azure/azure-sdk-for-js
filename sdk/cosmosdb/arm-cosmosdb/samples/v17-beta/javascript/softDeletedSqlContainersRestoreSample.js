@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to restores a soft-deleted Azure Cosmos DB SQL container to active state.
  *
  * @summary restores a soft-deleted Azure Cosmos DB SQL container to active state.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSoftDeletedSqlContainerRestore.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSoftDeletedSqlContainerRestore.json
  */
 async function cosmosDBSoftDeletedSqlContainerRestore() {
   const credential = new DefaultAzureCredential();

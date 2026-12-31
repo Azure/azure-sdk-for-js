@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to sets a database's short term retention policy.
  *
  * @summary sets a database's short term retention policy.
- * x-ms-original-file: 2026-08-01-preview/UpdateManagedShortTermRetentionPolicyRestorableDropped.json
+ * x-ms-original-file: 2026-11-01-preview/UpdateManagedShortTermRetentionPolicyRestorableDropped.json
  */
 async function updateTheShortTermRetentionPolicyForTheRestorableDroppedDatabase() {
   const credential = new DefaultAzureCredential();

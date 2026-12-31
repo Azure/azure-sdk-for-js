@@ -19,6 +19,9 @@ parameters:
 - name: oneESTemplateTag
   type: string
   default: release
+- name: UsePermissiveNetworkIsolation
+  type: boolean
+  default: false
 
 extends:
   ${{ if and(parameters.Use1ESOfficial, eq(parameters.oneESTemplateTag, 'canary')) }}:
@@ -36,7 +39,10 @@ extends:
         - 1ES.PT.Tag-refs/tags/canary
     settings:
       skipBuildTagsForGitHubPullRequests: true
-      networkIsolationPolicy: Permissive, CFSClean, CFSClean2, AzureStorage
+      ${{ if parameters.UsePermissiveNetworkIsolation }}:
+        networkIsolationPolicy: Permissive, CFSClean, CFSClean2, AzureStorage
+      ${{ else }}:
+        networkIsolationPolicy: DefaultDeny, CFSClean, CFSClean2, CFSClean3, AzureStorage
     sdl:
       ${{ if and(eq(variables['Build.DefinitionName'], 'js - core'), eq(variables['Build.SourceBranchName'], 'main'), eq(variables['System.TeamProject'], 'internal')) }}:
         autobaseline:

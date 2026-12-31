@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to gets the defintion of a DocumentDB cluster user.
  *
  * @summary gets the defintion of a DocumentDB cluster user.
- * x-ms-original-file: 2026-09-01/MongoClusters_UserGet.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_UserGet.json
  */
 async function getsAUserOnADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -3,12 +3,16 @@
 
 import type { SqlManagementContext } from "../../api/sqlManagementContext.js";
 import {
+  disable,
+  enable,
   listByServer,
   $delete,
   createOrUpdate,
   get,
 } from "../../api/serverAzureADAdministrators/operations.js";
 import type {
+  ServerAzureADAdministratorsDisableOptionalParams,
+  ServerAzureADAdministratorsEnableOptionalParams,
   ServerAzureADAdministratorsListByServerOptionalParams,
   ServerAzureADAdministratorsDeleteOptionalParams,
   ServerAzureADAdministratorsCreateOrUpdateOptionalParams,
@@ -22,6 +26,52 @@ import type { PollerLike, OperationState } from "@azure/core-lro";
 
 /** Interface representing a ServerAzureADAdministrators operations. */
 export interface ServerAzureADAdministratorsOperations {
+  /** Disables the Azure Active Directory administrator on the server. */
+  disable: (
+    resourceGroupName: string,
+    serverName: string,
+    administratorName: AdministratorName,
+    options?: ServerAzureADAdministratorsDisableOptionalParams,
+  ) => PollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>;
+  /** @deprecated use disable instead */
+  beginDisable: (
+    resourceGroupName: string,
+    serverName: string,
+    administratorName: AdministratorName,
+    options?: ServerAzureADAdministratorsDisableOptionalParams,
+  ) => Promise<
+    SimplePollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>
+  >;
+  /** @deprecated use disable instead */
+  beginDisableAndWait: (
+    resourceGroupName: string,
+    serverName: string,
+    administratorName: AdministratorName,
+    options?: ServerAzureADAdministratorsDisableOptionalParams,
+  ) => Promise<ServerAzureADAdministrator>;
+  /** Enables the Azure Active Directory administrator on the server. */
+  enable: (
+    resourceGroupName: string,
+    serverName: string,
+    administratorName: AdministratorName,
+    options?: ServerAzureADAdministratorsEnableOptionalParams,
+  ) => PollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>;
+  /** @deprecated use enable instead */
+  beginEnable: (
+    resourceGroupName: string,
+    serverName: string,
+    administratorName: AdministratorName,
+    options?: ServerAzureADAdministratorsEnableOptionalParams,
+  ) => Promise<
+    SimplePollerLike<OperationState<ServerAzureADAdministrator>, ServerAzureADAdministrator>
+  >;
+  /** @deprecated use enable instead */
+  beginEnableAndWait: (
+    resourceGroupName: string,
+    serverName: string,
+    administratorName: AdministratorName,
+    options?: ServerAzureADAdministratorsEnableOptionalParams,
+  ) => Promise<ServerAzureADAdministrator>;
   /** Gets a list of Azure Active Directory administrators in a server. */
   listByServer: (
     resourceGroupName: string,
@@ -86,6 +136,54 @@ export interface ServerAzureADAdministratorsOperations {
 
 function _getServerAzureADAdministrators(context: SqlManagementContext) {
   return {
+    disable: (
+      resourceGroupName: string,
+      serverName: string,
+      administratorName: AdministratorName,
+      options?: ServerAzureADAdministratorsDisableOptionalParams,
+    ) => disable(context, resourceGroupName, serverName, administratorName, options),
+    beginDisable: async (
+      resourceGroupName: string,
+      serverName: string,
+      administratorName: AdministratorName,
+      options?: ServerAzureADAdministratorsDisableOptionalParams,
+    ) => {
+      const poller = disable(context, resourceGroupName, serverName, administratorName, options);
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginDisableAndWait: async (
+      resourceGroupName: string,
+      serverName: string,
+      administratorName: AdministratorName,
+      options?: ServerAzureADAdministratorsDisableOptionalParams,
+    ) => {
+      return await disable(context, resourceGroupName, serverName, administratorName, options);
+    },
+    enable: (
+      resourceGroupName: string,
+      serverName: string,
+      administratorName: AdministratorName,
+      options?: ServerAzureADAdministratorsEnableOptionalParams,
+    ) => enable(context, resourceGroupName, serverName, administratorName, options),
+    beginEnable: async (
+      resourceGroupName: string,
+      serverName: string,
+      administratorName: AdministratorName,
+      options?: ServerAzureADAdministratorsEnableOptionalParams,
+    ) => {
+      const poller = enable(context, resourceGroupName, serverName, administratorName, options);
+      await poller.submitted();
+      return getSimplePoller(poller);
+    },
+    beginEnableAndWait: async (
+      resourceGroupName: string,
+      serverName: string,
+      administratorName: AdministratorName,
+      options?: ServerAzureADAdministratorsEnableOptionalParams,
+    ) => {
+      return await enable(context, resourceGroupName, serverName, administratorName, options);
+    },
     listByServer: (
       resourceGroupName: string,
       serverName: string,

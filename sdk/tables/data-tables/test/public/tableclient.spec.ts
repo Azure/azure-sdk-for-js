@@ -5,7 +5,7 @@ import type { Edm, TableClient, TableEntity, TableEntityResult } from "../../src
 import { odata } from "../../src/index.js";
 import { Recorder } from "@azure-tools/test-recorder";
 import { delay, isNodeLike } from "@azure/core-util";
-import type { FullOperationResponse, OperationOptions } from "@azure/core-client";
+import type { FullOperationResponse, TableOperationOptions } from "../../src/index.js";
 import { createTableClient } from "./utils/recordedClient.js";
 import { describe, it, assert, expect, beforeEach, afterEach, beforeAll, afterAll } from "vitest";
 import { toSupportTracing } from "@azure-tools/test-utils-vitest";
@@ -718,7 +718,7 @@ describe(`TableClient`, () => {
 
   describe("tracing", () => {
     it("should trace through the various operations", async () => {
-      await expect(async (options: OperationOptions) => {
+      await expect(async (options: TableOperationOptions) => {
         await client.createTable(options);
         const entity = {
           partitionKey: "A'aaa_bbbb2\"",

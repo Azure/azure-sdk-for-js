@@ -86,7 +86,11 @@ function comosePathVal(coordinates: LatLon[], options: PathOptionsForRequest): s
  * @example
  * ```ts snippet:ReadmeSampleCreatePathQuery
  * import { DefaultAzureCredential } from "@azure/identity";
- * import MapsRender, { CircularPath, PolygonalPath, createPathQuery } from "@azure-rest/maps-render";
+ * import MapsRender, {
+ *   type CircularPath,
+ *   type PolygonalPath,
+ *   createPathQuery,
+ * } from "@azure-rest/maps-render";
  * import { createWriteStream } from "node:fs";
  *
  * const credential = new DefaultAzureCredential();

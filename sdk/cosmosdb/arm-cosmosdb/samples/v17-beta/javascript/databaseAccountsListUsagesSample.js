@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to retrieves the usages (most recent data) for the given database account.
  *
  * @summary retrieves the usages (most recent data) for the given database account.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBDatabaseAccountGetUsages.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBDatabaseAccountGetUsages.json
  */
 async function cosmosDBDatabaseAccountGetUsages() {
   const credential = new DefaultAzureCredential();

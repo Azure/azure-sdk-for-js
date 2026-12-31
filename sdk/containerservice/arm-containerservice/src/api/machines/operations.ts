@@ -36,7 +36,7 @@ export function _listSend(
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
       agentPoolName: agentPoolName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -78,7 +78,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-09-02-preview",
+      apiVersion: context.apiVersion ?? "2026-10-02-preview",
     },
   );
 }
@@ -100,7 +100,7 @@ export function _createOrUpdateSend(
       resourceName: resourceName,
       agentPoolName: agentPoolName,
       machineName: machineName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -133,7 +133,17 @@ export async function _createOrUpdateDeserialize(result: PathUncheckedResponse):
   return machineDeserializer(result.body);
 }
 
-/** Creates or updates a machine in the specified agent pool. */
+/**
+ * Creates or updates a machine in the specified agent pool.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export function createOrUpdate(
   context: Client,
   resourceGroupName: string,
@@ -157,7 +167,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-09-02-preview",
+    apiVersion: context.apiVersion ?? "2026-10-02-preview",
   }) as PollerLike<OperationState<Machine>, Machine>;
 }
 
@@ -177,7 +187,7 @@ export function _getSend(
       resourceName: resourceName,
       agentPoolName: agentPoolName,
       machineName: machineName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

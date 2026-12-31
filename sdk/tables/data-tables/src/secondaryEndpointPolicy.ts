@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { OperationOptions } from "@azure/core-client";
+import type { TableOperationOptions } from "./models.js";
 import type { PipelinePolicy } from "@azure/core-rest-pipeline";
 import { getSecondaryUrlFromPrimary } from "#platform/getSecondaryUrlFromPrimary";
 import type { OperationOptions as RestOperationOptions } from "@azure-rest/core-client";
@@ -36,7 +36,9 @@ export const tablesSecondaryEndpointPolicy: PipelinePolicy = {
  * Utility function that injects the SecondaryEndpointHeader into an operation options
  * @internal
  */
-export function injectSecondaryEndpointHeader(options: OperationOptions): RestOperationOptions {
+export function injectSecondaryEndpointHeader(
+  options: TableOperationOptions,
+): RestOperationOptions {
   const restOptions = toRestOperationOptions(options);
   return {
     ...restOptions,

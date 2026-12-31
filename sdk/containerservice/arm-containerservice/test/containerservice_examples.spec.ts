@@ -46,25 +46,9 @@ describe("ContainerService test", () => {
   beforeEach(async (ctx) => {
     recorder = new Recorder(ctx);
     await recorder.start(recorderOptions);
-    await recorder.addSanitizers(
-      {
-        uriSanitizers: [
-          {
-            target: "api-version=2026-01-01",
-            value: "api-version=2026-09-01",
-          },
-          {
-            target: "api-version=2026-07-01",
-            value: "api-version=2026-09-01",
-          },
-          {
-            target: "api-version=2026-09-02-preview",
-            value: "api-version=2026-09-01",
-          },
-        ],
-      },
-      ["playback"],
-    );
+    await recorder.setMatcher("CustomDefaultMatcher", {
+      ignoredQueryParameters: ["api-version"],
+    });
     subscriptionId = env.SUBSCRIPTION_ID || "";
     clientId = env.AZURE_CLIENT_ID || "";
     // This is an example of how the environment variables are used

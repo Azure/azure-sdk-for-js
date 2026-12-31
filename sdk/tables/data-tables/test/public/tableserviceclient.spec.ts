@@ -4,7 +4,7 @@
 import { Recorder } from "@azure-tools/test-recorder";
 import type { TableItem, TableItemResultPage, TableServiceClient } from "../../src/index.js";
 import { odata } from "../../src/index.js";
-import type { FullOperationResponse, OperationOptions } from "@azure/core-client";
+import type { FullOperationResponse, TableOperationOptions } from "../../src/index.js";
 import { createTableServiceClient } from "./utils/recordedClient.js";
 import { delay, isNodeLike } from "@azure/core-util";
 import { describe, it, assert, expect, beforeEach, afterEach, beforeAll, afterAll } from "vitest";
@@ -183,7 +183,7 @@ describe(`TableServiceClient`, () => {
     it("should trace through the various operations", async () => {
       const tableName = `testTracing${suffix}`;
       await recorder.setMatcher("HeaderlessMatcher");
-      await expect(async (options: OperationOptions) => {
+      await expect(async (options: TableOperationOptions) => {
         await client.createTable(tableName, options);
         await client.getProperties(options);
         try {

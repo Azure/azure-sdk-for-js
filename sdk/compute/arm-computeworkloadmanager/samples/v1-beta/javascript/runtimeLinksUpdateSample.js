@@ -10,7 +10,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * @summary updates mutable runtime link properties.
  * x-ms-original-file: 2026-11-01-preview/RuntimeLinks_Update.json
  */
-async function updateRuntimeLinkCapacity() {
+async function updateRuntimeLinkCapacityIntent() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new WorkloadManagerClient(credential, subscriptionId);
@@ -21,7 +21,7 @@ async function updateRuntimeLinkCapacity() {
 }
 
 async function main() {
-  await updateRuntimeLinkCapacity();
+  await updateRuntimeLinkCapacityIntent();
 }
 
 main().catch(console.error);

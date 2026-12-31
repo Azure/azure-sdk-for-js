@@ -26,45 +26,20 @@ export type {
   CreatedByType,
   SpotPlacementScoresInput,
   ResourceSize,
+  SpotPlacementPriority,
   SpotPlacementScoresResponse,
   PlacementScore,
   PlacementScoreValue,
   ComputePlacementScoresBase,
   ComputePlacementScoresInput,
   ComputePlacementScoresResponse,
-  SkuMixPlacementBase,
-  SkuMixPlacementProperties,
-  SkuMixPlacementRequest,
-  SkuMixPlacementCapacityProfile,
-  SkuMixPlacementCapacityType,
-  SkuMixPlacementPriority,
-  SkuMixPlacementSpotPriorityProfile,
-  SkuMixPlacementAllocationStrategy,
-  SkuMixPlacementOSType,
-  SkuMixPlacementZoneAllocationPolicy,
-  SkuMixPlacementZonalDistributionStrategy,
-  SkuMixPlacementZonePreference,
-  SkuMixPlacementInstanceDescription,
-  SkuMixPlacementVMSize,
-  SkuMixPlacementResponse,
-  SkuMixPlacementDeploymentChoice,
-  SkuMixPlacementItem,
-  SkuMixPlacementPartialFulfillmentReason,
-  SkuMixPlacementCapacityLimit,
-  SkuMixPlacementCapacityLimitReason,
 } from "./models/index.js";
 export {
   KnownOrigin,
   KnownActionType,
   KnownCreatedByType,
+  KnownSpotPlacementPriority,
   KnownPlacementScoreValue,
-  KnownSkuMixPlacementCapacityType,
-  KnownSkuMixPlacementPriority,
-  KnownSkuMixPlacementAllocationStrategy,
-  KnownSkuMixPlacementOSType,
-  KnownSkuMixPlacementZonalDistributionStrategy,
-  KnownSkuMixPlacementPartialFulfillmentReason,
-  KnownSkuMixPlacementCapacityLimitReason,
   KnownVersions,
 } from "./models/index.js";
 export type { ComputeRecommenderManagementClientOptionalParams } from "./api/index.js";
@@ -74,17 +49,12 @@ export type {
 } from "./api/computePlacementScores/index.js";
 export type { OperationsListOptionalParams } from "./api/operations/index.js";
 export type {
-  SkuMixPlacementScoresPostOptionalParams,
-  SkuMixPlacementScoresGetOptionalParams,
-} from "./api/skuMixPlacementScores/index.js";
-export type {
   SpotPlacementScoresPostOptionalParams,
   SpotPlacementScoresGetOptionalParams,
 } from "./api/spotPlacementScores/index.js";
 export type {
   ComputePlacementScoresOperations,
   OperationsOperations,
-  SkuMixPlacementScoresOperations,
   SpotPlacementScoresOperations,
 } from "./classic/index.js";
 export type { PageSettings, ContinuablePage, PagedAsyncIterableIterator };

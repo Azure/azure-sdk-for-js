@@ -7,7 +7,7 @@
  *
  * @internal
  */
-export const SDK_VERSION = "1.1.1";
+export const SDK_VERSION = "1.1.2";
 
 /**
  * The default API version used by the Voice Live service when the user does

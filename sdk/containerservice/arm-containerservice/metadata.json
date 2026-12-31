@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Microsoft.ContainerService": "2026-09-02-preview"
+    "Microsoft.ContainerService": "2026-10-02-preview"
   },
-  "emitterVersion": "0.58.1",
+  "emitterVersion": "0.58.3",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Microsoft.ContainerService",
     "CrossLanguageDefinitionId": {
@@ -43,6 +43,8 @@
       "@azure/arm-containerservice!LocalDNSProfile:interface": "Microsoft.ContainerService.LocalDNSProfile",
       "@azure/arm-containerservice!LocalDNSOverride:interface": "Microsoft.ContainerService.LocalDNSOverride",
       "@azure/arm-containerservice!PreparedImageSpecificationProfile:interface": "Microsoft.ContainerService.PreparedImageSpecificationProfile",
+      "@azure/arm-containerservice!AgentPoolFlexNodesProfile:interface": "Microsoft.ContainerService.AgentPoolFlexNodesProfile",
+      "@azure/arm-containerservice!DisconnectToleranceProfile:interface": "Microsoft.ContainerService.DisconnectToleranceProfile",
       "@azure/arm-containerservice!ProxyResource:interface": "Azure.ResourceManager.CommonTypes.ProxyResource",
       "@azure/arm-containerservice!Resource:interface": "Azure.ResourceManager.CommonTypes.Resource",
       "@azure/arm-containerservice!SystemData:interface": "Azure.ResourceManager.CommonTypes.SystemData",
@@ -257,6 +259,7 @@
       "@azure/arm-containerservice!MachineStatus:interface": "Microsoft.ContainerService.MachineStatus",
       "@azure/arm-containerservice!CapacityReservation:interface": "Microsoft.ContainerService.CapacityReservation",
       "@azure/arm-containerservice!CapacityReservationGroup:interface": "Microsoft.ContainerService.CapacityReservationGroup",
+      "@azure/arm-containerservice!MachineFlexNodesProfile:interface": "Microsoft.ContainerService.MachineFlexNodesProfile",
       "@azure/arm-containerservice!MachineListResult:interface": "Azure.ResourceManager.ResourceListResult",
       "@azure/arm-containerservice!PrivateEndpointConnection:interface": "Microsoft.ContainerService.PrivateEndpointConnection",
       "@azure/arm-containerservice!PrivateEndpointConnectionProperties:interface": "Microsoft.ContainerService.PrivateEndpointConnectionProperties",

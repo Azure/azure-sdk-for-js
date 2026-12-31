@@ -299,7 +299,7 @@ async function containerGroupsCreateOrUpdateManagedIdentityAzureFileshare(): Pro
         azureFile: {
           shareName: "shareName",
           storageAccountName: "accountName",
-          userAssignedIdentityClientId: "00000000-0000-0000-0000-000000000000",
+          userManagedIdentityClientId: "00000000-0000-0000-0000-000000000000",
         },
       },
       { name: "volume2", emptyDir: {} },

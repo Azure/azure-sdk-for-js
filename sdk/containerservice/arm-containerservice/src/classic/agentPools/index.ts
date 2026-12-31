@@ -58,7 +58,17 @@ export interface AgentPoolsOperations {
     resourceName: string,
     options?: AgentPoolsGetAvailableAgentPoolVersionsOptionalParams,
   ) => Promise<AgentPoolAvailableVersions>;
-  /** Updates an agent pool in the specified managed cluster. Visit https://aka.ms/aks/concurrent-node-operations for more information. */
+  /**
+   * Updates an agent pool in the specified managed cluster. Visit https://aka.ms/aks/concurrent-node-operations for more information.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   update: (
     resourceGroupName: string,
     resourceName: string,
@@ -182,7 +192,17 @@ export interface AgentPoolsOperations {
     resourceName: string,
     options?: AgentPoolsListOptionalParams,
   ) => PagedAsyncIterableIterator<AgentPool>;
-  /** Deletes an agent pool in the specified managed cluster. */
+  /**
+   * Deletes an agent pool in the specified managed cluster.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   delete: (
     resourceGroupName: string,
     resourceName: string,
@@ -203,7 +223,17 @@ export interface AgentPoolsOperations {
     agentPoolName: string,
     options?: AgentPoolsDeleteOptionalParams,
   ) => Promise<void>;
-  /** Creates or updates an agent pool in the specified managed cluster. */
+  /**
+   * Creates or updates an agent pool in the specified managed cluster.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   createOrUpdate: (
     resourceGroupName: string,
     resourceName: string,

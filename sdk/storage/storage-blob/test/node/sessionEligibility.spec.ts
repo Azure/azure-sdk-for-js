@@ -4,9 +4,9 @@
 import { describe, it, assert } from "vitest";
 import type { HttpMethods, PipelineRequest } from "@azure/core-rest-pipeline";
 import { createHttpHeaders, createPipelineRequest } from "@azure/core-rest-pipeline";
-import { isSessionEligible } from "../../src/session/ContainerSessionProvider.js";
+import { getSessionContext } from "../../src/policies/StorageSessionAuthenticationPolicy.js";
 
-describe("isSessionEligible", () => {
+describe("getSessionContext", () => {
   const account = "https://myaccount.blob.core.windows.net";
 
   interface Case {
@@ -32,6 +32,11 @@ describe("isSessionEligible", () => {
       name: "blob download carrying an unrelated header",
       url: `${account}/container/blob.txt`,
       headers: { "x-ms-range": "bytes=0-1023" },
+    },
+    {
+      name: "structured message download",
+      url: `${account}/container/blob.txt`,
+      headers: { "x-ms-structured-body": "XSM/1.0; properties=crc64" },
     },
   ];
 
@@ -69,16 +74,6 @@ describe("isSessionEligible", () => {
       name: "container-level request on an IP-style endpoint",
       url: "http://127.0.0.1:10000/devstoreaccount1/container",
     },
-    {
-      name: "structured message download",
-      url: `${account}/container/blob.txt`,
-      headers: { "x-ms-structured-body": "XSM/1.0; properties=crc64" },
-    },
-    {
-      name: "structured message download with a differently cased header",
-      url: `${account}/container/blob.txt`,
-      headers: { "X-MS-Structured-Body": "XSM/1.0; properties=crc64" },
-    },
   ];
 
   function requestFor({ url, method = "GET", headers = {} }: Case): PipelineRequest {
@@ -87,13 +82,14 @@ describe("isSessionEligible", () => {
 
   for (const testCase of eligible) {
     it(`allows ${testCase.name}`, () => {
-      assert.isTrue(isSessionEligible(requestFor(testCase)));
+      const context = getSessionContext(requestFor(testCase));
+      assert.strictEqual(context?.url.href, testCase.url);
     });
   }
 
   for (const testCase of ineligible) {
     it(`rejects ${testCase.name}`, () => {
-      assert.isFalse(isSessionEligible(requestFor(testCase)));
+      assert.isUndefined(getSessionContext(requestFor(testCase)));
     });
   }
 });

@@ -70,11 +70,18 @@ parameters:
   - name: PersistOidcToken
     type: boolean
     default: false
+  - name: UsePermissiveNetworkIsolation
+    type: boolean
+    default: false
+  - name: UseValidationJobs
+    type: boolean
+    default: true
 
 
 extends:
   template: /eng/pipelines/templates/stages/1es-redirect.yml
   parameters:
+    UsePermissiveNetworkIsolation: ${{ parameters.UsePermissiveNetworkIsolation }}
     stages:
       - template: archetype-sdk-tests-isolated.yml@self
         parameters:
@@ -91,6 +98,7 @@ extends:
           UnsupportedClouds: ${{ parameters.UnsupportedClouds }}
           UseFederatedAuth: ${{ parameters.UseFederatedAuth }}
           PersistOidcToken: ${{ parameters.PersistOidcToken }}
+          UseValidationJobs: ${{ parameters.UseValidationJobs }}
           PreSteps:
             - ${{ parameters.PreSteps }}
           PostSteps:

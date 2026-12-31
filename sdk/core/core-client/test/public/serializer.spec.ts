@@ -2465,13 +2465,12 @@ describe("serializer", () => {
       assert.instanceOf(result, Date);
     });
 
-    it("should return undefined for falsy UnixTime deserialization", () => {
-      const result = serializer.deserialize(
-        { type: { name: "UnixTime" }, serializedName: "test" },
-        0,
-        "testObj",
-      );
-      assert.isUndefined(result);
+    it("should round-trip the Unix epoch through UnixTime serialization", () => {
+      const mapper: Mapper = { type: { name: "UnixTime" }, serializedName: "test" };
+      const epoch = new Date(0);
+      const seconds = serializer.serialize(mapper, epoch, "testObj");
+      assert.strictEqual(seconds, 0);
+      assert.deepStrictEqual(serializer.deserialize(mapper, seconds, "testObj"), epoch);
     });
   });
 

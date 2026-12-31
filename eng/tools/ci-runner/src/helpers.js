@@ -38,7 +38,6 @@ export const restrictedToPackages = [
   "@azure/core-amqp",
   "@azure/core-auth",
   "@azure/core-client",
-  "@azure/core-http-compat",
   "@azure/core-lro",
   "@azure/core-paging",
   "@azure/core-process",

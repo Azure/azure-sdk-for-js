@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { OperationOptions } from "@azure/core-client";
+import type { TableOperationOptions } from "./models.js";
 
 // Re-export types that exist in the new generated code
 export type { CorsRule, Logging, Metrics, RetentionPolicy } from "./generated/models/index.js";
@@ -37,7 +37,7 @@ import type { TableServiceProperties as ServiceProperties } from "./generated/mo
 export type { ServiceProperties };
 
 /** Options for setProperties operation. */
-export interface SetPropertiesOptions extends OperationOptions {
+export interface SetPropertiesOptions extends TableOperationOptions {
   /** A string value that identifies the owner of the request. */
   requestId?: string;
   /** The timeout parameter is expressed in seconds. */

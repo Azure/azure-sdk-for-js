@@ -58,7 +58,7 @@ export function _getUpgradeProfileSend(
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
       agentPoolName: agentPoolName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -116,7 +116,7 @@ export function _getAvailableAgentPoolVersionsSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -175,7 +175,7 @@ export function _updateSend(
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
       agentPoolName: agentPoolName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -207,7 +207,17 @@ export async function _updateDeserialize(result: PathUncheckedResponse): Promise
   return agentPoolDeserializer(result.body);
 }
 
-/** Updates an agent pool in the specified managed cluster. Visit https://aka.ms/aks/concurrent-node-operations for more information. */
+/**
+ * Updates an agent pool in the specified managed cluster. Visit https://aka.ms/aks/concurrent-node-operations for more information.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export function update(
   context: Client,
   resourceGroupName: string,
@@ -222,7 +232,7 @@ export function update(
     getInitialResponse: () =>
       _updateSend(context, resourceGroupName, resourceName, agentPoolName, parameters, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-09-02-preview",
+    apiVersion: context.apiVersion ?? "2026-10-02-preview",
   }) as PollerLike<OperationState<AgentPool>, AgentPool>;
 }
 
@@ -240,7 +250,7 @@ export function _listBootstrapDataSend(
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
       agentPoolName: agentPoolName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -300,7 +310,7 @@ export function _upgradeNodeImageVersionSend(
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
       agentPoolName: agentPoolName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -348,7 +358,7 @@ export function upgradeNodeImageVersion(
         options,
       ),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-09-02-preview",
+    apiVersion: context.apiVersion ?? "2026-10-02-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -367,7 +377,7 @@ export function _deleteMachinesSend(
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
       agentPoolName: agentPoolName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -416,7 +426,7 @@ export function deleteMachines(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-09-02-preview",
+    apiVersion: context.apiVersion ?? "2026-10-02-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -434,7 +444,7 @@ export function _completeUpgradeSend(
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
       agentPoolName: agentPoolName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -471,7 +481,7 @@ export function completeUpgrade(
     getInitialResponse: () =>
       _completeUpgradeSend(context, resourceGroupName, resourceName, agentPoolName, options),
     resourceLocationConfig: "location",
-    apiVersion: context.apiVersion ?? "2026-09-02-preview",
+    apiVersion: context.apiVersion ?? "2026-10-02-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -489,7 +499,7 @@ export function _abortLatestOperationSend(
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
       agentPoolName: agentPoolName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -532,7 +542,7 @@ export function abortLatestOperation(
       getInitialResponse: () =>
         _abortLatestOperationSend(context, resourceGroupName, resourceName, agentPoolName, options),
       resourceLocationConfig: "location",
-      apiVersion: context.apiVersion ?? "2026-09-02-preview",
+      apiVersion: context.apiVersion ?? "2026-10-02-preview",
     },
   ) as PollerLike<OperationState<void>, void>;
 }
@@ -549,7 +559,7 @@ export function _listSend(
       subscriptionId: context.subscriptionId,
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -592,7 +602,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-09-02-preview",
+      apiVersion: context.apiVersion ?? "2026-10-02-preview",
     },
   );
 }
@@ -611,7 +621,7 @@ export function _$deleteSend(
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
       agentPoolName: agentPoolName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
       "ignore%2Dpod%2Ddisruption%2Dbudget": options?.ignorePodDisruptionBudget,
     },
     {
@@ -641,7 +651,17 @@ export async function _$deleteDeserialize(result: PathUncheckedResponse): Promis
   return;
 }
 
-/** Deletes an agent pool in the specified managed cluster. */
+/**
+ * Deletes an agent pool in the specified managed cluster.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export function $delete(
   context: Client,
   resourceGroupName: string,
@@ -655,7 +675,7 @@ export function $delete(
     getInitialResponse: () =>
       _$deleteSend(context, resourceGroupName, resourceName, agentPoolName, options),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-09-02-preview",
+    apiVersion: context.apiVersion ?? "2026-10-02-preview",
   }) as PollerLike<OperationState<void>, void>;
 }
 
@@ -674,7 +694,7 @@ export function _createOrUpdateSend(
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
       agentPoolName: agentPoolName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -709,7 +729,17 @@ export async function _createOrUpdateDeserialize(
   return agentPoolDeserializer(result.body);
 }
 
-/** Creates or updates an agent pool in the specified managed cluster. */
+/**
+ * Creates or updates an agent pool in the specified managed cluster.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export function createOrUpdate(
   context: Client,
   resourceGroupName: string,
@@ -731,7 +761,7 @@ export function createOrUpdate(
         options,
       ),
     resourceLocationConfig: "azure-async-operation",
-    apiVersion: context.apiVersion ?? "2026-09-02-preview",
+    apiVersion: context.apiVersion ?? "2026-10-02-preview",
   }) as PollerLike<OperationState<AgentPool>, AgentPool>;
 }
 
@@ -749,7 +779,7 @@ export function _getSend(
       resourceGroupName: resourceGroupName,
       resourceName: resourceName,
       agentPoolName: agentPoolName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-02-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-10-02-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

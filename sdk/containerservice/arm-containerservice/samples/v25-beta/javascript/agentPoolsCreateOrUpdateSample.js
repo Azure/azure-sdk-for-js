@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsAssociate_CRG.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsAssociate_CRG.json
  */
 async function associateAgentPoolWithCapacityReservationGroup() {
   const credential = new DefaultAzureCredential();
@@ -29,7 +29,7 @@ async function associateAgentPoolWithCapacityReservationGroup() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_CustomNodeConfig.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_CustomNodeConfig.json
  */
 async function createAgentPoolWithKubeletConfigAndLinuxOSConfig() {
   const credential = new DefaultAzureCredential();
@@ -86,7 +86,7 @@ async function createAgentPoolWithKubeletConfigAndLinuxOSConfig() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_DedicatedHostGroup.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_DedicatedHostGroup.json
  */
 async function createAgentPoolWithDedicatedHostGroup() {
   const credential = new DefaultAzureCredential();
@@ -107,7 +107,7 @@ async function createAgentPoolWithDedicatedHostGroup() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_EnableEncryptionAtHost.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_EnableEncryptionAtHost.json
  */
 async function createAgentPoolWithEncryptionAtHostEnabled() {
   const credential = new DefaultAzureCredential();
@@ -127,7 +127,7 @@ async function createAgentPoolWithEncryptionAtHostEnabled() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_EnableFIPS.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_EnableFIPS.json
  */
 async function createAgentPoolWithFipsEnabledOS() {
   const credential = new DefaultAzureCredential();
@@ -147,7 +147,7 @@ async function createAgentPoolWithFipsEnabledOS() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_EnableUltraSSD.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_EnableUltraSSD.json
  */
 async function createAgentPoolWithUltraSSDEnabled() {
   const credential = new DefaultAzureCredential();
@@ -167,7 +167,7 @@ async function createAgentPoolWithUltraSSDEnabled() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_Ephemeral.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_Ephemeral.json
  */
 async function createAgentPoolWithEphemeralOSDisk() {
   const credential = new DefaultAzureCredential();
@@ -188,7 +188,7 @@ async function createAgentPoolWithEphemeralOSDisk() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_FlexNode.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_FlexNode.json
  */
 async function createFlexNodeAgentPool() {
   const credential = new DefaultAzureCredential();
@@ -206,7 +206,26 @@ async function createFlexNodeAgentPool() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_GPUMIG.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_FlexNode_DisconnectToleranceDisabled.json
+ */
+async function createFlexNodeAgentPoolWithDisconnectToleranceDisabled() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new ContainerServiceClient(credential, subscriptionId);
+  const result = await client.agentPools.createOrUpdate("rg1", "clustername1", "flexnode1", {
+    mode: "User",
+    orchestratorVersion: "1.32",
+    typePropertiesType: "FlexNodes",
+    flexNodesProfile: { disconnectTolerance: { enabled: false } },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
+ *
+ * @summary creates or updates an agent pool in the specified managed cluster.
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_GPUMIG.json
  */
 async function createAgentPoolWithGpumig() {
   const credential = new DefaultAzureCredential();
@@ -247,7 +266,7 @@ async function createAgentPoolWithGpumig() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_MessageOfTheDay.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_MessageOfTheDay.json
  */
 async function createAgentPoolWithMessageOfTheDay() {
   const credential = new DefaultAzureCredential();
@@ -269,7 +288,7 @@ async function createAgentPoolWithMessageOfTheDay() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_MixedMIG.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_MixedMIG.json
  */
 async function createAgentPoolWithMixedMIGProfiles() {
   const credential = new DefaultAzureCredential();
@@ -296,7 +315,7 @@ async function createAgentPoolWithMixedMIGProfiles() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_OSSKU.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_OSSKU.json
  */
 async function createAgentPoolWithOssku() {
   const credential = new DefaultAzureCredential();
@@ -337,7 +356,7 @@ async function createAgentPoolWithOssku() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_PPG.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_PPG.json
  */
 async function createAgentPoolWithPPG() {
   const credential = new DefaultAzureCredential();
@@ -358,7 +377,47 @@ async function createAgentPoolWithPPG() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_PerNICPublicIP.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_PerNICDualStackPublicIP.json
+ */
+async function createAgentPoolWithSecondaryNICIPv4AndIPv6PublicIPsInAnExistingDualStackCluster() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new ContainerServiceClient(credential, subscriptionId);
+  const result = await client.agentPools.createOrUpdate("rg1", "dualstackcluster", "agentpool1", {
+    count: 1,
+    osType: "Linux",
+    vmSize: "Standard_D8s_v3",
+    networkProfile: {
+      secondaryNetworkInterfaces: [
+        {
+          type: "Standard",
+          vnetSubnetId:
+            "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworks/myVNet/subnets/secondary-dual-stack-subnet",
+          publicIPAddressConfigurations: [
+            {
+              publicIPAddressVersion: "IPv4",
+              publicIPPrefixID:
+                "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/publicIPPrefixes/myPrefixIPv4",
+            },
+            {
+              publicIPAddressVersion: "IPv6",
+              publicIPPrefixID:
+                "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/publicIPPrefixes/myPrefixIPv6",
+            },
+          ],
+        },
+      ],
+    },
+    typePropertiesType: "VirtualMachineScaleSets",
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
+ *
+ * @summary creates or updates an agent pool in the specified managed cluster.
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_PerNICPublicIP.json
  */
 async function createAgentPoolWithPerNICPublicIPConfiguration() {
   const credential = new DefaultAzureCredential();
@@ -376,21 +435,25 @@ async function createAgentPoolWithPerNICPublicIPConfiguration() {
           vnetSubnetId:
             "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworks/myVNet/subnets/secondary-subnet-1",
           enableAcceleratedNetworking: true,
-          publicIPAddressConfiguration: {
-            publicIPAddressVersion: "IPv4",
-            ipTags: [{ ipTagType: "FirstPartyUsage", tag: "teams" }],
-          },
+          publicIPAddressConfigurations: [
+            {
+              publicIPAddressVersion: "IPv4",
+              ipTags: [{ ipTagType: "FirstPartyUsage", tag: "teams" }],
+            },
+          ],
         },
         {
           type: "Standard",
           vnetSubnetId:
             "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworks/myVNet/subnets/secondary-subnet-2",
           enableAcceleratedNetworking: true,
-          publicIPAddressConfiguration: {
-            publicIPAddressVersion: "IPv4",
-            publicIPPrefixID:
-              "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/publicIPPrefixes/myPrefix",
-          },
+          publicIPAddressConfigurations: [
+            {
+              publicIPAddressVersion: "IPv4",
+              publicIPPrefixID:
+                "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg1/providers/Microsoft.Network/publicIPPrefixes/myPrefix",
+            },
+          ],
         },
       ],
     },
@@ -402,7 +465,7 @@ async function createAgentPoolWithPerNICPublicIPConfiguration() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_SingleMIG.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_SingleMIG.json
  */
 async function createAgentPoolWithSingleMIGProfile() {
   const credential = new DefaultAzureCredential();
@@ -425,7 +488,7 @@ async function createAgentPoolWithSingleMIGProfile() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_Snapshot.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_Snapshot.json
  */
 async function createAgentPoolUsingAnAgentPoolSnapshot() {
   const credential = new DefaultAzureCredential();
@@ -449,7 +512,7 @@ async function createAgentPoolUsingAnAgentPoolSnapshot() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_Spot.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_Spot.json
  */
 async function createSpotAgentPool() {
   const credential = new DefaultAzureCredential();
@@ -473,7 +536,7 @@ async function createSpotAgentPool() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_TypeVirtualMachines.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_TypeVirtualMachines.json
  */
 async function createAgentPoolWithVirtualMachinesPoolType() {
   const credential = new DefaultAzureCredential();
@@ -502,7 +565,7 @@ async function createAgentPoolWithVirtualMachinesPoolType() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_TypeVirtualMachines_Autoscale.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_TypeVirtualMachines_Autoscale.json
  */
 async function createAgentPoolWithVirtualMachinesPoolTypeWithAutoscalingEnabled() {
   const credential = new DefaultAzureCredential();
@@ -526,7 +589,7 @@ async function createAgentPoolWithVirtualMachinesPoolTypeWithAutoscalingEnabled(
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_Update.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_Update.json
  */
 async function createOrUpdateAgentPool() {
   const credential = new DefaultAzureCredential();
@@ -551,7 +614,7 @@ async function createOrUpdateAgentPool() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_UpgradeGate.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_UpgradeGate.json
  */
 async function createAgentPoolWithUpgradeGateEnabled() {
   const credential = new DefaultAzureCredential();
@@ -571,7 +634,7 @@ async function createAgentPoolWithUpgradeGateEnabled() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_WasmWasi.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_WasmWasi.json
  */
 async function createAgentPoolWithKrustletAndTheWasiRuntime() {
   const credential = new DefaultAzureCredential();
@@ -593,7 +656,7 @@ async function createAgentPoolWithKrustletAndTheWasiRuntime() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_WindowsDisableOutboundNAT.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_WindowsDisableOutboundNAT.json
  */
 async function createWindowsAgentPoolWithDisablingOutboundNAT() {
   const credential = new DefaultAzureCredential();
@@ -614,7 +677,7 @@ async function createWindowsAgentPoolWithDisablingOutboundNAT() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPoolsCreate_WindowsOSSKU.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPoolsCreate_WindowsOSSKU.json
  */
 async function createAgentPoolWithWindowsOssku() {
   const credential = new DefaultAzureCredential();
@@ -634,7 +697,7 @@ async function createAgentPoolWithWindowsOssku() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPools_Start.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPools_Start.json
  */
 async function startAgentPool() {
   const credential = new DefaultAzureCredential();
@@ -650,7 +713,7 @@ async function startAgentPool() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPools_Stop.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPools_Stop.json
  */
 async function stopAgentPool() {
   const credential = new DefaultAzureCredential();
@@ -666,7 +729,7 @@ async function stopAgentPool() {
  * This sample demonstrates how to creates or updates an agent pool in the specified managed cluster.
  *
  * @summary creates or updates an agent pool in the specified managed cluster.
- * x-ms-original-file: 2026-09-02-preview/AgentPools_Update.json
+ * x-ms-original-file: 2026-10-02-preview/AgentPools_Update.json
  */
 async function updateAgentPool() {
   const credential = new DefaultAzureCredential();
@@ -696,11 +759,13 @@ async function main() {
   await createAgentPoolWithUltraSSDEnabled();
   await createAgentPoolWithEphemeralOSDisk();
   await createFlexNodeAgentPool();
+  await createFlexNodeAgentPoolWithDisconnectToleranceDisabled();
   await createAgentPoolWithGpumig();
   await createAgentPoolWithMessageOfTheDay();
   await createAgentPoolWithMixedMIGProfiles();
   await createAgentPoolWithOssku();
   await createAgentPoolWithPPG();
+  await createAgentPoolWithSecondaryNICIPv4AndIPv6PublicIPsInAnExistingDualStackCluster();
   await createAgentPoolWithPerNICPublicIPConfiguration();
   await createAgentPoolWithSingleMIGProfile();
   await createAgentPoolUsingAnAgentPoolSnapshot();

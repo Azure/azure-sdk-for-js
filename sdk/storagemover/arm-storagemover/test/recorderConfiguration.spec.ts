@@ -17,6 +17,7 @@ describe("Storage Mover recorder configuration", () => {
       vi.stubEnv("STORAGE_MOVER_PRIVATE_LINK_SERVICE_RESOURCE_GROUP", "replacement-rg");
       vi.stubEnv("STORAGE_MOVER_PRIVATE_LINK_SERVICE_NAME", "replacement-pls");
       const start = vi.spyOn(Recorder.prototype, "start").mockResolvedValue();
+      const setMatcher = vi.spyOn(Recorder.prototype, "setMatcher").mockResolvedValue();
       vi.spyOn(Recorder.prototype, "addSanitizers").mockResolvedValue();
       vi.spyOn(Recorder.prototype, "configureClientOptions").mockReturnValue({});
 
@@ -30,6 +31,9 @@ describe("Storage Mover recorder configuration", () => {
           }),
         }),
       );
+      expect(setMatcher).toHaveBeenCalledWith("CustomDefaultMatcher", {
+        ignoredQueryParameters: ["api-version"],
+      });
     });
   }
 });

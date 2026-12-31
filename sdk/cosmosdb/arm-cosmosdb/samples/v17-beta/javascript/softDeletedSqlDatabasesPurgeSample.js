@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to permanently deletes a soft-deleted Azure Cosmos DB SQL database.
  *
  * @summary permanently deletes a soft-deleted Azure Cosmos DB SQL database.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSoftDeletedSqlDatabasePurge.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSoftDeletedSqlDatabasePurge.json
  */
 async function cosmosDBSoftDeletedSqlDatabasePurge() {
   const credential = new DefaultAzureCredential();

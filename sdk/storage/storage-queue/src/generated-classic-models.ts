@@ -5,8 +5,6 @@
 // AutoRest-generated code. These types are referenced by handwritten SDK code
 // and must be kept in sync with the service API.
 
-import { ExtendedServiceClientOptions } from "@azure/core-http-compat";
-
 /** Storage Service Properties. */
 export interface QueueServiceProperties {
   /** Azure Analytics Logging settings */
@@ -450,11 +448,3 @@ export type GeoReplicationStatusType = "live" | "bootstrap" | "unavailable";
 /** Contains response data for the getUserDelegationKey operation. */
 export type ServiceGetUserDelegationKeyResponse = ServiceGetUserDelegationKeyHeaders &
   UserDelegationKey;
-
-/** Optional parameters. */
-export interface StorageClientOptionalParams extends ExtendedServiceClientOptions {
-  /** Specifies the version of the operation to use for this request. */
-  version?: string;
-  /** Overrides client endpoint. */
-  endpoint?: string;
-}

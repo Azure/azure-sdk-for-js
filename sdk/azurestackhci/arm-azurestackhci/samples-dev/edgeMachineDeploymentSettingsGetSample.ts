@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get an Edge Machine Deployment Setting.
  *
  * @summary get an Edge Machine Deployment Setting.
- * x-ms-original-file: 2026-10-01/EdgeMachineDeploymentSettings_Get.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineDeploymentSettings_Get.json
  */
 async function edgeMachineDeploymentSettingsGet(): Promise<void> {
   const credential = new DefaultAzureCredential();

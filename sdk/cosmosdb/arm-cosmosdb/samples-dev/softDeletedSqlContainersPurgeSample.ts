@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to permanently deletes a soft-deleted Azure Cosmos DB SQL container.
  *
  * @summary permanently deletes a soft-deleted Azure Cosmos DB SQL container.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSoftDeletedSqlContainerPurge.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSoftDeletedSqlContainerPurge.json
  */
 async function cosmosDBSoftDeletedSqlContainerPurge(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -15,6 +15,7 @@ import { AIProjectClient } from "../../../../src/index.js";
 const storage = vi.hoisted(() => ({
   construct: vi.fn<(url: string) => void>(),
   uploadStream: vi.fn<(stream: Readable) => Promise<void>>(),
+  uploaded: new Set<string>(),
   addPolicy: vi.fn(),
 }));
 
@@ -31,13 +32,28 @@ vi.mock("@azure/storage-blob", async (importOriginal) => {
         storage.construct(url);
       }
 
+      async *listBlobsFlat({ prefix = "" } = {}): AsyncIterable<{ name: string }> {
+        for (const name of storage.uploaded) {
+          if (name.startsWith(prefix)) {
+            yield { name };
+          }
+        }
+      }
+
       getBlockBlobClient(name: string): {
         url: string;
-        uploadStream: typeof storage.uploadStream;
+        uploadStream: (stream: Readable) => Promise<{ etag?: string }>;
       } {
         const url = new URL(this.url);
         url.pathname += `/${name}`;
-        return { url: url.toString(), uploadStream: storage.uploadStream };
+        return {
+          url: url.toString(),
+          uploadStream: async (stream: Readable) => {
+            await storage.uploadStream(stream);
+            storage.uploaded.add(name);
+            return {};
+          },
+        };
       }
     },
   };
@@ -71,6 +87,7 @@ const uploadCases = [
     name: "file",
     type: "uri_file",
     fileCount: 1,
+    dataUri: `${unsignedContainerUrl}/sample_file1.txt`,
     run: (client: AIProjectClient) =>
       client.datasets.uploadFile(datasetName, datasetVersion, fixtureFile),
   },
@@ -78,6 +95,9 @@ const uploadCases = [
     name: "folder",
     type: "uri_folder",
     fileCount: 2,
+    dataUri: expect.stringMatching(
+      /^https:\/\/storage\.example\.test\/container\/upload-[\da-f-]+\/$/,
+    ),
     run: (client: AIProjectClient) =>
       client.datasets.uploadFolder(datasetName, datasetVersion, fixtureFolder),
   },
@@ -150,6 +170,7 @@ describe("dataset upload diagnostics", () => {
     };
     setLogLevel("verbose");
     storage.construct.mockClear();
+    storage.uploaded.clear();
     storage.addPolicy.mockClear();
     storage.uploadStream.mockReset();
     storage.uploadStream.mockImplementation(async (stream) => {
@@ -183,6 +204,21 @@ describe("dataset upload diagnostics", () => {
         expect(output).not.toContain(sasUri);
         expect(output).not.toContain(signature);
         expect(output).not.toContain("sp=rwl");
+      },
+    );
+
+    it.each(credentialCases)(
+      `keeps credentials out of the ${upload.name} dataset URI for $name`,
+      async ({ sasUri, signedBlobUri }) => {
+        const { client, requests } = createClient(sasUri, signedBlobUri, upload.type);
+        await upload.run(client);
+
+        const [, createRequest] = requests;
+        expect(createRequest?.method).toBe("PATCH");
+        expect(JSON.parse(String(createRequest?.body))).toMatchObject({
+          type: upload.type,
+          dataUri: upload.dataUri,
+        });
       },
     );
 

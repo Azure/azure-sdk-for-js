@@ -56,12 +56,15 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { ContainerServiceClientOptionalParams } from "./api/containerServiceContext.js";
 
+/** The Container Service Client. */
 export class ContainerServiceClient {
   private _client: ContainerServiceContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** The Container Service Client. */
   constructor(credential: TokenCredential, options?: ContainerServiceClientOptionalParams);
+  /** The Container Service Client. */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,

@@ -15,8 +15,8 @@ import {
   DetectTextProtectedMaterialResult,
   ShieldPromptOptions,
   ShieldPromptResult,
-  UnifiedModerateOptions,
-  UnifiedModerateResult,
+  AgentContextUnion,
+  AgentEvaluationResult,
 } from "../models/models.js";
 import {
   unifiedModerate,
@@ -51,11 +51,17 @@ export class ContentSafetyClient {
     this.pipeline = this._client.pipeline;
   }
 
-  /** A synchronous API that evaluates input, output, a proposed tool call, or a completed tool result against an applicable Agent Control Specification policy and returns the enforced content and policy verdict. */
+  /**
+   * Evaluate one Agent Hooks 0.1 context. Supply either policyId or a project target and the exact selected Guardrail tuple, never both.
+   * Project evaluation includes any administrator policies bound to the target or its ancestors; an administrator binding is not required.
+   * HTTP 200 means evaluation completed, not that the action is allowed. The host validates the envelope and the request binding in extensions.aacs.receipt before enforcing verdict.
+   * Only the host can apply a transform, obtain approval, or release an action. Identity fields in the context do not grant access.
+   * Each request and response is limited to 1,048,576 bytes of decoded UTF-8 JSON and a container depth of 64 including the root. Duplicate object members and over-limit messages are invalid.
+   */
   unifiedModerate(
-    body: UnifiedModerateOptions,
+    body: AgentContextUnion,
     options: UnifiedModerateOptionalParams = { requestOptions: {} },
-  ): Promise<UnifiedModerateResult> {
+  ): Promise<AgentEvaluationResult> {
     return unifiedModerate(this._client, body, options);
   }
 

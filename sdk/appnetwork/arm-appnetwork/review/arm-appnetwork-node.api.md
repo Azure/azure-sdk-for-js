@@ -186,6 +186,7 @@ export type ClusterType = string;
 
 // @public
 export interface ConnectivityProfile {
+    readonly controlPlaneFqdn?: string;
     eastWestGateway?: EastWestGatewayProfile;
     network?: string;
     privateConnect?: PrivateConnectProfile;
@@ -319,8 +320,7 @@ export enum KnownUpgradeReleaseChannel {
 
 // @public
 export enum KnownVersions {
-    V20250801Preview = "2025-08-01-preview",
-    V20260801Preview = "2026-08-01-preview"
+    V20261101 = "2026-11-01"
 }
 
 // @public

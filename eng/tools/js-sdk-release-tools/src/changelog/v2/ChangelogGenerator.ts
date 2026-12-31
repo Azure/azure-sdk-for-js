@@ -295,7 +295,7 @@ export class ChangelogGenerator {
       // function parameter list changed
       if (
         p.location === DiffLocation.Signature_ParameterList &&
-        this.hasReasons(p.reasons, DiffReasons.CountChanged)
+        this.hasReasons(p.reasons, DiffReasons.CountChanged | DiffReasons.ParameterOrderChanged)
       ) {
         const message = template(this.functionSignatureChangedTemplate, { functionName });
         this.addChangelogItem(ChangelogItemCategory.FunctionSignatureChanged, message);
@@ -421,6 +421,21 @@ export class ChangelogGenerator {
         }
         // method removal on the class is handled as ClassPropertyRemoved via DiffLocation.Property
       }
+      if (
+        p.location === DiffLocation.Signature_ParameterList &&
+        this.hasReasons(p.reasons, DiffReasons.ParameterOrderChanged)
+      ) {
+        if (Node.isConstructorDeclaration(p.target!.node)) {
+          const message = template(this.classChangedTemplate, { className });
+          this.addChangelogItem(ChangelogItemCategory.ClassChanged, message);
+        } else {
+          const message = template(this.operationSignatureChangedTemplate, {
+            interfaceName: className,
+            signatureName: p.target!.name,
+          });
+          this.addChangelogItem(ChangelogItemCategory.OperationSignatureChanged, message);
+        }
+      }
       // class property removed
       if (p.location === DiffLocation.Property && this.hasReasons(p.reasons, DiffReasons.Removed)) {
         const message = template(this.classPropertyRemovedTemplate, {
@@ -533,7 +548,10 @@ export class ChangelogGenerator {
     // operation signature's parameter list changed
     if (
       diffPair.location === DiffLocation.Signature_ParameterList &&
-      this.hasReasons(diffPair.reasons, DiffReasons.CountChanged)
+      this.hasReasons(
+        diffPair.reasons,
+        DiffReasons.CountChanged | DiffReasons.ParameterOrderChanged,
+      )
     ) {
       const message = template(this.operationSignatureChangedTemplate, {
         interfaceName: baselineInterfaceName,
@@ -640,7 +658,10 @@ export class ChangelogGenerator {
     // operation signature's parameter list changed
     if (
       diffPair.location === DiffLocation.Signature_ParameterList &&
-      this.hasReasons(diffPair.reasons, DiffReasons.CountChanged)
+      this.hasReasons(
+        diffPair.reasons,
+        DiffReasons.CountChanged | DiffReasons.ParameterOrderChanged,
+      )
     ) {
       const path = getPath(diffPair.source?.node || diffPair.target?.node);
       const message = template(this.routesOperationSignatureChangedTemplate, { path });
@@ -677,6 +698,19 @@ export class ChangelogGenerator {
   }
 
   private generateForModelInterface(diffPair: DiffPair, interfaceName: string): void {
+    if (
+      diffPair.location === DiffLocation.Signature_ParameterList &&
+      this.hasReasons(diffPair.reasons, DiffReasons.ParameterOrderChanged)
+    ) {
+      const node = diffPair.target!.node;
+      const message = Node.isCallSignatureDeclaration(node)
+        ? `Interface ${interfaceName} has a new signature`
+        : template(this.operationSignatureChangedTemplate, {
+            interfaceName,
+            signatureName: diffPair.target!.name,
+          });
+      this.addChangelogItem(ChangelogItemCategory.OperationSignatureChanged, message);
+    }
     /** model changes */
     // model added
     if (

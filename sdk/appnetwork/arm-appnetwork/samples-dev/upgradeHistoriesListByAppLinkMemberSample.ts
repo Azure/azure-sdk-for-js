@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list the upgrade history of an Azure Kubernetes Application Network member.
  *
  * @summary list the upgrade history of an Azure Kubernetes Application Network member.
- * x-ms-original-file: 2026-08-01-preview/UpgradeHistories_ListByAppLinkMember.json
+ * x-ms-original-file: 2026-11-01/UpgradeHistories_ListByAppLinkMember.json
  */
 async function upgradeHistoriesListByAppLinkMember(): Promise<void> {
   const credential = new DefaultAzureCredential();

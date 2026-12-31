@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to retrieves the properties of a soft-deleted Azure Cosmos DB SQL container. This call requires 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/softDeletedSqlContainers/read' permission.
  *
  * @summary retrieves the properties of a soft-deleted Azure Cosmos DB SQL container. This call requires 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/softDeletedSqlContainers/read' permission.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSoftDeletedSqlContainerGet.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSoftDeletedSqlContainerGet.json
  */
 async function cosmosDBSoftDeletedSqlContainerGet() {
   const credential = new DefaultAzureCredential();

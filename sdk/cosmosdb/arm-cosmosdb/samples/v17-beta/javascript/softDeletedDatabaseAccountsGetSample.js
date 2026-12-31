@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to retrieves the properties of a soft-deleted Azure Cosmos DB database account by location and accountName. This call requires 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/read' permission.
  *
  * @summary retrieves the properties of a soft-deleted Azure Cosmos DB database account by location and accountName. This call requires 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/read' permission.
- * x-ms-original-file: 2026-04-01-preview/CosmosDBSoftDeletedDatabaseAccountGet.json
+ * x-ms-original-file: 2026-09-01-preview/CosmosDBSoftDeletedDatabaseAccountGet.json
  */
 async function cosmosDBSoftDeletedDatabaseAccountGet() {
   const credential = new DefaultAzureCredential();

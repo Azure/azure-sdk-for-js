@@ -11,6 +11,7 @@
 ### Bugs Fixed
 
 - Keep internal AMQP application property type metadata non-enumerable so it does not affect property equality or ordinary object copies. [#40833](https://github.com/Azure/azure-sdk-for-js/issues/40833)
+- Preserve legacy integer values inside unknown described message-body containers and exact application-property types when the section uses a symbolic descriptor. [#40798](https://github.com/Azure/azure-sdk-for-js/pull/40798)
 
 ### Other Changes
 

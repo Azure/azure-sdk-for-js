@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete a ClusterJob
  *
  * @summary delete a ClusterJob
- * x-ms-original-file: 2026-10-01/ClusterJobs_Delete.json
+ * x-ms-original-file: 2027-01-01/ClusterJobs_Delete.json
  */
 async function clusterJobsDelete() {
   const credential = new DefaultAzureCredential();

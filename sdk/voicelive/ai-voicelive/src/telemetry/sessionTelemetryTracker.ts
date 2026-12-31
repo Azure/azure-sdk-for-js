@@ -5,6 +5,7 @@ import type { TracingSpan, TracingContext } from "@azure/core-tracing";
 import { tracingClient } from "./tracing.js";
 import {
   AZ_NAMESPACE,
+  AZURE_RESOURCE_PROVIDER_NAMESPACE,
   AZ_NAMESPACE_VALUE,
   AZ_AI_VOICELIVE_SYSTEM,
   GEN_AI_SYSTEM,
@@ -57,7 +58,7 @@ import {
   ERROR_TYPE,
   OperationName,
 } from "./attributes.js";
-import { KnownServerEventType, KnownClientEventType } from "../models/index.js";
+import { KnownServerEventType, KnownClientEventType, KnownToolType } from "../models/index.js";
 
 /**
  * Options for creating a session telemetry tracker.
@@ -98,6 +99,31 @@ const ITEM_BEARING_EVENT_TYPES = new Set<string>([
   KnownServerEventType.ResponseOutputItemAdded,
   KnownServerEventType.ResponseOutputItemDone,
 ]);
+
+function toolsForTelemetry(tools: readonly unknown[]): unknown[] {
+  return tools.map((tool) => {
+    if (tool && typeof tool === "object" && "type" in tool && tool.type === KnownToolType.Mcp) {
+      // Keep only identifying metadata; even the server URL can contain secrets.
+      const label = "serverLabel" in tool ? tool.serverLabel : undefined;
+      return {
+        type: KnownToolType.Mcp,
+        serverLabel: typeof label === "string" ? label : undefined,
+      };
+    }
+    return tool;
+  });
+}
+
+function serializeEventForTelemetry(event: Record<string, unknown>): string {
+  const copy = { ...event };
+  for (const key of ["session", "response"]) {
+    const config = event[key];
+    if (config && typeof config === "object" && "tools" in config && Array.isArray(config.tools)) {
+      copy[key] = { ...config, tools: toolsForTelemetry(config.tools) };
+    }
+  }
+  return JSON.stringify(copy);
+}
 
 /** Tracks session-level telemetry for a VoiceLive session. */
 export class SessionTelemetryTracker {
@@ -159,6 +185,7 @@ export class SessionTelemetryTracker {
       {
         spanAttributes: {
           [AZ_NAMESPACE]: AZ_NAMESPACE_VALUE,
+          [AZURE_RESOURCE_PROVIDER_NAMESPACE]: AZ_NAMESPACE_VALUE,
           [GEN_AI_SYSTEM]: AZ_AI_VOICELIVE_SYSTEM,
           [GEN_AI_OPERATION_NAME]: OperationName.Connect,
           [GEN_AI_PROVIDER_NAME]: GEN_AI_PROVIDER_NAME_VALUE,
@@ -416,6 +443,7 @@ export class SessionTelemetryTracker {
     eventType: string | undefined,
   ): void {
     span.setAttribute(AZ_NAMESPACE, AZ_NAMESPACE_VALUE);
+    span.setAttribute(AZURE_RESOURCE_PROVIDER_NAMESPACE, AZ_NAMESPACE_VALUE);
     span.setAttribute(GEN_AI_SYSTEM, AZ_AI_VOICELIVE_SYSTEM);
     span.setAttribute(GEN_AI_OPERATION_NAME, operation);
     span.setAttribute(GEN_AI_PROVIDER_NAME, GEN_AI_PROVIDER_NAME_VALUE);
@@ -571,7 +599,10 @@ export class SessionTelemetryTracker {
     const tools = session.tools;
     if (tools && Array.isArray(tools)) {
       try {
-        this._connectSpan?.setAttribute(GEN_AI_REQUEST_TOOLS, JSON.stringify(tools));
+        this._connectSpan?.setAttribute(
+          GEN_AI_REQUEST_TOOLS,
+          JSON.stringify(toolsForTelemetry(tools)),
+        );
       } catch {
         // ignore serialization errors
       }
@@ -741,7 +772,7 @@ export class SessionTelemetryTracker {
     }
     if (this._enableContentRecording) {
       try {
-        attrs[GEN_AI_EVENT_CONTENT] = JSON.stringify(event);
+        attrs[GEN_AI_EVENT_CONTENT] = serializeEventForTelemetry(event);
       } catch {
         // ignore
       }
@@ -762,7 +793,7 @@ export class SessionTelemetryTracker {
     }
     if (this._enableContentRecording) {
       try {
-        attrs[GEN_AI_EVENT_CONTENT] = JSON.stringify(event);
+        attrs[GEN_AI_EVENT_CONTENT] = serializeEventForTelemetry(event);
       } catch {
         // ignore
       }

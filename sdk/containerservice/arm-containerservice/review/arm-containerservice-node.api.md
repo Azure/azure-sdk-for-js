@@ -141,6 +141,7 @@ export interface AgentPool extends ProxyResource {
     enableOSDiskFullCaching?: boolean;
     enableUltraSSD?: boolean;
     readonly eTag?: string;
+    flexNodesProfile?: AgentPoolFlexNodesProfile;
     gatewayProfile?: AgentPoolGatewayProfile;
     gpuInstanceProfile?: GPUInstanceProfile;
     gpuProfile?: GPUProfile;
@@ -229,6 +230,11 @@ export interface AgentPoolDeleteMachinesParameter {
 }
 
 // @public
+export interface AgentPoolFlexNodesProfile {
+    disconnectTolerance?: DisconnectToleranceProfile;
+}
+
+// @public
 export interface AgentPoolGatewayProfile {
     publicIPPrefixSize?: number;
 }
@@ -247,7 +253,7 @@ export type AgentPoolMode = string;
 // @public
 export interface AgentPoolNetworkInterface {
     enableAcceleratedNetworking?: boolean;
-    publicIPAddressConfiguration?: AgentPoolNICPublicIPAddressConfiguration;
+    publicIPAddressConfigurations?: AgentPoolNICPublicIPAddressConfiguration[];
     type?: AgentPoolNetworkInterfaceType;
     vnetSubnetId?: string;
 }
@@ -637,6 +643,7 @@ export interface BootstrapNetworkingConfig {
 
 // @public
 export interface BootstrapNodeConfig {
+    readonly disconnectTolerance?: DisconnectToleranceProfile;
     readonly kubelet?: BootstrapKubeletConfig;
     readonly labels?: Record<string, string>;
     readonly maxPods?: number;
@@ -742,7 +749,7 @@ export type ConnectionStatus = string;
 // @public
 export type ContainerNetworkLogs = string;
 
-// @public (undocumented)
+// @public
 export class ContainerServiceClient {
     constructor(credential: TokenCredential, options?: ContainerServiceClientOptionalParams);
     constructor(credential: TokenCredential, subscriptionId: string, options?: ContainerServiceClientOptionalParams);
@@ -933,6 +940,11 @@ export interface DetectedUpgradeIssue {
     readonly message?: string;
     readonly recommendedActions?: UpgradeInsightRecommendedAction[];
     readonly severity?: UpgradeIssueSeverity;
+}
+
+// @public
+export interface DisconnectToleranceProfile {
+    enabled?: boolean;
 }
 
 // @public
@@ -1318,7 +1330,8 @@ export enum KnownAgentPoolNetworkInterfaceType {
 
 // @public
 export enum KnownAgentPoolNICPublicIPAddressVersion {
-    IPv4 = "IPv4"
+    IPv4 = "IPv4",
+    IPv6 = "IPv6"
 }
 
 // @public
@@ -1413,6 +1426,7 @@ export enum KnownContainerNetworkLogs {
 
 // @public
 export enum KnownControlPlaneScalingSize {
+    Disabled = "Disabled",
     H2 = "H2",
     H4 = "H4",
     H8 = "H8"
@@ -2058,7 +2072,8 @@ export enum KnownVersions {
     V20260701 = "2026-07-01",
     V20260801 = "2026-08-01",
     V20260901 = "2026-09-01",
-    V20260902Preview = "2026-09-02-preview"
+    V20261001 = "2026-10-01",
+    V20261002Preview = "2026-10-02-preview"
 }
 
 // @public
@@ -2287,6 +2302,11 @@ export interface MachineBillingProfile {
 }
 
 // @public
+export interface MachineFlexNodesProfile {
+    disconnectTolerance?: DisconnectToleranceProfile;
+}
+
+// @public
 export interface MachineHardwareProfile {
     gpuInstanceProfile?: GPUInstanceProfile;
     gpuProfile?: GPUProfile;
@@ -2349,6 +2369,7 @@ export interface MachineProperties {
     capacityReservation?: CapacityReservation;
     readonly eTag?: string;
     evictionPolicy?: ScaleSetEvictionPolicy;
+    readonly flexNodesProfile?: MachineFlexNodesProfile;
     hardware?: MachineHardwareProfile;
     kubernetes?: MachineKubernetesProfile;
     localDNSProfile?: LocalDNSProfile;
@@ -2632,6 +2653,7 @@ export interface ManagedClusterAgentPoolProfileProperties {
     enableOSDiskFullCaching?: boolean;
     enableUltraSSD?: boolean;
     readonly eTag?: string;
+    flexNodesProfile?: AgentPoolFlexNodesProfile;
     gatewayProfile?: AgentPoolGatewayProfile;
     gpuInstanceProfile?: GPUInstanceProfile;
     gpuProfile?: GPUProfile;
@@ -4157,7 +4179,7 @@ export { RestError }
 // @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: ContainerServiceClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
-// @public (undocumented)
+// @public
 export interface RestorePollerOptions<TResult, TResponse extends PathUncheckedResponse = PathUncheckedResponse> extends OperationOptions {
     abortSignal?: AbortSignalLike;
     processResponseBody?: (result: TResponse) => Promise<TResult>;

@@ -77,8 +77,8 @@ function parseFeatureConfig(rawConfig: unknown): FeatureConfig | undefined {
   if (typeof config === "string") {
     try {
       config = JSON.parse(config);
-    } catch (error) {
-      diag.debug("Failed to parse OneSettings feature configuration:", error);
+    } catch {
+      diag.debug("Failed to parse OneSettings feature configuration.");
       return undefined;
     }
   }
@@ -125,8 +125,8 @@ function normalizeSettingValue<T>(
   if (valueConverter) {
     try {
       return valueConverter(value);
-    } catch (error) {
-      diag.debug("Failed to convert OneSettings value:", error);
+    } catch {
+      diag.debug("Failed to convert OneSettings value.");
       return undefined;
     }
   }

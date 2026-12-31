@@ -156,6 +156,7 @@ export interface BackupInformation {
 
 // @public
 export interface BackupPolicy {
+    backupRetentionLockExpirationTimestamp?: Date;
     migrationState?: BackupPolicyMigrationState;
     type: BackupPolicyType;
 }
@@ -1561,6 +1562,7 @@ export interface DatabaseAccountCreateUpdateParameters extends ARMResourceProper
     enableAutomaticFailover?: boolean;
     enableBurstCapacity?: boolean;
     enableCassandraConnector?: boolean;
+    enableEmbeddingGenerator?: boolean;
     enableFreeTier?: boolean;
     enableMaterializedViews?: boolean;
     enableMultipleWriteLocations?: boolean;
@@ -1579,6 +1581,7 @@ export interface DatabaseAccountCreateUpdateParameters extends ARMResourceProper
     minimalTlsVersion?: MinimalTlsVersion;
     networkAclBypass?: NetworkAclBypass;
     networkAclBypassResourceIds?: string[];
+    perPartitionAutomaticFailoverEnabled?: boolean;
     publicNetworkAccess?: PublicNetworkAccess;
     restoreParameters?: RestoreParameters;
     softDeleteConfiguration?: SoftDeleteConfiguration;
@@ -1609,6 +1612,7 @@ export interface DatabaseAccountCreateUpdateProperties {
     enableAutomaticFailover?: boolean;
     enableBurstCapacity?: boolean;
     enableCassandraConnector?: boolean;
+    enableEmbeddingGenerator?: boolean;
     enableFreeTier?: boolean;
     enableMaterializedViews?: boolean;
     enableMultipleWriteLocations?: boolean;
@@ -1624,6 +1628,7 @@ export interface DatabaseAccountCreateUpdateProperties {
     minimalTlsVersion?: MinimalTlsVersion;
     networkAclBypass?: NetworkAclBypass;
     networkAclBypassResourceIds?: string[];
+    perPartitionAutomaticFailoverEnabled?: boolean;
     publicNetworkAccess?: PublicNetworkAccess;
     restoreParameters?: RestoreParameters;
     softDeleteConfiguration?: SoftDeleteConfiguration;
@@ -1656,6 +1661,7 @@ export interface DatabaseAccountGetProperties {
     enableAutomaticFailover?: boolean;
     enableBurstCapacity?: boolean;
     enableCassandraConnector?: boolean;
+    enableEmbeddingGenerator?: boolean;
     enableFreeTier?: boolean;
     enableMaterializedViews?: boolean;
     enableMultipleWriteLocations?: boolean;
@@ -1674,6 +1680,7 @@ export interface DatabaseAccountGetProperties {
     minimalTlsVersion?: MinimalTlsVersion;
     networkAclBypass?: NetworkAclBypass;
     networkAclBypassResourceIds?: string[];
+    perPartitionAutomaticFailoverEnabled?: boolean;
     readonly privateEndpointConnections?: PrivateEndpointConnection[];
     readonly provisioningState?: string;
     publicNetworkAccess?: PublicNetworkAccess;
@@ -1712,6 +1719,7 @@ export interface DatabaseAccountGetResults extends ProxyResource {
     enableAutomaticFailover?: boolean;
     enableBurstCapacity?: boolean;
     enableCassandraConnector?: boolean;
+    enableEmbeddingGenerator?: boolean;
     enableFreeTier?: boolean;
     enableMaterializedViews?: boolean;
     enableMultipleWriteLocations?: boolean;
@@ -1733,6 +1741,7 @@ export interface DatabaseAccountGetResults extends ProxyResource {
     minimalTlsVersion?: MinimalTlsVersion;
     networkAclBypass?: NetworkAclBypass;
     networkAclBypassResourceIds?: string[];
+    perPartitionAutomaticFailoverEnabled?: boolean;
     readonly privateEndpointConnections?: PrivateEndpointConnection[];
     readonly provisioningState?: string;
     publicNetworkAccess?: PublicNetworkAccess;
@@ -1946,6 +1955,7 @@ export interface DatabaseAccountUpdateParameters {
     enableAutomaticFailover?: boolean;
     enableBurstCapacity?: boolean;
     enableCassandraConnector?: boolean;
+    enableEmbeddingGenerator?: boolean;
     enableFreeTier?: boolean;
     enableMaterializedViews?: boolean;
     enableMultipleWriteLocations?: boolean;
@@ -1963,6 +1973,7 @@ export interface DatabaseAccountUpdateParameters {
     minimalTlsVersion?: MinimalTlsVersion;
     networkAclBypass?: NetworkAclBypass;
     networkAclBypassResourceIds?: string[];
+    perPartitionAutomaticFailoverEnabled?: boolean;
     publicNetworkAccess?: PublicNetworkAccess;
     softDeleteConfiguration?: SoftDeleteConfiguration;
     tags?: Record<string, string>;
@@ -1991,6 +2002,7 @@ export interface DatabaseAccountUpdateProperties {
     enableAutomaticFailover?: boolean;
     enableBurstCapacity?: boolean;
     enableCassandraConnector?: boolean;
+    enableEmbeddingGenerator?: boolean;
     enableFreeTier?: boolean;
     enableMaterializedViews?: boolean;
     enableMultipleWriteLocations?: boolean;
@@ -2006,6 +2018,7 @@ export interface DatabaseAccountUpdateProperties {
     minimalTlsVersion?: MinimalTlsVersion;
     networkAclBypass?: NetworkAclBypass;
     networkAclBypassResourceIds?: string[];
+    perPartitionAutomaticFailoverEnabled?: boolean;
     publicNetworkAccess?: PublicNetworkAccess;
     softDeleteConfiguration?: SoftDeleteConfiguration;
     virtualNetworkRules?: VirtualNetworkRule[];
@@ -2200,6 +2213,18 @@ export interface DiagnosticLogSettings {
 
 // @public
 export type DistanceFunction = string;
+
+// @public
+export interface EmbeddingSource {
+    authType: EmbeddingSourceAuthenticationType;
+    deploymentName: string;
+    endpoint: string;
+    modelName: string;
+    sourcePaths: string[];
+}
+
+// @public
+export type EmbeddingSourceAuthenticationType = string;
 
 // @public
 export type EnableFullTextQuery = "None" | "True" | "False";
@@ -2481,21 +2506,47 @@ export interface FleetUpdateOptionalParams extends OperationOptions {
 }
 
 // @public
+export type FullTextFilterType = string;
+
+// @public
 export interface FullTextIndexPath {
     path: string;
 }
 
 // @public
+export type FullTextPackageType = string;
+
+// @public
 export interface FullTextPath {
+    addStopWords?: string[];
+    filters?: FullTextFilterType[];
     language?: string;
     path: string;
+    removeStopWords?: string[];
+    stopWordListKind?: StopWordListKindType;
+    tokenizer?: FullTextTokenizerType;
 }
 
 // @public
 export interface FullTextPolicy {
     defaultLanguage?: string;
+    defaultSpec?: FullTextSpec;
     fullTextPaths?: FullTextPath[];
+    package?: FullTextPackageType;
 }
+
+// @public
+export interface FullTextSpec {
+    addStopWords?: string[];
+    filters?: FullTextFilterType[];
+    language?: string;
+    removeStopWords?: string[];
+    stopWordListKind?: StopWordListKindType;
+    tokenizer?: FullTextTokenizerType;
+}
+
+// @public
+export type FullTextTokenizerType = string;
 
 // @public
 export type GarnetAuthenticationType = string;
@@ -3329,6 +3380,11 @@ export enum KnownDistanceFunction {
 }
 
 // @public
+export enum KnownEmbeddingSourceAuthenticationType {
+    Entra = "Entra"
+}
+
+// @public
 export enum KnownFleetAnalyticsPropertiesStorageLocationType {
     FabricLakehouse = "FabricLakehouse",
     StorageAccount = "StorageAccount"
@@ -3343,6 +3399,25 @@ export enum KnownFleetspacePropertiesFleetspaceApiKind {
 export enum KnownFleetspacePropertiesServiceTier {
     BusinessCritical = "BusinessCritical",
     GeneralPurpose = "GeneralPurpose"
+}
+
+// @public
+export enum KnownFullTextFilterType {
+    Ascii = "ascii",
+    Lowercase = "lowercase",
+    Stem = "stem",
+    Stop = "stop"
+}
+
+// @public
+export enum KnownFullTextPackageType {
+    Legacy = "legacy",
+    Standard = "standard"
+}
+
+// @public
+export enum KnownFullTextTokenizerType {
+    Word = "word"
 }
 
 // @public
@@ -3569,6 +3644,13 @@ export enum KnownStatus {
 }
 
 // @public
+export enum KnownStopWordListKindType {
+    Basic = "basic",
+    Extended = "extended",
+    None = "none"
+}
+
+// @public
 export enum KnownThroughputPolicyType {
     Custom = "custom",
     Equal = "equal",
@@ -3632,7 +3714,9 @@ export enum KnownVectorIndexType {
 // @public
 export enum KnownVersions {
     V20260315 = "2026-03-15",
-    V20260401Preview = "2026-04-01-preview"
+    V20260401Preview = "2026-04-01-preview",
+    V20260715 = "2026-07-15",
+    V20260901Preview = "2026-09-01-preview"
 }
 
 // @public
@@ -6337,6 +6421,9 @@ export interface SqlUserDefinedFunctionResource {
 export type Status = string;
 
 // @public
+export type StopWordListKindType = string;
+
+// @public
 export type SupportedActions = "Enable" | "Disable";
 
 // @public
@@ -6801,6 +6888,7 @@ export interface VectorEmbedding {
     dataType: VectorDataType;
     dimensions: number;
     distanceFunction: DistanceFunction;
+    embeddingSource?: EmbeddingSource;
     path: string;
 }
 

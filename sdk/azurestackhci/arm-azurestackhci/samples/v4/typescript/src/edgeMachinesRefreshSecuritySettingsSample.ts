@@ -10,7 +10,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  *
  * @summary trigger an on-demand sync of edge machine security settings from Guest Configuration.
  * Creates the default security settings child resource if it does not already exist.
- * x-ms-original-file: 2026-10-01/EdgeMachines_RefreshSecuritySettings.json
+ * x-ms-original-file: 2027-01-01/EdgeMachines_RefreshSecuritySettings.json
  */
 async function refreshEdgeMachineSecuritySettings(): Promise<void> {
   const credential = new DefaultAzureCredential();

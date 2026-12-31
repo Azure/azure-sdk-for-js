@@ -7,11 +7,13 @@
 import type { AbortSignalLike } from '@azure/abort-controller';
 import type { CancelOnProgress } from '@azure/core-lro';
 import type { ClientOptions } from '@azure-rest/core-client';
+import { isRestError } from '@azure/core-rest-pipeline';
 import type { OperationOptions } from '@azure-rest/core-client';
 import type { OperationState } from '@azure/core-lro';
 import type { PathUncheckedResponse } from '@azure-rest/core-client';
 import type { Pipeline } from '@azure/core-rest-pipeline';
 import type { PollerLike } from '@azure/core-lro';
+import { RestError } from '@azure/core-rest-pipeline';
 import type { TokenCredential } from '@azure/core-auth';
 
 // @public
@@ -26,10 +28,12 @@ export interface AccountSasParameters {
 
 // @public
 export interface AccountsCreateOrUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
 }
 
 // @public
 export interface AccountsDeleteOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
 }
 
 // @public
@@ -54,15 +58,27 @@ export interface AccountsListSasOptionalParams extends OperationOptions {
 
 // @public
 export interface AccountsOperations {
-    createOrUpdate: (resourceGroupName: string, accountName: string, mapsAccount: MapsAccount, options?: AccountsCreateOrUpdateOptionalParams) => Promise<MapsAccount>;
-    delete: (resourceGroupName: string, accountName: string, options?: AccountsDeleteOptionalParams) => Promise<void>;
+    // @deprecated (undocumented)
+    beginCreateOrUpdate: (resourceGroupName: string, accountName: string, mapsAccount: MapsAccount, options?: AccountsCreateOrUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<MapsAccount>, MapsAccount>>;
+    // @deprecated (undocumented)
+    beginCreateOrUpdateAndWait: (resourceGroupName: string, accountName: string, mapsAccount: MapsAccount, options?: AccountsCreateOrUpdateOptionalParams) => Promise<MapsAccount>;
+    // @deprecated (undocumented)
+    beginDelete: (resourceGroupName: string, accountName: string, options?: AccountsDeleteOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
+    // @deprecated (undocumented)
+    beginDeleteAndWait: (resourceGroupName: string, accountName: string, options?: AccountsDeleteOptionalParams) => Promise<void>;
+    // @deprecated (undocumented)
+    beginUpdate: (resourceGroupName: string, accountName: string, mapsAccountUpdateParameters: MapsAccountUpdateParameters, options?: AccountsUpdateOptionalParams) => Promise<SimplePollerLike<OperationState<MapsAccount>, MapsAccount>>;
+    // @deprecated (undocumented)
+    beginUpdateAndWait: (resourceGroupName: string, accountName: string, mapsAccountUpdateParameters: MapsAccountUpdateParameters, options?: AccountsUpdateOptionalParams) => Promise<MapsAccount>;
+    createOrUpdate: (resourceGroupName: string, accountName: string, mapsAccount: MapsAccount, options?: AccountsCreateOrUpdateOptionalParams) => PollerLike<OperationState<MapsAccount>, MapsAccount>;
+    delete: (resourceGroupName: string, accountName: string, options?: AccountsDeleteOptionalParams) => PollerLike<OperationState<void>, void>;
     get: (resourceGroupName: string, accountName: string, options?: AccountsGetOptionalParams) => Promise<MapsAccount>;
     listByResourceGroup: (resourceGroupName: string, options?: AccountsListByResourceGroupOptionalParams) => PagedAsyncIterableIterator<MapsAccount>;
     listBySubscription: (options?: AccountsListBySubscriptionOptionalParams) => PagedAsyncIterableIterator<MapsAccount>;
     listKeys: (resourceGroupName: string, accountName: string, options?: AccountsListKeysOptionalParams) => Promise<MapsAccountKeys>;
     listSas: (resourceGroupName: string, accountName: string, mapsAccountSasParameters: AccountSasParameters, options?: AccountsListSasOptionalParams) => Promise<MapsAccountSasToken>;
     regenerateKeys: (resourceGroupName: string, accountName: string, keySpecification: MapsKeySpecification, options?: AccountsRegenerateKeysOptionalParams) => Promise<MapsAccountKeys>;
-    update: (resourceGroupName: string, accountName: string, mapsAccountUpdateParameters: MapsAccountUpdateParameters, options?: AccountsUpdateOptionalParams) => Promise<MapsAccount>;
+    update: (resourceGroupName: string, accountName: string, mapsAccountUpdateParameters: MapsAccountUpdateParameters, options?: AccountsUpdateOptionalParams) => PollerLike<OperationState<MapsAccount>, MapsAccount>;
 }
 
 // @public
@@ -71,6 +87,7 @@ export interface AccountsRegenerateKeysOptionalParams extends OperationOptions {
 
 // @public
 export interface AccountsUpdateOptionalParams extends OperationOptions {
+    updateIntervalInMs?: number;
 }
 
 // @public
@@ -87,9 +104,7 @@ export enum AzureClouds {
 export class AzureMapsManagementClient {
     constructor(credential: TokenCredential, subscriptionId: string, options?: AzureMapsManagementClientOptionalParams);
     readonly accounts: AccountsOperations;
-    readonly creators: CreatorsOperations;
     readonly maps: MapsOperations;
-    readonly operationResult: OperationResultOperations;
     readonly operationStatus: OperationStatusOperations;
     readonly pipeline: Pipeline;
     readonly privateEndpointConnections: PrivateEndpointConnectionsOperations;
@@ -122,57 +137,6 @@ export interface CorsRules {
 
 // @public
 export type CreatedByType = string;
-
-// @public
-export interface Creator extends TrackedResource {
-    properties: CreatorProperties;
-}
-
-// @public
-export interface CreatorProperties {
-    consumedStorageUnitSizeInBytes?: number;
-    readonly provisioningState?: string;
-    storageUnits: number;
-    totalStorageUnitSizeInBytes?: number;
-}
-
-// @public
-export interface CreatorsCreateOrUpdateOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface CreatorsDeleteOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface CreatorsGetOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface CreatorsListByAccountOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface CreatorsOperations {
-    createOrUpdate: (resourceGroupName: string, accountName: string, creatorName: string, creatorResource: Creator, options?: CreatorsCreateOrUpdateOptionalParams) => Promise<Creator>;
-    delete: (resourceGroupName: string, accountName: string, creatorName: string, options?: CreatorsDeleteOptionalParams) => Promise<void>;
-    get: (resourceGroupName: string, accountName: string, creatorName: string, options?: CreatorsGetOptionalParams) => Promise<Creator>;
-    listByAccount: (resourceGroupName: string, accountName: string, options?: CreatorsListByAccountOptionalParams) => PagedAsyncIterableIterator<Creator>;
-    update: (resourceGroupName: string, accountName: string, creatorName: string, creatorUpdateParameters: CreatorUpdateParameters, options?: CreatorsUpdateOptionalParams) => Promise<Creator>;
-}
-
-// @public
-export interface CreatorsUpdateOptionalParams extends OperationOptions {
-}
-
-// @public
-export interface CreatorUpdateParameters {
-    consumedStorageUnitSizeInBytes?: number;
-    readonly provisioningState?: string;
-    storageUnits?: number;
-    tags?: Record<string, string>;
-    totalStorageUnitSizeInBytes?: number;
-}
 
 // @public
 export interface CustomerManagedKeyEncryption {
@@ -219,6 +183,8 @@ export type IdentityType = string;
 
 // @public
 export type InfrastructureEncryption = string;
+
+export { isRestError }
 
 // @public
 export type KeyType = string;
@@ -305,6 +271,13 @@ export enum KnownPublicNetworkAccess {
 }
 
 // @public
+export enum KnownResourceProvisioningState {
+    Canceled = "Canceled",
+    Failed = "Failed",
+    Succeeded = "Succeeded"
+}
+
+// @public
 export enum KnownSigningKey {
     ManagedIdentity = "managedIdentity",
     PrimaryKey = "primaryKey",
@@ -313,7 +286,7 @@ export enum KnownSigningKey {
 
 // @public
 export enum KnownVersions {
-    V20251001Preview = "2025-10-01-preview"
+    V20261201 = "2026-12-01"
 }
 
 // @public
@@ -362,7 +335,7 @@ export interface MapsAccountProperties {
     linkedResources?: LinkedResource[];
     locations?: LocationsItem[];
     readonly privateEndpointConnections?: PrivateEndpointConnection[];
-    readonly provisioningState?: string;
+    readonly provisioningState?: ResourceProvisioningState;
     publicNetworkAccess?: PublicNetworkAccess;
     readonly uniqueId?: string;
 }
@@ -382,10 +355,23 @@ export interface MapsAccountUpdateParameters {
     linkedResources?: LinkedResource[];
     locations?: LocationsItem[];
     readonly privateEndpointConnections?: PrivateEndpointConnection[];
-    readonly provisioningState?: string;
+    readonly provisioningState?: ResourceProvisioningState;
     publicNetworkAccess?: PublicNetworkAccess;
-    sku?: Sku;
+    sku?: SkuUpdate;
     tags?: Record<string, string>;
+    readonly uniqueId?: string;
+}
+
+// @public
+export interface MapsAccountUpdateProperties {
+    cors?: CorsRules;
+    disableLocalAuth?: boolean;
+    encryption?: Encryption;
+    linkedResources?: LinkedResource[];
+    locations?: LocationsItem[];
+    readonly privateEndpointConnections?: PrivateEndpointConnection[];
+    readonly provisioningState?: ResourceProvisioningState;
+    publicNetworkAccess?: PublicNetworkAccess;
     readonly uniqueId?: string;
 }
 
@@ -421,20 +407,6 @@ export interface OperationDisplay {
     readonly operation?: string;
     readonly provider?: string;
     readonly resource?: string;
-}
-
-// @public
-export interface OperationResultGetOptionalParams extends OperationOptions {
-    updateIntervalInMs?: number;
-}
-
-// @public
-export interface OperationResultOperations {
-    // @deprecated (undocumented)
-    beginGet: (location: string, operationId: string, options?: OperationResultGetOptionalParams) => Promise<SimplePollerLike<OperationState<void>, void>>;
-    // @deprecated (undocumented)
-    beginGetAndWait: (location: string, operationId: string, options?: OperationResultGetOptionalParams) => Promise<void>;
-    get: (location: string, operationId: string, options?: OperationResultGetOptionalParams) => PollerLike<OperationState<void>, void>;
 }
 
 // @public
@@ -586,6 +558,11 @@ export interface Resource {
 }
 
 // @public
+export type ResourceProvisioningState = string;
+
+export { RestError }
+
+// @public
 export function restorePoller<TResponse extends PathUncheckedResponse, TResult>(client: AzureMapsManagementClient, serializedState: string, sourceOperation: (...args: any[]) => PollerLike<OperationState<TResult>, TResult>, options?: RestorePollerOptions<TResult>): PollerLike<OperationState<TResult>, TResult>;
 
 // @public (undocumented)
@@ -624,6 +601,11 @@ export interface SimplePollerLike<TState extends OperationState<TResult>, TResul
 export interface Sku {
     name: Name;
     readonly tier?: string;
+}
+
+// @public
+export interface SkuUpdate {
+    name?: Name;
 }
 
 // @public

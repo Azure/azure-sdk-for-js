@@ -102,7 +102,7 @@ You can de-identify text directly using the `DeidentificationClient`:
 ```ts snippet:DeidentifyText
 import { DefaultAzureCredential } from "@azure/identity";
 import DeidentificationClient, {
-  DeidentificationContent,
+  type DeidentificationContent,
   isUnexpected,
 } from "@azure-rest/health-deidentification";
 
@@ -163,8 +163,8 @@ You can create and view job status using the client:
 ```ts snippet:DeidentifyDocuments
 import { DefaultAzureCredential } from "@azure/identity";
 import DeidentificationClient, {
-  DeidentificationJob,
-  DeidentifyDocumentsDefaultResponse,
+  type DeidentificationJob,
+  type DeidentifyDocumentsDefaultResponse,
   isUnexpected,
   getLongRunningPoller,
 } from "@azure-rest/health-deidentification";

@@ -14,14 +14,14 @@ description: "Azure SDK documentation review rules covering README, CHANGELOG, s
 - Snippets are named test cases in `snippets.spec.ts`
 - README/TSDoc reference them: ` ```ts snippet:ReadmeSampleCreateClient `
 - `pnpm run update-snippets` (or `npx dev-tool run update-snippets`) syncs test code into markdown fences (TypeScript and JavaScript)
-- **New API added** → add snippet in `snippets.spec.ts` + reference in README
-- **Signature changed** → update snippet first (old code won't compile), then run update-snippets
+- **README example needed** → add or reuse a snippet in `snippets.spec.ts` and reference it in README
+- **Signature changed** → update affected snippets first (old code won't compile), then run update-snippets
 - **Naming convention:** `ReadmeSample<FeatureName>` (e.g., `ReadmeSampleCreateClient`, `ReadmeSampleListBlobs`)
 - **Ignore markers:** `<!-- dev-tool snippets ignore -->` (markdown) or `// dev-tool snippets ignore` (TypeScript) opt out
 
 **Flag if:**
 
-- New public API without corresponding snippet
+- README snippet reference without a corresponding snippet
 - Code fence missing `snippet:<name>` syntax
 
 ## README Structure
@@ -87,7 +87,7 @@ All public exports need TSDoc:
 
 When `review/*.api.md` changes:
 
-- New exports need TSDoc + README examples
+- New exports need TSDoc; add README examples only for important or core customer scenarios, not every new API
 - Removed exports → CHANGELOG Breaking Changes entry
 - `ae-forgotten-export` warnings indicate unexported types — must resolve
 

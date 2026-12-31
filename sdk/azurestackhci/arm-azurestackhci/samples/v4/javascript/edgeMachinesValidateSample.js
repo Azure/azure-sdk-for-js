@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to a long-running resource action to validate the edge machine.
  *
  * @summary a long-running resource action to validate the edge machine.
- * x-ms-original-file: 2026-10-01/EdgeMachines_Validate.json
+ * x-ms-original-file: 2027-01-01/EdgeMachines_Validate.json
  */
 async function edgeMachinesValidate() {
   const credential = new DefaultAzureCredential();

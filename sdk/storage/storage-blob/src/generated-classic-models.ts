@@ -7,7 +7,6 @@
  */
 
 import { OperationOptions } from "@azure-rest/core-client";
-import { ExtendedServiceClientOptions } from "@azure/core-http-compat";
 
 /** Storage Service Properties. */
 export interface BlobServiceProperties {
@@ -2987,78 +2986,22 @@ export type SequenceNumberActionType = "max" | "update" | "increment";
 /** Defines values for QueryFormatType. */
 export type QueryFormatType = "delimited" | "json" | "arrow" | "parquet";
 
-/** Optional parameters. */
-export interface ServiceSetPropertiesOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the setProperties operation. */
 export type ServiceSetPropertiesResponse = ServiceSetPropertiesHeaders;
-
-/** Optional parameters. */
-export interface ServiceGetPropertiesOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
 
 /** Contains response data for the getProperties operation. */
 export type ServiceGetPropertiesResponse = ServiceGetPropertiesHeaders & BlobServiceProperties;
 
-/** Optional parameters. */
-export interface ServiceGetStatisticsOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the getStatistics operation. */
 export type ServiceGetStatisticsResponse = ServiceGetStatisticsHeaders & BlobServiceStatistics;
-
-/** Optional parameters. */
-export interface ServiceListContainersSegmentOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Filters the results to return only containers whose name begins with the specified prefix. */
-  prefix?: string;
-  /** A string value that identifies the portion of the list of containers to be returned with the next listing operation. The operation returns the ContinuationToken value within the response body if the listing operation did not return all containers remaining to be listed with the current page. The NextMarker value can be used as the value for the marker parameter in a subsequent call to request the next page of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of containers to return. If the request does not specify maxresults, or specifies a value greater than 5000, the server will return up to 5000 items. Note that if the listing operation crosses a partition boundary, then the service will return a continuation token for retrieving the remainder of the results. For this reason, it is possible that the service will return fewer results than specified by maxresults, or than the default of 5000. */
-  maxPageSize?: number;
-  /** Include this parameter to specify that the container's metadata be returned as part of the response body. */
-  include?: ListContainersIncludeType[];
-}
 
 /** Contains response data for the listContainersSegment operation. */
 export type ServiceListContainersSegmentResponse = ServiceListContainersSegmentHeaders &
   ListContainersSegmentResponse;
 
-/** Optional parameters. */
-export interface ServiceGetUserDelegationKeyOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the getUserDelegationKey operation. */
 export type ServiceGetUserDelegationKeyResponse = ServiceGetUserDelegationKeyHeaders &
   UserDelegationKey;
-
-/** Optional parameters. */
-export interface ServiceGetAccountInfoOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
 
 /** Contains response data for the getAccountInfo operation. */
 export type ServiceGetAccountInfoResponse = ServiceGetAccountInfoHeaders;
@@ -3089,152 +3032,32 @@ export type ServiceSubmitBatchResponse = ServiceSubmitBatchHeaders & {
   readableStreamBody?: NodeJS.ReadableStream;
 };
 
-/** Optional parameters. */
-export interface ServiceFilterBlobsOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** A string value that identifies the portion of the list of containers to be returned with the next listing operation. The operation returns the ContinuationToken value within the response body if the listing operation did not return all containers remaining to be listed with the current page. The NextMarker value can be used as the value for the marker parameter in a subsequent call to request the next page of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of containers to return. If the request does not specify maxresults, or specifies a value greater than 5000, the server will return up to 5000 items. Note that if the listing operation crosses a partition boundary, then the service will return a continuation token for retrieving the remainder of the results. For this reason, it is possible that the service will return fewer results than specified by maxresults, or than the default of 5000. */
-  maxPageSize?: number;
-  /** Filters the results to return only to return only blobs whose tags match the specified expression. */
-  where?: string;
-}
-
 /** Contains response data for the filterBlobs operation. */
 export type ServiceFilterBlobsResponse = ServiceFilterBlobsHeaders & FilterBlobSegment;
-
-/** Optional parameters. */
-export interface ContainerCreateOptionalParams extends OperationOptions {
-  /** Parameter group */
-  containerEncryptionScope?: ContainerEncryptionScope;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob. If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata for more information. */
-  metadata?: { [propertyName: string]: string };
-  /** Specifies whether data in the container may be accessed publicly and the level of access */
-  access?: PublicAccessType;
-}
 
 /** Contains response data for the create operation. */
 export type ContainerCreateResponse = ContainerCreateHeaders;
 
-/** Optional parameters. */
-export interface ContainerGetPropertiesOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the getProperties operation. */
 export type ContainerGetPropertiesResponse = ContainerGetPropertiesHeaders;
-
-/** Optional parameters. */
-export interface ContainerDeleteOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
 
 /** Contains response data for the delete operation. */
 export type ContainerDeleteResponse = ContainerDeleteHeaders;
 
-/** Optional parameters. */
-export interface ContainerSetMetadataOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob. If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata for more information. */
-  metadata?: { [propertyName: string]: string };
-}
-
 /** Contains response data for the setMetadata operation. */
 export type ContainerSetMetadataResponse = ContainerSetMetadataHeaders;
-
-/** Optional parameters. */
-export interface ContainerGetAccessPolicyOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
 
 /** Contains response data for the getAccessPolicy operation. */
 export type ContainerGetAccessPolicyResponse = ContainerGetAccessPolicyHeaders & SignedIdentifier[];
 
-/** Optional parameters. */
-export interface ContainerSetAccessPolicyOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Specifies whether data in the container may be accessed publicly and the level of access */
-  access?: PublicAccessType;
-  /** the acls for the container */
-  containerAcl?: SignedIdentifier[];
-}
-
 /** Contains response data for the setAccessPolicy operation. */
 export type ContainerSetAccessPolicyResponse = ContainerSetAccessPolicyHeaders;
-
-/** Optional parameters. */
-export interface ContainerRestoreOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional.  Version 2019-12-12 and later.  Specifies the name of the deleted container to restore. */
-  deletedContainerName?: string;
-  /** Optional.  Version 2019-12-12 and later.  Specifies the version of the deleted container to restore. */
-  deletedContainerVersion?: string;
-}
 
 /** Contains response data for the restore operation. */
 export type ContainerRestoreResponse = ContainerRestoreHeaders;
 
-/** Optional parameters. */
-export interface ContainerRenameOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** A lease ID for the source path. If specified, the source path must have an active lease and the lease ID must match. */
-  sourceLeaseId?: string;
-}
-
 /** Contains response data for the rename operation. */
 export type ContainerRenameResponse = ContainerRenameHeaders;
-
-/** Optional parameters. */
-export interface ContainerSubmitBatchOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
 
 /** Contains response data for the submitBatch operation. */
 export type ContainerSubmitBatchResponse = ContainerSubmitBatchHeaders & {
@@ -3254,62 +3077,14 @@ export type ContainerSubmitBatchResponse = ContainerSubmitBatchHeaders & {
   readableStreamBody?: NodeJS.ReadableStream;
 };
 
-/** Optional parameters. */
-export interface ContainerFilterBlobsOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** A string value that identifies the portion of the list of containers to be returned with the next listing operation. The operation returns the ContinuationToken value within the response body if the listing operation did not return all containers remaining to be listed with the current page. The NextMarker value can be used as the value for the marker parameter in a subsequent call to request the next page of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of containers to return. If the request does not specify maxresults, or specifies a value greater than 5000, the server will return up to 5000 items. Note that if the listing operation crosses a partition boundary, then the service will return a continuation token for retrieving the remainder of the results. For this reason, it is possible that the service will return fewer results than specified by maxresults, or than the default of 5000. */
-  maxPageSize?: number;
-  /** Filters the results to return only to return only blobs whose tags match the specified expression. */
-  where?: string;
-}
-
 /** Contains response data for the filterBlobs operation. */
 export type ContainerFilterBlobsResponse = ContainerFilterBlobsHeaders & FilterBlobSegment;
-
-/** Optional parameters. */
-export interface ContainerAcquireLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Specifies the duration of the lease, in seconds, or negative one (-1) for a lease that never expires. A non-infinite lease can be between 15 and 60 seconds. A lease duration cannot be changed using renew or change. */
-  duration?: number;
-  /** Proposed lease ID, in a GUID string format. The Blob service returns 400 (Invalid request) if the proposed lease ID is not in the correct format. See Guid Constructor (String) for a list of valid GUID string formats. */
-  proposedLeaseId?: string;
-}
 
 /** Contains response data for the acquireLease operation. */
 export type ContainerAcquireLeaseResponse = ContainerAcquireLeaseHeaders;
 
-/** Optional parameters. */
-export interface ContainerReleaseLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the releaseLease operation. */
 export type ContainerReleaseLeaseResponse = ContainerReleaseLeaseHeaders;
-
-/** Optional parameters. */
-export interface ContainerRenewLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
 
 /** Contains response data for the renewLease operation. */
 export type ContainerRenewLeaseResponse = ContainerRenewLeaseHeaders;
@@ -3329,60 +3104,12 @@ export interface ContainerBreakLeaseOptionalParams extends OperationOptions {
 /** Contains response data for the breakLease operation. */
 export type ContainerBreakLeaseResponse = ContainerBreakLeaseHeaders;
 
-/** Optional parameters. */
-export interface ContainerChangeLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the changeLease operation. */
 export type ContainerChangeLeaseResponse = ContainerChangeLeaseHeaders;
-
-/** Optional parameters. */
-export interface ContainerListBlobFlatSegmentOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Filters the results to return only containers whose name begins with the specified prefix. */
-  prefix?: string;
-  /** A string value that identifies the portion of the list of containers to be returned with the next listing operation. The operation returns the ContinuationToken value within the response body if the listing operation did not return all containers remaining to be listed with the current page. The NextMarker value can be used as the value for the marker parameter in a subsequent call to request the next page of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of containers to return. If the request does not specify maxresults, or specifies a value greater than 5000, the server will return up to 5000 items. Note that if the listing operation crosses a partition boundary, then the service will return a continuation token for retrieving the remainder of the results. For this reason, it is possible that the service will return fewer results than specified by maxresults, or than the default of 5000. */
-  maxPageSize?: number;
-  /** Include this parameter to specify one or more datasets to include in the response. */
-  include?: ListBlobsIncludeItem[];
-  /** Specifies the relative path to list paths from. For non-recursive list, only one entity level is supported; For recursive list, multiple entity levels are supported. (Inclusive) */
-  startFrom?: string;
-}
 
 /** Contains response data for the listBlobFlatSegment operation. */
 export type ContainerListBlobFlatSegmentResponse = ContainerListBlobFlatSegmentHeaders &
   ListBlobsFlatSegmentResponse;
-
-/** Optional parameters. */
-export interface ContainerListBlobFlatSegmentApacheArrowOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Filters the results to return only containers whose name begins with the specified prefix. */
-  prefix?: string;
-  /** A string value that identifies the portion of the list of containers to be returned with the next listing operation. The operation returns the ContinuationToken value within the response body if the listing operation did not return all containers remaining to be listed with the current page. The NextMarker value can be used as the value for the marker parameter in a subsequent call to request the next page of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of containers to return. If the request does not specify maxresults, or specifies a value greater than 5000, the server will return up to 5000 items. Note that if the listing operation crosses a partition boundary, then the service will return a continuation token for retrieving the remainder of the results. For this reason, it is possible that the service will return fewer results than specified by maxresults, or than the default of 5000. */
-  maxPageSize?: number;
-  /** Include this parameter to specify one or more datasets to include in the response. */
-  include?: ListBlobsIncludeItem[];
-  /** Specifies the relative path to list paths from. For non-recursive list, only one entity level is supported; For recursive list, multiple entity levels are supported. (Inclusive) */
-  startFrom?: string;
-  /** Specifies the relative path to end before list paths. (Exclusive) */
-  endBefore?: string;
-}
 
 /** Contains response data for the listBlobFlatSegmentApacheArrow operation. */
 export type ContainerListBlobFlatSegmentApacheArrowResponse =
@@ -3403,47 +3130,9 @@ export type ContainerListBlobFlatSegmentApacheArrowResponse =
     readableStreamBody?: NodeJS.ReadableStream;
   };
 
-/** Optional parameters. */
-export interface ContainerListBlobHierarchySegmentOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Filters the results to return only containers whose name begins with the specified prefix. */
-  prefix?: string;
-  /** A string value that identifies the portion of the list of containers to be returned with the next listing operation. The operation returns the ContinuationToken value within the response body if the listing operation did not return all containers remaining to be listed with the current page. The NextMarker value can be used as the value for the marker parameter in a subsequent call to request the next page of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of containers to return. If the request does not specify maxresults, or specifies a value greater than 5000, the server will return up to 5000 items. Note that if the listing operation crosses a partition boundary, then the service will return a continuation token for retrieving the remainder of the results. For this reason, it is possible that the service will return fewer results than specified by maxresults, or than the default of 5000. */
-  maxPageSize?: number;
-  /** Include this parameter to specify one or more datasets to include in the response. */
-  include?: ListBlobsIncludeItem[];
-  /** Specifies the relative path to list paths from. For non-recursive list, only one entity level is supported; For recursive list, multiple entity levels are supported. (Inclusive) */
-  startFrom?: string;
-}
-
 /** Contains response data for the listBlobHierarchySegment operation. */
 export type ContainerListBlobHierarchySegmentResponse = ContainerListBlobHierarchySegmentHeaders &
   ListBlobsHierarchySegmentResponse;
-
-/** Optional parameters. */
-export interface ContainerListBlobHierarchySegmentApacheArrowOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Filters the results to return only containers whose name begins with the specified prefix. */
-  prefix?: string;
-  /** A string value that identifies the portion of the list of containers to be returned with the next listing operation. The operation returns the ContinuationToken value within the response body if the listing operation did not return all containers remaining to be listed with the current page. The NextMarker value can be used as the value for the marker parameter in a subsequent call to request the next page of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of containers to return. If the request does not specify maxresults, or specifies a value greater than 5000, the server will return up to 5000 items. Note that if the listing operation crosses a partition boundary, then the service will return a continuation token for retrieving the remainder of the results. For this reason, it is possible that the service will return fewer results than specified by maxresults, or than the default of 5000. */
-  maxPageSize?: number;
-  /** Include this parameter to specify one or more datasets to include in the response. */
-  include?: ListBlobsIncludeItem[];
-  /** Specifies the relative path to list paths from. For non-recursive list, only one entity level is supported; For recursive list, multiple entity levels are supported. (Inclusive) */
-  startFrom?: string;
-  /** Specifies the relative path to end before list paths. (Exclusive) */
-  endBefore?: string;
-}
 
 /** Contains response data for the listBlobHierarchySegmentApacheArrow operation. */
 export type ContainerListBlobHierarchySegmentApacheArrowResponse =
@@ -3463,14 +3152,6 @@ export type ContainerListBlobHierarchySegmentApacheArrowResponse =
      */
     readableStreamBody?: NodeJS.ReadableStream;
   };
-
-/** Optional parameters. */
-export interface ContainerGetAccountInfoOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
 
 /** Contains response data for the getAccountInfo operation. */
 export type ContainerGetAccountInfoResponse = ContainerGetAccountInfoHeaders;
@@ -3519,393 +3200,65 @@ export type BlobDownloadResponse = BlobDownloadHeaders & {
   readableStreamBody?: NodeJS.ReadableStream;
 };
 
-/** Optional parameters. */
-export interface BlobGetPropertiesOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-  /** The version id parameter is an opaque DateTime value that, when present, specifies the version of the blob to operate on. It's for service version 2019-10-10 and newer. */
-  versionId?: string;
-}
-
 /** Contains response data for the getProperties operation. */
 export type BlobGetPropertiesResponse = BlobGetPropertiesHeaders;
-
-/** Optional parameters. */
-export interface BlobDeleteOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-  /** The version id parameter is an opaque DateTime value that, when present, specifies the version of the blob to operate on. It's for service version 2019-10-10 and newer. */
-  versionId?: string;
-  /** Required if the blob has associated snapshots. Specify one of the following two options: include: Delete the base blob and all of its snapshots. only: Delete only the blob's snapshots and not the blob itself */
-  deleteSnapshots?: DeleteSnapshotsOptionType;
-  /** Optional.  Only possible value is 'permanent', which specifies to permanently delete a blob if blob soft delete is enabled. */
-  blobDeleteType?: string;
-  /** Specify this header value to operate only on a blob if the access-tier has been modified since the specified date/time. */
-  accessTierIfModifiedSince?: Date;
-  /** Specify this header value to operate only on a blob if the access-tier has not been modified since the specified date/time. */
-  accessTierIfUnmodifiedSince?: Date;
-}
 
 /** Contains response data for the delete operation. */
 export type BlobDeleteResponse = BlobDeleteHeaders;
 
-/** Optional parameters. */
-export interface BlobUndeleteOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the undelete operation. */
 export type BlobUndeleteResponse = BlobUndeleteHeaders;
-
-/** Optional parameters. */
-export interface BlobSetExpiryOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The time to set the blob to expiry */
-  expiresOn?: string;
-}
 
 /** Contains response data for the setExpiry operation. */
 export type BlobSetExpiryResponse = BlobSetExpiryHeaders;
 
-/** Optional parameters. */
-export interface BlobSetHttpHeadersOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  blobHttpHeaders?: BlobHttpHeaders;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the setHttpHeaders operation. */
 export type BlobSetHttpHeadersResponse = BlobSetHttpHeadersHeaders;
-
-/** Optional parameters. */
-export interface BlobSetImmutabilityPolicyOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-  /** The version id parameter is an opaque DateTime value that, when present, specifies the version of the blob to operate on. It's for service version 2019-10-10 and newer. */
-  versionId?: string;
-  /** Specifies the date time when the blobs immutability policy is set to expire. */
-  immutabilityPolicyExpiry?: Date;
-  /** Specifies the immutability policy mode to set on the blob. */
-  immutabilityPolicyMode?: BlobImmutabilityPolicyMode;
-}
 
 /** Contains response data for the setImmutabilityPolicy operation. */
 export type BlobSetImmutabilityPolicyResponse = BlobSetImmutabilityPolicyHeaders;
 
-/** Optional parameters. */
-export interface BlobDeleteImmutabilityPolicyOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-  /** The version id parameter is an opaque DateTime value that, when present, specifies the version of the blob to operate on. It's for service version 2019-10-10 and newer. */
-  versionId?: string;
-}
-
 /** Contains response data for the deleteImmutabilityPolicy operation. */
 export type BlobDeleteImmutabilityPolicyResponse = BlobDeleteImmutabilityPolicyHeaders;
-
-/** Optional parameters. */
-export interface BlobSetLegalHoldOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-  /** The version id parameter is an opaque DateTime value that, when present, specifies the version of the blob to operate on. It's for service version 2019-10-10 and newer. */
-  versionId?: string;
-}
 
 /** Contains response data for the setLegalHold operation. */
 export type BlobSetLegalHoldResponse = BlobSetLegalHoldHeaders;
 
-/** Optional parameters. */
-export interface BlobSetMetadataOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob. If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata for more information. */
-  metadata?: { [propertyName: string]: string };
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-}
-
 /** Contains response data for the setMetadata operation. */
 export type BlobSetMetadataResponse = BlobSetMetadataHeaders;
-
-/** Optional parameters. */
-export interface BlobAcquireLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Specifies the duration of the lease, in seconds, or negative one (-1) for a lease that never expires. A non-infinite lease can be between 15 and 60 seconds. A lease duration cannot be changed using renew or change. */
-  duration?: number;
-  /** Proposed lease ID, in a GUID string format. The Blob service returns 400 (Invalid request) if the proposed lease ID is not in the correct format. See Guid Constructor (String) for a list of valid GUID string formats. */
-  proposedLeaseId?: string;
-}
 
 /** Contains response data for the acquireLease operation. */
 export type BlobAcquireLeaseResponse = BlobAcquireLeaseHeaders;
 
-/** Optional parameters. */
-export interface BlobReleaseLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the releaseLease operation. */
 export type BlobReleaseLeaseResponse = BlobReleaseLeaseHeaders;
-
-/** Optional parameters. */
-export interface BlobRenewLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
 
 /** Contains response data for the renewLease operation. */
 export type BlobRenewLeaseResponse = BlobRenewLeaseHeaders;
 
-/** Optional parameters. */
-export interface BlobChangeLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the changeLease operation. */
 export type BlobChangeLeaseResponse = BlobChangeLeaseHeaders;
-
-/** Optional parameters. */
-export interface BlobBreakLeaseOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** For a break operation, proposed duration the lease should continue before it is broken, in seconds, between 0 and 60. This break period is only used if it is shorter than the time remaining on the lease. If longer, the time remaining on the lease is used. A new lease will not be available before the break period has expired, but the lease may be held for longer than the break period. If this header does not appear with a break operation, a fixed-duration lease breaks after the remaining lease period elapses, and an infinite lease breaks immediately. */
-  breakPeriod?: number;
-}
 
 /** Contains response data for the breakLease operation. */
 export type BlobBreakLeaseResponse = BlobBreakLeaseHeaders;
 
-/** Optional parameters. */
-export interface BlobCreateSnapshotOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob. If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata for more information. */
-  metadata?: { [propertyName: string]: string };
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-}
-
 /** Contains response data for the createSnapshot operation. */
 export type BlobCreateSnapshotResponse = BlobCreateSnapshotHeaders;
-
-/** Optional parameters. */
-export interface BlobStartCopyFromURLOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  sourceModifiedAccessConditions?: SourceModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob. If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata for more information. */
-  metadata?: { [propertyName: string]: string };
-  /** Specifies the date time when the blobs immutability policy is set to expire. */
-  immutabilityPolicyExpiry?: Date;
-  /** Specifies the immutability policy mode to set on the blob. */
-  immutabilityPolicyMode?: BlobImmutabilityPolicyMode;
-  /** Optional. Indicates the tier to be set on the blob. */
-  tier?: AccessTier;
-  /** Optional: Indicates the priority with which to rehydrate an archived blob. */
-  rehydratePriority?: RehydratePriority;
-  /** Optional.  Used to set blob tags in various blob operations. */
-  blobTagsString?: string;
-  /** Overrides the sealed state of the destination blob.  Service version 2019-12-12 and newer. */
-  sealBlob?: boolean;
-  /** Specified if a legal hold should be set on the blob. */
-  legalHold?: boolean;
-}
 
 /** Contains response data for the startCopyFromURL operation. */
 export type BlobStartCopyFromURLResponse = BlobStartCopyFromURLHeaders;
 
-/** Optional parameters. */
-export interface BlobCopyFromURLOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  sourceModifiedAccessConditions?: SourceModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob. If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata for more information. */
-  metadata?: { [propertyName: string]: string };
-  /** Specifies the date time when the blobs immutability policy is set to expire. */
-  immutabilityPolicyExpiry?: Date;
-  /** Specifies the immutability policy mode to set on the blob. */
-  immutabilityPolicyMode?: BlobImmutabilityPolicyMode;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Optional. Indicates the tier to be set on the blob. */
-  tier?: AccessTier;
-  /** Optional.  Used to set blob tags in various blob operations. */
-  blobTagsString?: string;
-  /** Specified if a legal hold should be set on the blob. */
-  legalHold?: boolean;
-  /** Specify the md5 calculated for the range of bytes that must be read from the copy source. */
-  sourceContentMD5?: Uint8Array;
-  /** Only Bearer type is supported. Credentials should be a valid OAuth access token to copy source. */
-  copySourceAuthorization?: string;
-  /** Optional, default 'replace'.  Indicates if source tags should be copied or replaced with the tags specified by x-ms-tags. */
-  copySourceTags?: BlobCopySourceTags;
-  /** Valid value is backup */
-  fileRequestIntent?: FileShareTokenIntent;
-}
-
 /** Contains response data for the copyFromURL operation. */
 export type BlobCopyFromURLResponse = BlobCopyFromURLHeaders;
-
-/** Optional parameters. */
-export interface BlobAbortCopyFromURLOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
 
 /** Contains response data for the abortCopyFromURL operation. */
 export type BlobAbortCopyFromURLResponse = BlobAbortCopyFromURLHeaders;
 
-/** Optional parameters. */
-export interface BlobSetTierOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-  /** The version id parameter is an opaque DateTime value that, when present, specifies the version of the blob to operate on. It's for service version 2019-10-10 and newer. */
-  versionId?: string;
-  /** Optional: Indicates the priority with which to rehydrate an archived blob. */
-  rehydratePriority?: RehydratePriority;
-}
-
 /** Contains response data for the setTier operation. */
 export type BlobSetTierResponse = BlobSetTierHeaders;
 
-/** Optional parameters. */
-export interface BlobGetAccountInfoOptionalParams extends OperationOptions {
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the getAccountInfo operation. */
 export type BlobGetAccountInfoResponse = BlobGetAccountInfoHeaders;
-
-/** Optional parameters. */
-export interface BlobQueryOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-  /** the query request */
-  queryRequest?: QueryRequest;
-}
 
 /** Contains response data for the query operation. */
 export type BlobQueryResponse = BlobQueryHeaders & {
@@ -3925,585 +3278,65 @@ export type BlobQueryResponse = BlobQueryHeaders & {
   readableStreamBody?: NodeJS.ReadableStream;
 };
 
-/** Optional parameters. */
-export interface BlobGetTagsOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  blobModifiedAccessConditions?: BlobModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-  /** The version id parameter is an opaque DateTime value that, when present, specifies the version of the blob to operate on. It's for service version 2019-10-10 and newer. */
-  versionId?: string;
-}
-
 /** Contains response data for the getTags operation. */
 export type BlobGetTagsResponse = BlobGetTagsHeaders & BlobTags;
-
-/** Optional parameters. */
-export interface BlobSetTagsOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  blobModifiedAccessConditions?: BlobModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The version id parameter is an opaque DateTime value that, when present, specifies the version of the blob to operate on. It's for service version 2019-10-10 and newer. */
-  versionId?: string;
-  /** Blob tags */
-  tags?: BlobTags;
-  /** Specify the transactional md5 for the body, to be validated by the service. */
-  transactionalContentMD5?: Uint8Array;
-  /** Specify the transactional crc64 for the body, to be validated by the service. */
-  transactionalContentCrc64?: Uint8Array;
-}
 
 /** Contains response data for the setTags operation. */
 export type BlobSetTagsResponse = BlobSetTagsHeaders;
 
-/** Optional parameters. */
-export interface PageBlobCreateOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** Parameter group */
-  blobHttpHeaders?: BlobHttpHeaders;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob. If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata for more information. */
-  metadata?: { [propertyName: string]: string };
-  /** Specifies the date time when the blobs immutability policy is set to expire. */
-  immutabilityPolicyExpiry?: Date;
-  /** Specifies the immutability policy mode to set on the blob. */
-  immutabilityPolicyMode?: BlobImmutabilityPolicyMode;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Optional. Indicates the tier to be set on the blob. */
-  tier?: AccessTier;
-  /** Optional.  Used to set blob tags in various blob operations. */
-  blobTagsString?: string;
-  /** Specified if a legal hold should be set on the blob. */
-  legalHold?: boolean;
-  /** Set for page blobs only. The sequence number is a user-controlled value that you can use to track requests. The value of the sequence number must be between 0 and 2^63 - 1. */
-  blobSequenceNumber?: number;
-}
-
 /** Contains response data for the create operation. */
 export type PageBlobCreateResponse = PageBlobCreateHeaders;
-
-/** Optional parameters. */
-export interface PageBlobUploadPagesOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** Parameter group */
-  sequenceNumberAccessConditions?: SequenceNumberAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Return only the bytes of the blob in the specified range. */
-  range?: string;
-  /** Required if the request body is a structured message. Specifies the message schema version and properties. */
-  structuredBodyType?: string;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Specify the transactional md5 for the body, to be validated by the service. */
-  transactionalContentMD5?: Uint8Array;
-  /** Specify the transactional crc64 for the body, to be validated by the service. */
-  transactionalContentCrc64?: Uint8Array;
-  /** Required if the request body is a structured message. Specifies the length of the blob/file content inside the message body. Will always be smaller than Content-Length. */
-  structuredContentLength?: number;
-}
 
 /** Contains response data for the uploadPages operation. */
 export type PageBlobUploadPagesResponse = PageBlobUploadPagesHeaders;
 
-/** Optional parameters. */
-export interface PageBlobClearPagesOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** Parameter group */
-  sequenceNumberAccessConditions?: SequenceNumberAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Return only the bytes of the blob in the specified range. */
-  range?: string;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-}
-
 /** Contains response data for the clearPages operation. */
 export type PageBlobClearPagesResponse = PageBlobClearPagesHeaders;
-
-/** Optional parameters. */
-export interface PageBlobUploadPagesFromURLOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** Parameter group */
-  sourceModifiedAccessConditions?: SourceModifiedAccessConditions;
-  /** Parameter group */
-  sequenceNumberAccessConditions?: SequenceNumberAccessConditions;
-  /** Parameter group */
-  sourceCpkInfo?: SourceCpkInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Specify the md5 calculated for the range of bytes that must be read from the copy source. */
-  sourceContentMD5?: Uint8Array;
-  /** Only Bearer type is supported. Credentials should be a valid OAuth access token to copy source. */
-  copySourceAuthorization?: string;
-  /** Valid value is backup */
-  fileRequestIntent?: FileShareTokenIntent;
-  /** Specify the crc64 calculated for the range of bytes that must be read from the copy source. */
-  sourceContentCrc64?: Uint8Array;
-}
 
 /** Contains response data for the uploadPagesFromURL operation. */
 export type PageBlobUploadPagesFromURLResponse = PageBlobUploadPagesFromURLHeaders;
 
-/** Optional parameters. */
-export interface PageBlobGetPageRangesOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** A string value that identifies the portion of the list of containers to be returned with the next listing operation. The operation returns the ContinuationToken value within the response body if the listing operation did not return all containers remaining to be listed with the current page. The NextMarker value can be used as the value for the marker parameter in a subsequent call to request the next page of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of containers to return. If the request does not specify maxresults, or specifies a value greater than 5000, the server will return up to 5000 items. Note that if the listing operation crosses a partition boundary, then the service will return a continuation token for retrieving the remainder of the results. For this reason, it is possible that the service will return fewer results than specified by maxresults, or than the default of 5000. */
-  maxPageSize?: number;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-  /** Return only the bytes of the blob in the specified range. */
-  range?: string;
-}
-
 /** Contains response data for the getPageRanges operation. */
 export type PageBlobGetPageRangesResponse = PageBlobGetPageRangesHeaders & PageList;
-
-/** Optional parameters. */
-export interface PageBlobGetPageRangesDiffOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** A string value that identifies the portion of the list of containers to be returned with the next listing operation. The operation returns the ContinuationToken value within the response body if the listing operation did not return all containers remaining to be listed with the current page. The NextMarker value can be used as the value for the marker parameter in a subsequent call to request the next page of list items. The marker value is opaque to the client. */
-  marker?: string;
-  /** Specifies the maximum number of containers to return. If the request does not specify maxresults, or specifies a value greater than 5000, the server will return up to 5000 items. Note that if the listing operation crosses a partition boundary, then the service will return a continuation token for retrieving the remainder of the results. For this reason, it is possible that the service will return fewer results than specified by maxresults, or than the default of 5000. */
-  maxPageSize?: number;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-  /** Return only the bytes of the blob in the specified range. */
-  range?: string;
-  /** Optional in version 2015-07-08 and newer. The prevsnapshot parameter is a DateTime value that specifies that the response will contain only pages that were changed between target blob and previous snapshot. Changed pages include both updated and cleared pages. The target blob may be a snapshot, as long as the snapshot specified by prevsnapshot is the older of the two. Note that incremental snapshots are currently supported only for blobs created on or after January 1, 2016. */
-  prevsnapshot?: string;
-  /** Optional. This header is only supported in service versions 2019-04-19 and after and specifies the URL of a previous snapshot of the target blob. The response will only contain pages that were changed between the target blob and its previous snapshot. */
-  prevSnapshotUrl?: string;
-}
 
 /** Contains response data for the getPageRangesDiff operation. */
 export type PageBlobGetPageRangesDiffResponse = PageBlobGetPageRangesDiffHeaders & PageList;
 
-/** Optional parameters. */
-export interface PageBlobResizeOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-}
-
 /** Contains response data for the resize operation. */
 export type PageBlobResizeResponse = PageBlobResizeHeaders;
-
-/** Optional parameters. */
-export interface PageBlobUpdateSequenceNumberOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Set for page blobs only. The sequence number is a user-controlled value that you can use to track requests. The value of the sequence number must be between 0 and 2^63 - 1. */
-  blobSequenceNumber?: number;
-}
 
 /** Contains response data for the updateSequenceNumber operation. */
 export type PageBlobUpdateSequenceNumberResponse = PageBlobUpdateSequenceNumberHeaders;
 
-/** Optional parameters. */
-export interface PageBlobCopyIncrementalOptionalParams extends OperationOptions {
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the copyIncremental operation. */
 export type PageBlobCopyIncrementalResponse = PageBlobCopyIncrementalHeaders;
-
-/** Optional parameters. */
-export interface AppendBlobCreateOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** Parameter group */
-  blobHttpHeaders?: BlobHttpHeaders;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob. If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata for more information. */
-  metadata?: { [propertyName: string]: string };
-  /** Specifies the date time when the blobs immutability policy is set to expire. */
-  immutabilityPolicyExpiry?: Date;
-  /** Specifies the immutability policy mode to set on the blob. */
-  immutabilityPolicyMode?: BlobImmutabilityPolicyMode;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Optional.  Used to set blob tags in various blob operations. */
-  blobTagsString?: string;
-  /** Specified if a legal hold should be set on the blob. */
-  legalHold?: boolean;
-}
 
 /** Contains response data for the create operation. */
 export type AppendBlobCreateResponse = AppendBlobCreateHeaders;
 
-/** Optional parameters. */
-export interface AppendBlobAppendBlockOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** Parameter group */
-  appendPositionAccessConditions?: AppendPositionAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Required if the request body is a structured message. Specifies the message schema version and properties. */
-  structuredBodyType?: string;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Specify the transactional md5 for the body, to be validated by the service. */
-  transactionalContentMD5?: Uint8Array;
-  /** Specify the transactional crc64 for the body, to be validated by the service. */
-  transactionalContentCrc64?: Uint8Array;
-  /** Required if the request body is a structured message. Specifies the length of the blob/file content inside the message body. Will always be smaller than Content-Length. */
-  structuredContentLength?: number;
-}
-
 /** Contains response data for the appendBlock operation. */
 export type AppendBlobAppendBlockResponse = AppendBlobAppendBlockHeaders;
-
-/** Optional parameters. */
-export interface AppendBlobAppendBlockFromUrlOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** Parameter group */
-  sourceModifiedAccessConditions?: SourceModifiedAccessConditions;
-  /** Parameter group */
-  sourceCpkInfo?: SourceCpkInfo;
-  /** Parameter group */
-  appendPositionAccessConditions?: AppendPositionAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Specify the md5 calculated for the range of bytes that must be read from the copy source. */
-  sourceContentMD5?: Uint8Array;
-  /** Only Bearer type is supported. Credentials should be a valid OAuth access token to copy source. */
-  copySourceAuthorization?: string;
-  /** Valid value is backup */
-  fileRequestIntent?: FileShareTokenIntent;
-  /** Specify the transactional md5 for the body, to be validated by the service. */
-  transactionalContentMD5?: Uint8Array;
-  /** Specify the crc64 calculated for the range of bytes that must be read from the copy source. */
-  sourceContentCrc64?: Uint8Array;
-  /** Bytes of source data in the specified range. */
-  sourceRange?: string;
-}
 
 /** Contains response data for the appendBlockFromUrl operation. */
 export type AppendBlobAppendBlockFromUrlResponse = AppendBlobAppendBlockFromUrlHeaders;
 
-/** Optional parameters. */
-export interface AppendBlobSealOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  appendPositionAccessConditions?: AppendPositionAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-}
-
 /** Contains response data for the seal operation. */
 export type AppendBlobSealResponse = AppendBlobSealHeaders;
-
-/** Optional parameters. */
-export interface BlockBlobUploadOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** Parameter group */
-  blobHttpHeaders?: BlobHttpHeaders;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob. If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata for more information. */
-  metadata?: { [propertyName: string]: string };
-  /** Required if the request body is a structured message. Specifies the message schema version and properties. */
-  structuredBodyType?: string;
-  /** Specifies the date time when the blobs immutability policy is set to expire. */
-  immutabilityPolicyExpiry?: Date;
-  /** Specifies the immutability policy mode to set on the blob. */
-  immutabilityPolicyMode?: BlobImmutabilityPolicyMode;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Optional. Indicates the tier to be set on the blob. */
-  tier?: AccessTier;
-  /** Optional.  Used to set blob tags in various blob operations. */
-  blobTagsString?: string;
-  /** Specified if a legal hold should be set on the blob. */
-  legalHold?: boolean;
-  /** Specify the transactional md5 for the body, to be validated by the service. */
-  transactionalContentMD5?: Uint8Array;
-  /** Specify the transactional crc64 for the body, to be validated by the service. */
-  transactionalContentCrc64?: Uint8Array;
-  /** Required if the request body is a structured message. Specifies the length of the blob/file content inside the message body. Will always be smaller than Content-Length. */
-  structuredContentLength?: number;
-}
 
 /** Contains response data for the upload operation. */
 export type BlockBlobUploadResponse = BlockBlobUploadHeaders;
 
-/** Optional parameters. */
-export interface BlockBlobPutBlobFromUrlOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** Parameter group */
-  blobHttpHeaders?: BlobHttpHeaders;
-  /** Parameter group */
-  sourceModifiedAccessConditions?: SourceModifiedAccessConditions;
-  /** Parameter group */
-  sourceCpkInfo?: SourceCpkInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob. If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata for more information. */
-  metadata?: { [propertyName: string]: string };
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Optional. Indicates the tier to be set on the blob. */
-  tier?: AccessTier;
-  /** Optional.  Used to set blob tags in various blob operations. */
-  blobTagsString?: string;
-  /** Specify the md5 calculated for the range of bytes that must be read from the copy source. */
-  sourceContentMD5?: Uint8Array;
-  /** Only Bearer type is supported. Credentials should be a valid OAuth access token to copy source. */
-  copySourceAuthorization?: string;
-  /** Optional, default 'replace'.  Indicates if source tags should be copied or replaced with the tags specified by x-ms-tags. */
-  copySourceTags?: BlobCopySourceTags;
-  /** Valid value is backup */
-  fileRequestIntent?: FileShareTokenIntent;
-  /** Specify the transactional md5 for the body, to be validated by the service. */
-  transactionalContentMD5?: Uint8Array;
-  /** Optional, default is true.  Indicates if properties from the source blob should be copied. */
-  copySourceBlobProperties?: boolean;
-}
-
 /** Contains response data for the putBlobFromUrl operation. */
 export type BlockBlobPutBlobFromUrlResponse = BlockBlobPutBlobFromUrlHeaders;
-
-/** Optional parameters. */
-export interface BlockBlobStageBlockOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Required if the request body is a structured message. Specifies the message schema version and properties. */
-  structuredBodyType?: string;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Specify the transactional md5 for the body, to be validated by the service. */
-  transactionalContentMD5?: Uint8Array;
-  /** Specify the transactional crc64 for the body, to be validated by the service. */
-  transactionalContentCrc64?: Uint8Array;
-  /** Required if the request body is a structured message. Specifies the length of the blob/file content inside the message body. Will always be smaller than Content-Length. */
-  structuredContentLength?: number;
-}
 
 /** Contains response data for the stageBlock operation. */
 export type BlockBlobStageBlockResponse = BlockBlobStageBlockHeaders;
 
-/** Optional parameters. */
-export interface BlockBlobStageBlockFromURLOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** Parameter group */
-  sourceModifiedAccessConditions?: SourceModifiedAccessConditions;
-  /** Parameter group */
-  sourceCpkInfo?: SourceCpkInfo;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Specify the md5 calculated for the range of bytes that must be read from the copy source. */
-  sourceContentMD5?: Uint8Array;
-  /** Only Bearer type is supported. Credentials should be a valid OAuth access token to copy source. */
-  copySourceAuthorization?: string;
-  /** Valid value is backup */
-  fileRequestIntent?: FileShareTokenIntent;
-  /** Specify the crc64 calculated for the range of bytes that must be read from the copy source. */
-  sourceContentCrc64?: Uint8Array;
-  /** Bytes of source data in the specified range. */
-  sourceRange?: string;
-}
-
 /** Contains response data for the stageBlockFromURL operation. */
 export type BlockBlobStageBlockFromURLResponse = BlockBlobStageBlockFromURLHeaders;
-
-/** Optional parameters. */
-export interface BlockBlobCommitBlockListOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** Parameter group */
-  cpkInfo?: CpkInfo;
-  /** Parameter group */
-  blobHttpHeaders?: BlobHttpHeaders;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob. If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata for more information. */
-  metadata?: { [propertyName: string]: string };
-  /** Specifies the date time when the blobs immutability policy is set to expire. */
-  immutabilityPolicyExpiry?: Date;
-  /** Specifies the immutability policy mode to set on the blob. */
-  immutabilityPolicyMode?: BlobImmutabilityPolicyMode;
-  /** Optional. Version 2019-07-07 and later.  Specifies the name of the encryption scope to use to encrypt the data provided in the request. If not specified, encryption is performed with the default account encryption scope.  For more information, see Encryption at Rest for Azure Storage Services. */
-  encryptionScope?: string;
-  /** Optional. Indicates the tier to be set on the blob. */
-  tier?: AccessTier;
-  /** Optional.  Used to set blob tags in various blob operations. */
-  blobTagsString?: string;
-  /** Specified if a legal hold should be set on the blob. */
-  legalHold?: boolean;
-  /** Specify the transactional md5 for the body, to be validated by the service. */
-  transactionalContentMD5?: Uint8Array;
-  /** Specify the transactional crc64 for the body, to be validated by the service. */
-  transactionalContentCrc64?: Uint8Array;
-}
 
 /** Contains response data for the commitBlockList operation. */
 export type BlockBlobCommitBlockListResponse = BlockBlobCommitBlockListHeaders;
 
-/** Optional parameters. */
-export interface BlockBlobGetBlockListOptionalParams extends OperationOptions {
-  /** Parameter group */
-  leaseAccessConditions?: LeaseAccessConditions;
-  /** Parameter group */
-  modifiedAccessConditions?: ModifiedAccessConditions;
-  /** The timeout parameter is expressed in seconds. For more information, see <a href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations">Setting Timeouts for Blob Service Operations.</a> */
-  timeoutInSeconds?: number;
-  /** Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled. */
-  requestId?: string;
-  /** The snapshot parameter is an opaque DateTime value that, when present, specifies the blob snapshot to retrieve. For more information on working with blob snapshots, see <a href="https://learn.microsoft.com/rest/api/storageservices/creating-a-snapshot-of-a-blob">Creating a Snapshot of a Blob.</a> */
-  snapshot?: string;
-}
-
 /** Contains response data for the getBlockList operation. */
 export type BlockBlobGetBlockListResponse = BlockBlobGetBlockListHeaders & BlockList;
-
-/** Optional parameters. */
-export interface StorageClientOptionalParams extends ExtendedServiceClientOptions {
-  /** Specifies the version of the operation to use for this request. */
-  version?: string;
-  /** Overrides client endpoint. */
-  endpoint?: string;
-}

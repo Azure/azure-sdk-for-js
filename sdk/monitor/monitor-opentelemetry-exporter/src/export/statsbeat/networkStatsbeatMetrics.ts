@@ -12,7 +12,11 @@ import type { PeriodicExportingMetricReaderOptions } from "@opentelemetry/sdk-me
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import type { AzureMonitorExporterOptions } from "../../index.js";
 import * as ai from "../../utils/constants/applicationinsights.js";
-import { StatsbeatMetrics } from "./statsbeatMetrics.js";
+import {
+  type StatsbeatResource,
+  detectStatsbeatResource,
+  getStatsbeatConnectionString,
+} from "./statsbeatMetrics.js";
 import type {
   CommonStatsbeatProperties,
   NetworkStatsbeatProperties,
@@ -28,10 +32,19 @@ import { AzureMonitorStatsbeatExporter } from "./statsbeatExporter.js";
 import { ENV_DISABLE_STATSBEAT } from "../../Declarations/Constants.js";
 import { getAttachType } from "../../utils/metricUtils.js";
 
-export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
+// A custom transport or credential can put arbitrary text in Error.name.
+const knownExceptionNames = new Set([
+  "RestError",
+  "AbortError",
+  "TypeError",
+  "RangeError",
+  "SyntaxError",
+]);
+
+export class NetworkStatsbeatMetrics {
   private static instance: NetworkStatsbeatMetrics | null = null;
   private disableNonEssentialStatsbeat: boolean = !!process.env[ENV_DISABLE_STATSBEAT];
-  private commonProperties: CommonStatsbeatProperties;
+  private commonProperties?: CommonStatsbeatProperties;
   private networkProperties: NetworkStatsbeatProperties;
   private isInitialized: boolean = false;
   private statsCollectionShortInterval: number = 900000; // 15 minutes
@@ -64,9 +77,8 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
   private endpointUrl: string;
   private host: string;
 
-  constructor(options: StatsbeatOptions) {
-    super();
-    this.connectionString = super.getConnectionString(options.endpointUrl);
+  constructor(options: StatsbeatOptions, resource = detectStatsbeatResource()) {
+    this.connectionString = getStatsbeatConnectionString(options.endpointUrl);
     const exporterConfig: AzureMonitorExporterOptions = {
       connectionString: this.connectionString,
       disableOfflineStorage: options.disableOfflineStorage,
@@ -120,23 +132,12 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
       );
     }
 
-    this.isInitialized = true;
-    this.initialize();
-
-    this.commonProperties = {
-      os: this.os,
-      rp: this.resourceProvider,
-      cikey: this.cikey,
-      runtimeVersion: this.runtimeVersion,
-      language: this.language,
-      version: this.version,
-      attach: this.attach,
-    };
-
     this.networkProperties = {
       endpoint: NETWORK_STATSBEAT_ENDPOINT,
       host: this.host,
     };
+    this.isInitialized = true;
+    this.initialize(resource);
   }
 
   public shutdown(): Promise<void> {
@@ -157,7 +158,7 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
       return;
     }
 
-    const connectionString = super.getConnectionString(endpointUrl);
+    const connectionString = getStatsbeatConnectionString(endpointUrl);
     const host = this.getShortHost(endpointUrl);
     await this.networkAzureExporter.updateConnectionString(connectionString, () => {
       const currentCounter = this.networkStatsbeatCollection.find(
@@ -178,12 +179,21 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     });
   }
 
-  private async initialize(): Promise<void> {
+  private async initialize(resource: Promise<StatsbeatResource>): Promise<void> {
     try {
-      await super.getResourceProvider();
+      const { resourceProvider, os } = await resource;
       if (!this.isInitialized) {
         return;
       }
+      this.commonProperties = {
+        os,
+        rp: resourceProvider,
+        cikey: this.cikey,
+        runtimeVersion: this.runtimeVersion,
+        language: this.language,
+        version: this.version,
+        attach: this.attach,
+      };
 
       // Add network observable callbacks
       this.successCountGauge.addCallback(this.successCallback.bind(this));
@@ -419,18 +429,20 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
     counter.totalWriteFailureCount++;
   }
 
-  public countException(exceptionType: Error): void {
+  public countException(error: Error): void {
     if (!this.isInitialized) {
       return;
     }
     const counter = this.getActiveNetworkStatsbeatCounter();
+    const { name } = error;
+    const exceptionType = knownExceptionNames.has(name) ? name : "Error";
     const currentErrorCounter = counter.exceptionCount.find(
-      (exceptionCounter) => exceptionType.name === exceptionCounter.exceptionType,
+      (exceptionCounter) => exceptionType === exceptionCounter.exceptionType,
     );
     if (currentErrorCounter) {
       currentErrorCounter.count++;
     } else {
-      counter.exceptionCount.push({ exceptionType: exceptionType.name, count: 1 });
+      counter.exceptionCount.push({ exceptionType, count: 1 });
     }
   }
 
@@ -475,9 +487,12 @@ export class NetworkStatsbeatMetrics extends StatsbeatMetrics {
    * Singleton Network Statsbeat Metrics instance.
    * @internal
    */
-  public static getInstance(options: StatsbeatOptions): NetworkStatsbeatMetrics {
+  public static getInstance(
+    options: StatsbeatOptions,
+    resource?: Promise<StatsbeatResource>,
+  ): NetworkStatsbeatMetrics {
     if (!NetworkStatsbeatMetrics.instance) {
-      NetworkStatsbeatMetrics.instance = new NetworkStatsbeatMetrics(options);
+      NetworkStatsbeatMetrics.instance = new NetworkStatsbeatMetrics(options, resource);
     }
     return NetworkStatsbeatMetrics.instance;
   }

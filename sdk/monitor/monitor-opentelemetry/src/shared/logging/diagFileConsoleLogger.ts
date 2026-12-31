@@ -1,24 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import fs from "node:fs";
+import { lstat, readdir, unlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { DiagLogger } from "@opentelemetry/api";
 import {
-  accessAsync,
-  appendFileAsync,
-  confirmDirExists,
-  getShallowFileSize,
-  readdirAsync,
-  readFileAsync,
-  writeFileAsync,
-  unlinkAsync,
-} from "../../utils/index.js";
+  getLogDirectory,
+  isSafeLogFile,
+  openExistingLogFile,
+  openLogFileForAppend,
+} from "./diagnosticLogFile.js";
 
 // Capture the unpatched sink to prevent recursive diagnostic collection.
-// eslint-disable-next-line no-console
-const originalConsoleLog: (...args: any[]) => void = console.log.bind(console);
+const originalConsoleLog: (...args: unknown[]) => void = console.log.bind(console);
+const maxWritesPerDirectoryCheck = 64;
 
 export class DiagFileConsoleLogger implements DiagLogger {
   private _TAG = "DiagFileConsoleLogger:";
@@ -26,8 +22,8 @@ export class DiagFileConsoleLogger implements DiagLogger {
   private _fileCleanupTimer: NodeJS.Timeout | null = null;
   private _tempDir: string;
   private _logFileName: string;
-  private _fileFullPath: string;
-  private _backUpNameFormat: string;
+  private _fileWrites: Promise<void> = Promise.resolve();
+  private _pendingBatch?: unknown[][];
   private _logToFile = false;
   private _logToConsole = true;
   private _maxHistory: number;
@@ -47,20 +43,9 @@ export class DiagFileConsoleLogger implements DiagLogger {
     this._maxHistory = 1;
     this._logFileName = "applicationinsights.log";
 
-    // If custom path not provided use temp folder, /tmp for *nix and USERDIR/AppData/Local/Temp for Windows
-    const logFilePath = process.env.APPLICATIONINSIGHTS_LOGDIR;
-    if (!logFilePath) {
-      this._tempDir = path.join(os.tmpdir(), "appInsights-node");
-    } else {
-      if (path.isAbsolute(logFilePath)) {
-        this._tempDir = logFilePath;
-      } else {
-        this._tempDir = path.join(process.cwd(), logFilePath);
-      }
-    }
-    this._fileFullPath = path.join(this._tempDir, this._logFileName);
-    this._backUpNameFormat = `.${this._logFileName}`; // {currentime}.applicationinsights.log
-
+    this._tempDir = path.resolve(
+      process.env.APPLICATIONINSIGHTS_LOGDIR || path.join(os.tmpdir(), "appInsights-node"),
+    );
     if (this._logToFile) {
       if (!this._fileCleanupTimer) {
         this._fileCleanupTimer = setInterval(() => {
@@ -132,23 +117,28 @@ export class DiagFileConsoleLogger implements DiagLogger {
     this.logMessage(message, args);
   }
 
-  // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-  public async logMessage(message?: any, ...optionalParams: any[]): Promise<void> {
-    try {
-      const args = message ? [message, ...optionalParams] : optionalParams;
-      if (this._logToFile) {
-        await this._storeToDisk(args);
+  public async logMessage(message?: unknown, ...optionalParams: unknown[]): Promise<void> {
+    const args = message ? [message, ...optionalParams] : optionalParams;
+    if (this._logToConsole) {
+      this._writeToConsole(...args);
+    }
+    if (this._logToFile) {
+      if (!this._pendingBatch || this._pendingBatch.length === maxWritesPerDirectoryCheck) {
+        const batch = [args];
+        this._pendingBatch = batch;
+        this._fileWrites = this._fileWrites.then(() => {
+          // Writes arriving during validation or rotation belong to a later batch.
+          if (this._pendingBatch === batch) this._pendingBatch = undefined;
+          return this._writeBatch(batch);
+        });
+      } else {
+        this._pendingBatch.push(args);
       }
-      if (this._logToConsole) {
-        this._writeToConsole(...args);
-      }
-    } catch (err: any) {
-      this._writeToConsole(this._TAG, `Failed to log to file: ${err && err.message}`);
+      await this._fileWrites;
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-  private _writeToConsole(...args: any[]): void {
+  private _writeToConsole(...args: unknown[]): void {
     originalConsoleLog(...args);
   }
 
@@ -214,77 +204,72 @@ export class DiagFileConsoleLogger implements DiagLogger {
     return matchesUnsupportedValue && text.includes("azure_monitor");
   }
 
-  private async _storeToDisk(args: any): Promise<void> {
-    const data = `${args}\r\n`;
-
+  private async _writeBatch(batch: unknown[][]): Promise<void> {
+    let directory: string;
     try {
-      await confirmDirExists(this._tempDir);
-    } catch (err: any) {
-      this._writeToConsole(
-        this._TAG,
-        `Failed to create directory for log file: ${err && err.message}`,
-      );
+      directory = await getLogDirectory(this._tempDir, true);
+    } catch (error) {
+      this._reportWriteFailure(error, batch);
       return;
     }
-    try {
-      await accessAsync(this._fileFullPath, fs.constants.F_OK);
-    } catch (err: any) {
-      // No file create one
+    for (const args of batch) {
       try {
-        await appendFileAsync(this._fileFullPath, data);
-      } catch (appendError: any) {
-        this._writeToConsole(
-          this._TAG,
-          `Failed to put log into file: ${appendError && appendError.message}`,
-        );
-        return;
+        await this._storeToDisk(directory, args);
+      } catch (error) {
+        this._reportWriteFailure(error, [args]);
       }
-    }
-    // Check size
-    const size = await getShallowFileSize(this._fileFullPath);
-    if (size && size > this._maxSizeBytes) {
-      await this._createBackupFile(data);
-    } else {
-      await appendFileAsync(this._fileFullPath, data);
     }
   }
 
-  private async _createBackupFile(data: string): Promise<void> {
+  private _reportWriteFailure(error: unknown, messages: unknown[][]): void {
+    this._writeToConsole(this._TAG, `Failed to log to file: ${String(error)}`);
+    if (!this._logToConsole) {
+      for (const args of messages) this._writeToConsole(...args);
+    }
+  }
+
+  private async _storeToDisk(directory: string, args: unknown[]): Promise<void> {
+    const active = path.join(directory, this._logFileName);
+    const file = await openLogFileForAppend(active);
     try {
-      const buffer = await readFileAsync(this._fileFullPath);
-      const backupPath = path.join(this._tempDir, `${new Date().getTime()}.${this._logFileName}`);
-      await writeFileAsync(backupPath, buffer);
-    } catch (err: any) {
-      this._writeToConsole(this._TAG, "Failed to generate backup log file", err);
+      const entry = await file.stat({ bigint: true });
+      if (entry.size > this._maxSizeBytes) {
+        const backup = path.join(directory, `${Date.now()}.${this._logFileName}`);
+        // Windows append handles cannot truncate. Reopen the same file, without O_TRUNC.
+        const rotation = await openExistingLogFile(active, entry, "rotate");
+        try {
+          await writeFile(backup, await rotation.readFile(), { flag: "wx", mode: 0o600 });
+          await rotation.truncate(0);
+        } finally {
+          await rotation.close();
+        }
+      }
+      await file.appendFile(`${args.join(",")}\r\n`);
     } finally {
-      // Store logs
-      await writeFileAsync(this._fileFullPath, data);
+      await file.close();
     }
   }
 
   private async _fileCleanupTask(): Promise<void> {
     try {
-      let files = await readdirAsync(this._tempDir);
-      // Filter only backup files
-      files = files.filter((f) => path.basename(f).indexOf(this._backUpNameFormat) > -1);
-      // Sort by creation date
-      files.sort((a: string, b: string) => {
-        // Check expiration
-        const aCreationDate: Date = new Date(parseInt(a.split(this._backUpNameFormat)[0]));
-        const bCreationDate: Date = new Date(parseInt(b.split(this._backUpNameFormat)[0]));
-        if (aCreationDate < bCreationDate) {
-          return -1;
-        } else {
-          return 1;
+      const directory = await getLogDirectory(this._tempDir, false);
+      const files: string[] = [];
+      for (const name of await readdir(directory)) {
+        if (/^\d+\.applicationinsights\.log$/.test(name)) {
+          const filename = path.join(directory, name);
+          if (await isSafeLogFile(filename, await lstat(filename, { bigint: true }))) {
+            files.push(name);
+          } else {
+            this._writeToConsole(this._TAG, `Skipping unsafe diagnostic log backup: ${name}`);
+          }
         }
-      });
-      const totalFiles = files.length;
-      for (let i = 0; i < totalFiles - this._maxHistory; i++) {
-        const pathToDelete = path.join(this._tempDir, files[i]);
-        await unlinkAsync(pathToDelete);
       }
-    } catch (err: any) {
-      this._writeToConsole(this._TAG, `Failed to cleanup log files: ${err && err.message}`);
+      files.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+      for (const name of files.slice(0, Math.max(0, files.length - this._maxHistory))) {
+        await unlink(path.join(directory, name));
+      }
+    } catch (error) {
+      this._writeToConsole(this._TAG, `Failed to cleanup log files: ${String(error)}`);
     }
   }
 }

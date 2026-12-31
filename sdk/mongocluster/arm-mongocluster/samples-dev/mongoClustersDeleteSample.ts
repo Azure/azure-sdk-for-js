@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to deletes a DocumentDB cluster.
  *
  * @summary deletes a DocumentDB cluster.
- * x-ms-original-file: 2026-09-01/MongoClusters_Delete.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_Delete.json
  */
 async function deletesADocumentDBClusterResource(): Promise<void> {
   const credential = new DefaultAzureCredential();

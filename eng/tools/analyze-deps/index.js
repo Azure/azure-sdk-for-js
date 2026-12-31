@@ -4,6 +4,7 @@
 // @ts-check
 
 import { Buffer } from "node:buffer";
+import { createReadStream } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -13,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import argparse from "argparse";
 import Handlebars from "handlebars";
 import json5 from "json5";
-import * as tar from "tar";
+import { entries } from "tar";
 import { loadAll as yamlLoadAll } from "js-yaml";
 import { getPackageJsons } from "@azure-tools/eng-package-utils";
 
@@ -135,30 +136,12 @@ async function readPnpmLock(lockPath) {
  * @returns {Promise<string|undefined>} - content of the file or undefined if not found
  */
 async function readCompressedFile(archivePath, filePath, encoding) {
-  /** @type {Buffer[]} */
-  const data = [];
-  let processed = false;
-
-  await tar.t(
-    {
-      file: archivePath,
-      onentry: (entry) => {
-        if (!processed) {
-          processed = true;
-          entry.on("data", (c) => {
-            data.push(c);
-          });
-        }
-      },
-    },
-    [filePath],
-  );
-
-  if (data.length > 0) {
-    return Buffer.concat(data).toString(encoding);
-  } else {
-    return undefined;
+  for await (const entry of entries(createReadStream(archivePath))) {
+    if (entry.path === filePath) {
+      return Buffer.from(await entry.bytes()).toString(encoding);
+    }
   }
+  return undefined;
 }
 
 /**

@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to delete a network adapter job.
  *
  * @summary delete a network adapter job.
- * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapterJobs_Delete.json
+ * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapterJobs_Delete.json
  */
 async function edgeMachineNetworkAdapterJobsDelete(): Promise<void> {
   const credential = new DefaultAzureCredential();

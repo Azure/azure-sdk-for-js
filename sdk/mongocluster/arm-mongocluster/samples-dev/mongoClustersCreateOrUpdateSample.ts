@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
  * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2026-09-01/MongoClusters_Create.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_Create.json
  */
 async function createsADocumentDBClusterWithDefaultPremiumSSDv2StorageAndStringValuedTags(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -34,7 +34,7 @@ async function createsADocumentDBClusterWithDefaultPremiumSSDv2StorageAndStringV
  * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
  * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2026-09-01/MongoClusters_CreateGeoReplica.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_CreateGeoReplica.json
  */
 async function createsAReplicaDocumentDBClusterResourceFromASourceResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -63,7 +63,7 @@ async function createsAReplicaDocumentDBClusterResourceFromASourceResource(): Pr
  * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
  * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2026-09-01/MongoClusters_CreateGeoReplica_CMK.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_CreateGeoReplica_CMK.json
  */
 async function createsAReplicaDocumentDBClusterResourceWithCustomerManagedKeyEncryptionFromASourceResource(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -108,7 +108,7 @@ async function createsAReplicaDocumentDBClusterResourceWithCustomerManagedKeyEnc
  * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
  * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2026-09-01/MongoClusters_CreatePITR.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_CreatePITR.json
  */
 async function createsADocumentDBClusterResourceFromAPointInTimeRestore(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -133,7 +133,7 @@ async function createsADocumentDBClusterResourceFromAPointInTimeRestore(): Promi
  * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
  * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2026-09-01/MongoClusters_CreatePITR_CMK.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_CreatePITR_CMK.json
  */
 async function createsADocumentDBClusterResourceWithCustomerManagedKeyEncryptionFromAPointInTimeRestore(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -174,7 +174,7 @@ async function createsADocumentDBClusterResourceWithCustomerManagedKeyEncryption
  * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
  * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2026-09-01/MongoClusters_CreatePITR_EntraAuth.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_CreatePITR_EntraAuth.json
  */
 async function createsADocumentDBClusterResourceFromAPointInTimeRestoreWithMicrosoftEntraIDAuthenticationModeEnabled(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -199,7 +199,7 @@ async function createsADocumentDBClusterResourceFromAPointInTimeRestoreWithMicro
  * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
  * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2026-09-01/MongoClusters_Create_CMK.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_Create_CMK.json
  */
 async function createsANewDocumentDBClusterResourceWithCustomerManagedKeyEncryption(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -239,7 +239,7 @@ async function createsANewDocumentDBClusterResourceWithCustomerManagedKeyEncrypt
  * This sample demonstrates how to create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
  *
  * @summary create or update a DocumentDB cluster. Update overwrites all properties for the resource. To only modify some of the properties, use PATCH.
- * x-ms-original-file: 2026-09-01/MongoClusters_Create_SSDv2.json
+ * x-ms-original-file: 2026-10-15-preview/MongoClusters_Create_SSDv2.json
  */
 async function createsANewDocumentDBClusterResourceWithPremiumSSDv2Storage(): Promise<void> {
   const credential = new DefaultAzureCredential();
