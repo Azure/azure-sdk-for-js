@@ -1,57 +1,68 @@
 name: Validate pnpm lockfile merge
 
 on:
+  # The job is skipped for pull requests. GitHub treats a skipped job as passing,
+  # so the check can be required without blocking pull requests from entering the queue.
   pull_request:
     branches:
       - main
-    paths:
-      - pnpm-lock.yaml
-      - .github/workflows/validate-lockfile-merge.yml
+  merge_group:
+    types:
+      - checks_requested
 
 permissions:
   contents: read
 
 concurrency:
-  group: validate-lockfile-merge-${{ github.event.pull_request.number }}
+  group: validate-lockfile-merge-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   validate:
     name: Install and test merged lockfile
+    if: github.event_name == 'merge_group'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
-      - name: Check out latest main
+      # The merge group commit already contains the queued pull requests merged into the latest main.
+      - name: Check out merge group
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
-          fetch-depth: 0
           persist-credentials: false
 
-      - name: Merge pull request into main
+      - name: Check for pnpm-lock.yaml changes
+        id: lockfile
         env:
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.merge_group.base_sha }}
         run: |
-          git fetch --no-tags origin "$PR_HEAD_SHA"
-          git -c user.name="GitHub Actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            merge --no-ff --no-edit FETCH_HEAD
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          if git diff --quiet "$BASE_SHA" HEAD -- pnpm-lock.yaml; then
+            echo "pnpm-lock.yaml is unchanged; skipping validation."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Node.js
+        if: steps.lockfile.outputs.changed == 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           package-manager-cache: false
 
       - name: Install pnpm
+        if: steps.lockfile.outputs.changed == 'true'
         run: |
           PNPM_PACKAGE=$(node -p "require('./package.json').packageManager")
           npm install -g --allow-scripts=pnpm "$PNPM_PACKAGE"
 
       - name: Install dependencies
+        if: steps.lockfile.outputs.changed == 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Install test proxy
+        if: steps.lockfile.outputs.changed == 'true'
         shell: pwsh
         run: |
           $versionFile = 'eng/common/testproxy/target_version.txt'
@@ -63,6 +74,7 @@ jobs:
             -InstallDirectory "$env:RUNNER_TEMP/test-proxy"
 
       - name: Run Storage Queue Node.js tests
+        if: steps.lockfile.outputs.changed == 'true'
         run: |
           # Start the proxy outside dev-tool so proxy shutdown cannot mask test failures.
           "$RUNNER_TEMP/test-proxy/Azure.Sdk.Tools.TestProxy" start -u \
