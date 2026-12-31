@@ -7,7 +7,7 @@
  * for the response ("structured output").
  *
  * This sample is inspired by the OpenAI example here:
- * https://platform.openai.com/docs/guides/structured-outputs/supported-schemas
+ * https://developers.openai.com/api/docs/guides/structured-outputs/supported-schemas
  *
  * @summary This sample demonstrates how to create responses with
  * structured output using a JSON schema.

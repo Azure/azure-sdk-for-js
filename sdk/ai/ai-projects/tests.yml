@@ -1,0 +1,289 @@
+# Live sample tests for @azure/ai-projects against a fresh, run-owned Foundry resource bundle per worker.
+# See test/samples/ci/README.md. Shared provisioning files under test/samples/ci/shared are copied
+# from the foundry-sdk-test-resources repository; do not edit them here.
+trigger: none
+pr: none
+
+parameters:
+  - name: selectionKind
+    displayName: 'Selection type (sample-path example: samples-dev/responses/*.ts; test-id example: responses/responseBasic)'
+    type: string
+    default: sample-path
+    values:
+      - sample-path
+      - test-id
+  - name: selection
+    displayName: 'Selection pattern (* and ? wildcards; use ; for OR)'
+    type: string
+    default: 'samples-dev/responses/responseBasic.ts'
+  - name: testQueueCount
+    displayName: 'Maximum parallel billable RG workers (selection is divided round-robin, not repeated)'
+    type: number
+    default: 4
+    values:
+      - 1
+      - 2
+      - 3
+      - 4
+  - name: identityResourceGroup
+    displayName: 'Resource group with the shared identities (e.g. rg-azsdk-identities-westus3-102826_164519)'
+    type: string
+  - name: modelName
+    displayName: 'Sample model deployment name'
+    type: string
+    default: gpt-5.2
+  - name: modelVersion
+    displayName: 'Sample model version; use auto to resolve the regional default'
+    type: string
+    default: '2025-12-11'
+  - name: modelSku
+    displayName: 'Sample model deployment SKU'
+    type: string
+    default: GlobalStandard
+    values:
+      - GlobalStandard
+      - Standard
+  - name: modelCapacity
+    displayName: 'Sample model capacity units (quota checked before provisioning)'
+    type: number
+    default: 10
+
+variables:
+  - group: Foundry SDK Env Vars and Secrets
+  - template: /eng/pipelines/templates/variables/globals.yml@self
+  - template: /eng/pipelines/templates/variables/image.yml@self
+  - name: packageRoot
+    value: $(Build.SourcesDirectory)/sdk/ai/ai-projects
+  - name: sampleCiRoot
+    value: $(Build.SourcesDirectory)/sdk/ai/ai-projects/test/samples/ci
+
+extends:
+  template: /eng/pipelines/templates/stages/1es-redirect.yml
+  parameters:
+    stages:
+      - stage: Plan
+        displayName: 'Select samples and assign worker queues (no Azure changes)'
+        jobs:
+          - job: Plan
+            timeoutInMinutes: 15
+            pool:
+              name: $(LINUXPOOL)
+              image: $(LINUXVMIMAGE)
+              os: linux
+            steps:
+              - pwsh: |
+                  & '$(sampleCiRoot)/New-SampleTestPlan.ps1' `
+                    -SelectionKind $env:SAMPLE_SELECTION_KIND -Selection $env:SAMPLE_SELECTION `
+                    -QueueCount ([int] $env:SAMPLE_QUEUE_COUNT) `
+                    -OutputDirectory '$(Build.ArtifactStagingDirectory)/sample-plan' `
+                    -Pool $env:SAMPLE_POOL -Image $env:SAMPLE_IMAGE
+                name: Discover
+                displayName: 'Select samples-dev samples and assign queues without execution'
+                env:
+                  SAMPLE_SELECTION_KIND: ${{ parameters.selectionKind }}
+                  SAMPLE_SELECTION: ${{ parameters.selection }}
+                  SAMPLE_QUEUE_COUNT: ${{ parameters.testQueueCount }}
+                  SAMPLE_POOL: $(LINUXPOOL)
+                  SAMPLE_IMAGE: $(LINUXVMIMAGE)
+              - template: /eng/common/pipelines/templates/steps/publish-1es-artifact.yml
+                parameters:
+                  ArtifactPath: '$(Build.ArtifactStagingDirectory)/sample-plan'
+                  ArtifactName: 'sample-plan-$(System.JobAttempt)'
+                  CustomCondition: always()
+                  SbomEnabled: false
+
+              - task: AzureCLI@2
+                displayName: 'Admit all queue plans before provisioning workers'
+                inputs:
+                  azureSubscription: azure-sdk-tests
+                  scriptType: pscore
+                  scriptLocation: inlineScript
+                  inlineScript: |
+                    . '$(sampleCiRoot)/shared/SampleCiHelpers.ps1'
+                    $queueDirectories = @(Get-ChildItem -LiteralPath '$(Build.ArtifactStagingDirectory)/sample-plan' -Directory |
+                      Where-Object { $_.Name -cmatch '^q[1-4]$' })
+                    if ($queueDirectories.Count -gt 0) {
+                      $batchPlanDirectory = '$(Build.ArtifactStagingDirectory)/resource-plans'
+                      $resolvedPlanDirectory = '$(Build.ArtifactStagingDirectory)/resolved-resource-plans'
+                      foreach ($queueDirectory in $queueDirectories) {
+                        $outputDirectory = Join-Path $batchPlanDirectory $queueDirectory.Name
+                        & '$(sampleCiRoot)/shared/New-ResourceDeploymentPlan.ps1' `
+                          -OutputDirectory $outputDirectory -QueueName $queueDirectory.Name `
+                          -IdentityResourceGroup $env:SAMPLE_IDENTITY_RESOURCE_GROUP `
+                          -ModelName $env:SAMPLE_MODEL_NAME -ModelVersion $env:SAMPLE_MODEL_VERSION `
+                          -ModelSku $env:SAMPLE_MODEL_SKU -ModelCapacity ([int] $env:SAMPLE_MODEL_CAPACITY)
+                      }
+                      & '$(sampleCiRoot)/shared/Invoke-ResourceProvisioning.ps1' `
+                        -BatchPlanDirectory $batchPlanDirectory -ResolvedPlanDirectory $resolvedPlanDirectory
+                    }
+                env:
+                  AZURE_SUBSCRIPTION_ID: $(AZURE_SUBSCRIPTION_ID)
+                  AZURE_TENANT_ID: $(AZURE_TENANT_ID)
+                  SAMPLE_IDENTITY_RESOURCE_GROUP: ${{ parameters.identityResourceGroup }}
+                  SAMPLE_MODEL_NAME: ${{ parameters.modelName }}
+                  SAMPLE_MODEL_VERSION: ${{ parameters.modelVersion }}
+                  SAMPLE_MODEL_SKU: ${{ parameters.modelSku }}
+                  SAMPLE_MODEL_CAPACITY: ${{ parameters.modelCapacity }}
+
+              - template: /eng/common/pipelines/templates/steps/publish-1es-artifact.yml
+                parameters:
+                  ArtifactPath: '$(Build.ArtifactStagingDirectory)/resolved-resource-plans'
+                  ArtifactName: 'resolved-resource-plans-$(System.JobAttempt)'
+                  CustomCondition: succeeded()
+                  SbomEnabled: false
+
+      - stage: Samples
+        displayName: 'Provision, run assigned samples, and clean up'
+        dependsOn: Plan
+        jobs:
+          - job: Worker
+            condition: ne(stageDependencies.Plan.Plan.outputs['Discover.WorkerMatrix'], '{}')
+            timeoutInMinutes: 120
+            strategy:
+              maxParallel: ${{ parameters.testQueueCount }}
+              matrix: $[ stageDependencies.Plan.Plan.outputs['Discover.WorkerMatrix'] ]
+            pool:
+              name: $(Pool)
+              image: $(OSVmImage)
+              os: linux
+            steps:
+              - template: /eng/pipelines/templates/steps/common.yml@self
+              - template: /eng/pipelines/templates/steps/install-pnpm.yml@self
+
+              - task: DownloadPipelineArtifact@2
+                displayName: "Download this run's sample assignments"
+                inputs:
+                  buildType: current
+                  artifactName: $(SamplePlanArtifact)
+                  targetPath: '$(Pipeline.Workspace)/sample-plan'
+                  itemPattern: '**/$(SampleQueueName)/selected-tests.json'
+
+              - task: DownloadPipelineArtifact@2
+                displayName: "Download this worker's admitted resource plan"
+                inputs:
+                  buildType: current
+                  artifactName: resolved-resource-plans-$(System.JobAttempt)
+                  targetPath: '$(Pipeline.Workspace)/resolved-resource-plans'
+                  itemPattern: '**/$(SampleQueueName)/deployment-plan.json'
+
+              - pwsh: |
+                  . '$(sampleCiRoot)/JsSampleCiHelpers.ps1'
+                  $files = @(Get-ChildItem -LiteralPath '$(Pipeline.Workspace)/sample-plan' -Recurse -Filter selected-tests.json |
+                    Where-Object { $_.Directory.Name -ceq $env:SAMPLE_QUEUE_NAME })
+                  if ($files.Count -ne 1) { throw 'Expected exactly one assignment manifest for this worker.' }
+                  $manifest = Get-Content -LiteralPath $files[0].FullName -Raw | ConvertFrom-Json -AsHashtable
+                  Assert-JsSampleAssignment -Assignment $manifest -QueueName $env:SAMPLE_QUEUE_NAME
+                  $assignmentDirectory = '$(Build.ArtifactStagingDirectory)/sample-results'
+                  New-Item -ItemType Directory -Force $assignmentDirectory | Out-Null
+                  Copy-Item -LiteralPath $files[0].FullName -Destination (Join-Path $assignmentDirectory 'selected-tests.json')
+                  foreach ($test in $manifest.selectedTests) { Write-Host "Assigned: $($test.id) ($($test.path))" }
+                displayName: "Validate this worker's assigned samples"
+                env:
+                  SAMPLE_QUEUE_NAME: $(SampleQueueName)
+
+              - script: pnpm install
+                displayName: 'Install library dependencies'
+
+              - script: pnpm build --filter @azure/ai-projects...
+                displayName: 'Build @azure/ai-projects and its dependencies'
+                env:
+                  TURBO_TEAM: azsdkjs
+                  TURBO_TEAMID: azsdkjs
+                  TURBO_CACHE: local:rw,remote:r
+                  TURBO_TOKEN: faketoken
+
+              - task: AzureCLI@2
+                displayName: 'Provision full Foundry sample resource bundle with shared identities'
+                inputs:
+                  azureSubscription: azure-sdk-tests
+                  scriptType: pscore
+                  scriptLocation: inlineScript
+                  inlineScript: |
+                    & '$(sampleCiRoot)/Invoke-BundleProvisioning.ps1' `
+                      -OutputDirectory $env:STANDARD_FOUNDRY_DIRECTORY `
+                      -IdentityResourceGroup $env:SAMPLE_IDENTITY_RESOURCE_GROUP -QueueName $env:SAMPLE_QUEUE_NAME `
+                      -PlanPath '$(Pipeline.Workspace)/resolved-resource-plans/$(SampleQueueName)/deployment-plan.json' `
+                      -ModelName $env:SAMPLE_MODEL_NAME -ModelVersion $env:SAMPLE_MODEL_VERSION `
+                      -ModelSku $env:SAMPLE_MODEL_SKU -ModelCapacity ([int] $env:SAMPLE_MODEL_CAPACITY) -ConfirmProvisioning
+                env:
+                  STANDARD_FOUNDRY_DIRECTORY: $(Build.ArtifactStagingDirectory)/standard-foundry
+                  AZURE_SUBSCRIPTION_ID: $(AZURE_SUBSCRIPTION_ID)
+                  AZURE_TENANT_ID: $(AZURE_TENANT_ID)
+                  MCP_GITHUB_PAT: $(MCP_GITHUB_PAT)
+                  PROJ_CONN_OPEN_API_KEY: $(PROJ_CONN_OPEN_API_KEY)
+                  SAMPLE_QUEUE_NAME: $(SampleQueueName)
+                  SAMPLE_IDENTITY_RESOURCE_GROUP: ${{ parameters.identityResourceGroup }}
+                  SAMPLE_MODEL_NAME: ${{ parameters.modelName }}
+                  SAMPLE_MODEL_VERSION: ${{ parameters.modelVersion }}
+                  SAMPLE_MODEL_SKU: ${{ parameters.modelSku }}
+                  SAMPLE_MODEL_CAPACITY: ${{ parameters.modelCapacity }}
+
+              # Provisioning publishes the bundle's non-secret bindings (FOUNDRY_PROJECT_ENDPOINT,
+              # FOUNDRY_MODEL_NAME, ...) as pipeline variables, which reach this step as environment variables.
+              - task: AzureCLI@2
+                displayName: "Run this worker's assigned samples"
+                inputs:
+                  azureSubscription: azure-sdk-tests
+                  scriptType: pscore
+                  scriptLocation: inlineScript
+                  workingDirectory: $(packageRoot)
+                  inlineScript: |
+                    & '$(sampleCiRoot)/Invoke-AssignedSamples.ps1' `
+                      -ManifestPath '$(Build.ArtifactStagingDirectory)/sample-results/selected-tests.json' `
+                      -QueueName $env:SAMPLE_QUEUE_NAME -ResultsDirectory '$(Build.ArtifactStagingDirectory)/sample-results'
+                env:
+                  TEST_MODE: live
+                  # Make managed identity fail fast so DefaultAzureCredential uses this task's Azure CLI login.
+                  AZURE_POD_IDENTITY_AUTHORITY_HOST: FakeAuthorityHost
+                  SAMPLE_QUEUE_NAME: $(SampleQueueName)
+
+              - task: PublishTestResults@2
+                displayName: 'Publish sample results'
+                condition: always()
+                inputs:
+                  testResultsFormat: JUnit
+                  testResultsFiles: '$(Build.ArtifactStagingDirectory)/sample-results/sample-results.xml'
+                  testRunTitle: 'ai-projects samples $(SampleQueueName)'
+                  failTaskOnMissingResultsFile: false
+
+              - task: AzureCLI@2
+                displayName: "Clean up this worker's sample resource bundle"
+                condition: always()
+                inputs:
+                  azureSubscription: azure-sdk-tests
+                  scriptType: pscore
+                  scriptLocation: inlineScript
+                  inlineScript: |
+                    $statePath = Join-Path $env:STANDARD_FOUNDRY_DIRECTORY 'deployment-state.json'
+                    if (-not (Test-Path -LiteralPath $statePath -PathType Leaf)) {
+                      Write-Host 'No deployment state was written; nothing to clean up.'
+                      return
+                    }
+                    & '$(sampleCiRoot)/shared/Remove-SampleResources.ps1' `
+                      -StatePath $statePath -QueueName $env:SAMPLE_QUEUE_NAME -ConfirmCleanup
+                env:
+                  STANDARD_FOUNDRY_DIRECTORY: $(Build.ArtifactStagingDirectory)/standard-foundry
+                  AZURE_SUBSCRIPTION_ID: $(AZURE_SUBSCRIPTION_ID)
+                  AZURE_TENANT_ID: $(AZURE_TENANT_ID)
+                  SAMPLE_QUEUE_NAME: $(SampleQueueName)
+
+              - pwsh: |
+                  foreach ($name in 'standard-foundry', 'sample-results') {
+                    New-Item -ItemType Directory -Force -Path (Join-Path '$(Build.ArtifactStagingDirectory)' $name) | Out-Null
+                  }
+                displayName: 'Ensure artifact directories exist'
+                condition: always()
+
+              - template: /eng/common/pipelines/templates/steps/publish-1es-artifact.yml
+                parameters:
+                  CustomCondition: always()
+                  ArtifactPath: '$(Build.ArtifactStagingDirectory)/standard-foundry'
+                  ArtifactName: 'standard-foundry-$(SampleQueueName)-$(System.JobAttempt)'
+                  SbomEnabled: false
+
+              - template: /eng/common/pipelines/templates/steps/publish-1es-artifact.yml
+                parameters:
+                  CustomCondition: always()
+                  ArtifactPath: '$(Build.ArtifactStagingDirectory)/sample-results'
+                  ArtifactName: 'sample-results-$(SampleQueueName)-$(System.JobAttempt)'
+                  SbomEnabled: false
