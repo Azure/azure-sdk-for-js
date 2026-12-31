@@ -7,6 +7,7 @@ import browserMap from "@azure-tools/vite-plugin-browser-test-map";
 import {
   AzureSDKReporter,
   makeAliases,
+  makeJUnitReporter,
   fixCoreLroExternalization,
 } from "./vitest.shared.config.js";
 
@@ -22,10 +23,7 @@ export default defineConfig({
   test: {
     testTimeout: 1200000,
     hookTimeout: 1200000,
-    reporters: [new AzureSDKReporter(), "junit"],
-    outputFile: {
-      junit: "test-results.browser.xml",
-    },
+    reporters: [new AzureSDKReporter(), makeJUnitReporter("test-results.browser.xml")],
     include: ["dist-test/**/*.spec.js"],
     exclude: [
       "dist-test/**/node/*.spec.js",
