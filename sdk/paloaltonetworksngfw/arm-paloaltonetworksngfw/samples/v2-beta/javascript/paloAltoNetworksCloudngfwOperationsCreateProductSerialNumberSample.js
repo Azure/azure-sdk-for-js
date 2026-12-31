@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to a long-running provider action.
  *
  * @summary a long-running provider action.
- * x-ms-original-file: 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_createProductSerialNumber_MaximumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/PaloAltoNetworksCloudngfwOperations_createProductSerialNumber_MaximumSet_Gen.json
  */
 async function paloAltoNetworksCloudngfwOperationsCreateProductSerialNumberMaximumSetGen() {
   const credential = new DefaultAzureCredential();
@@ -22,7 +22,7 @@ async function paloAltoNetworksCloudngfwOperationsCreateProductSerialNumberMaxim
  * This sample demonstrates how to a long-running provider action.
  *
  * @summary a long-running provider action.
- * x-ms-original-file: 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_createProductSerialNumber_MinimumSet_Gen.json
+ * x-ms-original-file: 2026-09-25-preview/PaloAltoNetworksCloudngfwOperations_createProductSerialNumber_MinimumSet_Gen.json
  */
 async function paloAltoNetworksCloudngfwOperationsCreateProductSerialNumberMinimumSetGen() {
   const credential = new DefaultAzureCredential();

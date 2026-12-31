@@ -1,5 +1,8 @@
 {
   "extends": "../../../../eng/tsconfigs/src.esm.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
   "include": [
     "../src/index.ts",
     "../src/api/index.ts",
@@ -18,6 +21,8 @@
     "../src/api/fqdnListGlobalRulestack/index.ts",
     "../src/api/certificateObjectGlobalRulestack/index.ts",
     "../src/api/globalRulestack/index.ts",
+    "../src/api/marketplaceOffers/index.ts",
+    "../src/api/paloAltoNetworksCloudngfwOperationsOperationGroup/index.ts",
     "../src/api/logIngestionSettingsResources/index.ts",
     "../src/api/customCaptureConfigurationsFirewallResources/index.ts",
     "../src/api/operations/index.ts",

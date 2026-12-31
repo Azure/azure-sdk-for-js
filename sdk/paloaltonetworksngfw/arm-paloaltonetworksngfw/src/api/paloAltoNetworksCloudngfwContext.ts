@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import { logger } from "../logger.js";
+import pkgJson from "@azure/arm-paloaltonetworksngfw/package.json" with { type: "json" };
 import { KnownVersions } from "../models/models.js";
 import type { AzureSupportedClouds } from "../static-helpers/cloudSettingHelpers.js";
 import { getArmEndpoint } from "../static-helpers/cloudSettingHelpers.js";
@@ -9,6 +10,7 @@ import type { Client, ClientOptions } from "@azure-rest/core-client";
 import { getClient } from "@azure-rest/core-client";
 import type { TokenCredential } from "@azure/core-auth";
 
+/** The client context for PaloAltoNetworksCloudngfw. */
 export interface PaloAltoNetworksCloudngfwContext extends Client {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
@@ -26,6 +28,7 @@ export interface PaloAltoNetworksCloudngfwOptionalParams extends ClientOptions {
   cloudSetting?: AzureSupportedClouds;
 }
 
+/** Creates a PaloAltoNetworksCloudngfw client context. */
 export function createPaloAltoNetworksCloudngfw(
   credential: TokenCredential,
   subscriptionId: string,
@@ -34,14 +37,17 @@ export function createPaloAltoNetworksCloudngfw(
   const endpointUrl =
     options.endpoint ?? getArmEndpoint(options.cloudSetting) ?? "https://management.azure.com";
   const prefixFromOptions = options?.userAgentOptions?.userAgentPrefix;
-  const userAgentInfo = `azsdk-js-arm-paloaltonetworksngfw/2.0.0-beta.2`;
+  const userAgentInfo = `azsdk-js-arm-paloaltonetworksngfw/${pkgJson.version}`;
   const userAgentPrefix = prefixFromOptions
     ? `${prefixFromOptions} ${userAgentInfo}`
     : `${userAgentInfo}`;
   const { apiVersion: _, ...updatedOptions } = {
     ...options,
     userAgentOptions: { userAgentPrefix },
-    loggingOptions: { logger: options.loggingOptions?.logger ?? logger.info },
+    loggingOptions: {
+      ...options.loggingOptions,
+      logger: options.loggingOptions?.logger ?? logger.info,
+    },
     credentials: {
       scopes: options.credentials?.scopes ?? ["https://management.azure.com/.default"],
     },

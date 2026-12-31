@@ -7,6 +7,7 @@
  */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+
 /** A list of REST API operations supported by an Azure Resource Provider. It contains an URL link to get the next set of results. */
 export interface _OperationListResult {
   /** The Operation items on this page */
@@ -823,6 +824,152 @@ export function logIngestionSettingsResourceArrayDeserializer(
 ): any[] {
   return result.map((item) => {
     return logIngestionSettingsResourceDeserializer(item);
+  });
+}
+
+/** The Strata Cloud Manager link code to resolve. */
+export interface ScmLinkCodeRequest {
+  /** The Strata Cloud Manager link code supplied by the customer. */
+  scmLinkCode: string;
+}
+
+export function scmLinkCodeRequestSerializer(item: ScmLinkCodeRequest): any {
+  return { scmLinkCode: item["scmLinkCode"] };
+}
+
+/** The Strata Cloud Manager instance a link code is bound to. */
+export interface StrataCloudManagerInstance {
+  /**
+   * The resolved Strata Cloud Manager instance name. This value feeds
+   * properties.strataCloudManagerConfig.cloudManagerName on the firewall create payload.
+   */
+  cloudManagerTenantName: string;
+}
+
+export function strataCloudManagerInstanceDeserializer(item: any): StrataCloudManagerInstance {
+  return {
+    cloudManagerTenantName: item["cloudManagerTenantName"],
+  };
+}
+
+/**
+ * A single Marketplace offer and the plans it exposes to the caller. The entry carries the standard
+ * Azure Resource Manager proxy-resource identity.
+ */
+export interface OfferPlanGroup extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: OfferPlanGroupProperties;
+}
+
+export function offerPlanGroupDeserializer(item: any): OfferPlanGroup {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : offerPlanGroupPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** The plans belonging to a single Marketplace offer. */
+export interface OfferPlanGroupProperties {
+  /** The Marketplace publisher identifier. */
+  publisherId: string;
+  /** The Marketplace offer identifier. */
+  offerId: string;
+  /** The plans visible to the caller for this offer. The list may be empty. */
+  plans: MarketplacePlanInfo[];
+}
+
+export function offerPlanGroupPropertiesDeserializer(item: any): OfferPlanGroupProperties {
+  return {
+    publisherId: item["publisherId"],
+    offerId: item["offerId"],
+    plans: marketplacePlanInfoArrayDeserializer(item["plans"]),
+  };
+}
+
+export function marketplacePlanInfoArrayDeserializer(result: Array<MarketplacePlanInfo>): any[] {
+  return result.map((item) => {
+    return marketplacePlanInfoDeserializer(item);
+  });
+}
+
+/** A single Marketplace plan, enriched with the firewall mode it provisions. */
+export interface MarketplacePlanInfo {
+  /** The Marketplace plan identifier. */
+  planId: string;
+  /**
+   * The plan display name shown to the customer. The property is omitted when the Marketplace
+   * catalogue does not publish a display name for the plan.
+   */
+  displayName?: string;
+  /** The plan description. */
+  description?: string;
+  /**
+   * The firewall mode this plan provisions. The property is omitted when the plan cannot be
+   * classified into exactly one mode, in which case the mode is left out rather than guessed.
+   */
+  firewallMode?: FirewallMode;
+}
+
+export function marketplacePlanInfoDeserializer(item: any): MarketplacePlanInfo {
+  return {
+    planId: item["planId"],
+    displayName: item["displayName"],
+    description: item["description"],
+    firewallMode: item["firewallMode"],
+  };
+}
+
+/**
+ * The firewall mode a Marketplace plan provisions. The value is derived by the service from the
+ * Marketplace plan the firewall is purchased under and is never supplied by the caller.
+ */
+export enum KnownFirewallMode {
+  /** Cloud Next-Generation Firewall. */
+  Cngfw = "CNGFW",
+  /** Managed AI Runtime Security. */
+  Airsm = "AIRSM",
+}
+
+/**
+ * The firewall mode a Marketplace plan provisions. The value is derived by the service from the
+ * Marketplace plan the firewall is purchased under and is never supplied by the caller. \
+ * {@link KnownFirewallMode} can be used interchangeably with FirewallMode,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **CNGFW**: Cloud Next-Generation Firewall. \
+ * **AIRSM**: Managed AI Runtime Security.
+ */
+export type FirewallMode = string;
+
+/** The Marketplace offers available to the subscription, each carrying the plans visible to the caller. */
+export interface _MarketplaceOffersResult {
+  /** The offer groups. An empty catalogue is returned as an empty list. */
+  value: OfferPlanGroup[];
+  /**
+   * The link to the next page of offer groups. The catalogue is returned in a single page today,
+   * so this is not populated; it is declared so that pagination can be introduced later without a
+   * breaking change. Clients must follow it when present and stop when it is absent.
+   */
+  nextLink?: string;
+}
+
+export function _marketplaceOffersResultDeserializer(item: any): _MarketplaceOffersResult {
+  return {
+    value: offerPlanGroupArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function offerPlanGroupArrayDeserializer(result: Array<OfferPlanGroup>): any[] {
+  return result.map((item) => {
+    return offerPlanGroupDeserializer(item);
   });
 }
 
@@ -2461,6 +2608,8 @@ export interface FirewallResource extends TrackedResource {
   panEtag?: string;
   /** Firewall SKU type, Default will be STANDARD. */
   firewallSku?: string;
+  /** Time in minutes to keep serving existing traffic during scale-in or upgrade events before removing a firewall instance. Can only be set on PUT, not updatable via PATCH, Default will be 15. */
+  sessionDrainTimeoutInMinutes?: number;
   /** Network settings */
   networkProfile: NetworkProfile;
   /** Panorama Managed: Default is False. Default will be CloudSec managed */
@@ -2471,6 +2620,13 @@ export interface FirewallResource extends TrackedResource {
   panoramaConfig?: PanoramaConfig;
   /** Strata Cloud Manager Configuration, only applicable if Strata Cloud Manager is selected. */
   strataCloudManagerConfig?: StrataCloudManagerConfig;
+  /**
+   * The firewall mode this resource provisions, derived by the service from the Marketplace plan.
+   * This property is read-only: any caller-supplied value is discarded and replaced with the mode
+   * derived from the plan. It is absent on firewalls stored before this property was introduced,
+   * and a reader must treat an absent value as CNGFW.
+   */
+  readonly firewallMode?: FirewallMode;
   /** Associated Rulestack */
   associatedRulestack?: RulestackDetails;
   /** DNS settings for Firewall */
@@ -2521,6 +2677,8 @@ export interface FirewallDeploymentProperties {
   panEtag?: string;
   /** Firewall SKU type, Default will be STANDARD. */
   firewallSku?: string;
+  /** Time in minutes to keep serving existing traffic during scale-in or upgrade events before removing a firewall instance. Can only be set on PUT, not updatable via PATCH, Default will be 15. */
+  sessionDrainTimeoutInMinutes?: number;
   /** Network settings */
   networkProfile: NetworkProfile;
   /** Panorama Managed: Default is False. Default will be CloudSec managed */
@@ -2531,6 +2689,13 @@ export interface FirewallDeploymentProperties {
   panoramaConfig?: PanoramaConfig;
   /** Strata Cloud Manager Configuration, only applicable if Strata Cloud Manager is selected. */
   strataCloudManagerConfig?: StrataCloudManagerConfig;
+  /**
+   * The firewall mode this resource provisions, derived by the service from the Marketplace plan.
+   * This property is read-only: any caller-supplied value is discarded and replaced with the mode
+   * derived from the plan. It is absent on firewalls stored before this property was introduced,
+   * and a reader must treat an absent value as CNGFW.
+   */
+  readonly firewallMode?: FirewallMode;
   /** Associated Rulestack */
   associatedRulestack?: RulestackDetails;
   /** DNS settings for Firewall */
@@ -2549,6 +2714,7 @@ export function firewallDeploymentPropertiesSerializer(item: FirewallDeploymentP
   return {
     panEtag: item["panEtag"],
     firewallSku: item["firewallSku"],
+    sessionDrainTimeoutInMinutes: item["sessionDrainTimeoutInMinutes"],
     networkProfile: networkProfileSerializer(item["networkProfile"]),
     isPanoramaManaged: item["isPanoramaManaged"],
     isStrataCloudManaged: item["isStrataCloudManaged"],
@@ -2574,6 +2740,7 @@ export function firewallDeploymentPropertiesDeserializer(item: any): FirewallDep
   return {
     panEtag: item["panEtag"],
     firewallSku: item["firewallSku"],
+    sessionDrainTimeoutInMinutes: item["sessionDrainTimeoutInMinutes"],
     networkProfile: networkProfileDeserializer(item["networkProfile"]),
     isPanoramaManaged: item["isPanoramaManaged"],
     isStrataCloudManaged: item["isStrataCloudManaged"],
@@ -2583,6 +2750,7 @@ export function firewallDeploymentPropertiesDeserializer(item: any): FirewallDep
     strataCloudManagerConfig: !item["strataCloudManagerConfig"]
       ? item["strataCloudManagerConfig"]
       : strataCloudManagerConfigDeserializer(item["strataCloudManagerConfig"]),
+    firewallMode: item["firewallMode"],
     associatedRulestack: !item["associatedRulestack"]
       ? item["associatedRulestack"]
       : rulestackDetailsDeserializer(item["associatedRulestack"]),
@@ -2614,6 +2782,10 @@ export interface NetworkProfile {
   trustedRanges?: string[];
   /** Array of ipv4 destination address for which source NAT is to be performed */
   privateSourceNatRulesDestination?: string[];
+  /** Time in minutes an outbound source NAT session can stay inactive before termination, Default will be 4. */
+  outboundIdleTimeoutInMinutes?: number;
+  /** Send a TCP reset when an inactive outbound source NAT session is terminated, Default will be Enabled. */
+  outboundTcpReset?: TcpReset;
 }
 
 export function networkProfileSerializer(item: NetworkProfile): any {
@@ -2640,6 +2812,8 @@ export function networkProfileSerializer(item: NetworkProfile): any {
       : item["privateSourceNatRulesDestination"].map((p: any) => {
           return p;
         }),
+    outboundIdleTimeoutInMinutes: item["outboundIdleTimeoutInMinutes"],
+    outboundTcpReset: item["outboundTcpReset"],
   };
 }
 
@@ -2667,6 +2841,8 @@ export function networkProfileDeserializer(item: any): NetworkProfile {
       : item["privateSourceNatRulesDestination"].map((p: any) => {
           return p;
         }),
+    outboundIdleTimeoutInMinutes: item["outboundIdleTimeoutInMinutes"],
+    outboundTcpReset: item["outboundTcpReset"],
   };
 }
 
@@ -2836,6 +3012,24 @@ export enum KnownEgressNat {
  */
 export type EgressNat = string;
 
+/** Whether a TCP reset is sent when a session is terminated */
+export enum KnownTcpReset {
+  /** A TCP reset is sent to the client and server */
+  Enabled = "Enabled",
+  /** No TCP reset is sent */
+  Disabled = "Disabled",
+}
+
+/**
+ * Whether a TCP reset is sent when a session is terminated \
+ * {@link KnownTcpReset} can be used interchangeably with TcpReset,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Enabled**: A TCP reset is sent to the client and server \
+ * **Disabled**: No TCP reset is sent
+ */
+export type TcpReset = string;
+
 /** Panorama Config */
 export interface PanoramaConfig {
   /** Base64 encoded string representing Panorama parameters to be used by Firewall to connect to Panorama. This string is generated via azure plugin in Panorama */
@@ -2877,15 +3071,21 @@ export function panoramaConfigDeserializer(item: any): PanoramaConfig {
 export interface StrataCloudManagerConfig {
   /** Strata Cloud Manager name which is intended to manage the policy for this firewall. */
   cloudManagerName: string;
+  /**
+   * The Strata Cloud Manager link code supplied by the customer and validated through the
+   * resolveStrataCloudManager provider action.
+   */
+  scmLinkCode?: string;
 }
 
 export function strataCloudManagerConfigSerializer(item: StrataCloudManagerConfig): any {
-  return { cloudManagerName: item["cloudManagerName"] };
+  return { cloudManagerName: item["cloudManagerName"], scmLinkCode: item["scmLinkCode"] };
 }
 
 export function strataCloudManagerConfigDeserializer(item: any): StrataCloudManagerConfig {
   return {
     cloudManagerName: item["cloudManagerName"],
+    scmLinkCode: item["scmLinkCode"],
   };
 }
 
@@ -3003,6 +3203,12 @@ export interface FrontendSetting {
   frontendConfiguration: EndpointConfiguration;
   /** Backend configurations */
   backendConfiguration: EndpointConfiguration;
+  /** Time in minutes an inbound session can stay inactive before termination, Default will be 4. */
+  idleTimeoutInMinutes?: number;
+  /** Send a TCP reset when an inactive inbound session is terminated, Default will be Disabled. */
+  tcpReset?: TcpReset;
+  /** Hash algorithm used to distribute inbound traffic, Default will be a five-tuple hash. */
+  loadDistribution?: LoadDistribution;
 }
 
 export function frontendSettingSerializer(item: FrontendSetting): any {
@@ -3011,6 +3217,9 @@ export function frontendSettingSerializer(item: FrontendSetting): any {
     protocol: item["protocol"],
     frontendConfiguration: endpointConfigurationSerializer(item["frontendConfiguration"]),
     backendConfiguration: endpointConfigurationSerializer(item["backendConfiguration"]),
+    idleTimeoutInMinutes: item["idleTimeoutInMinutes"],
+    tcpReset: item["tcpReset"],
+    loadDistribution: item["loadDistribution"],
   };
 }
 
@@ -3020,6 +3229,9 @@ export function frontendSettingDeserializer(item: any): FrontendSetting {
     protocol: item["protocol"],
     frontendConfiguration: endpointConfigurationDeserializer(item["frontendConfiguration"]),
     backendConfiguration: endpointConfigurationDeserializer(item["backendConfiguration"]),
+    idleTimeoutInMinutes: item["idleTimeoutInMinutes"],
+    tcpReset: item["tcpReset"],
+    loadDistribution: item["loadDistribution"],
   };
 }
 
@@ -3059,6 +3271,24 @@ export function endpointConfigurationDeserializer(item: any): EndpointConfigurat
     address: ipAddressDeserializer(item["address"]),
   };
 }
+
+/** Hash algorithm used to distribute inbound traffic */
+export enum KnownLoadDistribution {
+  /** Five-tuple hash: source IP, source port, destination IP, destination port and protocol */
+  Default = "Default",
+  /** Two-tuple hash: source IP and destination IP */
+  SourceIP = "SourceIP",
+}
+
+/**
+ * Hash algorithm used to distribute inbound traffic \
+ * {@link KnownLoadDistribution} can be used interchangeably with LoadDistribution,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Default**: Five-tuple hash: source IP, source port, destination IP, destination port and protocol \
+ * **SourceIP**: Two-tuple hash: source IP and destination IP
+ */
+export type LoadDistribution = string;
 
 /** Billing plan information. */
 export interface PlanData {
@@ -4390,8 +4620,14 @@ export enum KnownVersions {
   V20260126Preview = "2026-01-26-preview",
   /** The 2026-05-11-preview API version. */
   V20260511Preview = "2026-05-11-preview",
+  /** The 2026-06-01 API version. */
+  V20260601 = "2026-06-01",
   /** The 2026-07-29-preview API version. */
   V20260729Preview = "2026-07-29-preview",
+  /** The 2026-08-27-preview API version. */
+  V20260827Preview = "2026-08-27-preview",
+  /** The 2026-09-25-preview API version. */
+  V20260925Preview = "2026-09-25-preview",
 }
 
 export function _globalRulestackResourcePropertiesSerializer(item: GlobalRulestackResource): any {
@@ -4646,6 +4882,7 @@ export function _firewallResourcePropertiesSerializer(item: FirewallResource): a
   return {
     panEtag: item["panEtag"],
     firewallSku: item["firewallSku"],
+    sessionDrainTimeoutInMinutes: item["sessionDrainTimeoutInMinutes"],
     networkProfile: networkProfileSerializer(item["networkProfile"]),
     isPanoramaManaged: item["isPanoramaManaged"],
     isStrataCloudManaged: item["isStrataCloudManaged"],
@@ -4671,6 +4908,7 @@ export function _firewallResourcePropertiesDeserializer(item: any) {
   return {
     panEtag: item["panEtag"],
     firewallSku: item["firewallSku"],
+    sessionDrainTimeoutInMinutes: item["sessionDrainTimeoutInMinutes"],
     networkProfile: networkProfileDeserializer(item["networkProfile"]),
     isPanoramaManaged: item["isPanoramaManaged"],
     isStrataCloudManaged: item["isStrataCloudManaged"],
@@ -4680,6 +4918,7 @@ export function _firewallResourcePropertiesDeserializer(item: any) {
     strataCloudManagerConfig: !item["strataCloudManagerConfig"]
       ? item["strataCloudManagerConfig"]
       : strataCloudManagerConfigDeserializer(item["strataCloudManagerConfig"]),
+    firewallMode: item["firewallMode"],
     associatedRulestack: !item["associatedRulestack"]
       ? item["associatedRulestack"]
       : rulestackDetailsDeserializer(item["associatedRulestack"]),
