@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../eng/tsconfigs/test.node.json",
+  "compilerOptions": {
+    "paths": {
+      "@azure/arm-migratewaves": ["../src/index.ts"],
+      "@azure/arm-migratewaves/*": ["../src/*"],
+      "$internal/*": ["../src/*"]
+    }
+  }
+}
