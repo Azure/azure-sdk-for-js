@@ -3,6 +3,7 @@
 
 import type { StorageContext } from "../../api/storageContext.js";
 import {
+  latestLinkedSaaS,
   listBySubscription,
   listByResourceGroup,
   $delete,
@@ -11,6 +12,7 @@ import {
   get,
 } from "../../api/fileSystems/operations.js";
 import type {
+  FileSystemsLatestLinkedSaaSOptionalParams,
   FileSystemsListBySubscriptionOptionalParams,
   FileSystemsListByResourceGroupOptionalParams,
   FileSystemsDeleteOptionalParams,
@@ -18,12 +20,22 @@ import type {
   FileSystemsCreateOrUpdateOptionalParams,
   FileSystemsGetOptionalParams,
 } from "../../api/fileSystems/options.js";
-import type { FileSystemResource, FileSystemResourceUpdate } from "../../models/models.js";
+import type {
+  FileSystemResource,
+  FileSystemResourceUpdate,
+} from "../../models/liftrBase/storage/models.js";
+import type { LatestLinkedSaaSResponse } from "../../models/models.js";
 import type { PagedAsyncIterableIterator } from "../../static-helpers/pagingHelpers.js";
 import type { PollerLike, OperationState } from "@azure/core-lro";
 
 /** Interface representing a FileSystems operations. */
 export interface FileSystemsOperations {
+  /** Returns the latest SaaS linked to the Dell Storage Resource. */
+  latestLinkedSaaS: (
+    resourceGroupName: string,
+    filesystemName: string,
+    options?: FileSystemsLatestLinkedSaaSOptionalParams,
+  ) => Promise<LatestLinkedSaaSResponse>;
   /** List FileSystemResource resources by subscription ID */
   listBySubscription: (
     options?: FileSystemsListBySubscriptionOptionalParams,
@@ -34,11 +46,6 @@ export interface FileSystemsOperations {
     options?: FileSystemsListByResourceGroupOptionalParams,
   ) => PagedAsyncIterableIterator<FileSystemResource>;
   /** Delete a FileSystemResource */
-  /**
-   *  @fixme delete is a reserved word that cannot be used as an operation name.
-   *         Please add @clientName("clientName") or @clientName("<JS-Specific-Name>", "javascript")
-   *         to the operation to override the generated name.
-   */
   delete: (
     resourceGroupName: string,
     filesystemName: string,
@@ -68,6 +75,11 @@ export interface FileSystemsOperations {
 
 function _getFileSystems(context: StorageContext) {
   return {
+    latestLinkedSaaS: (
+      resourceGroupName: string,
+      filesystemName: string,
+      options?: FileSystemsLatestLinkedSaaSOptionalParams,
+    ) => latestLinkedSaaS(context, resourceGroupName, filesystemName, options),
     listBySubscription: (options?: FileSystemsListBySubscriptionOptionalParams) =>
       listBySubscription(context, options),
     listByResourceGroup: (

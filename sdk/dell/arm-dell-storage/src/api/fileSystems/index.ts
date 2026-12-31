@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 export {
+  latestLinkedSaaS,
   listBySubscription,
   listByResourceGroup,
   $delete,
@@ -9,11 +10,12 @@ export {
   createOrUpdate,
   get,
 } from "./operations.js";
-export {
-  type FileSystemsListBySubscriptionOptionalParams,
-  type FileSystemsListByResourceGroupOptionalParams,
-  type FileSystemsDeleteOptionalParams,
-  type FileSystemsUpdateOptionalParams,
-  type FileSystemsCreateOrUpdateOptionalParams,
-  type FileSystemsGetOptionalParams,
+export type {
+  FileSystemsLatestLinkedSaaSOptionalParams,
+  FileSystemsListBySubscriptionOptionalParams,
+  FileSystemsListByResourceGroupOptionalParams,
+  FileSystemsDeleteOptionalParams,
+  FileSystemsUpdateOptionalParams,
+  FileSystemsCreateOrUpdateOptionalParams,
+  FileSystemsGetOptionalParams,
 } from "./options.js";

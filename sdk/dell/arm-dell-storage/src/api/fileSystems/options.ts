@@ -4,6 +4,9 @@
 import type { OperationOptions } from "@azure-rest/core-client";
 
 /** Optional parameters. */
+export interface FileSystemsLatestLinkedSaaSOptionalParams extends OperationOptions {}
+
+/** Optional parameters. */
 export interface FileSystemsListBySubscriptionOptionalParams extends OperationOptions {}
 
 /** Optional parameters. */
