@@ -9,7 +9,7 @@ import { ipRangeToString } from "./SasIPRange.js";
 import type { SASProtocol } from "./SASQueryParameters.js";
 import { SASQueryParameters } from "./SASQueryParameters.js";
 import { SERVICE_VERSION } from "./utils/constants.js";
-import { truncatedISO8061Date } from "./utils/utils.common.js";
+import { assertNoNewline, truncatedISO8061Date } from "./utils/utils.common.js";
 
 /**
  * ONLY AVAILABLE IN NODE.JS RUNTIME.
@@ -65,7 +65,8 @@ export interface QueueSASSignatureValues {
   /**
    * Optional. Beginning in version 2025-07-05, this value specifies the Entra ID of the user who is authorized to
    * use the resulting SAS URL.  The resulting SAS URL must be used in conjunction with an Entra ID token that has been
-   * issued to the user specified in this value.
+   * issued to the user specified in this value. Only supported for User Delegation SAS. For any other SAS, or an earlier
+   * version, a non-empty value throws a RangeError.
    */
   delegatedUserObjectId?: string;
 }
@@ -130,7 +131,38 @@ export function generateQueueSASQueryParametersInternal(
     );
   }
 
+  // Check every text field that can be signed. Permissions and dates are formatted before signing, so
+  // they cannot contain a newline.
+  assertNoNewline("accountName", sharedKeyCredential?.accountName ?? accountName);
+  assertNoNewline(
+    "ipRange",
+    queueSASSignatureValues.ipRange && ipRangeToString(queueSASSignatureValues.ipRange),
+  );
+  for (const name of [
+    "version",
+    "protocol",
+    "queueName",
+    "identifier",
+    "delegatedUserObjectId",
+  ] as const) {
+    assertNoNewline(name, queueSASSignatureValues[name]);
+  }
+  for (const name of [
+    "signedObjectId",
+    "signedTenantId",
+    "signedService",
+    "signedVersion",
+    "signedDelegatedUserTenantId",
+  ] as const) {
+    assertNoNewline(name, userDelegationKeyCredential?.userDelegationKey[name]);
+  }
+
   if (sharedKeyCredential !== undefined) {
+    if (queueSASSignatureValues.delegatedUserObjectId) {
+      throw new RangeError(
+        "delegatedUserObjectId is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
+      );
+    }
     return generateQueueSASQueryParametersDefault(queueSASSignatureValues, sharedKeyCredential!);
   } else {
     if (version >= "2025-07-05") {

@@ -836,3 +836,16 @@ export function isDataLakeGetUserDelegationKeyParameters(
 
   return castParameter.expiresOn instanceof Date;
 }
+
+/**
+ * Throws a RangeError if a SAS field contains a newline. Newlines separate the signed fields, so a
+ * newline inside a value could add or change fields.
+ *
+ * @param name - Name of the field, for the error. The value can be sensitive, so the error omits it.
+ * @param value - Value of the field.
+ */
+export function assertNoNewline(name: string, value: unknown): void {
+  if (String(value).includes("\n")) {
+    throw new RangeError(`SAS field '${name}' cannot contain a newline ('\\n') character.`);
+  }
+}

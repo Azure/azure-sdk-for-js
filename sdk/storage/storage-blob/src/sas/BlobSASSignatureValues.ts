@@ -9,7 +9,7 @@ import { ipRangeToString } from "./SasIPRange.js";
 import type { SASProtocol } from "./SASQueryParameters.js";
 import { SASQueryParameters } from "./SASQueryParameters.js";
 import { SERVICE_VERSION } from "../utils/constants.js";
-import { truncatedISO8061Date } from "../utils/utils.common.js";
+import { assertNoNewline, truncatedISO8061Date } from "../utils/utils.common.js";
 import { UserDelegationKeyCredential } from "@azure/storage-common";
 import { RequestHeaders, RequestQueryParameters } from "../models.js";
 
@@ -82,7 +82,8 @@ export interface BlobSASSignatureValues {
   /**
    * Optional. Beginning in version 2025-07-05, this value specifies the Entra ID of the user would is authorized to
    * use the resulting SAS URL.  The resulting SAS URL must be used in conjunction with an Entra ID token that has been
-   * issued to the user specified in this value.
+   * issued to the user specified in this value. Only supported for User Delegation SAS. For any other SAS, or an earlier
+   * version, a non-empty value throws a RangeError.
    */
   delegatedUserObjectId?: string;
 
@@ -130,11 +131,13 @@ export interface BlobSASSignatureValues {
    */
   correlationId?: string;
   /**
-   * Request headers used in generating a SAS token
+   * Request headers used in generating a SAS token. Only supported for User Delegation SAS with
+   * version 2026-04-06 or later. For any other SAS, a non-empty value throws a RangeError.
    */
   requestHeaders?: RequestHeaders;
   /**
-   * Request query parameters used in generating a SAS token
+   * Request query parameters used in generating a SAS token. Only supported for User Delegation SAS
+   * with version 2026-04-06 or later. For any other SAS, a non-empty value throws a RangeError.
    */
   requestQueryParameters?: RequestQueryParameters;
 
@@ -368,6 +371,69 @@ export function generateBlobSASQueryParametersInternal(
 
   if (sharedKeyCredential === undefined && userDelegationKeyCredential === undefined) {
     throw TypeError("Invalid sharedKeyCredential, userDelegationKey or accountName.");
+  }
+
+  // Check every text field that can be signed. Permissions and dates are formatted before signing, so
+  // they cannot contain a newline.
+  assertNoNewline("accountName", sharedKeyCredential?.accountName ?? accountName);
+  assertNoNewline(
+    "ipRange",
+    blobSASSignatureValues.ipRange && ipRangeToString(blobSASSignatureValues.ipRange),
+  );
+  for (const name of [
+    "version",
+    "protocol",
+    "containerName",
+    "blobName",
+    "snapshotTime",
+    "versionId",
+    "identifier",
+    "delegatedUserObjectId",
+    "encryptionScope",
+    "cacheControl",
+    "contentDisposition",
+    "contentEncoding",
+    "contentLanguage",
+    "contentType",
+    "preauthorizedAgentObjectId",
+    "correlationId",
+  ] as const) {
+    assertNoNewline(name, blobSASSignatureValues[name]);
+  }
+  for (const name of [
+    "signedObjectId",
+    "signedTenantId",
+    "signedService",
+    "signedVersion",
+    "signedDelegatedUserTenantId",
+  ] as const) {
+    assertNoNewline(name, userDelegationKeyCredential?.userDelegationKey[name]);
+  }
+
+  // These options restrict the SAS, but only a User Delegation SAS signs them, from these versions.
+  for (const [name, firstVersion] of [
+    ["delegatedUserObjectId", "2025-07-05"],
+    ["requestHeaders", "2026-04-06"],
+    ["requestQueryParameters", "2026-04-06"],
+  ] as const) {
+    const value = blobSASSignatureValues[name];
+    // An empty string or object adds no restriction.
+    if (!value || (name !== "delegatedUserObjectId" && Object.keys(value).length === 0)) {
+      continue;
+    }
+    if (sharedKeyCredential !== undefined) {
+      throw new RangeError(
+        `${name} is only supported for User Delegation SAS and cannot be used with a Shared Key credential.`,
+      );
+    }
+    if (version < firstVersion) {
+      throw new RangeError(`'version' must be >= '${firstVersion}' when providing '${name}'.`);
+    }
+  }
+  for (const name of ["requestHeaders", "requestQueryParameters"] as const) {
+    for (const [key, value] of Object.entries(blobSASSignatureValues[name] ?? {})) {
+      assertNoNewline(name, key + ":" + value);
+    }
   }
 
   // Version 2020-12-06 adds support for encryptionscope in SAS.

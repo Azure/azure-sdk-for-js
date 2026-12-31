@@ -10,8 +10,11 @@ import {
   ShareFileClient,
   ShareServiceClient,
 } from "../../src/index.js";
-import { AnonymousCredential, UserDelegationKeyCredential } from "@azure/storage-common";
-import type { StorageSharedKeyCredential } from "@azure/storage-common";
+import {
+  AnonymousCredential,
+  StorageSharedKeyCredential,
+  UserDelegationKeyCredential,
+} from "@azure/storage-common";
 import { FileSASPermissions } from "../../src/FileSASPermissions.js";
 import { generateFileSASQueryParameters } from "../../src/FileSASSignatureValues.js";
 import { newPipeline } from "../../src/Pipeline.js";
@@ -1163,5 +1166,129 @@ describe("Shared Access Signature (SAS) generation Node.js only", () => {
         ),
       );
     }
+  });
+});
+
+describe("SAS validation", () => {
+  const accountKey = Buffer.from("key").toString("base64");
+  const sharedKeyCredential = new StorageSharedKeyCredential("myaccount", accountKey);
+  const expiresOn = new Date("2026-01-01T00:00:00Z");
+  const userDelegationKey = {
+    signedObjectId: "objectid",
+    signedTenantId: "tenantid",
+    signedStartsOn: expiresOn,
+    signedExpiresOn: expiresOn,
+    signedService: "f",
+    signedVersion: "2026-04-06",
+    value: accountKey,
+  };
+  const values = {
+    shareName: "myshare",
+    filePath: "myfile",
+    permissions: FileSASPermissions.parse("r"),
+    expiresOn,
+  };
+  const newline = "a\nb";
+
+  function assertNewlineError(name: string, generateSas: () => unknown): void {
+    assert.throws(
+      generateSas,
+      RangeError,
+      `SAS field '${name}' cannot contain a newline ('\\n') character.`,
+    );
+  }
+
+  it("rejects delegatedUserObjectId with a Shared Key credential", () => {
+    assert.throws(
+      () =>
+        generateFileSASQueryParameters(
+          { ...values, delegatedUserObjectId: "objectid" },
+          sharedKeyCredential,
+        ),
+      RangeError,
+      "delegatedUserObjectId is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
+    );
+    assert.doesNotThrow(() =>
+      generateFileSASQueryParameters({ ...values, delegatedUserObjectId: "" }, sharedKeyCredential),
+    );
+  });
+
+  it("rejects a newline in every field of a service SAS", () => {
+    for (const name of [
+      "version",
+      "protocol",
+      "shareName",
+      "filePath",
+      "identifier",
+      "delegatedUserObjectId",
+      "cacheControl",
+      "contentDisposition",
+      "contentEncoding",
+      "contentLanguage",
+      "contentType",
+    ]) {
+      assertNewlineError(name, () =>
+        generateFileSASQueryParameters({ ...values, [name]: newline }, sharedKeyCredential),
+      );
+    }
+    for (const name of [
+      "signedObjectId",
+      "signedTenantId",
+      "signedService",
+      "signedVersion",
+      "signedDelegatedUserTenantId",
+    ]) {
+      assertNewlineError(name, () =>
+        generateFileSASQueryParameters(
+          values,
+          { ...userDelegationKey, [name]: newline },
+          "myaccount",
+        ),
+      );
+    }
+    for (const [name, value] of [
+      ["ipRange", { start: newline }],
+      ["ipRange", { start: "0.0.0.0", end: newline }],
+      ["filePath", [newline]], // A query string parser can return an array.
+    ] as const) {
+      assertNewlineError(name, () =>
+        generateFileSASQueryParameters(
+          { ...values, [name]: value },
+          userDelegationKey,
+          "myaccount",
+        ),
+      );
+    }
+    assertNewlineError("accountName", () =>
+      generateFileSASQueryParameters(values, new StorageSharedKeyCredential(newline, accountKey)),
+    );
+    assertNewlineError("accountName", () =>
+      generateFileSASQueryParameters(values, userDelegationKey, newline),
+    );
+  });
+
+  it("rejects a newline in every field of an account SAS", () => {
+    const accountValues = {
+      permissions: AccountSASPermissions.parse("r"),
+      services: "f",
+      resourceTypes: "s",
+      expiresOn,
+    };
+    for (const [name, value] of [
+      ["version", newline],
+      ["protocol", newline],
+      ["ipRange", { start: newline }],
+      ["ipRange", { start: "0.0.0.0", end: newline }],
+    ] as const) {
+      assertNewlineError(name, () =>
+        generateAccountSASQueryParameters({ ...accountValues, [name]: value }, sharedKeyCredential),
+      );
+    }
+    assertNewlineError("accountName", () =>
+      generateAccountSASQueryParameters(
+        accountValues,
+        new StorageSharedKeyCredential(newline, accountKey),
+      ),
+    );
   });
 });

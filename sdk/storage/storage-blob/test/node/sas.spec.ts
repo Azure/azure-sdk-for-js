@@ -1,8 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import type { StorageSharedKeyCredential } from "@azure/storage-common";
-import { AnonymousCredential } from "@azure/storage-common";
+import { AnonymousCredential, StorageSharedKeyCredential } from "@azure/storage-common";
 import type { Tags, UserDelegationKey, BlobImmutabilityPolicyMode } from "../../src/index.js";
 import {
   AccountSASPermissions,
@@ -38,7 +37,7 @@ import {
 } from "../utils/index.js";
 import { delay, isLiveMode, Recorder, env } from "@azure-tools/test-recorder";
 import { SERVICE_VERSION } from "../../src/utils/constants.js";
-import { describe, it, assert, beforeEach, afterEach } from "vitest";
+import { describe, it, assert, expect, beforeEach, afterEach } from "vitest";
 import { createTestCredential } from "@azure-tools/test-credential";
 import { UserDelegationKeyCredential } from "@azure/storage-common";
 import { Pipeline } from "@azure/core-rest-pipeline";
@@ -4047,5 +4046,183 @@ describe("Generation for user delegation SAS against blob Node.js only", () => {
     );
     const signature = userDelegationKeyCredential.computeHMACSHA256(stringToSign);
     assert.deepEqual(signature, getSignatureFromSasUrl(blobSasUrl));
+  });
+});
+
+describe("SAS validation", () => {
+  const accountKey = Buffer.from("key").toString("base64");
+  const sharedKeyCredential = new StorageSharedKeyCredential("myaccount", accountKey);
+  const expiresOn = new Date("2026-01-01T00:00:00Z");
+  const userDelegationKey: UserDelegationKey = {
+    signedObjectId: "objectid",
+    signedTenantId: "tenantid",
+    signedStartsOn: expiresOn,
+    signedExpiresOn: expiresOn,
+    signedService: "b",
+    signedVersion: "2026-04-06",
+    value: accountKey,
+  };
+  const values = {
+    containerName: "mycontainer",
+    blobName: "myblob",
+    permissions: BlobSASPermissions.parse("r"),
+    expiresOn,
+  };
+  const newline = "a\nb";
+
+  function assertNewlineError(name: string, generateSas: () => unknown): void {
+    assert.throws(
+      generateSas,
+      RangeError,
+      `SAS field '${name}' cannot contain a newline ('\\n') character.`,
+    );
+  }
+
+  it("rejects options that restrict the SAS when it does not sign them", () => {
+    for (const [name, value, version, earlierVersion] of [
+      ["delegatedUserObjectId", "objectid", "2025-07-05", "2025-05-05"],
+      ["requestHeaders", { name: "value" }, "2026-04-06", "2025-07-05"],
+      ["requestQueryParameters", { name: "value" }, "2026-04-06", "2025-07-05"],
+    ] as const) {
+      const options = { ...values, [name]: value };
+      assert.throws(
+        () => generateBlobSASQueryParameters(options, sharedKeyCredential),
+        RangeError,
+        `${name} is only supported for User Delegation SAS and cannot be used with a Shared Key credential.`,
+      );
+      assert.throws(
+        () =>
+          generateBlobSASQueryParameters(
+            { ...options, version: earlierVersion },
+            userDelegationKey,
+            "myaccount",
+          ),
+        RangeError,
+        `'version' must be >= '${version}' when providing '${name}'.`,
+      );
+      assert.notStrictEqual(
+        generateBlobSASQueryParameters({ ...options, version }, userDelegationKey, "myaccount")
+          .signature,
+        generateBlobSASQueryParameters({ ...values, version }, userDelegationKey, "myaccount")
+          .signature,
+      );
+    }
+  });
+
+  it("ignores empty options that restrict the SAS", () => {
+    assert.strictEqual(
+      generateBlobSASQueryParameters(
+        { ...values, delegatedUserObjectId: "", requestHeaders: {}, requestQueryParameters: {} },
+        sharedKeyCredential,
+      ).signature,
+      generateBlobSASQueryParameters({ ...values }, sharedKeyCredential).signature,
+    );
+  });
+
+  it("rejects a newline in every field of a service SAS", () => {
+    for (const name of [
+      "version",
+      "protocol",
+      "containerName",
+      "blobName",
+      "snapshotTime",
+      "versionId",
+      "identifier",
+      "delegatedUserObjectId",
+      "encryptionScope",
+      "cacheControl",
+      "contentDisposition",
+      "contentEncoding",
+      "contentLanguage",
+      "contentType",
+      "preauthorizedAgentObjectId",
+      "correlationId",
+    ]) {
+      assertNewlineError(name, () =>
+        generateBlobSASQueryParameters({ ...values, [name]: newline }, sharedKeyCredential),
+      );
+    }
+    for (const name of [
+      "signedObjectId",
+      "signedTenantId",
+      "signedService",
+      "signedVersion",
+      "signedDelegatedUserTenantId",
+    ]) {
+      assertNewlineError(name, () =>
+        generateBlobSASQueryParameters(
+          { ...values },
+          { ...userDelegationKey, [name]: newline },
+          "myaccount",
+        ),
+      );
+    }
+    for (const [name, value] of [
+      ["ipRange", { start: newline }],
+      ["ipRange", { start: "0.0.0.0", end: newline }],
+      ["requestHeaders", { [newline]: "value" }],
+      ["requestHeaders", { name: newline }],
+      ["requestQueryParameters", { [newline]: "value" }],
+      ["requestQueryParameters", { name: newline }],
+      ["blobName", [newline]], // A query string parser can return an array.
+    ] as const) {
+      assertNewlineError(name, () =>
+        generateBlobSASQueryParameters(
+          { ...values, [name]: value },
+          userDelegationKey,
+          "myaccount",
+        ),
+      );
+    }
+    assertNewlineError("accountName", () =>
+      generateBlobSASQueryParameters(
+        { ...values },
+        new StorageSharedKeyCredential(newline, accountKey),
+      ),
+    );
+    assertNewlineError("accountName", () =>
+      generateBlobSASQueryParameters({ ...values }, userDelegationKey, newline),
+    );
+  });
+
+  it("rejects a newline in every field of an account SAS", () => {
+    const accountValues = {
+      permissions: AccountSASPermissions.parse("r"),
+      services: "b",
+      resourceTypes: "s",
+      expiresOn,
+    };
+    for (const [name, value] of [
+      ["version", newline],
+      ["protocol", newline],
+      ["encryptionScope", newline],
+      ["ipRange", { start: newline }],
+      ["ipRange", { start: "0.0.0.0", end: newline }],
+    ] as const) {
+      assertNewlineError(name, () =>
+        generateAccountSASQueryParameters({ ...accountValues, [name]: value }, sharedKeyCredential),
+      );
+    }
+    assertNewlineError("accountName", () =>
+      generateAccountSASQueryParameters(
+        accountValues,
+        new StorageSharedKeyCredential(newline, accountKey),
+      ),
+    );
+  });
+
+  it("rejects a newline in the client SAS methods", async () => {
+    const client = new BlobClient(
+      "https://myaccount.blob.core.windows.net/mycontainer/myblob",
+      sharedKeyCredential,
+    );
+    const options = { permissions: values.permissions, expiresOn, cacheControl: newline };
+    const error = new RangeError(
+      "SAS field 'cacheControl' cannot contain a newline ('\\n') character.",
+    );
+    await expect(client.generateSasUrl(options)).rejects.toThrow(error);
+    await expect(client.generateUserDelegationSasUrl(options, userDelegationKey)).rejects.toThrow(
+      error,
+    );
   });
 });

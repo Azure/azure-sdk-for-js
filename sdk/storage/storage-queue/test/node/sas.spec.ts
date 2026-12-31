@@ -1,6 +1,5 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
-import type { StorageSharedKeyCredential } from "../../src/index.js";
 import {
   AccountSASPermissions,
   AccountSASResourceTypes,
@@ -8,6 +7,7 @@ import {
   AnonymousCredential,
   QueueSASPermissions,
   QueueClient,
+  StorageSharedKeyCredential,
   generateAccountSASQueryParameters,
   generateQueueSASQueryParameters,
   QueueServiceClient,
@@ -665,5 +665,125 @@ describe("Shared Access Signature (SAS) generation Node.js only", () => {
       userDelegationKey,
     ).computeHMACSHA256(stringToSign);
     assert.deepEqual(signature, getSignatureFromSasUrl(queueSASUrl));
+  });
+});
+
+describe("SAS validation", () => {
+  const accountKey = Buffer.from("key").toString("base64");
+  const sharedKeyCredential = new StorageSharedKeyCredential("myaccount", accountKey);
+  const expiresOn = new Date("2026-01-01T00:00:00Z");
+  const userDelegationKey = {
+    signedObjectId: "objectid",
+    signedTenantId: "tenantid",
+    signedStartsOn: expiresOn,
+    signedExpiresOn: expiresOn,
+    signedService: "q",
+    signedVersion: "2026-04-06",
+    value: accountKey,
+  };
+  const values = {
+    queueName: "myqueue",
+    permissions: QueueSASPermissions.parse("r"),
+    expiresOn,
+  };
+  const newline = "a\nb";
+
+  function assertNewlineError(name: string, generateSas: () => unknown): void {
+    assert.throws(
+      generateSas,
+      RangeError,
+      `SAS field '${name}' cannot contain a newline ('\\n') character.`,
+    );
+  }
+
+  it("rejects delegatedUserObjectId with a Shared Key credential", () => {
+    assert.throws(
+      () =>
+        generateQueueSASQueryParameters(
+          { ...values, delegatedUserObjectId: "objectid" },
+          sharedKeyCredential,
+        ),
+      RangeError,
+      "delegatedUserObjectId is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
+    );
+    assert.doesNotThrow(() =>
+      generateQueueSASQueryParameters(
+        { ...values, delegatedUserObjectId: "" },
+        sharedKeyCredential,
+      ),
+    );
+  });
+
+  it("rejects a newline in every field of a service SAS", () => {
+    for (const name of [
+      "version",
+      "protocol",
+      "queueName",
+      "identifier",
+      "delegatedUserObjectId",
+    ]) {
+      assertNewlineError(name, () =>
+        generateQueueSASQueryParameters({ ...values, [name]: newline }, sharedKeyCredential),
+      );
+    }
+    for (const name of [
+      "signedObjectId",
+      "signedTenantId",
+      "signedService",
+      "signedVersion",
+      "signedDelegatedUserTenantId",
+    ]) {
+      assertNewlineError(name, () =>
+        generateQueueSASQueryParameters(
+          values,
+          { ...userDelegationKey, [name]: newline },
+          "myaccount",
+        ),
+      );
+    }
+    for (const [name, value] of [
+      ["ipRange", { start: newline }],
+      ["ipRange", { start: "0.0.0.0", end: newline }],
+      ["queueName", [newline]], // A query string parser can return an array.
+    ] as const) {
+      assertNewlineError(name, () =>
+        generateQueueSASQueryParameters(
+          { ...values, [name]: value },
+          userDelegationKey,
+          "myaccount",
+        ),
+      );
+    }
+    assertNewlineError("accountName", () =>
+      generateQueueSASQueryParameters(values, new StorageSharedKeyCredential(newline, accountKey)),
+    );
+    assertNewlineError("accountName", () =>
+      generateQueueSASQueryParameters(values, userDelegationKey, newline),
+    );
+  });
+
+  it("rejects a newline in every field of an account SAS", () => {
+    const accountValues = {
+      permissions: AccountSASPermissions.parse("r"),
+      services: "q",
+      resourceTypes: "s",
+      expiresOn,
+    };
+    for (const [name, value] of [
+      ["version", newline],
+      ["protocol", newline],
+      ["ipRange", { start: newline }],
+      ["ipRange", { start: "0.0.0.0", end: newline }],
+    ] as const) {
+      assertNewlineError(name, () =>
+        generateAccountSASQueryParameters({ ...accountValues, [name]: value }, sharedKeyCredential),
+      );
+    }
+    assertNewlineError("accountName", () =>
+      generateAccountSASQueryParameters(
+        accountValues,
+        new StorageSharedKeyCredential(newline, accountKey),
+      ),
+    );
   });
 });

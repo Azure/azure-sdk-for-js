@@ -10,7 +10,7 @@ import { ipRangeToString } from "./SasIPRange.js";
 import type { SASProtocol } from "./SASQueryParameters.js";
 import { SASQueryParameters } from "./SASQueryParameters.js";
 import { SERVICE_VERSION } from "./utils/constants.js";
-import { truncatedISO8061Date } from "./utils/utils.common.js";
+import { assertNoNewline, truncatedISO8061Date } from "./utils/utils.common.js";
 
 /**
  * ONLY AVAILABLE IN NODE.JS RUNTIME.
@@ -98,6 +98,16 @@ export function generateAccountSASQueryParametersInternal(
   const version = accountSASSignatureValues.version
     ? accountSASSignatureValues.version
     : SERVICE_VERSION;
+
+  // Check every text field that is signed. Permissions, services, resource types and dates are parsed
+  // or formatted before signing, so they cannot contain a newline.
+  assertNoNewline("accountName", sharedKeyCredential.accountName);
+  assertNoNewline("version", version);
+  assertNoNewline("protocol", accountSASSignatureValues.protocol);
+  assertNoNewline(
+    "ipRange",
+    accountSASSignatureValues.ipRange && ipRangeToString(accountSASSignatureValues.ipRange),
+  );
 
   const parsedPermissions = AccountSASPermissions.parse(
     accountSASSignatureValues.permissions.toString(),

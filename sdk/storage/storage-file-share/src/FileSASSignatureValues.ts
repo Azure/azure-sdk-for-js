@@ -10,7 +10,7 @@ import type { SASProtocol } from "./SASQueryParameters.js";
 import { SASQueryParameters } from "./SASQueryParameters.js";
 import { ShareSASPermissions } from "./ShareSASPermissions.js";
 import { SERVICE_VERSION } from "./utils/constants.js";
-import { truncatedISO8061Date } from "./utils/utils.common.js";
+import { assertNoNewline, truncatedISO8061Date } from "./utils/utils.common.js";
 import { UserDelegationKeyCredential } from "@azure/storage-common";
 
 /**
@@ -73,7 +73,8 @@ export interface FileSASSignatureValues {
   /**
    * Optional. Beginning in version 2025-07-05, this value specifies the Entra ID of the user who is authorized to
    * use the resulting SAS URL.  The resulting SAS URL must be used in conjunction with an Entra ID token that has been
-   * issued to the user specified in this value.
+   * issued to the user specified in this value. Only supported for User Delegation SAS. For any other SAS, or an earlier
+   * version, a non-empty value throws a RangeError.
    */
   delegatedUserObjectId?: string;
 
@@ -162,7 +163,44 @@ export function generateFileSASQueryParametersInternal(
     );
   }
 
+  // Check every text field that can be signed. Permissions and dates are formatted before signing, so
+  // they cannot contain a newline.
+  assertNoNewline("accountName", sharedKeyCredential?.accountName ?? accountName);
+  assertNoNewline(
+    "ipRange",
+    fileSASSignatureValues.ipRange && ipRangeToString(fileSASSignatureValues.ipRange),
+  );
+  for (const name of [
+    "version",
+    "protocol",
+    "shareName",
+    "filePath",
+    "identifier",
+    "delegatedUserObjectId",
+    "cacheControl",
+    "contentDisposition",
+    "contentEncoding",
+    "contentLanguage",
+    "contentType",
+  ] as const) {
+    assertNoNewline(name, fileSASSignatureValues[name]);
+  }
+  for (const name of [
+    "signedObjectId",
+    "signedTenantId",
+    "signedService",
+    "signedVersion",
+    "signedDelegatedUserTenantId",
+  ] as const) {
+    assertNoNewline(name, userDelegationKeyCredential?.userDelegationKey[name]);
+  }
+
   if (sharedKeyCredential !== undefined) {
+    if (fileSASSignatureValues.delegatedUserObjectId) {
+      throw new RangeError(
+        "delegatedUserObjectId is only supported for User Delegation SAS and cannot be used with a Shared Key credential.",
+      );
+    }
     return generateFileSASQueryParametersDefault(fileSASSignatureValues, sharedKeyCredential!);
   } else {
     if (version >= "2025-07-05") {
