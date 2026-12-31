@@ -1,3 +1,9 @@
+# Merge queue runs only report the required "js - pullrequest" check. Validation runs on the pull request.
+trigger:
+  branches:
+    include:
+    - gh-readonly-queue/main/*
+
 pr:
   branches:
     include:
