@@ -25,8 +25,11 @@ import type { AdditionalPolicyConfig } from "@azure-rest/core-client";
 import type { TokenCredential } from "@azure/core-auth";
 import { isTokenCredential } from "@azure/core-auth";
 
-import { StorageSharedKeyCredential } from "./credentials/StorageSharedKeyCredential.js";
-import { AnonymousCredential, StorageRetryOptions } from "@azure/storage-common";
+import {
+  AnonymousCredential,
+  StorageSharedKeyCredential,
+  StorageRetryOptions,
+} from "@azure/storage-common";
 import { StorageOAuthScopes, SDK_VERSION } from "./utils/constants.js";
 import {
   ServiceClientOptions,
