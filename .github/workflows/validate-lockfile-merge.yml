@@ -4,8 +4,6 @@ on:
   pull_request:
     branches:
       - main
-      # Temporary: allow test PRs before this workflow lands.
-      - users/jeremymeng/lockfile-merge-validation
     paths:
       - pnpm-lock.yaml
       - .github/workflows/validate-lockfile-merge.yml
