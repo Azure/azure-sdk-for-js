@@ -25,6 +25,14 @@ export interface IncomingQuotaTransfersOperations {
   /**
    * Reject a Pending incoming quota transfer. Synchronous. The `If-Match` header value
    * must equal `properties.sourceEtag` returned on a prior GET.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
    */
   reject: (
     targetProvider: string,
@@ -37,6 +45,14 @@ export interface IncomingQuotaTransfersOperations {
    * Approve a Pending incoming quota transfer. Long-running. The `If-Match` header value
    * must equal `properties.sourceEtag` returned on a prior GET; a stale value yields
    * 412 SourceResourceModified.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
    */
   approve: (
     targetProvider: string,

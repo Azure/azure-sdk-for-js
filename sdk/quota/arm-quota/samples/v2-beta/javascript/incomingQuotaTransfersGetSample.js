@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get an incoming quota transfer.
  *
  * @summary get an incoming quota transfer.
- * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Get.json
+ * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Get.json
  */
 async function incomingQuotaTransfersGet() {
   const credential = new DefaultAzureCredential();

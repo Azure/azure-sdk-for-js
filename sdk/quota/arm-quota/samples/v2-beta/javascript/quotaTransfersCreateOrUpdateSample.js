@@ -12,7 +12,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * @summary submit a quota transfer. Idempotent on the URI: a retry with the same body returns the
  * cached outcome and the same `transferId`; a retry with a different financial body
  * returns 409 BodyMismatch.
- * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate.json
+ * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate.json
  */
 async function quotaTransfersCreateOrUpdateDonorSubmit() {
   const credential = new DefaultAzureCredential();
@@ -44,7 +44,7 @@ async function quotaTransfersCreateOrUpdateDonorSubmit() {
  * @summary submit a quota transfer. Idempotent on the URI: a retry with the same body returns the
  * cached outcome and the same `transferId`; a retry with a different financial body
  * returns 409 BodyMismatch.
- * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate_AutoApprove.json
+ * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate_AutoApprove.json
  */
 async function quotaTransfersCreateOrUpdateAutoApproveSameTenant() {
   const credential = new DefaultAzureCredential();

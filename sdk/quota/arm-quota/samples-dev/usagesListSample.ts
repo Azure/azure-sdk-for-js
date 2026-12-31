@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to get a list of current usage for all resources for the scope specified.
  *
  * @summary get a list of current usage for all resources for the scope specified.
- * x-ms-original-file: 2026-09-01-preview/getComputeUsages.json
+ * x-ms-original-file: 2026-12-01-preview/getComputeUsages.json
  */
 async function quotasListUsagesForCompute(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -27,7 +27,7 @@ async function quotasListUsagesForCompute(): Promise<void> {
  * This sample demonstrates how to get a list of current usage for all resources for the scope specified.
  *
  * @summary get a list of current usage for all resources for the scope specified.
- * x-ms-original-file: 2026-09-01-preview/getMachineLearningServicesUsages.json
+ * x-ms-original-file: 2026-12-01-preview/getMachineLearningServicesUsages.json
  */
 async function quotasListUsagesMachineLearningServices(): Promise<void> {
   const credential = new DefaultAzureCredential();
@@ -46,7 +46,7 @@ async function quotasListUsagesMachineLearningServices(): Promise<void> {
  * This sample demonstrates how to get a list of current usage for all resources for the scope specified.
  *
  * @summary get a list of current usage for all resources for the scope specified.
- * x-ms-original-file: 2026-09-01-preview/getNetworkUsages.json
+ * x-ms-original-file: 2026-12-01-preview/getNetworkUsages.json
  */
 async function quotasListUsagesForNetwork(): Promise<void> {
   const credential = new DefaultAzureCredential();

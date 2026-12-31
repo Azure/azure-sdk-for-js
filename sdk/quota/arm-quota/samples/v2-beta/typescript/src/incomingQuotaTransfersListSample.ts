@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to list incoming quota transfers at the (subscription, targetProvider, region) scope.
  *
  * @summary list incoming quota transfers at the (subscription, targetProvider, region) scope.
- * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_List.json
+ * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_List.json
  */
 async function incomingQuotaTransfersList(): Promise<void> {
   const credential = new DefaultAzureCredential();

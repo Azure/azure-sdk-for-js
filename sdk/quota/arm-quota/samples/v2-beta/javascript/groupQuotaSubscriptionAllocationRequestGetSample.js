@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get the quota allocation request status for the subscriptionId by allocationId.
  *
  * @summary get the quota allocation request status for the subscriptionId by allocationId.
- * x-ms-original-file: 2026-09-01-preview/SubscriptionQuotaAllocationRequests/SubscriptionQuotaAllocationRequests_Get-Compute.json
+ * x-ms-original-file: 2026-12-01-preview/SubscriptionQuotaAllocationRequests/SubscriptionQuotaAllocationRequests_Get-Compute.json
  */
 async function subscriptionQuotaAllocationRequestsGetRequestForCompute() {
   const credential = new DefaultAzureCredential();

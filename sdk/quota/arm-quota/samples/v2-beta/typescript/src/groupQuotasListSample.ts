@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to lists GroupQuotas for the scope passed. It will return the GroupQuotas QuotaEntity properties only.The details on group quota can be access from the group quota APIs.
  *
  * @summary lists GroupQuotas for the scope passed. It will return the GroupQuotas QuotaEntity properties only.The details on group quota can be access from the group quota APIs.
- * x-ms-original-file: 2026-09-01-preview/GroupQuotas/ListGroupQuotas.json
+ * x-ms-original-file: 2026-12-01-preview/GroupQuotas/ListGroupQuotas.json
  */
 async function groupQuotasListRequestForCompute(): Promise<void> {
   const credential = new DefaultAzureCredential();

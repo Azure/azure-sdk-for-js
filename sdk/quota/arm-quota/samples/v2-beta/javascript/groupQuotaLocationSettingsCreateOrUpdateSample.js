@@ -16,7 +16,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * Once the GroupQuota Enforcement is enabled then, it cannot be deleted or reverted back. To disable GroupQuota Enforcement -
  * 1. Remove all the subscriptions from the groupQuota using the delete API for Subscriptions (Check the example - GroupQuotaSubscriptions_Delete).
  * 2. Then delete the GroupQuota (Check the example - GroupQuotas_Delete).
- * x-ms-original-file: 2026-09-01-preview/GroupQuotasEnforcement/PutGroupQuotaEnforcement.json
+ * x-ms-original-file: 2026-12-01-preview/GroupQuotasEnforcement/PutGroupQuotaEnforcement.json
  */
 async function groupQuotaLocationSettingsCreateOrUpdate() {
   const credential = new DefaultAzureCredential();
@@ -43,7 +43,7 @@ async function groupQuotaLocationSettingsCreateOrUpdate() {
  * Once the GroupQuota Enforcement is enabled then, it cannot be deleted or reverted back. To disable GroupQuota Enforcement -
  * 1. Remove all the subscriptions from the groupQuota using the delete API for Subscriptions (Check the example - GroupQuotaSubscriptions_Delete).
  * 2. Then delete the GroupQuota (Check the example - GroupQuotas_Delete).
- * x-ms-original-file: 2026-09-01-preview/GroupQuotasEnforcement/PutGroupQuotaEnforcementFailed.json
+ * x-ms-original-file: 2026-12-01-preview/GroupQuotasEnforcement/PutGroupQuotaEnforcementFailed.json
  */
 async function groupQuotaLocationSettingsCreateOrUpdateFailed() {
   const credential = new DefaultAzureCredential();

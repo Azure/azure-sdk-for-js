@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list quota transfers at the (subscription, targetProvider, region) scope.
  *
  * @summary list quota transfers at the (subscription, targetProvider, region) scope.
- * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_List.json
+ * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_List.json
  */
 async function quotaTransfersList() {
   const credential = new DefaultAzureCredential();

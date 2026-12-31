@@ -10,7 +10,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  *
  * @summary cancel a Pending quota transfer. Synchronous. Transitions the transfer to Cancelled
  * and returns the refreshed resource envelope.
- * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_Cancel.json
+ * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_Cancel.json
  */
 async function quotaTransfersCancel() {
   const credential = new DefaultAzureCredential();

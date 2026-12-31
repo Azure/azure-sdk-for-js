@@ -213,6 +213,8 @@ export interface SubRequest {
   readonly subRequestId?: string;
   /** Resource quota limit properties. */
   limit?: LimitJsonObjectUnion;
+  /** Reason submitted with the quota request. Don't include personal or confidential information. */
+  readonly comment?: string;
 }
 
 export function subRequestDeserializer(item: any): SubRequest {
@@ -224,6 +226,7 @@ export function subRequestDeserializer(item: any): SubRequest {
     message: item["message"],
     subRequestId: item["subRequestId"],
     limit: !item["limit"] ? item["limit"] : limitJsonObjectUnionDeserializer(item["limit"]),
+    comment: item["comment"],
   };
 }
 
@@ -2192,6 +2195,8 @@ export interface QuotaProperties {
   readonly isQuotaApplicable?: boolean;
   /** Additional properties for the specific resource provider. */
   properties?: any;
+  /** Optional reason for the quota request. Echoed in a synchronous (200) quota update response and returned in the quota request details. Not returned when reading current quota limits, so it's absent from the final result of a quota update that completes asynchronously. Don't include personal or confidential information. */
+  comment?: string;
 }
 
 export function quotaPropertiesSerializer(item: QuotaProperties): any {
@@ -2200,6 +2205,7 @@ export function quotaPropertiesSerializer(item: QuotaProperties): any {
     name: !item["name"] ? item["name"] : resourceNameSerializer(item["name"]),
     resourceType: item["resourceType"],
     properties: item["properties"],
+    comment: item["comment"],
   };
 }
 
@@ -2212,6 +2218,7 @@ export function quotaPropertiesDeserializer(item: any): QuotaProperties {
     quotaPeriod: item["quotaPeriod"],
     isQuotaApplicable: item["isQuotaApplicable"],
     properties: item["properties"],
+    comment: item["comment"],
   };
 }
 
@@ -2250,4 +2257,6 @@ export enum KnownVersions {
   V20250901 = "2025-09-01",
   /** The 2026-09-01-preview API version. */
   V20260901Preview = "2026-09-01-preview",
+  /** The 2026-12-01-preview API version. */
+  V20261201Preview = "2026-12-01-preview",
 }

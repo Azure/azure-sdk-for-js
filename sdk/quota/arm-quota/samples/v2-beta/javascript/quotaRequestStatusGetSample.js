@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get the quota request details and status by quota request ID for the resources of the resource provider at a specific location. The quota request ID **id** is returned in the response of the PUT operation.
  *
  * @summary get the quota request details and status by quota request ID for the resources of the resource provider at a specific location. The quota request ID **id** is returned in the response of the PUT operation.
- * x-ms-original-file: 2026-09-01-preview/getQuotaRequestStatusById.json
+ * x-ms-original-file: 2026-12-01-preview/getQuotaRequestStatusById.json
  */
 async function quotaRequestStatus() {
   const credential = new DefaultAzureCredential();
@@ -24,7 +24,7 @@ async function quotaRequestStatus() {
  * This sample demonstrates how to get the quota request details and status by quota request ID for the resources of the resource provider at a specific location. The quota request ID **id** is returned in the response of the PUT operation.
  *
  * @summary get the quota request details and status by quota request ID for the resources of the resource provider at a specific location. The quota request ID **id** is returned in the response of the PUT operation.
- * x-ms-original-file: 2026-09-01-preview/getQuotaRequestStatusFailed.json
+ * x-ms-original-file: 2026-12-01-preview/getQuotaRequestStatusFailed.json
  */
 async function quotaRequestFailed() {
   const credential = new DefaultAzureCredential();
@@ -40,7 +40,7 @@ async function quotaRequestFailed() {
  * This sample demonstrates how to get the quota request details and status by quota request ID for the resources of the resource provider at a specific location. The quota request ID **id** is returned in the response of the PUT operation.
  *
  * @summary get the quota request details and status by quota request ID for the resources of the resource provider at a specific location. The quota request ID **id** is returned in the response of the PUT operation.
- * x-ms-original-file: 2026-09-01-preview/getQuotaRequestStatusInProgress.json
+ * x-ms-original-file: 2026-12-01-preview/getQuotaRequestStatusInProgress.json
  */
 async function quotaRequestInProgress() {
   const credential = new DefaultAzureCredential();

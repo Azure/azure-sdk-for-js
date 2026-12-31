@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to gets the GroupQuotaLimits for the specified resource provider and location for resource names passed in $filter=resourceName eq {SKU}.
  *
  * @summary gets the GroupQuotaLimits for the specified resource provider and location for resource names passed in $filter=resourceName eq {SKU}.
- * x-ms-original-file: 2026-09-01-preview/GroupQuotaLimits/ListGroupQuotaLimits-Compute.json
+ * x-ms-original-file: 2026-12-01-preview/GroupQuotaLimits/ListGroupQuotaLimits-Compute.json
  */
 async function groupQuotaLimitsGetRequestForCompute(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -41,12 +41,15 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { AzureQuotaExtensionAPIOptionalParams } from "./api/azureQuotaExtensionAPIContext.js";
 
+/** Microsoft Azure Quota Resource Provider */
 export class AzureQuotaExtensionAPI {
   private _client: AzureQuotaExtensionAPIContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Microsoft Azure Quota Resource Provider */
   constructor(credential: TokenCredential, options?: AzureQuotaExtensionAPIOptionalParams);
+  /** Microsoft Azure Quota Resource Provider */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,

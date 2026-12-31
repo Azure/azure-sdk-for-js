@@ -12,7 +12,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * @summary approve a Pending incoming quota transfer. Long-running. The `If-Match` header value
  * must equal `properties.sourceEtag` returned on a prior GET; a stale value yields
  * 412 SourceResourceModified.
- * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Approve.json
+ * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Approve.json
  */
 async function incomingQuotaTransfersApprove(): Promise<void> {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to returns a list of the subscriptionIds associated with the GroupQuotas.
  *
  * @summary returns a list of the subscriptionIds associated with the GroupQuotas.
- * x-ms-original-file: 2026-09-01-preview/GroupQuotasSubscriptions/ListGroupQuotaSubscriptions.json
+ * x-ms-original-file: 2026-12-01-preview/GroupQuotasSubscriptions/ListGroupQuotaSubscriptions.json
  */
 async function groupQuotaSubscriptionsListSubscriptions() {
   const credential = new DefaultAzureCredential();

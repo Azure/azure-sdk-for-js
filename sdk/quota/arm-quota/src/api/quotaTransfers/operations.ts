@@ -39,7 +39,7 @@ export function _cancelSend(
       targetProvider: targetProvider,
       region: region,
       transferName: transferName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -107,7 +107,7 @@ export function _listSend(
       subscriptionId: context.subscriptionId,
       targetProvider: targetProvider,
       region: region,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -150,7 +150,7 @@ export function list(
     {
       itemName: "value",
       nextLinkName: "nextLink",
-      apiVersion: context.apiVersion ?? "2026-09-01-preview",
+      apiVersion: context.apiVersion ?? "2026-12-01-preview",
     },
   );
 }
@@ -169,7 +169,7 @@ export function _$deleteSend(
       targetProvider: targetProvider,
       region: region,
       transferName: transferName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -222,7 +222,7 @@ export function _createOrUpdateSend(
       targetProvider: targetProvider,
       region: region,
       transferName: transferName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,
@@ -271,7 +271,7 @@ export function createOrUpdate(
     getInitialResponse: () =>
       _createOrUpdateSend(context, targetProvider, region, transferName, resource, options),
     resourceLocationConfig: "original-uri",
-    apiVersion: context.apiVersion ?? "2026-09-01-preview",
+    apiVersion: context.apiVersion ?? "2026-12-01-preview",
   }) as PollerLike<OperationState<QuotaTransfer>, QuotaTransfer>;
 }
 
@@ -289,7 +289,7 @@ export function _getSend(
       targetProvider: targetProvider,
       region: region,
       transferName: transferName,
-      "api%2Dversion": context.apiVersion ?? "2026-09-01-preview",
+      "api%2Dversion": context.apiVersion ?? "2026-12-01-preview",
     },
     {
       allowReserved: options?.requestOptions?.skipUrlEncoding,

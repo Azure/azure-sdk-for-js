@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to deletes the GroupQuotas for the name passed. All the remaining shareQuota in the GroupQuotas will be lost.
  *
  * @summary deletes the GroupQuotas for the name passed. All the remaining shareQuota in the GroupQuotas will be lost.
- * x-ms-original-file: 2026-09-01-preview/GroupQuotas/DeleteGroupQuotas.json
+ * x-ms-original-file: 2026-12-01-preview/GroupQuotas/DeleteGroupQuotas.json
  */
 async function groupQuotasDeleteRequestForCompute() {
   const credential = new DefaultAzureCredential();
