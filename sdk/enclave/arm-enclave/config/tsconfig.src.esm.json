@@ -7,6 +7,8 @@
     "../src/index.ts",
     "../src/api/index.ts",
     "../src/api/approval/index.ts",
+    "../src/api/catalogServices/index.ts",
+    "../src/api/serviceCatalog/index.ts",
     "../src/api/dedicatedHub/index.ts",
     "../src/api/communityEndpoints/index.ts",
     "../src/api/enclaveEndpoints/index.ts",

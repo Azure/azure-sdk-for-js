@@ -9,6 +9,11 @@ import {
   _createOrUpdateDeserialize,
 } from "./api/approval/operations.js";
 import {
+  _$deleteDeserialize as _$deleteDeserializeServiceCatalog,
+  _updateDeserialize as _updateDeserializeServiceCatalog,
+  _createOrUpdateDeserialize as _createOrUpdateDeserializeServiceCatalog,
+} from "./api/serviceCatalog/operations.js";
+import {
   _$deleteDeserialize as _$deleteDeserializeDedicatedHub,
   _updateDeserialize as _updateDeserializeDedicatedHub,
   _createOrUpdateDeserialize as _createOrUpdateDeserializeDedicatedHub,
@@ -63,6 +68,7 @@ import type { AbortSignalLike } from "@azure/abort-controller";
 import type { PollerLike, OperationState, ResourceLocationConfig } from "@azure/core-lro";
 import { deserializeState } from "@azure/core-lro";
 
+/** Options for restoring a long-running operation poller. */
 export interface RestorePollerOptions<
   TResult,
   TResponse extends PathUncheckedResponse = PathUncheckedResponse,
@@ -143,6 +149,15 @@ const deserializeMap: Record<string, DeserializationHelper> = {
     deserializer: _createOrUpdateDeserialize,
     expectedStatuses: ["200", "201", "202"],
   },
+  "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Mission/serviceCatalogs/{serviceCatalogName}":
+    { deserializer: _$deleteDeserializeServiceCatalog, expectedStatuses: ["202", "204", "200"] },
+  "PATCH /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Mission/serviceCatalogs/{serviceCatalogName}":
+    { deserializer: _updateDeserializeServiceCatalog, expectedStatuses: ["200", "202", "201"] },
+  "PUT /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Mission/serviceCatalogs/{serviceCatalogName}":
+    {
+      deserializer: _createOrUpdateDeserializeServiceCatalog,
+      expectedStatuses: ["200", "201", "202"],
+    },
   "DELETE /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Mission/communities/{communityName}/dedicatedHubs/{dedicatedHubName}":
     { deserializer: _$deleteDeserializeDedicatedHub, expectedStatuses: ["202", "204", "200"] },
   "PATCH /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Mission/communities/{communityName}/dedicatedHubs/{dedicatedHubName}":

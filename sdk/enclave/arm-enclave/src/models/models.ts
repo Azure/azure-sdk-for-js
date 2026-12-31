@@ -559,6 +559,8 @@ export interface VirtualEnclaveProperties {
   subnetConfigurations?: SubnetConfiguration[];
   /** Whether subnets within the enclave can communicate with each other. */
   allowSubnetCommunication?: boolean;
+  /** Ordered list of up to 20 unique IPv4 DNS server addresses. An empty list, or omitting the property on PUT, uses Azure-provided DNS. On PATCH, omitting the property leaves the current setting unchanged. */
+  dnsServers?: string[];
   /** Enclave default settings. */
   enclaveDefaultSettings?: EnclaveDefaultSettingsModel;
   /** Maintenance Mode configuration. */
@@ -593,6 +595,11 @@ export function virtualEnclavePropertiesSerializer(item: VirtualEnclavePropertie
       ? item["subnetConfigurations"]
       : subnetConfigurationArraySerializer(item["subnetConfigurations"]),
     allowSubnetCommunication: item["allowSubnetCommunication"],
+    dnsServers: !item["dnsServers"]
+      ? item["dnsServers"]
+      : item["dnsServers"].map((p: any) => {
+          return p;
+        }),
     enclaveDefaultSettings: !item["enclaveDefaultSettings"]
       ? item["enclaveDefaultSettings"]
       : enclaveDefaultSettingsModelSerializer(item["enclaveDefaultSettings"]),
@@ -645,6 +652,11 @@ export function virtualEnclavePropertiesDeserializer(item: any): VirtualEnclaveP
       ? item["subnetConfigurations"]
       : subnetConfigurationArrayDeserializer(item["subnetConfigurations"]),
     allowSubnetCommunication: item["allowSubnetCommunication"],
+    dnsServers: !item["dnsServers"]
+      ? item["dnsServers"]
+      : item["dnsServers"].map((p: any) => {
+          return p;
+        }),
     enclaveDefaultSettings: !item["enclaveDefaultSettings"]
       ? item["enclaveDefaultSettings"]
       : enclaveDefaultSettingsModelDeserializer(item["enclaveDefaultSettings"]),
@@ -1580,6 +1592,8 @@ export interface VirtualEnclavePatchProperties {
   addressSpaces?: AddressSpaceEntry[];
   /** Subnet configurations for the enclave network. */
   subnetConfigurations?: SubnetConfiguration[];
+  /** Ordered list of up to 20 unique IPv4 DNS server addresses. An empty list, or omitting the property on PUT, uses Azure-provided DNS. On PATCH, omitting the property leaves the current setting unchanged. */
+  dnsServers?: string[];
   /** Enclave default settings. */
   enclaveDefaultSettings?: EnclaveDefaultSettingsPatchModel;
   /** Maintenance Mode configuration. */
@@ -1612,6 +1626,11 @@ export function virtualEnclavePatchPropertiesSerializer(item: VirtualEnclavePatc
     subnetConfigurations: !item["subnetConfigurations"]
       ? item["subnetConfigurations"]
       : subnetConfigurationArraySerializer(item["subnetConfigurations"]),
+    dnsServers: !item["dnsServers"]
+      ? item["dnsServers"]
+      : item["dnsServers"].map((p: any) => {
+          return p;
+        }),
     enclaveDefaultSettings: !item["enclaveDefaultSettings"]
       ? item["enclaveDefaultSettings"]
       : enclaveDefaultSettingsPatchModelSerializer(item["enclaveDefaultSettings"]),
@@ -3546,6 +3565,247 @@ export function _dedicatedHubResourceListResultDeserializer(
   };
 }
 
+/** ServiceCatalog Model Resource */
+export interface ServiceCatalogResource extends TrackedResource {
+  /** The resource-specific properties for this resource. */
+  properties: ServiceCatalogProperties;
+}
+
+export function serviceCatalogResourceSerializer(item: ServiceCatalogResource): any {
+  return {
+    tags: item["tags"],
+    location: item["location"],
+    properties: serviceCatalogPropertiesSerializer(item["properties"]),
+  };
+}
+
+export function serviceCatalogResourceDeserializer(item: any): ServiceCatalogResource {
+  return {
+    tags: !item["tags"]
+      ? item["tags"]
+      : Object.fromEntries(Object.entries(item["tags"]).map(([k, p]: [string, any]) => [k, p])),
+    location: item["location"],
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: serviceCatalogPropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Describes the properties of a Service Catalog. */
+export interface ServiceCatalogProperties {
+  /** The status of the last operation. */
+  readonly provisioningState?: ProvisioningState;
+  /** Managed resource group name. */
+  readonly managedResourceGroupName?: string;
+  /** Managed On Behalf Of Configuration. */
+  readonly managedOnBehalfOfConfiguration?: ManagedOnBehalfOfConfiguration;
+  /** The complete set of services in the service catalog. Each serviceName (case-insensitive) may appear at most once; an empty list means an empty catalog. On create or update, listed services are installed or updated, and installed services not in the list are removed. To keep an installed service unchanged, list it with its installed version; this is accepted even if that version is no longer offered. */
+  services: ServiceCatalogItem[];
+}
+
+export function serviceCatalogPropertiesSerializer(item: ServiceCatalogProperties): any {
+  return { services: serviceCatalogItemArraySerializer(item["services"]) };
+}
+
+export function serviceCatalogPropertiesDeserializer(item: any): ServiceCatalogProperties {
+  return {
+    provisioningState: item["provisioningState"],
+    managedResourceGroupName: item["managedResourceGroupName"],
+    managedOnBehalfOfConfiguration: !item["managedOnBehalfOfConfiguration"]
+      ? item["managedOnBehalfOfConfiguration"]
+      : managedOnBehalfOfConfigurationDeserializer(item["managedOnBehalfOfConfiguration"]),
+    services: serviceCatalogItemArrayDeserializer(item["services"]),
+  };
+}
+
+export function serviceCatalogItemArraySerializer(result: Array<ServiceCatalogItem>): any[] {
+  return result.map((item) => {
+    return serviceCatalogItemSerializer(item);
+  });
+}
+
+export function serviceCatalogItemArrayDeserializer(result: Array<ServiceCatalogItem>): any[] {
+  return result.map((item) => {
+    return serviceCatalogItemDeserializer(item);
+  });
+}
+
+/** Service Catalog Item */
+export interface ServiceCatalogItem {
+  /** Service name. */
+  serviceName: string;
+  /** Version of the service. If omitted, the newest active version is used, which upgrades an installed service. To keep an installed service unchanged, specify its installed version. */
+  version?: string;
+  /** Active versions of this service, newest first. Any of these can be set as version. If version is not the first entry, an update is available; if version is not in the list, the installed version is retired. */
+  readonly availableVersions?: string[];
+  /** Template spec resource ID. */
+  readonly templateSpecId?: string;
+}
+
+export function serviceCatalogItemSerializer(item: ServiceCatalogItem): any {
+  return { serviceName: item["serviceName"], version: item["version"] };
+}
+
+export function serviceCatalogItemDeserializer(item: any): ServiceCatalogItem {
+  return {
+    serviceName: item["serviceName"],
+    version: item["version"],
+    availableVersions: !item["availableVersions"]
+      ? item["availableVersions"]
+      : item["availableVersions"].map((p: any) => {
+          return p;
+        }),
+    templateSpecId: item["templateSpecId"],
+  };
+}
+
+/** Service Catalog Patch Resource */
+export interface ServiceCatalogPatchModel {
+  /** The ServiceCatalog resource properties. */
+  properties?: ServiceCatalogPatchProperties;
+  /** Resource tags. */
+  tags?: Record<string, string>;
+}
+
+export function serviceCatalogPatchModelSerializer(item: ServiceCatalogPatchModel): any {
+  return {
+    properties: !item["properties"]
+      ? item["properties"]
+      : serviceCatalogPatchPropertiesSerializer(item["properties"]),
+    tags: item["tags"],
+  };
+}
+
+/** Service Catalog patchable Properties */
+export interface ServiceCatalogPatchProperties {
+  /** The complete set of services in the service catalog. When sent, the list replaces the installed services as a whole: listed services are installed or updated, and installed services not in the list are removed; an empty list removes all services. Each serviceName (case-insensitive) may appear at most once. To keep an installed service unchanged, list it with its installed version; this is accepted even if that version is no longer offered. Omitting services leaves the installed services unchanged. */
+  services?: ServiceCatalogItem[];
+}
+
+export function serviceCatalogPatchPropertiesSerializer(item: ServiceCatalogPatchProperties): any {
+  return {
+    services: !item["services"]
+      ? item["services"]
+      : serviceCatalogItemArraySerializer(item["services"]),
+  };
+}
+
+/** The response of a ServiceCatalogResource list operation. */
+export interface _ServiceCatalogResourceListResult {
+  /** The ServiceCatalogResource items on this page */
+  value: ServiceCatalogResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _serviceCatalogResourceListResultDeserializer(
+  item: any,
+): _ServiceCatalogResourceListResult {
+  return {
+    value: serviceCatalogResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function serviceCatalogResourceArraySerializer(
+  result: Array<ServiceCatalogResource>,
+): any[] {
+  return result.map((item) => {
+    return serviceCatalogResourceSerializer(item);
+  });
+}
+
+export function serviceCatalogResourceArrayDeserializer(
+  result: Array<ServiceCatalogResource>,
+): any[] {
+  return result.map((item) => {
+    return serviceCatalogResourceDeserializer(item);
+  });
+}
+
+/** A service that can be added to a service catalog. The resource name is the service name to use as services[].serviceName, e.g. keyVaultV2. Returns the services offered in this cloud; the list doesn't depend on the calling subscription. */
+export interface CatalogServiceResource extends ProxyResource {
+  /** The resource-specific properties for this resource. */
+  properties?: CatalogServiceProperties;
+}
+
+export function catalogServiceResourceDeserializer(item: any): CatalogServiceResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+    properties: !item["properties"]
+      ? item["properties"]
+      : catalogServicePropertiesDeserializer(item["properties"]),
+  };
+}
+
+/** Properties of a service that can be added to a service catalog. */
+export interface CatalogServiceProperties {
+  /** Display name of the service. */
+  readonly displayName: string;
+  /** Manifest group the service belongs to, e.g. common. */
+  readonly group?: string;
+  /** Active versions of the service, ordered newest first. Any of these can be used as services[].version. */
+  readonly versions: string[];
+}
+
+export function catalogServicePropertiesDeserializer(item: any): CatalogServiceProperties {
+  return {
+    displayName: item["displayName"],
+    group: item["group"],
+    versions: item["versions"].map((p: any) => {
+      return p;
+    }),
+  };
+}
+
+/** The resource model definition for a Azure Resource Manager proxy resource. It will not have tags and a location */
+export interface ProxyResource extends Resource {}
+
+export function proxyResourceDeserializer(item: any): ProxyResource {
+  return {
+    id: item["id"],
+    name: item["name"],
+    type: item["type"],
+    systemData: !item["systemData"]
+      ? item["systemData"]
+      : systemDataDeserializer(item["systemData"]),
+  };
+}
+
+/** The response of a CatalogServiceResource list operation. */
+export interface _CatalogServiceResourceListResult {
+  /** The CatalogServiceResource items on this page */
+  value: CatalogServiceResource[];
+  /** The link to the next page of items */
+  nextLink?: string;
+}
+
+export function _catalogServiceResourceListResultDeserializer(
+  item: any,
+): _CatalogServiceResourceListResult {
+  return {
+    value: catalogServiceResourceArrayDeserializer(item["value"]),
+    nextLink: item["nextLink"],
+  };
+}
+
+export function catalogServiceResourceArrayDeserializer(
+  result: Array<CatalogServiceResource>,
+): any[] {
+  return result.map((item) => {
+    return catalogServiceResourceDeserializer(item);
+  });
+}
+
 /** Approval Model Resource */
 export interface ApprovalResource extends ExtensionResource {
   /** The resource-specific properties for this resource. */
@@ -3924,4 +4184,6 @@ export enum KnownVersions {
   V20260401 = "2026-04-01",
   /** The 2026-10-01-preview version. */
   V20261001Preview = "2026-10-01-preview",
+  /** The 2026-11-01-preview version. */
+  V20261101Preview = "2026-11-01-preview",
 }

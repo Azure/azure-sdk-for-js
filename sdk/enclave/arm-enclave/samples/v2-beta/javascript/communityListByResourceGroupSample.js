@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list CommunityResource resources by resource group
  *
  * @summary list CommunityResource resources by resource group
- * x-ms-original-file: 2026-10-01-preview/Community_ListByResourceGroup.json
+ * x-ms-original-file: 2026-11-01-preview/Community_ListByResourceGroup.json
  */
 async function communityListByResourceGroup() {
   const credential = new DefaultAzureCredential();

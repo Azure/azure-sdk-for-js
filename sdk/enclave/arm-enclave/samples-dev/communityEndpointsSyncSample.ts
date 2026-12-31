@@ -8,7 +8,7 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to triggers a manual re-sync of community endpoint connections to all configured sync destinations.
  *
  * @summary triggers a manual re-sync of community endpoint connections to all configured sync destinations.
- * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_Sync.json
+ * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_Sync.json
  */
 async function communityEndpointsSync(): Promise<void> {
   const credential = new DefaultAzureCredential();

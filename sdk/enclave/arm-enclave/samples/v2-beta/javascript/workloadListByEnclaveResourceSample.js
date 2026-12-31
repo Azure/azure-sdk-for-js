@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list WorkloadResource resources by EnclaveResource
  *
  * @summary list WorkloadResource resources by EnclaveResource
- * x-ms-original-file: 2026-10-01-preview/Workload_ListByEnclaveResource.json
+ * x-ms-original-file: 2026-11-01-preview/Workload_ListByEnclaveResource.json
  */
 async function workloadListByEnclaveResource() {
   const credential = new DefaultAzureCredential();

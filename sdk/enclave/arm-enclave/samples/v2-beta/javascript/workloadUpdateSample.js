@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to update a WorkloadResource
  *
  * @summary update a WorkloadResource
- * x-ms-original-file: 2026-10-01-preview/Workload_Update.json
+ * x-ms-original-file: 2026-11-01-preview/Workload_Update.json
  */
 async function workloadUpdate() {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to get a DedicatedHubResource
  *
  * @summary get a DedicatedHubResource
- * x-ms-original-file: 2026-10-01-preview/DedicatedHubs_Get.json
+ * x-ms-original-file: 2026-11-01-preview/DedicatedHubs_Get.json
  */
 async function dedicatedHubGet() {
   const credential = new DefaultAzureCredential();

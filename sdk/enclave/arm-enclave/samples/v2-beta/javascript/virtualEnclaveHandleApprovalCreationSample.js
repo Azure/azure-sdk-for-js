@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to callback that triggers on approval state change.
  *
  * @summary callback that triggers on approval state change.
- * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_HandleApprovalCreation.json
+ * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_HandleApprovalCreation.json
  */
 async function virtualEnclaveHandleApprovalCreation() {
   const credential = new DefaultAzureCredential();

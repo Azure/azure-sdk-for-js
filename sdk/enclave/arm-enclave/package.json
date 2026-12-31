@@ -1,6 +1,6 @@
 {
   "name": "@azure/arm-enclave",
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0-beta.2",
   "description": "A generated SDK for MissionClient.",
   "engines": {
     "node": ">=22.0.0"
@@ -60,6 +60,34 @@
       "require": {
         "types": "./dist/commonjs/api/approval/index.d.ts",
         "default": "./dist/commonjs/api/approval/index.js"
+      }
+    },
+    "./api/catalogServices": {
+      "browser": {
+        "types": "./dist/browser/api/catalogServices/index.d.ts",
+        "default": "./dist/browser/api/catalogServices/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/catalogServices/index.d.ts",
+        "default": "./dist/esm/api/catalogServices/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/catalogServices/index.d.ts",
+        "default": "./dist/commonjs/api/catalogServices/index.js"
+      }
+    },
+    "./api/serviceCatalog": {
+      "browser": {
+        "types": "./dist/browser/api/serviceCatalog/index.d.ts",
+        "default": "./dist/browser/api/serviceCatalog/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/api/serviceCatalog/index.d.ts",
+        "default": "./dist/esm/api/serviceCatalog/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/api/serviceCatalog/index.d.ts",
+        "default": "./dist/commonjs/api/serviceCatalog/index.js"
       }
     },
     "./api/dedicatedHub": {

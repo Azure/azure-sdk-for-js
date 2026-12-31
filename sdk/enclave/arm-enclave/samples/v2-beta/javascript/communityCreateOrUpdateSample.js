@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create a CommunityResource
  *
  * @summary create a CommunityResource
- * x-ms-original-file: 2026-10-01-preview/Community_CreateOrUpdate.json
+ * x-ms-original-file: 2026-11-01-preview/Community_CreateOrUpdate.json
  */
 async function communityCreateOrUpdate() {
   const credential = new DefaultAzureCredential();
@@ -24,7 +24,7 @@ async function communityCreateOrUpdate() {
     },
     properties: {
       addressSpace: "",
-      dnsServers: ["azure.net"],
+      dnsServers: ["10.0.0.4"],
       governedServiceList: [
         { serviceId: "AKS", option: "Allow", enforcement: "Enabled", policyAction: "None" },
         { serviceId: "AppService", option: "Allow", enforcement: "Enabled", policyAction: "None" },
@@ -116,6 +116,7 @@ async function communityCreateOrUpdate() {
         justification: "Off",
       },
       firewallSku: "Standard",
+      subnetJoinPolicyMode: "Deny",
       monitoringSettings: {
         diagnosticDestinations: [
           { destinationType: "CommunityWorkspace" },

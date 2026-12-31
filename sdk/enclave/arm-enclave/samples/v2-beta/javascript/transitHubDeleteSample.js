@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete a TransitHubResource
  *
  * @summary delete a TransitHubResource
- * x-ms-original-file: 2026-10-01-preview/TransitHub_Delete.json
+ * x-ms-original-file: 2026-11-01-preview/TransitHub_Delete.json
  */
 async function transitHubDelete() {
   const credential = new DefaultAzureCredential();

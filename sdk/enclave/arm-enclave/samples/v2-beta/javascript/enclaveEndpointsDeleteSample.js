@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to delete a EnclaveEndpointResource
  *
  * @summary delete a EnclaveEndpointResource
- * x-ms-original-file: 2026-10-01-preview/EnclaveEndpoints_Delete.json
+ * x-ms-original-file: 2026-11-01-preview/EnclaveEndpoints_Delete.json
  */
 async function enclaveEndpointsDelete() {
   const credential = new DefaultAzureCredential();

@@ -8,16 +8,23 @@ import { DefaultAzureCredential } from "@azure/identity";
  * This sample demonstrates how to update a CommunityResource
  *
  * @summary update a CommunityResource
- * x-ms-original-file: 2026-10-01-preview/Community_Update.json
+ * x-ms-original-file: 2026-11-01-preview/Community_Update.json
  */
 async function communityUpdate(): Promise<void> {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "CA1CB369-DD26-4DB2-9D43-9AFEF0F22093";
   const client = new MissionClient(credential, subscriptionId);
   const result = await client.community.update("rgopenapi", "TestMyCommunity", {
+    identity: {
+      type: "SystemAssigned,UserAssigned",
+      userAssignedIdentities: {
+        "/subscriptions/subid/resourceGroups/default-azurebatch-japaneast/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id1":
+          {},
+      },
+    },
     tags: { sampletag: "samplevalue" },
     properties: {
-      dnsServers: ["azure.net"],
+      dnsServers: ["10.0.0.4"],
       governedServiceList: [
         { serviceId: "AKS", option: "Allow", enforcement: "Enabled", policyAction: "None" },
         { serviceId: "AppService", option: "Allow", enforcement: "Enabled", policyAction: "None" },
@@ -103,6 +110,7 @@ async function communityUpdate(): Promise<void> {
         },
         enclaveMaintenanceMode: { approvalPolicy: "NotRequired" },
       },
+      subnetJoinPolicyMode: "Deny",
       addressSpaces: ["10.0.0.0/16", "10.1.0.0/16"],
     },
   });

@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list TransitHubResource resources by CommunityResource
  *
  * @summary list TransitHubResource resources by CommunityResource
- * x-ms-original-file: 2026-10-01-preview/TransitHub_ListByCommunityResource.json
+ * x-ms-original-file: 2026-11-01-preview/TransitHub_ListByCommunityResource.json
  */
 async function transitHubListByCommunityResource() {
   const credential = new DefaultAzureCredential();

@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to list TransitHubResource resources by subscription ID
  *
  * @summary list TransitHubResource resources by subscription ID
- * x-ms-original-file: 2026-10-01-preview/TransitHub_ListBySubscription.json
+ * x-ms-original-file: 2026-11-01-preview/TransitHub_ListBySubscription.json
  */
 async function transitHubListBySubscription() {
   const credential = new DefaultAzureCredential();

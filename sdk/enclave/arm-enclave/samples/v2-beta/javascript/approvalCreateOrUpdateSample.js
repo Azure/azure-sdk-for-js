@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to create a ApprovalResource
  *
  * @summary create a ApprovalResource
- * x-ms-original-file: 2026-10-01-preview/Approvals_CreateOrUpdate.json
+ * x-ms-original-file: 2026-11-01-preview/Approvals_CreateOrUpdate.json
  */
 async function approvalCreateOrUpdate() {
   const credential = new DefaultAzureCredential();
@@ -19,7 +19,7 @@ async function approvalCreateOrUpdate() {
     {
       properties: {
         parentResourceId:
-          "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/microsoft.mission/virtualenclaves/TestMyEnclave",
+          "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualEnclaves/TestMyEnclave",
         grandparentResourceId:
           "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/testrg/providers/Microsoft.Mission/communities/TestMyCommunity",
         requestMetadata: {

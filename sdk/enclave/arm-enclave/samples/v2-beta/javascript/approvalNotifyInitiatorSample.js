@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to upon receiving approval or rejection from approver, this facilitates actions on approval resource
  *
  * @summary upon receiving approval or rejection from approver, this facilitates actions on approval resource
- * x-ms-original-file: 2026-10-01-preview/Approvals_NotifyInitiator.json
+ * x-ms-original-file: 2026-11-01-preview/Approvals_NotifyInitiator.json
  */
 async function approvalNotifyInitiator() {
   const credential = new DefaultAzureCredential();

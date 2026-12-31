@@ -8,7 +8,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * This sample demonstrates how to checks that the IP Address Space to be allocated for this Community is available.
  *
  * @summary checks that the IP Address Space to be allocated for this Community is available.
- * x-ms-original-file: 2026-10-01-preview/Community_PostCheckAddressSpaceAvailability.json
+ * x-ms-original-file: 2026-11-01-preview/Community_PostCheckAddressSpaceAvailability.json
  */
 async function communityCheckAddressSpaceAvailability() {
   const credential = new DefaultAzureCredential();

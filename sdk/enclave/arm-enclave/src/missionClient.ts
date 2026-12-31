@@ -5,6 +5,8 @@ import type { MissionContext, MissionClientOptionalParams } from "./api/index.js
 import { createMission } from "./api/index.js";
 import type { ApprovalOperations } from "./classic/approval/index.js";
 import { _getApprovalOperations } from "./classic/approval/index.js";
+import type { CatalogServicesOperations } from "./classic/catalogServices/index.js";
+import { _getCatalogServicesOperations } from "./classic/catalogServices/index.js";
 import type { CommunityOperations } from "./classic/community/index.js";
 import { _getCommunityOperations } from "./classic/community/index.js";
 import type { CommunityEndpointsOperations } from "./classic/communityEndpoints/index.js";
@@ -17,6 +19,8 @@ import type { EnclaveEndpointsOperations } from "./classic/enclaveEndpoints/inde
 import { _getEnclaveEndpointsOperations } from "./classic/enclaveEndpoints/index.js";
 import type { OperationsOperations } from "./classic/operations/index.js";
 import { _getOperationsOperations } from "./classic/operations/index.js";
+import type { ServiceCatalogOperations } from "./classic/serviceCatalog/index.js";
+import { _getServiceCatalogOperations } from "./classic/serviceCatalog/index.js";
 import type { TransitHubOperations } from "./classic/transitHub/index.js";
 import { _getTransitHubOperations } from "./classic/transitHub/index.js";
 import type { VirtualEnclaveOperations } from "./classic/virtualEnclave/index.js";
@@ -28,12 +32,15 @@ import type { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { MissionClientOptionalParams } from "./api/missionContext.js";
 
+/** Microsoft Mission Resource Provider management API. */
 export class MissionClient {
   private _client: MissionContext;
   /** The pipeline used by this client to make requests */
   public readonly pipeline: Pipeline;
 
+  /** Microsoft Mission Resource Provider management API. */
   constructor(credential: TokenCredential, options?: MissionClientOptionalParams);
+  /** Microsoft Mission Resource Provider management API. */
   constructor(
     credential: TokenCredential,
     subscriptionId: string,
@@ -57,6 +64,8 @@ export class MissionClient {
     this._client = createMission(credential, subscriptionId ?? "", options);
     this.pipeline = this._client.pipeline;
     this.approval = _getApprovalOperations(this._client);
+    this.catalogServices = _getCatalogServicesOperations(this._client);
+    this.serviceCatalog = _getServiceCatalogOperations(this._client);
     this.dedicatedHub = _getDedicatedHubOperations(this._client);
     this.communityEndpoints = _getCommunityEndpointsOperations(this._client);
     this.enclaveEndpoints = _getEnclaveEndpointsOperations(this._client);
@@ -70,6 +79,10 @@ export class MissionClient {
 
   /** The operation groups for approval */
   public readonly approval: ApprovalOperations;
+  /** The operation groups for catalogServices */
+  public readonly catalogServices: CatalogServicesOperations;
+  /** The operation groups for serviceCatalog */
+  public readonly serviceCatalog: ServiceCatalogOperations;
   /** The operation groups for dedicatedHub */
   public readonly dedicatedHub: DedicatedHubOperations;
   /** The operation groups for communityEndpoints */
