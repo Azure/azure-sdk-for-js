@@ -206,10 +206,11 @@ export function expandUrlTemplate(
         reserved: option?.allowReserved,
       });
       if (!op) {
-        validatePathParameter(
-          varValue === undefined ? "" : normalizeUnreserved(varValue),
-          varMatch[1],
-        );
+        const normalized = varValue === undefined ? "" : normalizeUnreserved(varValue);
+        validatePathParameter(normalized, varMatch[1]);
+        if (/[?#]/.test(normalized)) {
+          throw new TypeError(`${varMatch[1]} cannot contain '?' or '#'.`);
+        }
       }
       if (varValue) {
         innerResult.push(varValue);

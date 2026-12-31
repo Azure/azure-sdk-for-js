@@ -4,7 +4,7 @@
 
 ### Bugs Fixed
 
-- Improved validation for client and operation parameters.
+- Improved validation for client and operation parameters. [#41254](https://github.com/Azure/azure-sdk-for-js/pull/41254)
 
 ## 1.0.0 (2026-12-21)
 

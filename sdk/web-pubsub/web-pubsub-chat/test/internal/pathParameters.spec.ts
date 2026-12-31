@@ -8,6 +8,7 @@ import jwt from "jsonwebtoken";
 import { describe, it, expect, vi } from "vitest";
 import type { Mock } from "vitest";
 import { WebPubSubChatServiceClient } from "../../src/index.js";
+import { expandUrlTemplate } from "../../src/static-helpers/urlTemplate.js";
 import {
   createOrReplaceRole,
   createOrReplaceRoom,
@@ -293,6 +294,61 @@ describe("path parameters", () => {
     }
 
     expect(sendRequest).not.toHaveBeenCalled();
+  });
+
+  it("rejects raw '?' and '#' in path parameters when URL encoding is skipped", async () => {
+    const { client, sendRequest } = createClient();
+    const context = createContext(sendRequest);
+    const options = { requestOptions: { skipUrlEncoding: true } };
+
+    for (const value of ["room?x=1", "room?api-version=2026-11-01&ignored=", "room#frag"]) {
+      await expect(deleteTopic(context, value, "topic", options)).rejects.toThrow(
+        new TypeError("roomId cannot contain '?' or '#'."),
+      );
+      await expect(client.deleteTopic(value, "topic", options)).rejects.toThrow(
+        new TypeError("roomId cannot contain '?' or '#'."),
+      );
+      await expect(client.deleteTopic("room", value, options)).rejects.toThrow(
+        new TypeError("topicId cannot contain '?' or '#'."),
+      );
+      expect(() => client.listTopics(value, options)).toThrow(
+        new TypeError("roomId cannot contain '?' or '#'."),
+      );
+    }
+
+    expect(sendRequest).not.toHaveBeenCalled();
+  });
+
+  it("percent-encodes '?' and '#' in path parameters by default and allows pre-encoded delimiters", async () => {
+    const { client, sendRequest } = createClient();
+
+    await client.deleteTopic("room?x=1", "topic#frag");
+    const defaultUrl = new URL(sendRequest.mock.calls[0][0].url);
+    expect(defaultUrl.pathname).toBe("/api/hubs/hub/chat/rooms/room%3Fx%3D1/topics/topic%23frag");
+    expect(defaultUrl.searchParams.get("api-version")).toBe("2026-11-01");
+    expect(defaultUrl.hash).toBe("");
+
+    await client.deleteTopic("room?x=1", "topic#frag", {
+      requestOptions: { skipUrlEncoding: false },
+    });
+    expect(new URL(sendRequest.mock.calls[1][0].url).pathname).toBe(
+      "/api/hubs/hub/chat/rooms/room%3Fx%3D1/topics/topic%23frag",
+    );
+
+    await client.deleteTopic("room%3Fx%3D1", "topic%23frag", {
+      requestOptions: { skipUrlEncoding: true },
+    });
+    expect(new URL(sendRequest.mock.calls[2][0].url).pathname).toBe(
+      "/api/hubs/hub/chat/rooms/room%3Fx%3D1/topics/topic%23frag",
+    );
+
+    expect(
+      expandUrlTemplate(
+        "/api/hubs/{hub}/items{?q}{#frag}",
+        { hub: "hub", q: "a?b", frag: "sec#1" },
+        { allowReserved: true },
+      ),
+    ).toBe("/api/hubs/hub/items?q=a?b#sec#1");
   });
 
   it("preserves ordinary encoded IDs when URL encoding is skipped", async () => {
