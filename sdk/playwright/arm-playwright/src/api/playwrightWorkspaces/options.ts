@@ -19,7 +19,10 @@ export interface PlaywrightWorkspacesDeleteOptionalParams extends OperationOptio
 }
 
 /** Optional parameters. */
-export interface PlaywrightWorkspacesUpdateOptionalParams extends OperationOptions {}
+export interface PlaywrightWorkspacesUpdateOptionalParams extends OperationOptions {
+  /** Delay to wait until next poll, in milliseconds. */
+  updateIntervalInMs?: number;
+}
 
 /** Optional parameters. */
 export interface PlaywrightWorkspacesCreateOrUpdateOptionalParams extends OperationOptions {

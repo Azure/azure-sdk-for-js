@@ -5,24 +5,75 @@ const { PlaywrightManagementClient } = require("@azure/arm-playwright");
 const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
- * This sample demonstrates how to updates a Playwright workspace resource synchronously.
+ * This sample demonstrates how to updates a Playwright workspace resource asynchronously.
  *
- * @summary updates a Playwright workspace resource synchronously.
- * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_Update.json
+ * @summary updates a Playwright workspace resource asynchronously.
+ * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_Update.json
  */
 async function playwrightWorkspacesUpdate() {
   const credential = new DefaultAzureCredential();
   const subscriptionId = "00000000-0000-0000-0000-000000000000";
   const client = new PlaywrightManagementClient(credential, subscriptionId);
-  const result = await client.playwrightWorkspaces.update("dummyrg", "myWorkspace", {
-    tags: { Team: "Dev Exp", Division: "LT" },
-    properties: { regionalAffinity: "Disabled", reporting: "Disabled" },
+  const result = await client.playwrightWorkspaces.update("rgplaywright", "myWorkspace", {
+    tags: {},
+    properties: {
+      regionalAffinity: "Disabled",
+      reporting: "Disabled",
+      localAuth: "Enabled",
+      storageUri: "https://examplestorageaccount.blob.core.windows.net",
+      subnetId:
+        "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgplaywright/providers/Microsoft.Network/virtualNetworks/myVnet/subnets/mySubnet",
+      webBotAuth: { status: "Disabled", signingKey: "Workspace" },
+      browserProxy: "Enabled",
+      browserProfile: "Enabled",
+    },
+    identity: {
+      type: "UserAssigned",
+      userAssignedIdentities: {
+        "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgplaywright/providers/Microsoft.ManagedIdentity/userAssignedIdentities/myIdentity":
+          {},
+      },
+    },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to updates a Playwright workspace resource asynchronously.
+ *
+ * @summary updates a Playwright workspace resource asynchronously.
+ * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_Update_ClearSubnet.json
+ */
+async function playwrightWorkspacesUpdateClearSubnet() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new PlaywrightManagementClient(credential, subscriptionId);
+  const result = await client.playwrightWorkspaces.update("rgplaywright", "myWorkspace", {
+    properties: { subnetId: undefined },
+  });
+  console.log(result);
+}
+
+/**
+ * This sample demonstrates how to updates a Playwright workspace resource asynchronously.
+ *
+ * @summary updates a Playwright workspace resource asynchronously.
+ * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_Update_MinimumSet.json
+ */
+async function playwrightWorkspacesUpdateMinimumSet() {
+  const credential = new DefaultAzureCredential();
+  const subscriptionId = "00000000-0000-0000-0000-000000000000";
+  const client = new PlaywrightManagementClient(credential, subscriptionId);
+  const result = await client.playwrightWorkspaces.update("rgplaywright", "myWorkspace", {
+    tags: { environment: "test" },
   });
   console.log(result);
 }
 
 async function main() {
   await playwrightWorkspacesUpdate();
+  await playwrightWorkspacesUpdateClearSubnet();
+  await playwrightWorkspacesUpdateMinimumSet();
 }
 
 main().catch(console.error);

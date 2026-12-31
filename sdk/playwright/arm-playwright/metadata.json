@@ -1,8 +1,8 @@
 {
   "apiVersions": {
-    "Playwright.Management": "2026-02-01-preview"
+    "Playwright.Management": "2026-12-01-preview"
   },
-  "emitterVersion": "0.51.1",
+  "emitterVersion": "0.58.3",
   "crossLanguageDefinitions": {
     "CrossLanguagePackageId": "Playwright.Management",
     "CrossLanguageDefinitionId": {
@@ -14,6 +14,8 @@
       "@azure/arm-playwright!ErrorAdditionalInfo:interface": "Azure.ResourceManager.CommonTypes.ErrorAdditionalInfo",
       "@azure/arm-playwright!PlaywrightWorkspace:interface": "Playwright.Management.PlaywrightWorkspace",
       "@azure/arm-playwright!PlaywrightWorkspaceProperties:interface": "Playwright.Management.PlaywrightWorkspaceProperties",
+      "@azure/arm-playwright!ManagedIdentity:interface": "Playwright.Management.ManagedIdentity",
+      "@azure/arm-playwright!WebBotAuthSettings:interface": "Playwright.Management.WebBotAuthSettings",
       "@azure/arm-playwright!ManagedServiceIdentity:interface": "Azure.ResourceManager.CommonTypes.ManagedServiceIdentity",
       "@azure/arm-playwright!UserAssignedIdentity:interface": "Azure.ResourceManager.CommonTypes.UserAssignedIdentity",
       "@azure/arm-playwright!TrackedResource:interface": "Azure.ResourceManager.CommonTypes.TrackedResource",
@@ -22,6 +24,7 @@
       "@azure/arm-playwright!ArmOperationStatusResourceProvisioningState:interface": "Azure.ResourceManager.ArmOperationStatus",
       "@azure/arm-playwright!PlaywrightWorkspaceUpdate:interface": "Azure.ResourceManager.Foundations.ResourceUpdateModel",
       "@azure/arm-playwright!PlaywrightWorkspaceUpdateProperties:interface": "Azure.ResourceManager.Foundations.ResourceUpdateModelProperties",
+      "@azure/arm-playwright!WebBotAuthSettingsUpdate:interface": "Playwright.Management.WebBotAuthSettingsUpdate",
       "@azure/arm-playwright!PlaywrightWorkspaceListResult:interface": "Azure.ResourceManager.ResourceListResult",
       "@azure/arm-playwright!CheckNameAvailabilityRequest:interface": "Azure.ResourceManager.CommonTypes.CheckNameAvailabilityRequest",
       "@azure/arm-playwright!CheckNameAvailabilityResponse:interface": "Azure.ResourceManager.CommonTypes.CheckNameAvailabilityResponse",
@@ -38,6 +41,8 @@
       "@azure/arm-playwright!KnownActionType:enum": "Azure.ResourceManager.CommonTypes.ActionType",
       "@azure/arm-playwright!KnownProvisioningState:enum": "Playwright.Management.ProvisioningState",
       "@azure/arm-playwright!KnownEnablementStatus:enum": "Playwright.Management.EnablementStatus",
+      "@azure/arm-playwright!KnownIdentityType:enum": "Playwright.Management.IdentityType",
+      "@azure/arm-playwright!KnownWebBotAuthSigningKey:enum": "Playwright.Management.WebBotAuthSigningKey",
       "@azure/arm-playwright!KnownManagedServiceIdentityType:enum": "Azure.ResourceManager.CommonTypes.ManagedServiceIdentityType",
       "@azure/arm-playwright!KnowncreatedByType:enum": "Azure.ResourceManager.CommonTypes.createdByType",
       "@azure/arm-playwright!KnownResourceProvisioningState:enum": "Azure.ResourceManager.ResourceProvisioningState",
@@ -46,6 +51,7 @@
       "@azure/arm-playwright!KnownFreeTrialState:enum": "Playwright.Management.FreeTrialState",
       "@azure/arm-playwright!KnownVersions:enum": "Playwright.Management.Versions",
       "@azure/arm-playwright!ManagedServiceIdentityUserAssignedIdentity:type": "Azure.ResourceManager.CommonTypes.ManagedServiceIdentity.userAssignedIdentity.anonymous",
+      "@azure/arm-playwright!ResourceUpdateModelPropertiesSubnetId:type": "Azure.ResourceManager.Foundations.ResourceUpdateModelProperties.subnetId.anonymous",
       "@azure/arm-playwright!PlaywrightWorkspaceQuotasOperations#listByPlaywrightWorkspace:member": "Playwright.Management.PlaywrightWorkspaceQuotas.listByPlaywrightWorkspace",
       "@azure/arm-playwright!PlaywrightWorkspaceQuotasOperations#get:member": "Playwright.Management.PlaywrightWorkspaceQuotas.get",
       "@azure/arm-playwright!PlaywrightQuotasOperations#listBySubscription:member": "Playwright.Management.PlaywrightQuotas.listBySubscription",

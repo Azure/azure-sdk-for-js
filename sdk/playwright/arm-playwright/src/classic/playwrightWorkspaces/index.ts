@@ -46,23 +46,18 @@ export interface PlaywrightWorkspacesOperations {
     options?: PlaywrightWorkspacesListByResourceGroupOptionalParams,
   ) => PagedAsyncIterableIterator<PlaywrightWorkspace>;
   /** Deletes a Playwright workspace resource asynchronously. */
-  /**
-   *  @fixme delete is a reserved word that cannot be used as an operation name.
-   *         Please add @clientName("clientName") or @clientName("<JS-Specific-Name>", "javascript")
-   *         to the operation to override the generated name.
-   */
   delete: (
     resourceGroupName: string,
     playwrightWorkspaceName: string,
     options?: PlaywrightWorkspacesDeleteOptionalParams,
   ) => PollerLike<OperationState<void>, void>;
-  /** Updates a Playwright workspace resource synchronously. */
+  /** Updates a Playwright workspace resource asynchronously. */
   update: (
     resourceGroupName: string,
     playwrightWorkspaceName: string,
     properties: PlaywrightWorkspaceUpdate,
     options?: PlaywrightWorkspacesUpdateOptionalParams,
-  ) => Promise<PlaywrightWorkspace>;
+  ) => PollerLike<OperationState<PlaywrightWorkspace>, PlaywrightWorkspace>;
   /** Create a PlaywrightWorkspace */
   createOrUpdate: (
     resourceGroupName: string,
