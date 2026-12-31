@@ -11,7 +11,7 @@
 
 const { PeriodicExportingMetricReader, MeterProvider } = require("@opentelemetry/sdk-metrics");
 const { resourceFromAttributes } = require("@opentelemetry/resources");
-const { SemanticResourceAttributes } = require("@opentelemetry/semantic-conventions");
+const { ATTR_SERVICE_NAME } = require("@opentelemetry/semantic-conventions");
 const { AzureMonitorMetricExporter } = require("@azure/monitor-opentelemetry-exporter");
 
 // Load the .env file if it exists
@@ -32,7 +32,7 @@ async function main() {
 
   const provider = new MeterProvider({
     resource: resourceFromAttributes({
-      [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+      [ATTR_SERVICE_NAME]: "basic-service",
     }),
     readers: [metricReader],
   });

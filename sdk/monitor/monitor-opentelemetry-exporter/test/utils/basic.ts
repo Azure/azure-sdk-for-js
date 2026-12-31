@@ -13,8 +13,12 @@ import type { TelemetryItem as Envelope } from "../../src/generated/index.js";
 import { FlushSpanProcessor } from "./flushSpanProcessor.js";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import {
-  SemanticResourceAttributes,
-  SemanticAttributes,
+  ATTR_EXCEPTION_MESSAGE,
+  ATTR_EXCEPTION_STACKTRACE,
+  ATTR_EXCEPTION_TYPE,
+  ATTR_SERVICE_INSTANCE_ID,
+  ATTR_SERVICE_NAME,
+  ATTR_SERVICE_NAMESPACE,
 } from "@opentelemetry/semantic-conventions";
 import { AzureMonitorLogExporter } from "../../src/export/log.js";
 import { LoggerProvider, SimpleLogRecordProcessor } from "@opentelemetry/sdk-logs";
@@ -267,9 +271,9 @@ export class MetricBasicScenario implements Scenario {
 
   constructor() {
     const testResource = resourceFromAttributes({
-      [SemanticResourceAttributes.SERVICE_NAME]: "my-helloworld-service",
-      [SemanticResourceAttributes.SERVICE_NAMESPACE]: "my-namespace",
-      [SemanticResourceAttributes.SERVICE_INSTANCE_ID]: "my-instance",
+      [ATTR_SERVICE_NAME]: "my-helloworld-service",
+      [ATTR_SERVICE_NAMESPACE]: "my-namespace",
+      [ATTR_SERVICE_INSTANCE_ID]: "my-instance",
     });
     const exporter = new AzureMonitorMetricExporter({
       connectionString: `instrumentationkey=${COMMON_ENVELOPE_PARAMS.instrumentationKey}`,
@@ -491,9 +495,9 @@ export class LogBasicScenario implements Scenario {
     });
     // emit a exception record
     const attributes: any = [];
-    attributes[SemanticAttributes.EXCEPTION_TYPE] = "test exception type";
-    attributes[SemanticAttributes.EXCEPTION_MESSAGE] = "test exception message";
-    attributes[SemanticAttributes.EXCEPTION_STACKTRACE] = "test exception stack";
+    attributes[ATTR_EXCEPTION_TYPE] = "test exception type";
+    attributes[ATTR_EXCEPTION_MESSAGE] = "test exception message";
+    attributes[ATTR_EXCEPTION_STACKTRACE] = "test exception stack";
     logger.emit({
       severityNumber: SeverityNumber.ERROR,
       severityText: "ERROR",

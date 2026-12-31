@@ -11,8 +11,9 @@ import type {
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { resourceMetricsToEnvelope } from "../../src/utils/metricUtils.js";
 import {
-  SemanticResourceAttributes,
-  SEMRESATTRS_SERVICE_INSTANCE_ID,
+  ATTR_SERVICE_INSTANCE_ID,
+  ATTR_SERVICE_NAME,
+  ATTR_SERVICE_NAMESPACE,
 } from "@opentelemetry/semantic-conventions";
 import { AzureMonitorMetricExporter } from "../../src/export/metric.js";
 import type { AzureMonitorExporterOptions } from "../../src/config.js";
@@ -37,9 +38,9 @@ class TestExporter extends AzureMonitorMetricExporter {
   async export(metrics: ResourceMetrics): Promise<void> {
     testMetrics = metrics;
     testMetrics.resource = resourceFromAttributes({
-      [SEMRESATTRS_SERVICE_INSTANCE_ID]: "testServiceInstanceID",
-      [SemanticResourceAttributes.SERVICE_NAME]: "testServiceName",
-      [SemanticResourceAttributes.SERVICE_NAMESPACE]: "testServiceNamespace",
+      [ATTR_SERVICE_INSTANCE_ID]: "testServiceInstanceID",
+      [ATTR_SERVICE_NAME]: "testServiceName",
+      [ATTR_SERVICE_NAMESPACE]: "testServiceNamespace",
     });
   }
 }
@@ -123,7 +124,7 @@ describe("metricUtil.ts", () => {
     const provider = new MeterProvider({
       readers: [new PeriodicExportingMetricReader(metricReaderOptions)],
       resource: resourceFromAttributes({
-        [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+        [ATTR_SERVICE_NAME]: "basic-service",
       }),
     });
     const meter = provider.getMeter("example-meter-node");
@@ -161,7 +162,7 @@ describe("metricUtil.ts", () => {
       const provider = new MeterProvider({
         readers: [new PeriodicExportingMetricReader(metricReaderOptions)],
         resource: resourceFromAttributes({
-          [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+          [ATTR_SERVICE_NAME]: "basic-service",
         }),
       });
       const meter = provider.getMeter("example-meter-node");
@@ -213,7 +214,7 @@ describe("metricUtil.ts", () => {
       const provider = new MeterProvider({
         readers: [new PeriodicExportingMetricReader(metricReaderOptions)],
         resource: resourceFromAttributes({
-          [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+          [ATTR_SERVICE_NAME]: "basic-service",
         }),
       });
       const meter = provider.getMeter("example-meter-node");
@@ -257,7 +258,7 @@ describe("metricUtil.ts", () => {
       const provider = new MeterProvider({
         readers: [new PeriodicExportingMetricReader(metricReaderOptions)],
         resource: resourceFromAttributes({
-          [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+          [ATTR_SERVICE_NAME]: "basic-service",
         }),
       });
       const meter = provider.getMeter("example-meter-node");
@@ -297,7 +298,7 @@ describe("metricUtil.ts", () => {
       const provider = new MeterProvider({
         readers: [new PeriodicExportingMetricReader(metricReaderOptions)],
         resource: resourceFromAttributes({
-          [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+          [ATTR_SERVICE_NAME]: "basic-service",
         }),
       });
       const meter = provider.getMeter("example-meter-node");
@@ -337,7 +338,7 @@ describe("metricUtil.ts", () => {
       const provider = new MeterProvider({
         readers: [new PeriodicExportingMetricReader(metricReaderOptions)],
         resource: resourceFromAttributes({
-          [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+          [ATTR_SERVICE_NAME]: "basic-service",
         }),
       });
       const meter = provider.getMeter("example-meter-node");
@@ -377,7 +378,7 @@ describe("metricUtil.ts", () => {
       const provider = new MeterProvider({
         readers: [new PeriodicExportingMetricReader(metricReaderOptions)],
         resource: resourceFromAttributes({
-          [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+          [ATTR_SERVICE_NAME]: "basic-service",
         }),
       });
       const meter = provider.getMeter("example-meter-node");
@@ -417,7 +418,7 @@ describe("metricUtil.ts", () => {
       const provider = new MeterProvider({
         readers: [new PeriodicExportingMetricReader(metricReaderOptions)],
         resource: resourceFromAttributes({
-          [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+          [ATTR_SERVICE_NAME]: "basic-service",
         }),
       });
       const meter = provider.getMeter("example-meter-node");
@@ -457,7 +458,7 @@ describe("metricUtil.ts", () => {
       const provider = new MeterProvider({
         readers: [new PeriodicExportingMetricReader(metricReaderOptions)],
         resource: resourceFromAttributes({
-          [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+          [ATTR_SERVICE_NAME]: "basic-service",
         }),
       });
       const meter = provider.getMeter("example-meter-node");
@@ -509,7 +510,7 @@ describe("metricUtil.ts", () => {
       const provider = new MeterProvider({
         readers: [new PeriodicExportingMetricReader(metricReaderOptions)],
         resource: resourceFromAttributes({
-          [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+          [ATTR_SERVICE_NAME]: "basic-service",
         }),
       });
       const meter = provider.getMeter("example-meter-node");
@@ -541,7 +542,7 @@ describe("metricUtil.ts", () => {
       const provider = new MeterProvider({
         readers: [new PeriodicExportingMetricReader(metricReaderOptions)],
         resource: resourceFromAttributes({
-          [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+          [ATTR_SERVICE_NAME]: "basic-service",
         }),
       });
       const meter = provider.getMeter("example-meter-node");

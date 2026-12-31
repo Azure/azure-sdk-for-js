@@ -1,6 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import {
+  ATTR_GEN_AI_EVALUATION_EXPLANATION,
+  ATTR_GEN_AI_INPUT_MESSAGES,
+  ATTR_GEN_AI_OUTPUT_MESSAGES,
+  ATTR_GEN_AI_SYSTEM_INSTRUCTIONS,
+  ATTR_GEN_AI_TOOL_CALL_ARGUMENTS,
+  ATTR_GEN_AI_TOOL_CALL_RESULT,
+  ATTR_GEN_AI_TOOL_DEFINITIONS,
+} from "../semconv.js";
+
 /**
  * Azure service API version.
  */
@@ -195,8 +205,8 @@ export const ENV_MULTI_ENDPOINT_AAD_AUDIENCE = "APPLICATIONINSIGHTS_MULTI_ENDPOI
  * @internal
  */
 export const CUSTOM_DIMENSIONS_GENAI_MESSAGE_KEYS: ReadonlySet<string> = new Set([
-  "gen_ai.input.messages",
-  "gen_ai.output.messages",
+  ATTR_GEN_AI_INPUT_MESSAGES,
+  ATTR_GEN_AI_OUTPUT_MESSAGES,
 ]);
 
 /**
@@ -206,11 +216,11 @@ export const CUSTOM_DIMENSIONS_GENAI_MESSAGE_KEYS: ReadonlySet<string> = new Set
  */
 export const CUSTOM_DIMENSIONS_GENAI_KEYS: ReadonlySet<string> = new Set([
   ...CUSTOM_DIMENSIONS_GENAI_MESSAGE_KEYS,
-  "gen_ai.system_instructions",
-  "gen_ai.tool.definitions",
-  "gen_ai.tool.call.arguments",
-  "gen_ai.tool.call.result",
-  "gen_ai.evaluation.explanation",
+  ATTR_GEN_AI_SYSTEM_INSTRUCTIONS,
+  ATTR_GEN_AI_TOOL_DEFINITIONS,
+  ATTR_GEN_AI_TOOL_CALL_ARGUMENTS,
+  ATTR_GEN_AI_TOOL_CALL_RESULT,
+  ATTR_GEN_AI_EVALUATION_EXPLANATION,
 ]);
 
 /**

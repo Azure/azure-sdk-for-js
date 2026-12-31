@@ -24,6 +24,21 @@ See our [support policy](https://github.com/Azure/azure-sdk-for-js/blob/main/SUP
 - An [Azure subscription](https://azure.microsoft.com/free/)
 - An [Application Insights workspace](https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview/)
 
+### Migrating telemetry attributes
+
+The exporter maps current OpenTelemetry attribute names to Application Insights fields. It no longer reads deprecated aliases, even if the current attribute is missing. For example, a span containing only `http.method` and `http.status_code` no longer produces an HTTP dependency with that status. The span itself is still exported.
+
+| Telemetry | Attributes to emit |
+| --- | --- |
+| HTTP | `http.request.method`, `http.response.status_code`, `url.full`, `server.address`, `user_agent.original` |
+| Client IP and dependency host | `client.address` or `network.peer.address` for incoming requests, `server.address` or `server.service.name` for dependency targets |
+| Database | `db.system.name`, `db.namespace`, `db.query.text`, `db.operation.name` |
+| RPC | `rpc.system.name`, `rpc.status_code` |
+| Event Hubs | `server.address` and `messaging.destination.name` for the broker and entity |
+| Users | `user.id` for the authenticated user, `user.hash` for an anonymized identifier |
+
+Check the instrumentation that **creates** your spans before upgrading. In particular, versions of Azure Core that emit `http.method`, `http.url`, and `http.status_code`, and Azure messaging clients that emit `net.peer.name`, need updated instrumentation to retain the same Application Insights fields. Updating only the exporter does not rename incoming attributes. Unchanged keys such as `http.route`, `service.name`, `session.id`, and `exception.message` still work.
+
 ### Distributed Tracing
 
 Add the exporter to your existing OpenTelemetry `TracerProvider`. SDK 3.x requires explicit registration of the context manager and propagators, as shown below.

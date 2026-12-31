@@ -12,7 +12,7 @@
 
 import { AzureMonitorLogExporter } from "@azure/monitor-opentelemetry-exporter";
 import { resourceFromAttributes } from "@opentelemetry/resources";
-import { SemanticResourceAttributes } from "@opentelemetry/semantic-conventions";
+import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
 import { LoggerProvider, SimpleLogRecordProcessor } from "@opentelemetry/sdk-logs";
 import { SeverityNumber } from "@opentelemetry/api";
 
@@ -30,7 +30,7 @@ const logExporter = new AzureMonitorLogExporter({
 // Logger setup
 const loggerProvider = new LoggerProvider({
   resource: resourceFromAttributes({
-    [SemanticResourceAttributes.SERVICE_NAME]: "basic-service",
+    [ATTR_SERVICE_NAME]: "basic-service",
   }),
   processors: [new SimpleLogRecordProcessor({ exporter: logExporter })],
 });
