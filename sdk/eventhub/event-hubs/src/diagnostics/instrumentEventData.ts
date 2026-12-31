@@ -61,7 +61,7 @@ export function instrumentEventData(
       updatedOptions.tracingOptions?.tracingContext,
     )["traceparent"];
     if (traceParent) {
-      const copiedProps = { ...props };
+      const copiedProps = { ...props, [TRACEPARENT_PROPERTY]: traceParent };
 
       // create a copy so the original isn't modified
       if (isAmqpAnnotatedMessage(eventData)) {
@@ -73,7 +73,6 @@ export function instrumentEventData(
       } else {
         eventData = { ...eventData, properties: copiedProps };
       }
-      copiedProps[TRACEPARENT_PROPERTY] = traceParent;
     }
 
     return {

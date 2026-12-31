@@ -207,8 +207,8 @@ describe("Tracing", () => {
     });
 
     describe("when the span is valid", () => {
-      for (const reuseProperties of [false, true]) {
-        it(`preserves raw AMQP types in traced batches (reused properties: ${reuseProperties})`, async () => {
+      for (const propertySource of ["decoded", "reused", "legacy"]) {
+        it(`preserves raw AMQP types in traced batches (${propertySource} properties)`, async () => {
           const decoded = message.decode(
             message.encode(
               AmqpAnnotatedMessage.toRheaMessage({
@@ -223,7 +223,18 @@ describe("Tracing", () => {
           );
           const received = fromRheaMessage({ ...decoded, body: decoded.body }, false);
           const rawMessage = received.getRawAmqpMessage();
-          const input = reuseProperties ? { ...rawMessage } : rawMessage;
+          const input = propertySource === "decoded" ? rawMessage : { ...rawMessage };
+          if (propertySource === "legacy") {
+            input.applicationProperties = { ...rawMessage.applicationProperties };
+            Object.defineProperty(
+              input.applicationProperties,
+              Symbol.for("@azure/core-amqp.applicationPropertiesWithTypes"),
+              {
+                enumerable: true,
+                value: rawMessage.applicationPropertiesWithAmqpTypes,
+              },
+            );
+          }
           const producer = createProducer().producer;
           try {
             const batch = await producer.createBatch({ partitionId: "0" });
@@ -249,6 +260,7 @@ describe("Tracing", () => {
               [TRACEPARENT_PROPERTY]: { type: "string", value: "fake-traceparent-header" },
             });
             assert.isUndefined(rawMessage.applicationProperties?.[TRACEPARENT_PROPERTY]);
+            assert.isUndefined(input.applicationProperties?.[TRACEPARENT_PROPERTY]);
             assert.isEmpty(Object.getOwnPropertySymbols({ ...rawMessage.applicationProperties }));
           } finally {
             await producer.close();
