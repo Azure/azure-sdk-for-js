@@ -57,7 +57,11 @@ export class PipelinedQueryExecutionContext implements ExecutionContext {
     if (!this.options.maxItemCount) {
       this.options.maxItemCount = QueryExecution.DEFAULT_PAGE_SIZE;
     }
-    const pageSize = this.options.maxItemCount;
+    // A negative maxItemCount (-1) asks for no page size limit. Treat it as unbounded here,
+    // since the fetchers compare their buffer length against the page size and would
+    // otherwise never fetch from the endpoint.
+    const pageSize =
+      this.options.maxItemCount > 0 ? this.options.maxItemCount : Number.POSITIVE_INFINITY;
     const rawContinuationToken =
       this.options.continuationToken || this.options.continuation || undefined;
     this.options.continuationToken = rawContinuationToken;

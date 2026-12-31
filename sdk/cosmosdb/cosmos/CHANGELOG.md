@@ -1,5 +1,17 @@
 # Release History
 
+## 4.10.5 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+- [#40697](https://github.com/Azure/azure-sdk-for-js/issues/40697) Fixed queries that run through the query pipeline (such as cross-partition queries) looping forever without reading from the service when `maxItemCount` is `-1`, for example in `fetchAll()`. A negative `maxItemCount` now means no page size limit for these queries.
+
+### Other Changes
+
 ## 4.10.4 (2026-12-14)
 
 ### Bugs Fixed
