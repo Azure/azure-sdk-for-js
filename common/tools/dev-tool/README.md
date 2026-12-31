@@ -53,7 +53,7 @@ It provides a place to centralize scripts, resources, and processes for developm
   - `generate-api-review`	generate `api.md` and `api.metadata.yml` for API review from the package's built declaration files.
   - `build-test` build a package for testing
   - `start-browser-relay`	Start the browser credential relay, used for authenticating browser tests.
-  - `update-snippets`	find README and TSDoc snippets throughout the package and update their contents.
+  - `update-snippets`	find README and TSDoc snippets throughout the package and update their contents, preserving comments from the snippet body.
   - `build-package`	build a package for production
   - `vendored` run dev-tool's dependency commands
 - `customization` applies customizations to the SDK

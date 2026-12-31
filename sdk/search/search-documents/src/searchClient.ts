@@ -179,9 +179,7 @@ export class SearchClient<TModel extends object> implements IndexDocumentsClient
    * type TModel = {
    *   keyName: string;
    *   field1?: string | null;
-   *   field2?: {
-   *     anotherField?: string | null;
-   *   } | null;
+   *   field2?: { anotherField?: string | null } | null;
    * };
    *
    * const searchClient = new SearchClient<TModel>(
@@ -284,9 +282,7 @@ export class SearchClient<TModel extends object> implements IndexDocumentsClient
    *
    * type TModel = {
    *   key: string;
-   *   azure?: {
-   *     sdk: string | null;
-   *   } | null;
+   *   azure?: { sdk: string | null } | null;
    * };
    *
    * const client = new SearchClient<TModel>(
@@ -490,9 +486,7 @@ export class SearchClient<TModel extends object> implements IndexDocumentsClient
    *
    * type TModel = {
    *   key: string;
-   *   azure?: {
-   *     sdk: string | null;
-   *   } | null;
+   *   azure?: { sdk: string | null } | null;
    * };
    *
    * const client = new SearchClient<TModel>(
@@ -536,9 +530,7 @@ export class SearchClient<TModel extends object> implements IndexDocumentsClient
    *
    * type TModel = {
    *   key: string;
-   *   azure?: {
-   *     sdk: string | null;
-   *   } | null;
+   *   azure?: { sdk: string | null } | null;
    * };
    *
    * const client = new SearchClient<TModel>(

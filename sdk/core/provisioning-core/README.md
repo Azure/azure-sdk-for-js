@@ -58,24 +58,12 @@ Discriminator properties use literal types so TypeScript can select the correct 
 import { Stack, asDiscriminator } from "@azure/provisioning-core";
 
 type Rule =
-  | {
-      kind: "cache";
-      cacheKind: "long" | "short";
-      days: number;
-    }
-  | {
-      kind: "redirect";
-      url: string;
-    };
+  { kind: "cache"; cacheKind: "long" | "short"; days: number } | { kind: "redirect"; url: string };
 const stack = new Stack("discriminator-example");
 const ruleKind = stack.parameters.add("ruleKind", "string", {
   allowed: ["cache"],
 });
-const widget: {
-  properties: {
-    primaryRule?: Rule;
-  };
-} = {
+const widget: { properties: { primaryRule?: Rule } } = {
   properties: {},
 };
 widget.properties.primaryRule = {

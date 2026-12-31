@@ -320,7 +320,7 @@ export function generateBlobSASQueryParameters(
  *     version: "2018-11-09", // Must greater than or equal to 2018-11-09 to generate user delegation SAS
  *   },
  *   userDelegationKey, // UserDelegationKey
- *   accountName,
+ *   accountName, // Required
  * ).toString();
  * ```
  *

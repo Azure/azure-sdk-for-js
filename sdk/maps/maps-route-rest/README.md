@@ -177,7 +177,9 @@ routeDirectionsResult2.body.routes.forEach(({ summary, legs }) => {
   );
   legs.forEach(({ summary, points }, idx) => {
     console.log(
-      `The ${idx + 1}th leg's length is ${summary.lengthInMeters} meters, and it takes ${summary.travelTimeInSeconds} seconds. Followings are the first 10 points: `,
+      `The ${idx + 1}th leg's length is ${summary.lengthInMeters} meters, and it takes ${
+        summary.travelTimeInSeconds
+      } seconds. Followings are the first 10 points: `,
     );
     console.table(points.slice(0, 10));
   });
@@ -225,7 +227,9 @@ routeDirectionsResult.body.routes.forEach(({ summary, legs }) => {
   );
   legs.forEach(({ summary, points }, idx) => {
     console.log(
-      `The ${idx + 1}th leg's length is ${summary.lengthInMeters} meters, and it takes ${summary.travelTimeInSeconds} seconds. Followings are the first 10 points: `,
+      `The ${idx + 1}th leg's length is ${summary.lengthInMeters} meters, and it takes ${
+        summary.travelTimeInSeconds
+      } seconds. Followings are the first 10 points: `,
     );
     console.table(points.slice(0, 10));
   });
