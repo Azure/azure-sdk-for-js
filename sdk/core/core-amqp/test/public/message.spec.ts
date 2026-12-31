@@ -58,6 +58,7 @@ describe("message", function () {
       });
       const received = AmqpAnnotatedMessage.fromRheaMessage(decoded);
 
+      assert.strictEqual(received.applicationProperties, decoded.application_properties);
       for (const applicationProperties of [
         decoded.application_properties,
         received.applicationProperties,
@@ -85,6 +86,45 @@ describe("message", function () {
       assert.equal(annotatedMessage.applicationProperties?.ubyteValue, 255);
       assert.equal(annotatedMessage.applicationProperties?.floatValue, 1.25);
       assert.equal(annotatedMessage.applicationProperties?.symbolValue, "symbol");
+    });
+
+    it("accepts application properties decoded by an older core-amqp copy", function () {
+      const decoded = decode(
+        AmqpAnnotatedMessage.toRheaMessage({
+          applicationProperties: {
+            byteValue: { type: "ubyte", value: 255 },
+            longValue: { type: "long", value: 9007199254740993n },
+          },
+          body: "body",
+        }),
+      );
+      const preservedTypes =
+        AmqpAnnotatedMessage.fromRheaMessage(decoded).applicationPropertiesWithAmqpTypes;
+      const legacyProperties = { ...decoded.application_properties };
+      const metadataSymbol = Symbol.for("@azure/core-amqp.applicationPropertiesWithTypes");
+      Object.defineProperty(legacyProperties, metadataSymbol, {
+        configurable: false,
+        enumerable: true,
+        value: preservedTypes,
+        writable: false,
+      });
+
+      const received = AmqpAnnotatedMessage.fromRheaMessage({
+        ...decoded,
+        application_properties: legacyProperties,
+      });
+
+      assert.notStrictEqual(received.applicationProperties, legacyProperties);
+      assert.deepEqual(received.applicationProperties, {
+        byteValue: 255,
+        longValue: 9007199254740992,
+      });
+      assert.isEmpty(Object.getOwnPropertySymbols({ ...received.applicationProperties }));
+      assert.isTrue(Object.getOwnPropertyDescriptor(legacyProperties, metadataSymbol)?.enumerable);
+      const resent = AmqpAnnotatedMessage.fromRheaMessage(
+        decode(AmqpAnnotatedMessage.toRheaMessage(received)),
+      );
+      assert.deepEqual(resent.applicationPropertiesWithAmqpTypes, preservedTypes);
     });
 
     it("uses preserved types when a received message is encoded again", function () {

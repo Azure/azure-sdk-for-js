@@ -103,6 +103,14 @@ export function _defineApplicationPropertiesWithAmqpTypes(
     typeof target.applicationProperties === "object" &&
     target.applicationProperties !== null
   ) {
+    if (
+      Object.getOwnPropertyDescriptor(
+        target.applicationProperties,
+        applicationPropertiesWithTypesSymbol,
+      )?.enumerable
+    ) {
+      target.applicationProperties = { ...target.applicationProperties };
+    }
     Object.defineProperty(target.applicationProperties, applicationPropertiesWithTypesSymbol, {
       configurable: false,
       enumerable: false,
