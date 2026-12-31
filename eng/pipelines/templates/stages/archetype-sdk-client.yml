@@ -57,7 +57,7 @@ extends:
   parameters:
     oneESTemplateTag: ${{ parameters.oneESTemplateTag }}
     stages:
-      - ${{ if and(eq(parameters.SkipPrValidation, true), eq(variables['Build.Reason'], 'Manual')) }}:
+      - ${{ if or(and(eq(parameters.SkipPrValidation, true), eq(variables['Build.Reason'], 'Manual')), startsWith(variables['Build.SourceBranch'], 'refs/heads/gh-readonly-queue/')) }}:
           - stage: NoOp
             displayName: No-op
             variables:
@@ -72,11 +72,11 @@ extends:
                   os: linux
                 steps:
                   - checkout: none
-                  - pwsh: Write-Host "PR validation skipped because SkipPrValidation was set to true for a manual run."
+                  - pwsh: Write-Host "PR validation skipped for a manual SkipPrValidation run or a merge queue branch."
                     displayName: Skip PR validation
 
       - stage: Build
-        condition: not(and(eq(${{ parameters.SkipPrValidation }}, true), eq(variables['Build.Reason'], 'Manual')))
+        condition: and(not(and(eq(${{ parameters.SkipPrValidation }}, true), eq(variables['Build.Reason'], 'Manual'))), not(startsWith(variables['Build.SourceBranch'], 'refs/heads/gh-readonly-queue/')))
         jobs:
           - template: /eng/pipelines/templates/jobs/ci.yml@self
             parameters:
@@ -104,7 +104,7 @@ extends:
           - template: /eng/pipelines/templates/variables/globals.yml@self
           - template: /eng/pipelines/templates/variables/image.yml@self
 
-      - ${{if and(not(and(eq(parameters.SkipPrValidation, true), eq(variables['Build.Reason'], 'Manual'))), ne(variables['Build.Reason'], 'PullRequest'), eq(variables['System.TeamProject'], 'internal'), eq(parameters.IncludeRelease,true))}}:
+      - ${{if and(not(and(eq(parameters.SkipPrValidation, true), eq(variables['Build.Reason'], 'Manual'))), not(startsWith(variables['Build.SourceBranch'], 'refs/heads/gh-readonly-queue/')), ne(variables['Build.Reason'], 'PullRequest'), eq(variables['System.TeamProject'], 'internal'), eq(parameters.IncludeRelease,true))}}:
           - template: archetype-js-release.yml@self
             parameters:
               DependsOn: Build
