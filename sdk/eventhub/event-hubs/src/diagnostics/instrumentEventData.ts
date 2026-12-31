@@ -5,6 +5,10 @@ import type { EventData } from "../eventData.js";
 import { isAmqpAnnotatedMessage } from "../eventData.js";
 import type { TracingContext } from "@azure/core-tracing";
 import type { AmqpAnnotatedMessage } from "@azure/core-amqp";
+import {
+  _defineApplicationPropertiesWithAmqpTypes,
+  _getApplicationPropertiesWithAmqpTypes,
+} from "@azure/core-amqp";
 import type { OperationOptions } from "../util/operationOptions.js";
 import type { MessagingOperationNames } from "./tracing.js";
 import { toSpanOptions, tracingClient } from "./tracing.js";
@@ -61,7 +65,11 @@ export function instrumentEventData(
 
       // create a copy so the original isn't modified
       if (isAmqpAnnotatedMessage(eventData)) {
+        const applicationPropertiesWithAmqpTypes =
+          eventData.applicationPropertiesWithAmqpTypes ??
+          _getApplicationPropertiesWithAmqpTypes(props);
         eventData = { ...eventData, applicationProperties: copiedProps };
+        _defineApplicationPropertiesWithAmqpTypes(eventData, applicationPropertiesWithAmqpTypes);
       } else {
         eventData = { ...eventData, properties: copiedProps };
       }
