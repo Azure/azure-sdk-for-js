@@ -66,7 +66,17 @@ export async function _$deleteDeserialize(result: PathUncheckedResponse): Promis
   return;
 }
 
-/** Drains requests and deletes an adapter deployment and its serving snapshot. */
+/**
+ * Drains requests and deletes an adapter deployment and its serving snapshot.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export function $delete(
   context: Client,
   resourceGroupName: string,
@@ -204,6 +214,14 @@ export async function _createOrUpdateDeserialize(
  * To create only when absent, send If-None-Match: *.
  * To update only a matching version, send If-Match with the ETag returned by GET.
  * Conditional requests, including retries, return 412 if the precondition is not met.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
  */
 export function createOrUpdate(
   context: Client,

@@ -5,12 +5,12 @@ const { CognitiveServicesManagementClient } = require("@azure/arm-cognitiveservi
 const { DefaultAzureCredential } = require("@azure/identity");
 
 /**
- * This sample demonstrates how to updates an account-owned cost control. Omitting properties preserves all existing cost control properties; setting properties to null or an empty object ({}) clears them all.
+ * This sample demonstrates how to updates an account-owned cost control. Omitting properties returns HTTP 400; setting properties to null or an empty object ({}) resets optional settings while preserving required budget properties.
  * A non-empty properties object updates selected fields, preserving omitted fields; a successful update that leaves the cost control unchanged retains its entity tag.
  * The complete merged result may contain at most one notification, including disabled notifications, and one Block action.
  * Exceeding either limit returns HTTP 400 without changing the stored definition.
  *
- * @summary updates an account-owned cost control. Omitting properties preserves all existing cost control properties; setting properties to null or an empty object ({}) clears them all.
+ * @summary updates an account-owned cost control. Omitting properties returns HTTP 400; setting properties to null or an empty object ({}) resets optional settings while preserving required budget properties.
  * A non-empty properties object updates selected fields, preserving omitted fields; a successful update that leaves the cost control unchanged retains its entity tag.
  * The complete merged result may contain at most one notification, including disabled notifications, and one Block action.
  * Exceeding either limit returns HTTP 400 without changing the stored definition.
@@ -37,12 +37,12 @@ async function clearFiltersAndRemoveNamedNotificationsAndBlockingActions() {
 }
 
 /**
- * This sample demonstrates how to updates an account-owned cost control. Omitting properties preserves all existing cost control properties; setting properties to null or an empty object ({}) clears them all.
+ * This sample demonstrates how to updates an account-owned cost control. Omitting properties returns HTTP 400; setting properties to null or an empty object ({}) resets optional settings while preserving required budget properties.
  * A non-empty properties object updates selected fields, preserving omitted fields; a successful update that leaves the cost control unchanged retains its entity tag.
  * The complete merged result may contain at most one notification, including disabled notifications, and one Block action.
  * Exceeding either limit returns HTTP 400 without changing the stored definition.
  *
- * @summary updates an account-owned cost control. Omitting properties preserves all existing cost control properties; setting properties to null or an empty object ({}) clears them all.
+ * @summary updates an account-owned cost control. Omitting properties returns HTTP 400; setting properties to null or an empty object ({}) resets optional settings while preserving required budget properties.
  * A non-empty properties object updates selected fields, preserving omitted fields; a successful update that leaves the cost control unchanged retains its entity tag.
  * The complete merged result may contain at most one notification, including disabled notifications, and one Block action.
  * Exceeding either limit returns HTTP 400 without changing the stored definition.

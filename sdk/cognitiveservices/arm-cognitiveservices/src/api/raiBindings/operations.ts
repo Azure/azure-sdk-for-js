@@ -125,7 +125,17 @@ export async function _$deleteDeserialize(result: PathUncheckedResponse): Promis
   return;
 }
 
-/** Deletes one RAI binding. */
+/**
+ * Deletes one RAI binding.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function $delete(
   context: Client,
   resourceGroupName: string,
@@ -193,7 +203,17 @@ export async function _createOrUpdateDeserialize(
   return raiBindingDeserializer(result.body);
 }
 
-/** Creates or replaces one RAI binding. */
+/**
+ * Creates or replaces one RAI binding.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function createOrUpdate(
   context: Client,
   resourceGroupName: string,

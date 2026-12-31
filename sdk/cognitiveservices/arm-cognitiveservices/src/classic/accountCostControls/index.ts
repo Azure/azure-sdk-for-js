@@ -29,7 +29,17 @@ export interface AccountCostControlsOperations {
     accountName: string,
     options?: AccountCostControlsListOptionalParams,
   ) => PagedAsyncIterableIterator<AccountCostControl>;
-  /** Deletes an account-owned cost control. */
+  /**
+   * Deletes an account-owned cost control.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   delete: (
     resourceGroupName: string,
     accountName: string,
@@ -37,10 +47,18 @@ export interface AccountCostControlsOperations {
     options?: AccountCostControlsDeleteOptionalParams,
   ) => Promise<void>;
   /**
-   * Updates an account-owned cost control. Omitting properties preserves all existing cost control properties; setting properties to null or an empty object ({}) clears them all.
+   * Updates an account-owned cost control. Omitting properties returns HTTP 400; setting properties to null or an empty object ({}) resets optional settings while preserving required budget properties.
    * A non-empty properties object updates selected fields, preserving omitted fields; a successful update that leaves the cost control unchanged retains its entity tag.
    * The complete merged result may contain at most one notification, including disabled notifications, and one Block action.
    * Exceeding either limit returns HTTP 400 without changing the stored definition.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
    */
   update: (
     resourceGroupName: string,
@@ -53,6 +71,14 @@ export interface AccountCostControlsOperations {
    * Creates or replaces an account-owned cost control.
    * The definition may contain at most one notification, including disabled notifications, and one Block action.
    * Exceeding either limit returns HTTP 400 without persisting the request.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
    */
   createOrUpdate: (
     resourceGroupName: string,
