@@ -1,0 +1,76 @@
+name: Validate pnpm lockfile merge
+
+on:
+  pull_request:
+    branches:
+      - main
+      # Temporary: allow a lockfile-only test PR before this workflow lands.
+      - users/jeremymeng/lockfile-merge-validation
+    paths:
+      - pnpm-lock.yaml
+      - .github/workflows/validate-lockfile-merge.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-lockfile-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Install and test merged lockfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out latest main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Merge pull request into main
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags origin "$PR_HEAD_SHA"
+          git -c user.name="GitHub Actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            merge --no-ff --no-edit FETCH_HEAD
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install pnpm
+        run: |
+          PNPM_PACKAGE=$(node -p "require('./package.json').packageManager")
+          npm install -g --allow-scripts=pnpm "$PNPM_PACKAGE"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install test proxy
+        shell: pwsh
+        run: |
+          $versionFile = 'eng/common/testproxy/target_version.txt'
+          if (Test-Path 'eng/target_proxy_version.txt') {
+            $versionFile = 'eng/target_proxy_version.txt'
+          }
+          ./eng/common/testproxy/install-test-proxy.ps1 `
+            -Version (Get-Content $versionFile -Raw).Trim() `
+            -InstallDirectory "$env:RUNNER_TEMP/test-proxy"
+
+      - name: Run Storage Queue Node.js tests
+        run: |
+          # Start the proxy outside dev-tool so proxy shutdown cannot mask test failures.
+          "$RUNNER_TEMP/test-proxy/Azure.Sdk.Tools.TestProxy" start -u \
+            --storage-location "$PWD" -- --urls http://localhost:5000 &
+          proxy_pid=$!
+          trap 'kill "$proxy_pid" 2>/dev/null || true; wait "$proxy_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 --max-time 3 \
+            http://localhost:5000/info/available
+          pnpm test:node -F @azure/storage-queue
