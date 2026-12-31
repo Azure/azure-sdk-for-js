@@ -1,6 +1,8 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+import { validatePathParameter } from "../utils.js";
+
 // ---------------------
 // interfaces
 // ---------------------
@@ -203,6 +205,13 @@ export function expandUrlTemplate(
         modifier: varMatch[2] || varMatch[3],
         reserved: option?.allowReserved,
       });
+      if (!op) {
+        const normalized = varValue === undefined ? "" : normalizeUnreserved(varValue);
+        validatePathParameter(normalized, varMatch[1]);
+        if (/[?#]/.test(normalized)) {
+          throw new TypeError(`${varMatch[1]} cannot contain '?' or '#'.`);
+        }
+      }
       if (varValue) {
         innerResult.push(varValue);
       }
@@ -210,7 +219,15 @@ export function expandUrlTemplate(
     return innerResult.join("");
   });
 
-  return normalizeUnreserved(result);
+  const expanded = normalizeUnreserved(result);
+  const [path] = expanded.split(/[?#]/, 1);
+  const relativePath = template.startsWith("/") && path.startsWith("/") ? path.slice(1) : path;
+  if (template !== "/") {
+    for (const segment of relativePath.split("/")) {
+      validatePathParameter(segment, "path segment");
+    }
+  }
+  return expanded;
 }
 
 /**

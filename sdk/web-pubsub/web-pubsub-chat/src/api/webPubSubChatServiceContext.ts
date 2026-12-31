@@ -3,6 +3,7 @@
 
 import { logger } from "../logger.js";
 import { KnownVersions } from "../models/models.js";
+import { validatePathParameter } from "../utils.js";
 import { Client, ClientOptions, getClient } from "@azure-rest/core-client";
 import { TokenCredential } from "@azure/core-auth";
 
@@ -32,9 +33,10 @@ export function createWebPubSubChatService(
   hub: string,
   options: WebPubSubChatServiceClientOptionalParams = {},
 ): WebPubSubChatServiceContext {
+  validatePathParameter(hub, "hub");
   const endpointUrl = options.endpoint ?? String(endpointParam);
   const prefixFromOptions = options?.userAgentOptions?.userAgentPrefix;
-  const userAgentInfo = `azsdk-js-web-pubsub-chat/1.0.0`;
+  const userAgentInfo = `azsdk-js-web-pubsub-chat/1.0.1`;
   const userAgentPrefix = prefixFromOptions
     ? `${prefixFromOptions} azsdk-js-api ${userAgentInfo}`
     : `azsdk-js-api ${userAgentInfo}`;

@@ -1,5 +1,11 @@
 # Release History
 
+## 1.0.1 (Unreleased)
+
+### Bugs Fixed
+
+- Improved validation for client and operation parameters. [#41254](https://github.com/Azure/azure-sdk-for-js/pull/41254)
+
 ## 1.0.0 (2026-12-21)
 
 ### Features Added

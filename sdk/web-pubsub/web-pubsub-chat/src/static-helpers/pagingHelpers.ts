@@ -105,11 +105,13 @@ export function buildPagedAsyncIterator<
   const nextLinkName = options.nextLinkName ?? "nextLink";
   const nextLinkMethod = options.nextLinkMethod ?? "GET";
   const apiVersion = options.apiVersion;
+  // _list*Send builds and validates the URL synchronously and only sends the HTTP request when awaited.
+  const initialResponse = getInitialResponse();
   const pagedResult: PagedResult<TElement, TPage, TPageSettings> = {
     getPage: async (pageLink?: string) => {
       let result;
       if (pageLink === undefined) {
-        result = await getInitialResponse();
+        result = await initialResponse;
       } else {
         const resolvedPageLink = apiVersion ? addApiVersionToUrl(pageLink, apiVersion) : pageLink;
         const requestParameters = operationOptionsToRequestParameters(
