@@ -336,6 +336,13 @@ function createFakeService(
           throw answer.error;
         }
         if ("status" in answer) {
+          if (answer.status === 204) {
+            return {
+              request,
+              status: 204,
+              headers: toHttpHeadersLike(createHttpHeaders({ etag: '"etag-1"' })),
+            };
+          }
           return {
             request,
             status: answer.status,
@@ -452,6 +459,7 @@ describe("BlobClient.downloadToBuffer with routing, end to end", () => {
       { layout: [{ ranges: [[1024, 4095, 0]], endpoints: ["not a url"] }] },
       1,
     ],
+    ["Get Blob Layout answers 204", { layout: [{ status: 204 }] }, 1],
     ["Get Blob Layout answers 400", { layout: [{ status: 400 }] }, 1],
     ["Get Blob Layout answers 503", { layout: [{ status: 503 }] }, 1],
     [

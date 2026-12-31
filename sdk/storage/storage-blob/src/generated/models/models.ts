@@ -904,6 +904,7 @@ export type StorageErrorCode =
   | "CopyAcrossAccountsNotSupported"
   | "CopyIdMismatch"
   | "FeatureVersionMismatch"
+  | "FeatureNotEnabled"
   | "IncrementalCopyBlobMismatch"
   | "IncrementalCopyOfEarlierVersionSnapshotNotAllowed"
   | "IncrementalCopySourceMustBeSnapshot"
@@ -4491,6 +4492,7 @@ export enum KnownVersions {
   V20270307 = "2027-03-07",
 }
 
+/** The response for the query operation. */
 export type BlockBlobQueryResponse = {
   /**
    * BROWSER ONLY
@@ -4508,6 +4510,7 @@ export type BlockBlobQueryResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the download operation. */
 export type BlobDownloadResponse = {
   /**
    * BROWSER ONLY
@@ -4525,6 +4528,7 @@ export type BlobDownloadResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the listBlobHierarchySegmentApacheArrow operation. */
 export type ContainerListBlobHierarchySegmentApacheArrowResponse = {
   /**
    * BROWSER ONLY
@@ -4542,6 +4546,7 @@ export type ContainerListBlobHierarchySegmentApacheArrowResponse = {
   readableStreamBody?: NodeReadableStream;
 };
 
+/** The response for the listBlobFlatSegmentApacheArrow operation. */
 export type ContainerListBlobFlatSegmentApacheArrowResponse = {
   /**
    * BROWSER ONLY

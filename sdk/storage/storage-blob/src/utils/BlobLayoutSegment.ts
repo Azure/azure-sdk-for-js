@@ -133,6 +133,11 @@ export async function fetchLayout(
         ifMatch: etag ?? options.ifMatch,
         marker,
       });
+      // A 204 has only headers, but a page without ranges can still have a continuation marker.
+      // This check also narrows the type of `layout`: the code below does not compile without it.
+      if (!("ranges" in layout) && !("nextMarker" in layout)) {
+        break;
+      }
       etag ??= layout.etag;
       segments.push(...toBlobLayoutSegments(layout));
       marker = layout.nextMarker || undefined;

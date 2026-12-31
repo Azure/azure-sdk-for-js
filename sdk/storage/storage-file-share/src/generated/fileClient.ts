@@ -11,6 +11,7 @@ import { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { FileClientOptionalParams } from "./api/fileContext.js";
 
+/** Azure File Storage provides scalable file shares in the cloud using SMB and NFS protocols. */
 export class FileClient {
   private _client: FileContext;
   /** The pipeline used by this client to make requests */

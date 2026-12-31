@@ -4,6 +4,7 @@
 import type { AbortSignalLike } from "@azure/abort-controller";
 import { isRestError } from "@azure/core-rest-pipeline";
 import { BlobServiceClient } from "../BlobServiceClient.js";
+import type { StorageErrorCode } from "../generated/index.js";
 import { logger } from "../log.js";
 import type { PipelineLike } from "../Pipeline.js";
 import { isIpEndpointStyle } from "../utils/utils.common.js";
@@ -13,7 +14,7 @@ import type { SessionContext, SessionTokenInfo } from "./models.js";
 import { createBearerFallback, FALLBACK_COOLDOWN_MS } from "./models.js";
 
 /** Service error code returned when the account does not have sessions enabled. */
-const FEATURE_NOT_ENABLED = "FeatureNotEnabled";
+const FEATURE_NOT_ENABLED = "FeatureNotEnabled" satisfies StorageErrorCode;
 
 /**
  * Upper bound on cached container sessions. A client that walks many containers would otherwise

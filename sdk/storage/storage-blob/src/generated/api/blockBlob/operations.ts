@@ -275,7 +275,17 @@ export function _queryDeserializeExceptionHeaders(result: PathUncheckedResponse)
   };
 }
 
-/** Queries the data of the specified blob with the provided query expressions. */
+/**
+ * Queries the data of the specified blob with the provided query expressions.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function query(
   context: Client,
   queryRequest: QueryRequest,
@@ -727,7 +737,17 @@ export function _commitBlockListDeserializeExceptionHeaders(result: PathUnchecke
   };
 }
 
-/** Writes to the block blob by specifying the list of block IDs that make up the blob. */
+/**
+ * Writes to the block blob by specifying the list of block IDs that make up the blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function commitBlockList(
   context: Client,
   blocks: BlockLookupList,
@@ -1473,7 +1493,17 @@ export function _uploadBlobFromUrlDeserializeExceptionHeaders(result: PathUnchec
   };
 }
 
-/** Uploads the content from the specified URL to the block blob. If the blob already exists, the data and any existing metadata will be overwritten. */
+/**
+ * Uploads the content from the specified URL to the block blob. If the blob already exists, the data and any existing metadata will be overwritten.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function uploadBlobFromUrl(
   context: Client,
   copySource: string,
@@ -1744,7 +1774,17 @@ export function _uploadDeserializeExceptionHeaders(result: PathUncheckedResponse
   };
 }
 
-/** Uploads the content to the specified block blob. If the blob already exists, the data and any existing metadata will be overwritten. */
+/**
+ * Uploads the content to the specified block blob. If the blob already exists, the data and any existing metadata will be overwritten.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function upload(
   context: Client,
   body: Uint8Array,

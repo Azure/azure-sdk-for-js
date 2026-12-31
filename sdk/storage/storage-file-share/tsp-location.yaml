@@ -1,4 +1,4 @@
 directory: specification/storage/data-plane/FileStorage
-commit: 678943252036e7a71b4d4ac249eda970b6cacc03
+commit: e92d56507558ffba90b5a9362d2ae4b64fdf4592
 repo: Azure/azure-rest-api-specs
 additionalDirectories:

@@ -29,7 +29,17 @@ import { StorageCompatResponseInfo } from "../../static-helpers/storageCompatRes
 
 /** Interface representing a PageBlob operations. */
 export interface PageBlobOperations {
-  /** Copies a snapshot of the source page blob to a destination page blob. The snapshot is copied such that only the differential changes between the previously copied snapshot are transferred to the destination. */
+  /**
+   * Copies a snapshot of the source page blob to a destination page blob. The snapshot is copied such that only the differential changes between the previously copied snapshot are transferred to the destination.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   copyIncremental: (
     copySource: string,
     options?: PageBlobCopyIncrementalOptionalParams,
@@ -57,7 +67,17 @@ export interface PageBlobOperations {
       }
     >
   >;
-  /** Updates the sequence number of the specified page blob. The operation will fail if the specified sequence number is less than the current sequence number of the blob. */
+  /**
+   * Updates the sequence number of the specified page blob. The operation will fail if the specified sequence number is less than the current sequence number of the blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   setSequenceNumber: (
     sequenceNumberAction: SequenceNumberActionType,
     options?: PageBlobSetSequenceNumberOptionalParams,
@@ -83,7 +103,17 @@ export interface PageBlobOperations {
       }
     >
   >;
-  /** Changes the size of the specified page blob. */
+  /**
+   * Changes the size of the specified page blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   resize: (
     size: number,
     options?: PageBlobResizeOptionalParams,
@@ -109,7 +139,17 @@ export interface PageBlobOperations {
       }
     >
   >;
-  /** Returns the list of page ranges in the diff between the specified page blob and the specified previous snapshot. */
+  /**
+   * Returns the list of page ranges in the diff between the specified page blob and the specified previous snapshot.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   getPageRangesDiff: (
     options?: PageBlobGetPageRangesDiffOptionalParams,
   ) => Promise<
@@ -137,7 +177,17 @@ export interface PageBlobOperations {
         }
       >
   >;
-  /** Returns the list of valid page ranges for the specified page blob. */
+  /**
+   * Returns the list of valid page ranges for the specified page blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   getPageRanges: (
     options?: PageBlobGetPageRangesOptionalParams,
   ) => Promise<
@@ -165,7 +215,17 @@ export interface PageBlobOperations {
         }
       >
   >;
-  /** Writes a range of pages to the specified page blob where the contents are read from a URL. */
+  /**
+   * Writes a range of pages to the specified page blob where the contents are read from a URL.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   uploadPagesFromUrl: (
     sourceUrl: string,
     sourceRange: string,
@@ -204,7 +264,17 @@ export interface PageBlobOperations {
       }
     >
   >;
-  /** Clears a range of pages from the specified page blob. */
+  /**
+   * Clears a range of pages from the specified page blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   clearPages: (
     range: string,
     options?: PageBlobClearPagesOptionalParams,
@@ -234,7 +304,17 @@ export interface PageBlobOperations {
       }
     >
   >;
-  /** Writes a range of pages to the specified page blob. */
+  /**
+   * Writes a range of pages to the specified page blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   uploadPages: (
     body: Uint8Array,
     contentLength: number,
@@ -274,7 +354,17 @@ export interface PageBlobOperations {
       }
     >
   >;
-  /** Creates a new page blob. */
+  /**
+   * Creates a new page blob.
+   *
+   * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+   * the service may return:
+   * - `412 Precondition Failed` if the resource changed since the specified condition.
+   * - `304 Not Modified` for GET requests if the resource has not changed.
+   *
+   * The SDK does not automatically retry or resolve conflicts.
+   * You should handle these status codes in your application logic.
+   */
   create: (
     size: number,
     options?: PageBlobCreateOptionalParams,

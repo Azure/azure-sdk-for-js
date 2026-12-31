@@ -157,7 +157,17 @@ export function _copyIncrementalDeserializeExceptionHeaders(result: PathUnchecke
   };
 }
 
-/** Copies a snapshot of the source page blob to a destination page blob. The snapshot is copied such that only the differential changes between the previously copied snapshot are transferred to the destination. */
+/**
+ * Copies a snapshot of the source page blob to a destination page blob. The snapshot is copied such that only the differential changes between the previously copied snapshot are transferred to the destination.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function copyIncremental(
   context: Client,
   copySource: string,
@@ -318,7 +328,17 @@ export function _setSequenceNumberDeserializeExceptionHeaders(result: PathUnchec
   };
 }
 
-/** Updates the sequence number of the specified page blob. The operation will fail if the specified sequence number is less than the current sequence number of the blob. */
+/**
+ * Updates the sequence number of the specified page blob. The operation will fail if the specified sequence number is less than the current sequence number of the blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function setSequenceNumber(
   context: Client,
   sequenceNumberAction: SequenceNumberActionType,
@@ -483,7 +503,17 @@ export function _resizeDeserializeExceptionHeaders(result: PathUncheckedResponse
   };
 }
 
-/** Changes the size of the specified page blob. */
+/**
+ * Changes the size of the specified page blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function resize(
   context: Client,
   size: number,
@@ -654,7 +684,17 @@ export function _getPageRangesDiffDeserializeExceptionHeaders(result: PathUnchec
   };
 }
 
-/** Returns the list of page ranges in the diff between the specified page blob and the specified previous snapshot. */
+/**
+ * Returns the list of page ranges in the diff between the specified page blob and the specified previous snapshot.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function getPageRangesDiff(
   context: Client,
   options: PageBlobGetPageRangesDiffOptionalParams = { requestOptions: {} },
@@ -821,7 +861,17 @@ export function _getPageRangesDeserializeExceptionHeaders(result: PathUncheckedR
   };
 }
 
-/** Returns the list of valid page ranges for the specified page blob. */
+/**
+ * Returns the list of valid page ranges for the specified page blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function getPageRanges(
   context: Client,
   options: PageBlobGetPageRangesOptionalParams = { requestOptions: {} },
@@ -1087,7 +1137,17 @@ export function _uploadPagesFromUrlDeserializeExceptionHeaders(result: PathUnche
   };
 }
 
-/** Writes a range of pages to the specified page blob where the contents are read from a URL. */
+/**
+ * Writes a range of pages to the specified page blob where the contents are read from a URL.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function uploadPagesFromUrl(
   context: Client,
   sourceUrl: string,
@@ -1296,7 +1356,17 @@ export function _clearPagesDeserializeExceptionHeaders(result: PathUncheckedResp
   };
 }
 
-/** Clears a range of pages from the specified page blob. */
+/**
+ * Clears a range of pages from the specified page blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function clearPages(
   context: Client,
   range: string,
@@ -1540,7 +1610,17 @@ export function _uploadPagesDeserializeExceptionHeaders(result: PathUncheckedRes
   };
 }
 
-/** Writes a range of pages to the specified page blob. */
+/**
+ * Writes a range of pages to the specified page blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function uploadPages(
   context: Client,
   body: Uint8Array,
@@ -1782,7 +1862,17 @@ export function _createDeserializeExceptionHeaders(result: PathUncheckedResponse
   };
 }
 
-/** Creates a new page blob. */
+/**
+ * Creates a new page blob.
+ *
+ * **Important:** If you set conditional headers (e.g., `If-Unmodified-Since`, `If-Match`),
+ * the service may return:
+ * - `412 Precondition Failed` if the resource changed since the specified condition.
+ * - `304 Not Modified` for GET requests if the resource has not changed.
+ *
+ * The SDK does not automatically retry or resolve conflicts.
+ * You should handle these status codes in your application logic.
+ */
 export async function create(
   context: Client,
   size: number,
