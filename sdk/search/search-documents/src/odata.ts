@@ -23,6 +23,11 @@ function escapeQuotesIfString(input: unknown, previous: string): string | unknow
   return result;
 }
 
+function formatDate(input: Date): string {
+  // Edm.DateTimeOffset literals are unquoted ISO 8601 date-times in UTC.
+  return input.toISOString();
+}
+
 /**
  * Escapes an odata filter expression to avoid errors with quoting string literals.
  * Example usage:
@@ -45,6 +50,8 @@ export function odata(strings: TemplateStringsArray, ...values: unknown[]): stri
     if (i < values.length) {
       if (values[i] === null || values[i] === undefined) {
         results.push(formatNullAndUndefined(values[i]));
+      } else if (values[i] instanceof Date) {
+        results.push(formatDate(values[i] as Date));
       } else {
         results.push(escapeQuotesIfString(values[i], strings[i]));
       }
