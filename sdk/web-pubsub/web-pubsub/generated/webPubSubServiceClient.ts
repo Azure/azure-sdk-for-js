@@ -74,6 +74,7 @@ import { Pipeline } from "@azure/core-rest-pipeline";
 
 export type { WebPubSubServiceClientOptionalParams } from "./api/webPubSubServiceContext.js";
 
+/** WebPubSubServiceClient */
 export class WebPubSubServiceClient {
   private _client: WebPubSubServiceContext;
   /** The pipeline used by this client to make requests */
@@ -86,14 +87,7 @@ export class WebPubSubServiceClient {
     hub: string,
     options: WebPubSubServiceClientOptionalParams = {},
   ) {
-    const prefixFromOptions = options?.userAgentOptions?.userAgentPrefix;
-    const userAgentPrefix = prefixFromOptions
-      ? `${prefixFromOptions} azsdk-js-client`
-      : `azsdk-js-client`;
-    this._client = createWebPubSubService(endpointParam, credential, hub, {
-      ...options,
-      userAgentOptions: { userAgentPrefix },
-    });
+    this._client = createWebPubSubService(endpointParam, credential, hub, options);
     this.pipeline = this._client.pipeline;
   }
 

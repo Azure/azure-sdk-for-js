@@ -3,8 +3,6 @@
 exports:
   "./package.json": "./package.json"
   ".": "./src/index.ts"
-  "./api": "./src/api/index.ts"
-  "./models": "./src/models/index.ts"
 
 targets:
   - name: browser

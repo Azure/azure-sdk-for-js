@@ -21,6 +21,7 @@ import {
   buildPagedAsyncIterator,
 } from "../static-helpers/pagingHelpers.js";
 import { expandUrlTemplate } from "../static-helpers/urlTemplate.js";
+import { shouldDeserializeResponse, validateResponseStatus } from "../legacyOperationOptions.js";
 import {
   AddUserToGroupOptionalParams,
   RemoveUserFromGroupOptionalParams,
@@ -49,11 +50,11 @@ import {
   GetServiceStatusOptionalParams,
 } from "./options.js";
 import {
-  StreamableMethod,
-  PathUncheckedResponse,
-  createRestError,
+  type StreamableMethod,
+  type PathUncheckedResponse,
   operationOptionsToRequestParameters,
 } from "@azure-rest/core-client";
+import type { RequestBodyType } from "@azure/core-rest-pipeline";
 
 export function _addUserToGroupSend(
   context: Client,
@@ -77,13 +78,7 @@ export function _addUserToGroupSend(
 }
 
 export async function _addUserToGroupDeserialize(result: PathUncheckedResponse): Promise<void> {
-  const expectedStatuses = ["200"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["200"], errorDetailDeserializer);
 
   return;
 }
@@ -123,13 +118,7 @@ export function _removeUserFromGroupSend(
 export async function _removeUserFromGroupDeserialize(
   result: PathUncheckedResponse,
 ): Promise<void> {
-  const expectedStatuses = ["204"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["204"], errorDetailDeserializer);
 
   return;
 }
@@ -167,13 +156,7 @@ export function _removeUserFromAllGroupsSend(
 export async function _removeUserFromAllGroupsDeserialize(
   result: PathUncheckedResponse,
 ): Promise<void> {
-  const expectedStatuses = ["204"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["204"], errorDetailDeserializer);
 
   return;
 }
@@ -192,7 +175,7 @@ export function _sendToUserSend(
   context: Client,
   userId: string,
   contentType: MessageContentType,
-  message: Uint8Array,
+  message: RequestBodyType,
   options: SendToUserOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -216,13 +199,7 @@ export function _sendToUserSend(
 }
 
 export async function _sendToUserDeserialize(result: PathUncheckedResponse): Promise<void> {
-  const expectedStatuses = ["202"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["202"], errorDetailDeserializer);
 
   return;
 }
@@ -232,7 +209,7 @@ export async function sendToUser(
   context: Client,
   userId: string,
   contentType: MessageContentType,
-  message: Uint8Array,
+  message: RequestBodyType,
   options: SendToUserOptionalParams = { requestOptions: {} },
 ): Promise<void> {
   const result = await _sendToUserSend(context, userId, contentType, message, options);
@@ -267,13 +244,7 @@ export function _closeUserConnectionsSend(
 export async function _closeUserConnectionsDeserialize(
   result: PathUncheckedResponse,
 ): Promise<void> {
-  const expectedStatuses = ["204"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["204"], errorDetailDeserializer);
 
   return;
 }
@@ -308,13 +279,7 @@ export function _userExistsSend(
 }
 
 export async function _userExistsDeserialize(result: PathUncheckedResponse): Promise<boolean> {
-  const expectedStatuses = ["200", "404"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["200", "404"], errorDetailDeserializer);
 
   return result.status === "200";
 }
@@ -352,13 +317,7 @@ export function _grantPermissionSend(
 }
 
 export async function _grantPermissionDeserialize(result: PathUncheckedResponse): Promise<void> {
-  const expectedStatuses = ["200"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["200"], errorDetailDeserializer);
 
   return;
 }
@@ -397,13 +356,7 @@ export function _checkPermissionSend(
 }
 
 export async function _checkPermissionDeserialize(result: PathUncheckedResponse): Promise<boolean> {
-  const expectedStatuses = ["200", "404"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["200", "404"], errorDetailDeserializer);
 
   return result.status === "200";
 }
@@ -442,13 +395,7 @@ export function _revokePermissionSend(
 }
 
 export async function _revokePermissionDeserialize(result: PathUncheckedResponse): Promise<void> {
-  const expectedStatuses = ["204"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["204"], errorDetailDeserializer);
 
   return;
 }
@@ -488,13 +435,7 @@ export function _addConnectionToGroupSend(
 export async function _addConnectionToGroupDeserialize(
   result: PathUncheckedResponse,
 ): Promise<void> {
-  const expectedStatuses = ["200"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["200"], errorDetailDeserializer);
 
   return;
 }
@@ -534,13 +475,7 @@ export function _removeConnectionFromGroupSend(
 export async function _removeConnectionFromGroupDeserialize(
   result: PathUncheckedResponse,
 ): Promise<void> {
-  const expectedStatuses = ["204"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["204"], errorDetailDeserializer);
 
   return;
 }
@@ -567,7 +502,7 @@ export function _listConnectionsInGroupSend(
       hub: context.hub,
       group: group,
       "api%2Dversion": context.apiVersion ?? "2024-12-01",
-      maxpagesize: options?.maxpagesize,
+      maxpagesize: options?.maxPageSize,
       top: options?.top,
       continuationToken: options?.continuationToken,
     },
@@ -584,13 +519,7 @@ export function _listConnectionsInGroupSend(
 export async function _listConnectionsInGroupDeserialize(
   result: PathUncheckedResponse,
 ): Promise<_GroupMemberPagedValues> {
-  const expectedStatuses = ["200"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["200"], errorDetailDeserializer);
 
   return _groupMemberPagedValuesDeserializer(result.body);
 }
@@ -616,7 +545,7 @@ export function _sendToGroupSend(
   context: Client,
   group: string,
   contentType: MessageContentType,
-  message: Uint8Array,
+  message: RequestBodyType,
   options: SendToGroupOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -625,9 +554,9 @@ export function _sendToGroupSend(
       hub: context.hub,
       group: group,
       "api%2Dversion": context.apiVersion ?? "2024-12-01",
-      excluded: !options?.excluded
-        ? options?.excluded
-        : options?.excluded.map((p: any) => {
+      excluded: !options?.excludedConnections
+        ? options?.excludedConnections
+        : options?.excludedConnections.map((p: any) => {
             return p;
           }),
       filter: options?.filter,
@@ -645,13 +574,7 @@ export function _sendToGroupSend(
 }
 
 export async function _sendToGroupDeserialize(result: PathUncheckedResponse): Promise<void> {
-  const expectedStatuses = ["202"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["202"], errorDetailDeserializer);
 
   return;
 }
@@ -661,7 +584,7 @@ export async function sendToGroup(
   context: Client,
   group: string,
   contentType: MessageContentType,
-  message: Uint8Array,
+  message: RequestBodyType,
   options: SendToGroupOptionalParams = { requestOptions: {} },
 ): Promise<void> {
   const result = await _sendToGroupSend(context, group, contentType, message, options);
@@ -696,13 +619,7 @@ export function _closeGroupConnectionsSend(
 export async function _closeGroupConnectionsDeserialize(
   result: PathUncheckedResponse,
 ): Promise<void> {
-  const expectedStatuses = ["204"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["204"], errorDetailDeserializer);
 
   return;
 }
@@ -737,13 +654,7 @@ export function _groupExistsSend(
 }
 
 export async function _groupExistsDeserialize(result: PathUncheckedResponse): Promise<boolean> {
-  const expectedStatuses = ["200", "404"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["200", "404"], errorDetailDeserializer);
 
   return result.status === "200";
 }
@@ -780,13 +691,7 @@ export function _removeConnectionFromAllGroupsSend(
 export async function _removeConnectionFromAllGroupsDeserialize(
   result: PathUncheckedResponse,
 ): Promise<void> {
-  const expectedStatuses = ["204"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["204"], errorDetailDeserializer);
 
   return;
 }
@@ -805,7 +710,7 @@ export function _sendToConnectionSend(
   context: Client,
   connectionId: string,
   contentType: MessageContentType,
-  message: Uint8Array,
+  message: RequestBodyType,
   options: SendToConnectionOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -828,13 +733,7 @@ export function _sendToConnectionSend(
 }
 
 export async function _sendToConnectionDeserialize(result: PathUncheckedResponse): Promise<void> {
-  const expectedStatuses = ["202"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["202"], errorDetailDeserializer);
 
   return;
 }
@@ -844,7 +743,7 @@ export async function sendToConnection(
   context: Client,
   connectionId: string,
   contentType: MessageContentType,
-  message: Uint8Array,
+  message: RequestBodyType,
   options: SendToConnectionOptionalParams = { requestOptions: {} },
 ): Promise<void> {
   const result = await _sendToConnectionSend(context, connectionId, contentType, message, options);
@@ -873,13 +772,7 @@ export function _connectionExistsSend(
 export async function _connectionExistsDeserialize(
   result: PathUncheckedResponse,
 ): Promise<boolean> {
-  const expectedStatuses = ["200", "404"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["200", "404"], errorDetailDeserializer);
 
   return result.status === "200";
 }
@@ -915,13 +808,7 @@ export function _closeConnectionSend(
 }
 
 export async function _closeConnectionDeserialize(result: PathUncheckedResponse): Promise<void> {
-  const expectedStatuses = ["204"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["204"], errorDetailDeserializer);
 
   return;
 }
@@ -939,7 +826,7 @@ export async function closeConnection(
 export function _sendToAllSend(
   context: Client,
   contentType: MessageContentType,
-  message: Uint8Array,
+  message: RequestBodyType,
   options: SendToAllOptionalParams = { requestOptions: {} },
 ): StreamableMethod {
   const path = expandUrlTemplate(
@@ -947,9 +834,9 @@ export function _sendToAllSend(
     {
       hub: context.hub,
       "api%2Dversion": context.apiVersion ?? "2024-12-01",
-      excluded: !options?.excluded
-        ? options?.excluded
-        : options?.excluded.map((p: any) => {
+      excluded: !options?.excludedConnections
+        ? options?.excludedConnections
+        : options?.excludedConnections.map((p: any) => {
             return p;
           }),
       filter: options?.filter,
@@ -967,13 +854,7 @@ export function _sendToAllSend(
 }
 
 export async function _sendToAllDeserialize(result: PathUncheckedResponse): Promise<void> {
-  const expectedStatuses = ["202"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["202"], errorDetailDeserializer);
 
   return;
 }
@@ -982,7 +863,7 @@ export async function _sendToAllDeserialize(result: PathUncheckedResponse): Prom
 export async function sendToAll(
   context: Client,
   contentType: MessageContentType,
-  message: Uint8Array,
+  message: RequestBodyType,
   options: SendToAllOptionalParams = { requestOptions: {} },
 ): Promise<void> {
   const result = await _sendToAllSend(context, contentType, message, options);
@@ -1014,13 +895,7 @@ export function _removeConnectionsFromGroupsSend(
 export async function _removeConnectionsFromGroupsDeserialize(
   result: PathUncheckedResponse,
 ): Promise<void> {
-  const expectedStatuses = ["200"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["200"], errorDetailDeserializer);
 
   return;
 }
@@ -1045,15 +920,15 @@ export function _generateClientTokenSend(
       hub: context.hub,
       "api%2Dversion": context.apiVersion ?? "2024-12-01",
       userId: options?.userId,
-      role: !options?.role
-        ? options?.role
-        : options?.role.map((p: any) => {
+      role: !options?.roles
+        ? options?.roles
+        : options?.roles.map((p: any) => {
             return p;
           }),
-      minutesToExpire: options?.minutesToExpire,
-      group: !options?.group
-        ? options?.group
-        : options?.group.map((p: any) => {
+      minutesToExpire: options?.expirationTimeInMinutes,
+      group: !options?.groups
+        ? options?.groups
+        : options?.groups.map((p: any) => {
             return p;
           }),
       clientType: options?.clientType,
@@ -1062,21 +937,22 @@ export function _generateClientTokenSend(
       allowReserved: options?.requestOptions?.skipUrlEncoding,
     },
   );
-  return context.path(path).post({ ...operationOptionsToRequestParameters(options) });
+  return context.path(path).post({
+    ...operationOptionsToRequestParameters(options),
+    headers: {
+      accept: "text/plain, application/json, text/json",
+      ...options.requestOptions?.headers,
+    },
+  });
 }
 
 export async function _generateClientTokenDeserialize(
   result: PathUncheckedResponse,
 ): Promise<ClientTokenResponse> {
-  const expectedStatuses = ["200"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
-
-  return clientTokenResponseDeserializer(result.body);
+  validateResponseStatus(result, ["200"], errorDetailDeserializer);
+  return shouldDeserializeResponse(result)
+    ? clientTokenResponseDeserializer(result.body)
+    : result.body;
 }
 
 /** Generate token for the client to connect Azure Web PubSub service. */
@@ -1114,13 +990,7 @@ export function _closeAllConnectionsSend(
 export async function _closeAllConnectionsDeserialize(
   result: PathUncheckedResponse,
 ): Promise<void> {
-  const expectedStatuses = ["204"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["204"], errorDetailDeserializer);
 
   return;
 }
@@ -1159,13 +1029,7 @@ export function _addConnectionsToGroupsSend(
 export async function _addConnectionsToGroupsDeserialize(
   result: PathUncheckedResponse,
 ): Promise<void> {
-  const expectedStatuses = ["200"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["200"], errorDetailDeserializer);
 
   return;
 }
@@ -1197,13 +1061,7 @@ export function _getServiceStatusSend(
 }
 
 export async function _getServiceStatusDeserialize(result: PathUncheckedResponse): Promise<void> {
-  const expectedStatuses = ["200"];
-  if (!expectedStatuses.includes(result.status)) {
-    const error = createRestError(result);
-    error.details = errorDetailDeserializer(result.body);
-
-    throw error;
-  }
+  validateResponseStatus(result, ["200"], errorDetailDeserializer);
 
   return;
 }

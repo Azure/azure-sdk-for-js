@@ -1,8 +1,9 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { Client, createRestError, PathUncheckedResponse } from "@azure-rest/core-client";
+import type { Client, PathUncheckedResponse } from "@azure-rest/core-client";
 import { RestError } from "@azure/core-rest-pipeline";
+import { shouldDeserializeResponse, validateResponseStatus } from "../legacyOperationOptions.js";
 
 /**
  * Options for the byPage method
@@ -114,10 +115,13 @@ export function buildPagedAsyncIterator<
             ? await client.pathUnchecked(resolvedPageLink).post()
             : await client.pathUnchecked(resolvedPageLink).get();
       }
-      checkPagingRequest(result, expectedStatuses);
-      const results = await processResponseBody(result as TResponse);
+      validateResponseStatus(result, expectedStatuses);
+      const deserialize = shouldDeserializeResponse(result);
+      const results = deserialize
+        ? await processResponseBody(result as TResponse)
+        : (result.body ?? {});
       const nextLink = getNextLink(results, nextLinkName);
-      const values = getElements<TElement>(results, itemName) as TPage;
+      const values = getElements<TElement>(results, itemName, !deserialize) as TPage;
       return {
         page: values,
         nextPageLink: nextLink,
@@ -227,8 +231,11 @@ function getNextLink(body: unknown, nextLinkName?: string): string | undefined {
 /**
  * Gets the elements of the current request in the body.
  */
-function getElements<T = unknown>(body: unknown, itemName: string): T[] {
+function getElements<T = unknown>(body: unknown, itemName: string, allowMissing: boolean): T[] {
   const value = (body as Record<string, unknown>)[itemName] as T[];
+  if (allowMissing && value == null) {
+    return [];
+  }
   if (!Array.isArray(value)) {
     throw new RestError(
       `Couldn't paginate response\n Body doesn't contain an array property with name: ${itemName}`,
@@ -236,18 +243,6 @@ function getElements<T = unknown>(body: unknown, itemName: string): T[] {
   }
 
   return value ?? [];
-}
-
-/**
- * Checks if a request failed
- */
-function checkPagingRequest(response: PathUncheckedResponse, expectedStatuses: string[]): void {
-  if (!expectedStatuses.includes(response.status)) {
-    throw createRestError(
-      `Pagination failed with unexpected statusCode ${response.status}`,
-      response,
-    );
-  }
 }
 
 /**
@@ -261,9 +256,7 @@ function addApiVersionToUrl(url: string, apiVersion: string): string {
   const urlObj = new URL(url, "https://microsoft.com");
   if (!urlObj.searchParams.get("api-version")) {
     // Append one if there is no apiVersion
-    return `${url}${
-      Array.from(urlObj.searchParams.keys()).length > 0 ? "&" : "?"
-    }api-version=${apiVersion}`;
+    return `${url}${urlObj.search ? "&" : "?"}api-version=${apiVersion}`;
   }
   return url;
 }
