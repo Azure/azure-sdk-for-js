@@ -12,6 +12,10 @@ import {
   TRACEPARENT_PROPERTY,
 } from "../../src/diagnostics/instrumentEventData.js";
 import { assert, expect } from "../utils/chai.js";
+import { AmqpAnnotatedMessage } from "@azure/core-amqp";
+import { message } from "rhea-promise";
+import { fromRheaMessage } from "../../src/eventData.js";
+import type { EventDataBatchImpl } from "../../src/eventDataBatch.js";
 
 type ClientCommonMethods = Pick<
   EventHubProducerClient,
@@ -203,6 +207,67 @@ describe("Tracing", () => {
     });
 
     describe("when the span is valid", () => {
+      for (const propertySource of ["decoded", "reused", "legacy"]) {
+        it(`preserves raw AMQP types in traced batches (${propertySource} properties)`, async () => {
+          const decoded = message.decode(
+            message.encode(
+              AmqpAnnotatedMessage.toRheaMessage({
+                body: "test",
+                bodyType: "value",
+                applicationProperties: {
+                  byteValue: { type: "ubyte", value: 255 },
+                  longValue: { type: "long", value: 9007199254740993n },
+                },
+              }),
+            ),
+          );
+          const received = fromRheaMessage({ ...decoded, body: decoded.body }, false);
+          const rawMessage = received.getRawAmqpMessage();
+          const input = propertySource === "decoded" ? rawMessage : { ...rawMessage };
+          if (propertySource === "legacy") {
+            input.applicationProperties = { ...rawMessage.applicationProperties };
+            Object.defineProperty(
+              input.applicationProperties,
+              Symbol.for("@azure/core-amqp.applicationPropertiesWithTypes"),
+              {
+                enumerable: true,
+                value: rawMessage.applicationPropertiesWithAmqpTypes,
+              },
+            );
+          }
+          const producer = createProducer().producer;
+          try {
+            const batch = await producer.createBatch({ partitionId: "0" });
+            const { span } = new MockInstrumenter().startSpan("test");
+            (span as MockTracingSpan).setIsRecording(true);
+            vi.spyOn(tracingClient, "startSpan").mockReturnValue({
+              span,
+              updatedOptions: { tracingOptions: { tracingContext: createMockTracingContext() } },
+            });
+            vi.spyOn(tracingClient, "createRequestHeaders").mockReturnValue({
+              traceparent: "fake-traceparent-header",
+            });
+
+            assert.isTrue(batch.tryAdd(input));
+            const envelope = message.decode((batch as EventDataBatchImpl)._generateMessage());
+            const forwardedMessage = message.decode(envelope.body.content);
+            const forwarded = AmqpAnnotatedMessage.fromRheaMessage({
+              ...forwardedMessage,
+              body: forwardedMessage.body,
+            });
+            assert.deepEqual(forwarded.applicationPropertiesWithAmqpTypes, {
+              ...rawMessage.applicationPropertiesWithAmqpTypes,
+              [TRACEPARENT_PROPERTY]: { type: "string", value: "fake-traceparent-header" },
+            });
+            assert.isUndefined(rawMessage.applicationProperties?.[TRACEPARENT_PROPERTY]);
+            assert.isUndefined(input.applicationProperties?.[TRACEPARENT_PROPERTY]);
+            assert.isEmpty(Object.getOwnPropertySymbols({ ...rawMessage.applicationProperties }));
+          } finally {
+            await producer.close();
+          }
+        });
+      }
+
       it("sets the traceparent on eventData", async () => {
         const instrumenter = new MockInstrumenter();
         const { span: recordingSpan } = instrumenter.startSpan("test");

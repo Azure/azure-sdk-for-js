@@ -215,8 +215,8 @@ export function fromRheaMessage(
       }
     }
   }
-  if (msg.application_properties) {
-    data.properties = convertDatesToNumbers(msg.application_properties);
+  if (rawMessage.applicationProperties) {
+    data.properties = convertDatesToNumbers(rawMessage.applicationProperties);
   }
   if (msg.delivery_annotations) {
     data.lastEnqueuedOffset = msg.delivery_annotations.last_enqueued_offset;

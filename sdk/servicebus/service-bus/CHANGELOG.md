@@ -11,6 +11,7 @@
 
 ### Bugs Fixed
 
+- Preserve AMQP application property types when forwarding received property maps or cloned messages with tracing enabled, without exposing internal metadata in property equality. [#40833](https://github.com/Azure/azure-sdk-for-js/issues/40833)
 - The default retry `mode` for Service Bus clients now correctly takes effect on the streaming-receiver (`subscribe`) path. Previously, because `RetryMode.Exponential === 0`, an explicitly configured `retryOptions.mode: Exponential` was treated as unset and silently reverted to `Fixed` on that path. [#39314](https://github.com/Azure/azure-sdk-for-js/pull/39314)
 
 ### Other Changes

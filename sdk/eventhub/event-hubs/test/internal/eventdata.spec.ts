@@ -64,6 +64,41 @@ describe("EventData", () => {
     });
 
     describe("properties", () => {
+      it("hides legacy decoder metadata while preserving property date conversion", () => {
+        const timestamp = new Date("2026-01-01T00:00:00.000Z");
+        const legacyProperties = { propKey: "propValue", timestamp };
+        const metadataSymbol = Symbol.for("@azure/core-amqp.applicationPropertiesWithTypes");
+        const preservedTypes: NonNullable<
+          AmqpAnnotatedMessage["applicationPropertiesWithAmqpTypes"]
+        > = {
+          propKey: { type: "string", value: "propValue" },
+          timestamp: { type: "timestamp", value: timestamp },
+        };
+        Object.defineProperty(legacyProperties, metadataSymbol, {
+          configurable: false,
+          enumerable: true,
+          value: preservedTypes,
+          writable: false,
+        });
+
+        const received = fromRheaMessage(
+          { ...testMessage, application_properties: legacyProperties },
+          false,
+        );
+
+        assert.deepEqual(received.properties, {
+          propKey: "propValue",
+          timestamp: timestamp.getTime(),
+        });
+        assert.isEmpty(Object.getOwnPropertySymbols({ ...received.properties }));
+        const rawMessage = received.getRawAmqpMessage();
+        assert.deepEqual(rawMessage.applicationProperties, { propKey: "propValue", timestamp });
+        assert.strictEqual(rawMessage.applicationPropertiesWithAmqpTypes, preservedTypes);
+        assert.isTrue(
+          Object.getOwnPropertyDescriptor(legacyProperties, metadataSymbol)?.enumerable,
+        );
+      });
+
       it("enqueuedTimeUtc gets the enqueued time from system properties", async () => {
         const testEventData = fromRheaMessage(testMessage, false);
         testEventData

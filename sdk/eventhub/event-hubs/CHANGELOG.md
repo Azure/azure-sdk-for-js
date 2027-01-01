@@ -8,6 +8,8 @@
 
 ### Bugs Fixed
 
+- Fixed [equality comparisons of received event properties](https://github.com/Azure/azure-sdk-for-js/issues/40833) and preserved AMQP property types and trace propagation when forwarding raw AMQP messages with tracing enabled.
+
 ### Other Changes
 
 ## 6.0.4 (2026-04-22)
