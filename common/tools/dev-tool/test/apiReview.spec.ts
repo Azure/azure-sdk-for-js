@@ -804,6 +804,32 @@ export interface Pipeline {
       expect(apiMd.split("export interface AdmInstallation").length - 1).toBe(1);
     });
 
+    it("identifies the original declaration when a subpath renames it", async () => {
+      const review = (target: string): ReturnType<typeof generateApiReview> =>
+        generateApiReview(
+          fixture(
+            {
+              "dist/esm/index.d.ts":
+                "export interface Base { base: string; } export interface Other { other: number; }",
+              "dist/esm/models.d.ts": `export { ${target} as Reference } from "./index.js";`,
+            },
+            {
+              exports: {
+                ".": types("./dist/esm/index.d.ts"),
+                "./models": types("./dist/esm/models.d.ts"),
+              },
+            },
+          ),
+        );
+
+      const before = await review("Base");
+      const after = await review("Other");
+
+      expect(before.apiMd).toContain("- `Base as Reference`");
+      expect(after.apiMd).toContain("- `Other as Reference`");
+      expect(after.metadata.apiHash).not.toBe(before.metadata.apiHash);
+    });
+
     it("names the earliest subpath that shows a declaration not exported from `.`", async () => {
       const root = fixture(
         {
