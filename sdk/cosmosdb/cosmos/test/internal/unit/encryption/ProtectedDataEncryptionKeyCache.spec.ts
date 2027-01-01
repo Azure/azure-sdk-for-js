@@ -72,6 +72,7 @@ describe("ProtectedDataEncryptionKeyCache", () => {
       "encryptionKeyId",
       keyEncryptionKey.name,
       keyEncryptionKey.path,
+      keyEncryptionKey.encryptionAlgorithm,
       encryptedKey.toString("hex"),
     ]);
     protectedDataEncryptionKey = await protectedDataEncryptionKeyCache.getOrCreate(
@@ -89,6 +90,7 @@ describe("ProtectedDataEncryptionKeyCache", () => {
       "newEncryptionKeyId",
       keyEncryptionKey.name,
       keyEncryptionKey.path,
+      keyEncryptionKey.encryptionAlgorithm,
       newEncryptedKey.toString("hex"),
     ]);
     assert.equal(
@@ -105,6 +107,39 @@ describe("ProtectedDataEncryptionKeyCache", () => {
     assert.equal(protectedDataEncryptionKeyCache.get(newKey), newProtectedDataEncryptionKey);
   });
 
+  it("caches the same wrapped bytes separately for each unwrap algorithm", async () => {
+    const keyWithDifferentAlgorithm = new KeyEncryptionKey(
+      keyEncryptionKey.name,
+      keyEncryptionKey.path,
+      keyStoreProvider,
+      "A256KW",
+    );
+    const encryptedKey = Buffer.alloc(32);
+    const aesKey = await protectedDataEncryptionKeyCache.getOrCreate(
+      "encryptionKeyId",
+      keyWithDifferentAlgorithm,
+      encryptedKey,
+    );
+
+    assert.notStrictEqual(aesKey, protectedDataEncryptionKey);
+    assert.strictEqual(
+      await protectedDataEncryptionKeyCache.getOrCreate(
+        "encryptionKeyId",
+        keyWithDifferentAlgorithm,
+        encryptedKey,
+      ),
+      aesKey,
+    );
+    assert.strictEqual(
+      await protectedDataEncryptionKeyCache.getOrCreate(
+        "encryptionKeyId",
+        keyEncryptionKey,
+        encryptedKey,
+      ),
+      protectedDataEncryptionKey,
+    );
+  });
+
   it("should not store keys in cache when ttl is 0", async () => {
     const cacheWithZeroTTL = new ProtectedDataEncryptionKeyCache(0);
     const newEncryptedKey = Buffer.alloc(32);
@@ -112,6 +147,7 @@ describe("ProtectedDataEncryptionKeyCache", () => {
       "newEncryptionKeyId",
       keyEncryptionKey.name,
       keyEncryptionKey.path,
+      keyEncryptionKey.encryptionAlgorithm,
       newEncryptedKey.toString("hex"),
     ]);
     await cacheWithZeroTTL.getOrCreate("newEncryptionKeyId", keyEncryptionKey, newEncryptedKey);

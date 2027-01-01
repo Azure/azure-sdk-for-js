@@ -3,6 +3,8 @@
 
 import type { EncryptionKeyStoreProvider } from "../EncryptionKeyStoreProvider.js";
 import { KeyEncryptionKey } from "../KeyEncryptionKey.js";
+import { KeyEncryptionAlgorithm } from "../enums/KeyEncryptionAlgorithm.js";
+import type { KeyUnwrapAlgorithm } from "../enums/KeyEncryptionAlgorithm.js";
 
 /**
  * The cache used to store the key encryption keys.
@@ -10,7 +12,7 @@ import { KeyEncryptionKey } from "../KeyEncryptionKey.js";
  * @hidden
  */
 export class KeyEncryptionKeyCache {
-  // key is JSON.stringify([name, path])
+  // key is JSON.stringify([name, path, encryptionAlgorithm])
   public cache: Map<string, KeyEncryptionKey>;
 
   constructor() {
@@ -21,11 +23,12 @@ export class KeyEncryptionKeyCache {
     name: string,
     path: string,
     keyStoreProvider: EncryptionKeyStoreProvider,
+    encryptionAlgorithm: KeyUnwrapAlgorithm = KeyEncryptionAlgorithm.RSA_OAEP,
   ): KeyEncryptionKey {
-    const key = JSON.stringify([name, path]);
+    const key = JSON.stringify([name, path, encryptionAlgorithm]);
     let keyEncryptionKey = this.get(key);
     if (!keyEncryptionKey) {
-      keyEncryptionKey = new KeyEncryptionKey(name, path, keyStoreProvider);
+      keyEncryptionKey = new KeyEncryptionKey(name, path, keyStoreProvider, encryptionAlgorithm);
       this.set(key, keyEncryptionKey);
     }
     return keyEncryptionKey;

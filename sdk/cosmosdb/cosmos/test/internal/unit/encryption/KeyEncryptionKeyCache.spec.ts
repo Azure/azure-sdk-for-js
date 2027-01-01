@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import { KeyEncryptionKeyCache } from "../../../../src/encryption/Cache/KeyEncryptionKeyCache.js";
+import { KeyEncryptionAlgorithm } from "../../../../src/index.js";
 import { describe, it, assert } from "vitest";
 
 describe("KeyEncryptionKeyCache", () => {
@@ -17,7 +18,12 @@ describe("KeyEncryptionKeyCache", () => {
     assert.equal(keyEncryptionKey.path, path);
     assert.equal(keyEncryptionKey.keyStoreProvider, keyStoreProvider);
     assert.equal(keyEncryptionKeyCache.cache.size, 1);
-    assert.equal(keyEncryptionKeyCache.cache.get(JSON.stringify([name, path])), keyEncryptionKey);
+    assert.equal(
+      keyEncryptionKeyCache.cache.get(
+        JSON.stringify([name, path, KeyEncryptionAlgorithm.RSA_OAEP]),
+      ),
+      keyEncryptionKey,
+    );
   });
 
   it("should get the existing KeyEncryptionKey from cache", () => {
