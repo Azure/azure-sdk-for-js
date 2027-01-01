@@ -13,7 +13,7 @@ export class EncryptionKeyStoreProvider {
   // interval for clear cache to run
   cacheRefresher: NodeJS.Timeout;
 
-  // cache to store the unwrapped encryption key. Key is the path of the encryption key
+  // cache to store the unwrapped encryption key. Key is `${encryptionKeyId}|${algorithm}|${wrappedKeyHex}`
   public unwrappedEncryptionKeyCache: { [key: string]: [Date, Buffer] };
   public providerName: string;
   constructor(
@@ -54,7 +54,9 @@ export class EncryptionKeyStoreProvider {
       );
       return Buffer.from(res);
     }
-    if (!this.unwrappedEncryptionKeyCache[encryptionKeyId]) {
+    // Include the wrapped key so different keys wrapped by the same key-encryption key never share an entry.
+    const cacheKey = `${encryptionKeyId}|${algorithm}|${Buffer.from(wrappedKey).toString("hex")}`;
+    if (!this.unwrappedEncryptionKeyCache[cacheKey]) {
       const wrappedKeyUint8Array = new Uint8Array(wrappedKey);
       const plainEncryptionKey = await this.keyEncryptionKeyResolver.unwrapKey(
         encryptionKeyId,
@@ -62,9 +64,9 @@ export class EncryptionKeyStoreProvider {
         wrappedKeyUint8Array,
       );
       const plainEncryptionKeyBuffer = Buffer.from(plainEncryptionKey);
-      this.unwrappedEncryptionKeyCache[encryptionKeyId] = [new Date(), plainEncryptionKeyBuffer];
+      this.unwrappedEncryptionKeyCache[cacheKey] = [new Date(), plainEncryptionKeyBuffer];
     }
-    return this.unwrappedEncryptionKeyCache[encryptionKeyId][1];
+    return this.unwrappedEncryptionKeyCache[cacheKey][1];
   }
 
   private async clearCacheOnTtlExpiry(): Promise<void> {
