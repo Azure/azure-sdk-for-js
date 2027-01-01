@@ -80,6 +80,41 @@ describe("getRequestUrl", function () {
       );
     });
 
+    it.each([
+      ["https://test.com/items?q=&q=abc", "https://test.com/items?q=&q=abc&api-version=2026-01-01"],
+      [
+        "https://test.com/items?flag&flag=x",
+        "https://test.com/items?flag=undefined&flag=x&api-version=2026-01-01",
+      ],
+    ])("preserves every existing occurrence in %s", (url, expected) => {
+      const result = appendQueryParams(
+        url,
+        new Map<string, string | string[]>([["api-version", "2026-01-01"]]),
+        new Set(),
+      );
+      assert.strictEqual(result, expected);
+    });
+
+    it("does not overwrite an existing empty value when noOverwrite is set", () => {
+      const result = appendQueryParams(
+        "https://test.com/items?q=",
+        new Map<string, string | string[]>([["q", "newval"]]),
+        new Set(),
+        true,
+      );
+      assert.strictEqual(result, "https://test.com/items?q=");
+    });
+
+    it("does not overwrite an existing valueless parameter when noOverwrite is set", () => {
+      const result = appendQueryParams(
+        "https://test.com/items?flag",
+        new Map<string, string | string[]>([["flag", "x"]]),
+        new Set(),
+        true,
+      );
+      assert.strictEqual(result, "https://test.com/items?flag=undefined");
+    });
+
     it("preserves base URL values when building an operation URL", () => {
       const result = getRequestUrl(
         "{url}",
