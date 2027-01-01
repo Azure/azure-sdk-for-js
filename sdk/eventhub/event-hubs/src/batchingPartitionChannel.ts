@@ -167,7 +167,7 @@ export class BatchingPartitionChannel {
         if (!isDefined(batch)) {
           batch = await this._createBatch();
         }
-        const timeSinceLastBatchCreation = Date.now() - this._lastBatchCreationTime;
+        const timeSinceLastBatchCreation = performance.now() - this._lastBatchCreationTime;
         const maximumTimeToWaitForEvent = batch.count
           ? Math.max(this._maxWaitTimeInMs - timeSinceLastBatchCreation, 0)
           : this._maxWaitTimeInMs;
@@ -251,7 +251,7 @@ export class BatchingPartitionChannel {
    *    should have room, so we can resolve some pending `ready()` calls.
    */
   private async _createBatch(): Promise<EventDataBatch> {
-    this._lastBatchCreationTime = Date.now();
+    this._lastBatchCreationTime = performance.now();
     this._batchedEvents = [];
     const batch = await this._producer.createBatch({
       partitionId: this._partitionId,

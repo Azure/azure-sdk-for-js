@@ -8,6 +8,8 @@
 
 ### Bugs Fixed
 
+- Fixed `maxWaitTimeInMs` of `EventHubBufferedProducerClient` growing by the size of the step when the system clock is set back while events are waiting. The wait is now measured with a monotonic clock.
+
 ### Other Changes
 
 ## 6.0.4 (2026-04-22)
