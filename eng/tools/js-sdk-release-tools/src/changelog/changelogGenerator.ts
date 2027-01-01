@@ -247,7 +247,9 @@ export class Changelog {
           break;
       }
     } catch (err) {
-      throw new Error(`Failed to apply special breaking change rules to ${sdkType}`);
+      throw new Error(`Failed to apply special breaking change rules to ${sdkType}`, {
+        cause: err,
+      });
     }
   }
 
@@ -265,7 +267,7 @@ export class Changelog {
     logger.info(this.displayChangeLog());
   }
 
-  private async postProcessForRestLevelClient(messageMap: Map<string, RuleMessage[] | undefined>) {
+  private async postProcessForRestLevelClient(messageMap: Map<string, RuleMessage[]>) {
     // RLC only has 1 api view
     const key = Array.from(messageMap.keys())[0];
     const messages = messageMap.get(key)!;

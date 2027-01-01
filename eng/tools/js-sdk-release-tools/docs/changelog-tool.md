@@ -72,6 +72,12 @@ This is an example of the extracted information:
 
 ## Compare Extracted Information And Generate the Changelog
 
+Type comparisons use strict null checks. Removing `null` from an input or adding
+it to an output is breaking; the reverse changes are compatible. Mutable model
+properties and type aliases are compared conservatively because their input and
+output uses are not always known. Generic declaration detection has additional
+limitations and should be reviewed manually.
+
 we have a set of rules that we apply for each entry in the diff. Currently template rules are:
 
 ```

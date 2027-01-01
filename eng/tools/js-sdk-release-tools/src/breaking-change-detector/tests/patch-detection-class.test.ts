@@ -122,15 +122,11 @@ describe("detect class", () => {
 
       const astContext = await createTestAstContext(baselineApiView, currentApiView);
       const diffPairs = patchClass("TestClass", astContext, AssignDirection.CurrentToBaseline);
-      expect(diffPairs.length).toBe(2);
+      expect(diffPairs.length).toBe(1);
       expect(diffPairs[0].assignDirection).toBe(AssignDirection.CurrentToBaseline);
-      expect(diffPairs[0].location).toBe(DiffLocation.Signature);
-      expect(diffPairs[0].reasons).toBe(DiffReasons.Removed);
-      expect(diffPairs[0].target?.name).toBe("constructor(p1: string, p2: string);");
-      expect(diffPairs[1].assignDirection).toBe(AssignDirection.CurrentToBaseline);
-      expect(diffPairs[1].location).toBe(DiffLocation.Signature);
-      expect(diffPairs[1].reasons).toBe(DiffReasons.Added);
-      expect(diffPairs[1].source?.name).toBe("constructor(p2: string, p2: number);");
+      expect(diffPairs[0].location).toBe(DiffLocation.Parameter);
+      expect(diffPairs[0].reasons).toBe(DiffReasons.TypeChanged);
+      expect(diffPairs[0].target?.name).toBe("p2");
     });
 
     test("change name of constructor's parameter", async () => {
@@ -160,15 +156,13 @@ describe("detect class", () => {
 
       const astContext = await createTestAstContext(baselineApiView, currentApiView);
       const diffPairs = patchClass("TestClass", astContext, AssignDirection.CurrentToBaseline);
-      expect(diffPairs.length).toBe(2);
+      expect(diffPairs.length).toBe(1);
       expect(diffPairs[0].assignDirection).toBe(AssignDirection.CurrentToBaseline);
-      expect(diffPairs[0].location).toBe(DiffLocation.Signature);
-      expect(diffPairs[0].reasons).toBe(DiffReasons.Removed);
-      expect(diffPairs[0].target?.name).toBe("constructor(p1: string, p2: string, p3: string) {}");
-      expect(diffPairs[1].assignDirection).toBe(AssignDirection.CurrentToBaseline);
-      expect(diffPairs[1].location).toBe(DiffLocation.Signature);
-      expect(diffPairs[1].reasons).toBe(DiffReasons.Added);
-      expect(diffPairs[1].source?.name).toBe("constructor(p2: string, p2: string) {}");
+      expect(diffPairs[0].location).toBe(DiffLocation.Signature_ParameterList);
+      expect(diffPairs[0].reasons).toBe(DiffReasons.CountChanged);
+      expect(diffPairs[0].target?.node.getText()).toBe(
+        "constructor(p1: string, p2: string, p3: string) {}",
+      );
     });
   });
 
